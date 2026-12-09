@@ -306,11 +306,11 @@
 ) { background: var(--_ar-table-highlight) !important; }
 /* a highlighted column's header in the accent (--ar-table-highlight-color; not !important: accent
    and muted still win) */
-.ar-slide thead :is(
-  th.highlight,
-  table.highlight-1 tr > :nth-child(1), table.highlight-2 tr > :nth-child(2),
-  table.highlight-3 tr > :nth-child(3), table.highlight-4 tr > :nth-child(4),
-  table.highlight-5 tr > :nth-child(5), table.highlight-6 tr > :nth-child(6)
+.ar-slide :is(
+  thead th.highlight,
+  table.highlight-1 thead tr > :nth-child(1), table.highlight-2 thead tr > :nth-child(2),
+  table.highlight-3 thead tr > :nth-child(3), table.highlight-4 thead tr > :nth-child(4),
+  table.highlight-5 thead tr > :nth-child(5), table.highlight-6 thead tr > :nth-child(6)
 ) { color: var(--_ar-table-highlight-color); }
 /* the marks: a glyph drawn in the mark's colour through its shape (an SVG mask, its stroke the
    mask's alpha), an em of the cell's text, before its text if any */
