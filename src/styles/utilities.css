@@ -188,17 +188,152 @@
  * p.muted.upper Since 2024
  * @class accent     text in the accent colour (`--ar-accent`); an `Icon` too
  * @class muted      secondary text (`--ar-muted`)
- * @class highlight  a marker behind inline text (`--ar-highlight`; default the accent, light)
+ * @class highlight  a marker behind inline text (`--ar-highlight`; default the accent, light); on a
+ *                  table's row or cell, the table's tint (Tables, below)
  * @class upper      text in capitals
  */
 .ar-slide .accent { color: var(--ar-accent) !important; }
 .ar-slide .muted { color: var(--ar-muted) !important; }
-.ar-slide .highlight {
+/* a row or a cell of a table is highlighted as the table's (Tables, below): its tint, its padding */
+.ar-slide .highlight:not(tr, th, td) {
   background: var(--_ar-highlight) !important;
   padding: 0 .15em; border-radius: calc(var(--ar-radius) * .5);
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 .ar-slide .upper { text-transform: uppercase !important; }
+
+/**
+ * Tables: a variant on a `table`, and marks on its rows and cells.
+ * A plain `table` is set already: write it as HTML, its header row in `thead`, a total in `tfoot`
+ * (bold, under a strong rule), its source in a `caption` (a small line under it); a `th` in a body
+ * row is that row's header. With no class it looks `lined`. One variant on the table (`lined`,
+ * `striped`, `boxed`, `minimal`), and `compact` with any of them; `table.lined.striped` has the
+ * hairlines and the bands. `accent` and `muted` colour a row or a cell as any text. Every look is a
+ * `--ar-table-*` token, so a theme restyles them.
+ * @example
+ * table.num.highlight-3
+ *   caption Source: finance, unaudited
+ *   thead
+ *     tr
+ *       th Region
+ *       th 2024
+ *       th 2025
+ *   tbody
+ *     tr
+ *       td EMEA
+ *       td 4.1
+ *       td 5.3
+ *     tr.highlight
+ *       td Americas
+ *       td 6.0
+ *       td 7.2
+ *   tfoot
+ *     tr
+ *       th Total
+ *       td 10.1
+ *       td 12.5
+ * @example
+ * table.striped.compact
+ *   thead
+ *     tr
+ *       th Feature
+ *       th Free
+ *       th Pro
+ *   tbody
+ *     tr
+ *       th Single sign-on
+ *       td.no
+ *       td.yes
+ *     tr
+ *       th Audit log
+ *       td.partial 30 days
+ *       td.yes
+ * @class lined        a hairline under every row, the header's rule stronger: the look of a table
+ *                     with no class, kept whatever the default becomes
+ * @class striped      every other body row on a band (`--ar-table-stripe`) instead of the
+ *                     hairlines
+ * @class boxed        the table on a card (`--ar-table-surface`, rounded as `--ar-radius`), its
+ *                     hairlines inside
+ * @class minimal      no rules but the header's (and the one over a `tfoot`)
+ * @class compact      tighter cells (`--ar-table-compact-pad`), for more rows
+ * @class num          on a cell (`td.num`, `th.num`): a figure, right-aligned, its digits of one
+ *                     width so that a column of them lines up; on a table: every column but the
+ *                     first (its labels), the header too
+ * @class highlight    on a row (`tr.highlight`) or a cell: a tint behind it (`--ar-table-highlight`,
+ *                     default the accent, light)
+ * @class highlight-1  on a table: its first column highlighted, header and total included
+ * @class highlight-2  on a table: its second column highlighted
+ * @class highlight-3  on a table: its third column highlighted
+ * @class highlight-4  on a table: its fourth column highlighted
+ * @class highlight-5  on a table: its fifth column highlighted
+ * @class highlight-6  on a table: its sixth column highlighted
+ * @class yes          on a cell: a check mark (`--ar-table-yes`, the accent), before its text if
+ *                     it has any
+ * @class no           on a cell: a cross (`--ar-table-no`, muted)
+ * @class partial      on a cell: a half-filled circle (`--ar-table-partial`, the accent): in part,
+ *                     or with a limit, which its text says
+ */
+/* the variants, on the table: they set what the plain table's rules read (Slide.vue: the line
+   under each body row, the band of every other one, the padding), inherited by its rows and
+   cells; zero specificity, so a rule of the deck's wins. lined last: with striped, it puts the
+   hairlines back over the bands */
+:where(.ar-slide table.striped) { --_ar-table-rows: 0; --_ar-table-band: var(--_ar-table-stripe); }
+:where(.ar-slide table.minimal) { --_ar-table-rows: 0; }
+/* a card: the separate model, which rounds corners (the collapsed one does not), the cells'
+   backgrounds clipped to it; the card's edge closes it, so its last body row has no hairline */
+:where(.ar-slide table.boxed) {
+  border-collapse: separate; border-spacing: 0;
+  background: var(--_ar-table-surface);
+  border-radius: var(--ar-radius);
+  overflow: hidden;
+}
+:where(.ar-slide table.boxed > tbody:last-of-type > tr:last-child > *) { border-bottom: 0; }
+:where(.ar-slide table.lined) { --_ar-table-rows: var(--_ar-table-border); }
+:where(.ar-slide table.compact) { --_ar-table-pad: var(--ar-table-compact-pad); }
+/* figures: right-aligned, in a cell or in every column but the first, and of one width (tabular,
+   lining), so that they line up; only there: some fonts' tabular figures widen a hyphen too */
+:where(.ar-slide table.num :is(td, th):not(:first-child)) {
+  text-align: end; font-variant-numeric: tabular-nums lining-nums;
+}
+.ar-slide :is(td, th).num { text-align: end; font-variant-numeric: tabular-nums lining-nums; }
+/* highlighted: a row's cells, a cell, a column's cells; the look, so !important, as .highlight's
+   marker (above) */
+.ar-slide :is(tr.highlight > *, td.highlight, th.highlight),
+.ar-slide :is(
+  table.highlight-1 tr > :nth-child(1), table.highlight-2 tr > :nth-child(2),
+  table.highlight-3 tr > :nth-child(3), table.highlight-4 tr > :nth-child(4),
+  table.highlight-5 tr > :nth-child(5), table.highlight-6 tr > :nth-child(6)
+) { background: var(--_ar-table-highlight) !important; }
+/* a highlighted column's header in the accent (--ar-table-highlight-color; not !important: accent
+   and muted still win) */
+.ar-slide thead :is(
+  th.highlight,
+  table.highlight-1 tr > :nth-child(1), table.highlight-2 tr > :nth-child(2),
+  table.highlight-3 tr > :nth-child(3), table.highlight-4 tr > :nth-child(4),
+  table.highlight-5 tr > :nth-child(5), table.highlight-6 tr > :nth-child(6)
+) { color: var(--_ar-table-highlight-color); }
+/* the marks: a glyph drawn in the mark's colour through its shape (an SVG mask, its stroke the
+   mask's alpha), an em of the cell's text, before its text if any */
+.ar-slide :is(td, th):is(.yes, .no, .partial)::before {
+  content: "";
+  display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.2em;
+  background: var(--_ar-table-mark);
+  -webkit-mask: var(--_ar-table-glyph) center / contain no-repeat;
+  mask: var(--_ar-table-glyph) center / contain no-repeat;
+}
+.ar-slide :is(td, th):is(.yes, .no, .partial):not(:empty)::before { margin-inline-end: .35em; }
+.ar-slide :is(td, th).yes {
+  --_ar-table-mark: var(--_ar-table-yes);
+  --_ar-table-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+.ar-slide :is(td, th).no {
+  --_ar-table-mark: var(--_ar-table-no);
+  --_ar-table-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+}
+.ar-slide :is(td, th).partial {
+  --_ar-table-mark: var(--_ar-table-partial);
+  --_ar-table-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 3.5a8.5 8.5 0 0 0 0 17z' fill='currentColor' stroke='none'/%3E%3C/svg%3E");
+}
 
 /**
  * On a Slide: where its body sits, and its footer, whatever the theme and the layout say.

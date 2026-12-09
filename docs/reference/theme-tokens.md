@@ -113,13 +113,32 @@ text colour, a statement's is the statement.
 | `--ar-footer-color` | `--ar-muted` (on a section: its text colour) | footer text colour |
 | `--ar-footer-align` | `space-between` | how the footer's children spread: `flex-start`, `center`, `flex-end`, `space-between` |
 
+A table's ([Tables](../guide/slides-and-layouts.md#tables)): a plain one, and the classes that vary
+it.
+
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-table-pad` | `.4em .8em` | cell padding |
-| `--ar-table-border` | `2px solid` the text colour at 15 % | the line under every row (a CSS `border`) |
-| `--ar-table-head-bg` | `none` | header cells' background |
-| `--ar-table-head-color` | `--ar-muted` | header cells' text colour |
-| `--ar-table-stripe` | `none` | background of every other body row |
+| `--ar-table-pad` | `.5em .8em` | cell padding; its `em` are the table's text, the header's cells included (their smaller text keeps it) |
+| `--ar-table-compact-pad` | `.22em .6em` | cell padding of `table.compact` |
+| `--ar-table-border` | `1px solid` the text colour at 16 % | the hairline under every row (a CSS `border`); none in `striped` and `minimal` |
+| `--ar-table-head-bg` | `none` | the header cells' background (the `th` of a `thead`) |
+| `--ar-table-head-color` | `--ar-muted` | their text colour |
+| `--ar-table-head-size` | `.72em` | their size, of the table's text |
+| `--ar-table-head-case` | `uppercase` | their `text-transform`: `uppercase`, `none`, `capitalize` |
+| `--ar-table-head-tracking` | `.06em` | their `letter-spacing` (a theme that drops the capitals sets it to `0`) |
+| `--ar-table-head-rule` | `2px solid` the header's colour | the strong line under the header and over a `tfoot` (a CSS `border`) |
+| `--ar-table-stripe` | the text colour at 5 % | the band of every other body row of `table.striped` (a table without the class has none) |
+| `--ar-table-surface` | the text colour at 5 % over `--ar-bg` | the card of `table.boxed` (a CSS background) |
+| `--ar-table-highlight` | `--ar-accent` at 13 % | behind a highlighted row, cell or column (`.highlight`, `table.highlight-<n>`) |
+| `--ar-table-highlight-color` | `--ar-accent` | the text of a highlighted column's header (its other cells keep theirs) |
+| `--ar-table-yes` | `--ar-accent` | the check mark of `td.yes` |
+| `--ar-table-no` | `--ar-muted` | the cross of `td.no` |
+| `--ar-table-partial` | `--ar-accent` | the half-filled circle of `td.partial` |
+
+On a `section` slide, whose background is the accent, the section draws what a table draws in the
+accent (the marks of `yes` and `partial`, a highlight, a highlighted column's header) in its text
+colour, the header in its muted text (`--ar-muted`, its text colour dimmed), and `boxed`'s card as
+a tint of it: change them for `.layout-section`, as `--ar-title-color`.
 
 Tokens may be set per layout, or on any element, like every token:
 

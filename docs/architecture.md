@@ -205,7 +205,7 @@ not the theme it sits in. A token whose default is
 another token cannot sit at the root (var() is resolved where it is declared: the root's
 `--ar-muted` would stick to `--ar-footer-color` whatever the theme), so its default is resolved on
 every element (`:where(*)`) into a private `--_ar-…` that the components read: the footer colour,
-the table's border and head colour, the code highlight, the controls' accent (with a block of
+a table's lines, head colour, bands, card, highlight and marks, the code highlight, the controls' accent (with a block of
 its own for the docked controls, whose default is their text colour), the slide title's size,
 colour and gap (one each for an `h1` and an `h2` title, and for the gap under a header band). `base.css` holds the page (`html`, `body`, `#app`), the viewport the audience and
 export views share, and the classes `v-step` sets.
@@ -214,9 +214,11 @@ The library build concatenates it all into `dist/arao.css` in import order, and 
 between two rules of the same specificity on the same element. `plugin.ts` imports in that order
 and its header says why: `tokens.css`; the views (through `Deck`); `Snippet`, `Img` (with
 `Background`), `Slide`, `Icon`, `Notes`, `Agenda`, then `utilities.css`: `Img` before the utility
-classes (the children of their columns clip `overflow-x`); `base.css` last (its step fade wins
-over Snippet's own transitions); the library build fails if `dist/arao.css` loses two of them (the
-`overflow-x` of an `Img` in a column of the utility classes, the step fade): `vite.config.js`,
+classes (the children of their columns clip `overflow-x`), `Slide` before them too (a plain table's
+look, which the table classes vary at the same zero specificity); `base.css` last (its step fade wins
+over Snippet's own transitions); the library build fails if `dist/arao.css` loses three of them (the
+`overflow-x` of an `Img` in a column of the utility classes, the table classes over a plain
+table, the step fade): `vite.config.js`,
 `CSS_ORDER`. `index.ts` then
 adds the addons, `app.ts` the deck selector, then the layouts (`virtual:arao/layout-styles`) and
 last the themes (`virtual:arao/theme-styles`), after all of the engine's CSS, so that a layout's

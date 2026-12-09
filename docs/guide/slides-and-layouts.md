@@ -675,27 +675,152 @@ declare module 'araojs' {
 ## Lists and tables
 
 - Lists: `--ar-list-gap` is the space between items (default `0`).
-- Tables get a plain style from tokens: full width, collapsed borders, cells padded
-  `--ar-table-pad`, a line `--ar-table-border` under every row, header cells in
-  `--ar-table-head-color` on `--ar-table-head-bg`, every other body row on `--ar-table-stripe`.
-  These rules have zero specificity: any rule of the deck (`.my-table td { … }`) wins.
 
-```pug
-Slide
-  h2 Pace
-  table
-    thead
-      tr
-        th Period
-        th Merged
-    tbody
-      tr
-        td September
-        td 32
-      tr
-        td October
-        td 59
+### Tables
+
+A table is plain HTML: `table`, its header row in `thead`, its rows in `tbody`, a total in
+`tfoot`, its source in a `caption`. The theme sets it; a few classes vary it and mark its rows,
+columns and cells. No component, no CSS.
+
+<!-- example:table -->
+
+```vue
+<template lang="pug">
+Deck
+  Slide
+    h2 Revenue by region
+    table.num.highlight-5
+      caption Source: finance close, unaudited. € millions.
+      thead
+        tr
+          th Region
+          th Q1
+          th Q2
+          th Q3
+          th Q4
+      tbody
+        tr
+          th EMEA
+          td 4.2
+          td 4.6
+          td 5.1
+          td 5.8
+        tr.highlight
+          th Americas
+          td 6.1
+          td 6.4
+          td 6.9
+          td 7.7
+        tr
+          th APAC
+          td 1.8
+          td 2.0
+          td 2.3
+          td 2.9
+      tfoot
+        tr
+          th Total
+          td 12.1
+          td 13.0
+          td 14.3
+          td 16.4
+</template>
 ```
+
+<!-- /example -->
+
+![The table example: figures right-aligned, the fourth quarter and the Americas highlighted, a total row](../assets/shots/table.png)
+
+A table with no class:
+
+- is as wide as its block, a hairline (`--ar-table-border`) under every row, its cells padded
+  `--ar-table-pad` and centred top to bottom;
+- its header, each `th` of its `thead`, is small (`--ar-table-head-size`), in capitals
+  (`--ar-table-head-case`), spaced (`--ar-table-head-tracking`), bold, in `--ar-table-head-color`
+  on `--ar-table-head-bg`, over a strong rule (`--ar-table-head-rule`: 2px of the header's colour);
+- a `th` in a body row is that row's header: in the text colour, bold, as written;
+- a `tfoot` (a total, a summary) is bold, under the same strong rule;
+- a `caption` is a line under it, small and muted: its source, a footnote.
+
+A variant is a class on the `table`, one of them, and `compact` with any:
+
+| Class | Look |
+|---|---|
+| `lined` | a hairline under every row, the header's rule stronger: the look of a table with no class (the class keeps it, whatever the default) |
+| `striped` | every other body row on a band (`--ar-table-stripe`), instead of the hairlines |
+| `boxed` | the table on a card (`--ar-table-surface`, rounded as `--ar-radius`), its hairlines inside |
+| `minimal` | no rules but the header's (and the one over a `tfoot`) |
+| `compact` | tighter cells (`--ar-table-compact-pad`), for more rows on a slide |
+
+Two of them together add up: `table.lined.striped` has the hairlines over the bands,
+`table.boxed.striped` the bands on the card.
+
+The marks, on a row, a cell, or the table:
+
+| Class | On | Effect |
+|---|---|---|
+| `num` | a cell (`td`, `th`) | a figure: right-aligned, its digits of one width, so that a column of them lines up |
+| `num` | the table | the same for every column but the first (its labels), the header included |
+| `highlight` | a row, a cell | a tint behind it (`--ar-table-highlight`: the accent, light) |
+| `highlight-1` … `highlight-6` | the table | that column highlighted, its header (in the accent) and its total included |
+| `yes`, `no`, `partial` | a cell | a check mark (`--ar-table-yes`, the accent), a cross (`--ar-table-no`, muted), a half-filled circle (`--ar-table-partial`, the accent), before the cell's text if it has any |
+| `accent`, `muted` | a row, a cell | its text in the accent, muted ([Utility classes](../reference/components.md#utility-classes)) |
+
+<!-- example:matrix -->
+
+```vue
+<template lang="pug">
+Deck
+  Slide
+    h2 Plans compared
+    table.boxed.highlight-3
+      thead
+        tr
+          th Feature
+          th Starter
+          th Team
+          th Enterprise
+      tbody
+        tr
+          th Price per seat
+          td $0
+          td $12
+          td Custom
+        tr
+          th Single sign-on
+          td.no
+          td.yes
+          td.yes
+        tr
+          th Audit log
+          td.no
+          td.partial 30 days
+          td.yes
+        tr
+          th EU data residency
+          td.no
+          td.no
+          td.yes
+</template>
+```
+
+<!-- /example -->
+
+![The matrix example: a feature matrix on a card, its marks, the Team column highlighted](../assets/shots/matrix.png)
+
+- A column is found by counting the cells of each row: in a row where a cell before it spans
+  columns (`colspan`), or one from a row above spans into it (`rowspan`), the count is off. Mark
+  that row's cells with `.highlight` instead, as for a column past the sixth.
+- A mark is drawn, not written: it is no text in the PDF, nor for a screen reader. A cell whose
+  meaning must be read says it too (`td.partial 30 days`).
+- Every cell is aligned as its column: a mark, a word or a figure at the start, unless `num` puts
+  it at the end, or `.center` (a utility class) centres it.
+- A theme restyles all of it through the `--ar-table-*` tokens ([Theme tokens](../reference/theme-tokens.md#slide-zones-and-content));
+  the classes are listed by `npx arao layouts` (group Tables). The plain look and the variants
+  have zero specificity: any rule of the deck (`.my-table td { … }`) wins. The highlight is the
+  look of its row or cell, `!important`, as the utility classes' look is.
+- On a slide with `fit` or a `.scale-*`, a table shrinks with the text: its padding and its
+  header's size are in `em`.
 
 ### The agenda
 
