@@ -12,6 +12,7 @@ mental model in SKILL.md). Every prop and slot: `docs/reference/components.md`; 
 - Code walkthrough, inline code
 - Image + text, background image, plain colour
 - Two columns, three columns, grids; inside a block: utility classes; a crowded slide that must fit
+- Callouts: a takeaway after a list, a warning beside code
 - Icons
 - Speaker notes
 - Body placement
@@ -199,6 +200,29 @@ child; uneven with `--ar-cols`), `.cols-2` / `-3` / `-4` (filled row by row), `.
 `.text-xl`; `.scale-90`, `.scale-80`, `.scale-70`; `.accent`, `.muted`, `.highlight`, `.upper`.
 Each is as tall as its content: a `Snippet` inside needs `.grow` on the columns. `npx arao
 layouts` describes every one.
+
+## Callouts: a takeaway after a list, a warning beside code (Callout)
+```pug
+Slide
+  h2 Why one platform
+  ul
+    li Twelve teams, twelve ways to deploy
+    li Onboarding took three weeks
+  Callout(type="key" title="Takeaway" v-step="2") One starter, one version, one way to ship.
+Slide
+  h2 Before you call it
+  .cols.grow.middle(style="--ar-cols: 3fr 2fr")   //- the Snippet fills its column
+    Snippet(file="Hello.java")
+    .stack.gap-sm
+      Callout(type="tip") Run it with #[code java Hello.java].
+      Callout(type="warning" title="Watch out" v-step="2") The class name must match the file's.
+Slide.center
+  h2 The decision
+  Callout.filled(type="key" title="Decision") We move to Postgres in Q3.
+```
+Types: `note` (default), `tip`, `key`, `warning`, `danger`. No title unless given (the deck's
+words). Looks: none (rule down its side), `.filled`, `.outlined`. In a block of `grid`, a `p` in it
+is the block's small caption: write its text without `p`, or use `.cols-3`.
 
 ## A crowded slide that must fit
 ```pug

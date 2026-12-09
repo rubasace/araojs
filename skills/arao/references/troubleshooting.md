@@ -219,6 +219,7 @@
 | `[arao]` icon warning, dashed box | icon name not written out, or set not installed | write the full name in the source; install `@iconify-json/<prefix>` |
 | `[arao] v-step outside a Slide` / `Notes outside a Slide` | directive or notes outside any `Slide` | move it inside the slide |
 | `[arao] Agenda's current="…" names no section …` | `current` is no section's place (1 to their count) nor any section's title | a place in range, or the title as the jump menu (`g`) shows it |
+| `[arao] Callout type="…" is none of note, tip, key, warning, danger` | a type the component does not know (`info`, `caution`…): it draws a note | `note`, `tip`, `key`, `warning` or `danger` |
 | `[arao] Deck themes: no theme …` | theme name no source gives | fix the name or add its source |
 | `[arao] … duration …` | `Deck(duration)` not a length | `duration="30m"`, `"1h30"`, `"45:00"` |
 | `[arao] src/layouts/x.css: --ar-layout-x-title is no attribute of Slide…` | a layout token named as an attribute a slide already has (`title`, `id`…) or not lower-case kebab-case | rename it (`--ar-layout-x-title-size`); until then it works in `style` and themes only |

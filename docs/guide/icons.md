@@ -73,6 +73,8 @@ the next save of a file that uses it.
   `arao({ icons: ['lucide:sun', 'lucide:moon'] })` ([Vite plugin](../reference/vite-plugin.md)).
 - A word that looks like a name but is no icon (`localhost:5173`, `a:hover`) is ignored; a real
   name in a comment or in text is built in too (it only costs its few hundred bytes).
+- The icons the library's own components draw, a [`Callout`](../reference/components.md#callout)'s
+  (one per type), are always built in: the library's source is not read for names.
 
 ## Look
 

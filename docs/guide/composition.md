@@ -119,6 +119,55 @@ Each one, and the classes of a `Slide` itself (`top`, `middle`, `center`, `botto
   trade-off, for names an author can type and an agent can guess; outside the slides (the
   presenter view, the list of decks) nothing is touched.
 
+## Callouts
+
+The one message a slide lands, set apart from the rest of it ("Takeaway", "Watch out", "Decision")
+is a `Callout`: a box in its type's colour, its icon beside its text, a title over it if you give
+one.
+
+<!-- example:callout -->
+
+```vue
+<template lang="pug">
+Deck
+  Slide
+    h2 Why one platform
+    ul
+      li Twelve teams, twelve ways to deploy
+      li Every incident started with “which version?”
+      li Onboarding took three weeks
+    .cols-2.gap-sm
+      Callout(type="key" title="Takeaway") One starter, one version, one way to ship.
+      Callout(type="warning" title="Watch out") The last three teams need a quarter to move.
+</template>
+```
+
+<!-- /example -->
+
+![The callout example](../assets/shots/callout.png)
+
+| The slide says | Write |
+|---|---|
+| a point to remember after a list or a paragraph | `Callout(type="key" title="Takeaway")` after it, `v-step` to give it its moment |
+| a risk, a pitfall, what breaks | `type="warning"`; `type="danger"` for what cannot be undone |
+| a better way, an aside | `type="tip"`; `type="note"` (the default) |
+| one message as the whole slide | `Slide.center` and one `Callout.filled`; larger: `.text-lg` on it |
+| two or three side by side | `.cols-2` / `.cols-3`, one `Callout` each (one height in a row) |
+| a remark beside code | `.cols.grow` with the `Snippet` and a `.stack` of callouts |
+
+- Its type gives its colour, its icon and the word a screen reader says first; it shows no word of
+  its own: a `title` says it in the deck's language. `icon` picks another `Icon`, `icon="none"`
+  none.
+- Its look is a class on it: none (the rule down its side, the default), `filled`, `outlined`.
+  One look for a deck reads as a system; mixing them on one slide reads as noise.
+- It is sized in `em`, as one piece: `Slide.fit` and the scales shrink it, and a `.text-*` class
+  on it, or on the columns around several, makes it smaller or larger.
+- One per slide is a callout; three on every slide is a second body. A slide that is all warnings
+  is a list.
+
+Every prop, the types and their parts: [Callout](../reference/components.md#callout); its tokens:
+[Callout](../reference/theme-tokens.md#callout).
+
 ## When it does not fit
 
 The canvas has a fixed size, so too much on a slide does not scroll: it is cut off at the bottom,

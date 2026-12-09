@@ -11,7 +11,7 @@ this: [the docs](index.md) are their manual, [the Arao skill](../skills/arao/) t
 | `composables/` | effects | small internal composables, one per file, that tie the state to the browser: the URL, other windows, keys, touch, the mouse, fullscreen |
 | `core/` | the pure how | plain modules with no Vue component state: sync, exporter, flip, image, icons, overflow |
 | `views/` | full screens | what a window shows: the deck's `AudienceView`, `PresenterView` and `ExportView`, and `DeckSelectorView`, the list of decks `createDeckApp` shows at `/` |
-| `components/` | what deck authors write | `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`; `internal/` holds the engine's own components, which no author names: `Stage` (the scaled canvas), `Controls`, `PresenterBar`, `Thumbnail` (a deck drawn as its cover) and `DeckCover` (a cover in the list); `directives/` holds `v-step` and `v-step-from` |
+| `components/` | what deck authors write | `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`, `Callout`; `internal/` holds the engine's own components, which no author names: `Stage` (the scaled canvas), `Controls`, `PresenterBar`, `Thumbnail` (a deck drawn as its cover) and `DeckCover` (a cover in the list); `directives/` holds `v-step` and `v-step-from` |
 | `addons/` | drawn over every slide | `ProgressBar`, `SlideNumber` |
 | `i18n/` | the UI's words | the engine's own text, one catalogue per language (`en.ts`, `es.ts`, `de.ts`, `fr.ts`, `it.ts`, `pl.ts`, `ja.ts`, `zh-Hans.ts`), and `i18n.ts`, the lookup: `t(key, ...values)` and `lang` ([Interface language](#interface-language)) |
 | `env.d.ts` | types | the shapes of the virtual modules the Vite plugin gives the engine (`virtual:arao/decks`, `…/images`, `…/themes`…) |
@@ -83,7 +83,8 @@ heading (else its title prop), which the card shows under the deck's title (its 
 ## Interface language
 
 Every word the engine itself shows (titles, aria-labels, placeholders, the toast, the presenter
-view, the list of decks, the notes pages' heads and step labels) comes from `t(key, ...values)`
+view, the list of decks, the notes pages' heads and step labels, a `Callout`'s type said to a
+screen reader) comes from `t(key, ...values)`
 (`i18n/i18n.ts`), never from a literal in a component. The language is picked once, when the
 module loads, from `navigator.languages`: the first with a catalogue (matched by its language
 subtag; Chinese by its script, so `zh-CN` is `zh-Hans` and `zh-TW` is skipped), else English. No
@@ -94,7 +95,8 @@ build fails when a catalogue lacks one of its keys, has one it has not, or has a
 has a function (`vite.config.js`, `catalogueError`); the types say the same: every catalogue
 `satisfies Catalogue`, the type of `en.ts`, and `t()` takes only its keys, with the values each
 message takes. The engine's UI says its language (`lang`
-on the controls, the presenter view, the toast, the list of decks), and gives back the page's
+on the controls, the presenter view, the toast, the list of decks, a `Callout`'s type word, inside
+a slide), and gives back the page's
 (`document.documentElement.lang`) to what is the deck's inside it: the slides, the notes, the
 titles. The notes pages' step labels are CSS (`content`): ExportView sets the message's parts
 before and after the number as private custom properties (`--_ar-from-step-before`…).
@@ -213,7 +215,7 @@ export views share, and the classes `v-step` sets.
 The library build concatenates it all into `dist/arao.css` in import order, and order decides
 between two rules of the same specificity on the same element. `plugin.ts` imports in that order
 and its header says why: `tokens.css`; the views (through `Deck`); `Snippet`, `Img` (with
-`Background`), `Slide`, `Icon`, `Notes`, `Agenda`, then `utilities.css`: `Img` before the utility
+`Background`), `Slide`, `Icon`, `Notes`, `Agenda`, `Callout` (after `Icon`, which it draws), then `utilities.css`: `Img` before the utility
 classes (the children of their columns clip `overflow-x`); `base.css` last (its step fade wins
 over Snippet's own transitions); the library build fails if `dist/arao.css` loses two of them (the
 `overflow-x` of an `Img` in a column of the utility classes, the step fade): `vite.config.js`,

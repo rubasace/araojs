@@ -52,7 +52,7 @@ export default defineConfig({
   checked when Vite starts, which fails on a mistake naming the file
   ([Your own keys](../guide/presenting.md#your-own-keys));
   `virtual:arao/icons` exports `icons` (`prefix:name` → `{ body, width, height }`, only the icons
-  the source uses, plus the `icons` option).
+  the source uses, plus the `icons` option and the five a `Callout` draws for its types).
 - It also keeps `araojs` out of Vite's dependency prebundling (it imports those virtual
   modules), prebundles what it imports (`vue`, `shiki`, `@vueuse/core`), and dedupes `vue`, so a
   linked copy of the library (`npm link`, `file:`) uses the project's Vue.

@@ -38,7 +38,7 @@ src/
   composables/      the effects (internal): useDeckSync, usePresenterWindow, useShortcuts, useSlideNumber, useKeyboard, useTouchGestures, useAutoHide, useFullscreen
   core/             plain modules: sync, exporter, image, icons, flip, shortcuts
   views/            full screens: AudienceView, PresenterView, ExportView; DeckSelectorView (createDeckApp's list of decks)
-  components/       what authors write: Deck, Slide, Background, Img, Icon, Snippet, Notes, Agenda
+  components/       what authors write: Deck, Slide, Background, Img, Icon, Snippet, Notes, Agenda, Callout
     internal/       the engine's components, which no author names: Stage (the scaled canvas), Controls, PresenterBar, Thumbnail, DeckCover (a deck's cover in the list)
   directives/       v-step and v-step-from (step.ts)
   addons/           ProgressBar, SlideNumber: things drawn over every slide
@@ -49,8 +49,10 @@ src/
                     CSS in its .vue file
 themes/             the built-in themes, one CSS file each, named as the theme (default.css names the defaults): the library's theme source (arao({ builtinThemes }) says which load)
 layouts/            the slide layouts, one CSS file each, named as the layout (cover, section, split, grid, quote, statement, overlay, caption, image-left, image-right): Slide has no code for any of them; a project's src/layouts adds or replaces some
-vite/               the Vite plugin (araojs/vite; icons.js resolves the icons; layout-docs.js and
-                    class-docs.js read the layouts' and the utility classes' doc comments)
+vite/               the Vite plugin (araojs/vite; icons.js resolves the icons; callout-types.js
+                    names a Callout's types and their icons, for Callout.vue and for the plugin,
+                    which always builds those in; layout-docs.js and class-docs.js read the
+                    layouts' and the utility classes' doc comments)
 bin/                the arao command (arao export, arao layouts: the layouts, then the utility classes)
 playground/         a tiny slides project on the library's source, for developing it
 scripts/            smoke.mjs (the smoke test), shots.mjs, hero-gif.mjs and theme-sheets.mjs (the docs' pictures)
