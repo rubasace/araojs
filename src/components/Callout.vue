@@ -11,11 +11,14 @@
        title   a line over its content, bold, in its colour (none by default: a deck says it in
                its own words and language)
        icon    an Icon's name ("lucide:rocket") instead of its type's, or none for no icon
-     Its type's word ("Warning:", in the reader's language: i18n/, as the engine's own words) is the
-     first thing in it, visually hidden (ar-callout-kind, the lang of its language): what its
-     colour and its icon show, said to a screen reader and kept in the PDF's text; its icon is
-     decorative (aria-hidden). Its title is a div, never a heading: a Callout never names its slide
-     (its first heading does), and a layout's rule for the headings of its blocks does not reach it.
+     Its type's word ("Warning:") is the first thing in it, visually hidden (ar-callout-kind, the
+     lang of its language): what its colour and its icon show, said to a screen reader and kept in
+     the PDF's text; its icon is decorative (aria-hidden). The word is the engine's own, in the
+     interface language (i18n/: the language of the browser that shows the deck, or exports it),
+     not the deck's. A title that already starts with that word ("Warning", "warning: the quota")
+     says it: the hidden word is left out, so it is not read twice. Its title is a div, never a
+     heading: a Callout never names its slide (its first heading does), and a layout's rule for
+     the headings of its blocks does not reach it.
      Each type's icon is written out in vite/callout-types.js, which the Vite plugin builds in
      whatever the project's source says. Its parts, each a class of its own (hooks for a theme's
      or a deck's CSS):
@@ -26,12 +29,12 @@
        ar-callout-icon                 the icon, in its colour
        ar-callout-content              its title (ar-callout-title) and the default slot
      Its look is a class on it: none (or rule) a rule down its side, faintly tinted; filled a
-     stronger tint, no rule; outlined a border, no tint; outlined and rule together a border with
-     the rule on its side. In development it warns about a type it does not know (and draws a
-     note), once per page. -->
+     stronger tint, no rule; outlined a border, no tint. With rule, filled and outlined keep their
+     tint or their border and add the rule on its side. In development it warns about a type it
+     does not know (and draws a note), once per page. -->
 <template>
   <div :class="['ar-callout', `ar-callout-${kind}`]">
-    <span class="ar-callout-kind" :lang="lang">{{ word }}</span>
+    <span class="ar-callout-kind" :lang="lang" v-if="!titleSaysIt">{{ word }}</span>
     <div class="ar-callout-inner">
       <Icon v-if="iconName" class="ar-callout-icon" :name="iconName" />
       <div class="ar-callout-content">
@@ -82,6 +85,16 @@ const WORDS: Record<CalloutType, MessageKey> = {
 // a type it does not know is drawn as a note (and warns, below)
 const kind = computed<CalloutType>(() => (CALLOUT_TYPES.includes(props.type) ? props.type : 'note'))
 const word = computed(() => t(WORDS[kind.value]))
+// the title starts with that word, in any case ("Warning", "warning: the quota", not "Warnings"):
+// it says it already. The word without its colon ("Warning:", "Remarque :", "警告："); compared in
+// the interface language, which is the word's (a title in the deck's language, if another, is
+// not recognised: "Advertencia" in an English browser)
+const titleSaysIt = computed(() => {
+  const fold = (s: string) => s.normalize('NFC').toLocaleLowerCase(lang)
+  const said = fold(word.value.replace(/[\s:：]+$/u, ''))
+  const title = fold((props.title ?? '').trim())
+  return said !== '' && title.startsWith(said) && !/^[\p{L}\p{N}]/u.test(title.slice(said.length))
+})
 // its icon: the one given, none for none, else its type's
 const iconName = computed(() => {
   const given = (props.icon ?? '').trim()
@@ -99,8 +112,8 @@ if (import.meta.env.DEV) watchEffect(() => {
 /* Its look, in any slide: a box in its type's colour, its icon beside its content, its title over
    it. Every size is in em, of its text (the block's it is in), so it is one piece: a text-* class
    on it makes all of it larger or smaller, and Slide.fit and the scales shrink it with the rest of
-   what they are on (its icon is 1em, no px). Tokens (tokens.css), each with its default (a theme
-   sets them, the project's :root, a slide or one Callout in its style):
+   what they are on (its icon is 1.1em wide and a line tall, no px). Tokens (tokens.css), each
+   with its default (a theme sets them, the project's :root, a slide or one Callout in its style):
      --ar-callout-note          a note's colour (--ar-muted)
      --ar-callout-tip           a tip's (a green mixed with the text colour)
      --ar-callout-key           a key's (--ar-accent mixed with the text colour)
@@ -109,7 +122,7 @@ if (import.meta.env.DEV) watchEffect(() => {
      --ar-callout-pad           its padding (.55em .8em)
      --ar-callout-radius        its corners (2 x --ar-radius; the rule's side square)
      --ar-callout-tint          how much of its colour fills it, with the rule (7%)
-     --ar-callout-fill          … in Callout.filled (14%)
+     --ar-callout-fill          … in Callout.filled (12%)
      --ar-callout-rule-width    the rule down its side (.14em)
      --ar-callout-border-width  Callout.outlined's border (.05em)
    A type's colour is its rule or border, its icon, its title, and its tint (that colour over
@@ -117,12 +130,17 @@ if (import.meta.env.DEV) watchEffect(() => {
    colours that are other tokens are read through a private --_ar-callout-… (tokens.css), and the
    type's own through --_ar-callout, set on the box. A colour mixed with currentColor is worked out
    where it is drawn: dark on a light slide, light on a dark one. On a section, whose background
-   is the accent, the section sets every type's colour to its text colour (layouts/section.css):
-   its icon and its type's word still say which it is.
-   (0,2,0) under .ar-slide: a theme's or a deck's rule as specific, loaded after this file, wins.
-   Its surface (padding, border, corners, fill) is the look (!important): it wins over a layout's
-   rule for its own blocks (a Callout that is a block of grid, a side of split: their padding,
-   their cards, split's divider). Its arrangement is on ar-callout-inner, which no layout styles,
+   is the accent, the section sets every type's colour to its text colour, and its tint and fill
+   to none: any tint of that colour over the accent would bring its text closer to its background
+   (layouts/section.css). Its rule or its border still draws the box (a filled one has neither:
+   its icon and its text), and its icon and its type's word still say which it is.
+   (0,2,0) under .ar-slide: a theme's or a deck's rule as specific, loaded after this file, wins,
+   but not over its surface (padding, border, corners, fill), which is the look and !important: a
+   theme or a deck changes that through the tokens (or with an !important rule of its own). So
+   it wins over a layout's rule for its own blocks (a Callout that is a block of grid, a side of
+   split: their padding, their cards, split's divider). Its margin is the opposite, in a :where
+   (no specificity): any rule wins, a layout's or a utility class's (split sets it on a right-hand
+   side: layouts/split.css). Its arrangement is on ar-callout-inner, which no layout styles,
    so the box may be laid out as a layout lays out its blocks (a flex column) and still look the
    same; and its display is not !important, so v-step.collapse still hides it. */
 .ar-slide .ar-callout-note { --_ar-callout: var(--_ar-callout-note); }
@@ -184,6 +202,8 @@ if (import.meta.env.DEV) watchEffect(() => {
 .ar-slide .ar-callout-content > :last-child { margin-bottom: 0; }
 
 /* straight in a centred slide's body (Slide.center), as wide as its content, in the middle: its
-   box is its text's, not the slide's width */
-.ar-slide.center > .ar-body > .ar-callout { align-self: center; }
+   box is its text's, not the slide's width. Not one with a Snippet in it: a Snippet measures no
+   width of its own (container-type: inline-size, Snippet.vue), so the code would be as narrow as
+   the title; that one takes the body's width, the window centred in it (up to --ar-code-width) */
+.ar-slide.center > .ar-body > .ar-callout:not(:has(.ar-snippet)) { align-self: center; }
 </style>

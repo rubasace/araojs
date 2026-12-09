@@ -158,6 +158,13 @@ Deck
 - Its type gives its colour, its icon and the word a screen reader says first; it shows no word of
   its own: a `title` says it in the deck's language. `icon` picks another `Icon`, `icon="none"`
   none.
+- That word is in the engine's language, not the deck's: the language of the browser that shows
+  the deck, or of the machine that runs `arao export` for the PDF's text
+  ([Interface language](presenting.md#interface-language)). A deck in Spanish read in an English
+  browser says "Warning:" before its title. A title that starts with the word in that language
+  (`title="Warning"`) says it already, and the hidden word is left out.
+- On a `section` slide it takes the section's text colour, with no tint and no fill: the rule or
+  the outlined look keeps a box there; a `filled` one is its icon and its text.
 - Its look is a class on it: none (the rule down its side, the default), `filled`, `outlined`.
   One look for a deck reads as a system; mixing them on one slide reads as noise.
 - It is sized in `em`, as one piece: `Slide.fit` and the scales shrink it, and a `.text-*` class

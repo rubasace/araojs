@@ -152,7 +152,7 @@ draws with, are the tokens above or proportions of them, never literals
 | `--ar-layout-section-footer` | `footer` | `none` | the deck's footer on sections |
 | `--ar-layout-split-columns` | `columns` | `1fr 1fr` | the two sides' widths (the body's two children), left to right, as CSS grid columns |
 | `--ar-layout-split-gap` | `gap` | `--ar-gap-lg` | the space between them |
-| `--ar-layout-split-divider` | `divider` | `none` | a line between them, as a CSS border (`2px solid currentColor`) |
+| `--ar-layout-split-divider` | `divider` | `none` | a line between them, as a CSS border (`2px solid currentColor`); none beside a right-hand side that is a `Callout` |
 | `--ar-layout-grid-columns` | `columns` | balanced by the count | blocks per row, whatever their count |
 | `--ar-layout-grid-rows` | `rows` | none | how many rows, whatever the count: a row holds the count divided by it, rounded up (up to 24 blocks; `columns` wins) |
 | `--ar-layout-grid-max-columns` | `max-columns` | `5` | the most blocks in a row: 13 and more wrap there, no balanced row is wider |
@@ -243,7 +243,9 @@ marks no state, whatever these say.
 transparent); its text keeps the text colour. Its sizes are in `em`, of its text, so `Slide.fit`,
 the scales and a `.text-*` class on it size it whole; a length in px stays as given. On a
 `section` slide, whose background is the accent, the section sets the five colours to its text
-colour: change them for `.layout-section`, as `--ar-title-color`. A theme whose accent is close
+colour, and `--ar-callout-tint` and `--ar-callout-fill` to `0%` (a tint of its text colour over
+the accent would lower its text's contrast): change them for `.layout-section`, as
+`--ar-title-color`. A theme whose accent is close
 to one of the fixed hues changes that type's colour (`folio`, whose accent is a vermilion, draws
 `danger` in a wine red).
 
@@ -262,7 +264,9 @@ to one of the fixed hues changes that type's colour (`folio`, whose accent is a 
 | `--ar-callout-border-width` | `.05em` | `Callout.outlined`'s border (transparent in the other looks, so the three are one size) |
 
 The defaults keep its title at 4.5:1 or more on its box, in each look, in every built-in theme; a
-colour of your own should too (its icon needs 3:1).
+colour of your own should too (its icon needs 3:1). On a `section`, with no tint, its title and
+text have the section's own contrast, its text colour on the accent: 4.5:1 or more in every
+built-in theme but `default`, whose white on its blue is 4.1:1, a section's own.
 
 ```css
 [data-theme="venue"] {

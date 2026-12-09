@@ -94,9 +94,10 @@ addEventListener('keydown', (e) => console.log({ key: e.key, code: e.code }))
 ### Interface language
 
 The engine's own text (the controls' tooltips, the jump menu, the presenter view, the list of
-decks, the notes pages of the export) follows the browser's language: the first of the reader's
-preferred languages (`navigator.languages`) among English, Spanish, German, French, Italian,
-Polish, Japanese and Simplified Chinese, else English. A regional variant counts as its language
+decks, the notes pages of the export, the type word a `Callout` says to a screen reader) follows
+the browser's language: the first of the reader's preferred languages (`navigator.languages`)
+among English, Spanish, German, French, Italian, Polish, Japanese and Simplified Chinese, else
+English. A regional variant counts as its language
 (`es-MX` is Spanish; `zh-CN` and `zh-SG` are Simplified Chinese, while `zh-TW` falls through
 to the next preferred language). There is no option and no switcher. What the slides say is
 yours: nothing in a deck is translated. `arao export` prints the notes pages in the language of

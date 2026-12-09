@@ -752,7 +752,8 @@ export interface LibraryLayouts {
    *
    * Parameters (attributes):
    * - `columns`: the two sides' widths, left to right, as CSS grid columns (default `1fr 1fr`)
-   * - `divider`: a line between them, as a CSS border (`2px solid currentColor`; default `none`)
+   * - `divider`: a line between them, as a CSS border (`2px solid currentColor`; default
+   *   `none`); none beside a right-hand side that is a `Callout`: its box's edge is the line
    * - `gap`: the space between them (default `--ar-gap-lg`)
    *
    * @example
@@ -778,7 +779,8 @@ export interface LibraryLayouts {
      *
      * Parameters (attributes):
      * - `columns`: the two sides' widths, left to right, as CSS grid columns (default `1fr 1fr`)
-     * - `divider`: a line between them, as a CSS border (`2px solid currentColor`; default `none`)
+     * - `divider`: a line between them, as a CSS border (`2px solid currentColor`; default
+     *   `none`); none beside a right-hand side that is a `Callout`: its box's edge is the line
      * - `gap`: the space between them (default `--ar-gap-lg`)
      *
      * @example
@@ -801,7 +803,8 @@ export interface LibraryLayouts {
      */
     columns?: string
     /**
-     * a line between them, as a CSS border (`2px solid currentColor`; default `none`)
+     * a line between them, as a CSS border (`2px solid currentColor`; default `none`); none beside
+     * a right-hand side that is a `Callout`: its box's edge is the line
      *
      * `--ar-layout-split-divider`
      */

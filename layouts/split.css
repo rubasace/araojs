@@ -15,7 +15,8 @@
  *     p One starter, one version.
  * @param columns  the two sides' widths, left to right, as CSS grid columns (default `1fr 1fr`)
  * @param gap      the space between them (default `--ar-gap-lg`)
- * @param divider  a line between them, as a CSS border (`2px solid currentColor`; default `none`)
+ * @param divider  a line between them, as a CSS border (`2px solid currentColor`; default `none`);
+ *                 none beside a right-hand side that is a `Callout`: its box's edge is the line
  */
 
 /* Its tokens, --ar-layout-split-<thing>, each a @param above (a theme, the project's :root or one
@@ -61,6 +62,10 @@
 .layout-split > .ar-body > .ar-snippet:nth-child(2n of :not([hidden])) {
   padding-left: calc(var(--_ar-split-gap) / 2 + var(--ar-code-shadow-room));
 }
+/* a Callout that is a right-hand side is a box of its own (Callout.vue: its padding and its
+   border win over the divider's): it starts at its column, the whole gap before it, and draws no
+   divider (its edge is the line). Inside a div side, the divider is drawn as on any side */
+.layout-split > .ar-body > .ar-callout:nth-child(2n of :not([hidden])) { margin-left: 0; }
 /* a side's heading: an h3 its content starts with */
 .layout-split > .ar-body > :not([hidden]) > h3:first-child {
   margin: 0 0 .5em;
