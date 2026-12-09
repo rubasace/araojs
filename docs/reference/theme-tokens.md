@@ -124,13 +124,17 @@ it.
 | `--ar-table-head-case` | `uppercase` | their `text-transform`: `uppercase`, `none`, `capitalize` |
 | `--ar-table-head-tracking` | `.06em` | their `letter-spacing` (a theme that drops the capitals sets it to `0`) |
 | `--ar-table-head-rule` | `2px solid` the header's colour | the strong line under the header and over a `tfoot` (a CSS `border`) |
-| `--ar-table-stripe` | the text colour at 5 % | the band of every other body row of `table.striped` (a table without the class has none) |
+| `--ar-table-stripe` | the text colour at 5 % | the band of every other body row of `table.striped` (a table without the class has none; see below) |
 | `--ar-table-surface` | the text colour at 5 % over `--ar-bg` | the card of `table.boxed` (a CSS background) |
 | `--ar-table-highlight` | `--ar-accent` at 13 % | behind a highlighted row, cell or column (`.highlight`, `table.highlight-<n>`) |
 | `--ar-table-highlight-color` | `--ar-accent` | the text of a highlighted column's header (its other cells keep theirs) |
 | `--ar-table-yes` | `--ar-accent` | the check mark of `td.yes` |
 | `--ar-table-no` | `--ar-muted` | the cross of `td.no` |
 | `--ar-table-partial` | `--ar-accent` | the half-filled circle of `td.partial` |
+
+`--ar-table-stripe` bands only `table.striped`. Up to 0.5, a theme or a deck that set it banded
+every table: to keep that look, add `.striped` to those tables. A theme cannot do it for them; the
+built-in ones that set it (meridian, aurora, carbon) band only `table.striped` now.
 
 On a `section` slide, whose background is the accent, the section draws what a table draws in the
 accent (the marks of `yes` and `partial`, a highlight, a highlighted column's header) in its text

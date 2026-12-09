@@ -755,6 +755,10 @@ A variant is a class on the `table`, one of them, and `compact` with any:
 Two of them together add up: `table.lined.striped` has the hairlines over the bands,
 `table.boxed.striped` the bands on the card.
 
+`--ar-table-stripe` is the band of `table.striped` only. Up to 0.5, a theme or a deck that set it
+banded every table: to keep that look, add `.striped` to those tables (a theme cannot add it for
+them).
+
 The marks, on a row, a cell, or the table:
 
 | Class | On | Effect |
