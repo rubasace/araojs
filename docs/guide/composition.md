@@ -49,8 +49,53 @@ const pillars = [
 | a picture beside the text | `image-left`, `image-right` |
 | a picture and its caption | `caption` |
 | text over a picture | `overlay` |
-| a quote; one phrase or figure | `quote`; `statement` |
+| a quote; one phrase or figure | `quote`; `statement` ([Key figures](#key-figures)) |
 | one thing in the middle | `Slide.center`, or `statement` |
+
+## Key figures
+
+A figure a talk lives on ("98.6 % uptime", "−42 % p95 latency", "€1.2M saved") is a `Stat`: the
+number set big, what it is under it, how it changed, in a colour that says better or worse, and
+where it comes from.
+
+<!-- example:stat -->
+
+```vue
+<template lang="pug">
+Deck
+  Slide.middle
+    h2 Q3 in numbers
+    .cols-3
+      Stat(value="120" unit="ms" label="p95 latency, checkout" delta="−42 ms" good="down") vs Q2, at the edge
+      Stat(value="€1.2M" label="Revenue" delta="+12%") Finance, Q3 report
+      Stat(value="98.6%" label="Uptime" delta="0.0 pt" trend="flat") Status page, last 90 days
+</template>
+```
+
+<!-- /example -->
+
+![The stat example](../assets/shots/stat.png)
+
+| The slide says | Write |
+|---|---|
+| one figure or phrase, and a line under it | `statement`: the figure is the slide's title (`h2 90 %`), the line a `p` after it |
+| one figure, with its label, its change or its source | `Slide.center` and one `Stat`; larger: `.text-lg` on it, and `--ar-stat-size` in its `style` for the figure alone |
+| two to four figures side by side | a `Stat` each, in `.cols` or `.cols-3`: the figures on one line, the labels on another; `Slide.middle` when they are all the slide says |
+| figures beside the text that explains them | `split`, a `.stack` of `Stat`s as one side |
+| figures as blocks, each with its icon | `grid`, a `div` per figure: its `Icon`, then its `Stat` |
+
+- The delta's sign is its trend (`+12%` up, `−42 ms` down), and its colour follows from `good`,
+  which way is better: up by default, `good="down"` for a latency, a cost, an error rate,
+  `good="none"` for neither. A flat change is `trend="flat"`, in the muted colour.
+- Its look is a class on it: none (or `plain`) the figure on the slide, `card` on a surface, `bar`
+  under a rule in the accent, `card bar` both. One look for every figure of a slide.
+- It is sized in `em`, as one piece: `Slide.fit` and the scales shrink it with the rest, and a
+  `.text-*` class on it, or on the columns around several, makes it smaller or larger. Four cards
+  in a row: `.cols-4.text-sm`.
+- No count-up: a figure is there or not. `v-step` reveals one at a time.
+
+Every prop, its parts and their classes: [Stat](../reference/components.md#stat); its tokens:
+[Stat](../reference/theme-tokens.md#stat).
 
 ## Inside a block: utility classes
 

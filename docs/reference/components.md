@@ -5,7 +5,7 @@ Every component a deck writes: their props, slots and rules. Sizes are canvas px
 slots and directives work in an HTML template ([Pug or HTML](../guide/concepts.md#pug-or-html)).
 
 Globally registered: `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`,
-and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
+`Stat`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
 by hand from `'araojs'`: the [addons](#addons) (`ProgressBar`, `SlideNumber`) and the
 [composables](composables.md) (`useDeck`, `useSlide`).
 
@@ -21,7 +21,7 @@ it, `vue-tsc` and the editor skip Pug templates.
 
 Contents: [Deck](#deck) · [Slide](#slide) · [Background](#background) ·
 [Utility classes](#utility-classes) · [Img](#img) · [Icon](../guide/icons.md) · [Snippet](#snippet) ·
-[Notes](#notes) · [Agenda](#agenda) · [Addons](#addons)
+[Notes](#notes) · [Agenda](#agenda) · [Stat](#stat) · [Addons](#addons)
 
 ## Deck
 
@@ -444,6 +444,100 @@ Slide
 Slide(layout="section")
   h1 What comes next
 ```
+
+## Stat
+
+A key figure, in a block of its own: the number set big, what it is under it, how it changed, and
+a source. One in any slide; a row of two to four in columns (`.cols`, `.cols-3`), the blocks of a
+`grid`, a stack on a side of `split`, or one alone in a centred slide. A whole slide that is one
+figure and a line under it is the `statement` layout instead ([Key figures](../guide/composition.md#key-figures)).
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `value` | String or Number | required | the figure, as written (`"98.6%"`, `"€1.2M"`, `"3×"`; `:value="n"` for a number): big, bold, in the heading font, its digits of one width (tabular) and of capital height (lining) |
+| `unit` | String | none | a unit after it, at half its size, on its baseline (`unit="ms"`, `unit="%"`, `unit="k"`); written in `value` instead, it is the figure's size |
+| `label` | String | none | what it is, under it |
+| `delta` | String or Number | none | how it changed, as written (`"+12%"`, `"−42 ms"`, `"+0.4 pt vs Q2"`): its sign is its trend, and what a screen reader and the PDF's text say |
+| `trend` | `up`, `down`, `flat`, `none` | the delta's sign | which way it went, for its mark: `+` up; `−`, `-` or `–` down; `±` flat; no sign, none. Given, it wins (`trend="flat"` for `"0.0 pt"`; `none` for no mark) |
+| `good` | `up`, `down`, `none` | `up` | which way is better, for its colour: `down` for a latency, a cost, an error rate; `none` for neither (a headcount) |
+
+The default slot is the caption: a source, a period, a footnote, small and muted under the rest
+(`Stat(value="€1.2M" label="Revenue") Finance, Q3 report`). It may hold markup (a link, an
+`em`); a slot, not a prop, for that.
+
+Its parts, top to bottom, each with a class of its own (`ar-stat-…`, hooks for a theme's or a
+deck's CSS):
+
+| Part | Class | |
+|---|---|---|
+| the figure | `ar-stat-value` | `--ar-stat-size`, in the figure's colour; its unit `ar-stat-unit` |
+| the label | `ar-stat-label` | in the text colour (`--ar-stat-label-color`) |
+| the delta | `ar-stat-delta` | smaller, semibold; a mark before it, `ar-stat-mark`, drawn in CSS: a triangle up or down, a bar for flat. One of `ar-stat-up`, `ar-stat-down`, `ar-stat-flat` (none without a trend), and one of `ar-stat-good`, `ar-stat-bad`, `ar-stat-neutral`, its colour |
+| the caption | `ar-stat-caption` | the default slot, small, in `--ar-muted` |
+
+The colour says better or worse, not up or down: a trend the way `good` says is good
+(`--ar-stat-good`, a green), the other way bad (`--ar-stat-bad`, a red); flat, no trend, or
+`good="none"`, neutral (`--ar-stat-neutral`, the muted colour). A latency that went down:
+`Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down")`, in green.
+
+Its look, a class on it:
+
+| Class | Look |
+|---|---|
+| none, or `plain` | the figure and its label on the slide, nothing around them: the default (`plain` says so, whatever the default becomes) |
+| `card` | on a surface: a faint fill of its text colour, padded, rounded (`--ar-stat-card-*`) |
+| `bar` | under a rule in the accent, across its width (`--ar-stat-bar-*`) |
+| `card bar` | both: a card with the rule along its top |
+
+```pug
+Slide.middle
+  h2 Q3 in numbers
+  .cols-3
+    Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down") vs Q2
+    Stat(value="€1.2M" label="Revenue" delta="+12%" v-step="2") Finance, Q3 report
+    Stat(value="98.6%" label="Uptime" delta="0.0 pt" trend="flat" v-step="3") Status page
+
+Slide.center
+  h2 Since the move to the platform
+  Stat.text-lg(value="3×" label="faster from merge to production" style="--ar-stat-size: 4.4em")
+
+Slide
+  h2 Cost
+  .cols-3
+    Stat.card(value="€84k" label="Cloud, a month" delta="−9%" good="down")
+    Stat.card.bar(value="€1.2M" label="Saved this year" delta="+€300k vs plan")
+    Stat.bar(value="31" label="Services moved" delta="+12")
+```
+
+- Every size in it is in `em`, of its own text (the text of the block it is in): it is one piece.
+  A `.text-sm`, `.text-lg` or `.text-xl` on it makes all of it smaller or larger; `--ar-stat-size`
+  in its `style` makes the figure alone larger (a hero figure, above). `Slide.fit` and the scales
+  shrink it with the rest of what they are on.
+- In columns the figures sit on one line and the labels on another, whatever the units and the
+  looks of the same kind: keep each label to one line so the deltas line up too. A `.row` centres
+  its children top to bottom, which a Stat with a delta and one without would not share: use
+  `.cols`. Alone in the body of a `Slide.center`, it is as wide as its content, in the middle (a
+  card's surface and a bar's rule are its, not the slide's).
+- A figure does not wrap: one wider than its column is cut at the column's edge, and the overflow
+  warning says so. Three in a row hold figures of six characters (`"€12.4M"`, `"99.95%"`), four
+  (`.cols-4`) of five (`"98.6%"`, `"€1.2M"`); four cards leave less room: `.cols-4.text-sm` makes
+  the four a size smaller, and they hold five again. Longer: `Slide.fit`, a unit (`value="12.4"
+  unit="M"`), or fewer columns.
+- The mark is decorative (`aria-hidden`, no text in the PDF): the delta's sign says the trend.
+  In development, a `trend` whose delta has no sign, or one that contradicts its sign, warns, as
+  do a `trend` or a `good` it does not know. The colour says better or worse to those who see it;
+  the label and the sign say what changed and how, in text. A hyphen starting the value or the
+  delta is drawn as a minus sign (`-42` shows `−42`).
+- On a `section`, whose background is the accent, the delta and the bar take the section's text
+  colour (a green, a red or the accent would not read there): the sign and the mark still say
+  which way it went. Over a picture (`overlay`), the green and the red are mixed with the light
+  text colour, and read on the scrim.
+- Its parts are `div`s, never a heading: a Stat never names its slide (start the slide with its
+  `h2`), and a layout's rule for the paragraphs of its blocks (a block of `grid`'s `p`) does not
+  restyle it. Not for the `statement` layout, which sets its first block as the statement: there,
+  write the figure as the slide's title.
+- No count-up, no animation: `v-step` on it reveals it like any block (`Stat(v-step="2")`).
+- Its tokens: [Stat](theme-tokens.md#stat).
 
 ## Addons
 

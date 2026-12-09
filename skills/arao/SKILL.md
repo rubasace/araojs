@@ -74,7 +74,7 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
   layouts` prints the layouts, then every class, each described. One class it does not print,
   being `Agenda`'s: `ol.agenda`, a hand-written agenda in `Agenda`'s big numbered rows, with
   no state.
-- Global in templates: `Deck Slide Background Img Icon Snippet Notes Agenda`, `v-step`,
+- Global in templates: `Deck Slide Background Img Icon Snippet Notes Agenda Stat`, `v-step`,
   `v-step-from`. Addons (`ProgressBar`, `SlideNumber`) and composables (`useDeck`, `useSlide`)
   are imported from `'araojs'` in `<script setup>`.
 
@@ -106,6 +106,16 @@ Do:
   `--ar-agenda-*` tokens). `Agenda(:current="2")` or `Agenda(current="<title>")` forces the
   current one (announcing the next part); `Agenda(:current="false")` keeps the seen ones marked but highlights none as current; `Agenda(:highlight="false")` marks none (bound: Pug
   drops `highlight=false`). A hand-written one: `ol.agenda`, the same rows with no state.
+- A key figure ("98.6% uptime", "−42 ms p95", "€1.2M saved") is a `Stat`:
+  `Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down") vs Q2` (the text
+  after it is its caption, a source). Write the sign in `delta`: it is the trend (its mark is
+  decorative) and what the PDF's text says; `good="down"` when lower is better (latency, cost),
+  so the colour means better or worse; `trend="flat"` for no change. Two to four in `.cols` /
+  `.cols-3` (figures and labels line up; four cards: `.cols-4.text-sm`), a `.stack` of them as a
+  side of `split`, one per block of `grid`, one alone in `Slide.center` (larger: `.text-lg`, and
+  `style="--ar-stat-size: 4.4em"` for the figure). Its look is a class on it, which `npx arao
+  layouts` does not print: none or `.plain`, `.card`, `.bar`. A figure and one line as the whole
+  slide stays `statement` (never a `Stat` in it).
 - Start every slide with its heading (`h2`): the first heading names the slide in the jump
   menu, presenter view and notes pages, and there is no other way to name it. Something before it
   (a kicker line) makes it body: use `template(#title)` for a richer header.

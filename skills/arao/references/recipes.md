@@ -8,6 +8,7 @@ mental model in SKILL.md). Every prop and slot: `docs/reference/components.md`; 
 
 - Skeleton (Pug and HTML)
 - Title slide, section divider
+- Key figures (Stat): a row of KPIs, one hero figure
 - Bullet reveal, step variants, reusable steps
 - Code walkthrough, inline code
 - Image + text, background image, plain colour
@@ -153,6 +154,29 @@ Slide                           //- the section slides' titles, done / current /
 //- Agenda(:current="false") keeps the seen ones marked, no current highlighted;
 //- Agenda(:highlight="false") marks no state
 ```
+
+## Key figures: a row of KPIs, one hero figure (Stat)
+```pug
+Slide.middle                    //- the row alone on the slide: in the middle
+  h2 Q3 in numbers
+  .cols-3                       //- figures on one line, labels on another
+    Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down") vs Q2
+    Stat(value="€1.2M" label="Revenue" delta="+12%" v-step="2") Finance, Q3 report
+    Stat(value="98.6%" label="Uptime" delta="0.0 pt" trend="flat" v-step="3") Status page
+Slide.center
+  h2 Since the move to the platform
+  Stat.text-lg(value="3×" label="faster from merge to production" style="--ar-stat-size: 4.4em")
+Slide
+  h2 Cost
+  .cols-4.text-sm               //- four cards: a size smaller, or the figures do not fit
+    Stat.card(value="€84k" label="Cloud, a month" delta="−9%" good="down")
+    Stat.card(value="31" label="Services moved" delta="+12")
+    Stat.card(value="4" label="Teams" delta="0" trend="flat")
+    Stat.card(value="€1.2M" label="Saved" delta="+€300k vs plan")
+```
+The delta's sign is its trend (`+` up, `−` down; its mark is decorative); `good="down"` makes a
+fall green, `good="none"` neither. Looks: none or `.plain`, `.card`, `.bar`, `.card.bar`. A
+figure and a line as the whole slide: the `statement` layout.
 
 ## Three columns: the grid layout
 When columns are the whole slide, that is a layout: `split` for two sides, `grid` for blocks.
