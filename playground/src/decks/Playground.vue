@@ -123,6 +123,79 @@ Deck
           li Code beside a list
           li.muted Each centred in its column
 
+  //- cards (utilities.css, Cards): a surface for one block, straight in columns, each look a step
+  Slide
+    h2 Cards
+    .cols-4
+      .card(v-for="(c, i) in cardLooks" :key="c.name" :class="c.look" v-step="i + 1")
+        Icon(:name="c.icon" size="64")
+        h3 {{ c.name }}
+        p.text-sm {{ c.what }}
+
+  //- three plans, the one recommended an accent card, a badge on top of it
+  Slide
+    h2 Plans
+    .cols-3
+      .card(v-for="p in plans" :key="p.name" :class="{ accent: p.recommended }")
+        span.badge.accent(v-if="p.recommended") Recommended
+        h3 {{ p.name }}
+        p
+          span.text-xl {{ p.price }}
+          br
+          span.text-sm.muted {{ p.per }}
+        ul.text-sm
+          li(v-for="f in p.features" :key="f") {{ f }}
+
+  //- cards as the blocks of grid (its rows, its icons), elevated; a badge in a heading
+  Slide(layout="grid")
+    h2 The team
+    .card.elevated(v-for="m in team" :key="m.name")
+      Icon(:name="m.icon")
+      h3 {{ m.name }} #[span.badge.accent(v-if="m.badge") {{ m.badge }}]
+      p {{ m.role }}
+
+  //- cards as split's sides (its divider gives way to them), an icon beside its text in a row
+  Slide(layout="split" divider="2px solid color-mix(in srgb, currentColor 20%, transparent)")
+    h2 Two cards side by side
+    .card.outlined
+      h3 Before
+      .stack.gap-sm
+        .row
+          Icon.muted(name="lucide:clock" size="56")
+          p.grow Two days to set up a talk
+        .row
+          Icon.muted(name="lucide:files" size="56")
+          p.grow A slide file per talk
+        .row
+          Icon.muted(name="lucide:paintbrush" size="56")
+          p.grow Its look, slide by slide
+    .card.accent(v-step="2")
+      h3 After
+      .stack.gap-sm
+        .row
+          Icon.accent(name="lucide:zap" size="56")
+          p.grow One command to start
+        .row
+          Icon.accent(name="lucide:file-code" size="56")
+          p.grow One Vue file per talk
+        .row
+          Icon.accent(name="lucide:palette" size="56")
+          p.grow Its look, the theme's
+
+  //- badges (utilities.css, Badges): in the title, in text, in a table's cells
+  Slide
+    h2 Release 2.0 #[span.badge.accent New]
+    p The exporter #[span.badge Beta] writes a page per step; the presenter view #[span.badge.outlined Preview] shows the next one.
+    table
+      thead
+        tr
+          th Feature
+          th Status
+      tbody
+        tr(v-for="s in statuses" :key="s.name")
+          td {{ s.name }}
+          td: span.badge(:class="s.look") {{ s.status }}
+
   Slide
     h2 A table
     table
@@ -179,6 +252,33 @@ const zones = [
   { name: 'Header', what: 'The heading the slide starts with, and its subtitle' },
   { name: 'Body', what: 'Everything else, from the top unless the slide or the theme says otherwise' },
   { name: 'Footer', what: 'The deck’s #footer, on every slide but covers and sections' },
+]
+
+const cardLooks = [
+  { look: '', icon: 'lucide:square', name: 'Flat', what: 'The default: a faint fill of the text colour' },
+  { look: 'outlined', icon: 'lucide:square-dashed', name: 'Outlined', what: 'An edge, no fill' },
+  { look: 'elevated', icon: 'lucide:layers', name: 'Elevated', what: 'A lighter sheet with a shadow' },
+  { look: 'accent', icon: 'lucide:star', name: 'Accent', what: 'The one that stands out' },
+]
+
+const plans = [
+  { name: 'Starter', price: '$0', per: 'forever', features: ['One deck', 'PDF export', 'Built-in themes'] },
+  { name: 'Team', price: '$12', per: 'per seat / month', recommended: true, features: ['Every deck', 'A theme of your own', 'Presenter view'] },
+  { name: 'Enterprise', price: 'Custom', per: 'billed yearly', features: ['Single sign-on', 'Audit log', 'Support'] },
+]
+
+const team = [
+  { icon: 'lucide:compass', name: 'Ana Ruiz', role: 'Product', badge: 'Lead' },
+  { icon: 'lucide:code', name: 'Leo Martín', role: 'Engineering' },
+  { icon: 'lucide:palette', name: 'Mia Costa', role: 'Design' },
+]
+
+const statuses = [
+  { name: 'PDF export', status: 'Shipped', look: 'accent' },
+  { name: 'Presenter view', status: 'Beta', look: '' },
+  { name: 'Themes from packages', status: 'Preview', look: 'outlined accent' },
+  { name: 'Live polls', status: 'Planned', look: 'outlined' },
+  { name: 'Slide sorter', status: 'Dropped', look: 'muted' },
 ]
 </script>
 

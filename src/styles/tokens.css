@@ -135,6 +135,28 @@
   --ar-progress-duration: .35s;
   --ar-slide-number-size: 24px;      /* SlideNumber */
 
+  /* ---- cards and badges (utilities.css: .card, .badge) ---- */
+  --ar-card-pad: .9em 1em;           /* a card's padding (em: of its text, so fit and the scales
+                                        shrink it with the rest) */
+  --ar-card-bg: color-mix(in srgb, currentColor 6%, transparent);
+                                     /* a card's fill (.card, .card.flat): its text colour, faint,
+                                        so it reads on any background, a section's too */
+  --ar-card-border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
+                                     /* .card.outlined's edge, a CSS border */
+  --ar-card-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 16px 22px -16px rgba(0, 0, 0, .4);
+                                     /* .card.elevated's shadow: below it, hardly to its sides (a
+                                        blur little more than the spread it is pulled in by), so
+                                        that a box around it that clips its sides (a column, a side
+                                        of split) cuts nothing that shows */
+  /* --ar-card-radius, --ar-card-surface, --ar-card-accent-bg, --ar-card-accent-border: below */
+  --ar-badge-size: .65em;            /* a badge's text (em: of the text around it, a heading's in
+                                        a heading) */
+  --ar-badge-pad: .1em .6em;         /* its padding (em: of its own text) */
+  --ar-badge-radius: 1em;            /* its corners: more than half its height, a pill */
+  --ar-badge-bg: color-mix(in srgb, currentColor 14%, transparent);
+                                     /* .badge's fill: its text colour, light */
+  /* --ar-badge-accent-color: below */
+
   /* ---- the deck's own interface, outside the canvas, in window px ---- */
   --ar-ui-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --ar-ui-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -260,6 +282,17 @@
   --_ar-subtitle-size: var(--ar-subtitle-size, calc(var(--ar-title) * .45));
   --_ar-subtitle-color: var(--ar-subtitle-color, var(--ar-muted));
   --_ar-highlight: var(--ar-highlight, color-mix(in srgb, var(--ar-accent) 25%, transparent));
+  /* cards and badges (utilities.css):
+       --ar-card-radius         a card's corners: --ar-radius x 2
+       --ar-card-surface        .card.elevated's fill: --ar-bg a step lighter (its text is --ar-fg)
+       --ar-card-accent-bg      .card.accent's fill: the accent, faint
+       --ar-card-accent-border  its edge, a CSS border: 2px of the accent
+       --ar-badge-accent-color  .badge.accent's text, on the accent: --ar-accent-fg */
+  --_ar-card-radius: var(--ar-card-radius, calc(var(--ar-radius) * 2));
+  --_ar-card-surface: var(--ar-card-surface, oklch(from var(--ar-bg) calc(l + .05) c h));
+  --_ar-card-accent-bg: var(--ar-card-accent-bg, color-mix(in srgb, var(--ar-accent) 12%, transparent));
+  --_ar-card-accent-border: var(--ar-card-accent-border, 2px solid var(--ar-accent));
+  --_ar-badge-accent-color: var(--ar-badge-accent-color, var(--ar-accent-fg));
 }
 /* docked in the presenter view, the controls sit in no theme, so they have no accent to take:
    their accent defaults to their text colour. On them and inside them (each element resolves

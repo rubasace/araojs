@@ -117,6 +117,142 @@
 .ar-slide :is(.ar-body, .ar-zone, .stack) > :is(.top, .middle, .bottom, .center) { flex: 1 1 auto; min-height: 0; }
 
 /**
+ * Cards: a surface for one block, padded and rounded, on a fill, an edge or a shadow.
+ * A `card` holds what one block says: a feature, a plan, a person, a figure. It goes where a block
+ * goes: straight in columns (`cols`, `cols-3`: as tall as its row), in a `stack` or a `row`, as a
+ * side of split, as a block of grid, in a zone. Its content is a column (`grow` on a child fills
+ * the rest; `middle`, `bottom`, `center` on the card place it), its first heading is the card's
+ * (bold, a size up from its text, in its text colour), an `Icon` first in it is in the accent
+ * (give it a `size`), or beside the text in a `row`. One look, `flat` unless a variant says
+ * (`outlined`, `elevated`), and `accent` with any of them for the one that stands out (the
+ * recommended plan). Every look is a `--ar-card-*` token, its sizes in em, so a theme restyles
+ * them and `Slide.fit` and the scales shrink a card with its text. It keeps its own box wherever
+ * it is (set it through its tokens: `style="--ar-card-pad: .6em"`): a layout's padding, background
+ * or divider for its blocks gives way to it (grid's `cards`, split's `divider`), but its heading
+ * there is the layout's (a side's; in grid, its text too).
+ * @example
+ * .cols-3
+ *   .card
+ *     Icon(name="lucide:rocket" size="64")
+ *     h3 Starter
+ *     p One deck, a PDF
+ *   .card.accent(v-step="2")
+ *     span.badge.accent Recommended
+ *     h3 Team
+ *     p Every deck, one theme
+ *   .card.outlined(v-step="3")
+ *     h3 Enterprise
+ *     p Your own theme
+ * @example
+ * .card.elevated.row
+ *   Icon.accent(name="lucide:users" size="96")
+ *   .grow
+ *     h3 Ana Ruiz
+ *     p.muted Platform lead
+ * @class card      a surface for one block: padded (`--ar-card-pad`), rounded (`--ar-card-radius`),
+ *                  flat unless a variant says; its content a column, its first heading its own
+ * @class flat      on a card: a faint fill of its text colour (`--ar-card-bg`), no edge: the look
+ *                  of a card with no variant, kept whatever the default becomes
+ * @class outlined  on a card: an edge (`--ar-card-border`), no fill
+ * @class elevated  on a card: a sheet a step lighter than the slide (`--ar-card-surface`), in the
+ *                  slide's text colour (`--ar-fg`), with a shadow (`--ar-card-shadow`)
+ * @class accent    on a card: the one that stands out: an edge in the accent
+ *                  (`--ar-card-accent-border`) and its heading in the accent, on a flat card a fill
+ *                  of the accent too (`--ar-card-accent-bg`; an outlined one stays unfilled, an
+ *                  elevated one its sheet); its text keeps its colour
+ */
+/* its box: padding, corners, fill, edge and shadow, the look (so !important: over a layout's rules
+   for its own blocks, grid's padding and cards, split's divider and the room that takes on a
+   right-hand side, so no side margin either), from what its variant puts in --_ar-card-fill,
+   -edge and -lift: flat unless one says. Every card has the outlined one's edge (or the accent's),
+   unseen on a flat or an elevated one: its room kept, so that the content of every card sits
+   alike, side by side */
+.ar-slide .card {
+  --_ar-card-fill: var(--ar-card-bg);
+  --_ar-card-edge: var(--ar-card-border);
+  --_ar-card-lift: none;
+  box-sizing: border-box; min-width: 0;
+  margin-inline: 0 !important;
+  padding: var(--ar-card-pad) !important;
+  border: var(--_ar-card-edge) !important;
+  border-radius: var(--_ar-card-radius) !important;
+  background: var(--_ar-card-fill) !important;
+  box-shadow: var(--_ar-card-lift) !important;
+}
+.ar-slide .card:not(.outlined, .accent) { border-color: transparent !important; }
+/* its content: a column, as a side of split or a zone is; zero specificity, so a placement class
+   on it (.row, .cols-2, .stack) or a layout's rule for its blocks says otherwise */
+:where(.ar-slide .card) { display: flex; flex-direction: column; }
+/* its padding is the room around its content: the first and last children's own margins go */
+.ar-slide .card > :first-child { margin-top: 0; }
+.ar-slide .card > :last-child { margin-bottom: 0; }
+/* its heading: the first heading among its siblings, at any depth in it (after an Icon, beside one
+   in a row), whatever its tag. As specific as grid's rule for a block's h3, which comes later and
+   wins there (a card in grid has grid's heading, which steps down as blocks grow in number), and
+   less than split's for a side's heading (a card that is a side has the side's). Its margin no
+   more specific than a heading's own (.ar-slide h2), so that a stack or a row drops it */
+.ar-slide .card :nth-child(1 of h1, h2, h3, h4, h5, h6) { font-size: 1.15em; line-height: 1.2; color: inherit; }
+:where(.ar-slide .card) :nth-child(1 of h1, h2, h3, h4, h5, h6) { margin: 0 0 .35em; }
+/* an Icon first in it: in the accent, a little apart from what follows (its size its own) */
+.ar-slide .card > .ar-icon:first-child { color: var(--ar-accent); margin-bottom: .4em; }
+/* the variants, then accent over them (later, as specific: it wins). An elevated card is a sheet
+   of the slide's own colours, its text too, legible wherever it lies (on a section's accent, over
+   an overlay's picture); an accent one keeps its text's colour (.accent on any other element is
+   text in the accent), its heading in the accent */
+.ar-slide .card.flat { --_ar-card-fill: var(--ar-card-bg); --_ar-card-lift: none; }
+.ar-slide .card.outlined { --_ar-card-fill: none; --_ar-card-lift: none; }
+.ar-slide .card.elevated { --_ar-card-fill: var(--_ar-card-surface); --_ar-card-lift: var(--ar-card-shadow); }
+.ar-slide .card.accent {
+  --_ar-card-fill: var(--_ar-card-accent-bg); --_ar-card-edge: var(--_ar-card-accent-border);
+  color: inherit !important;
+}
+.ar-slide .card.outlined.accent { --_ar-card-fill: none; }
+.ar-slide .card.elevated.accent { --_ar-card-fill: var(--_ar-card-surface); }
+.ar-slide .card.elevated { color: var(--ar-fg) !important; }
+.ar-slide .card.accent :nth-child(1 of h1, h2, h3, h4, h5, h6) { color: var(--ar-accent); }
+
+/**
+ * Badges: a small label on a pill, inline in a heading, in text, in a table's cell or on a card.
+ * A `badge` is a word or two (New, Beta, Recommended, a status), smaller than the text around it
+ * (`--ar-badge-size`, of a heading's size in a heading) and bold, on a fill of its text colour
+ * (`neutral`, unless a variant says), on the accent (`accent`) or in an edge (`outlined`, and
+ * `outlined.accent`). It is text: read as written, in the PDF's text too, and part of the heading
+ * it is in (so of the slide's name, in the jump menu). Straight in a block that stacks its
+ * children (a card, a side of split) it keeps its width, at the start. `muted` makes a neutral one
+ * quieter, `upper` sets it in capitals.
+ * @example
+ * h2 Release notes #[span.badge.accent New]
+ * p The exporter #[span.badge Beta] writes a page per step.
+ * @example
+ * td: span.badge.outlined.accent Shipped
+ * @class badge     a small pill for a label: smaller, bold text (`--ar-badge-size`) on a fill of
+ *                  its text colour (`--ar-badge-bg`), unless a variant says
+ * @class neutral   on a badge: the fill of its text colour: the look of a badge with no variant,
+ *                  kept whatever the default becomes
+ * @class accent    on a badge: on the accent, its text `--ar-badge-accent-color`; with `outlined`,
+ *                  an edge and text in the accent
+ * @class outlined  on a badge: an edge in its text colour, no fill
+ */
+/* a pill: its size and its fill are the look (!important, as the classes' sizes and colours); an
+   edge of one width on every badge, transparent but on an outlined one, so that all are of one
+   size; as wide as its words, also where a column would stretch it (a card, a side of split) */
+.ar-slide .badge {
+  display: inline-block; width: fit-content; box-sizing: border-box;
+  padding: var(--ar-badge-pad);
+  border: .08em solid transparent; border-radius: var(--ar-badge-radius);
+  background: var(--ar-badge-bg) !important;
+  font-family: var(--ar-font-sans); font-size: var(--ar-badge-size) !important; font-weight: 600;
+  font-style: normal; line-height: 1.25; letter-spacing: .02em;
+  text-indent: 0; white-space: nowrap; vertical-align: .12em;
+}
+.ar-slide .badge.neutral { background: var(--ar-badge-bg) !important; }
+.ar-slide .badge.accent { background: var(--ar-accent) !important; color: var(--_ar-badge-accent-color) !important; }
+.ar-slide .badge.outlined { background: none !important; border-color: currentColor; }
+.ar-slide .badge.outlined.accent { background: none !important; color: var(--ar-accent) !important; }
+/* straight in a card, above what follows it */
+.ar-slide .card > .badge:not(:last-child) { margin-bottom: .7em; }
+
+/**
  * Spacing: the gap between the children of a block, from the theme's gap tokens.
  * On any block that lays its children out: the classes above, a side of split, a zone.
  * @example

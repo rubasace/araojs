@@ -40,6 +40,8 @@
   --ar-code-light-3: #2f5a3a;
 
   --ar-progress-height: 6px;
+
+  --ar-badge-radius: 0px;            /* square, as everything else on the screen */
 }
 /* the section slides: a darker screen, its heading glowing in the accent */
 [data-theme="terminal"] .layout-section {
