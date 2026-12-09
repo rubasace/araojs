@@ -15,23 +15,37 @@
                          ar-stat-neutral, which is its colour
        ar-stat-caption   the default slot: a source, a period, a footnote (small, muted)
      The trend is the delta's sign unless trend says (+ up; −, - or – down; ± flat; no sign, none);
-     the tone follows from the trend and good: a trend the way good says is good, the other way
-     bad; flat, none, or good="none", neutral. A hyphen starting the value or the delta is drawn as
-     a minus sign (−42 %, not -42 %).
+     a delta given as a number is written with its sign (:delta="12" is +12; 0 has none). The tone
+     follows from the trend and good: a trend the way good says is good, the other way bad; flat,
+     none, or good="none", neutral. A hyphen starting the value or the delta, before a figure or a
+     currency sign, is drawn as a minus sign (−42 %, −€3); before a word (-n/a) it stays a hyphen,
+     and is no sign.
      Its look is a class on it: none (or plain) a figure and its label on the slide; card on a
-     surface; bar under a rule in the accent; card and bar together, both. In development it warns
-     about a trend or a good it does not know, and about a delta whose sign does not say its trend
-     (the mark alone would show it, in no text). -->
+     surface; rule under a line in the accent; card and rule together, both (not "bar": a cover's
+     .bar is its accent pill, layouts/cover.css). In development it warns about a trend or a good
+     it does not know, and about a delta whose sign does not say its trend: none (the mark alone
+     would show it, in no text) or another one (+ or − with trend="flat" too). -->
 <template>
   <div class="ar-stat">
-    <div class="ar-stat-value">{{ minus(value) }}<span class="ar-stat-unit" v-if="unit">{{ unit }}</span></div>
+    <div class="ar-stat-value">{{ minus(text(value)) }}<span class="ar-stat-unit" v-if="unit">{{ unit }}</span></div>
     <div class="ar-stat-label" v-if="label">{{ label }}</div>
     <div v-if="hasDelta" :class="['ar-stat-delta', `ar-stat-${tone}`, direction && `ar-stat-${direction}`]">
-      <span class="ar-stat-mark" v-if="direction" aria-hidden="true"></span>{{ minus(delta) }}
+      <span class="ar-stat-mark" v-if="direction" aria-hidden="true"></span>{{ change }}
     </div>
     <div class="ar-stat-caption" v-if="$slots.default"><slot /></div>
   </div>
 </template>
+
+<script lang="ts">
+// said once per page in development, whichever Stat says it: the presenter view and the export
+// draw each slide again (one Stat each), and each would say it again
+const said = new Set<string>()
+const warn = (message: string) => {
+  if (said.has(message)) return
+  said.add(message)
+  console.warn(`[arao] ${message}`)
+}
+</script>
 
 <script setup lang="ts">
 import { computed, watchEffect, type PropType } from 'vue'
@@ -50,7 +64,8 @@ const props = defineProps({
   unit: String,
   // what it is
   label: String,
-  // how it changed, as written: its sign is its trend ("+12%", "−42 ms")
+  // how it changed, as written: its sign is its trend ("+12%", "−42 ms"); a number is written
+  // with its sign (:delta="12" is +12; 0 has none)
   delta: [String, Number],
   // up, down, flat or none (no mark): what the delta's sign says, unless given
   trend: String as PropType<Trend>,
@@ -60,16 +75,21 @@ const props = defineProps({
 })
 
 const text = (v: string | number | undefined) => (v == null ? '' : String(v))
-// a hyphen-minus starting it is a minus sign, as a figure is set (−42, not -42)
-const minus = (v: string | number | undefined) => text(v).replace(/^(\s*)-(?=[\s\d.,])/, '$1−')
-// the trend its sign says: + up; −, - or – down; ± flat; none without a sign
+// a hyphen-minus starting it, before a figure (or a currency sign and a figure), is a minus sign,
+// as a figure is set (−42, −€3; not -42, -€3); before a word (-n/a) it stays a hyphen
+const minus = (v: string) => v.replace(/^(\s*)-(?=\s*\p{Sc}?\s*[\d.,])/u, '$1−')
+// the trend its sign says: + up; −, - or – down; ± flat; none without a sign. Read after minus()
+// (a hyphen still there is before a word, -n/a: no sign)
 const signed = (v: string): Trend | null => {
   const c = v.trimStart()[0]
-  return c === '+' ? 'up' : c === '-' || c === '−' || c === '–' ? 'down' : c === '±' ? 'flat' : null
+  return c === '+' ? 'up' : c === '−' || c === '–' ? 'down' : c === '±' ? 'flat' : null
 }
 
-const hasDelta = computed(() => text(props.delta).trim() !== '')
-const sign = computed(() => signed(text(props.delta)))
+// the delta as drawn (its hyphen a minus); a number with the sign a change is written with (12
+// is +12; 0 has none)
+const change = computed(() => minus(typeof props.delta === 'number' && props.delta > 0 ? `+${props.delta}` : text(props.delta)))
+const hasDelta = computed(() => change.value.trim() !== '')
+const sign = computed(() => signed(change.value))
 const trend = computed(() => (props.trend && TRENDS.includes(props.trend) ? props.trend : null))
 // the mark drawn: the trend given, else the sign's
 const direction = computed(() => {
@@ -83,23 +103,22 @@ const tone = computed(() => {
   return d === better.value ? 'good' : 'bad'
 })
 
-// said once per page in development (the presenter view and the export draw each slide again)
-const said = new Set<string>()
-const warn = (message: string) => {
-  if (said.has(message)) return
-  said.add(message)
-  console.warn(`[arao] ${message}`)
-}
+// in development (warn, above: once per page)
 if (import.meta.env.DEV) watchEffect(() => {
   const what = `Stat "${text(props.value)}"${props.label ? ` (${props.label})` : ''}`
   if (props.trend != null && !TRENDS.includes(props.trend))
     warn(`${what}: trend="${props.trend}" is none of up, down, flat, none: the delta's sign says its trend`)
   if (!GOODS.includes(props.good)) warn(`${what}: good="${props.good}" is none of up, down, none: up is taken`)
+  if (!hasDelta.value) return
   const t = trend.value
-  if (hasDelta.value && (t === 'up' || t === 'down') && sign.value !== t)
-    warn(sign.value
-      ? `${what}: its delta "${text(props.delta)}" says ${sign.value} and its trend ${t}: its mark would contradict its text (what a screen reader and the PDF's text say): make them agree`
-      : `${what}: its delta "${text(props.delta)}" has no sign, and its trend is ${t}: the mark alone would show it, in no text (a screen reader, the PDF's text): write the sign in the delta (+ or −)`)
+  const s = sign.value
+  // up or down given: the sign says the same. flat given: no sign or ± ("0.0 pt", "±0"), not
+  // a + or a −
+  const contradicts = t === 'up' || t === 'down' ? s !== t : t === 'flat' && (s === 'up' || s === 'down')
+  if (contradicts)
+    warn(s
+      ? `${what}: its delta "${change.value}" says ${s} and its trend ${t}: its mark would contradict its text (what a screen reader and the PDF's text say): make them agree`
+      : `${what}: its delta "${change.value}" has no sign, and its trend is ${t}: the mark alone would show it, in no text (a screen reader, the PDF's text): write the sign in the delta (+ or −)`)
 })
 </script>
 
@@ -118,15 +137,15 @@ if (import.meta.env.DEV) watchEffect(() => {
      --ar-stat-card-pad     Stat.card's padding (.75em .9em)
      --ar-stat-card-bg      its fill (the text colour at 6 %)
      --ar-stat-card-radius  its corners (2 x --ar-radius)
-     --ar-stat-bar-width    Stat.bar's rule: its thickness (.12em)
-     --ar-stat-bar-color    its colour (--ar-accent)
+     --ar-stat-rule-width   Stat.rule's line: its thickness (.12em)
+     --ar-stat-rule-color   its colour (--ar-accent)
    The colours that are other tokens are read through a private --_ar-stat-… (tokens.css). On a
-   section, whose background is the accent, the section sets good, bad and the bar to its text
+   section, whose background is the accent, the section sets good, bad and the rule to its text
    colour (layouts/section.css): the delta's sign and its mark still say which way it went.
    The parts are divs, never a p or a heading: a layout's rule for the paragraphs of its blocks
    (grid's) does not reach them, and a Stat never names the slide (its first heading does).
    (0,2,0) under .ar-slide: a theme's or a deck's rule as specific, loaded after this file, wins.
-   The surface of card and the rule of bar are the look (!important): they win over a layout's
+   The surface of card and the line of rule are the look (!important): they win over a layout's
    rule for its own blocks (a Stat that is a block of grid: its padding, its cards). */
 :where(.ar-slide .ar-stat) { margin: 0 0 .6em; }
 .ar-slide .ar-stat {
@@ -182,17 +201,17 @@ if (import.meta.env.DEV) watchEffect(() => {
 }
 .ar-slide .ar-stat-caption > :last-child { margin-bottom: 0; }
 
-/* the looks: none (plain, the default) is the figure on the slide; card a surface; bar a rule in
-   the accent over it, the room under the rule its own unless a card pads it */
+/* the looks: none (plain, the default) is the figure on the slide; card a surface; rule a line in
+   the accent over it, the room under the line its own unless a card pads it */
 .ar-slide .ar-stat.card {
   padding: var(--ar-stat-card-pad) !important;
   background: var(--ar-stat-card-bg) !important;
   border-radius: var(--_ar-stat-card-radius) !important;
 }
-.ar-slide .ar-stat.bar { border-top: var(--ar-stat-bar-width) solid var(--_ar-stat-bar-color) !important; }
-.ar-slide .ar-stat.bar:not(.card) { padding-top: .5em !important; }
+.ar-slide .ar-stat.rule { border-top: var(--ar-stat-rule-width) solid var(--_ar-stat-rule-color) !important; }
+.ar-slide .ar-stat.rule:not(.card) { padding-top: .5em !important; }
 
 /* straight in a centred slide's body (Slide.center), as wide as its content, in the middle: a
-   card's surface or a bar's rule is the figure's, not the slide's width */
+   card's surface or a rule's line is the figure's, not the slide's width */
 .ar-slide.center > .ar-body > .ar-stat { align-self: center; }
 </style>

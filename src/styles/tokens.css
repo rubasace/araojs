@@ -145,8 +145,8 @@
   --ar-stat-card-bg: color-mix(in srgb, currentColor 6%, transparent);
                                      /* Stat.card's fill: its text colour, faint, so it reads on
                                         any background, a section's too */
-  --ar-stat-bar-width: .12em;        /* Stat.bar's rule, over it: its thickness (em: of its text) */
-  /* --ar-stat-neutral, --ar-stat-card-radius, --ar-stat-bar-color: below */
+  --ar-stat-rule-width: .12em;       /* Stat.rule's line, over it: its thickness (em: of its text) */
+  /* --ar-stat-neutral, --ar-stat-card-radius, --ar-stat-rule-color: below */
 
   /* ---- addons ---- */
   --ar-progress-height: 8px;         /* ProgressBar */
@@ -273,11 +273,11 @@
   --_ar-code-hl-word: var(--ar-code-hl-bg, color-mix(in srgb, var(--_ar-code-hl) 22%, transparent));
   --_ar-controls-accent: var(--ar-controls-accent, var(--ar-accent));
   /* a Stat's (Stat.vue): a change that is neither better nor worse (flat, no trend, good="none"):
-     --ar-muted; Stat.card's corners: --ar-radius x 2; Stat.bar's rule: --ar-accent (on a section,
+     --ar-muted; Stat.card's corners: --ar-radius x 2; Stat.rule's line: --ar-accent (on a section,
      its text colour: layouts/section.css) */
   --_ar-stat-neutral: var(--ar-stat-neutral, var(--ar-muted));
   --_ar-stat-card-radius: var(--ar-stat-card-radius, calc(var(--ar-radius) * 2));
-  --_ar-stat-bar-color: var(--ar-stat-bar-color, var(--ar-accent));
+  --_ar-stat-rule-color: var(--ar-stat-rule-color, var(--ar-accent));
   --_ar-title-size: var(--ar-title-size, calc(var(--ar-title) * .6));
   --_ar-title-color: var(--ar-title-color, var(--ar-accent));
   --_ar-title-gap: var(--ar-title-gap, calc(var(--_ar-title-size) * .6));

@@ -213,7 +213,7 @@ draws with, are the tokens above or proportions of them, never literals
 on one slide or on one Stat, in its `style` (`Stat(style="--ar-stat-size: 4em")`). Its sizes are
 in `em`, of the Stat's text, so a `.text-*` class on it, `Slide.fit` and the scales size it whole;
 a length in px stays as given. On a `section` slide, whose background is the accent, the section
-sets `--ar-stat-good`, `--ar-stat-bad` and `--ar-stat-bar-color` to its text colour (a green, a
+sets `--ar-stat-good`, `--ar-stat-bad` and `--ar-stat-rule-color` to its text colour (a green, a
 red or the accent would not read there; the delta's sign and mark still say which way it went):
 change them for `.layout-section`, as `--ar-title-color`.
 
@@ -228,8 +228,8 @@ change them for `.layout-section`, as `--ar-title-color`.
 | `--ar-stat-card-pad` | `.75em .9em` | `Stat.card`'s padding |
 | `--ar-stat-card-bg` | the text colour at 6 % over transparent | its fill: it reads on any background, a section's too |
 | `--ar-stat-card-radius` | 2x `--ar-radius` | its corners |
-| `--ar-stat-bar-width` | `.12em` | `Stat.bar`'s rule, along its top: its thickness |
-| `--ar-stat-bar-color` | `--ar-accent` (on a section, its text colour) | its colour |
+| `--ar-stat-rule-width` | `.12em` | `Stat.rule`'s line, along its top: its thickness |
+| `--ar-stat-rule-color` | `--ar-accent` (on a section, its text colour) | its colour |
 
 ```css
 [data-theme="venue"] {

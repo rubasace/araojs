@@ -87,8 +87,8 @@ Deck
 - The delta's sign is its trend (`+12%` up, `−42 ms` down), and its colour follows from `good`,
   which way is better: up by default, `good="down"` for a latency, a cost, an error rate,
   `good="none"` for neither. A flat change is `trend="flat"`, in the muted colour.
-- Its look is a class on it: none (or `plain`) the figure on the slide, `card` on a surface, `bar`
-  under a rule in the accent, `card bar` both. One look for every figure of a slide.
+- Its look is a class on it: none (or `plain`) the figure on the slide, `card` on a surface, `rule`
+  under a rule in the accent, `card rule` both. One look for every figure of a slide.
 - It is sized in `em`, as one piece: `Slide.fit` and the scales shrink it with the rest, and a
   `.text-*` class on it, or on the columns around several, makes it smaller or larger. Four cards
   in a row: `.cols-4.text-sm`.

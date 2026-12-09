@@ -175,7 +175,7 @@ Slide
     Stat.card(value="€1.2M" label="Saved" delta="+€300k vs plan")
 ```
 The delta's sign is its trend (`+` up, `−` down; its mark is decorative); `good="down"` makes a
-fall green, `good="none"` neither. Looks: none or `.plain`, `.card`, `.bar`, `.card.bar`. A
+fall green, `good="none"` neither. Looks: none or `.plain`, `.card`, `.rule`, `.card.rule`. A
 figure and a line as the whole slide: the `statement` layout.
 
 ## Three columns: the grid layout

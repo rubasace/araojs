@@ -168,14 +168,14 @@ Deck
     h2 Since the move to the platform
     Stat.text-lg(value="3×" label="faster from merge to production" delta="−18 min per deploy" good="down" style="--ar-stat-size: 4.4em")
 
-  //- its looks, a class on it: plain (the default), card, bar, and card with bar
+  //- its looks, a class on it: plain (the default), card, rule, and card with rule
   Slide
     h2 Four looks
     .cols-4
       Stat.plain(value="42" unit="k" label="plain" delta="+8%") on the slide
       Stat.card(value="42" unit="k" label="card" delta="+8%") on a surface
-      Stat.bar(value="42" unit="k" label="bar" delta="+8%") under a rule
-      Stat.card.bar(value="42" unit="k" label="card bar" delta="+8%") both
+      Stat.rule(value="42" unit="k" label="rule" delta="+8%") under a rule
+      Stat.card.rule(value="42" unit="k" label="card rule" delta="+8%") both
 
   //- in a layout: a side of split, a stack of them beside the text
   Slide(layout="split" columns="3fr 2fr")
@@ -184,8 +184,8 @@ Deck
       p The platform team moved every service to one runtime in two quarters.
       p.muted Cloud spend fell while traffic grew: the cost per request is a third of what it was.
     .stack
-      Stat.bar(value="−31%" label="cloud spend" delta="−€26k a month" good="down")
-      Stat.bar(value="2.4M" label="requests a day" delta="+48%" v-step="2")
+      Stat.rule(value="−31%" label="cloud spend" delta="−€26k a month" good="down")
+      Stat.rule(value="2.4M" label="requests a day" delta="+48%" v-step="2")
 
   Slide.with-footer(layout="section")
     h1 The end

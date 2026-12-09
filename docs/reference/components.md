@@ -457,7 +457,7 @@ figure and a line under it is the `statement` layout instead ([Key figures](../g
 | `value` | String or Number | required | the figure, as written (`"98.6%"`, `"€1.2M"`, `"3×"`; `:value="n"` for a number): big, bold, in the heading font, its digits of one width (tabular) and of capital height (lining) |
 | `unit` | String | none | a unit after it, at half its size, on its baseline (`unit="ms"`, `unit="%"`, `unit="k"`); written in `value` instead, it is the figure's size |
 | `label` | String | none | what it is, under it |
-| `delta` | String or Number | none | how it changed, as written (`"+12%"`, `"−42 ms"`, `"+0.4 pt vs Q2"`): its sign is its trend, and what a screen reader and the PDF's text say |
+| `delta` | String or Number | none | how it changed, as written (`"+12%"`, `"−42 ms"`, `"+0.4 pt vs Q2"`): its sign is its trend, and what a screen reader and the PDF's text say. A number is written with its sign (`:delta="12"` shows `+12`, `:delta="-3"` `−3`, `:delta="0"` `0`) |
 | `trend` | `up`, `down`, `flat`, `none` | the delta's sign | which way it went, for its mark: `+` up; `−`, `-` or `–` down; `±` flat; no sign, none. Given, it wins (`trend="flat"` for `"0.0 pt"`; `none` for no mark) |
 | `good` | `up`, `down`, `none` | `up` | which way is better, for its colour: `down` for a latency, a cost, an error rate; `none` for neither (a headcount) |
 
@@ -486,8 +486,8 @@ Its look, a class on it:
 |---|---|
 | none, or `plain` | the figure and its label on the slide, nothing around them: the default (`plain` says so, whatever the default becomes) |
 | `card` | on a surface: a faint fill of its text colour, padded, rounded (`--ar-stat-card-*`) |
-| `bar` | under a rule in the accent, across its width (`--ar-stat-bar-*`) |
-| `card bar` | both: a card with the rule along its top |
+| `rule` | under a rule in the accent, across its width (`--ar-stat-rule-*`). Not `bar`: in a `cover` slide, `.bar` is the cover's accent pill |
+| `card rule` | both: a card with the rule along its top |
 
 ```pug
 Slide.middle
@@ -505,8 +505,8 @@ Slide
   h2 Cost
   .cols-3
     Stat.card(value="€84k" label="Cloud, a month" delta="−9%" good="down")
-    Stat.card.bar(value="€1.2M" label="Saved this year" delta="+€300k vs plan")
-    Stat.bar(value="31" label="Services moved" delta="+12")
+    Stat.card.rule(value="€1.2M" label="Saved this year" delta="+€300k vs plan")
+    Stat.rule(value="31" label="Services moved" delta="+12")
 ```
 
 - Every size in it is in `em`, of its own text (the text of the block it is in): it is one piece.
@@ -517,18 +517,23 @@ Slide
   looks of the same kind: keep each label to one line so the deltas line up too. A `.row` centres
   its children top to bottom, which a Stat with a delta and one without would not share: use
   `.cols`. Alone in the body of a `Slide.center`, it is as wide as its content, in the middle (a
-  card's surface and a bar's rule are its, not the slide's).
+  card's surface and a rule's line are its, not the slide's).
 - A figure does not wrap: one wider than its column is cut at the column's edge, and the overflow
   warning says so. Three in a row hold figures of six characters (`"€12.4M"`, `"99.95%"`), four
   (`.cols-4`) of five (`"98.6%"`, `"€1.2M"`); four cards leave less room: `.cols-4.text-sm` makes
   the four a size smaller, and they hold five again. Longer: `Slide.fit`, a unit (`value="12.4"
   unit="M"`), or fewer columns.
 - The mark is decorative (`aria-hidden`, no text in the PDF): the delta's sign says the trend.
-  In development, a `trend` whose delta has no sign, or one that contradicts its sign, warns, as
-  do a `trend` or a `good` it does not know. The colour says better or worse to those who see it;
-  the label and the sign say what changed and how, in text. A hyphen starting the value or the
-  delta is drawn as a minus sign (`-42` shows `−42`).
-- On a `section`, whose background is the accent, the delta and the bar take the section's text
+  In development, a `trend` whose delta has no sign, or one that contradicts its sign (`up` or
+  `down` against the other sign, `flat` against a `+` or a `−`), warns, as do a `trend` or a
+  `good` it does not know; a delta with no sign under `trend="flat"` (`"0.0 pt"`) is fine. The
+  colour says better or worse to those who see it; the label and the sign say what changed and
+  how, in text. A hyphen starting the value or the delta, before a figure or a currency sign, is
+  drawn as a minus sign (`-42` shows `−42`, `-€3` `−€3`); before a word (`-n/a`) it stays a
+  hyphen, and is no sign.
+- In its text the figure and its unit are one word (`120ms`), as in `value="120ms"`: a unit a
+  listener should hear as a word (`users`, `days`) reads better in the label.
+- On a `section`, whose background is the accent, the delta and the rule take the section's text
   colour (a green, a red or the accent would not read there): the sign and the mark still say
   which way it went. Over a picture (`overlay`), the green and the red are mixed with the light
   text colour, and read on the scrim.

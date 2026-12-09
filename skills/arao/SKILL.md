@@ -114,7 +114,7 @@ Do:
   `.cols-3` (figures and labels line up; four cards: `.cols-4.text-sm`), a `.stack` of them as a
   side of `split`, one per block of `grid`, one alone in `Slide.center` (larger: `.text-lg`, and
   `style="--ar-stat-size: 4.4em"` for the figure). Its look is a class on it, which `npx arao
-  layouts` does not print: none or `.plain`, `.card`, `.bar`. A figure and one line as the whole
+  layouts` does not print: none or `.plain`, `.card`, `.rule`. A figure and one line as the whole
   slide stays `statement` (never a `Stat` in it).
 - Start every slide with its heading (`h2`): the first heading names the slide in the jump
   menu, presenter view and notes pages, and there is no other way to name it. Something before it

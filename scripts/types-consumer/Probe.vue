@@ -22,6 +22,7 @@
     <!-- a key figure: its value a string or a number, its trend and good from their words -->
     <Stat value="98.6%" label="Uptime" delta="+0.4 pt" class="card">Status page</Stat>
     <Stat :value="120" unit="ms" delta="−42 ms" good="down" trend="down" v-step="2" />
+    <Stat value="31" :delta="12" class="rule" />
     <!-- @vue-expect-error trend is up, down, flat or none -->
     <Stat value="1" trend="sideways" />
     <!-- @vue-expect-error good is up, down or none -->
