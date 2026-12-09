@@ -91,7 +91,7 @@ sits in a paper window, highlighted on a pale ochre, like a marker pen.
 
 Calm and corporate: a cool white page with a teal band along the top of each slide (and a soft teal
 light in the cover's corner), navy titles, a quiet teal for the details, tables with a tinted head
-and striped rows, sections in a navy-to-teal gradient.
+(faint navy bands when striped), sections in a navy-to-teal gradient.
 
 | Headings | Text | Code | Background | Text | Accent |
 |---|---|---|---|---|---|

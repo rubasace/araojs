@@ -100,11 +100,16 @@
   /* --ar-footer-color: below */
   --ar-list-gap: 0;                  /* between list items */
 
-  /* ---- tables (Slide.vue) ---- */
-  --ar-table-pad: .4em .8em;
-  --ar-table-head-bg: none;
-  --ar-table-stripe: none;           /* background of every other body row */
-  /* --ar-table-border, --ar-table-head-color: below */
+  /* ---- tables (Slide.vue: a plain table; utilities.css: the classes that vary it) ---- */
+  --ar-table-pad: .5em .8em;         /* cell padding */
+  --ar-table-compact-pad: .22em .6em;  /* cell padding of table.compact */
+  --ar-table-head-bg: none;          /* the header cells' background (thead th) */
+  --ar-table-head-size: .72em;       /* their size (em: of the table's text) */
+  --ar-table-head-case: uppercase;   /* their text-transform: uppercase | none | capitalize */
+  --ar-table-head-tracking: .06em;   /* their letter-spacing */
+  /* --ar-table-border, --ar-table-head-color, --ar-table-head-rule, --ar-table-stripe,
+     --ar-table-surface, --ar-table-highlight, --ar-table-highlight-color, --ar-table-yes,
+     --ar-table-no, --ar-table-partial: below (their defaults are other tokens) */
 
   /* ---- code windows (Snippet.vue) ---- */
   --ar-code-theme: github-light;     /* the Shiki theme (read by script) */
@@ -245,11 +250,31 @@
      --ar-title-size, --ar-title-color, --ar-title-gap: the slide's title (Slide.vue), whatever its
        tag; the gap, under the header, counts in the title's size
      --ar-subtitle-size, --ar-subtitle-color: its subtitle
-     --ar-highlight: the marker behind .highlight text (utilities.css), a CSS background */
+     --ar-highlight: the marker behind .highlight text (utilities.css), a CSS background
+     --ar-table-*: a table's (Slide.vue, and its classes in utilities.css):
+       border        the hairline under every row, a CSS border: the text colour at 16 %
+       head-color    the header cells' text: --ar-muted
+       head-rule     the strong line under the header and over a tfoot, a CSS border: 2px of the
+                     header's colour
+       stripe        every other body row of table.striped: the text colour at 5 %
+       surface       the card of table.boxed: the text colour at 5 % over --ar-bg
+       highlight     a highlighted row, column or cell (.highlight, table.highlight-<n>): the
+                     accent at 13 %
+       highlight-color   a highlighted column's header: --ar-accent
+       yes, no, partial   the marks of td.yes (--ar-accent), td.no (--ar-muted), td.partial
+                     (--ar-accent) */
 :where(*) {
   --_ar-footer-color: var(--ar-footer-color, var(--ar-muted));
-  --_ar-table-border: var(--ar-table-border, 2px solid color-mix(in srgb, var(--ar-fg) 15%, transparent));
+  --_ar-table-border: var(--ar-table-border, 1px solid color-mix(in srgb, var(--ar-fg) 16%, transparent));
   --_ar-table-head-color: var(--ar-table-head-color, var(--ar-muted));
+  --_ar-table-head-rule: var(--ar-table-head-rule, 2px solid var(--_ar-table-head-color));
+  --_ar-table-stripe: var(--ar-table-stripe, color-mix(in srgb, var(--ar-fg) 5%, transparent));
+  --_ar-table-surface: var(--ar-table-surface, color-mix(in srgb, var(--ar-fg) 5%, var(--ar-bg)));
+  --_ar-table-highlight: var(--ar-table-highlight, color-mix(in srgb, var(--ar-accent) 13%, transparent));
+  --_ar-table-highlight-color: var(--ar-table-highlight-color, var(--ar-accent));
+  --_ar-table-yes: var(--ar-table-yes, var(--ar-accent));
+  --_ar-table-no: var(--ar-table-no, var(--ar-muted));
+  --_ar-table-partial: var(--ar-table-partial, var(--ar-accent));
   --_ar-code-hl: var(--ar-code-hl, var(--ar-accent));
   --_ar-code-hl-line: var(--ar-code-hl-bg, color-mix(in srgb, var(--_ar-code-hl) 14%, transparent));
   --_ar-code-hl-word: var(--ar-code-hl-bg, color-mix(in srgb, var(--_ar-code-hl) 22%, transparent));

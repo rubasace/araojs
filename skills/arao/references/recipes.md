@@ -16,7 +16,7 @@ mental model in SKILL.md). Every prop and slot: `docs/reference/components.md`; 
 - Speaker notes
 - Body placement
 - Footer with slide number
-- Table
+- Table: figures, a total, a feature matrix, variants
 - A layout of your own
 
 ## Skeleton
@@ -307,20 +307,62 @@ Each layout decides whether it shows (covers and sections hide it, by a token:
 one slide. A theme moves and colours it with tokens: `--ar-footer-align: flex-end`,
 `--ar-footer-color`, `--ar-footer-size`, `--ar-footer-height`.
 
-## Table (styled by the theme's `--ar-table-*` tokens)
+## Table (plain HTML; the theme's `--ar-table-*` tokens style it, a class varies it)
+Figures: `table.num` right-aligns every column but the first (labels) with digits of one width;
+a total in `tfoot` (bold, under a strong rule); the source in `caption` (a small line under it);
+`table.highlight-<n>` (1 to 6) and `tr.highlight` mark the column and the row the slide is about.
 ```pug
 Slide
-  h2 Pace
-  table
+  h2 Revenue by region
+  table.num.highlight-5
+    caption Source: finance close, unaudited. € millions.
     thead
       tr
-        th Period
-        th Merged
+        th Region
+        th Q1
+        th Q2
+        th Q3
+        th Q4
     tbody
-      tr(v-for="(r, i) in rows" :key="r.period" v-step="i + 1")
-        td {{ r.period }}
-        td {{ r.merged }}
+      tr(v-for="r in rows" :key="r.region" :class="{ highlight: r.region === 'Americas' }")
+        th {{ r.region }}
+        td(v-for="(q, i) in r.quarters" :key="i") {{ q }}
+    tfoot
+      tr
+        th Total
+        td(v-for="(t, i) in totals" :key="i") {{ t }}
 ```
+A feature matrix: `td.yes`, `td.no`, `td.partial` draw a check, a cross, a half circle in the
+theme's colours (text after the mark, if any). A `th` first in a body row is the row's header.
+```pug
+Slide
+  h2 Plans compared
+  table.boxed.highlight-3
+    thead
+      tr
+        th Feature
+        th Starter
+        th Team
+        th Enterprise
+    tbody
+      tr
+        th Single sign-on
+        td.no
+        td.yes
+        td.yes
+      tr
+        th Audit log
+        td.no
+        td.partial 30 days
+        td.yes
+```
+- Variants, one class on the table: `lined` (the look with no class: a hairline under every row),
+  `striped` (bands instead), `boxed` (on a card), `minimal` (only the header's rule); `compact`
+  with any of them for more rows. `table.lined.striped` has both lines and bands.
+- `td.num` right-aligns one cell; `td.muted`, `tr.accent` colour a cell or a row as any text;
+  `td.highlight` tints one cell (also for a column past the sixth, or rows with `colspan`).
+- Rows revealed one by one: `tr(v-for="(r, i) in rows" v-step="i + 1")`.
+- Too many rows: `table.compact`, then `Slide.fit`; past that, two slides.
 
 ## A layout of your own (one CSS file, nothing to import)
 `src/layouts/epigraph.css` styles `Slide(layout="epigraph")`: the plugin loads every file there, after

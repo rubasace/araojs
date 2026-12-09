@@ -444,24 +444,65 @@ watch([deck.theme, () => props.layout], readTokens, { flush: 'post' })
 /* lists: --ar-list-gap between items (default 0). Zero specificity: a deck's li rule wins. */
 :where(.ar-slide li + li) { margin-top: var(--ar-list-gap); }
 
-/* tables: a plain default, full width, all of it from tokens (zero specificity: a deck's table rules win)
-     --ar-table-pad         cell padding (default .4em .8em)
-     --ar-table-border      the line under every row (default 2px, the text colour at 15 %)
-     --ar-table-head-bg     header cells' background (default none)
-     --ar-table-head-color  header cells' text (default --ar-muted)
-     --ar-table-stripe      background of every other body row (default none) */
-:where(.ar-slide table) { width: 100%; border-collapse: collapse; }
-:where(.ar-slide :is(th, td)) {
-  padding: var(--ar-table-pad);
-  text-align: start;
-  border-bottom: var(--_ar-table-border);
+/* tables: a plain table is set, all of it from tokens: full width, a hairline under every row,
+   the header (the th of its thead) small, in capitals, over a strong rule, a tfoot (a total) bold
+   under the same rule, a th elsewhere (a row's own header) in the text, bold, every cell centred
+   top to bottom, a caption under it as a source line. Zero specificity: any rule of the deck's
+   wins.
+     --ar-table-pad          cell padding (default .5em .8em)
+     --ar-table-border       the line under every row (default 1px, the text colour at 16 %)
+     --ar-table-head-bg      the header cells' background (default none)
+     --ar-table-head-color   their text (default --ar-muted)
+     --ar-table-head-size, --ar-table-head-case, --ar-table-head-tracking
+                             their size, text-transform, letter-spacing (.72em, uppercase, .06em)
+     --ar-table-head-rule    the line under the header and over a tfoot (default 2px, the
+                             header's colour)
+   The classes that vary it are utilities.css's (Tables). The variants lined, striped, minimal
+   and compact set on the table what the rules here read, private and inherited, the plain look
+   being what each falls back to (boxed makes the table itself a card, and drops its last row's
+   line):
+     --_ar-table-pad    the cells' padding: --ar-table-pad, or table.compact's. Registered, so it
+                        is worked out on the table (its em are the table's text): a header cell,
+                        whose text is smaller, has a body cell's padding, and the columns' text
+                        lines up
+     --_ar-table-rows   the line under each body row (a CSS border): --ar-table-border
+     --_ar-table-band   the background of every other body row: none
+   So no variant writes a cell's border, and the line over a tfoot stays the tfoot's rule: the
+   last body row has none there (collapsed, a border as wide as the rule would win over it, being
+   above). */
+@property --_ar-table-pad { syntax: '<length-percentage>+'; inherits: true; initial-value: 0px; }
+:where(.ar-slide table) {
+  width: 100%; border-collapse: collapse;
+  --_ar-table-pad: var(--ar-table-pad);
 }
-:where(.ar-slide th) {
+:where(.ar-slide :is(th, td)) {
+  padding: var(--_ar-table-pad);
+  text-align: start; vertical-align: middle;
+  border-bottom: var(--_ar-table-rows, var(--_ar-table-border));
+}
+:where(.ar-slide tbody tr:nth-child(even)) { background: var(--_ar-table-band, none); }
+:where(.ar-slide table:has(> tfoot) > tbody:last-of-type > tr:last-child > *) { border-bottom: 0; }
+:where(.ar-slide th) { font-weight: 600; }
+:where(.ar-slide thead th) {
   background: var(--ar-table-head-bg);
   color: var(--_ar-table-head-color);
-  font-weight: 600;
+  font-size: var(--ar-table-head-size);
+  text-transform: var(--ar-table-head-case);
+  letter-spacing: var(--ar-table-head-tracking);
+  font-weight: 700;
+  vertical-align: bottom;
+  border-bottom: var(--_ar-table-head-rule);
 }
-:where(.ar-slide tbody tr:nth-child(even)) { background: var(--ar-table-stripe); }
+:where(.ar-slide tfoot :is(th, td)) {
+  font-weight: 700;
+  border-top: var(--_ar-table-head-rule);
+  border-bottom: 0;
+}
+:where(.ar-slide caption) {
+  caption-side: bottom; text-align: start;
+  padding-top: .7em;
+  font-size: var(--ar-text-small); color: var(--ar-muted);
+}
 
 /* the footer's own paragraphs, if any, sit on its line */
 .ar-footer p { margin: 0; }

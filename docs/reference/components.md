@@ -150,7 +150,7 @@ file of the same name replaces it.
 |---|---|---|
 | `default` | the header, then the body filling the rest, inside the slide's padding; the body from the top (`--ar-body-align`); the footer shown | default, `#title` |
 | `cover` | the header and the body as one group, centred vertically, left-aligned; its title (an `h1`) at 1.25x `--ar-title`, in the text colour; a `.bar` element draws a short bar in the accent; no footer | default, `#title` |
-| `section` | everything centred both ways, on `--ar-accent` in `--ar-accent-fg` (the title, its subtitle, the footer and an [`Agenda`](#agenda) too; `.muted` text that colour at 85 %); its title (an `h1`) at 1.4x `--ar-title`; no footer | default, `#title` |
+| `section` | everything centred both ways, on `--ar-accent` in `--ar-accent-fg` (the title, its subtitle, the footer, an [`Agenda`](#agenda) and a table's marks and highlight too; `.muted` text that colour at 85 %); its title (an `h1`) at 1.4x `--ar-title`; no footer | default, `#title` |
 | `split` | the header across the top, then the body's two children side by side, its two sides, filling the rest; a side may start with an `h3`, its heading (`columns="2fr 1fr"`, `gap`, `divider="2px solid …"`; default `1fr 1fr`, no divider) | default, `#title` |
 | `grid` | each child of the body a block (a leading `Icon`/`Img`/`img`/`svg` at one size, an `h3`, a muted `p`), in rows balanced by their count (1-3 in a row, 4: 2+2, 5: 3+2, 6: 3+3, 7: 4+3, 8: 4+4, 9: 3+3+3, 10: 5+5, 11: 4+4+3, 12: 4x3, 13 and more at `max-columns`), the last one centred; the more blocks, the smaller their pictures, padding, gap and text (from 9, 11, 12 and 16 blocks), so that up to 20 fit, each a title and a one-line description; a block's parts found at any depth in it (`columns`, `rows`, `max-columns`, `gap`, `align`, `cards`, `icon-size`, `text-size`) | default, `#title` |
 | `quote` | a `blockquote` opened by a big mark, and its `cite` (small, muted), in the middle; also two `p` (`size`, `mark`, `mark-color`, `align`); the footer shown | default, `#title` |
@@ -239,8 +239,30 @@ default); in a `.stack`, its children.
 | `.text-sm`, `.text-lg`, `.text-xl` | smaller, larger, much larger text: `--ar-text-small` (`.75em`), `--ar-text-large` (`1.25em`), `--ar-text-xlarge` (`1.6em`) |
 | `.scale-90`, `.scale-80`, `.scale-70` | everything in it at 90, 80, 70%: its text of the size it inherits, what is in em with it, and what the theme sizes in px (the headings from `--ar-title`, the gaps, an `Agenda`, a layout's own sizes, an `Icon` given a size): on a block (a side of `split`, a block of `grid`, a card), that block; on a `Slide`, its body. With a `.text-*` on the same element, both: `p.text-sm.scale-80` is 80% of a small text. A size in px written by hand does not follow ([When it does not fit](../guide/composition.md#when-it-does-not-fit)) |
 | `.accent`, `.muted` | text (an `Icon` too) in `--ar-accent`, in `--ar-muted` |
-| `.highlight` | a marker behind inline text: `--ar-highlight` (default the accent, light) |
+| `.highlight` | a marker behind inline text: `--ar-highlight` (default the accent, light); on a table's row or cell, the table's tint (below) |
 | `.upper` | text in capitals |
+
+**Tables**: a plain `table` (its header row in `thead`, a total in `tfoot`, its source in a
+`caption`) is set already; these vary it ([Tables](../guide/slides-and-layouts.md#tables)). A
+variant on the `table`, one of them, and `.compact` with any:
+
+| Class | Effect |
+|---|---|
+| `.lined` | a hairline under every row, the header's rule stronger: the look of a table with no class |
+| `.striped` | every other body row on a band (`--ar-table-stripe`), instead of the hairlines |
+| `.boxed` | the table on a card (`--ar-table-surface`, rounded as `--ar-radius`), its hairlines inside |
+| `.minimal` | no rules but the header's (and the one over a `tfoot`) |
+| `.compact` | tighter cells (`--ar-table-compact-pad`) |
+
+On its rows and cells, and two more on the `table`:
+
+| Class | Effect |
+|---|---|
+| `.num` | on a cell: a figure, right-aligned, its digits of one width; on a table: every column but the first, the header too |
+| `.highlight` | on a row (`tr.highlight`) or a cell: a tint behind it, `--ar-table-highlight` (default the accent at 13 %) |
+| `.highlight-1` … `.highlight-6` | on a table: that column highlighted, its header (in the accent) and its total included |
+| `.yes`, `.no`, `.partial` | on a cell: a check mark (`--ar-table-yes`), a cross (`--ar-table-no`), a half-filled circle (`--ar-table-partial`), before its text if it has any |
+| `.accent`, `.muted` | on a row or a cell, its text, as anywhere |
 
 **On a `Slide`** itself:
 

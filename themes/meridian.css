@@ -1,7 +1,7 @@
 /* meridian: calm and corporate. A cool white page with a band of the accent along the top of
-   each slide, navy titles, a quiet teal for the details, tables with a tinted head and striped
-   rows, section slides in a navy-to-teal gradient. Manrope for headings, Source Sans 3 for
-   text, Source Code Pro for code. */
+   each slide, navy titles, a quiet teal for the details, tables with a tinted head (faint navy
+   bands when striped), section slides in a navy-to-teal gradient. Manrope for headings, Source
+   Sans 3 for text, Source Code Pro for code. */
 [data-theme="meridian"] {
   --ar-letterbox: #0f2236;
   --ar-bg: #f6f8fb;
