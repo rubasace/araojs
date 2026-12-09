@@ -150,8 +150,8 @@ file of the same name replaces it.
 |---|---|---|
 | `default` | the header, then the body filling the rest, inside the slide's padding; the body from the top (`--ar-body-align`); the footer shown | default, `#title` |
 | `cover` | the header and the body as one group, centred vertically, left-aligned; its title (an `h1`) at 1.25x `--ar-title`, in the text colour; a `.bar` element draws a short bar in the accent; no footer | default, `#title` |
-| `section` | everything centred both ways, on `--ar-accent` in `--ar-accent-fg` (the title, its subtitle, the footer and an [`Agenda`](#agenda) too; `.muted` text that colour at 85 %); its title (an `h1`) at 1.4x `--ar-title`; no footer | default, `#title` |
-| `split` | the header across the top, then the body's two children side by side, its two sides, filling the rest; a side may start with an `h3`, its heading (`columns="2fr 1fr"`, `gap`, `divider="2px solid …"`; default `1fr 1fr`, no divider) | default, `#title` |
+| `section` | everything centred both ways, on `--ar-accent` in `--ar-accent-fg` (the title, its subtitle, the footer and an [`Agenda`](#agenda) too; `.muted` text that colour at 85 %; cards and badges in that colour where they would be in the accent); its title (an `h1`) at 1.4x `--ar-title`; no footer | default, `#title` |
+| `split` | the header across the top, then the body's two children side by side, its two sides, filling the rest; a side may start with an `h3` (after a badge or two), its heading (`columns="2fr 1fr"`, `gap`, `divider="2px solid …"`; default `1fr 1fr`, no divider) | default, `#title` |
 | `grid` | each child of the body a block (a leading `Icon`/`Img`/`img`/`svg` at one size, an `h3`, a muted `p`), in rows balanced by their count (1-3 in a row, 4: 2+2, 5: 3+2, 6: 3+3, 7: 4+3, 8: 4+4, 9: 3+3+3, 10: 5+5, 11: 4+4+3, 12: 4x3, 13 and more at `max-columns`), the last one centred; the more blocks, the smaller their pictures, padding, gap and text (from 9, 11, 12 and 16 blocks), so that up to 20 fit, each a title and a one-line description; a block's parts found at any depth in it (`columns`, `rows`, `max-columns`, `gap`, `align`, `cards`, `icon-size`, `text-size`) | default, `#title` |
 | `quote` | a `blockquote` opened by a big mark, and its `cite` (small, muted), in the middle; also two `p` (`size`, `mark`, `mark-color`, `align`); the footer shown | default, `#title` |
 | `statement` | its title (an `h2`) huge in the accent, the rest small under it, in the middle; also a `p` first (`size`, `color`, `align`) | default, `#title` |
@@ -233,21 +233,23 @@ default); in a `.stack`, its children.
 **Cards**: a surface for one block ([Cards and badges](../guide/composition.md#cards-and-badges)).
 A `.card` goes where a block goes: straight in columns (as tall as its row), in a `.stack` or a
 `.row`, as a side of `split` (its `divider` gives way to it), as a block of `grid`, in a zone. Its
-content is a column, its first heading the card's own (bold, 1.15 times its text, in its text
-colour, whatever its tag), an `Icon` first in it in the accent. Its box is the look, so
-`!important` as the classes' sizes and colours are: its padding, edge, fill, corners and shadow
-win over a layout's rules for its blocks (grid's padding and `cards`, split's divider), and it has
-no side margin; change them through its tokens (`.card(style="--ar-card-pad: .6em")`). The heading
-and the text of a side of `split` or a block of `grid` stay the layout's. One look, and `.accent`
-with any of them:
+content is a column, its first heading straight in it the card's own (bold, 1.15 times its text,
+in its text colour, whatever its tag; in a `.card.row` or the first `.row` in it, the first in
+the text beside the icon; not one further in), an `Icon` first in it in the accent. On a
+`section` its accent is the section's text colour (`--ar-card-accent`, set by the layout). Its
+box is the look, so `!important` as the classes' sizes and colours are: its padding, edge, fill,
+corners and shadow win over a layout's rules for its blocks (grid's padding and `cards`, split's
+divider), and it has no side margin; change them through its tokens
+(`.card(style="--ar-card-pad: .6em")`). The heading and the text of a side of `split` or a block
+of `grid` stay the layout's. One look, and `.accent` with any of them:
 
 | Class | Effect |
 |---|---|
 | `.card` | padded (`--ar-card-pad`), rounded (`--ar-card-radius`), its content a column; `flat` unless a variant says |
 | `.flat` | on a card: a faint fill of its text colour (`--ar-card-bg`), no edge: the look of a card with no variant, kept whatever the default becomes |
 | `.outlined` | on a card: an edge (`--ar-card-border`), no fill |
-| `.elevated` | on a card: a sheet a step lighter than the slide (`--ar-card-surface`), in `--ar-fg`, a shadow under it (`--ar-card-shadow`) |
-| `.accent` | on a card: the one that stands out: an edge (`--ar-card-accent-border`) and its heading in the accent, and on a flat card a fill of it (`--ar-card-accent-bg`); its text keeps its colour |
+| `.elevated` | on a card: a sheet a step lighter than the slide (`--ar-card-surface`), a shadow under it (`--ar-card-shadow`), in the theme's own colours wherever it is (`--ar-bg`, `--ar-fg`, `--ar-muted` and the card and badge accents as the theme sets them on the deck, over what a layout or the slide changes: legible on a section, over a picture) |
+| `.accent` | on a card: the one that stands out: an edge (`--ar-card-accent-border`) and its heading in the card's accent (`--ar-card-accent`), and on a flat card a fill of it (`--ar-card-accent-bg`); its text keeps its colour |
 
 **Badges**: a small label on a pill, in a heading, in text, in a table's cell, or straight in a
 card (there as wide as its words, at the start). Text set smaller than the text around it
@@ -258,7 +260,7 @@ and in the PDF's text, and part of the heading it is in.
 |---|---|
 | `.badge` | a pill (`--ar-badge-pad`, `--ar-badge-radius`) on a fill of its text colour (`--ar-badge-bg`); `neutral` unless a variant says; `.muted` makes it quieter, `.upper` sets it in capitals |
 | `.neutral` | on a badge: that fill: the look of a badge with no variant, kept whatever the default becomes |
-| `.accent` | on a badge: on the accent, its text `--ar-badge-accent-color` (default `--ar-accent-fg`); with `.outlined`, an edge and text in the accent |
+| `.accent` | on a badge: on the accent (`--ar-badge-accent`; on a section, its text colour), its text `--ar-badge-accent-color` (default `--ar-accent-fg`; on a section, its background); with `.outlined`, an edge and text in that accent |
 | `.outlined` | on a badge: an edge in its text colour, no fill |
 
 ```pug
@@ -338,7 +340,10 @@ Slide(layout="split")
 - The names are short and common, and apply to any element inside a slide: a class of the same
   name from elsewhere (`.row`, `.stack` of Bootstrap or daisyUI, Tailwind's `text-*`, Pygments'
   `.highlight` around code pasted as HTML) gets their style there too. An accepted trade-off;
-  outside the slides (the presenter view, the list of decks) they touch nothing.
+  outside the slides (the presenter view, the list of decks) they touch nothing. `.card` and
+  `.badge`, Bootstrap's and daisyUI's names too, collide harder: their box, size and fill are
+  `!important`, so one of those components inside a slide takes Arao's look, and only an
+  `!important` rule of the deck's, more specific, gives it back.
 
 ## Img
 

@@ -147,7 +147,7 @@ draws with, are the tokens above or proportions of them, never literals
 | `--ar-layout-cover-bar` | `bar` | `--ar-accent` | the colour of its `.bar` |
 | `--ar-layout-cover-footer` | `footer` | `none` | the deck's footer on covers |
 | `--ar-layout-section-bg` | `bg` | `--ar-accent` | a section's background (the theme's `--ar-slide-bg-image` is drawn over it) |
-| `--ar-layout-section-fg` | `fg` | `--ar-accent-fg` | its text, its title and its footer |
+| `--ar-layout-section-fg` | `fg` | `--ar-accent-fg` | its text, its title and its footer, and what cards and badges on it would draw in the accent |
 | `--ar-layout-section-title-size` | `title-size` | 1.4x `--ar-title` | its title size (its `h1`) |
 | `--ar-layout-section-footer` | `footer` | `none` | the deck's footer on sections |
 | `--ar-layout-split-columns` | `columns` | `1fr 1fr` | the two sides' widths (the body's two children), left to right, as CSS grid columns |
@@ -238,10 +238,16 @@ marks no state, whatever these say.
 ## Cards and badges
 
 The look of the [utility classes](components.md#utility-classes) `.card` and `.badge`
-([Cards and badges](../guide/composition.md#cards-and-badges)). Their sizes are in `em`, of the
-card's text and of the badge's, so `Slide.fit` and the scales shrink them with it. Their fills and
-edges are tints of the text colour (`currentColor`) where they are not the accent's, so they read
-on any background, a section's or a picture's too.
+([Cards and badges](../guide/composition.md#cards-and-badges)). A card's padding and a badge's
+sizes are in `em`, of the card's text and of the badge's, so `Slide.fit` and the scales shrink them
+with it; a card's edge, corners and shadow are lengths (px, as a table's rules), which stay. Their
+fills and edges are tints of the text colour (`currentColor`) where they are not the accent's, so
+they read on any background, a section's or a picture's too. On a `section` slide, whose
+background is the accent, the section sets their accent to its text colour (`--ar-card-accent`,
+`--ar-badge-accent`) and an accent badge's text to its background (`--ar-badge-accent-color`):
+change them for `.layout-section`, as `--ar-title-color`. An elevated card takes the theme's own
+colours back, as the theme sets them on the deck: `--ar-bg`, `--ar-fg`, `--ar-muted` and these
+three.
 
 | Token | Default | Meaning |
 |---|---|---|
@@ -249,15 +255,17 @@ on any background, a section's or a picture's too.
 | `--ar-card-radius` | 2x `--ar-radius` | its corners |
 | `--ar-card-bg` | the text colour at 6 % over transparent | a flat card's fill (a card with no variant, `.card.flat`) |
 | `--ar-card-border` | `2px solid` the text colour at 22 % | an outlined card's edge, a CSS `border`; every card keeps its room, unseen on a flat or an elevated one, so that the content of every card sits alike |
-| `--ar-card-surface` | `--ar-bg` a step lighter (oklch lightness + .05) | an elevated card's fill; its text is `--ar-fg` |
+| `--ar-card-surface` | `--ar-bg` a step lighter (oklch lightness + .05; where a browser cannot make a colour from another, `--ar-bg` mixed with 8 % white) | an elevated card's fill; its text is `--ar-fg` |
 | `--ar-card-shadow` | a hairline shadow and a soft one under it | an elevated card's `box-shadow`; keep its blur not much more than the spread it is pulled in by, so it falls under the card and a box that clips the card's sides (a column, a side of `split`) cuts none of it |
-| `--ar-card-accent-bg` | `--ar-accent` at 12 % over transparent | an accent card's fill (a flat one: an outlined one has none, an elevated one its sheet) |
-| `--ar-card-accent-border` | `2px solid` `--ar-accent` | an accent card's edge, a CSS `border` |
+| `--ar-card-accent` | `--ar-accent` (a section's text colour on one) | a card's accent: the `Icon` first in it, an accent card's heading, and the two below |
+| `--ar-card-accent-bg` | `--ar-card-accent` at 12 % over transparent | an accent card's fill (a flat one: an outlined one has none, an elevated one its sheet) |
+| `--ar-card-accent-border` | `2px solid` `--ar-card-accent` | an accent card's edge, a CSS `border` |
 | `--ar-badge-size` | `.65em` | a badge's text, of the text around it (of a heading's in a heading) |
 | `--ar-badge-pad` | `.1em .6em` | its padding |
 | `--ar-badge-radius` | `1em` (more than half its height: a pill) | its corners (`terminal`: `0px`) |
 | `--ar-badge-bg` | the text colour at 14 % over transparent | a neutral badge's fill |
-| `--ar-badge-accent-color` | `--ar-accent-fg` | an accent badge's text, on `--ar-accent` (`aurora`: its `--ar-bg`, which reads on its pink) |
+| `--ar-badge-accent` | `--ar-accent` (a section's text colour on one) | an accent badge's fill, an outlined accent badge's edge and text |
+| `--ar-badge-accent-color` | `--ar-accent-fg` (a section's background on one) | an accent badge's text, on `--ar-badge-accent` (`aurora`: its `--ar-bg`, which reads on its pink and, on a section, on the white badge) |
 
 ```css
 [data-theme="venue"] {

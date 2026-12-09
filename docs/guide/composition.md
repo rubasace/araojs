@@ -119,7 +119,11 @@ Each one, and the classes of a `Slide` itself (`top`, `middle`, `center`, `botto
   name from somewhere else (`.row` or `.stack` of Bootstrap or daisyUI, Tailwind's `text-*`,
   Pygments' `.highlight` around code pasted as HTML) gets their style there too. An accepted
   trade-off, for names an author can type and an agent can guess; outside the slides (the
-  presenter view, the list of decks) nothing is touched.
+  presenter view, the list of decks) nothing is touched. `.card` and `.badge` are Bootstrap's
+  and daisyUI's names too, and collide harder: a card's box (its padding, edge, fill, corners and
+  shadow) and a badge's size and fill are `!important`, so one of their components set inside a
+  slide takes Arao's look over its own, and only a rule of the deck's that is `!important` and
+  more specific gives it back.
 
 ## Cards and badges
 
@@ -156,15 +160,17 @@ A **card** is a surface for one block: a feature, a plan, a person, a figure. Wr
 `div.card` where a block goes: straight in columns (`.cols`, `.cols-3`, where the cards of a row
 are as tall as each other), in a `.stack` or a `.row`, as a side of `split`, as a block of `grid`,
 in a zone. Its content is a column (`.grow` on a child fills the rest, `.middle` or `.bottom` on
-the card places it), and its first heading is the card's own: bold, a size up from its text, in
-its text colour, whatever its tag. An `Icon` first in it is in the accent (give it a `size`); an
-icon beside its text is a `.row` inside it, or the card itself is one, `.card.row`.
+the card places it), and its first heading straight in it (after a badge or an icon) is the
+card's own: bold, a size up from its text, in its text colour, whatever its tag. An `Icon` first
+in it is in the accent (give it a `size`); an icon beside its text is a `.row` inside it, or the
+card itself is one, `.card.row`, and then the card's heading is the first in the text beside the
+icon. A heading further in (in columns inside the card, in a card inside it) keeps its own look.
 
 | On a card | Its look |
 |---|---|
 | (none), `.flat` | a faint fill of its text colour, no edge: the default |
 | `.outlined` | an edge, no fill |
-| `.elevated` | a sheet a step lighter than the slide, in the slide's text colour, a shadow under it |
+| `.elevated` | a sheet a step lighter than the slide, a shadow under it, in the theme's own colours (its text, its muted text, its accents) wherever it is |
 | `.accent` | with any of the three: the one that stands out (the recommended plan), an edge and its heading in the accent, and on a flat card a fill of it |
 
 A **badge** is a label on a pill: a word or two (New, Beta, Recommended, a status) in
@@ -190,10 +196,11 @@ td: span.badge.accent Shipped
 ```
 
 - Every look is a token, `--ar-card-*` and `--ar-badge-*`
-  ([Theme tokens](../reference/theme-tokens.md#cards-and-badges)), so each theme restyles them, and
-  their sizes are in `em`: `Slide.fit` and the scales shrink a card, its padding and its badges with
-  the text. `flat` and `neutral` name the default look, so that a deck can ask for it whatever the
-  default becomes.
+  ([Theme tokens](../reference/theme-tokens.md#cards-and-badges)), so each theme restyles them. A
+  card's padding and a badge's sizes are in `em`: `Slide.fit` and the scales shrink them with the
+  text. A card's edge, corners and shadow are the theme's lengths (px, as a table's rules are), and
+  stay as they are when the text shrinks. `flat` and `neutral` name the default look, so that a
+  deck can ask for it whatever the default becomes.
 - `.accent` on a card or a badge is not text in the accent, as it is on any other element: a card
   keeps its text's colour (its heading takes the accent), a badge's text is the colour that reads on
   the accent (`--ar-badge-accent-color`).
@@ -205,10 +212,18 @@ td: span.badge.accent Shipped
   `.card(style="--ar-card-pad: .6em")`. An elevated card's shadow falls under it, so a box that
   clips its sides (a column, a side of `split`) cuts nothing of it.
 - Reveal cards one at a time with `v-step` on each.
-- On a `section` or an `overlay` slide, a flat or an outlined card is a tint of the slide's text
-  colour, so it reads there too; an elevated one is a sheet of the theme's own colours (`--ar-bg`,
-  `--ar-fg`), over the accent or the picture. An accent card does not stand out on a section,
-  whose background is the accent.
+- On a `section` slide, whose background is the accent, what a card or a badge draws in the accent
+  is drawn in the section's text colour instead: an accent card's heading, edge and fill, the
+  `Icon` first in a card, an accent badge (its text then the section's background) and an outlined
+  accent one. So the accent card still stands out there, by its edge
+  (`--ar-card-accent`, `--ar-badge-accent`, `--ar-badge-accent-color`, which `section` sets; a
+  theme tunes them for `.layout-section`).
+- A flat or an outlined card is a tint of the slide's text colour, so it reads on a section and
+  over an `overlay`'s picture too. An elevated card is a sheet of the theme's own colours
+  (`--ar-bg`, `--ar-fg`, `--ar-muted`, its accents for cards and badges, as the theme sets them
+  on the deck), whatever the layout or the slide changes around it: on a section its text, its
+  muted text and its badges are the theme's, as on any slide. Set a token in its style to change
+  one: `.card.elevated(style="--ar-muted: …")`.
 - Both are text and boxes, nothing drawn: a screen reader reads a badge as written, the PDF's text
   has it, and in a heading it is part of the heading (so of the slide's name in the jump menu,
   `Release 2.0 New`).
