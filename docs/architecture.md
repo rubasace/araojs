@@ -207,7 +207,8 @@ another token cannot sit at the root (var() is resolved where it is declared: th
 every element (`:where(*)`) into a private `--_ar-…` that the components read: the footer colour,
 the table's border and head colour, the code highlight, the controls' accent (with a block of
 its own for the docked controls, whose default is their text colour), the slide title's size,
-colour and gap (one each for an `h1` and an `h2` title, and for the gap under a header band). `base.css` holds the page (`html`, `body`, `#app`), the viewport the audience and
+colour and gap (one each for an `h1` and an `h2` title, and for the gap under a header band), a
+card's corners, its elevated sheet and its accent, a badge's text on the accent. `base.css` holds the page (`html`, `body`, `#app`), the viewport the audience and
 export views share, and the classes `v-step` sets.
 
 The library build concatenates it all into `dist/arao.css` in import order, and order decides

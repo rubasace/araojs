@@ -230,6 +230,53 @@ default); in a `.stack`, its children.
 | `.bottom` | at the bottom |
 | `.center` | centred both ways: top to bottom, and across (its text centred) |
 
+**Cards**: a surface for one block ([Cards and badges](../guide/composition.md#cards-and-badges)).
+A `.card` goes where a block goes: straight in columns (as tall as its row), in a `.stack` or a
+`.row`, as a side of `split` (its `divider` gives way to it), as a block of `grid`, in a zone. Its
+content is a column, its first heading the card's own (bold, 1.15 times its text, in its text
+colour, whatever its tag), an `Icon` first in it in the accent. Its box is the look, so
+`!important` as the classes' sizes and colours are: its padding, edge, fill, corners and shadow
+win over a layout's rules for its blocks (grid's padding and `cards`, split's divider), and it has
+no side margin; change them through its tokens (`.card(style="--ar-card-pad: .6em")`). The heading
+and the text of a side of `split` or a block of `grid` stay the layout's. One look, and `.accent`
+with any of them:
+
+| Class | Effect |
+|---|---|
+| `.card` | padded (`--ar-card-pad`), rounded (`--ar-card-radius`), its content a column; `flat` unless a variant says |
+| `.flat` | on a card: a faint fill of its text colour (`--ar-card-bg`), no edge: the look of a card with no variant, kept whatever the default becomes |
+| `.outlined` | on a card: an edge (`--ar-card-border`), no fill |
+| `.elevated` | on a card: a sheet a step lighter than the slide (`--ar-card-surface`), in `--ar-fg`, a shadow under it (`--ar-card-shadow`) |
+| `.accent` | on a card: the one that stands out: an edge (`--ar-card-accent-border`) and its heading in the accent, and on a flat card a fill of it (`--ar-card-accent-bg`); its text keeps its colour |
+
+**Badges**: a small label on a pill, in a heading, in text, in a table's cell, or straight in a
+card (there as wide as its words, at the start). Text set smaller than the text around it
+(`--ar-badge-size`: of a heading's size in a heading) and bold; read as written, by a screen reader
+and in the PDF's text, and part of the heading it is in.
+
+| Class | Effect |
+|---|---|
+| `.badge` | a pill (`--ar-badge-pad`, `--ar-badge-radius`) on a fill of its text colour (`--ar-badge-bg`); `neutral` unless a variant says; `.muted` makes it quieter, `.upper` sets it in capitals |
+| `.neutral` | on a badge: that fill: the look of a badge with no variant, kept whatever the default becomes |
+| `.accent` | on a badge: on the accent, its text `--ar-badge-accent-color` (default `--ar-accent-fg`); with `.outlined`, an edge and text in the accent |
+| `.outlined` | on a badge: an edge in its text colour, no fill |
+
+```pug
+.cols-3
+  .card
+    h3 Starter
+    p One deck, a PDF
+  .card.accent
+    span.badge.accent Recommended
+    h3 Team
+    p Every deck, one theme
+  .card.elevated.row
+    Icon.accent(name="lucide:users" size="96")
+    .grow
+      h3 Ana Ruiz #[span.badge.outlined Lead]
+      p.muted Platform lead
+```
+
 **Spacing**, **size** and **colour**:
 
 | Class | Effect |

@@ -156,7 +156,7 @@ When a deck needs a local class, use tokens so every theme still works:
 
 ```css
 .hot { color: var(--ar-accent); }
-.card { background: color-mix(in srgb, var(--ar-fg) 8%, var(--ar-bg)); }
+.panel { background: color-mix(in srgb, var(--ar-fg) 8%, var(--ar-bg)); }
 ```
 
 - No literal colours or font names in decks; no `vw`/`vh`/`%` font sizes or media queries.

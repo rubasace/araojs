@@ -235,6 +235,42 @@ marks no state, whatever these say.
 }
 ```
 
+## Cards and badges
+
+The look of the [utility classes](components.md#utility-classes) `.card` and `.badge`
+([Cards and badges](../guide/composition.md#cards-and-badges)). Their sizes are in `em`, of the
+card's text and of the badge's, so `Slide.fit` and the scales shrink them with it. Their fills and
+edges are tints of the text colour (`currentColor`) where they are not the accent's, so they read
+on any background, a section's or a picture's too.
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-card-pad` | `.9em 1em` | a card's padding |
+| `--ar-card-radius` | 2x `--ar-radius` | its corners |
+| `--ar-card-bg` | the text colour at 6 % over transparent | a flat card's fill (a card with no variant, `.card.flat`) |
+| `--ar-card-border` | `2px solid` the text colour at 22 % | an outlined card's edge, a CSS `border`; every card keeps its room, unseen on a flat or an elevated one, so that the content of every card sits alike |
+| `--ar-card-surface` | `--ar-bg` a step lighter (oklch lightness + .05) | an elevated card's fill; its text is `--ar-fg` |
+| `--ar-card-shadow` | a hairline shadow and a soft one under it | an elevated card's `box-shadow`; keep its blur not much more than the spread it is pulled in by, so it falls under the card and a box that clips the card's sides (a column, a side of `split`) cuts none of it |
+| `--ar-card-accent-bg` | `--ar-accent` at 12 % over transparent | an accent card's fill (a flat one: an outlined one has none, an elevated one its sheet) |
+| `--ar-card-accent-border` | `2px solid` `--ar-accent` | an accent card's edge, a CSS `border` |
+| `--ar-badge-size` | `.65em` | a badge's text, of the text around it (of a heading's in a heading) |
+| `--ar-badge-pad` | `.1em .6em` | its padding |
+| `--ar-badge-radius` | `1em` (more than half its height: a pill) | its corners (`terminal`: `0px`) |
+| `--ar-badge-bg` | the text colour at 14 % over transparent | a neutral badge's fill |
+| `--ar-badge-accent-color` | `--ar-accent-fg` | an accent badge's text, on `--ar-accent` (`aurora`: its `--ar-bg`, which reads on its pink) |
+
+```css
+[data-theme="venue"] {
+  --ar-card-radius: 0px;
+  --ar-card-border: 2px dashed color-mix(in srgb, currentColor 30%, transparent);
+}
+```
+
+```pug
+//- one card a little tighter
+.card(style="--ar-card-pad: .6em .8em")
+```
+
 ## Interface
 
 The deck's own interface, outside the canvas (window px): the controls, the notice above them,
