@@ -748,9 +748,10 @@ export interface LibraryLayouts {
    * Two sides side by side, under the slide's title.
    *
    * The body's two first children are the two sides, left and right, filling the rest of the slide
-   * under the header; each may start with an `h3`, its own heading. A side keeps its width: what is
-   * wider is clipped at its edge. Write each side as an element (a `div`, a `section`) holding its
-   * content; a third child and more are laid out in the same two columns, row after row.
+   * under the header; each may start with an `h3` (after a badge or two), its own heading. A side
+   * keeps its width: what is wider is clipped at its edge. Write each side as an element (a `div`, a
+   * `section`) holding its content; a third child and more are laid out in the same two columns, row
+   * after row.
    *
    * Parameters (attributes):
    * - `columns`: the two sides' widths, left to right, as CSS grid columns (default `1fr 1fr`)
@@ -774,9 +775,10 @@ export interface LibraryLayouts {
      * Two sides side by side, under the slide's title.
      *
      * The body's two first children are the two sides, left and right, filling the rest of the slide
-     * under the header; each may start with an `h3`, its own heading. A side keeps its width: what is
-     * wider is clipped at its edge. Write each side as an element (a `div`, a `section`) holding its
-     * content; a third child and more are laid out in the same two columns, row after row.
+     * under the header; each may start with an `h3` (after a badge or two), its own heading. A side
+     * keeps its width: what is wider is clipped at its edge. Write each side as an element (a `div`, a
+     * `section`) holding its content; a third child and more are laid out in the same two columns, row
+     * after row.
      *
      * Parameters (attributes):
      * - `columns`: the two sides' widths, left to right, as CSS grid columns (default `1fr 1fr`)
