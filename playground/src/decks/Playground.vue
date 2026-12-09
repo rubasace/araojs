@@ -152,6 +152,41 @@ Deck
     p The playground
     p Its doc block, its tokens and its parameters work as the library's do.
 
+  //- key figures (Stat): a row of three in columns, figures and labels on one line; each delta's
+  //- colour says better or worse (a latency down is better: good="down"), its sign and mark which
+  //- way it went; the caption is the default slot. The row alone on the slide: in the middle
+  Slide.middle
+    h2 Q3 in numbers
+    .cols-3
+      Stat(value="120" unit="ms" label="p95 latency, checkout" delta="−42 ms" good="down") vs Q2, at the edge
+      Stat(value="€1.2M" label="Revenue" delta="+12%" v-step="2") Finance, Q3 report
+      Stat(value="98.6%" label="Uptime" delta="0.0 pt" trend="flat" v-step="3") Status page, 90 days
+
+  //- one figure for the whole slide: a text-* class on the Stat sizes all of it, --ar-stat-size
+  //- its figure alone
+  Slide.center
+    h2 Since the move to the platform
+    Stat.text-lg(value="3×" label="faster from merge to production" delta="−18 min per deploy" good="down" style="--ar-stat-size: 4.4em")
+
+  //- its looks, a class on it: plain (the default), card, bar, and card with bar
+  Slide
+    h2 Four looks
+    .cols-4
+      Stat.plain(value="42" unit="k" label="plain" delta="+8%") on the slide
+      Stat.card(value="42" unit="k" label="card" delta="+8%") on a surface
+      Stat.bar(value="42" unit="k" label="bar" delta="+8%") under a rule
+      Stat.card.bar(value="42" unit="k" label="card bar" delta="+8%") both
+
+  //- in a layout: a side of split, a stack of them beside the text
+  Slide(layout="split" columns="3fr 2fr")
+    h2 Where the money went
+    div
+      p The platform team moved every service to one runtime in two quarters.
+      p.muted Cloud spend fell while traffic grew: the cost per request is a third of what it was.
+    .stack
+      Stat.bar(value="−31%" label="cloud spend" delta="−€26k a month" good="down")
+      Stat.bar(value="2.4M" label="requests a day" delta="+48%" v-step="2")
+
   Slide.with-footer(layout="section")
     h1 The end
 </template>

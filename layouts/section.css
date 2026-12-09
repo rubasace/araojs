@@ -33,6 +33,12 @@
   --ar-title-color: currentColor;
   --ar-subtitle-color: currentColor;
   --ar-footer-color: currentColor;
+  /* a Stat on it (Stat.vue) the same: a green or a red for its delta, and the accent for its bar's
+     rule, are illegible on the accent, so they are its text colour (the delta's sign and its mark
+     still say which way it went; a theme still sets them for .layout-section) */
+  --ar-stat-good: currentColor;
+  --ar-stat-bad: currentColor;
+  --ar-stat-bar-color: currentColor;
   /* an Agenda on it (one on each section shows that section as current) takes its text colour
      too: the accent it is drawn in elsewhere is the section's background. The current part bold,
      the parts already given that colour made lighter, their numbers with them (80 %: at least
