@@ -152,6 +152,34 @@ Deck
     p The playground
     p Its doc block, its tokens and its parameters work as the library's do.
 
+  //- callouts (Callout): one message that stands out from the body. A key point after a list,
+  //- revealed at step 2; its type is its colour, its icon and the word a screen reader says first
+  Slide
+    h2 Why one platform
+    ul
+      li Twelve teams, twelve ways to deploy
+      li Every incident started with "which version?"
+      li Onboarding took three weeks
+    Callout(type="key" title="Takeaway" v-step="2") One starter, one version, one way to ship.
+
+  //- the five types, in each of the three looks (a class on it): the rule down its side (the
+  //- default, or .rule), .filled, .outlined
+  Slide
+    h2 Five types, three looks
+    .cols-3.text-sm.gap-sm
+      .stack.gap-sm(v-for="look in ['rule', 'filled', 'outlined']" :key="look")
+        Callout(v-for="c in callouts" :key="c.type" :class="look" :type="c.type" :title="c.title") {{ look }}
+
+  //- beside a Snippet, in columns: the code fills its column (.grow on the columns), the
+  //- callouts a stack beside it; the second one at step 2
+  Slide
+    h2 Before you call it
+    .cols.grow.middle(style="--ar-cols: 3fr 2fr")
+      Snippet(file="Hello.java")
+      .stack.gap-sm
+        Callout(type="tip") Run it with #[code java Hello.java]: no build step since Java 11.
+        Callout(type="warning" title="Watch out" v-step="2") The class name must match the file's.
+
   Slide.with-footer(layout="section")
     h1 The end
 </template>
@@ -173,6 +201,14 @@ const features = [
   { icon: 'lucide:printer', name: 'And a PDF', what: 'Every step a page' },
   { icon: 'lucide:palette', name: 'Themes', what: 'Tokens, not stylesheets' },
   { icon: 'lucide:presentation', name: 'Presenter view', what: 'Notes, timer, next step' },
+]
+
+const callouts = [
+  { type: 'note', title: 'Note' },
+  { type: 'tip', title: 'Tip' },
+  { type: 'key', title: 'Key point' },
+  { type: 'warning', title: 'Warning' },
+  { type: 'danger', title: 'Danger' },
 ]
 
 const zones = [

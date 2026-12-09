@@ -135,6 +135,25 @@
   --ar-progress-duration: .35s;
   --ar-slide-number-size: 24px;      /* SlideNumber */
 
+  /* ---- callouts (Callout.vue): a boxed note, one colour per type ---- */
+  --ar-callout-tip: color-mix(in oklab, #1f7a4d 68%, currentColor);
+                                     /* a tip's colour (its rule or border, its icon, its title, its
+                                        tint): a green mixed with the text colour, so it is dark on
+                                        a light slide and light on a dark one (a section sets them
+                                        all to its text colour: layouts/section.css) */
+  --ar-callout-warning: color-mix(in oklab, #b86e00 68%, currentColor);
+                                     /* a warning's: an amber, mixed the same way */
+  --ar-callout-danger: color-mix(in oklab, #c0282d 68%, currentColor);
+                                     /* a danger's: a red, mixed the same way */
+  --ar-callout-pad: .55em .8em;      /* its padding (em: of its text, so Slide.fit, the scales and a
+                                        text-* class on it size it with the rest) */
+  --ar-callout-tint: 7%;             /* how much of its colour fills it, in its default look (the
+                                        rule down its side) */
+  --ar-callout-fill: 12%;            /* … in Callout.filled */
+  --ar-callout-rule-width: .14em;    /* the rule down its side (its default look, Callout.rule) */
+  --ar-callout-border-width: .05em;  /* Callout.outlined's border */
+  /* --ar-callout-note, --ar-callout-key, --ar-callout-radius: below */
+
   /* ---- the deck's own interface, outside the canvas, in window px ---- */
   --ar-ui-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --ar-ui-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -245,7 +264,8 @@
      --ar-title-size, --ar-title-color, --ar-title-gap: the slide's title (Slide.vue), whatever its
        tag; the gap, under the header, counts in the title's size
      --ar-subtitle-size, --ar-subtitle-color: its subtitle
-     --ar-highlight: the marker behind .highlight text (utilities.css), a CSS background */
+     --ar-highlight: the marker behind .highlight text (utilities.css), a CSS background
+     --ar-callout-note, --ar-callout-key, --ar-callout-radius: a Callout's (Callout.vue) */
 :where(*) {
   --_ar-footer-color: var(--ar-footer-color, var(--ar-muted));
   --_ar-table-border: var(--ar-table-border, 2px solid color-mix(in srgb, var(--ar-fg) 15%, transparent));
@@ -260,6 +280,12 @@
   --_ar-subtitle-size: var(--ar-subtitle-size, calc(var(--ar-title) * .45));
   --_ar-subtitle-color: var(--ar-subtitle-color, var(--ar-muted));
   --_ar-highlight: var(--ar-highlight, color-mix(in srgb, var(--ar-accent) 25%, transparent));
+  /* a Callout's (Callout.vue): a note's colour, --ar-muted; a key's, --ar-accent mixed with the
+     text colour (the accent alone is under 4.5:1 on some themes' backgrounds, for its title); its
+     corners, --ar-radius x 2. On a section, both are its text colour (layouts/section.css) */
+  --_ar-callout-note: var(--ar-callout-note, color-mix(in oklab, var(--ar-muted) 80%, currentColor));
+  --_ar-callout-key: var(--ar-callout-key, color-mix(in oklab, var(--ar-accent) 70%, currentColor));
+  --_ar-callout-radius: var(--ar-callout-radius, calc(var(--ar-radius) * 2));
 }
 /* docked in the presenter view, the controls sit in no theme, so they have no accent to take:
    their accent defaults to their text colour. On them and inside them (each element resolves

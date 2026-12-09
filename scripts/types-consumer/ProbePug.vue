@@ -21,6 +21,14 @@ Deck
     Agenda
     Agenda(current="2")
     Agenda(:current="2" :highlight="false")
+  Slide
+    h2 Callouts
+    Callout(type="tip" title="Tip") Run it with java Hello.java.
+    Callout.filled(type="key" icon="lucide:flag" v-step="2")
+      ul
+        li One starter
+  <!-- @vue-expect-error type is note, tip, key, warning or danger -->
+  Callout(type="info")
   Slide(layout="callout" size="80px")
     blockquote Make it work.
     template(#author) Kent Beck
