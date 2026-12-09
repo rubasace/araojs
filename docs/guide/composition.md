@@ -90,7 +90,7 @@ Deck
 | Alignment | `top`, `middle`, `bottom`, `center` (both ways, its text too) |
 | Spacing | `gap-sm`, `gap`, `gap-lg` |
 | Size | `grow`, `text-sm`, `text-lg`, `text-xl` |
-| Colour and marks | `accent`, `muted`, `highlight`, `upper` |
+| Colour and marks | `accent`, `muted`, `highlight`, `upper`, `visually-hidden` (read by a screen reader, not seen) |
 | Tables | on a `table`: `lined`, `striped`, `boxed`, `minimal`, `compact`, `num`, `highlight-1` … `highlight-6`; on a row or a cell: `highlight`, `num`, `yes`, `no`, `partial` ([Tables](slides-and-layouts.md#tables)) |
 
 Each one, and the classes of a `Slide` itself (`top`, `middle`, `center`, `bottom`,

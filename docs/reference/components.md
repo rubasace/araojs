@@ -241,6 +241,7 @@ default); in a `.stack`, its children.
 | `.accent`, `.muted` | text (an `Icon` too) in `--ar-accent`, in `--ar-muted` |
 | `.highlight` | a marker behind inline text: `--ar-highlight` (default the accent, light); on a table's row or cell, the table's tint (below) |
 | `.upper` | text in capitals |
+| `.visually-hidden` | its text unseen and taking no room, still read by a screen reader: the words of a picture shown alone (a table's mark: `td.yes: span.visually-hidden Yes`, an `Icon`). Not drawn, so not in the PDF's text either |
 
 **Tables**: a plain `table` (its header row in `thead`, a total in `tfoot`, its source in a
 `caption`) is set already; these vary it ([Tables](../guide/slides-and-layouts.md#tables)). A
@@ -261,7 +262,7 @@ On its rows and cells, and two more on the `table`:
 | `.num` | on a cell: a figure, right-aligned, its digits of one width; on a table: every column but the first, the header too |
 | `.highlight` | on a row (`tr.highlight`) or a cell: a tint behind it, `--ar-table-highlight` (default the accent at 13 %) |
 | `.highlight-1` … `.highlight-6` | on a table: that column highlighted, its header (in the accent) and its total included |
-| `.yes`, `.no`, `.partial` | on a cell: a check mark (`--ar-table-yes`), a cross (`--ar-table-no`), a half-filled circle (`--ar-table-partial`), before its text if it has any |
+| `.yes`, `.no`, `.partial` | on a cell: a check mark (`--ar-table-yes`), a cross (`--ar-table-no`), a half-filled circle (`--ar-table-partial`), before its words (`td.yes Yes`); drawn, not text, so the words are what a screen reader and the PDF's text get (in a `.visually-hidden` for the mark alone) |
 | `.accent`, `.muted` | on a row or a cell, its text, as anywhere |
 
 **On a `Slide`** itself:

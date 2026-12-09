@@ -196,7 +196,8 @@ Slide(layout="split")
 `.row` (side by side, centred on the line), `.stack` (one under another), `.cols` (a column per
 child; uneven with `--ar-cols`), `.cols-2` / `-3` / `-4` (filled row by row), `.rows`; `.top`,
 `.middle`, `.bottom`, `.center`; `.gap-sm`, `.gap`, `.gap-lg`; `.grow`; `.text-sm`, `.text-lg`,
-`.text-xl`; `.scale-90`, `.scale-80`, `.scale-70`; `.accent`, `.muted`, `.highlight`, `.upper`.
+`.text-xl`; `.scale-90`, `.scale-80`, `.scale-70`; `.accent`, `.muted`, `.highlight`, `.upper`;
+`.visually-hidden` (words only a screen reader reads: a mark's, an icon's).
 Each is as tall as its content: a `Snippet` inside needs `.grow` on the columns. `npx arao
 layouts` describes every one.
 
@@ -333,7 +334,9 @@ Slide
         td(v-for="(t, i) in totals" :key="i") {{ t }}
 ```
 A feature matrix: `td.yes`, `td.no`, `td.partial` draw a check, a cross, a half circle in the
-theme's colours (text after the mark, if any). A `th` first in a body row is the row's header.
+theme's colours, before the cell's words. The mark is a picture: write the words (`td.yes Yes`),
+which a screen reader and the PDF's text get; for the mark alone, `td.yes: span.visually-hidden Yes`
+(read, not seen; not in the PDF's text). A `th` first in a body row is the row's header.
 ```pug
 Slide
   h2 Plans compared
@@ -347,14 +350,14 @@ Slide
     tbody
       tr
         th Single sign-on
-        td.no
-        td.yes
-        td.yes
+        td.no No
+        td.yes Yes
+        td.yes Yes
       tr
         th Audit log
-        td.no
+        td.no No
         td.partial 30 days
-        td.yes
+        td.yes Yes
 ```
 - Variants, one class on the table: `lined` (the look with no class: a hairline under every row),
   `striped` (bands instead), `boxed` (on a card), `minimal` (only the header's rule); `compact`
