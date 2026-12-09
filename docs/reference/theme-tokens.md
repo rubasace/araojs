@@ -118,7 +118,7 @@ it.
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-table-pad` | `.5em .8em` | cell padding; its `em` are the table's text, the header's cells included (their smaller text keeps it) |
+| `--ar-table-pad` | `.5em .8em` | cell padding; set on the table or around it, its `em` are the table's text, the header's cells included (their smaller text keeps it); set on a row group, a row or a cell, it pads those cells, in their own `em` |
 | `--ar-table-compact-pad` | `.22em .6em` | cell padding of `table.compact` |
 | `--ar-table-border` | `1px solid` the text colour at 16 % | the hairline under every row (a CSS `border`); none in `striped` and `minimal` |
 | `--ar-table-head-bg` | `none` | the header cells' background (the `th` of a `thead`) |
@@ -149,6 +149,8 @@ Tokens may be set per layout, or on any element, like every token:
 
 ```pug
 table.dense(style="--ar-table-pad: 12px 20px")
+//- one row of a table tighter, in its own em
+tr(style="--ar-table-pad: .2em .8em")
 ```
 
 ## Layouts
