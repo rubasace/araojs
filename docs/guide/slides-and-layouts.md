@@ -734,7 +734,7 @@ Deck
 A table with no class:
 
 - is as wide as its block, a hairline (`--ar-table-border`) under every row, its cells padded
-  `--ar-table-pad` and centred top to bottom;
+  `--ar-table-pad` and centred top to bottom (the token set on a row or a cell pads that one);
 - its header, each `th` of its `thead`, is small (`--ar-table-head-size`), in capitals
   (`--ar-table-head-case`), spaced (`--ar-table-head-tracking`), bold, in `--ar-table-head-color`
   on `--ar-table-head-bg`, over a strong rule (`--ar-table-head-rule`: 2px of the header's colour);

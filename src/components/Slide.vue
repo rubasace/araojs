@@ -449,7 +449,8 @@ watch([deck.theme, () => props.layout], readTokens, { flush: 'post' })
    under the same rule, a th elsewhere (a row's own header) in the text, bold, every cell centred
    top to bottom, a caption under it as a source line. Zero specificity: any rule of the deck's
    wins.
-     --ar-table-pad          cell padding (default .5em .8em)
+     --ar-table-pad          cell padding (default .5em .8em); on a row group, a row or a cell,
+                             theirs, in their own em
      --ar-table-border       the line under every row (default 1px, the text colour at 16 %)
      --ar-table-head-bg      the header cells' background (default none)
      --ar-table-head-color   their text (default --ar-muted)
@@ -464,7 +465,9 @@ watch([deck.theme, () => props.layout], readTokens, { flush: 'post' })
      --_ar-table-pad    the cells' padding: --ar-table-pad, or table.compact's. Registered, so it
                         is worked out on the table (its em are the table's text): a header cell,
                         whose text is smaller, has a body cell's padding, and the columns' text
-                        lines up
+                        lines up. The table consumes --ar-table-pad: inside it, the token is only
+                        what is set there (on a row group, a row, a cell), which a cell takes over
+                        the table's, in its own em
      --_ar-table-rows   the line under each body row (a CSS border): --ar-table-border
      --_ar-table-band   the background of every other body row: none
    So no variant writes a cell's border, and the line over a tfoot stays the tfoot's rule: the
@@ -475,8 +478,9 @@ watch([deck.theme, () => props.layout], readTokens, { flush: 'post' })
   width: 100%; border-collapse: collapse;
   --_ar-table-pad: var(--ar-table-pad);
 }
+:where(.ar-slide table > *) { --ar-table-pad: initial; }
 :where(.ar-slide :is(th, td)) {
-  padding: var(--_ar-table-pad);
+  padding: var(--ar-table-pad, var(--_ar-table-pad));
   text-align: start; vertical-align: middle;
   border-bottom: var(--_ar-table-rows, var(--_ar-table-border));
 }
