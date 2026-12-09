@@ -763,7 +763,7 @@ The marks, on a row, a cell, or the table:
 | `num` | the table | the same for every column but the first (its labels), the header included |
 | `highlight` | a row, a cell | a tint behind it (`--ar-table-highlight`: the accent, light) |
 | `highlight-1` … `highlight-6` | the table | that column highlighted, its header (in the accent) and its total included |
-| `yes`, `no`, `partial` | a cell | a check mark (`--ar-table-yes`, the accent), a cross (`--ar-table-no`, muted), a half-filled circle (`--ar-table-partial`, the accent), before the cell's text if it has any |
+| `yes`, `no`, `partial` | a cell | a check mark (`--ar-table-yes`, the accent), a cross (`--ar-table-no`, muted), a half-filled circle (`--ar-table-partial`, the accent), before the cell's words (`td.yes Yes`, `td.partial 30 days`) |
 | `accent`, `muted` | a row, a cell | its text in the accent, muted ([Utility classes](../reference/components.md#utility-classes)) |
 
 <!-- example:matrix -->
@@ -788,19 +788,19 @@ Deck
           td Custom
         tr
           th Single sign-on
-          td.no
-          td.yes
-          td.yes
+          td.no No
+          td.yes Yes
+          td.yes Yes
         tr
           th Audit log
-          td.no
+          td.no No
           td.partial 30 days
-          td.yes
+          td.yes Yes
         tr
           th EU data residency
-          td.no
-          td.no
-          td.yes
+          td.no No
+          td.no No
+          td.yes Yes
 </template>
 ```
 
@@ -811,8 +811,14 @@ Deck
 - A column is found by counting the cells of each row: in a row where a cell before it spans
   columns (`colspan`), or one from a row above spans into it (`rowspan`), the count is off. Mark
   that row's cells with `.highlight` instead, as for a column past the sixth.
-- A mark is drawn, not written: it is no text in the PDF, nor for a screen reader. A cell whose
-  meaning must be read says it too (`td.partial 30 days`).
+- A mark is drawn, not written: a screen reader reads the cell's words, and the PDF's text (what
+  is searched and copied) has only them. So write the words after the mark, as above. For the
+  mark alone, put them in a `span.visually-hidden` (a [utility class](../reference/components.md#utility-classes)):
+  a screen reader still reads them, but they are not drawn, so the PDF's text does not have them.
+
+  ```pug
+  td.yes: span.visually-hidden Yes
+  ```
 - Every cell is aligned as its column: a mark, a word or a figure at the start, unless `num` puts
   it at the end, or `.center` (a utility class) centres it.
 - A theme restyles all of it through the `--ar-table-*` tokens ([Theme tokens](../reference/theme-tokens.md#slide-zones-and-content));

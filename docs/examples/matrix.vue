@@ -17,17 +17,17 @@ Deck
           td Custom
         tr
           th Single sign-on
-          td.no
-          td.yes
-          td.yes
+          td.no No
+          td.yes Yes
+          td.yes Yes
         tr
           th Audit log
-          td.no
+          td.no No
           td.partial 30 days
-          td.yes
+          td.yes Yes
         tr
           th EU data residency
-          td.no
-          td.no
-          td.yes
+          td.no No
+          td.no No
+          td.yes Yes
 </template>

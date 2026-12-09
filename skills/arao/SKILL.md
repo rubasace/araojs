@@ -134,8 +134,9 @@ Do:
   (`lined` is the look with none), `.compact` for more rows; `table.num` right-aligns every
   column but the first (figures; `td.num` one cell); `tr.highlight` and `table.highlight-3` mark
   a row and a column (what the slide is about); `td.yes` / `td.no` / `td.partial` are a feature
-  matrix's marks (with text after the mark, if any: `td.partial 30 days`); `td.muted` a cell
-  that matters less.
+  matrix's marks, drawn before the cell's words, which are what is read: write them
+  (`td.yes Yes`, `td.partial 30 days`), or `td.yes: span.visually-hidden Yes` for the mark alone;
+  `td.muted` a cell that matters less.
 - One idea per slide. Reveal with steps instead of cramming.
 - Make every slide fit. Arao measures what each slide shows: `npm run export` lists, at the end
   of its run, every slide whose content does not fit (cut off at the bottom, under the footer,

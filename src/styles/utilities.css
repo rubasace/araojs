@@ -181,16 +181,22 @@
 .ar-slide:is(.scale-90, .scale-80, .scale-70) > .ar-body { font-size: calc(var(--_ar-scale) * var(--_ar-fit, 1) * 1em) !important; }
 
 /**
- * Colour and marks: text in the accent or muted, a word marked, a label in capitals.
- * The colours are the theme's, so each theme restyles them.
+ * Colour and marks: accent or muted text, a word marked, a label in capitals, words only read.
+ * The colours are the theme's, so each theme restyles them. `visually-hidden` keeps the words a
+ * picture stands for (a table's mark, an `Icon` alone) for a screen reader, unseen: they take no
+ * room, and the PDF's text does not have them (it has only what is drawn).
  * @example
  * p Ship #[span.highlight on Fridays], with #[span.accent one] command.
  * p.muted.upper Since 2024
- * @class accent     text in the accent colour (`--ar-accent`); an `Icon` too
- * @class muted      secondary text (`--ar-muted`)
- * @class highlight  a marker behind inline text (`--ar-highlight`; default the accent, light); on a
- *                  table's row or cell, the table's tint (Tables, below)
- * @class upper      text in capitals
+ * @example
+ * td.yes: span.visually-hidden Yes
+ * @class accent           text in the accent colour (`--ar-accent`); an `Icon` too
+ * @class muted            secondary text (`--ar-muted`)
+ * @class highlight        a marker behind inline text (`--ar-highlight`; default the accent,
+ *                         light); on a table's row or cell, the table's tint (Tables, below)
+ * @class upper            text in capitals
+ * @class visually-hidden  its text unseen, out of the flow, still read by a screen reader: the
+ *                         words of a mark shown alone (`td.yes: span.visually-hidden Yes`)
  */
 .ar-slide .accent { color: var(--ar-accent) !important; }
 .ar-slide .muted { color: var(--ar-muted) !important; }
@@ -201,6 +207,15 @@
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 .ar-slide .upper { text-transform: uppercase !important; }
+/* read, not seen: clipped to nothing and out of the flow, so it takes no room and a slide's measure
+   (its overflow, fit) never counts it; the look, so !important, as the classes above */
+.ar-slide .visually-hidden {
+  position: absolute !important;
+  width: 1px !important; height: 1px !important;
+  margin: -1px !important; padding: 0 !important; border: 0 !important;
+  overflow: hidden !important; clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
 
 /**
  * Tables: a variant on a `table`, and marks on its rows and cells.
@@ -208,8 +223,11 @@
  * (bold, under a strong rule), its source in a `caption` (a small line under it); a `th` in a body
  * row is that row's header. With no class it looks `lined`. One variant on the table (`lined`,
  * `striped`, `boxed`, `minimal`), and `compact` with any of them; `table.lined.striped` has the
- * hairlines and the bands. `accent` and `muted` colour a row or a cell as any text. Every look is a
- * `--ar-table-*` token, so a theme restyles them.
+ * hairlines and the bands. `accent` and `muted` colour a row or a cell as any text. A mark (`yes`,
+ * `no`, `partial`) is drawn, not written: the cell's words, after it, are what a screen reader
+ * reads and what the PDF's text has (`td.yes Yes`); for the mark alone, put them in a
+ * `visually-hidden` (`td.yes: span.visually-hidden Yes`). Every look is a `--ar-table-*` token, so
+ * a theme restyles them.
  * @example
  * table.num.highlight-3
  *   caption Source: finance, unaudited
@@ -242,12 +260,12 @@
  *   tbody
  *     tr
  *       th Single sign-on
- *       td.no
- *       td.yes
+ *       td.no No
+ *       td.yes Yes
  *     tr
  *       th Audit log
  *       td.partial 30 days
- *       td.yes
+ *       td.yes Yes
  * @class lined        a hairline under every row, the header's rule stronger: the look of a table
  *                     with no class, kept whatever the default becomes
  * @class striped      every other body row on a band (`--ar-table-stripe`) instead of the
@@ -267,11 +285,11 @@
  * @class highlight-4  on a table: its fourth column highlighted
  * @class highlight-5  on a table: its fifth column highlighted
  * @class highlight-6  on a table: its sixth column highlighted
- * @class yes          on a cell: a check mark (`--ar-table-yes`, the accent), before its text if
- *                     it has any
- * @class no           on a cell: a cross (`--ar-table-no`, muted)
- * @class partial      on a cell: a half-filled circle (`--ar-table-partial`, the accent): in part,
- *                     or with a limit, which its text says
+ * @class yes          on a cell: a check mark (`--ar-table-yes`, the accent), before its words
+ *                     (`td.yes Yes`)
+ * @class no           on a cell: a cross (`--ar-table-no`, muted), before its words (`td.no No`)
+ * @class partial      on a cell: a half-filled circle (`--ar-table-partial`, the accent), before
+ *                     its words: in part, or with a limit, which they say (`td.partial 30 days`)
  */
 /* the variants, on the table: they set what the plain table's rules read (Slide.vue: the line
    under each body row, the band of every other one, the padding), inherited by its rows and
@@ -313,7 +331,9 @@
   table.highlight-5 thead tr > :nth-child(5), table.highlight-6 thead tr > :nth-child(6)
 ) { color: var(--_ar-table-highlight-color); }
 /* the marks: a glyph drawn in the mark's colour through its shape (an SVG mask, its stroke the
-   mask's alpha), an em of the cell's text, before its text if any */
+   mask's alpha), an em of the cell's text, before its words. It is a picture, not text (nothing
+   to read, to copy, or in a PDF): the cell's words say it, shown, or in a .visually-hidden for a
+   cell that shows the mark alone, which then needs no gap after it */
 .ar-slide :is(td, th):is(.yes, .no, .partial)::before {
   content: "";
   display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.2em;
@@ -321,7 +341,9 @@
   -webkit-mask: var(--_ar-table-glyph) center / contain no-repeat;
   mask: var(--_ar-table-glyph) center / contain no-repeat;
 }
-.ar-slide :is(td, th):is(.yes, .no, .partial):not(:empty)::before { margin-inline-end: .35em; }
+.ar-slide :is(td, th):is(.yes, .no, .partial):not(:empty, :has(> .visually-hidden:only-child))::before {
+  margin-inline-end: .35em;
+}
 .ar-slide :is(td, th).yes {
   --_ar-table-mark: var(--_ar-table-yes);
   --_ar-table-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");

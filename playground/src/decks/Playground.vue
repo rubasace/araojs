@@ -155,24 +155,57 @@ Deck
           td Custom
         tr
           th Single sign-on
-          td.no
-          td.yes
-          td.yes
+          td.no No
+          td.yes Yes
+          td.yes Yes
         tr
           th Audit log
-          td.no
+          td.no No
           td.partial 30 days
-          td.yes
+          td.yes Yes
         tr
           th Uptime SLA
-          td.no
+          td.no None
           td 99.9%
           td 99.99%
         tr
           th EU data residency
-          td.no
-          td.no
-          td.yes
+          td.no No
+          td.no No
+          td.yes Yes
+
+  //- the marks alone: their words kept for a screen reader in a span.visually-hidden (unseen; the
+  //- PDF's text has only what is drawn, so the words above are the ones to write when it matters)
+  Slide
+    h2 Plans compared, marks alone
+    table.boxed.highlight-3
+      thead
+        tr
+          th Feature
+          th Starter
+          th Team
+          th Enterprise
+      tbody
+        tr
+          th Single sign-on
+          td.no: span.visually-hidden No
+          td.yes: span.visually-hidden Yes
+          td.yes: span.visually-hidden Yes
+        tr
+          th Audit log
+          td.no: span.visually-hidden No
+          td.partial: span.visually-hidden Partial
+          td.yes: span.visually-hidden Yes
+        tr
+          th Custom roles
+          td.no: span.visually-hidden No
+          td.partial: span.visually-hidden Partial
+          td.yes: span.visually-hidden Yes
+        tr
+          th EU data residency
+          td.no: span.visually-hidden No
+          td.no: span.visually-hidden No
+          td.yes: span.visually-hidden Yes
 
   //- figures: right-aligned and tabular, a total in tfoot, the current quarter highlighted
   Slide
