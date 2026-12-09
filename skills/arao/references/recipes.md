@@ -366,6 +366,8 @@ Slide
   `td.highlight` tints one cell (also for a column past the sixth, or rows with `colspan`).
 - Rows revealed one by one: `tr(v-for="(r, i) in rows" v-step="i + 1")`.
 - Too many rows: `table.compact`, then `Slide.fit`; past that, two slides.
+- `--ar-table-stripe` bands only `table.striped`: a deck that relied on it banding every table
+  adds `.striped` to them.
 
 ## A layout of your own (one CSS file, nothing to import)
 `src/layouts/epigraph.css` styles `Slide(layout="epigraph")`: the plugin loads every file there, after
