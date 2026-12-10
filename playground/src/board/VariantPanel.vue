@@ -41,6 +41,7 @@
         </button>
       </header>
 
+      <h2 v-if="primary" class="vb-section">{{ primary.title }}</h2>
       <section v-if="primary" class="vb-primary" role="group" :aria-label="primary.title">
         <button
           v-for="o in primary.options"
@@ -58,6 +59,8 @@
         </button>
       </section>
       <p v-if="primaryHint" class="vb-hint">{{ primaryHint }}</p>
+
+      <h2 class="vb-section">Looks <span>· the open decisions</span></h2>
 
       <div class="vb-cards" :class="{ quiet: dimmed }">
         <section
@@ -108,7 +111,7 @@
 
       <footer class="vb-foot">
         <span><i class="vb-dot" aria-hidden="true"></i> the PR’s recommendation</span>
-        <span>Saved in this browser: a reload, the presenter view and a PDF printed here keep it.</span>
+        <span title="A reload, the presenter view and a PDF printed from this browser (?export) wear the same choices">Kept in this browser, the presenter view and ?export follow</span>
       </footer>
     </aside>
   </Teleport>
@@ -249,10 +252,10 @@ if (deck.role === 'audience' || deck.role === 'presenter') {
 .vb-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* the primary switch: A / B, two large halves */
-.vb-primary { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.vb-primary { display: flex; flex-direction: column; gap: 5px; }
 .vb-side {
-  position: relative; display: flex; align-items: center; gap: 8px;
-  padding: 8px 8px; border: 1px solid var(--vb-line); border-radius: 10px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 8px; border: 1px solid var(--vb-line); border-radius: 10px;
   background: var(--vb-card); text-align: left;
 }
 .vb-side:hover { border-color: rgb(255 255 255 / .2); }
@@ -260,9 +263,9 @@ if (deck.role === 'audience' || deck.role === 'presenter') {
   display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
   font-size: 15px; font-weight: 750; background: rgb(255 255 255 / .08); color: var(--vb-muted);
 }
-.vb-side-label { font-weight: 600; line-height: 1.15; color: var(--vb-muted); font-size: 12.5px; }
+.vb-side-label { flex: 1; font-weight: 600; color: var(--vb-muted); }
 .vb-kbd {
-  position: absolute; top: 5px; right: 5px; padding: 0 4px; border-radius: 4px;
+  padding: 0 5px; border-radius: 4px;
   font: 600 10.5px/1.4 ui-monospace, monospace; color: var(--vb-muted);
   border: 1px solid var(--vb-line);
 }
@@ -272,7 +275,9 @@ if (deck.role === 'audience' || deck.role === 'presenter') {
 .vb-side.on.vb-v-b { background: color-mix(in srgb, var(--vb-accent) 16%, var(--vb-card)); box-shadow: inset 0 0 0 1.5px var(--vb-accent); }
 .vb-side.on.vb-v-a .vb-side-letter { background: var(--vb-a); color: var(--vb-bg); }
 .vb-side.on.vb-v-b .vb-side-letter { background: var(--vb-accent); color: var(--vb-bg); }
-.vb-hint { margin: -2px 2px 2px; color: var(--vb-muted); font-size: 12px; }
+.vb-hint { margin: 0 2px; color: var(--vb-muted); font-size: 12px; }
+.vb-section { margin: 4px 2px -2px; font-size: 11px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--vb-muted); }
+.vb-section span { font-weight: 500; letter-spacing: .02em; text-transform: none; }
 
 /* a card per decision; the ones this slide shows marked */
 .vb-cards { display: flex; flex-direction: column; gap: 6px; }
