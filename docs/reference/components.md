@@ -5,7 +5,7 @@ Every component a deck writes: their props, slots and rules. Sizes are canvas px
 slots and directives work in an HTML template ([Pug or HTML](../guide/concepts.md#pug-or-html)).
 
 Globally registered: `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`,
-`Stat`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
+`Stat`, `Callout`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
 by hand from `'araojs'`: the [addons](#addons) (`ProgressBar`, `SlideNumber`) and the
 [composables](composables.md) (`useDeck`, `useSlide`).
 
@@ -21,7 +21,7 @@ it, `vue-tsc` and the editor skip Pug templates.
 
 Contents: [Deck](#deck) · [Slide](#slide) · [Background](#background) ·
 [Utility classes](#utility-classes) · [Img](#img) · [Icon](../guide/icons.md) · [Snippet](#snippet) ·
-[Notes](#notes) · [Agenda](#agenda) · [Stat](#stat) · [Addons](#addons)
+[Notes](#notes) · [Agenda](#agenda) · [Stat](#stat) · [Callout](#callout) · [Addons](#addons)
 
 ## Deck
 
@@ -618,6 +618,104 @@ Slide
   write the figure as the slide's title.
 - No count-up, no animation: `v-step` on it reveals it like any block (`Stat(v-step="2")`).
 - Its tokens: [Stat](theme-tokens.md#stat).
+
+## Callout
+
+A boxed note that stands out from the body: a tip, a warning, the point to remember, a decision.
+A block, in any slide: after a list in the body, inside a side of `split` or a block of `grid`
+(or as one), in columns (`.cols`, `.cols-3`), alone in a centred slide (`Slide.center`: as
+wide as its text, in the middle). Its content is the default slot: a sentence, paragraphs, a
+list, a `Snippet`.
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `type` | String | `note` | `note`, `tip`, `key`, `warning` or `danger`: its colour, its icon and the word a screen reader says first. Another value warns in development (once) and draws a note |
+| `title` | String | none | a line over its content, bold, in its colour. None by default: the slide says it in its own words and language (`title="Watch out"`, `title="Decision"`) |
+| `icon` | String | the type's | an `Icon` name instead of the type's (`icon="lucide:rocket"`, written out like any icon name), or `none` for no icon |
+
+| Type | For | Icon | Colour (its token) |
+|---|---|---|---|
+| `note` | something to know, beside the point | `lucide:info` | the muted text colour (`--ar-callout-note`) |
+| `tip` | a better way to do it | `lucide:lightbulb` | a green (`--ar-callout-tip`) |
+| `key` | the one thing to remember: the takeaway, a decision | `lucide:key-round` | the accent (`--ar-callout-key`) |
+| `warning` | a risk, a pitfall | `lucide:alert-triangle` | an amber (`--ar-callout-warning`) |
+| `danger` | what breaks, or cannot be undone | `lucide:alert-octagon` | a red (`--ar-callout-danger`) |
+
+Its look is a class on it, one per slide (or per deck) is the sober choice:
+
+| Class | Look |
+|---|---|
+| none, or `rule` | a rule down its side in its colour, the box faintly tinted with it (the default) |
+| `filled` | a stronger tint, no rule; with `rule` too, the stronger tint and the rule |
+| `outlined` | a border in its colour, no tint; with `rule` too, the border and the rule on its side |
+
+```pug
+Slide
+  h2 Why one platform
+  ul
+    li Twelve teams, twelve ways to deploy
+    li Onboarding took three weeks
+  Callout(type="key" title="Takeaway" v-step="2") One starter, one version, one way to ship.
+Slide.center
+  h2 The decision
+  Callout.filled(type="key" title="Decision") We move to Postgres in Q3.
+Slide
+  h2 Before you call it
+  .cols.grow.middle(style="--ar-cols: 3fr 2fr")
+    Snippet(file="Hello.java")
+    .stack.gap-sm
+      Callout(type="tip") Run it with #[code java Hello.java].
+      Callout.outlined(type="warning" title="Watch out") The class name must match the file's.
+```
+
+- **Accessible.** Its colour and its icon are not all it says: its first child is its type's word
+  ("Warning:", "Key point:"), visually hidden, so a screen reader says it before the title and the
+  text; the PDF's text has it too. The icon is decorative (`aria-hidden`). The title is a `div`,
+  not a heading: a `Callout` never names its slide (the slide's first heading does).
+- **The word's language** is the engine's, not the deck's: the
+  [interface language](../guide/presenting.md#interface-language), the one the controls are in,
+  with its `lang`. It is the language of the browser that shows the deck, and in a PDF from
+  `arao export`, of the machine that exported it. A deck written in Spanish, read by a screen
+  reader in an English browser, says "Warning:" before its Spanish title, and the same deck
+  exported on a German machine has "Warnung:" in its PDF's text.
+- **A title that starts with the word** says it already: `title="Warning"`, `title="warning: the
+  quota"` (any case; the word alone, not "Warnings") leave the hidden word out, so it is not read
+  twice. Only in the interface language: a title in the deck's own language that means the same
+  ("Advertencia" in an English browser) is not recognised, and the word is said before it.
+- **Its colours** are tokens, one per type ([Callout tokens](theme-tokens.md#callout)): sober hues
+  mixed with the text colour, dark on a light slide and light on a dark one, the title at least
+  4.5:1 on its box in every built-in theme. Its text keeps the text colour. On a `section` slide,
+  whose background is the accent, every type takes the section's text colour (its icon and its
+  word still say which it is), and the box has no tint and no fill: any tint of that colour would
+  bring its text closer to the accent. Its rule or its border still draws the box; a `filled` one
+  there is its icon and its text. Its title and text have the section's own contrast: 4.5:1 or
+  more in every built-in theme but `default`, whose white on its blue is 4.1:1 (the section's
+  own, whatever is on it). Over a picture (`overlay`) it keeps its colours, over the scrim.
+- **Its size** is its text's: everything in it is in `em` (its icon is 1.1em wide and a line
+  tall), so `Slide.fit` and the scales shrink it with the rest, and a `.text-*` class on it (or on
+  columns of them) makes it smaller or larger.
+- **In a layout.** Its box (padding, border, corners, fill) is its own, whatever the layout does to
+  its blocks: as a block of `grid` or a side of `split` it keeps its look, and is as tall as the
+  block or the side (in a row of `grid` or in `.cols-3`, callouts side by side are one height).
+  Inside a `div` side it is as tall as its content. As the right-hand side of `split` it starts
+  at its column, and `divider` draws no line beside it (its box's edge is the line); inside a
+  `div` side, the divider is drawn as on any side. A `p` inside one in a block of `grid` is
+  that block's caption, small and muted, as any `p` there: write its text without a `p`, or put
+  the callouts in `.cols-3`.
+- **A `Snippet` in it** takes its natural height and the callout's width, its code at the theme's
+  size, smaller when its longest line would not fit (`fit` makes the window hug the code). In
+  `Slide.center`, where a `Callout` is as wide as its text, one with a `Snippet` in it takes the
+  body's width instead (a `Snippet` has no width of its own to give it), the window in the middle
+  of it, up to `--ar-code-width`.
+- `v-step` reveals it like any element, `v-step.collapse` too.
+- **Its icons** are `lucide` names every published `@iconify-json/lucide` has, but `key-round`
+  (the `key` type's), there since 1.1.97 (June 2023). A set is looked up in the project first
+  ([Icons](../guide/icons.md)): a project that installs an older one of its own gets a dashed
+  placeholder for that icon, and a build warning; update it, or remove it (Arao ships a current
+  one).
+- Its parts are classes (hooks for a theme's or a deck's CSS): `ar-callout` and
+  `ar-callout-<type>` (the box), `ar-callout-kind` (the hidden word), `ar-callout-inner`,
+  `ar-callout-icon`, `ar-callout-content`, `ar-callout-title`.
 
 ## Addons
 

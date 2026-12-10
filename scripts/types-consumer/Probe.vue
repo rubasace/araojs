@@ -29,6 +29,13 @@
     <Stat value="1" good="higher" />
     <!-- @vue-expect-error value is required -->
     <Stat label="Uptime" />
+    <!-- a callout: its type from its words, a title, an icon of its own or none; content in its slot -->
+    <Callout>Every service logs to stdout.</Callout>
+    <Callout type="warning" title="Watch the quota" class="filled" v-step="2">10k a day.</Callout>
+    <Callout type="key" icon="lucide:rocket" />
+    <Callout type="danger" icon="none" class="outlined rule" />
+    <!-- @vue-expect-error type is note, tip, key, warning or danger -->
+    <Callout type="caution" />
     <!-- @vue-expect-error width is a number -->
     <Deck :width="'wide'" />
     <!-- @vue-expect-error layout is a name, not a number -->

@@ -59,6 +59,19 @@
   --ar-table-highlight: color-mix(in srgb, currentColor 16%, transparent);
   --ar-table-highlight-color: currentColor;
   --ar-table-surface: color-mix(in srgb, currentColor 10%, transparent);
+  /* a Callout on it the same, whatever its type: an amber, a red or the accent would not read on
+     the accent; its icon and its type's word still say which it is. And no tint, no fill: its
+     text colour over the accent, however faint, brings its text closer to its background (at 7 %
+     and 12 %, white on default's blue falls from 4.1:1 to 3.7:1 and 3.4:1), so its text keeps the
+     section's own contrast; its rule or its border still draws the box, a filled one is its icon
+     and its text. A theme still sets them for .layout-section */
+  --ar-callout-note: currentColor;
+  --ar-callout-tip: currentColor;
+  --ar-callout-key: currentColor;
+  --ar-callout-warning: currentColor;
+  --ar-callout-danger: currentColor;
+  --ar-callout-tint: 0%;
+  --ar-callout-fill: 0%;
   /* its muted text (.muted, and whatever reads --ar-muted in it: a table's head) is its text
      colour dimmed, as overlay's is: the theme's --ar-muted is a grey made for --ar-bg, illegible
      on the accent. At 85 % it keeps 4.5:1 on every built-in theme whose own text on its section

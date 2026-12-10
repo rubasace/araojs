@@ -68,4 +68,10 @@ export default {
 
   fromStep: (n) => `从第 ${n} 步起`,
   atStep: (n) => `仅第 ${n} 步`,
+
+  calloutNote: '说明：',
+  calloutTip: '提示：',
+  calloutKey: '要点：',
+  calloutWarning: '警告：',
+  calloutDanger: '危险：',
 } satisfies Catalogue

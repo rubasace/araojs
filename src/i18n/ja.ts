@@ -68,4 +68,10 @@ export default {
 
   fromStep: (n) => `ステップ ${n} から`,
   atStep: (n) => `ステップ ${n} のみ`,
+
+  calloutNote: '注記：',
+  calloutTip: 'ヒント：',
+  calloutKey: '要点：',
+  calloutWarning: '警告：',
+  calloutDanger: '危険：',
 } satisfies Catalogue
