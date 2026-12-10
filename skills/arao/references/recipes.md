@@ -365,7 +365,7 @@ Slide
   `td.highlight` tints one cell (also for a column past the sixth, or rows with `colspan`).
 - Rows revealed one by one: `tr(v-for="(r, i) in rows" v-step="i + 1")`.
 - Too many rows: `table.compact`, then `Slide.fit`; past that, two slides.
-- A line under every row instead of the bands: `--ar-table-border` (a CSS border) and
+- A line between rows instead of the bands: `--ar-table-border` (a CSS border) and
   `--ar-table-stripe: none`, on the table or the deck.
 
 ## A layout of your own (one CSS file, nothing to import)

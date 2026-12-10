@@ -234,7 +234,7 @@ default); in a `.stack`, its children.
 
 | Class | Effect |
 |---|---|
-| `.elevated` | on a table: lifted, a shadow under it (`--ar-elevated-shadow`), nothing else: it keeps the colour it has without it (its bands) and its corners. On a `section` and an `overlay`, which change the colours around it, it keeps the theme's own (`--ar-bg`, `--ar-fg`, `--ar-muted` as the theme sets them on the deck), on a sheet of the theme's background (`--ar-elevated-surface`: none on a slide in the theme's colours), legible there. `--ar-elevation: off` (a theme, the project's `:root`, a slide) turns it off wherever it is written |
+| `.elevated` | on a table: lifted, a shadow under it (`--ar-elevated-shadow`), nothing else: it keeps the colour it has without it (its bands) and its corners. On a `section` and an `overlay`, which change the colours around it, it keeps the theme's own (`--ar-bg`, `--ar-fg`, `--ar-muted` as the theme sets them on the deck), on a sheet of the theme's background (`--ar-elevated-surface`: none on a slide in the theme's colours), legible there. `--ar-elevation: off` (a theme, the project's `:root`, a slide, a block around it) turns it off inside |
 
 **Spacing**, **size** and **colour**:
 

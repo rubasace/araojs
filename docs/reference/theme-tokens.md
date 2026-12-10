@@ -125,7 +125,7 @@ it.
 | `--ar-table-pad` | `.5em .8em` | cell padding; set on the table or around it, its `em` are the table's text, the header's cells included (their smaller text keeps it); set on a row group, a row or a cell, it pads those cells, in their own `em` |
 | `--ar-table-compact-pad` | `.22em .6em` | cell padding of `table.compact` |
 | `--ar-table-stripe` | the text colour at 5 % | the band of every other body row (`none`: no bands) |
-| `--ar-table-border` | `none` | a line under every body row (a CSS `border`), with the bands or instead of them |
+| `--ar-table-border` | `none` | a line between body rows (a CSS `border`; none under the last, which the table's end or the `tfoot`'s rule closes), with the bands or instead of them |
 | `--ar-table-radius` | `--ar-radius-lg` | its corners; never more than a line of its text, and inside a surface that leaves less room in its corners, that |
 | `--ar-table-head-bg` | `none` | the header cells' background (the `th` of a `thead`) |
 | `--ar-table-head-color` | `--ar-muted` | their text colour |
@@ -172,7 +172,7 @@ it, it lies on a sheet of the theme's background and reads there.
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-elevation` | `on` | `off` turns `.elevated` off wherever it is set (a theme, the project's `:root`, a slide): no sheet, no shadow, each element as it is without it |
+| `--ar-elevation` | `on` | `off` turns `.elevated` off inside where it is set (a theme, the project's `:root`, a slide, a block around it): no sheet, no shadow, each element as it is without it. Read on the element's parent: on the elevated element itself it does nothing |
 | `--ar-elevated-surface` | none on a slide in the theme's colours; on a `section` and an `overlay`, the theme's background (their layouts set it) | the sheet, under the element's own look; its text is `--ar-fg` |
 | `--ar-elevated-shadow` | a hairline shadow and a soft one under it | its `box-shadow`; keep its blur not much more than the spread it is pulled in by, so it falls under the element and a box that clips its sides (a column, a side of `split`) cuts none of it |
 

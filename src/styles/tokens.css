@@ -113,7 +113,7 @@
   --ar-table-head-size: .72em;       /* their size (em: of the table's text) */
   --ar-table-head-case: uppercase;   /* their text-transform: uppercase | none | capitalize */
   --ar-table-head-tracking: .06em;   /* their letter-spacing */
-  --ar-table-border: none;           /* a line under every body row, a CSS border (none: the bands
+  --ar-table-border: none;           /* a line between body rows, a CSS border (none: the bands
                                         alone tell the rows apart) */
   /* --ar-table-head-color, --ar-table-head-rule, --ar-table-stripe, --ar-table-radius,
      --ar-table-highlight, --ar-table-highlight-color, --ar-table-yes, --ar-table-no,
@@ -144,9 +144,10 @@
   /* --ar-code-hl, --ar-code-hl-bg: below */
 
   /* ---- elevation (utilities.css: .elevated) ---- */
-  --ar-elevation: on;                /* off: .elevated raises nothing wherever it is set (a theme,
-                                        the project's :root, a slide): no sheet, no shadow, each
-                                        element as it is without it */
+  --ar-elevation: on;                /* off: .elevated raises nothing inside where it is set (a
+                                        theme, the project's :root, a slide, a block around it; read
+                                        on the element's parent, so not on the element itself): no
+                                        sheet, no shadow, each element as it is without it */
   --ar-elevated-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 16px 22px -16px rgba(0, 0, 0, .4);
                                      /* .elevated's shadow: below it, hardly to its sides (a blur
                                         little more than the spread it is pulled in by), so that a

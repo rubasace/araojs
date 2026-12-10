@@ -753,7 +753,7 @@ Two classes on the `table`, alone or together:
 | `compact` | tighter cells (`--ar-table-compact-pad`), for more rows on a slide |
 | `elevated` | raised above the slide: a shadow under it (`--ar-elevated-shadow`), its bands and its corners as they are; `--ar-elevation: off` turns it off ([Utility classes](../reference/components.md#utility-classes), Elevation) |
 
-A line under every body row is a token, `--ar-table-border` (none by default): set it, and
+A line between body rows is a token, `--ar-table-border` (none by default): set it, and
 `--ar-table-stripe: none` to drop the bands, for a ruled table instead.
 
 The marks, on a row, a cell, or the table:
@@ -811,7 +811,10 @@ Deck
 
 - A column is found by counting the cells of each row: in a row where a cell before it spans
   columns (`colspan`), or one from a row above spans into it (`rowspan`), the count is off. Mark
-  that row's cells with `.highlight` instead, as for a column past the sixth.
+  that row's cells with `.highlight` instead, as for a column past the sixth. The same counting
+  finds `table.num`'s first column (mark such a row's figures `td.num`) and the corner cells that
+  carry the rounded corners (a `rowspan` down to the last row leaves its corner square).
+- The bands count the rows of each `tbody`: write one `tbody` for one run of bands.
 - A mark is drawn, not written: a screen reader reads the cell's words, and the PDF's text (what
   is searched and copied) has only them. So write the words after the mark, as above. For the
   mark alone, put them in a `span.visually-hidden` (a [utility class](../reference/components.md#utility-classes)):

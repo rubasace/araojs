@@ -453,7 +453,7 @@ watch([deck.theme, () => props.layout], readTokens, { flush: 'post' })
      --ar-table-pad          cell padding (default .5em .8em); on a row group, a row or a cell,
                              theirs, in their own em
      --ar-table-stripe       the band of every other body row (default the text colour at 5 %)
-     --ar-table-border       a line under every body row (default none)
+     --ar-table-border       a line between body rows (default none)
      --ar-table-head-bg      the header cells' background (default none)
      --ar-table-head-color   their text (default --ar-muted)
      --ar-table-head-size, --ar-table-head-case, --ar-table-head-tracking
@@ -469,8 +469,12 @@ watch([deck.theme, () => props.layout], readTokens, { flush: 'post' })
                         what is set there (on a row group, a row, a cell), which a cell takes over
                         the table's, in its own em
    The table is drawn in the separate model, which rounds corners (the collapsed one does not).
-   The last body row has no line under it: over a tfoot, the tfoot's rule is the line (two would
-   double it); with none, the table ends there, and a line along its rounded corners would bend. */
+   A band is painted on the row's cells, not on the row, so that the corner cells' radius
+   (utilities.css, Tables) clips it. Bands count the rows of each tbody, as nth-child does. The
+   last body row has no line under it: over a tfoot, the tfoot's rule is the line (two would
+   double it); with none, the table ends there, and a line along its rounded corners would bend.
+   The header's rule is under its last row (a cell spanning down from a row above keeps it), the
+   tfoot's over its first. */
 @property --_ar-table-pad { syntax: '<length-percentage>+'; inherits: true; initial-value: 0px; }
 :where(.ar-slide table) {
   width: 100%; border-collapse: separate; border-spacing: 0;
@@ -482,7 +486,7 @@ watch([deck.theme, () => props.layout], readTokens, { flush: 'post' })
   text-align: start; vertical-align: middle;
   border-bottom: var(--ar-table-border);
 }
-:where(.ar-slide tbody tr:nth-child(even)) { background: var(--_ar-table-stripe); }
+:where(.ar-slide tbody > tr:nth-child(even) > :is(th, td)) { background: var(--_ar-table-stripe); }
 :where(.ar-slide table > tbody:last-of-type > tr:last-child > *) { border-bottom: 0; }
 :where(.ar-slide th) { font-weight: 600; }
 :where(.ar-slide thead th) {
@@ -495,11 +499,13 @@ watch([deck.theme, () => props.layout], readTokens, { flush: 'post' })
   vertical-align: bottom;
   border-bottom: var(--_ar-table-head-rule);
 }
+:where(.ar-slide thead > tr:not(:last-child) > th:not([rowspan])) { border-bottom: 0; }
 :where(.ar-slide tfoot :is(th, td)) {
   font-weight: 700;
   border-top: var(--_ar-table-head-rule);
   border-bottom: 0;
 }
+:where(.ar-slide tfoot > tr:not(:first-child) > :is(th, td)) { border-top: 0; }
 :where(.ar-slide caption) {
   caption-side: bottom; text-align: start;
   padding-top: .7em;

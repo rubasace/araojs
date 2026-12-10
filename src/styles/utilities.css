@@ -123,8 +123,9 @@
  * layout that changes the slide's colours (a section's accent, an overlay's picture) it keeps the
  * theme's own (`--ar-bg`, `--ar-fg`, `--ar-muted`), on a sheet of the theme's background
  * (`--ar-elevated-surface`), legible there. What is inside an elevated element is not raised
- * again unless it says. `--ar-elevation: off` (a theme, the project's `:root`, a slide) turns it
- * off wherever it is written: each element as without it.
+ * again unless it says. `--ar-elevation: off` (a theme, the project's `:root`, a slide, a block
+ * around it) turns it off inside: each element as without it. It is read on the element's parent,
+ * so written on the elevated element itself it does nothing: drop the class there instead.
  * @example
  * table.elevated
  *   thead
@@ -267,8 +268,8 @@
  * Tables: a `table` set already, two marks on it, and marks on its rows and cells.
  * A plain `table` is set already: write it as HTML, its header row in `thead`, a total in `tfoot`
  * (bold, under a strong rule), its source in a `caption` (a small line under it); a `th` in a body
- * row is that row's header. Every other body row is on a band (`--ar-table-stripe`), its corners
- * rounded (`--ar-table-radius`). On the table, `compact` tightens its cells, and `elevated`
+ * row is that row's header. Every other body row is on a band (`--ar-table-stripe`; counted in
+ * each `tbody`), its corners rounded (`--ar-table-radius`). On the table, `compact` tightens its cells, and `elevated`
  * (Elevation, above) lifts it. `accent` and `muted` colour a row or a cell as any text. A mark
  * (`yes`, `no`, `partial`) is drawn, not written: the cell's words, after it, are what a screen
  * reader reads and what the PDF's text has (`td.yes Yes`); for the mark alone, put them in a
