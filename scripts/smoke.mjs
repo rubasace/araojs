@@ -337,10 +337,11 @@ Deck
 // a fourth deck of the smoke project only: a file name and a cover heading far too long for the
 // one line each has in its card, which must cut them and stay as tall as the others; its first
 // theme is THEME, which its cover wears
+// (its cover heading takes four lines on purpose: marked as meant, data-ar-wrap-ok, for the layout lint)
 const LONG_HEADING = 'A cover heading just as long, far longer than the one line its card keeps for it under the title'
 const LONG = ['TheDeckWhoseFileName-is_so-long-that-no-card-of-the-list-could-ever-hold-it-on-one-line.vue', `<template lang="pug">
 Deck(:themes="['${THEME}', 'base']")
-  Slide(layout="cover")
+  Slide(layout="cover" data-ar-wrap-ok)
     h1 ${LONG_HEADING}
   Slide
     h2 A long name
@@ -505,6 +506,50 @@ Deck
 </template>
 `]
 const OVERFLOW_TITLE = 'Too long from step 2'
+
+// a deck for the layout lint (core/lint.ts), in the same decks folder: everything fits, but its
+// first slide has a title on more than two lines and an element marked data-ar-nowrap on more than
+// one (and one marked as meant, data-ar-wrap-ok: not said); its second, cards stretched side by
+// side, one 22px shorter (its own margin); its third, a line 2px short of its box (a box as wide as
+// its text and an empty span padded 2px after it, which the lint does not count: tight, in any
+// font, and no overflow); its fourth, all of that again, on a
+// slide marked data-ar-wrap-ok: nothing said
+const LINT_TITLE = 'A title long enough to go on and on, line after line, well past the two lines a slide title is allowed by default here, in any theme, whatever the size its headings are drawn at, and then some more words again'
+const LINTING = ['Linting.vue', `<template lang="pug">
+Deck
+  Slide
+    h2 ${LINT_TITLE}
+    p
+      span(data-ar-nowrap style="display: inline-block; width: 5em") a badge that wraps
+    p(data-ar-wrap-ok data-ar-lines="1" style="width: 6em") this one wraps on purpose
+  Slide
+    h2 Cards
+    .cols-3
+      div(style="background: currentColor; opacity: .2") one
+      div(style="background: currentColor; opacity: .2; margin-bottom: 22px") two
+      div(style="background: currentColor; opacity: .2") three
+  Slide
+    h2 Tight
+    div(style="width: max-content")
+      p a tight line#[span(style="padding-right: 2px")]
+  Slide(data-ar-wrap-ok)
+    h2 ${LINT_TITLE}
+    p
+      span(data-ar-nowrap style="display: inline-block; width: 5em") a badge that wraps
+    .cols-3
+      div(style="background: currentColor; opacity: .2") one
+      div(style="background: currentColor; opacity: .2; margin-bottom: 22px") two
+    div(style="width: max-content")
+      p a tight line#[span(style="padding-right: 2px")]
+</template>
+`]
+// what the lint says of each of LINTING's first three slides (the dev warning's and the export's words)
+const LINT_SAID = [
+  /the title wraps onto \d+ lines \(2 allowed: a title; data-ar-title-lines changes it\); a span in the body wraps onto \d+ lines \(1 allowed: data-ar-nowrap\)/,
+  /a div\.cols-3 in the body stretches its children to one height, but child 2 \(div\) ends 22px above the row's bottom: their boxes do not line up/,
+  /a p in the body fills its line to within 2\.0px of its box: another font or engine may wrap it \(fragile\)/,
+]
+const LINT_FIX = / Fix the slide \(shorter text, more room, a smaller size\), or, if it is meant, mark it data-ar-wrap-ok\./
 
 // the first theme each deck's cover wears in the list, by deck name, and its canvas's background
 // (SAMPLE's, HALL's; null: the theme's, whatever it is); a deck not here lists no theme, and wears
@@ -2950,7 +2995,7 @@ Deck
     page.on('console', (m) => {
       if (!['warning', 'error'].includes(m.type())) return
       if (m.type() === 'warning' && m.text().startsWith('[arao] overflow: ')) warned.push(m.text())
-      else complaints.push(`console ${m.type()}: ${m.text()}`)
+      else if (!m.text().startsWith('[arao] layout: ')) complaints.push(`console ${m.type()}: ${m.text()}`)
     })
     page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
     const at = async (hash) => {
@@ -3027,10 +3072,42 @@ Deck
     for (const c of complaints) fail(`dev ${variant.name}: ${c}`)
   }
 
-  const overflowing = 'src/overflowing' // a decks folder holding OVERFLOWING
+  // The layout lint warns in development, once per slide and step, naming the deck, the slide and
+  // its title, and what it found (LINT_SAID), then what to do; nothing for what is marked as meant
+  // (data-ar-wrap-ok on an element, on a slide); the same finding said once (back at a slide
+  // already said: nothing)
+  async function layoutWarnings(base, variant) {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
+    const complaints = []
+    const warned = []
+    page.on('console', (m) => {
+      if (!['warning', 'error'].includes(m.type())) return
+      if (m.type() === 'warning' && m.text().startsWith('[arao] layout: ')) warned.push(m.text())
+      else complaints.push(`console ${m.type()}: ${m.text()}`)
+    })
+    page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    try {
+      await page.goto(new URL('linting#/1/1', base).href)
+      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+      await pause(1500)
+      for (const hash of ['#/2/1', '#/3/1', '#/4/1', '#/1/1']) {
+        await page.evaluate((h) => { location.hash = h }, hash)
+        await pause(1500)
+      }
+      const want = [`slide 1 "${LINT_TITLE}"`, 'slide 2 "Cards"', 'slide 3 "Tight"']
+        .map((where, i) => new RegExp(`^\\[arao\\] layout: deck "Linting", ${where}: ${LINT_SAID[i].source}\\.${LINT_FIX.source}$`))
+      if (warned.length !== 3 || want.some((re, i) => !re.test(warned[i]))) complaints.push(`not one layout warning for each of slides 1-3 (${want.join(', ')}), and none for slide 4 or again, but ${warned.length}: ${warned.join(' | ') || 'none'}`)
+      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one layout warning per slide (a title and a nowrap, a row, a tight line), none for what is marked as meant, none again'}`)
+    } finally {
+      await page.context().close()
+    }
+    for (const c of complaints) fail(`dev ${variant.name}: ${c}`)
+  }
+
+  const overflowing = 'src/overflowing' // a decks folder holding OVERFLOWING and LINTING
   const variants = [
     { name: 'a deck that overflows', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${overflowing}',`) },
-      checks: [overflowWarnings] },
+      checks: [overflowWarnings, layoutWarnings] },
     { name: 'one deck', files: { 'vite.config.js': alone },
       visits: [{ path: '', deck: true }, { path: second, deck: true }], checks: [together] },
     { name: `one deck, createDeckApp({ deckList: 'always' })`, files: { 'vite.config.js': alone, 'src/main.js': withOptions(`{ deckList: 'always' }`) },
@@ -3098,6 +3175,7 @@ Deck
   for (const [name, text] of Object.entries(LISTED)) await writeFile(join(project, listed, name), text)
   await mkdir(join(project, overflowing), { recursive: true })
   await writeFile(join(project, overflowing, OVERFLOWING[0]), OVERFLOWING[1])
+  await writeFile(join(project, overflowing, LINTING[0]), LINTING[1])
   await mkdir(join(project, valued), { recursive: true })
   for (const [name, text] of Object.entries(VALUED)) await writeFile(join(project, valued, name), text)
   try {
@@ -3286,6 +3364,20 @@ Deck
       files: { [OVERFLOWING[0]]: OVERFLOWING[1] },
       code: 1, pdfs: { 'overflowing.pdf': 6 },
       errs: [/^3 slides do not fit \(--strict: exit 1\):$/m, new RegExp(`^  Overflowing, slide 1 "${OVERFLOW_TITLE}", steps 2-3 of 3: `, 'm')] },
+    // the layout lint: its slides listed at the end, each with what was found (LINT_SAID), what to
+    // do once; the slide marked data-ar-wrap-ok not listed; a warning: exit 0, with --strict too
+    // (that one is about overflow); --strict-layout makes it 1
+    { name: 'layout', args: ['--strict'],
+      files: { [LINTING[0]]: LINTING[1] },
+      code: 0, pdfs: { 'linting.pdf': 4 },
+      errs: [/^3 slides have layout warnings \(a warning: --strict-layout makes it an error\):$/m,
+        ...LINT_SAID.map((re, i) => new RegExp(`^  Linting, slide ${i + 1} .*: ${re.source}$`, 'm')),
+        new RegExp(`^ ${LINT_FIX.source}$`, 'm')],
+      notErrs: [/slide 4/, /do not fit/] },
+    { name: 'strict-layout', args: ['--strict-layout'],
+      files: { [LINTING[0]]: LINTING[1] },
+      code: 1, pdfs: { 'linting.pdf': 4 },
+      errs: [/^3 slides have layout warnings \(--strict-layout: exit 1\):$/m] },
   ]
   try {
     for (const c of cases) {

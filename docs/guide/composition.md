@@ -226,6 +226,56 @@ A `grid` makes its blocks smaller by itself as they grow in number (pictures, pa
 text step down from 9, 11, 12 and 16 blocks), so that up to 20 fit with a title and a one-line
 description each.
 
+## When it fits, but wraps or misaligns
+
+Some layout goes wrong while everything still fits: a title that breaks onto a third line, a
+badge that drops a word onto a second, a line that fits by two pixels in Chromium and wraps in
+Safari, cards side by side where one ends higher than the others. Next to the overflow check, Arao
+lints the layout of what each slide shows and warns about these, in the same places: a console
+warning in development, `[arao] layout: …`, once per slide and step; a list at the end of
+`arao export`; the skill's `check-deck` script. They are warnings to read, not errors: look at
+the slide, then fix it or mark what is meant.
+
+```
+[arao] layout: deck "mytalk", slide 4 "Why we moved our whole platform to one runtime", the title
+wraps onto 3 lines (2 allowed: a title; data-ar-title-lines changes it). Fix the slide (shorter
+text, more room, a smaller size), or, if it is meant, mark it data-ar-wrap-ok.
+```
+
+What it finds:
+
+| Finding | What it means | The usual fix |
+|---|---|---|
+| `wraps onto N lines (M allowed: data-ar-nowrap)` | an element marked to stay on one line (`data-ar-nowrap`) or on at most N (`data-ar-lines="N"`) takes more | shorter text, more room for it |
+| `the title wraps onto N lines (2 allowed: …)` | the slide's title (its `h1` or `h2`) takes more than two lines | a shorter title, a subtitle (`h3`) for the rest |
+| `fills its line to within Npx of its box: … (fragile)` | the last line of a text has less than 4px (or 1% of its box's width) left: another font, another browser, or one more letter puts a word on a new line | a little more room, or a few letters less |
+| `stretches its children to one height, but child N … ends Npx above the row's bottom` (or starts below its top) | blocks side by side that the layout stretches to one height (`.cols-*`, `.cols`, a grid, a flex row with its default `align-items`) and that show their box (a background, a border, a shadow: cards) do not line up: one ends higher or starts lower than the row, usually by a margin of its own (or a transform) | remove the margin, or give the same one to all of them |
+
+Mark what must not wrap, or what may:
+
+| Attribute | On | Effect |
+|---|---|---|
+| `data-ar-nowrap` | any element | it must stay on one line: a warning when it takes more |
+| `data-ar-lines="N"` | any element, a heading | it may take N lines, no more (on the title: its own limit) |
+| `data-ar-title-lines="N"` | a slide, a wrapper, the deck | the titles inside may take N lines (default 2) |
+| `data-ar-wrap-ok` | an element, a slide, the deck | what wraps, nearly wraps or misaligns in it is meant: no layout warning for it |
+
+```pug
+span.tag(data-ar-nowrap) In production
+Slide(data-ar-title-lines="3")
+  h2 A question long enough to take three lines, on purpose
+p.lede(data-ar-wrap-ok) A sentence that may end tightly, wherever it ends
+```
+
+What is not linted: text that cannot wrap (`white-space: nowrap`, `pre`: it overflows instead,
+and the overflow check says so), the inside of a `Snippet` or an `Img`, a table's cells (a table
+shares its width out among its columns by what they hold), a single line exactly as wide as its
+box (a box sized to its text, not a text that nearly fills its box), blocks that show no box of
+their own (side by side, their heights are invisible), and what is not shown (a step not reached
+yet, hidden elements). The tight-fit finding depends on the fonts and the browser: the skill's
+`check-deck` script can repeat its walk in every theme of the deck and in WebKit (Safari's engine)
+to see what differs.
+
 ## From Cols, Rows, Grid and Center
 
 These four components are gone: a slide's columns are a layout, and what was inside a block is a

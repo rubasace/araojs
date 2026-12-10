@@ -58,8 +58,8 @@ export interface Overflow {
 // a rectangle in the viewport's px
 type Box = { l: number; t: number; r: number; b: number }
 
-// what shows by its own box, and nothing inside it
-const OPAQUE = '.ar-img, .ar-snippet, .ar-icon, img, svg, picture, video, audio, canvas, iframe, object, embed, math, input, button, select, textarea'
+// what shows by its own box, and nothing inside it (the layout lint, core/lint.ts, skips it too)
+export const OPAQUE = '.ar-img, .ar-snippet, .ar-icon, img, svg, picture, video, audio, canvas, iframe, object, embed, math, input, button, select, textarea'
 const SIDES: Side[] = ['top', 'right', 'bottom', 'left']
 const px = (v: string) => parseFloat(v) || 0
 // a computed colour with nothing in it: transparent, or of alpha 0 (rgba(r, g, b, 0), or a colour
@@ -83,8 +83,9 @@ function past(content: Box, box: Box, k: number): Record<Side, number> {
   return { top: (box.t - content.t) / k, right: (content.r - box.r) / k, bottom: (content.b - box.b) / k, left: (box.l - content.l) / k }
 }
 
-// whether an element paints its own box: a background, a border, a shadow
-function paints(el: Element, cs: CSSStyleDeclaration) {
+// whether an element paints its own box: a background, a border, a shadow (core/lint.ts too: a
+// box that shows)
+export function paints(el: Element, cs: CSSStyleDeclaration) {
   if (cs.backgroundImage !== 'none' || !clear(cs.backgroundColor) || cs.boxShadow !== 'none') return true
   return SIDES.some((s) => px(cs.getPropertyValue(`border-${s}-width`)) > 0 && !/none|hidden/.test(cs.getPropertyValue(`border-${s}-style`)) && !clear(cs.getPropertyValue(`border-${s}-color`)))
 }
@@ -111,7 +112,7 @@ function lines(rects: DOMRectList, line: number, em: number): Box | null {
 }
 
 // an element for a message: its tag and its first class of its own (div.card), not the engine's
-function named(el: Element) {
+export function named(el: Element) {
   const own = [...el.classList].find((c) => !c.startsWith('ar-'))
   return own ? `${el.localName}.${own}` : el.localName
 }

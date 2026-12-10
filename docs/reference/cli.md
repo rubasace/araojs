@@ -13,7 +13,7 @@ Prints decks to PDF. With `"export": "arao export"` in the project's scripts, `n
 (`npx arao export …` works too). A walkthrough: [Export to PDF](../guide/export.md).
 
 ```
-arao export [--deck <name>] [--theme <name>] [--per-slide | --per-step] [--notes] [--out <path>] [--url <url>] [--strict]
+arao export [--deck <name>] [--theme <name>] [--per-slide | --per-step] [--notes] [--out <path>] [--url <url>] [--strict] [--strict-layout]
 ```
 
 | Option | Meaning |
@@ -26,6 +26,7 @@ arao export [--deck <name>] [--theme <name>] [--per-slide | --per-step] [--notes
 | `--out <path>` | output file or folder (default `exports/<deck>[-<theme>][-slides][-notes].pdf`); with several decks always a folder (a path ending in `.pdf` is an error) |
 | `--url <url>` | print from a running server instead of building: the site's URL, its base (`http://127.0.0.1:5173/`, or `…/talks/` under a base) |
 | `--strict` | exit with code 1 when a slide's content does not fit it (the PDFs are written all the same); without it, a warning |
+| `--strict-layout` | exit with code 1 when the layout lint finds something (below; the PDFs are written all the same); without it, and with `--strict` alone, a warning |
 | `-h`, `--help` | print the usage and exit; an unknown option prints the error and the usage, and exits with code 1 |
 
 ### Behaviour
@@ -65,6 +66,13 @@ back in). The wording is the page's, the one the dev server's
 warning uses ([When it does not fit](../guide/composition.md#when-it-does-not-fit)). It changes
 nothing else: exit code 0, unless `--strict`, which makes it 1 (after writing every PDF; a deck
 that fails makes it 1 either way).
+
+Then the layout lint, measured on the same pages: `<n> slides have layout warnings (…):`, a line
+per slide (its steps found alike together),
+`<deck>, slide <n> "<title>"[, steps <a>-<b> of <s>]: <what was found>`, and what to do once at
+the end (fix the slide, or mark what is meant `data-ar-wrap-ok`). What it finds and the attributes that steer it:
+[When it fits, but wraps or misaligns](../guide/composition.md#when-it-fits-but-wraps-or-misaligns).
+Exit code 0, `--strict` included, unless `--strict-layout`.
 
 - `--url <url>`: no build and no server of its own; prints from the server already running at
   that URL, the site's base (`npm run dev`: `http://127.0.0.1:5173/`; under a base,

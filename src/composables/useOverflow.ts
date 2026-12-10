@@ -1,5 +1,6 @@
 import { onBeforeUnmount, onMounted, onUpdated, shallowRef, watch, type Ref } from 'vue'
 import { useEventListener } from '@vueuse/core'
+import { LINT_FIX, describeLint, lintSlide } from '../core/lint'
 import { describeOverflow, fitSlide, measureSlide, overflowFixes, sayFixes } from '../core/overflow'
 import { titleIn, type Role } from '../state/stage'
 
@@ -21,6 +22,9 @@ import { titleIn, type Role } from '../state/stage'
 //     its animations are done, its fonts and what marks itself busy (data-ar-busy: a picture
 //     loading) are in. Once per slide and step: the same overflow is not said again, a different
 //     one is, and one that is gone may come back later and be said again.
+//     Then, the same way, the layout lint (core/lint.ts): what fits but wraps, nearly wraps or
+//     misaligns without being meant to, a warning of its own ("[arao] layout: …"), once per slide
+//     and step as well.
 //     The export measures every page itself (core/exporter.ts), and reports it to the CLI.
 // Nothing at all for a slide that is not on screen (it is not laid out: display none), nor, in a
 // production build, for a slide without .fit outside the export: no observer, no measure.
@@ -62,8 +66,9 @@ async function still(slide: HTMLElement) {
 export function useOverflow({ el, active, step, steps, index, role, theme, deck }: OverflowOptions) {
   // the warnings: in development, in the audience's window (the export reports its own)
   const warns = !!import.meta.env.DEV && role === 'audience'
-  // what each step last warned of: the same overflow is said once
+  // what each step last warned of: the same overflow, the same layout finding, is said once
   const warned = new Map<number, string>()
+  const linted = new Map<number, string>()
   let timer: ReturnType<typeof setTimeout> | undefined
   let raf = 0
   let burst = 0 // fits on sizes alone in the current second, from burstAt
@@ -103,14 +108,20 @@ export function useOverflow({ el, active, step, steps, index, role, theme, deck 
     if (el.value !== slide || !active.value || step.value !== at) return
     const done = fitSlide(slide)
     if (!warns) return
-    const found = measureSlide(slide)
-    if (!found.length) return void warned.delete(at)
-    const what = `${describeOverflow(found)}. ${sayFixes(overflowFixes(found, done))}`
-    if (warned.get(at) === what) return
-    warned.set(at, what)
     const title = titleIn(slide)
-    const where = [`deck ${deck ? `"${deck}"` : `at ${location.pathname}`}`, `slide ${index.value + 1}${title ? ` "${title}"` : ''}`, steps.value > 1 ? `step ${at} of ${steps.value}` : '']
-    console.warn(`[arao] overflow: ${where.filter(Boolean).join(', ')}: ${what}`)
+    const where = [`deck ${deck ? `"${deck}"` : `at ${location.pathname}`}`, `slide ${index.value + 1}${title ? ` "${title}"` : ''}`, steps.value > 1 ? `step ${at} of ${steps.value}` : ''].filter(Boolean).join(', ')
+    // a warning once per step: what was last said at this step is not said again; nothing found,
+    // and the next finding is said even if it was said before
+    const say = (said: Map<number, string>, kind: string, what: string | null) => {
+      if (!what) return void said.delete(at)
+      if (said.get(at) === what) return
+      said.set(at, what)
+      console.warn(`[arao] ${kind}: ${where}: ${what}`)
+    }
+    const found = measureSlide(slide)
+    say(warned, 'overflow', found.length ? `${describeOverflow(found)}. ${sayFixes(overflowFixes(found, done))}` : null)
+    const lint = lintSlide(slide)
+    say(linted, 'layout', lint.length ? `${describeLint(lint)}. ${LINT_FIX}.` : null)
   }
 
   // the observers, while the slide is on screen and has something to watch for

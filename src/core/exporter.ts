@@ -1,6 +1,7 @@
 import { nextTick } from 'vue'
 import { t } from '../i18n/i18n'
 import type { Stage } from '../state/stage'
+import { describeLint, lintSlide, type LintKind } from './lint'
 import { describeOverflow, fitSlide, measureSlide, overflowFixes, type Fix } from './overflow'
 
 declare global {
@@ -37,7 +38,7 @@ export interface ExportOptions { perStep: boolean; notes: boolean }
 //     Chromium blurs only what is inside the clip, and the edge of the blur shows.
 // A blurred text-shadow stays a soft mask: see docs/guide/export.md, Printing.
 //
-// Ready: window.__araoReady = { pages, slides, steps, width, height, missing, stalled, overflow }
+// Ready: window.__araoReady = { pages, slides, steps, width, height, missing, stalled, overflow, layout }
 // once every page is in the book with its fonts and pictures loaded; { error } if the export
 // cannot be made (with code: 'theme-not-listed' and the deck's themes when the theme is not one of
 // them). The export view adds deck to each: the name of the deck printed (null when the app named
@@ -48,6 +49,9 @@ export interface ExportOptions { perStep: boolean; notes: boolean }
 // steps), its title, what overflows and by how much, and how to fix it, each fix { kind, text }
 // (kind: usual, floor, stuck or placed: core/overflow.ts FixKind). Each page's slide is fitted first
 // (Slide.fit, on a slide with the class fit), then measured, then copied.
+// layout: the pages where the layout lint finds something (core/lint.ts: what fits but wraps,
+// nearly wraps or misaligns), { slide, step, steps, title, what, kinds }: as overflow's, what it
+// found in words and the kinds found (lines, title, tight, row: core/lint.ts LintKind).
 // Content that arrives late marks itself with the attribute data-ar-busy while it does (Snippet
 // until its colours are in, Img until its picture has loaded or failed); a page is copied once
 // its slide and the addons have none left. Any component may do the same:
@@ -422,6 +426,8 @@ async function pictures(book: Element, stalled: Set<string>) {
 //   title(i) the title of slide i, for the notes pages
 // a page whose slide does not fit (Ready's overflow, above)
 export interface OverflowPage { slide: number; step: number; steps: number; title: string; what: string; fixes: Fix[] }
+// a page where the layout lint finds something (Ready's layout, above)
+export interface LayoutPage { slide: number; step: number; steps: number; title: string; what: string; kinds: LintKind[] }
 export interface BookOptions {
   stage: Stage
   canvas: HTMLElement
@@ -442,6 +448,7 @@ export async function buildBook({ stage, canvas, book, notes, title, perStep, wi
   let pages = 0
   let steps = 0
   const overflow: OverflowPage[] = []
+  const layout: LayoutPage[] = []
   const stalled = new Set<string>() // what a page gave up on, by the name in its data-ar-busy
   const drawn = new Map<string, Promise<Picture | string | null>>() // printableShadows and printableFilters: the pictures they have made
   for (let i = 0; i < stage.list.length; i++) {
@@ -462,6 +469,8 @@ export async function buildBook({ stage, canvas, book, notes, title, perStep, wi
       const fit = fitSlide(slide)
       const found = measureSlide(slide)
       if (found.length) overflow.push({ slide: i + 1, step: s, steps: total, title: title(i), what: describeOverflow(found), fixes: overflowFixes(found, fit) })
+      const lint = lintSlide(slide)
+      if (lint.length) layout.push({ slide: i + 1, step: s, steps: total, title: title(i), what: describeLint(lint), kinds: [...new Set(lint.map((f) => f.kind))] })
       const copy = page(width, height, 'ar-page', copyCanvas(canvas, slide))
       book.append(copy)
       await printableShadows(copy, drawn)
@@ -483,5 +492,5 @@ export async function buildBook({ stage, canvas, book, notes, title, perStep, wi
   await pictures(book, stalled)
   await document.fonts.ready
   const missing = [...new Set([...book.querySelectorAll('.ar-img-missing .ar-img-file')].map((el) => el.textContent ?? ''))]
-  return { pages, slides: stage.list.length, steps, width, height, missing, stalled: [...stalled], overflow }
+  return { pages, slides: stage.list.length, steps, width, height, missing, stalled: [...stalled], overflow, layout }
 }

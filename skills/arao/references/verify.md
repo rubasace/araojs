@@ -60,12 +60,60 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
   step it overflows at (`deck "mytalk", slide 7 "Twelve pillars", step 3 of 4: the body overflows
   by 46px at the bottom, under the footer. To fit it: …`): what overflows, by how many px, and
   how to fix it. Fix each (below, Export);
+- lists the layout warnings (`[arao] layout: …`, below): what fits but wraps or misaligns;
 - saves a screenshot of every step (`deck-check/s<slide>-<step>.png`): look at them.
 
 It exits 1 on any warning, error, removed Slide API or component, quirks mode or content that does not fit, and when no slide
 renders at the URL (wrong URL or port, server not running): it then prints the console problems
-it collected.
+it collected. The layout warnings leave the exit code alone (`--strict-layout` makes them fail
+it): they are there to be read.
 Without the script, do the same with Playwright by hand.
+
+### Every theme, and WebKit
+
+By default the script walks the deck once per theme it offers (the themes its `t` key cycles
+through), each reported under its own heading, its screenshots in `deck-check/<theme>-<engine>/`:
+a slide that fits in one theme may overflow or wrap in another (its fonts, its sizes).
+`--themes a,b` walks those only (`--themes meridian` for one). `--webkit` walks each theme in
+WebKit too, Safari's engine, which draws text a little wider or narrower than Chromium: a title
+that fits by 5px in Chromium may wrap there. Then it lists what one engine finds that the other
+does not ("engines differ"): look at both screenshots of that step. WebKit once:
+
+```bash
+npx playwright-core install webkit         # where you have root: --with-deps
+node <skill>/scripts/check-deck.mjs <url> deck-check --webkit
+```
+
+WebKit needs more system libraries than Chromium. If it cannot start, the script says so, under
+each WebKit heading (`NOT CHECKED: cannot start WebKit … Missing libraries: …`), and exits 1:
+ask for the libraries to be installed, or point `ARAO_WEBKIT` at a WebKit Playwright can drive.
+Say in your report that WebKit was not checked; never claim it was.
+
+### Layout warnings
+
+Next to overflow, Arao lints what fits but goes wrong: one warning per slide and step, in
+development (`[arao] layout: deck "mytalk", slide 4 "…": … Fix the slide …, or, if it is meant,
+mark it data-ar-wrap-ok.`), in `check-deck`, and at the end of the export. Read every one. Each
+finding means:
+
+- `the title wraps onto 3 lines (2 allowed …)`: the slide's `h1`/`h2` takes more than two
+  lines. Shorten it, move the rest into an `h3` subtitle; a slide where three lines are meant:
+  `Slide(data-ar-title-lines="3")`;
+- `a span.tag in the body wraps onto 2 lines (1 allowed: data-ar-nowrap)`: an element marked to
+  stay on one line (`data-ar-nowrap`, or `data-ar-lines="N"` for N lines) takes more. Shorten it
+  or give it room;
+- `a p in the body fills its line to within 2.5px of its box: another font or engine may wrap it
+  (fragile)`: it fits, but by less than 4px (or 1% of its box): in another theme, in Safari, or
+  after a one-letter edit, a word drops to a new line. Give it a little room (a few letters
+  less, a wider column) so it fits either way, or let it wrap on purpose;
+- `a div.cols-3 in the body stretches its children to one height, but child 2 (div.card) ends
+  22px above the row's bottom`: cards side by side that should match do not (usually a margin on
+  one of them). Remove the margin, or give every card the same one.
+
+For each: fix the slide, or, when the wrap or the difference is what you want, mark it as meant
+with `data-ar-wrap-ok` on the element (or on the slide, for all of it). Do not mark warnings away
+without looking at the screenshot of that step. An araojs without the layout lint (0.5.0 and
+older) gives none of these warnings: no warning there does not mean nothing would be found.
 
 ## 3. Export
 
@@ -95,7 +143,9 @@ split it. "Slide.fit cannot shrink it" means what overflows is sized in px by ha
 style) or transformed: make it smaller, or size it in em. Overflow at the top or the left was put there (a negative margin, a
 transform): if it is meant to reach past its box (a decoration), `position: absolute` or
 `data-ar-bleed` on it; else move it back in. The export's exit code stays 0 with overflow;
-`--strict` makes it 1 (for CI). The check-deck script reports overflow only against the dev
+`--strict` makes it 1 (for CI). The layout warnings come after, as "<n> slides have layout
+warnings": the same findings as above, read and fixed or marked the same way (`--strict-layout`
+makes them exit 1). The check-deck script reports overflow only against the dev
 server (`npm run dev`): a production build does not measure.
 
 ## 4. Build
