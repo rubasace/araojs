@@ -159,6 +159,9 @@ if (import.meta.env.DEV) watchEffect(() => {
    a rule on it reads (utilities.css, Rules): its colour, its edge, its corners, its padding (one
    length, at its top and bottom; .25em more at its sides) */
 :where(.ar-slide .ar-callout) { margin: 0 0 .6em; }
+/* in columns or a row it is a cell: the gap spaces it, and a margin would leave it shorter than
+   the cells beside it (cols stretch every cell to its row) */
+:where(.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4, .rows, .row) > .ar-callout) { margin: 0; }
 .ar-slide .ar-callout {
   --_ar-callout-corner: min(var(--_ar-callout-radius), var(--_ar-radius-in, var(--_ar-callout-radius)));
   --_ar-callout-tinted: color-mix(in srgb, var(--_ar-callout) var(--ar-callout-tint), transparent);
