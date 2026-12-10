@@ -946,7 +946,12 @@ Deck
 | `confetti` | small shapes, about ten a corner, thicker near it |
 | `corner` | one composition in each corner and nothing along the edges: quarter rings, a disc in a ring, or a shape and its outline |
 | `mixed` | a large shape in a corner, then medium and small ones along its edges |
-| `dots` | a halftone: dots on a grid, large at a corner and smaller along its edges |
+| `gears` | a gear round a corner and a train of smaller ones meshing with it along its edges |
+| `polygons` | nested polygons round a corner, each smaller and turned a little further, and a smaller nest along an edge |
+| `spiral` | golden rectangles cut into their squares along the edges, the golden spiral drawn through them |
+| `rosette` | a spirograph, a rose or a Lissajous curve round a corner, smaller ones along its edges |
+| `cubes` | isometric cubes in a honeycomb (tumbling blocks), thick at a corner and thinning out along its edges |
+| `dots` | a few dots of a few sizes strewn along the edges, thicker near a corner |
 
 - **Where.** Only in the slide's padding (`--ar-pad-x`, `--ar-pad-y`, and the footer's band at
   the bottom), never over the content's box: one or two corners a slide (which ones is drawn from
@@ -960,8 +965,9 @@ Deck
   it other shapes. A seed is a deck's look: change it to draw another.
 - **How.** Each slide draws its shapes in its background layer, as an SVG of paths (no ids, no
   script at print time): they fade with the slide, print, and show in the presenter view and in
-  thumbnails. The shapes are a fixed set (a circle, a square, a triangle, a diamond, a hexagon, a
-  half disc, a capsule, a cross).
+  thumbnails. `shapes`, `outline`, `confetti`, `corner` and `mixed` place a fixed set (a circle,
+  a square, a triangle, a diamond, a hexagon, a half disc, a capsule, a cross); the mechanical
+  types (`gears` to `cubes`) work out shapes of their own.
 - **Colours.** `--ar-pattern-color-1` (default `--ar-accent`): most of the shapes, the outlines,
   the rings, the halftone; `--ar-pattern-color-2` (`--ar-muted`): what sits behind them, a disc in
   a ring, the large filled shapes; `--ar-pattern-color-3` (the accent mixed with the text colour):
