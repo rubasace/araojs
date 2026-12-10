@@ -55,8 +55,9 @@
 //      THEME names (WEB_FONT: 400 and 700) and of the defaults' (the engine's CSS: Gelasio, 400,
 //      600 and 700, upright and italic) (SKIPPED where the font provider is unreachable); with arao({ fonts: false }), no font files; with
 //      system fonts only and builtinThemes: false, no @font-face but for the defaults' families
-//      and no word about fonts; with one built-in theme (builtinThemes: [name]), no @font-face but
-//      for that theme's families and the defaults'; with a name that is no built-in theme, the
+//      and meridian's (always loaded) and no word about fonts; with one built-in theme
+//      (builtinThemes: [name]), no @font-face but for that theme's families, meridian's and the
+//      defaults'; with a name that is no built-in theme, the
 //      build stops
 //   3. every deck of src/decks, under the dev server (Vue's own warnings only exist in dev) and
 //      under vite preview (the production build): opened at /<name>, walked with ArrowRight
@@ -69,7 +70,7 @@
 //      second and the fourth deck's cover heading under its title, its path as its link's
 //      (decoded), every card as tall as the others, its title, cover heading and path on one line
 //      each (the fourth deck's cut), each cover in its deck's first theme (the fourth's THEME, the
-//      fifth's IMPORTED, the others' default), and the page's URL left as it was; each link (the first
+//      fifth's IMPORTED, the second's default, the others' meridian), and the page's URL left as it was; each link (the first
 //      followed with the keyboard) opens its deck; the links keep the page's query, and the
 //      covers stay covers on /?presenter; ?deck=<name> is moved to /<name>, keeping the rest of
 //      the query and the hash; an unknown path, and an unknown ?deck=, show the list with a
@@ -121,14 +122,15 @@
 //   5. useDeck()'s face, under the dev server, on the second deck: frozen, its refs read-only all
 //      the way down, setTheme refuses a name the deck has not (one [arao] warning), and in the
 //      presenter view's preview no function acts
-//   5b. themes, under the dev server, on the third deck (no themes listed): it wears 'default' and
-//      lists 'default', then THEME, THEME-extra, ROOM, IMPORTED and LINKED (source after source),
-//      then the other built-in themes; a theme added to the linked package (outside the root) while
+//   5b. themes, under the dev server, on the third deck (no themes listed): it wears 'meridian' and
+//      lists 'meridian', then THEME, THEME-extra, ROOM, IMPORTED and LINKED (source after source),
+//      then the other built-in themes ('default' among them); a theme added to the linked package (outside the root) while
 //      it runs is offered by the next page; t cycles to THEME, and ?theme=THEME wears it; each
 //      built-in theme is worn with ?theme=, with a background of its own; the
 //      defaults reach what is drawn outside every theme (the presenter view); a :root rule of the
-//      project's own wins over a default (and a default that is another token follows it), a
-//      theme wins over that rule, and the picker's swatch of 'default' shows it; :root
+//      project's own wins over a default in 'default' (and a default that is another token follows
+//      it), a theme wins over that rule (meridian, worn with no ?theme=, too), and the picker's
+//      swatch of 'default' shows it; :root
 //      { --ar-controls-accent } reaches the presenter view's docked controls, and its length
 //      editor's shadow follows :root { --ar-presenter-bg }. On the fifth deck, IMPORTED (the theme
 //      package's) is worn with no warning
@@ -177,7 +179,7 @@
 //      with its cover; createDeckApp({ deckList: 'sometimes' }) opens it, with one [arao]
 //      warning. On a decks folder holding a deck that lists a theme there is not before THEME, and
 //      one that lists no theme there is: / lists them with no warning, their covers in THEME and
-//      in default; each opens in that theme, with one [arao] warning. On a decks folder of 14
+//      in meridian; each opens in that theme, with one [arao] warning. On a decks folder of 14
 //      decks, at 390x844: the
 //      covers far below the screen are not drawn until scrolled to; a deck that throws as it is
 //      drawn says "No preview" (one [arao] warning); /café is shown as such, not
@@ -503,8 +505,9 @@ Deck
 const OVERFLOW_TITLE = 'Too long from step 2'
 
 // the first theme each deck's cover wears in the list, by deck name, and its canvas's background
-// (SAMPLE's, HALL's; null: default's, whatever it is)
-const COVER_THEMES = { [basename(LONG[0], '.vue')]: [THEME, SAMPLE.bg], Venue: [IMPORTED, HALL.bg] }
+// (SAMPLE's, HALL's; null: the theme's, whatever it is); a deck not here lists no theme, and wears
+// meridian
+const COVER_THEMES = { [basename(LONG[0], '.vue')]: [THEME, SAMPLE.bg], Venue: [IMPORTED, HALL.bg], [basename(SECOND[0], '.vue')]: ['default', null] }
 
 // the title each deck's card must show, its file name in words, written out (not worked out the
 // way the engine does): words split at a lower-to-upper case change and at - and _, the first
@@ -623,11 +626,12 @@ try {
   if (decks.length < 2) throw new Error('the project needs two decks or more to test the selector')
   log(`decks: ${decks.join(', ')}`)
   // the library's built-in themes, as the installed package ships them (themes/<name>.css, each
-  // file naming its theme): offered first, 'default' leading, the others by name
+  // file naming its theme): 'meridian' leading (the theme a deck that lists none wears), the
+  // others by name ('default' among them)
   const builtins = async () => {
     const names = (await readdir(join(project, 'node_modules', PKG, 'themes')).catch(() => []))
       .filter((f) => f.endsWith('.css')).map((f) => basename(f, '.css')).sort()
-    return names.includes('default') ? ['default', ...names.filter((n) => n !== 'default')] : names
+    return names.includes('meridian') ? ['meridian', ...names.filter((n) => n !== 'meridian')] : names
   }
 
   log('npm install')
@@ -653,9 +657,10 @@ try {
   // builds without them: the check says SKIPPED). Then builds of their own (into dist-fonts,
   // removed after): with arao({ fonts: false }), which writes no font files; with a themes folder
   // whose fonts are all system fonts (SYSTEM) and builtinThemes: false, whose CSS has no
-  // @font-face but for the defaults' families and which says nothing about fonts (online); with
-  // that folder and one built-in theme (builtinThemes: [name]), whose CSS has no @font-face but for
-  // that theme's families and the defaults'; and with a name that is no built-in theme, which
+  // @font-face but for the defaults' families and meridian's (always loaded: the theme a deck that
+  // lists none wears) and which says nothing about fonts (online); with that folder and one
+  // built-in theme (builtinThemes: [name]), whose CSS has no @font-face but for that theme's
+  // families, meridian's and the defaults'; and with a name that is no built-in theme, which
   // stops
   async function webFonts() {
     const reachable = async () => {
@@ -672,6 +677,8 @@ try {
     const facesIn = async (dist) => new Set([...(await cssOf(dist)).matchAll(/@font-face\s*{[^}]*?font-family:\s*["']?([^;"']+)["']?\s*;/g)].map((m) => m[1].trim()).filter((f) => !/Fallback/.test(f)))
     const quotedFamilies = (css) => [...css.matchAll(/--ar-font-[a-z]+:\s*"([^"]+)"/g)].map((m) => m[1])
     const defaults = quotedFamilies(await readFile(join(project, 'node_modules', PKG, lib.exports['./style.css']), 'utf8'))
+    // meridian's families: always loaded, whatever builtinThemes says
+    const always = [...defaults, ...quotedFamilies(await readFile(join(project, 'node_modules', PKG, 'themes', 'meridian.css'), 'utf8'))]
     const online = (await fontFiles('dist')).length > 0 || (await reachable())
     if (!online) log('web fonts: SKIPPED: no network (the font provider cannot be reached from here)')
     else if (!(await fontFiles('dist')).length) fail(`vite build: no web font files for ${[WEB_FONT, ...defaults].join(', ')} in dist/assets/_fonts`)
@@ -706,21 +713,21 @@ try {
     const { code, out, err } = await exec(process.execPath, [viteBin, 'build', '--config', 'vite.fonts.config.js'], project)
     if (code !== 0) fail(`vite build with system fonts only and builtinThemes: false exited with ${code}`)
     else {
-      const others = [...(await facesIn('dist-fonts'))].filter((f) => !defaults.includes(f))
-      if (others.length) fail(`vite build with system fonts only and builtinThemes: false: @font-face for ${others.join(', ')}, which neither the defaults nor the project's themes name as a web font`)
+      const others = [...(await facesIn('dist-fonts'))].filter((f) => !always.includes(f))
+      if (others.length) fail(`vite build with system fonts only and builtinThemes: false: @font-face for ${others.join(', ')}, which neither the defaults, meridian nor the project's themes name as a web font`)
     }
     if (online && /\[fontless\]|\[arao\] fonts/.test(out + err)) fail(`vite build with system fonts only and builtinThemes: false: something said about fonts:\n${(out + err).split('\n').filter((l) => /\[fontless\]|\[arao\] fonts/.test(l)).join('\n')}`)
-    // one built-in theme: no @font-face but for its families (the first of each of its --ar-font-*)
-    // and the defaults'
+    // one built-in theme: no @font-face but for its families (the first of each of its --ar-font-*),
+    // meridian's and the defaults'
     const one = (await builtins())[1]
-    const families = [...quotedFamilies(await readFile(join(project, 'node_modules', PKG, 'themes', `${one}.css`), 'utf8')), ...defaults]
+    const families = [...quotedFamilies(await readFile(join(project, 'node_modules', PKG, 'themes', `${one}.css`), 'utf8')), ...always]
     await writeFile(join(project, 'vite.fonts.config.js'), config(`{ themes: 'src/themes-system', builtinThemes: [${JSON.stringify(one)}] }`))
     const subset = await exec(process.execPath, [viteBin, 'build', '--config', 'vite.fonts.config.js'], project)
     if (subset.code !== 0) fail(`vite build with builtinThemes: ["${one}"] exited with ${subset.code}`)
     else {
       const faces = await facesIn('dist-fonts')
       const others = [...faces].filter((f) => !families.includes(f))
-      if (others.length) fail(`vite build with builtinThemes: ["${one}"]: @font-face for ${others.join(', ')}, which neither ${one} nor the defaults name`)
+      if (others.length) fail(`vite build with builtinThemes: ["${one}"]: @font-face for ${others.join(', ')}, which neither ${one}, meridian nor the defaults name`)
       else console.log(`  builtinThemes: ["${one}"]: @font-face for ${[...faces].join(', ') || 'nothing (no network)'} only`)
     }
     await writeFile(join(project, 'vite.fonts.config.js'), config(`{ builtinThemes: ['nosuch'] }`))
@@ -1207,11 +1214,11 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       else if (shape.whole.length) complaints.push(`${where}: the long deck's card shows ${shape.whole.join(', ')} whole, not cut on its one line`)
       for (const [shown, link] of shape.wrong) complaints.push(`${where}: a card shows the path ${shown}, its link goes to ${link}`)
       if (await page.locator('.ar-decks :is(.ar-presenter, .ar-controls, .ar-export)').count()) complaints.push(`${where}: a cover is drawn as something else than a thumbnail`)
-      // each cover wears its deck's first theme (COVER_THEMES, else default), on its canvas too
+      // each cover wears its deck's first theme (COVER_THEMES, else meridian), on its canvas too
       const worn = await page.locator('.ar-decks-card').evaluateAll((cs) => cs.map((c) => [c.querySelector('a')?.getAttribute('href'),
         c.querySelector('.ar-thumb')?.dataset.theme ?? null, c.querySelector('.ar-thumb .ar-canvas') && getComputedStyle(c.querySelector('.ar-thumb .ar-canvas')).backgroundColor]))
       for (const [href, theme, bg] of worn) {
-        const [want, wantBg] = COVER_THEMES[card(href)] ?? ['default', null]
+        const [want, wantBg] = COVER_THEMES[card(href)] ?? ['meridian', null]
         if (theme !== want || (wantBg && bg !== wantBg)) complaints.push(`${where}: the cover of ${href} wears "${theme}" (background ${bg}), not ${want}${wantBg ? ` (${wantBg})` : ''}`)
       }
       await pause(300)
@@ -2327,13 +2334,13 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     try {
       let page = await open('')
       const plain = await look(page)
-      if (plain.theme !== 'default') complaints.push(`no ?theme=: wears "${plain.theme}", not default`)
+      if (plain.theme !== 'meridian') complaints.push(`no ?theme=: wears "${plain.theme}", not meridian`)
       if (!plain.root) complaints.push('no default --ar-bg at the root')
-      if (!plain.picker) complaints.push('no theme picker in the controls: the deck has one theme, not default and ' + THEME)
+      if (!plain.picker) complaints.push('no theme picker in the controls: the deck has one theme, not meridian, ' + THEME + ' and more')
       // every theme there is: THEME-extra comes from a partial of brand.css (the plugin follows it)
       const offered = (await picker(page)).map((t) => t.name)
       const builtin = await builtins()
-      const all = ['default', THEME, `${THEME}-extra`, ROOM, IMPORTED, LINKED, ...builtin.slice(1)]
+      const all = ['meridian', THEME, `${THEME}-extra`, ROOM, IMPORTED, LINKED, ...builtin.slice(1)]
       if (JSON.stringify(offered) !== JSON.stringify(all)) complaints.push(`the picker offers ${offered.join(', ') || 'nothing'}, not ${all.join(', ')}`)
       await page.keyboard.press('Escape')
       await page.keyboard.press('t')
@@ -2343,7 +2350,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await page.close()
 
       // each built-in theme, asked for: worn, its background its own (default's is the defaults')
-      const backgrounds = new Map([[plain.bg, 'default']])
+      const backgrounds = new Map([[plain.bg, 'meridian']])
       for (const name of builtin.slice(1)) {
         page = await open(`&theme=${encodeURIComponent(name)}`)
         const worn = await look(page)
@@ -2387,15 +2394,22 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await page.close()
 
       // a :root rule of the project's own wins over a default, and the h2 title (whose default is
-      // the accent) follows it; a theme's own value wins over the rule
+      // the accent) follows it, in default (the defaults as they are); a theme's own value wins
+      // over the rule: meridian's, which the deck wears with no ?theme=, and THEME's
       const MINE = 'rgb(1, 2, 3)'
-      page = await open('', `:root { --ar-accent: ${MINE}; }`)
+      page = await open('&theme=default', `:root { --ar-accent: ${MINE}; }`)
       const mine = await look(page)
-      if (mine.title !== MINE) complaints.push(`:root { --ar-accent: ${MINE} }: the h2 title is ${mine.title}, not ${MINE}`)
-      // the picker's swatches: default's shows the rule (what default wears), THEME's its own accent
+      if (mine.theme !== 'default' || mine.title !== MINE) complaints.push(`:root { --ar-accent: ${MINE} } and ?theme=default: wears "${mine.theme}", the h2 title ${mine.title}, not ${MINE}`)
+      // the picker's swatches: default's shows the rule (what default wears), THEME's and
+      // meridian's their own accent
       const swatches = Object.fromEntries((await picker(page)).map((t) => [t.name, t.swatch]))
       if (!swatches.default?.includes(MINE)) complaints.push(`:root { --ar-accent: ${MINE} }: the swatch of default is ${swatches.default}`)
       if (!swatches[THEME]?.includes(SAMPLE.accent)) complaints.push(`:root { --ar-accent: ${MINE} }: the swatch of ${THEME} is ${swatches[THEME]}, not its own accent ${SAMPLE.accent}`)
+      if (!swatches.meridian || swatches.meridian.includes(MINE)) complaints.push(`:root { --ar-accent: ${MINE} }: the swatch of meridian is ${swatches.meridian}, not its own accent`)
+      await page.close()
+      page = await open('', `:root { --ar-accent: ${MINE}; }`)
+      const kept = await look(page)
+      if (kept.theme !== 'meridian' || kept.title === MINE) complaints.push(`:root { --ar-accent: ${MINE} } and no ?theme=: wears "${kept.theme}", the h2 title ${kept.title}, not meridian's own`)
       await page.close()
       page = await open(`&theme=${THEME}`, `:root { --ar-accent: ${MINE}; }`)
       const over = await look(page)
@@ -2425,7 +2439,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       const hall = await look(page)
       if (hall.theme !== IMPORTED || hall.bg !== HALL.bg) complaints.push(`/${venue}: wears "${hall.theme}" (background ${hall.bg}), not ${IMPORTED} (${HALL.bg})`)
       await page.close()
-      console.log(`  dev themes: ${complaints.length ? 'problems below' : `${all.join(', ')} listed, t and ?theme= wear ${THEME}, ?theme= each built-in theme, defaults outside themes, :root wins over defaults (and reaches the docked controls and default's swatch), themes over :root, ${IMPORTED} (a theme package's) worn`}`)
+      console.log(`  dev themes: ${complaints.length ? 'problems below' : `meridian worn, ${all.join(', ')} listed, t and ?theme= wear ${THEME}, ?theme= each built-in theme, defaults outside themes, :root wins over defaults (and reaches the docked controls and default's swatch), themes (meridian too) over :root, ${IMPORTED} (a theme package's) worn`}`)
     } finally {
       await context.close()
     }
@@ -2735,9 +2749,10 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         await warm.close()
       }
       for (const deck of decks) await walk(base, deck, mode)
-      // the playground's deck lists no themes: it offers every built-in one, each walked
+      // the playground's deck lists no themes: it wears meridian and offers every built-in one,
+      // each walked
       const builtin = await builtins()
-      if (builtin[0] !== 'default' || builtin.length < 2) fail(`the package's built-in themes are ${builtin.join(', ')}: not default and more`)
+      if (builtin[0] !== 'meridian' || !builtin.includes('default') || builtin.length < 3) fail(`the package's built-in themes are ${builtin.join(', ')}: not meridian, default and more`)
       for (const name of builtin.slice(1)) await walk(base, 'playground', mode, `?theme=${encodeURIComponent(name)}`)
       await selector(base, mode)
       await layoutParams(base, mode)
@@ -3013,8 +3028,8 @@ Deck
     { name: 'layout parameters given values they do not take', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${valued}',`) },
       checks: [valueWarnings] },
     { name: `Deck(:themes="['nosuch', '${THEME}']") and Deck(:themes="['nosuch']")`, files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${listed}',`) },
-      visits: [{ path: '', list: 2, covers: { listed: THEME, nameless: 'default' } },
-        { path: 'listed', deck: true, theme: THEME, warns: '"nosuch"' }, { path: 'nameless', deck: true, theme: 'default', warns: '"nosuch"' }] },
+      visits: [{ path: '', list: 2, covers: { listed: THEME, nameless: 'meridian' } },
+        { path: 'listed', deck: true, theme: THEME, warns: '"nosuch"' }, { path: 'nameless', deck: true, theme: 'meridian', warns: '"nosuch"' }] },
   ]
 
   async function visit(base, variant, { path, deck, list, warns, theme, covers }) {

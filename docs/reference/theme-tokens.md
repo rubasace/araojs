@@ -1,16 +1,19 @@
 # Theme tokens
 
-Every token, with its default (the `default` theme). Themes set tokens only; the engine's CSS
-(each component's styles, and `styles/base.css`) reads them. Sizes on the canvas are canvas px;
-the interface's are window px.
+Every token, with its default (the `default` theme). Themes set tokens only, over these
+defaults; the engine's CSS (each component's styles, and `styles/base.css`) reads them. A deck
+that lists no theme wears `meridian`, which sets its own colours, fonts, radius, table and code
+window over them ([Built-in themes](../guide/built-in-themes.md#meridian)). Sizes on the
+canvas are canvas px; the interface's are window px.
 
 How themes are written, found and applied: [Themes](../guide/themes.md).
 
 To override a token from the project's own CSS ([Overriding tokens](../guide/themes.md#overriding-tokens)):
 
 - `:root, [data-theme] { --ar-accent: … }` in every theme. A plain `:root` reaches only `default`
-  (and the tokens a theme leaves alone): each theme declares its tokens on the deck's element
-  (`[data-theme="x"]`), and an element's own declaration beats what it inherits from `:root`.
+  (and the tokens a theme leaves alone, `meridian` included, which a deck that lists none wears):
+  each theme declares its tokens on the deck's element (`[data-theme="x"]`), and an element's own
+  declaration beats what it inherits from `:root`.
 - `[data-theme="aurora"] { … }` in one theme.
 - `[data-theme] .layout-section { … }` for a token a theme sets inside a layout.
 - The project's CSS loads after araojs's, as it does from `src/main.js` (imported after `araojs`)

@@ -21,6 +21,13 @@
 
 ## Decks written for an older Arao
 
+A deck for araojs 0.5 or older that lists no theme looks different: it wears `meridian` now (a
+cool white page, navy titles, a teal accent, Manrope and Source Sans 3), where it wore `default`
+(a warm light page, Gelasio, a blue accent). To keep the old look, list it:
+`Deck(:themes="['default']")` (first, if it lists others). A plain `:root { --ar-… }` rule of the
+project's no longer reaches such a deck where meridian sets the token: write
+`:root, [data-theme] { … }`, or list `default`.
+
 `Slide` has one prop, `layout`. What a deck for araojs 0.4 or older wrote:
 - **A removed prop is silently an HTML attribute on the slide**, no warning: `title`, `align`,
   `footer`, `ratio`, `bg`, `bg-opacity`, `bg-position`, `bg-blur`, `bg-fit` do nothing (a
@@ -204,6 +211,7 @@
 
 - A theme name in `Deck(:themes)` that no source gives is skipped with an `[arao]` warning: check
   the selector `[data-theme="<name>"]` and that its folder or package is in `arao({ themes })`.
+  A list left with no theme wears `meridian`, as a deck with no list does.
 - Theme CSS imported by hand is not a theme a deck can wear. See [themes-and-fonts.md](themes-and-fonts.md).
 - A web font not showing: the first build needs the network; a font no provider has needs its own
   `@font-face`; `--ar-ui-font` is never fetched.

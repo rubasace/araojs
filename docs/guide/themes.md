@@ -1,14 +1,20 @@
 # Themes
 
-Every token the engine reads has a default ([Theme tokens](../reference/theme-tokens.md), declared in
-`styles/tokens.css`), and the defaults are the `default` theme: a light page, Gelasio (a web font
-with Georgia's metrics), a blue accent, a light code window. The library ships it with five more,
-each with a character of its own (dark, light, editorial, vivid, terminal):
-[Built-in themes](built-in-themes.md). Every deck can wear them (`arao({ builtinThemes })` turns
-them off, all or some), and `default` is always there.
+A deck that lists no theme wears `meridian`: calm and corporate, a cool white page, navy titles, a
+quiet teal accent, Manrope and Source Sans 3. It is one of the library's six
+[built-in themes](built-in-themes.md), each with a character of its own (light and corporate,
+dark, editorial, vivid, terminal, and the defaults as they are). Every deck can wear them
+(`arao({ builtinThemes })` turns them off, all or some), and `meridian` and `default` are always
+there.
 
-A project theme declares only what it changes. This one is the examples' (`docs/examples/themes/`;
-in a slides project, `src/themes/ocean.css`), with a deck that wears it:
+Every token the engine reads has a default ([Theme tokens](../reference/theme-tokens.md), declared in
+`styles/tokens.css`), and the defaults alone are the `default` theme: a warm light page, Gelasio (a
+web font with Georgia's metrics), a blue accent, a light code window, what every deck wore before
+`meridian` (list it, `Deck(:themes="['default']")`, to keep that look). Every theme, `meridian`
+included, declares only what it changes over the defaults.
+
+A project theme too: over the defaults, not over `meridian`. This one is the examples'
+(`docs/examples/themes/`; in a slides project, `src/themes/ocean.css`), with a deck that wears it:
 
 <!-- example:themes/ocean.css -->
 
@@ -106,34 +112,36 @@ export default defineConfig({
   A package that is not installed, or whose folder gives no theme, stops the build with an
   `[arao]` error.
 
-Every theme the sources give is offered: `default` first, then the project's, source after source
-(alphabetical in each), then the built-in ones. A name two of the project's sources give is offered
-once, where it comes first, and Vite warns: both files are loaded, source after source, and both
-apply; at equal specificity the later source wins.
+Every theme the sources give is offered: `meridian` first, then the project's, source after source
+(alphabetical in each), then the other built-in ones (`default` among them). A name two of the
+project's sources give is offered once, where it comes first, and Vite warns: both files are
+loaded, source after source, and both apply; at equal specificity the later source wins.
 
 A project theme named like a built-in one (`src/themes/folio.css` with `[data-theme="folio"]`)
 **replaces** it: the built-in file is not loaded at all (nor the fonts it names), so the project's
 theme looks exactly as it says, over the defaults, and Vite says so once
 (`theme "folio" of src/themes replaces the built-in one`). To start from a built-in theme, copy its
 file (`node_modules/araojs/themes/<name>.css`) into `src/themes/`: under the same name it replaces
-the built-in one, under another the deck offers both. A project's `default` replaces the built-in
-`default`, which sets nothing: it refines the defaults while a deck wears it.
+the built-in one, under another the deck offers both. A project's `meridian` replaces the built-in
+one the same way, and is then what a deck that lists no theme wears. A project's `default`
+replaces the built-in `default`, which sets nothing: it refines the defaults while a deck wears it.
 
 **The built-in themes to load**: `arao({ builtinThemes })`, `true` by default (all of them),
-`false` (none but `default`), or a list of their names (`['folio', 'carbon']`; another name stops
-the build). A built-in theme left out is not in the build at all: no CSS, no fonts, no name to
-offer.
+`false` (none but `meridian` and `default`), or a list of their names (`['folio', 'carbon']`, and
+`meridian` and `default` with them; another name stops the build). `meridian` and `default` are
+always loaded: `meridian` is what a deck that lists no theme wears, and `default` sets nothing. A
+built-in theme left out is not in the build at all: no CSS, no fonts, no name to offer.
 
 A CSS file the project imports itself (from `src/main.js`, a `.scss` file, a deck's own `<style>`)
 is no theme source: its rules apply, but a `[data-theme]` in it is not a theme a deck can list. Put
 its folder, or its package, in `themes` instead.
 
 `Deck(:themes)` picks the themes a deck can wear, in its order (the first is the one it opens in);
-without it, the deck offers every theme there is: `default`, the project's, then the built-in
-ones, each source in alphabetical order. A name there that no source gives (above) is skipped, with
-one `[arao]` warning; a list left with no theme is `['default']`. `?theme=<name>` and `t`
-(or the controls' picker) change the theme while presenting; `useDeck().themes` is the deck's
-list.
+without it, the deck offers every theme there is: `meridian`, the project's, then the other
+built-in ones, each source in alphabetical order, and opens in `meridian`. A name there that no
+source gives (above) is skipped, with one `[arao]` warning; a list left with no theme is
+`['meridian']`. `?theme=<name>` and `t` (or the controls' picker) change the theme while
+presenting; `useDeck().themes` is the deck's list.
 
 ## Overriding tokens
 
@@ -149,8 +157,10 @@ Where tokens apply, from weakest to strongest:
 
 So a plain `:root` rule reaches `default`, and the tokens a theme leaves alone, but no further:
 each theme declares its tokens on the element that wears it (`[data-theme="aurora"]`), and an
-element's own declaration beats the value it inherits from `:root`. To change a token from the
-project's own CSS:
+element's own declaration beats the value it inherits from `:root`. That holds for `meridian`,
+which a deck that lists no theme wears: a plain `:root { --ar-accent: … }` does not change its
+accent (list `default` to wear the defaults with the `:root` rule over them, or use the first
+rule below). To change a token from the project's own CSS:
 
 - **in every theme**: `:root, [data-theme] { --ar-accent: … }`;
 - **in one theme**: `[data-theme="aurora"] { … }`;
@@ -260,7 +270,11 @@ Gill Sans, Palatino, Trebuchet MS, SF Pro… in `vite/fonts.js`). Generic names 
   project whose own themes use only system fonts ships them, on top of Gelasio's six; offline,
   its build takes longer and warns for each family the providers do not answer.
   `arao({ builtinThemes: false })`, or the list of the ones the decks wear, keeps the others'
-  fonts out; `fonts: false` fetches none, and the built-in themes fall back to system fonts.
+  fonts out, but not `meridian`'s three (Manrope, Source Sans 3, Source Code Pro): it is always
+  loaded, as the theme a deck that lists none wears, so every build ships them too. List them
+  with `provider: 'none'` in `families` to leave them out (the text falls back to the system's
+  sans-serif and monospace); `fonts: false` fetches none, and the built-in themes fall back to
+  system fonts.
 - **Network at build time.** The files are cached in `node_modules/.cache/fontless`, but the
   providers' catalogues are cached for a week only (and again on a new version), and a fresh
   install (`npm ci` in CI) starts empty. Offline, or with a provider that does not answer (a

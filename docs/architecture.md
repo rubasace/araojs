@@ -73,7 +73,7 @@ Thumbnail mode is not read from the URL: a `Deck` is a thumbnail when something 
 `provideThumbnail({ title })` (state/deck.ts). `DeckCover` does, once per card of the list, and
 then renders the deck's `.vue` file inside it (lazily, when the card nears the viewport). The
 deck reads nothing of the URL (its theme is the first of its list, resolved as any deck's:
-`default` when it names no theme), its stage is a follower that stands at slide 1, step 1, and it
+`meridian` when it names no theme), its stage is a follower that stands at slide 1, step 1, and it
 skips every effect: no hash route, no sync, no keys, no presenter window, no duration or themes
 warning; its face's actions are the preview's no-ops. Its slides other than the cover
 register (so the order is known) but draw no content (`drawn`, state/slide.ts), so a card mounts
@@ -276,20 +276,23 @@ document order.
 ## Themes
 
 Every theme is a CSS file directly in the folder of a theme source: the library's own `themes/`
-folder, at the package's root, one file per theme named as it (`default`, whose rule is empty, the
-defaults in `tokens.css` being its look, always loaded; the plugin stops if there is no
-`default.css`; and the built-in themes, those the `builtinThemes` option names, all by default),
-and the plugin's `themes` option, the project's (folders and installed packages, in order;
-default `src/themes`). `default` sets no token on purpose: the defaults sit at the root with zero
+folder, at the package's root, one file per theme named as it (`meridian`, the theme a deck that
+lists none wears, and `default`, whose rule is empty, the defaults in `tokens.css` being its look,
+both always loaded; the plugin stops if either file is missing; and the other built-in themes,
+those the `builtinThemes` option names, all by default), and the plugin's `themes` option, the
+project's (folders and installed packages, in order; default `src/themes`). `meridian` is a
+theme like the others, over the defaults: what makes it the default is only its place, first in
+`virtual:arao/themes`. `default` sets no token on purpose: the defaults sit at the root with zero
 specificity so that a project's own `:root` rule wins over them, which a theme's rule, applied
 on the element that wears it, would not let it do. The Vite plugin turns the sources into two virtual
 modules: `virtual:arao/theme-styles` imports them all, source after source (an eager glob per
 folder: Vite follows files added or removed; for the library's folder, a glob of the built-in files
-to load, `{default,folio}.css`), and `virtual:arao/themes` exports the names their
+to load, `{default,folio,meridian}.css`), and `virtual:arao/themes` exports the names their
 `[data-theme="<name>"]` selectors give, sorted (the plugin reads the files and the local partials
 they `@import`, skips selectors inside `:not(…)`, resolves CSS escapes and warns about names with
 white space; when an edit changes those names in the dev server, it reloads the module and the
-page), `default` first, then the project's sources, then the built-in themes, each name once (a
+page), `meridian` first (wherever it comes from: a project's `meridian` replaces the built-in one
+there too), then the project's sources, then the built-in themes, each name once (a
 name a later project source gives again warns: both apply, at equal specificity the later wins). A
 built-in theme a project source names too is not loaded at all: the project's replaces it, one
 owner per name (the plugin says so). What the built-in files to load are, and the names, are read
@@ -299,7 +302,7 @@ reloaded with the page. A package source is resolved at config time
 that its `package.json` names under `"arao"`), to its real path, and one not installed or giving
 no theme stops Vite. A built-in theme left out (`builtinThemes`) or replaced is in no module:
 neither its CSS nor, so, the fonts it names reach the build (fontless only sees the CSS imported). `state/theme.ts` resolves a deck's list: `Deck(:themes)` without the names that are no
-theme (one warning; a list left with none is the first theme there is, `default`), or, without
+theme (one warning; a list left with none is the first theme there is, `meridian`), or, without
 it, every theme the sources give, in the plugin's order: it names no theme itself. Nothing
 is read from the page's stylesheets: a name the plugin does not know is no theme, and the export
 view, which checks `--theme` against the same list, refuses it. The built-in themes are no
@@ -313,4 +316,4 @@ families in the CSS the project loads (`font-family`, and the `--ar-font-*` toke
 build time, and writes them and their `@font-face` (with metric fallbacks) into the build. The
 engine itself knows nothing of it: a theme's tokens name families, and the CSS does the rest. The
 defaults' tokens too: `tokens.css` names Gelasio (Georgia's metrics; Georgia, a system font, no
-provider serves), so every build fetches it.
+provider serves), so every build fetches it, and so it does `meridian`'s families, always loaded.

@@ -1,6 +1,8 @@
 /* meridian: calm and corporate. A cool white page, navy titles, a quiet teal for the details,
    tables with a tinted head and striped rows, section slides in a navy-to-teal gradient.
-   Manrope for headings, Source Sans 3 for text, Source Code Pro for code. */
+   Manrope for headings, Source Sans 3 for text, Source Code Pro for code.
+   The theme a deck wears when it lists none (and a list left with no theme falls back to): the
+   Vite plugin always loads it, whatever builtinThemes says, and offers it first. */
 [data-theme="meridian"] {
   --ar-letterbox: #0f2236;
   --ar-bg: #f6f8fb;

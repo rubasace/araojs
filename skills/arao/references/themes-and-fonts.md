@@ -49,7 +49,10 @@ A theme is a `[data-theme="<name>"] { --ar-…: …; }` block in a CSS file of `
 - Nothing to import: the plugin loads every CSS file there and takes the theme's name from the
   selector, not the file name. One file may hold several themes.
 - Every token has a default, and the defaults are the `default` theme (always there: the library
-  ships it, and it sets nothing over the defaults).
+  ships it, and it sets nothing over the defaults). A theme, `meridian` included, changes some
+  of them; a project theme starts from the defaults, not from `meridian`.
+- A deck that lists no theme wears `meridian` (always there too). For the defaults' look (a warm
+  light page, Gelasio, a blue accent), list `default`: `Deck(:themes="['default']")`.
 - Title colour, size and gap, list spacing, table look, footer position: tokens
   (`--ar-title-*`, `--ar-list-gap`, `--ar-table-*`, `--ar-footer-*`), set in the theme.
 - Where the body sits on every slide: `--ar-body-align` (`start`, the default: right under the
@@ -65,9 +68,10 @@ A theme is a `[data-theme="<name>"] { --ar-…: …; }` block in a CSS file of `
   them.
 - A token whose default is another token follows it (`--ar-footer-color` defaults to
   `--ar-muted`): change the base one unless you mean to split them.
-- The library ships six themes: `default`, `aurora`, `carbon`, `folio`, `meridian`, `terminal`
-  (`docs/guide/built-in-themes.md`: their look, fonts and contrast). The plugin loads them all
-  unless `arao({ builtinThemes: false })` (or a list of names, `['folio']`): nothing to import.
+- The library ships six themes: `meridian` (what a deck that lists none wears), `default`,
+  `aurora`, `carbon`, `folio`, `terminal` (`docs/guide/built-in-themes.md`: their look, fonts
+  and contrast). The plugin loads them all unless `arao({ builtinThemes: false })` (or a list of
+  names, `['folio']`), which keeps all but `meridian` and `default` out: nothing to import.
   Before writing a theme, see whether one of them fits.
 - A project theme named like a built-in one replaces it (the built-in file is not loaded; Vite says
   so). To start from one, copy `node_modules/araojs/themes/<name>.css` into `src/themes/`: same name
@@ -85,14 +89,16 @@ From the project's own CSS, which must load after araojs's (a file imported in `
 ```
 
 - A plain `:root` reaches only `default` (and the tokens a theme leaves alone): a theme declares
-  its tokens on the deck's element, which beats what that element inherits from `:root`.
+  its tokens on the deck's element, which beats what that element inherits from `:root`. So a
+  deck that lists no theme (it wears `meridian`) keeps meridian's accent under a plain
+  `:root { --ar-accent: … }`: write `:root, [data-theme]`, or list `default`.
 - The theme picker's swatches follow: each shows what its theme wears. Don't exclude them.
 - Layout tokens default to the design-system ones: change `--ar-accent`, not each layout's.
 
 ## Choosing themes per deck
 
-- A deck without `themes` offers every theme: `default` first, then the project's (each source's,
-  in order), then the other built-in ones.
+- A deck without `themes` offers every theme and opens in the first: `meridian`, then the
+  project's (each source's, in order), then the other built-in ones (`default` among them).
 - `Deck(:themes="['venue', 'folio']")` picks some, in order; the first is the one it opens in.
   The colon matters: it is an array.
 - A name no theme source gives is skipped with an `[arao]` warning.
@@ -144,7 +150,8 @@ package) and serves it with the deck, with matched fallbacks:
 - A font no provider has: write its own `@font-face` in the theme file, pointing at its files.
 - The built-in themes name web fonts too: with all of them loaded, every build fetches and ships
   them (about 2.6 MB; a viewer downloads only the theme on screen's). `builtinThemes: false` or a
-  list of the ones the decks wear keeps the rest out.
+  list of the ones the decks wear keeps the rest out, but not `meridian`'s (Manrope, Source Sans 3,
+  Source Code Pro): it is always loaded.
 - `--ar-ui-font` (controls, presenter view) is not fetched: use a system font there.
 - Off: `arao({ fonts: false })`; per family: `fonts: { families: [{ name: 'Brand', provider: 'none' }] }`.
 

@@ -13,8 +13,8 @@ import { themes as sourceThemes, themeSources } from 'virtual:arao/themes'
 // The deck's themes: Deck(:themes), in its order, or without it every theme there is
 // (ALL_THEMES). A name that is no theme there is (none of the plugin's theme sources gives it) is
 // skipped, with one warning per list; a list left with none is the first theme there is
-// ('default'). It wears the URL's
-// theme, else the first of the list (a thumbnail: the first).
+// ('meridian'). It wears the URL's theme, else the first of the list (a thumbnail: the first): so
+// a deck that lists no theme wears meridian.
 // The controls (useTheme), a frozen object:
 //   theme               read-only ref: the theme worn
 //   themes              read-only ref: the deck's list, resolved
@@ -32,9 +32,10 @@ export interface ThemeControls {
 }
 const KEY: InjectionKey<ThemeControls> = Symbol('arao-theme')
 
-// Every theme there is, in the plugin's order: 'default' (the library's themes/default.css), then
-// the project's, source after source, then the library's built-in themes (those arao({
-// builtinThemes }) loads, and no project theme replaces), by name in each (each [data-theme="<name>"]
+// Every theme there is, in the plugin's order: 'meridian' (the library's themes/meridian.css, or a
+// project's theme of that name), then the project's, source after source, then the library's
+// built-in themes ('default', which sets nothing, and those arao({ builtinThemes }) loads, and no
+// project theme replaces), by name in each (each [data-theme="<name>"]
 // of a CSS file in a source's folder, or in a local partial such a file @import-s: the Vite plugin
 // reads them and loads their CSS).
 const ALL_THEMES: readonly string[] = Object.freeze([...sourceThemes])

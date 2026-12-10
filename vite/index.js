@@ -34,8 +34,9 @@
 // background wants ~3840 px wide (twice its size in canvas px); prefer WebP/AVIF/JPEG for photos.
 //
 // Themes come only from their sources: first the library's own (its themes/ folder, one file per
-// theme: `default`, the engine's defaults as they are, always; and the built-in themes, all of
-// them unless arao({ builtinThemes }) says false or which); then arao({ themes }), the project's,
+// theme: `meridian`, the theme a deck wears unless it lists others, and `default`, the engine's
+// defaults as they are, both always; and the other built-in themes, all of them unless arao({
+// builtinThemes }) says false or which); then arao({ themes }), the project's,
 // one source or a list of them, in order (default 'src/themes'):
 //   a folder    a path, as the other folders ('src/themes', '../shared/themes', './themes': a
 //               folder at the root needs the "./", else it reads as a package's name)
@@ -47,7 +48,7 @@
 // to import (virtual:arao/theme-styles), source after source, and names the themes of its
 // [data-theme="<name>"] selectors (one file may hold several; comments, :not(…) and names with
 // white space do not count), and of the local partials it @import-s: virtual:arao/themes gives the
-// engine those names, in the order a Deck without themes offers them: 'default' first, then the
+// engine those names, in the order a Deck without themes offers them: 'meridian' first, then the
 // project's, source after source, then the built-in ones. A file that names none is still loaded
 // (shared rules, fonts) and Vite says so. Subfolders hold what the themes use (pictures, @import-ed
 // partials), and are not loaded on their own. A name two of the project's sources give is offered
@@ -151,10 +152,15 @@ const DEFAULTS = { decks: 'src/decks', snippets: 'src/snippets', images: 'src/im
 const DEFAULT_THEMES = 'src/themes'
 // the library's own themes: the themes/ folder at the package's root, one file per theme, named
 // as the theme (<name>.css), read and loaded like a theme package's, always the first source. It
-// must hold DEFAULT_THEME, always loaded, which a Deck without themes offers first and a list left
-// with no theme falls back to (state/theme.ts); the others are loaded as builtinThemes says
+// must hold DEFAULT_THEME and BARE_THEME, both always loaded, whatever builtinThemes says:
+// DEFAULT_THEME is the one a Deck without themes offers first, and so wears, and the one a list
+// left with no theme falls back to (state/theme.ts); BARE_THEME sets nothing, the engine's defaults
+// as they are (what every deck wore before DEFAULT_THEME was meridian). The others are loaded as
+// builtinThemes says
 const BUILTIN_THEMES = fileURLToPath(new URL('../themes', import.meta.url))
-const DEFAULT_THEME = 'default'
+const DEFAULT_THEME = 'meridian'
+const BARE_THEME = 'default'
+const ALWAYS_THEMES = [DEFAULT_THEME, BARE_THEME]
 // the library's own layouts: the layouts/ folder at the package's root, one file per layout, named
 // as the layout (<name>.css), always loaded but where the project has a file of the same name
 const BUILTIN_LAYOUTS = fileURLToPath(new URL('../layouts', import.meta.url))
@@ -377,7 +383,7 @@ function resolveThemeSource(spec, root) {
 // order, their names each once where it comes first (the names a later source gives again: dupes,
 // { name, first, then }); then the built-in themes enabled that no project source gives (loaded:
 // the files to load), a project theme of the same name replacing the built-in one (shadowed,
-// { name, by }; default left out: it sets nothing). The names in the order a Deck without themes
+// { name, by }; BARE_THEME left out: it sets nothing). The names in the order a Deck without themes
 // offers them: DEFAULT_THEME, the project's, the built-in ones. And the files that name none, the
 // names skipped and the files read, as themesIn gives them, the files by full path; perSource, the
 // names each source gives (by spec)
@@ -414,7 +420,7 @@ function themesOfSources(sources, root) {
   }
   for (const source of project) take(source, themesIn(source.dir, root))
   const enabled = builtin.files ?? []
-  const shadowed = enabled.filter((n) => n !== DEFAULT_THEME && from.has(n)).map((n) => ({ name: n, by: /** @type {string} */ (from.get(n)) }))
+  const shadowed = enabled.filter((n) => n !== BARE_THEME && from.has(n)).map((n) => ({ name: n, by: /** @type {string} */ (from.get(n)) }))
   const loaded = enabled.filter((n) => !from.has(n))
   take(builtin, themesIn(builtin.dir, root, loaded))
   const first = names.indexOf(DEFAULT_THEME)
@@ -563,19 +569,20 @@ export default function arao(options = {}) {
     return t.trim()
   })
   if (!themeSpecs.length) throw new Error('[arao] themes: the list is empty (leave it out for src/themes)')
-  // the built-in themes to load: all (true), none but default (false), or the ones named
+  // the built-in themes to load: all (true), none but meridian and default (false), or the ones
+  // named, and those two
   const builtinNames = filesIn(BUILTIN_THEMES, '.css')
-  if (!builtinNames.includes(DEFAULT_THEME))
-    throw new Error(`[arao] the library's own themes folder (${BUILTIN_THEMES}) has no ${DEFAULT_THEME}.css: the package is incomplete, install it again`)
+  for (const name of ALWAYS_THEMES) if (!builtinNames.includes(name))
+    throw new Error(`[arao] the library's own themes folder (${BUILTIN_THEMES}) has no ${name}.css: the package is incomplete, install it again`)
   /** @type {string[]} */
   let enabledBuiltins
   if (builtinThemes === true) enabledBuiltins = builtinNames
-  else if (builtinThemes === false) enabledBuiltins = [DEFAULT_THEME]
+  else if (builtinThemes === false) enabledBuiltins = builtinNames.filter((n) => ALWAYS_THEMES.includes(n))
   else if (Array.isArray(builtinThemes)) {
     const unknown = builtinThemes.filter((n) => typeof n !== 'string' || !builtinNames.includes(n))
     if (unknown.length)
       throw new Error(`[arao] builtinThemes: no built-in theme ${unknown.map((n) => JSON.stringify(n)).join(', ')} (there are: ${builtinNames.join(', ')})`)
-    enabledBuiltins = builtinNames.filter((n) => n === DEFAULT_THEME || builtinThemes.includes(n))
+    enabledBuiltins = builtinNames.filter((n) => ALWAYS_THEMES.includes(n) || builtinThemes.includes(n))
   } else throw new Error(`[arao] builtinThemes must be true, false or a list of built-in themes' names, got ${JSON.stringify(builtinThemes)}`)
   // the project's layouts folder
   const layoutsFolder = layoutsOption ?? DEFAULT_LAYOUTS
@@ -880,7 +887,7 @@ export const themeSources = ${JSON.stringify(themeSources.map((t) => t.label))}`
       }
       // the themes' CSS, each file imported for its styles alone, source after source (a folder
       // missing gives nothing): globs from the root ("/../x" leaves it); of the library's own folder,
-      // only the built-in themes to load ({default,folio}.css)
+      // only the built-in themes to load ({default,folio,meridian}.css)
       if (id === resolved('theme-styles')) {
         const { loaded } = themesOfSources(themeSources, root)
         return themeSources.map((t, i) => {

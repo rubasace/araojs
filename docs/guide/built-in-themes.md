@@ -1,12 +1,14 @@
 # Built-in themes
 
-The library ships six themes, one CSS file each in its `themes/` folder: `default`, the engine's
-defaults as they are, and five with a character of their own. That folder is a theme source like a
-project's ([Where themes are found](themes.md#where-themes-are-found)): every deck can wear them,
-with nothing to install, import or configure.
+The library ships six themes, one CSS file each in its `themes/` folder: `meridian`, the one a
+deck that lists no theme wears; `default`, the engine's defaults as they are (what every deck wore
+before `meridian`); and four more with a character of their own. That folder is a theme source
+like a project's ([Where themes are found](themes.md#where-themes-are-found)): every deck can wear
+them, with nothing to install, import or configure.
 
-A deck without `themes` offers them all: `default` first, then the project's own, then these. A
-deck that lists its themes picks among them by name, in its order:
+A deck without `themes` offers them all and opens in `meridian`: `meridian` first, then the
+project's own, then the other built-in ones (`default` among them). A deck that lists its themes
+picks among them by name, in its order, and opens in the first:
 
 ```pug
 Deck(:themes="['folio', 'carbon']")
@@ -24,27 +26,45 @@ falls back to the next fonts of each list (system fonts).
 All of them, by default. `arao({ builtinThemes })` in `vite.config.js` says otherwise:
 
 ```js
-arao({ builtinThemes: ['folio', 'carbon'] })  // only these (and default)
-arao({ builtinThemes: false })                // none but default
+arao({ builtinThemes: ['folio', 'carbon'] })  // only these (and meridian and default)
+arao({ builtinThemes: false })                // none but meridian and default
 ```
 
+`meridian` and `default` are always loaded: `meridian` is what a deck that lists no theme wears
+(and what a list left with no theme falls back to), and `default` sets nothing.
+
 A built-in theme left out is not in the build at all: no CSS, no fonts, no name in the picker.
-That matters for the fonts: together the five name thirteen families, and with all of them loaded
-every build fetches and ships them (about 140 files, some 2.6 MB in `assets/_fonts`; a viewer's
-browser downloads only the files of the theme on screen), on top of `default`'s Gelasio, which
-every build ships. A project whose decks wear their own themes, or a couple of these, can keep the
-rest out. A name that is no built-in theme stops the build.
+That matters for the fonts: together the five with fonts of their own name thirteen families, and
+with all of them loaded every build fetches and ships them (about 140 files, some 2.6 MB in
+`assets/_fonts`; a viewer's browser downloads only the files of the theme on screen), on top of
+`default`'s Gelasio, which every build ships. A project whose decks wear their own themes, or a
+couple of these, can keep the rest out; `meridian`'s three families stay, as `meridian` does
+([Fonts](themes.md#fonts) says how to leave them out). A name that is no built-in theme stops the
+build.
 
 Each sheet below is the same deck, `scripts/theme-sheets/Tour.vue`, in that theme: eleven slides
 (a cover, a footer and bullets, a section, code, a table, a picture, columns, cards, two zones, a
 small code window, a closing cover) and, last, the presenter view.
 
+## meridian
+
+The theme a deck wears when it lists none. Calm and corporate: a cool white page (with a soft teal
+light in the cover's corner), navy titles, a quiet teal for the details, tables with a tinted head
+and striped rows, sections in a navy-to-teal gradient.
+
+| Headings | Text | Code | Background | Text | Accent |
+|---|---|---|---|---|---|
+| Manrope | Source Sans 3 | Source Code Pro (`github-light-high-contrast`) | `#f6f8fb` | `#14243a` | `#0a6f86` |
+
+![The tour deck in meridian](../assets/themes/meridian.png)
+
 ## default
 
 The engine's defaults ([Theme tokens](../reference/theme-tokens.md)): a warm light page, Gelasio (a
-web font with Georgia's metrics, fetched by every build), a blue accent, a light code window. Its
-file names it and sets nothing, so that a project's own `:root { --ar-accent: … }` still changes
-what `default` wears.
+web font with Georgia's metrics, fetched by every build), a blue accent, a light code window. Every
+deck wore it before `meridian`: a deck lists it to keep that look
+(`Deck(:themes="['default']")`, or first in its list). Its file names it and sets nothing, so that
+a project's own `:root { --ar-accent: … }` still changes what `default` wears.
 
 | Headings | Text | Code | Background | Text | Accent |
 |---|---|---|---|---|---|
@@ -86,18 +106,6 @@ sits in a paper window, highlighted on a pale ochre, like a marker pen.
 | Fraunces | Source Serif 4 | IBM Plex Mono (`github-light-high-contrast`) | `#faf7f0` | `#1f1b16` | `#a8321f` |
 
 ![The tour deck in folio](../assets/themes/folio.png)
-
-## meridian
-
-Calm and corporate: a cool white page (with a soft teal light in the cover's corner), navy titles,
-a quiet teal for the details, tables with a tinted head and striped rows, sections in a
-navy-to-teal gradient.
-
-| Headings | Text | Code | Background | Text | Accent |
-|---|---|---|---|---|---|
-| Manrope | Source Sans 3 | Source Code Pro (`github-light-high-contrast`) | `#f6f8fb` | `#14243a` | `#0a6f86` |
-
-![The tour deck in meridian](../assets/themes/meridian.png)
 
 ## terminal
 
@@ -156,10 +164,13 @@ What these numbers leave out:
 - **The same name**: a project theme named like a built-in one (`[data-theme="folio"]` in
   `src/themes/`) replaces it. The built-in file is not loaded (nor its fonts), so yours looks
   exactly as it says, over the defaults, and keeps its place among the project's themes; Vite says
-  so once. A project's own `default` replaces the built-in one, which sets nothing: it refines the
-  defaults while a deck wears it.
+  so once. A project's own `meridian` is then what a deck that lists no theme wears. A project's
+  own `default` replaces the built-in one, which sets nothing: it refines the defaults while a deck
+  wears it.
 - **The defaults**: a project's `:root { --ar-accent: … }` changes `default` (and every token a
-  theme leaves alone), not what a built-in theme sets; `:root, [data-theme] { … }` changes it in
-  every theme ([Overriding tokens](themes.md#overriding-tokens)).
+  theme leaves alone), not what a built-in theme sets, `meridian` included, which a deck that lists
+  no theme wears; `:root, [data-theme] { … }` changes it in every theme
+  ([Overriding tokens](themes.md#overriding-tokens)).
 - **Only the project's themes**: `arao({ builtinThemes: false })` keeps the built-in ones out of the
-  build; `Deck(:themes="['venue']")` keeps them out of one deck's list (they stay in the build).
+  build, but for `meridian` and `default`; `Deck(:themes="['venue']")` keeps them all out of one
+  deck's list (they stay in the build), and the deck opens in `venue`.
