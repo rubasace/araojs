@@ -455,8 +455,7 @@ A badge's other tones are the status colours (`--ar-success`, `--ar-warning`, `-
 The pin's place is plain CSS maths: `--ar-badge-pin-x` and `--ar-badge-pin-y` are fractions, not
 percentages. The `.pin-start`, `.pin-center`, `.pin-end`, `.pin-top` and `.pin-bottom` classes set
 them for one badge; a value of your own goes in the card's `style`
-(`.card(style="--ar-badge-pin-x: .2")`), so that the room the card keeps at that edge (half the
-badge's height) follows it.
+(`.card(style="--ar-badge-pin-x: .2")`). The pinned badge takes no room in the card, wherever it is.
 
 ```css
 [data-theme="venue"] {

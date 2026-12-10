@@ -271,9 +271,10 @@
  * edge is the theme's (`--ar-badge-pin-x`, from 0 at the card's content start to 1 at its end;
  * `--ar-badge-pin-y`, 0 its top edge, 1 its bottom one, past them beyond), or a class on the
  * badge: `pin-start`, `pin-center`, `pin-end`, `pin-top`, `pin-bottom`; or the tokens in the
- * card's style (`--ar-badge-pin-dx`, `--ar-badge-pin-dy` nudge it, in em of the badge). The card
- * keeps the room it covers at that edge, so nothing in it is under the badge. On its edge it is
- * opaque (its tint over the slide's background), whatever it is over.
+ * card's style (`--ar-badge-pin-dx`, `--ar-badge-pin-dy` nudge it, in em of the badge). It takes
+ * no room in the card: what is in the card stays where it is without it, wherever it is pinned
+ * (on an edge, half of it lies in the card's padding; pinned further in, it covers what is
+ * there). On its edge it is opaque (its tint over the slide's background), whatever it is over.
  * @example
  * h2 Release notes #[span.badge.accent.solid New]
  * p The exporter #[span.badge Beta] writes a page per step.
@@ -298,7 +299,7 @@
  * @class outlined  on a badge: an edge in its tone, its words in it, no fill
  * @class dot       on a badge: a dot in its tone before its words, a status
  * @class pin       on a badge first in a card: on the card's edge, raised, where the theme says
- *                  (`--ar-badge-pin-x`, `--ar-badge-pin-y`); the card keeps room for it
+ *                  (`--ar-badge-pin-x`, `--ar-badge-pin-y`); it takes no room in the card
  * @class pin-start   on a pinned badge: at the start of the card's edge (its content's start)
  * @class pin-center  on a pinned badge: in the middle of the edge
  * @class pin-end     on a pinned badge: at the end of the edge
@@ -348,26 +349,20 @@
 /* straight in a card, a little apart from what follows it: of zero specificity, as an Icon's, so
    that in a card that is a row or a stack their rule for their children drops it */
 :where(.ar-slide .card > .badge:not(:last-child)) { margin-bottom: .7em; }
-/* pinned (.pin, first in a card): out of the card's flow, on its edge. Across, from the card's
-   content start (its padding, worked out on the card: --_ar-pin-inset, a length) to its content
-   end, at --ar-badge-pin-x of the way, the badge's own box moved back by as much of its width (0:
-   its start at the content's start; 1: its end at the content's end); down, its middle at
-   --ar-badge-pin-y of the card's height (0: on the top edge; 1: on the bottom one), then nudged
-   by --ar-badge-pin-dx and -dy. Its fill over the slide's background, so the edge does not show
-   through a tint; its shadow --ar-badge-pin-shadow. No style query: CSS maths, fractions (a
-   percentage would not turn into the number the room below is worked out with). The classes set
-   the tokens on the card (through :has), so that its room follows them; a style on the card
-   too. The card keeps half the badge's height (--_ar-pin-half: its text, .65em of the card's,
-   on a line of 1.25 with its padding and edge, about 1.6 of its em) at the edge it is on: all of
-   it at the top up to the middle, none past it, and the same at the bottom */
+/* pinned (.pin, first in a card): out of the card's flow, on its edge, and nothing else: the card
+   is laid out as without it (no room kept: what is in it stays where it is, wherever the badge is
+   pinned). Across, from the card's content start (its padding, worked out on the card:
+   --_ar-pin-inset, a length) to its content end, at --ar-badge-pin-x of the way, the badge's own
+   box moved back by as much of its width (0: its start at the content's start; 1: its end at the
+   content's end); down, its middle at --ar-badge-pin-y of the card's height (0: on the top edge;
+   1: on the bottom one), then nudged by --ar-badge-pin-dx and -dy. Its fill over the slide's
+   background, so the edge does not show through a tint; its own depth (--ar-badge-shadow), and
+   under it its lift, --ar-badge-pin-shadow, drawn by a box of its size behind it (::after: one
+   box-shadow list cannot hold the two tokens, either of which may be none). No style query: CSS
+   maths, fractions. The classes set the tokens on the card (through :has); a style on the card
+   too */
 @property --_ar-pin-inset { syntax: '<length>'; inherits: true; initial-value: 0px; }
-@property --_ar-pin-half { syntax: '<length>'; inherits: true; initial-value: 0px; }
-.ar-slide .card:has(> .badge.pin:first-child) {
-  --_ar-pin-inset: calc(var(--ar-card-pad) + .1em);
-  --_ar-pin-half: calc(var(--ar-badge-size) * .81);
-  padding-top: calc(var(--ar-card-pad) + var(--_ar-pin-half) * clamp(0, 1 - 2 * var(--ar-badge-pin-y), 1)) !important;
-  padding-bottom: calc(var(--ar-card-pad) + var(--_ar-pin-half) * clamp(0, 2 * var(--ar-badge-pin-y) - 1, 1)) !important;
-}
+.ar-slide .card:has(> .badge.pin:first-child) { --_ar-pin-inset: calc(var(--ar-card-pad) + .1em); }
 .ar-slide .card:has(> .badge.pin.pin-start:first-child) { --ar-badge-pin-x: 0; }
 .ar-slide .card:has(> .badge.pin.pin-center:first-child) { --ar-badge-pin-x: .5; }
 .ar-slide .card:has(> .badge.pin.pin-end:first-child) { --ar-badge-pin-x: 1; }
@@ -380,8 +375,14 @@
   translate: calc(-100% * var(--ar-badge-pin-x) + var(--ar-badge-pin-dx)) calc(-50% + var(--ar-badge-pin-dy));
   max-width: calc(100% - 2 * var(--_ar-pin-inset));
   margin: 0;
-  background: linear-gradient(var(--_ar-badge-fill), var(--_ar-badge-fill)) var(--ar-bg) !important;
+  background: linear-gradient(var(--_ar-badge-fill), var(--_ar-badge-fill)), var(--ar-bg) !important;
+}
+.ar-slide .card > .badge.pin:first-child::after {
+  content: "";
+  position: absolute; inset: -.08em; z-index: -1;
+  border-radius: inherit;
   box-shadow: var(--ar-badge-pin-shadow);
+  pointer-events: none;
 }
 
 /**
@@ -432,8 +433,8 @@
     --ar-card-accent: inherit; --ar-badge-accent: inherit; --ar-badge-accent-color: inherit;
     --_ar-sheet: initial; --_ar-lift: initial;
   }
-  /* a pinned badge (Badges) lies flat on its card's edge */
-  .ar-slide .card > .badge.pin:first-child { box-shadow: none; }
+  /* a pinned badge (Badges) lies flat on its card's edge, its own depth kept */
+  .ar-slide .card > .badge.pin:first-child::after { box-shadow: none; }
 }
 
 /**

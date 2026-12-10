@@ -280,11 +280,13 @@ A badge has a tone and a style, one of each. Its tone is its colour, its text's 
 
 A badge first in a `.card` can sit on the card's edge, the "Most popular" tab: `.pin` on it takes
 it out of the card's flow, raised (`--ar-badge-pin-shadow`), opaque (its tint over the slide's
-background), and the card keeps half the badge's height of room at the edge it sits on. Where on
-the edge is the theme's (`--ar-badge-pin-x`, `--ar-badge-pin-y`, nudged by `--ar-badge-pin-dx` and
-`--ar-badge-pin-dy`: [Theme tokens](theme-tokens.md#cards-and-badges)), or a class on the badge;
-a value of your own goes in the card's `style`, so that its room follows. `--ar-elevation: off`
-lays it flat.
+background). It takes no room in the card: what is in the card stays where it is without it,
+wherever it is pinned. On an edge, half of it lies in the card's padding, clear of the card's
+first and last line; pinned further in (a `--ar-badge-pin-y` between 0 and 1), it covers what is
+there. Where on the edge is the theme's (`--ar-badge-pin-x`, `--ar-badge-pin-y`, nudged by
+`--ar-badge-pin-dx` and `--ar-badge-pin-dy`: [Theme tokens](theme-tokens.md#cards-and-badges)), or
+a class on the badge; a value of your own goes in the card's `style`. `--ar-elevation: off` lays it
+flat.
 
 | Class | Effect |
 |---|---|
