@@ -149,7 +149,7 @@ function checkLines(el: Element, w: Walk) {
 }
 
 // Whether an element's width follows what it holds (shrink-to-fit) rather than the room around
-// it: it, or a box around it up to its zone, is an inline-block, a float, positioned, a table's
+// it: it, or a box around it up to its zone (the zone too, in its slide), is an inline-block, a float, positioned, a table's
 // part, a flex item of a row that does not grow, an item of a flex column or of a grid that is not
 // stretched across (align-self, justify-self). One line of text in such a box fills it whatever
 // its length: no tight fit, the box would grow with it. Computed styles do not tell a width given
@@ -184,7 +184,7 @@ function checkTight(el: Element, cs: CSSStyleDeclaration, w: Walk) {
   const width = (box.r - box.l) / w.k
   // past its box: overflow's to say; one line in a box sized to its text (or as wide as its box,
   // to within SIZED_PX: a box sized to it some other way) fills it whatever its length
-  if (room < -ROW_PX || (lines.length === 1 && (Math.abs(room) < SIZED_PX || sizedByContent(el, w.zone)))) return
+  if (room < -ROW_PX || (lines.length === 1 && (Math.abs(room) < SIZED_PX || sizedByContent(el, w.zone.parentElement!)))) return
   const tight = Math.max(TIGHT_PX, width * TIGHT_SHARE)
   if (room >= tight) return
   const which = lines.length === 1 ? 'its line' : `its last line (of ${lines.length})`
