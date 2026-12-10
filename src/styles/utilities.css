@@ -408,7 +408,7 @@
 }
 .ar-slide :is(ol, ul).process.connected > li::before { top: var(--_ar-seq-pad); left: var(--_ar-seq-pad); box-shadow: none; }
 .ar-slide :is(ol, ul).process.connected > li:not(:last-child)::after {
-  --_ar-seq-arrow: calc(var(--_ar-seq-em) * .38);
+  --_ar-seq-arrow: calc(var(--_ar-seq-em) * .45);
   top: calc(50% - var(--_ar-seq-arrow) * .6);
   left: calc(100% + var(--_ar-seq-gap) / 2 - var(--_ar-seq-arrow) / 2);
   width: var(--_ar-seq-arrow); height: calc(var(--_ar-seq-arrow) * 1.2);
