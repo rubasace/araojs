@@ -5,9 +5,9 @@
      components. The variant board (../board/VariantPanel.vue, beside the deck) switches A and B
      on the spot (one flag: each pair is `Slide(v-if="plain")` and `Slide(v-else)`, so the slide
      keeps its place) and picks each open choice; the choices are classes and attributes bound
-     below (tableClass, statCardClass, deltaClass, pinClass). What is decided is written as it is
-     (cardClass, calloutClass; the Callout's centred icon). The lab classes (the delta's places
-     and looks, .end) are in the <style> at the end. The lab slides (every badge, the deltas, what a kicker brings, corners inside
+     below (tableClass, statCardClass, pinClass). What is decided is written as it is
+     (cardClass, calloutClass; the Callout's centred icon). The lab class (.end) is in the <style> at
+     the end. The lab slides (every badge, the deltas, what a kicker brings, corners inside
      corners) are the same in A and B. The choices are kept in this browser
      (../board/variants.js). -->
 <template lang="pug">
@@ -231,40 +231,29 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     h2 Deltas, good and bad
     .cols-4.text-sm
       StatCard(v-for="k in belowDeltas" :key="k.label" :class="statCardClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
-    p.muted.text-sm(style="margin-top: 1.2em"): code {{ deltaCode }}
     Notes
-      p Lab slide, the same in A and B, at the board's Delta placement and Delta look: a rise for the better (green, up), a fall for the better (good="down": green, down), a rise for the worse (good="down": red, up), and no delta, whose slot stays empty so the others stay level. The colours are --ar-stat-good and --ar-stat-bad (--ar-success, --ar-danger by default), a theme's to retune.
-
-  Slide.middle.fit
-    h2 Delta placements
-    .cols-3.text-sm
-      div(v-for="p in deltaPlaces" :key="p")
-        p.muted(style="font-size: .75em; margin-bottom: .4em"): code .delta-at-{{ p }}
-        StatCard(:class="[cardClass, ruleOn('left'), 'delta-at-' + p, 'delta-look-' + v.deltaLook]" value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") vs March
-    Notes
-      p Lab slide (A/B for the owner), the same in A and B: one StatCard in every place its delta can go, in the board's Delta look; lab classes of this deck (its style block), not the library's. Each place is a fixed slot, the same point in every card whatever the figure's width: a row of its own above the figure (top-left, top-right), below the label (below, the library's default) or under the caption (bottom-left, bottom-right); the end of the label's line or of the caption's (label-right, caption-right), which take no row; or the figure's line (beside, figure-right), which holds only in a Stat at least 15em wide and otherwise goes under the figure, a line of its own, for the whole row at once.
+      p Lab slide, the same in A and B: the delta a pill under the label (the library's): a rise for the better (green, up), a fall for the better (good="down": green, down), a rise for the worse (good="down": red, up), and no delta, whose slot stays empty so the others stay level. The colours are --ar-stat-good and --ar-stat-bad (--ar-success, --ar-danger by default), a theme's to retune.
 
   Slide.middle
     h2 Right-aligned figures
     .cols-4.text-sm
       StatCard.end(v-for="k in belowDeltas" :key="k.label" :class="statCardClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
     Notes
-      p Lab slide (A/B for the owner), the same in A and B: the same four StatCards with .end, a lab class of this deck: figure, label and caption flush right, the delta at the board's placement and look. The rule stays on the left, the decided side, so only the alignment changes.
+      p Lab slide (A/B for the owner), the same in A and B: the same four StatCards with .end, a lab class of this deck: figure, label, the delta's pill and caption flush right. The rule stays on the left, the decided side, so only the alignment changes.
 
   Slide
     h2 With a card and without
-    p.muted.text-sm: code {{ deltaCode }}
     .cols-4.text-sm
       template(v-for="c in cardOrNot" :key="'board' + c.code")
         StatCard(v-if="c.card" :class="statCardClass" value="72" unit="ms" :label="c.code" :delta="c.delta ? '−40%' : undefined" good="down") vs Q2
-        Stat(v-else :class="deltaClass" value="72" unit="ms" :label="c.code" :delta="c.delta ? '−40%' : undefined" good="down") vs Q2
-    p.muted.text-sm(style="margin-top: 1.2em"): code .end{{ deltaCode }}
+        Stat(v-else value="72" unit="ms" :label="c.code" :delta="c.delta ? '−40%' : undefined" good="down") vs Q2
+    p.muted.text-sm(style="margin-top: 1.2em"): code .end
     .cols-4.text-sm
       template(v-for="c in cardOrNot" :key="'end' + c.code")
         StatCard.end(v-if="c.card" :class="statCardClass" value="72" unit="ms" :label="c.code" :delta="c.delta ? '−40%' : undefined" good="down") vs Q2
-        Stat.end(v-else :class="deltaClass" value="72" unit="ms" :label="c.code" :delta="c.delta ? '−40%' : undefined" good="down") vs Q2
+        Stat.end(v-else value="72" unit="ms" :label="c.code" :delta="c.delta ? '−40%' : undefined" good="down") vs Q2
     Notes
-      p Lab slide (A/B for the owner), the same in A and B: one Stat, on a card (StatCard) and plain, each with its delta and without, its delta at the board's placement and look; then the same right-aligned (.end, a lab class of this deck).
+      p Lab slide (A/B for the owner), the same in A and B: one Stat, on a card (StatCard) and plain, each with its delta and without; then the same right-aligned (.end, a lab class of this deck).
 
   Slide(v-if="plain")
     h2 Two numbers for the board
@@ -275,19 +264,9 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   Slide.middle(v-else)
     h2 Two numbers for the board
     .cols-2
-      Stat.text-lg(v-for="k in pair" :key="k.label" :class="deltaClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
+      Stat.text-lg(v-for="k in pair" :key="k.label" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
     Notes
       p B: two plain Stats in .cols-2, no box: each takes half the row, as any block in columns.
-
-  Slide.middle
-    h2 Delta looks
-    .cols-4
-      StatCard(v-for="look in deltaLooks" :key="look" :class="[cardClass, ruleOn('left'), 'delta-at-' + v.deltaAt, 'delta-look-' + look]" value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") June
-    .cols-4(style="margin-top: .8em")
-      p.muted.text-sm(v-for="look in deltaLooks" :key="look"): code .delta-look-{{ look }}
-    p.muted.text-sm(style="margin-top: 1.2em") The same Stat in each look, at the board's placement (.delta-at-{{ v.deltaAt }}). The board's look and placement are on every other Stat.
-    Notes
-      p Lab slide, the same in A and B: the looks a Stat's delta can take, a lab class on the Stat or the StatCard: text (coloured text after its mark, the library's), pill (a tinted pill), outline (a hairline pill, no fill), disc (text, its mark in a tinted disc).
 
   //- ---------------------------------------------------------------- callouts
   Slide(layout="section")
@@ -533,7 +512,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   Slide.middle(v-else layout="compare" marker="'→'" look="columns")
     h2 Checkout, before and after
     div(v-for="k in checkout" :key="k.caption")
-      Stat.text-lg(:class="deltaClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" good="down") {{ k.caption }}
+      Stat.text-lg(:value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" good="down") {{ k.caption }}
     Notes
       p B: compare holds two plain Stats, each in its option: their rows are shared, so the figures and the labels line up.
 
@@ -674,7 +653,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
           h3 Card
           p.muted .rule-{{ s }}
       .cols-4
-        StatCard(v-for="s in sides" :key="'s' + s" :class="[cardClass, 'rule-' + s, deltaClass]" value="64" unit="%" :label="'.rule-' + s" delta="+3 pt")
+        StatCard(v-for="s in sides" :key="'s' + s" :class="[cardClass, 'rule-' + s]" value="64" unit="%" :label="'.rule-' + s" delta="+3 pt")
       .cols-4
         Callout(v-for="s in sides" :key="'k' + s" type="key" title="Takeaway" :class="[calloutLook, 'rule-' + s]") .rule-{{ s }}
     Notes
@@ -721,14 +700,6 @@ const decisions = [
     ],
   },
   { key: 'table', title: 'Table', hint: 'striped and elevated: decided; compact tightens it', options: [], toggles: [{ key: 'compact', label: 'compact' }] },
-  { key: 'deltaAt', title: 'Delta placement', hint: 'a fixed slot of the Stat, the same in every card; beside and figure-right go under the figure in a Stat narrower than 15em, the whole row at once', recommended: 'below', options: ['below', 'beside', 'figure-right', 'top-left', 'top-right', 'label-right', 'caption-right', 'bottom-left', 'bottom-right'] },
-  {
-    key: 'deltaSize', title: 'Delta size', explore: true, root: true, default: 'current',
-    hint: 'the delta’s words, of the Stat’s text: current (text .72em, a pill 5/6 of it), as the label (.8em), larger (.86em), largest (1em); a pill’s as large as text’s. --ar-stat-delta-size',
-    options: [{ value: 'current', label: 'current' }, { value: 'label', label: '= label' }, { value: 'larger', label: 'larger' }, { value: 'largest', label: 'largest' }],
-    css: (s) => ({ current: '', label: '--ar-stat-delta-size: .8em', larger: '--ar-stat-delta-size: .86em', largest: '--ar-stat-delta-size: 1em' })[s.deltaSize],
-  },
-  { key: 'deltaLook', title: 'Delta look', hint: 'text: coloured, after its mark; pill: tinted; outline: a hairline pill; disc: its mark in a tinted disc', recommended: 'text', options: ['text', 'pill', 'outline', 'disc'] },
   {
     key: 'pattern', explore: true, title: 'Background pattern', default: 'off',
     hint: 'the BackgroundPattern addon: shapes on the edges of every slide, its own on each, from a seed (A and B)',
@@ -764,14 +735,10 @@ const plain = computed(() => v.ab === 'a')
 // it has no box), striped tables, compare in columns, the kicker's line
 const tableClass = computed(() => ['striped', 'elevated', { compact: v.compact }])
 const cardClass = computed(() => ['flat', 'elevated'])
-// where a Stat's delta goes and how it looks: two lab classes on every Stat (the <style> below);
-// below and text are the library's own (no class needed), written all the same
-const deltaClass = computed(() => [`delta-at-${v.deltaAt}`, `delta-look-${v.deltaLook}`])
-const deltaCode = computed(() => deltaClass.value.map((c) => `.${c}`).join(''))
 // the side of a rule (Explore: as decided, StatCards on the left, or one side)
 const ruleOn = (decided) => `rule-${v.ruleSide === 'decided' ? decided : v.ruleSide}`
-// a StatCard: the card's look, elevated, with a rule; its Stat's delta where the board says
-const statCardClass = computed(() => [cardClass.value, ruleOn('left'), deltaClass.value])
+// a StatCard: the card's look, elevated, with a rule
+const statCardClass = computed(() => [cardClass.value, ruleOn('left')])
 // the pinned badge (Explore): a class on the badge, or the tokens by hand in the card's style (so
 // that the card keeps its room where the badge is)
 const pinned = computed(() => v.pin !== 'off')
@@ -791,27 +758,13 @@ const uses = {
   'Revenue by region': ['table'],
   'Which vendor fits': ['table'],
   'Choose a plan': ['pin'],
-  'Q3 at a glance': ['deltaAt', 'deltaLook', 'deltaSize', 'ruleSide'],
-  'Platform reliability': ['deltaAt', 'deltaLook', 'deltaSize', 'ruleSide'],
-  'Deltas, good and bad': ['deltaAt', 'deltaLook', 'deltaSize'],
-  'Delta placements': ['deltaAt', 'deltaLook', 'deltaSize'],
-  'Right-aligned figures': ['deltaAt', 'deltaLook', 'deltaSize'],
-  'With a card and without': ['deltaAt', 'deltaLook', 'deltaSize'],
-  'Two numbers for the board': ['deltaAt', 'deltaLook', 'deltaSize'],
-  'Delta looks': ['deltaAt', 'deltaLook', 'deltaSize'],
-  'Checkout, before and after': ['deltaAt', 'deltaLook', 'deltaSize'],
+  'Q3 at a glance': ['ruleSide'],
+  'Platform reliability': ['ruleSide'],
   'Q3 against Q4': ['table'],
-  'Northwind cut checkout time by 40%': ['deltaAt', 'deltaLook', 'deltaSize'],
-  'Corners inside corners': ['deltaAt', 'deltaLook', 'deltaSize'],
-  'Every rule side': ['deltaAt', 'deltaLook', 'deltaSize'],
 }
 
 // ---- lab slides
 const sides = ['top', 'right', 'bottom', 'left']
-// the delta lab's places, in the order of the slide's grid (by rows: above the figure, on its
-// line and the label's, under them), and its looks
-const deltaPlaces = ['top-left', 'top-right', 'beside', 'figure-right', 'label-right', 'below', 'caption-right', 'bottom-left', 'bottom-right']
-const deltaLooks = ['text', 'pill', 'outline', 'disc']
 const tones = [
   { tone: 'neutral', word: 'Draft' },
   { tone: 'accent', word: 'New' },
@@ -950,165 +903,7 @@ const bets = [
 </script>
 
 <style>
-/* Lab classes (A/B for the owner, not the library's), on a Stat or a StatCard.
-
-   The delta lab: where a Stat's delta goes and how it looks, two axes, a class each, any pair:
-     delta-at-<place>   below (the library's default), beside, figure-right, top-left,
-                        top-right, label-right, caption-right, bottom-left, bottom-right
-     delta-look-<look>  text (the library's), pill, outline, disc
-   Every place is a fixed slot of the Stat's grid: its four rows (Stat.vue) and a second column
-   at the end, as wide as what it holds (nothing, unless a place puts the delta there). So Stats
-   side by side, which share their rows, keep their parts level whatever their figures' widths,
-   and one without a delta keeps its slot, empty. beside and figure-right put the delta on the
-   figure's line: they hold where the Stat is at least 15em wide (of its text: a figure of six
-   characters and a delta of eight); narrower, the delta goes under the figure. The switch is
-   the Stat's width, not what it holds, and the Stats of one row are all as wide, so a row is
-   beside, or under, all of it at once: never one beside and its neighbour under. */
-
-/* the grid: the second column; every part across both, the delta at the start (or where the
-   text is aligned: .end, compare's centre) unless its place says otherwise. Its size: the
-   library's --ar-stat-delta-size (.72em of the Stat's text), read at the Stat whatever is around
-   the delta (--_lab-delta: the figure's line below is in the figure's size); in a pill 5/6 of it,
-   as the library's delta-pill (--_lab-ratio; the board's Delta size makes it 1). The Stat's em,
-   its figure's size and its capitals, read there too (--_lab-em, --_lab-fig, --_lab-cap). At the
-   top of its row, never stretched to it: a plain Stat beside cards has their padding in its
-   first and last rows */
-@property --_lab-em { syntax: '<length>'; inherits: true; initial-value: 16px; }
-@property --_lab-fig { syntax: '<length>'; inherits: true; initial-value: 0px; }
-@property --_lab-delta { syntax: '<length>'; inherits: true; initial-value: 0px; }
-@property --_lab-cap { syntax: '<length>'; inherits: true; initial-value: 0px; }
-@property --_lab-figcap { syntax: '<length>'; inherits: true; initial-value: 0px; }
-.ar-slide :is(.ar-stat[class*="delta-at-"], [class*="delta-at-"] > .ar-stat) {
-  grid-template-columns: minmax(0, 1fr) auto;
-  --_lab-em: 1em; --_lab-fig: var(--ar-stat-size); --_lab-delta: var(--ar-stat-delta-size); --_lab-cap: 1cap;
-}
-.ar-slide :is(.ar-stat[class*="delta-at-"], [class*="delta-at-"] > .ar-stat) > :is(.ar-stat-label, .ar-stat-caption, .ar-stat-figure),
-.ar-slide :is(.ar-stat[class*="delta-at-"], [class*="delta-at-"] > .ar-stat) > .ar-stat-figure > * { grid-column: 1 / -1; }
-.ar-slide :is(.ar-stat[class*="delta-at-"], [class*="delta-at-"] > .ar-stat) > .ar-stat-figure > .ar-stat-delta {
-  justify-self: var(--_lab-justify, start);
-  align-self: start;
-  font-size: calc(var(--_lab-delta) * var(--_lab-ratio, 1));
-}
-.layout-compare > .ar-body > * { --_lab-justify: var(--_ar-compare-align, center); }
-.ar-slide .center { --_lab-justify: center; }
-
-/* top-left, top-right: a slot of its own above the figure (the first row; the figure, the label
-   a row down), at its foot */
-.ar-slide :is(.ar-stat:is(.delta-at-top-left, .delta-at-top-right), :is(.delta-at-top-left, .delta-at-top-right) > .ar-stat) > .ar-stat-figure > .ar-stat-value { grid-row: 2; }
-.ar-slide :is(.ar-stat:is(.delta-at-top-left, .delta-at-top-right), :is(.delta-at-top-left, .delta-at-top-right) > .ar-stat) > .ar-stat-label { grid-row: 3; }
-.ar-slide :is(.ar-stat:is(.delta-at-top-left, .delta-at-top-right), :is(.delta-at-top-left, .delta-at-top-right) > .ar-stat) > .ar-stat-figure > .ar-stat-delta { grid-row: 1; align-self: end; margin: 0 0 .5em; }
-.ar-slide :is(.ar-stat.delta-at-top-left, .delta-at-top-left > .ar-stat) > .ar-stat-figure > .ar-stat-delta { justify-self: start; }
-.ar-slide :is(.ar-stat.delta-at-top-right, .delta-at-top-right > .ar-stat) > .ar-stat-figure > .ar-stat-delta { justify-self: end; }
-
-/* bottom-left, bottom-right: a slot of its own at the foot, under the caption (the last row;
-   the caption a row up) */
-.ar-slide :is(.ar-stat:is(.delta-at-bottom-left, .delta-at-bottom-right), :is(.delta-at-bottom-left, .delta-at-bottom-right) > .ar-stat) > .ar-stat-caption { grid-row: 3; }
-.ar-slide :is(.ar-stat:is(.delta-at-bottom-left, .delta-at-bottom-right), :is(.delta-at-bottom-left, .delta-at-bottom-right) > .ar-stat) > .ar-stat-figure > .ar-stat-delta { grid-row: 4; margin: .6em 0 0; }
-.ar-slide :is(.ar-stat.delta-at-bottom-left, .delta-at-bottom-left > .ar-stat) > .ar-stat-figure > .ar-stat-delta { justify-self: start; }
-.ar-slide :is(.ar-stat.delta-at-bottom-right, .delta-at-bottom-right > .ar-stat) > .ar-stat-figure > .ar-stat-delta { justify-self: end; }
-
-/* label-right, caption-right: at the end of the label's line, or of the caption's (the second
-   column), on its baseline; the label or the caption wraps in the room left. A boxed look
-   (pill, outline: --_lab-boxed) is moved from that baseline to the middle of the label's
-   capitals (the label .8 of the Stat's text, the caption .62, in the delta's font: half the
-   difference of their capitals; up when the delta is the smaller). caption-right without a
-   caption: alone at the foot, as far under the label as a caption would be */
-.ar-slide :is(.ar-stat.delta-at-label-right, .delta-at-label-right > .ar-stat) > .ar-stat-label,
-.ar-slide :is(.ar-stat.delta-at-caption-right, .delta-at-caption-right > .ar-stat) > .ar-stat-caption { grid-column: 1; align-self: baseline; }
-.ar-slide :is(.ar-stat:is(.delta-at-label-right, .delta-at-caption-right), :is(.delta-at-label-right, .delta-at-caption-right) > .ar-stat) > .ar-stat-figure > .ar-stat-delta { grid-column: 2; align-self: baseline; margin: 0 0 0 .6em; }
-.ar-slide :is(.ar-stat.delta-at-label-right, .delta-at-label-right > .ar-stat) > .ar-stat-figure > .ar-stat-delta { grid-row: 2; translate: 0 calc((.8 * var(--_lab-cap) - 1cap) * -.5 * var(--_lab-boxed, 0)); }
-.ar-slide :is(.ar-stat.delta-at-caption-right, .delta-at-caption-right > .ar-stat) > .ar-stat-figure > .ar-stat-delta { grid-row: 4; translate: 0 calc((.62 * var(--_lab-cap) - 1cap) * -.5 * var(--_lab-boxed, 0)); }
-.ar-slide :is(.ar-stat.delta-at-caption-right, .delta-at-caption-right > .ar-stat):not(:has(> .ar-stat-caption)) > .ar-stat-figure > .ar-stat-delta { margin-top: .6em; }
-
-/* beside, figure-right: on the figure's line (the first row): right after the figure, or at the
-   end of the line; a text delta on the figure's baseline, a boxed one (pill, outline) lifted to
-   the middle of its capitals, whatever the font: the line is in the figure's font and size, so
-   1cap there is the figure's capitals (--_lab-figcap), and the delta is lifted by half the
-   difference of its capitals and the figure's (--_lab-lift).
-   The line holds both only in a Stat wide enough for a figure of six characters and a delta of
-   eight, in every theme: 3.95 times the figure's size, 6.1 times the delta's, and the room
-   between them (15em of the Stat's text at the default sizes, as text; less in a pill, more for
-   a larger delta); narrower, the figure takes the whole line and the delta goes under it, a line
-   of its own in the same row (at the end of it for figure-right). The switch is the Stat's width
-   alone, not what it holds (the figure's basis: that width less the line's, times a lot: nothing
-   when the line is wider, the whole line when narrower), so Stats side by side, as wide as each
-   other, are all beside or all under: never
-   one beside and its neighbour under. No container query: a container is a formatting context of
-   its own, which takes a Stat (or its card) out of the rows it shares with its neighbours.
-   A Stat as wide as its content (alone in a centred slide) is never narrower than what it holds:
-   no switch */
-.ar-slide :is(.ar-stat:is(.delta-at-beside, .delta-at-figure-right), :is(.delta-at-beside, .delta-at-figure-right) > .ar-stat) > .ar-stat-figure {
-  --_lab-figcap: 1cap;
-  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: var(--_lab-justify, start);
-  column-gap: calc(var(--_lab-em) * .3);
-  row-gap: calc(var(--_lab-em) * .36);
-  grid-row: 1; min-width: 0;
-  font-family: var(--ar-font-heading, inherit); font-size: var(--ar-stat-size); font-weight: 700;
-}
-.ar-slide :is(.ar-stat:is(.delta-at-beside, .delta-at-figure-right), :is(.delta-at-beside, .delta-at-figure-right) > .ar-stat) > .ar-stat-figure > .ar-stat-value {
-  font-size: 1em;
-  flex: 0 1 calc((3.95 * var(--_lab-fig) + 6.1 * var(--_lab-delta) * var(--_lab-ratio, 1) + .3 * var(--_lab-em) - 100%) * 999);
-}
-.ar-slide.center > .ar-body > .ar-stat > .ar-stat-figure > .ar-stat-value,
-.ar-slide.center > .ar-body > .ar-stat-card > .ar-stat > .ar-stat-figure > .ar-stat-value { flex-basis: auto; }
-/* the lift moves the drawing only, and as much room above it, and less under it: under the
-   figure, it is as far under it as the row's gap (beside it, on the baseline, the margins move
-   nothing) */
-.ar-slide :is(.ar-stat:is(.delta-at-beside, .delta-at-figure-right), :is(.delta-at-beside, .delta-at-figure-right) > .ar-stat) > .ar-stat-figure > .ar-stat-delta {
-  --_lab-lift: calc((var(--_lab-figcap) - 1cap) * .5 * var(--_lab-boxed, 0));
-  flex: none; align-self: baseline; margin: var(--_lab-lift) 0 calc(-1 * var(--_lab-lift)); white-space: nowrap;
-  font-family: var(--ar-font-sans); font-weight: 600;
-  translate: 0 calc(-1 * var(--_lab-lift));
-}
-.ar-slide :is(.ar-stat.delta-at-figure-right, .delta-at-figure-right > .ar-stat) > .ar-stat-figure > .ar-stat-delta { margin-left: auto; }
-
-/* the looks. text: the library's (coloured text after its mark). pill: in a pill of its colour,
-   tinted; outline: in a pill drawn by a hairline of its colour, no fill; both with their line
-   trimmed to their capitals (text-box, as a badge's), so the words and the mark sit in the
-   middle, the same padding above and below (--_lab-boxed: what a place lifts to a middle).
-   disc: text, its mark in a tinted disc in the middle of its capitals */
-.ar-slide :is(.ar-stat:is(.delta-look-pill, .delta-look-outline), :is(.delta-look-pill, .delta-look-outline) > .ar-stat) {
-  --_lab-ratio: var(--_lab-boxed-ratio, calc(5 / 6));
-  --_lab-boxed: 1;
-}
-.ar-slide :is(.ar-stat:is(.delta-look-pill, .delta-look-outline), :is(.delta-look-pill, .delta-look-outline) > .ar-stat) > .ar-stat-figure > .ar-stat-delta {
-  padding: .4em .46em;
-  border-radius: var(--ar-radius-pill);
-  line-height: .7; line-height: 1cap;
-  white-space: nowrap;
-}
-@supports (text-box: trim-both cap alphabetic) {
-  .ar-slide :is(.ar-stat:is(.delta-look-pill, .delta-look-outline), :is(.delta-look-pill, .delta-look-outline) > .ar-stat) > .ar-stat-figure > .ar-stat-delta { line-height: 1; text-box: trim-both cap alphabetic; }
-}
-.ar-slide :is(.ar-stat.delta-look-pill, .delta-look-pill > .ar-stat) > .ar-stat-figure > .ar-stat-delta { background: color-mix(in srgb, currentColor 14%, transparent); }
-.ar-slide :is(.ar-stat.delta-look-outline, .delta-look-outline > .ar-stat) > .ar-stat-figure > .ar-stat-delta { box-shadow: inset 0 0 0 max(1px, .08em) color-mix(in srgb, currentColor 70%, transparent); }
-.ar-slide :is(.ar-stat:is(.delta-look-pill, .delta-look-outline), :is(.delta-look-pill, .delta-look-outline) > .ar-stat) .ar-stat-delta > .ar-stat-mark { margin-right: .18em; }
-.ar-slide :is(.ar-stat.delta-look-disc, .delta-look-disc > .ar-stat) .ar-stat-delta > .ar-stat-mark {
-  position: relative;
-  width: 1.9cap; height: 1.9cap;
-  margin-right: .3em;
-  vertical-align: -.45cap;
-  border-radius: 50%;
-  background: color-mix(in srgb, currentColor 16%, transparent);
-  clip-path: none;
-}
-.ar-slide :is(.ar-stat.delta-look-disc, .delta-look-disc > .ar-stat) .ar-stat-delta > .ar-stat-mark::before {
-  content: '';
-  position: absolute; left: 50%; top: 50%;
-  width: .92cap; height: .86cap;
-  translate: -50% -50%;
-  background: currentColor;
-}
-.ar-slide :is(.ar-stat.delta-look-disc, .delta-look-disc > .ar-stat) .ar-stat-up > .ar-stat-mark::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); translate: -50% -58%; }
-.ar-slide :is(.ar-stat.delta-look-disc, .delta-look-disc > .ar-stat) .ar-stat-down > .ar-stat-mark::before { clip-path: polygon(0 0, 100% 0, 50% 100%); translate: -50% -42%; }
-.ar-slide :is(.ar-stat.delta-look-disc, .delta-look-disc > .ar-stat) .ar-stat-flat > .ar-stat-mark::before { clip-path: polygon(0 36%, 100% 36%, 100% 64%, 0 64%); }
-
-/* the board's Delta size (Explore; root: data-vb-deltasize on <html>): the library's token for
-   every slide, and a boxed delta's words as large as a text one's (current: 5/6 of them) */
-:root[data-vb-deltasize="label"] { --ar-stat-delta-size: .8em; --_lab-boxed-ratio: 1; }
-:root[data-vb-deltasize="larger"] { --ar-stat-delta-size: .86em; --_lab-boxed-ratio: 1; }
-:root[data-vb-deltasize="largest"] { --ar-stat-delta-size: 1em; --_lab-boxed-ratio: 1; }
-
-/* end: figure, label, delta and caption flush right */
-.ar-slide :is(.ar-stat.end, .end > .ar-stat) { justify-items: end; text-align: end; --_lab-justify: end; }
+/* A lab class (A/B for the owner, not the library's), on a Stat or a StatCard. end: figure,
+   label, delta and caption flush right (the delta's pill follows the text's alignment) */
+.ar-slide :is(.ar-stat.end, .end > .ar-stat) { justify-items: end; text-align: end; }
 </style>
