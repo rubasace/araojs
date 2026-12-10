@@ -5,7 +5,7 @@
      components. The variant board (../board/VariantPanel.vue, beside the deck) switches A and B
      on the spot (one flag: each pair is `Slide(v-if="plain")` and `Slide(v-else)`, so the slide
      keeps its place) and picks each open choice; the choices are classes and attributes bound
-     below (tableClass, cardClass, v.badge, statClass, calloutClass, v.process), and the
+     below (tableClass, cardClass, v.badge, statCardClass, deltaClass, calloutClass, v.process), and the
      ones that are a token for every slide (radius, rule look, badge depth,
      callout icon) are written on <html> by the board and read by the <style> at the end. The
      lab slides (every badge, what a kicker brings, corners inside corners) are the same in A and B. The choices are kept
@@ -207,12 +207,9 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   Slide.middle(v-else)
     h2 Q3 at a glance
     .cols-3
-      template(v-for="k in kpis" :key="k.label")
-        .card(v-if="statInCard" :class="statWrapClass" :style="statWrapStyle")
-          Stat(:class="deltaClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
-        Stat(v-else :class="statClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
+      StatCard(v-for="k in kpis" :key="k.label" :class="statCardClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
     Notes
-      p B: Stat(value unit label delta good), its caption the slot. Stat.card.rule-top: its own surface and a rule; or a plain Stat inside a .card.rule-top, the card the surface.
+      p B: StatCard.rule-top(value unit label delta good), its caption the slot: a .card with a Stat in it, the card's classes on it (.elevated, .rule-top). A Stat never draws a box.
 
   Slide(v-if="plain")
     h2 Platform reliability
@@ -224,13 +221,10 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   Slide.middle(v-else)
     h2 Platform reliability
     h3 Last 30 days, against the 30 before
-    .cols-4(:class="{ 'text-sm': statSurface }")
-      template(v-for="k in reliability" :key="k.label")
-        .card(v-if="statInCard" :class="statWrapClass" :style="statWrapStyle")
-          Stat(:class="deltaClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good")
-        Stat(v-else :class="statClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good")
+    .cols-4.text-sm
+      StatCard(v-for="k in reliability" :key="k.label" :class="statCardClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good")
     Notes
-      p B: four Stats in .cols-4; latency and time to restore have good="down". Four surfaces take .text-sm.
+      p B: four StatCards in .cols-4; latency and time to restore have good="down". Four cards take .text-sm.
 
   Slide(v-if="plain")
     h2 Two numbers for the board
@@ -241,23 +235,20 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   Slide.middle(v-else)
     h2 Two numbers for the board
     .cols-2
-      template(v-for="k in pair" :key="k.label")
-        .card(v-if="statInCard" :class="statWrapClass" :style="statWrapStyle")
-          Stat(:class="deltaClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
-        Stat(v-else :class="statClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
+      Stat.text-lg(v-for="k in pair" :key="k.label" :class="deltaClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
     Notes
-      p B: two Stats in .cols-2: each takes half the row, as any block in columns.
+      p B: two plain Stats in .cols-2, no box: each takes half the row, as any block in columns.
 
   Slide.middle
     h2 Where the delta goes
     .cols-4
       div(v-for="d in deltaPlacements" :key="d.cls")
-        Stat.card(:class="d.cls" value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") June
+        StatCard(:class="[cardClass, 'rule-top', d.cls]" value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") June
         p.muted.text-sm(style="margin-top: .8em")
           code {{ d.code }}
     p.muted.text-sm(style="margin-top: 1.2em") The same Stat, its delta in each place: below takes a line of its own; inline, sup and pill sit beside the figure. The board's choice is on every other Stat.
     Notes
-      p Lab slide, the same in A and B: the four places a Stat's delta can go, a class on the Stat (delta-inline, delta-sup, delta-pill; none for below). The board's Stat delta choice puts one on every other Stat of the deck.
+      p Lab slide, the same in A and B: the four places a Stat's delta can go, a class on the Stat or the StatCard (delta-inline, delta-sup, delta-pill; none for below). The board's Stat delta choice puts one on every other Stat of the deck.
 
   //- ---------------------------------------------------------------- callouts
   Slide(layout="section")
@@ -503,11 +494,9 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   Slide.middle(v-else layout="compare" marker="'→'" look="columns")
     h2 Checkout, before and after
     div(v-for="k in checkout" :key="k.caption")
-      .card(v-if="statInCard" :class="statWrapClass" :style="statWrapStyle")
-        Stat.text-lg(:class="deltaClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" good="down") {{ k.caption }}
-      Stat.text-lg(v-else :class="statClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" good="down") {{ k.caption }}
+      Stat.text-lg(:class="deltaClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" good="down") {{ k.caption }}
     Notes
-      p B: compare holds two Stats, each in its option; the Stats bring their own look.
+      p B: compare holds two plain Stats, each in its option: their rows are shared, so the figures and the labels line up.
 
   Slide.top(v-if="plain" layout="grid" align="start" text-size="1em")
     h2 Business or Enterprise
@@ -579,9 +568,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     .cols.middle.grow(style="--ar-cols: 3fr 2fr")
       ul
         li(v-for="x in caseStudy" :key="x") {{ x }}
-      .card(v-if="statInCard" :class="statWrapClass" :style="statWrapStyle")
-        Stat.text-lg(:class="deltaClass" value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") was 4.1 s
-      Stat.text-lg(v-else :class="statClass" value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") was 4.1 s
+      StatCard.text-lg(:class="statCardClass" value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") was 4.1 s
     Notes
       p B: p.kicker right before the h2 joins the header; the h2 still names the slide. Look: .line, a short rule before it.
 
@@ -623,7 +610,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       .card(:class="cardClass")
         span.badge.accent(:class="v.badge") Q3
         h3 Margin
-        Stat.card(value="64" unit="%" label="Gross margin" delta="+3 pt" :class="deltaClass")
+        StatCard(value="64" unit="%" label="Gross margin" delta="+3 pt" :class="statCardClass")
       Callout(type="key" title="Takeaway" :class="calloutClass")
         span.badge.accent(:class="v.badge") New
         |  Config ships through the same pipeline as code.
@@ -640,7 +627,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
               td {{ r[1] }}
     p.muted.text-sm(style="margin-top: 1.2em") A surface gives what is inside it the corners left inside it: its own, less its padding.
     Notes
-      p Lab slide, the same in A and B: a Stat.card in a card, a table in a card, badges in a card and in a Callout. Each inner corner is the outer one less the padding between them (never less than half the theme's small step), so the two run alike; a badge is round and stays round. Try it with the board's radius at round.
+      p Lab slide, the same in A and B: a StatCard in a card, a table in a card, badges in a card and in a Callout. Each inner corner is the outer one less the padding between them (never less than half the theme's small step), so the two run alike; a badge is round and stays round. Try it with the board's radius at round.
 
   Slide.middle(layout="compare" look="panels" marker="'→'")
     h2 Cards inside panels
@@ -688,7 +675,6 @@ const decisions = [
   { key: 'table', title: 'Table', hint: 'striped and elevated: decided; compact tightens it', options: [], toggles: [{ key: 'compact', label: 'compact' }] },
   { key: 'card', title: 'Card', hint: 'elevated: decided', recommended: 'flat', options: ['flat', 'outlined'] },
   { key: 'badge', title: 'Badge style', hint: 'the tone is per use: neutral, accent, success…', recommended: 'soft', options: ['soft', 'solid', 'outlined'], toggles: [{ key: 'badgeDot', label: 'dot', default: true, recommended: true }, { key: 'badgeDepth', label: 'depth', root: true }] },
-  { key: 'stat', title: 'Stat', recommended: 'card rule-top', options: ['plain', 'card', { value: 'card rule-top', label: 'card + rule' }, { value: 'in-card', label: 'inside .card' }] },
   { key: 'statDelta', title: 'Stat delta', hint: 'where the delta goes: its own line, or beside the figure (no line of its own)', recommended: 'pill', options: [{ value: 'below', label: 'below' }, { value: 'inline', label: 'inline' }, { value: 'sup', label: 'sup' }, { value: 'pill', label: 'pill' }] },
   { key: 'callout', title: 'Callout', hint: 'ring: the Sidevoice alert', recommended: 'tint', options: ['tint', 'ring', 'outlined'], toggles: [{ key: 'calloutRule', label: 'rule', default: true, recommended: true }] },
   { key: 'calloutIcon', title: 'Callout icon', root: true, recommended: 'centred', options: ['top', 'centred'] },
@@ -702,16 +688,10 @@ const plain = computed(() => v.ab === 'a')
 // it has no box), striped tables, compare in columns, the kicker's line
 const tableClass = computed(() => ['striped', 'elevated', { compact: v.compact }])
 const cardClass = computed(() => [v.card, 'elevated'])
-const statInCard = computed(() => v.stat === 'in-card')
 // where a Stat's delta goes (a class on every Stat: below is the default, no class)
 const deltaClass = computed(() => (v.statDelta === 'below' ? '' : `delta-${v.statDelta}`))
-const statClass = computed(() => [v.stat === 'plain' ? '' : v.stat, deltaClass.value])
-// a plain Stat inside a .card: the card is the surface, and has the rule
-const statWrapClass = computed(() => [cardClass.value, 'rule-top'])
-// with the padding a Stat.card has, so that the two compare as surfaces, not as paddings (.card's is
-// wider: a €14.3M in default's serif would not fit a third of the row)
-const statWrapStyle = '--ar-card-pad: var(--ar-stat-card-pad)'
-const statSurface = computed(() => v.stat !== 'plain')
+// a StatCard: the card's look, elevated, with a rule; its Stat's delta where the board says
+const statCardClass = computed(() => [cardClass.value, 'rule-top', deltaClass.value])
 const calloutClass = computed(() => [v.callout === 'tint' ? '' : v.callout, 'elevated', { 'rule-left': v.calloutRule }])
 
 // which choices each slide shows (by its title): the board marks them there and jumps to them
@@ -721,10 +701,10 @@ const uses = {
   'Choose a plan': ['card', 'badge', 'radius'],
   'Platform initiatives this half': ['card', 'badge'],
   'Every badge': ['badge', 'radius'],
-  'Q3 at a glance': ['stat', 'statDelta', 'rule', 'radius'],
-  'Platform reliability': ['stat', 'statDelta'],
-  'Two numbers for the board': ['stat', 'statDelta'],
-  'Where the delta goes': ['statDelta', 'stat'],
+  'Q3 at a glance': ['statDelta', 'rule', 'radius'],
+  'Platform reliability': ['statDelta'],
+  'Two numbers for the board': ['statDelta'],
+  'Where the delta goes': ['statDelta'],
   'Checkout outage, 14 March': ['callout', 'calloutIcon'],
   'Before you move to API v2': ['callout', 'calloutIcon', 'rule', 'radius'],
   'The decision': ['callout', 'calloutIcon'],
@@ -733,22 +713,22 @@ const uses = {
   'Onboarding in three steps': ['process'],
   'How a hotfix ships': ['process'],
   'Build or buy': ['card', 'badge'],
-  'Checkout, before and after': ['stat', 'statDelta'],
+  'Checkout, before and after': ['statDelta'],
   'Business or Enterprise': ['card'],
   'Q3 against Q4': ['table'],
-  'Northwind cut checkout time by 40%': ['stat', 'statDelta'],
+  'Northwind cut checkout time by 40%': ['statDelta'],
   'Three bets for next year': ['card'],
   'What a kicker brings': ['badge', 'rule'],
-  'Corners inside corners': ['radius', 'card', 'stat', 'callout'],
+  'Corners inside corners': ['radius', 'card', 'callout'],
   'Cards inside panels': ['radius', 'card'],
 }
 
 // ---- lab slides
 const deltaPlacements = [
-  { cls: '', code: 'Stat (below)' },
-  { cls: 'delta-inline', code: 'Stat.delta-inline' },
-  { cls: 'delta-sup', code: 'Stat.delta-sup' },
-  { cls: 'delta-pill', code: 'Stat.delta-pill' },
+  { cls: '', code: 'StatCard (below)' },
+  { cls: 'delta-inline', code: 'StatCard.delta-inline' },
+  { cls: 'delta-sup', code: 'StatCard.delta-sup' },
+  { cls: 'delta-pill', code: 'StatCard.delta-pill' },
 ]
 const tones = [
   { tone: 'neutral', word: 'Draft' },

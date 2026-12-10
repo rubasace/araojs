@@ -404,14 +404,15 @@ Deck
     h2 Since the move to the platform
     Stat.text-lg(value="3×" label="faster from merge to production" delta="−18 min per deploy" good="down" style="--ar-stat-size: 4.4em")
 
-  //- its looks, a class on it: plain (the default), card, a rule (rule-top), and card with a rule
+  //- a Stat never draws a box: plain, or under a rule (rule-top); on a card, StatCard (a .card
+  //- with a Stat in it, the card's classes on it)
   Slide
     h2 Four looks
     .cols-4
-      Stat.plain(value="42" unit="k" label="plain" delta="+8%") on the slide
-      Stat.card(value="42" unit="k" label="card" delta="+8%") on a surface
+      Stat(value="42" unit="k" label="plain" delta="+8%") on the slide
       Stat.rule-top(value="42" unit="k" label="rule-top" delta="+8%") under a rule
-      Stat.card.rule-top(value="42" unit="k" label="card rule-top" delta="+8%") both
+      StatCard(value="42" unit="k" label="StatCard" delta="+8%") on a card
+      StatCard.elevated.rule-top(value="42" unit="k" label="StatCard.elevated.rule-top" delta="+8%") raised, a rule
 
   //- in a layout: a side of split, a stack of them beside the text
   Slide(layout="split" columns="3fr 2fr")
