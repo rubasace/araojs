@@ -89,10 +89,12 @@
   /* cards and badges on it (utilities.css) are drawn in its text colour where they would be in the
      accent, which is its background (an accent card's heading, edge and fill, the Icon first in a
      card, an accent badge's fill, an outlined accent badge's edge and text), and an accent badge's
-     text, on that colour, is its background. An elevated card, a sheet of the theme's own colours,
-     keeps the theme's. A theme still sets them for .layout-section: one whose sections show a
+     text, on that colour, is its background. An elevated card, a table or a Callout keeps the
+     theme's colours, on a sheet of the theme's background (--ar-elevated-surface: none on a slide
+     in the theme's colours). A theme still sets them for .layout-section: one whose sections show a
      picture or a gradient over their background sets the badge's text (aurora) */
   --ar-card-accent: var(--_ar-section-fg);
+  --ar-elevated-surface: var(--_ar-theme-bg);
   --ar-badge-accent: var(--_ar-section-fg);
   --ar-badge-accent-color: var(--_ar-section-bg);
   /* a kicker on it (utilities.css) takes its text colour (its pill's text and its line follow

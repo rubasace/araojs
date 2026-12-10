@@ -125,8 +125,7 @@
  * is the card's (bold, a size up from its text, in its text colour; in a `row`, the first in the
  * text beside the icon), an `Icon` first in it is in the accent (give it a `size`), or beside the
  * text in a `row`. One look, `flat` unless `outlined` says, and the modifiers with either:
- * `elevated` (Elevation, below) raises it on a sheet with a shadow (`.card.elevated` the sheet
- * alone, `.card.flat.elevated` its fill on the sheet, `.card.outlined.elevated` its edge), a rule
+ * `elevated` (Elevation, below) raises it with a shadow, its look as it is (its fill, its edge), a rule
  * (Rules, below) draws a bar on a side, `accent` marks the one that stands out (the recommended
  * plan). Every look is a `--ar-card-*` token, so a theme restyles it; its padding is in em, so `Slide.fit` and the
  * scales shrink it with the text (its edge, corners and shadow stay as the theme sets them). Its
@@ -159,13 +158,12 @@
  * @class card      a surface for one block: padded (`--ar-card-pad`), rounded (`--ar-card-radius`),
  *                  flat unless a variant says; its content a column, its first heading its own
  * @class flat      on a card: a faint fill of its text colour (`--ar-card-bg`), no edge: the look
- *                  of a card with no variant, kept whatever the default becomes; with `elevated`,
- *                  that fill on its sheet
+ *                  of a card with no variant, kept whatever the default becomes
  * @class outlined  on a card: an edge (`--ar-card-border`), no fill
  * @class accent    on a card: the one that stands out: an edge in the card's accent
  *                  (`--ar-card-accent-border`, `--ar-card-accent`) and its heading in it, on a flat
- *                  card a fill of it too (`--ar-card-accent-bg`; an outlined one stays unfilled, an
- *                  elevated one its sheet); its text keeps its colour
+ *                  card a fill of it too (`--ar-card-accent-bg`; an outlined one stays unfilled);
+ *                  its text keeps its colour
  */
 /* its box: padding, corners, fill, edge and shadow, the look (so !important: over a layout's rules
    for its own blocks, grid's padding and cards, split's divider and the room that takes on a
@@ -238,18 +236,17 @@
    text) or a stack, their rule for their children drops it */
 .ar-slide .card > .ar-icon:first-child { color: var(--_ar-card-accent); }
 :where(.ar-slide .card > .ar-icon:first-child) { margin-bottom: .4em; }
-/* the looks, then accent over them (later, as specific: it wins). Elevated, a card is its sheet
-   alone unless it says flat (its fill on the sheet); an elevated accent card its sheet and its
-   accent edge. An accent card keeps its text's colour (.accent on any other element is text in
-   the accent), its heading in the card's accent */
+/* the looks, then accent over them (later, as specific: it wins). Elevated, a card keeps its
+   look (its fill over the sheet, which is the slide's colour: Elevation, below). An accent card
+   keeps its text's colour (.accent on any other element is text in the accent), its heading in
+   the card's accent */
 .ar-slide .card.flat { --_ar-card-fill: var(--ar-card-bg); }
 .ar-slide .card.outlined { --_ar-card-fill: transparent; }
-.ar-slide .card.elevated:not(.flat) { --_ar-card-fill: transparent; }
 .ar-slide .card.accent {
   --_ar-card-fill: var(--_ar-card-accent-bg); --_ar-card-edge: var(--_ar-card-accent-border);
   color: inherit !important;
 }
-.ar-slide .card.outlined.accent, .ar-slide .card.elevated.accent { --_ar-card-fill: transparent; }
+.ar-slide .card.outlined.accent { --_ar-card-fill: transparent; }
 .ar-slide .card.elevated { color: var(--ar-fg) !important; }
 .ar-slide .card.accent > :nth-child(1 of h1, h2, h3, h4, h5, h6),
 .ar-slide .card.accent:where(.row) > * > :nth-child(1 of h1, h2, h3, h4, h5, h6),
@@ -333,27 +330,29 @@
 :where(.ar-slide .card > .badge:not(:last-child)) { margin-bottom: .7em; }
 
 /**
- * Elevation: a card, a table, a Stat or a Callout raised above the slide.
- * `elevated` on any of them puts it on a sheet a step lighter than the slide
- * (`--ar-elevated-surface`) with a shadow under it (`--ar-elevated-shadow`), in the theme's own
- * colours (`--ar-fg`, `--ar-muted`, its accents) whatever the slide's are: legible on a section,
- * over a picture. It goes with the element's own look, not instead of it: `.card.flat.elevated`
- * is a flat card's fill on the sheet (`.card.elevated`, the sheet alone), `table.striped.elevated`
- * the bands on it, a Callout's tint over it; a plain Stat becomes a surface. What is inside an
- * elevated element is not raised again unless it says.
+ * Elevation: a card, a table or a Callout raised above the slide.
+ * `elevated` on any of them lifts it: a shadow under it (`--ar-elevated-shadow`). It changes
+ * nothing else: the element keeps the colour it has without it (`.card.elevated` its fill,
+ * `table.striped.elevated` its bands, a Callout its tint) and its corners. In a layout that changes
+ * the slide's colours (a section's accent, an overlay's picture) it keeps the theme's own
+ * (`--ar-fg`, `--ar-muted`, its accents), on a sheet of the theme's background
+ * (`--ar-elevated-surface`), legible there. What is inside an elevated element is not raised again unless it says. A Stat has no
+ * box to raise (`StatCard.elevated` raises its card). `--ar-elevation: off` (a theme, the
+ * project's `:root`, a slide) turns it off wherever it is written: each element as without it.
  * @example
  * .cols-3
- *   .card.flat.elevated
+ *   .card.elevated
  *     h3 Starter
- *   Stat.card.elevated(value="64" unit="%" label="Gross margin")
+ *   StatCard.elevated(value="64" unit="%" label="Gross margin")
  *   Callout.elevated(type="tip") Run the checker first.
  * @example
  * table.striped.elevated
- * @class elevated  on a card, a table, a Stat or a Callout: on a sheet (`--ar-elevated-surface`)
- *                  with a shadow (`--ar-elevated-shadow`), in the theme's own colours
+ * @class elevated  on a card, a table or a Callout: lifted, a shadow under it
+ *                  (`--ar-elevated-shadow`), its look and its colour as without it; off where
+ *                  `--ar-elevation: off`
  */
 /* what it gives the element, which draws it (its background over --_ar-sheet, its box-shadow
-   --_ar-lift: the card's, the table's, Stat.vue's, Callout.vue's): not inherited, so an element
+   --_ar-lift: the card's, the table's, Callout.vue's): not inherited, so an element
    inside is not raised with it. The sheet is of the theme's own colours (--_ar-theme-*,
    tokens.css: its background, its text and muted text, its accents for cards and badges, as the
    theme sets them on the deck), legible wherever it lies (on a section's accent, over an
@@ -368,6 +367,16 @@
   --_ar-sheet: var(--_ar-elevated-surface);
   --_ar-lift: var(--ar-elevated-shadow);
   color: var(--ar-fg) !important;
+}
+/* --ar-elevation: off where it is (tokens.css), read on the element's parent (a style query: the
+   token is inherited): what .elevated gives goes, its colours back to the ones around it (the
+   parent's, which it would have inherited), no sheet, no shadow. Later and as specific: it wins */
+@container style(--ar-elevation: off) {
+  .ar-slide .elevated {
+    --ar-bg: inherit; --ar-fg: inherit; --ar-muted: inherit;
+    --ar-card-accent: inherit; --ar-badge-accent: inherit; --ar-badge-accent-color: inherit;
+    --_ar-sheet: initial; --_ar-lift: initial;
+  }
 }
 
 /**
@@ -968,9 +977,12 @@
    hairlines back over the bands */
 :where(.ar-slide table.striped) { --_ar-table-rows: 0; --_ar-table-band: var(--_ar-table-stripe); }
 :where(.ar-slide table.minimal) { --_ar-table-rows: 0; }
-/* a card, boxed or elevated (Elevation: .elevated gives it --_ar-sheet and --_ar-lift): the
-   separate model, which rounds corners (the collapsed one does not); the card's edge closes it,
-   so its last body row has no hairline. Elevated, its sheet and its shadow under any variant's
+/* a card, boxed or elevated (Elevation: .elevated gives it --_ar-sheet and --_ar-lift), or a
+   striped table (its bands, its header's background, a highlight reach its corners): the
+   separate model, which rounds corners (the collapsed one does not), so that its corners are the
+   same raised or not; a card's edge closes it, so its last body row has no hairline (a striped
+   one has none; table.lined.striped, its hairlines back, stays square, as a lined table is: a
+   rounded corner would bend the last one). Elevated, its sheet and its shadow under any variant's
    rules and bands (table.striped.elevated). The card is its rows: its caption, a line of text
    under it, is off the card, and nothing clips the table (Chromium clips the caption with it,
    the card's corners cutting into its first letter). Its corner cells are rounded as the card
@@ -983,26 +995,26 @@
    lower than the card's radius would round less than the card, and the card would show past
    it (a compact table's header row, its lowest, is a little more than a line) */
 @property --_ar-table-corner { syntax: '<length>'; inherits: true; initial-value: 0px; }
-:where(.ar-slide table:is(.boxed, .elevated)) {
+:where(.ar-slide table:is(.boxed, .elevated, .striped:not(.lined))) {
   --_ar-table-corner: min(var(--_ar-table-radius), var(--_ar-radius-in, var(--_ar-table-radius)), 1lh);
   border-collapse: separate; border-spacing: 0;
   border-radius: var(--_ar-table-corner);
 }
 :where(
-  .ar-slide table:is(.boxed, .elevated) > thead:first-of-type > tr:first-child,
-  .ar-slide table:is(.boxed, .elevated):not(:has(> thead)) > tbody:first-of-type > tr:first-child
+  .ar-slide table:is(.boxed, .elevated, .striped:not(.lined)) > thead:first-of-type > tr:first-child,
+  .ar-slide table:is(.boxed, .elevated, .striped:not(.lined)):not(:has(> thead)) > tbody:first-of-type > tr:first-child
 ) > :where(:first-child) { border-start-start-radius: var(--_ar-table-corner); }
 :where(
-  .ar-slide table:is(.boxed, .elevated) > thead:first-of-type > tr:first-child,
-  .ar-slide table:is(.boxed, .elevated):not(:has(> thead)) > tbody:first-of-type > tr:first-child
+  .ar-slide table:is(.boxed, .elevated, .striped:not(.lined)) > thead:first-of-type > tr:first-child,
+  .ar-slide table:is(.boxed, .elevated, .striped:not(.lined)):not(:has(> thead)) > tbody:first-of-type > tr:first-child
 ) > :where(:last-child) { border-start-end-radius: var(--_ar-table-corner); }
 :where(
-  .ar-slide table:is(.boxed, .elevated) > tfoot:first-of-type > tr:last-child,
-  .ar-slide table:is(.boxed, .elevated):not(:has(> tfoot)) > tbody:last-of-type > tr:last-child
+  .ar-slide table:is(.boxed, .elevated, .striped:not(.lined)) > tfoot:first-of-type > tr:last-child,
+  .ar-slide table:is(.boxed, .elevated, .striped:not(.lined)):not(:has(> tfoot)) > tbody:last-of-type > tr:last-child
 ) > :where(:first-child) { border-end-start-radius: var(--_ar-table-corner); }
 :where(
-  .ar-slide table:is(.boxed, .elevated) > tfoot:first-of-type > tr:last-child,
-  .ar-slide table:is(.boxed, .elevated):not(:has(> tfoot)) > tbody:last-of-type > tr:last-child
+  .ar-slide table:is(.boxed, .elevated, .striped:not(.lined)) > tfoot:first-of-type > tr:last-child,
+  .ar-slide table:is(.boxed, .elevated, .striped:not(.lined)):not(:has(> tfoot)) > tbody:last-of-type > tr:last-child
 ) > :where(:last-child) { border-end-end-radius: var(--_ar-table-corner); }
 :where(.ar-slide table.boxed) { background: var(--_ar-table-surface); }
 :where(.ar-slide table.elevated) { background: var(--_ar-sheet); box-shadow: var(--_ar-lift); }

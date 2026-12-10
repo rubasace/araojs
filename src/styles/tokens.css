@@ -227,6 +227,9 @@
 
   /* ---- elevation and rules, shared by cards, tables, Stats and Callouts (utilities.css:
      .elevated, .rule-top, .rule-right, .rule-bottom, .rule-left) ---- */
+  --ar-elevation: on;                /* off: .elevated raises nothing wherever it is set (a theme,
+                                        the project's :root, a slide): no sheet, no shadow, each
+                                        element as it is without it */
   --ar-elevated-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 16px 22px -16px rgba(0, 0, 0, .4);
                                      /* .elevated's shadow: below it, hardly to its sides (a blur
                                         little more than the spread it is pulled in by), so that a
@@ -494,13 +497,16 @@
   --_ar-badge-accent-color: var(--ar-badge-accent-color, var(--ar-accent-fg));
   --_ar-badge-radius: var(--ar-badge-radius, var(--ar-radius-pill));
   /* elevation and rules (utilities.css):
-       --ar-elevated-surface  .elevated's sheet: --ar-bg a step lighter (its text is --ar-fg):
-                              oklch lightness + .05 (below), or where a browser cannot make a
-                              colour from another, --ar-bg with 8 % white
-       --ar-rule-color        a rule's colour: --ar-accent (a Callout's, its type's; a Stat's,
+       --ar-elevated-surface  .elevated's sheet, under the element's own look: none on a slide in
+                              the theme's colours, so that what is raised keeps the colour it has
+                              without it (its fill over the slide, a gradient or a picture as
+                              they show through it); the theme's background (--_ar-theme-bg) on a
+                              section and over an overlay's picture (their layouts set it), which
+                              change the colours around it, the element keeping the theme's
+       --ar-rule-color       a rule's colour: --ar-accent (a Callout's, its type's; a Stat's,
                               --ar-stat-rule-color; a card's, its accent; on a section, its text
                               colour) */
-  --_ar-elevated-surface: var(--ar-elevated-surface, color-mix(in oklab, var(--ar-bg), #fff 8%));
+  --_ar-elevated-surface: var(--ar-elevated-surface, transparent);
   --_ar-rule-color: var(--ar-rule-color, var(--ar-accent));
   /* a table's corners, table.boxed's and table.elevated's: the large step (never more than a
      line of its text: utilities.css, Tables) */
@@ -523,10 +529,4 @@
    anywhere above them (:root included) still wins. */
 :where(.ar-controls.docked, .ar-controls.docked *) {
   --_ar-controls-accent: var(--ar-controls-accent, var(--ar-controls-fg));
-}
-/* --ar-elevated-surface's default where a browser makes a colour from another (relative colours):
-   the lightness of --ar-bg a step up in oklch, the same step on a light background and on a dark
-   one (the mix with white above, for the browsers that cannot, steps a dark one up more) */
-@supports (color: oklch(from red l c h)) {
-  :where(*) { --_ar-elevated-surface: var(--ar-elevated-surface, oklch(from var(--ar-bg) calc(l + .05) c h)); }
 }

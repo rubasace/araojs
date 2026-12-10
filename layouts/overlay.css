@@ -57,6 +57,9 @@
   --ar-subtitle-color: color-mix(in srgb, currentColor 80%, transparent);
   --ar-footer-color: color-mix(in srgb, currentColor 80%, transparent);
   --ar-muted: color-mix(in srgb, var(--_ar-overlay-color) 80%, transparent);
+  /* an elevated card, table or Callout over the picture keeps the theme's colours (utilities.css,
+     Elevation), on a sheet of the theme's background, where they are legible */
+  --ar-elevated-surface: var(--_ar-theme-bg);
   /* a ul.pros or a ul.cons on it (utilities.css): its green checks and red crosses, mixed with
      the text colour, are lighter than the text and may not read over the picture where the text
      does, so they are its text colour, the two shapes telling them apart (as on a section; a
