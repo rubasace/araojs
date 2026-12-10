@@ -209,7 +209,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     .cols-3
       template(v-for="k in kpis" :key="k.label")
         .card(v-if="statInCard" :class="statWrapClass" :style="statWrapStyle")
-          Stat(:value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
+          Stat(:class="deltaClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
         Stat(v-else :class="statClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
     Notes
       p B: Stat(value unit label delta good), its caption the slot. Stat.card.rule-top: its own surface and a rule; or a plain Stat inside a .card.rule-top, the card the surface.
@@ -227,7 +227,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     .cols-4(:class="{ 'text-sm': statSurface }")
       template(v-for="k in reliability" :key="k.label")
         .card(v-if="statInCard" :class="statWrapClass" :style="statWrapStyle")
-          Stat(:value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good")
+          Stat(:class="deltaClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good")
         Stat(v-else :class="statClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good")
     Notes
       p B: four Stats in .cols-4; latency and time to restore have good="down". Four surfaces take .text-sm.
@@ -243,10 +243,21 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     .cols-2
       template(v-for="k in pair" :key="k.label")
         .card(v-if="statInCard" :class="statWrapClass" :style="statWrapStyle")
-          Stat(:value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
+          Stat(:class="deltaClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
         Stat(v-else :class="statClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
     Notes
       p B: two Stats in .cols-2: each takes half the row, as any block in columns.
+
+  Slide.middle
+    h2 Where the delta goes
+    .cols-4
+      div(v-for="d in deltaPlacements" :key="d.cls")
+        Stat.card(:class="d.cls" value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") June
+        p.muted.text-sm(style="margin-top: .8em")
+          code {{ d.code }}
+    p.muted.text-sm(style="margin-top: 1.2em") The same Stat, its delta in each place: below takes a line of its own; inline, sup and pill sit beside the figure. The board's choice is on every other Stat.
+    Notes
+      p Lab slide, the same in A and B: the four places a Stat's delta can go, a class on the Stat (delta-inline, delta-sup, delta-pill; none for below). The board's Stat delta choice puts one on every other Stat of the deck.
 
   //- ---------------------------------------------------------------- callouts
   Slide(layout="section")
@@ -493,7 +504,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     h2 Checkout, before and after
     div(v-for="k in checkout" :key="k.caption")
       .card(v-if="statInCard" :class="statWrapClass" :style="statWrapStyle")
-        Stat.text-lg(:value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" good="down") {{ k.caption }}
+        Stat.text-lg(:class="deltaClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" good="down") {{ k.caption }}
       Stat.text-lg(v-else :class="statClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" good="down") {{ k.caption }}
     Notes
       p B: compare holds two Stats, each in its option; the Stats bring their own look.
@@ -569,7 +580,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       ul
         li(v-for="x in caseStudy" :key="x") {{ x }}
       .card(v-if="statInCard" :class="statWrapClass" :style="statWrapStyle")
-        Stat.text-lg(value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") was 4.1 s
+        Stat.text-lg(:class="deltaClass" value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") was 4.1 s
       Stat.text-lg(v-else :class="statClass" value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") was 4.1 s
     Notes
       p B: p.kicker right before the h2 joins the header; the h2 still names the slide. Look: plain, pill, line.
@@ -612,7 +623,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       .card(:class="cardClass")
         span.badge.accent(:class="v.badge") Q3
         h3 Margin
-        Stat.card(value="64" unit="%" label="Gross margin" delta="+3 pt" :class="{ elevated }")
+        Stat.card(value="64" unit="%" label="Gross margin" delta="+3 pt" :class="[deltaClass, { elevated }]")
       Callout(type="key" title="Takeaway" :class="calloutClass")
         span.badge.accent(:class="v.badge") New
         |  Config ships through the same pipeline as code.
@@ -679,6 +690,7 @@ const decisions = [
   { key: 'card', title: 'Card', hint: 'elevated: none = the sheet alone, flat = its fill on it', recommended: 'flat', options: ['flat', { value: '', label: 'none' }, 'outlined'] },
   { key: 'badge', title: 'Badge style', hint: 'the tone is per use: neutral, accent, success…', recommended: 'soft', options: ['soft', 'solid', 'outlined'], toggles: [{ key: 'badgeDot', label: 'dot', default: true, recommended: true }, { key: 'badgeDepth', label: 'depth', root: true }] },
   { key: 'stat', title: 'Stat', recommended: 'card rule-top', options: ['plain', 'card', { value: 'card rule-top', label: 'card + rule' }, { value: 'in-card', label: 'inside .card' }] },
+  { key: 'statDelta', title: 'Stat delta', hint: 'where the delta goes: its own line, or beside the figure (no line of its own)', recommended: 'pill', options: [{ value: 'below', label: 'below' }, { value: 'inline', label: 'inline' }, { value: 'sup', label: 'sup' }, { value: 'pill', label: 'pill' }] },
   { key: 'callout', title: 'Callout', hint: 'ring: the Sidevoice alert', recommended: 'tint', options: ['tint', 'ring', 'outlined'], toggles: [{ key: 'calloutRule', label: 'rule', default: true, recommended: true }] },
   { key: 'calloutIcon', title: 'Callout icon', root: true, recommended: 'centred', options: ['top', 'centred'] },
   { key: 'process', title: 'Process', recommended: 'circles', options: ['circles', 'chevrons'] },
@@ -694,7 +706,9 @@ const elevated = computed(() => v.elevation === 'on')
 const tableClass = computed(() => [v.table, { compact: v.compact, elevated: elevated.value }])
 const cardClass = computed(() => [v.card, { elevated: elevated.value }])
 const statInCard = computed(() => v.stat === 'in-card')
-const statClass = computed(() => [v.stat === 'plain' ? '' : v.stat, { elevated: elevated.value }])
+// where a Stat's delta goes (a class on every Stat: below is the default, no class)
+const deltaClass = computed(() => (v.statDelta === 'below' ? '' : `delta-${v.statDelta}`))
+const statClass = computed(() => [v.stat === 'plain' ? '' : v.stat, deltaClass.value, { elevated: elevated.value }])
 // a plain Stat inside a .card: the card is the surface, and has the rule
 const statWrapClass = computed(() => [cardClass.value, 'rule-top'])
 // with the padding a Stat.card has, so that the two compare as surfaces, not as paddings (.card's is
@@ -711,9 +725,10 @@ const uses = {
   'Choose a plan': ['card', 'badge', 'elevation', 'radius'],
   'Platform initiatives this half': ['card', 'badge'],
   'Every badge': ['badge', 'radius'],
-  'Q3 at a glance': ['stat', 'elevation', 'rule', 'radius'],
-  'Platform reliability': ['stat'],
-  'Two numbers for the board': ['stat'],
+  'Q3 at a glance': ['stat', 'statDelta', 'elevation', 'rule', 'radius'],
+  'Platform reliability': ['stat', 'statDelta'],
+  'Two numbers for the board': ['stat', 'statDelta'],
+  'Where the delta goes': ['statDelta', 'stat'],
   'Checkout outage, 14 March': ['callout', 'calloutIcon'],
   'Before you move to API v2': ['callout', 'calloutIcon', 'rule', 'elevation', 'radius'],
   'The decision': ['callout', 'calloutIcon'],
@@ -723,11 +738,11 @@ const uses = {
   'How a hotfix ships': ['process'],
   'Build or buy': ['compare', 'card', 'badge'],
   'From one monolith to six services': ['compare'],
-  'Checkout, before and after': ['compare', 'stat'],
+  'Checkout, before and after': ['compare', 'stat', 'statDelta'],
   'Business or Enterprise': ['compare', 'card'],
   'Q3 against Q4': ['compare', 'table'],
   'Kickers': ['kicker'],
-  'Northwind cut checkout time by 40%': ['kicker', 'stat'],
+  'Northwind cut checkout time by 40%': ['kicker', 'stat', 'statDelta'],
   'Three bets for next year': ['kicker', 'card'],
   'What a kicker brings': ['kicker', 'badge', 'rule'],
   'Corners inside corners': ['radius', 'card', 'stat', 'callout', 'table', 'elevation'],
@@ -736,6 +751,12 @@ const uses = {
 }
 
 // ---- lab slides
+const deltaPlacements = [
+  { cls: '', code: 'Stat (below)' },
+  { cls: 'delta-inline', code: 'Stat.delta-inline' },
+  { cls: 'delta-sup', code: 'Stat.delta-sup' },
+  { cls: 'delta-pill', code: 'Stat.delta-pill' },
+]
 const tones = [
   { tone: 'neutral', word: 'Draft' },
   { tone: 'accent', word: 'New' },
