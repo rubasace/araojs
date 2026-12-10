@@ -22,21 +22,24 @@
 //     word on a new line. Not checked: text that cannot wrap (white-space nowrap or pre), text in
 //     what crops by design (a Snippet, an Img), a table's cells (the table shares its width out
 //     among its columns by what they hold: a cell sized to its text is how tables are laid out,
-//     and another engine shares it out again), and one line that fills its box to within
-//     SIZED_PX, which is a box sized to its text (an inline-block, a flex item), not
-//     a box that text nearly fills;
+//     and another engine shares it out again), and one line in a box sized to its text (an
+//     inline-block, a flex item, a block centred in a flex column: sizedByContent; or one that
+//     fills its box to within SIZED_PX), which grows with the text instead of wrapping it;
 //   - row: the children of a grid, or of a flex row, that the layout stretches to one height
 //     (align-items normal or stretch, and the child's own align-self too) and that paint their box
 //     (a background, a border, a shadow: a card), side by side in one row, whose boxes do not
-//     line up: one ends higher or starts lower than its neighbours by more than ROW_PX (a margin of
-//     its own, a max-height). Children that paint nothing show no box, and are not compared.
+//     line up: one ends higher or starts lower than the row's edges by more than ROW_PX (a margin
+//     of its own, a max-height, a transform). Children that paint nothing show no box, and are not
+//     compared; nor are those with a ratio of their own (a picture, aspect-ratio), which normal
+//     does not stretch.
 // Not checked: what an element marked data-ar-wrap-ok holds, or is (the element, or any element
 // around it: on a slide, the whole slide; on the deck, every slide). The lint is read by eye: a
 // finding is a slide to look at, then fix or mark as meant.
 // How lines are counted: the boxes of the element's text (each line's piece of each text node)
-// and of what it holds that is drawn whole (an icon, a picture, an inline-block), in its own flow
-// (not the text of a block inside it, which is that block's), grouped into lines by height:
-// boxes that overlap by half the shorter one's height are on one line.
+// and of what it holds that is drawn whole (an icon, a picture, an inline-block), grouped into
+// lines by height: boxes that overlap by half the shorter one's height are on one line. For
+// lines and title, every line it shows (the blocks inside it too); for tight, its own flow (the
+// text of a block inside it is that block's).
 
 import { OPAQUE, named, paints } from './overflow'
 
@@ -76,16 +79,22 @@ const count = (v: string | null | undefined) => (v != null && /^\s*\d+\s*$/.test
 
 // The lines `el`'s content is drawn on, top to bottom, each the box around its pieces (viewport
 // px): its text and what is drawn whole, in its own flow (inline elements are followed, a block
-// inside is not: its lines are its own).
-function linesOf(el: Element): Box[] {
+// inside is not: its lines are its own), or with deep, in the blocks inside too (all the lines it
+// shows: a title or a marked element made of blocks). text: whether any piece is text.
+function linesOf(el: Element, deep = false): { lines: Box[]; text: boolean } {
   const pieces: Box[] = []
+  let text = false
   const range = document.createRange()
   const walk = (node: Element) => {
     for (const child of node.childNodes) {
       if (child.nodeType === Node.TEXT_NODE) {
         if (!child.textContent?.trim()) continue
         range.selectNodeContents(child)
-        for (const r of range.getClientRects()) if (r.width > 0 && r.height > 0) pieces.push({ l: r.left, t: r.top, r: r.right, b: r.bottom })
+        for (const r of range.getClientRects()) {
+          if (!(r.width > 0 && r.height > 0)) continue
+          pieces.push({ l: r.left, t: r.top, r: r.right, b: r.bottom })
+          text = true
+        }
         continue
       }
       if (child.nodeType !== Node.ELEMENT_NODE) continue
@@ -93,24 +102,26 @@ function linesOf(el: Element): Box[] {
       if (c.hasAttribute('hidden')) continue
       const cs = getComputedStyle(c)
       if (!shown(cs) || cs.position === 'absolute' || cs.position === 'fixed') continue
-      if (cs.display === 'inline' || cs.display === 'contents') walk(c)
+      if (cs.display === 'inline' || cs.display === 'contents' || (deep && !c.matches(OPAQUE) && !cs.display.startsWith('inline'))) walk(c)
       else if (cs.display.startsWith('inline') || c.matches(OPAQUE)) {
         const r = c.getBoundingClientRect()
         if (r.width > 0 && r.height > 0) pieces.push({ l: r.left, t: r.top, r: r.right, b: r.bottom })
       }
-      // a block inside: its own lines, not these
+      // a block inside: its own lines, not these (unless deep)
     }
   }
   walk(el)
+  // top to bottom: a piece is on the line before it when they overlap by half the shorter one's
+  // height, else it starts the next line
   pieces.sort((a, b) => a.t - b.t || a.l - b.l)
   const lines: Box[] = []
   for (const p of pieces) {
-    const h = p.b - p.t
-    const line = lines.find((l) => Math.min(l.b, p.b) - Math.max(l.t, p.t) >= Math.min(h, l.b - l.t) / 2)
-    if (line) Object.assign(line, { l: Math.min(line.l, p.l), t: Math.min(line.t, p.t), r: Math.max(line.r, p.r), b: Math.max(line.b, p.b) })
-    else lines.push({ ...p })
+    const line = lines[lines.length - 1]
+    if (line && Math.min(line.b, p.b) - Math.max(line.t, p.t) >= Math.min(p.b - p.t, line.b - line.t) / 2) {
+      Object.assign(line, { l: Math.min(line.l, p.l), t: Math.min(line.t, p.t), r: Math.max(line.r, p.r), b: Math.max(line.b, p.b) })
+    } else lines.push({ ...p })
   }
-  return lines.sort((a, b) => a.t - b.t)
+  return { lines, text }
 }
 
 // the element's content box, in viewport px (k: the canvas's scale)
@@ -120,9 +131,7 @@ function contentBox(el: Element, cs: CSSStyleDeclaration, k: number): Box {
   return { l: r.left + by('left'), t: r.top + by('top'), r: r.right - by('right'), b: r.bottom - by('bottom') }
 }
 
-const ownText = (el: Element) => [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim())
-
-interface Walk { k: number; zoneName: string; found: Lint[]; titleLines: number }
+interface Walk { k: number; zone: Element; zoneName: string; found: Lint[]; titleLines: number }
 
 // what an element is, for a message: the title, or a span.badge in the body
 const what = (el: Element, w: Walk) => (el.classList.contains('ar-title') ? 'the title' : `a ${named(el)} in ${w.zoneName}`)
@@ -133,22 +142,47 @@ function checkLines(el: Element, w: Walk) {
   const title = el.classList.contains('ar-title')
   const max = marked ?? (title ? count(el.closest('[data-ar-title-lines]')?.getAttribute('data-ar-title-lines')) ?? w.titleLines : null)
   if (max == null) return
-  const n = linesOf(el).length
+  const n = linesOf(el, true).lines.length
   if (n <= max) return
   const why = marked != null ? (nowrap ? (el.hasAttribute('data-ar-nowrap') ? 'data-ar-nowrap' : 'the library keeps it on one line') : `data-ar-lines="${max}"`) : 'a title; data-ar-title-lines changes it'
   w.found.push({ kind: marked == null && title ? 'title' : 'lines', box: what(el, w), text: `wraps onto ${n} lines (${max} allowed: ${why})` })
 }
 
+// Whether an element's width follows what it holds (shrink-to-fit) rather than the room around
+// it: it, or a box around it up to its zone, is an inline-block, a float, positioned, a table's
+// part, a flex item of a row that does not grow, an item of a flex column or of a grid that is not
+// stretched across (align-self, justify-self). One line of text in such a box fills it whatever
+// its length: no tight fit, the box would grow with it.
+function sizedByContent(el: Element, stop: Element): boolean {
+  for (let e: Element | null = el; e && e !== stop; e = e.parentElement) {
+    const cs = getComputedStyle(e)
+    if (cs.display.startsWith('inline') || cs.display.startsWith('table') || cs.float !== 'none' || cs.position === 'absolute' || cs.position === 'fixed') return true
+    const parent = e.parentElement
+    if (!parent) return false
+    const pcs = getComputedStyle(parent)
+    if (/flex$/.test(pcs.display)) {
+      if (/^row/.test(pcs.flexDirection)) return !(parseFloat(cs.flexGrow) > 0)
+      const align = cs.alignSelf === 'auto' ? pcs.alignItems : cs.alignSelf
+      if (!/^(normal|stretch)$/.test(align)) return true
+    } else if (/grid$/.test(pcs.display)) {
+      const justify = cs.justifySelf === 'auto' ? pcs.justifyItems : cs.justifySelf
+      return !/^(normal|stretch|legacy|auto)$/.test(justify)
+    }
+  }
+  return false
+}
+
 function checkTight(el: Element, cs: CSSStyleDeclaration, w: Walk) {
-  if (!blockish(cs) || cs.display === 'table-cell' || /^(nowrap|pre)$/.test(cs.whiteSpace) || cs.getPropertyValue('text-wrap-mode') === 'nowrap' || !ownText(el)) return
-  const lines = linesOf(el)
-  if (!lines.length) return
+  if (!blockish(cs) || cs.display === 'table-cell' || /^(nowrap|pre)$/.test(cs.whiteSpace) || cs.getPropertyValue('text-wrap-mode') === 'nowrap') return
+  const { lines, text } = linesOf(el)
+  if (!lines.length || !text) return
   const box = contentBox(el, cs, w.k)
   const last = lines[lines.length - 1]
   const room = (box.r - box.l - (last.r - last.l)) / w.k
   const width = (box.r - box.l) / w.k
-  // past its box: overflow's to say; one line as wide as its box: a box sized to its text
-  if (room < -ROW_PX || (lines.length === 1 && Math.abs(room) < SIZED_PX)) return
+  // past its box: overflow's to say; one line in a box sized to its text (or as wide as its box,
+  // to within SIZED_PX: a box sized to it some other way) fills it whatever its length
+  if (room < -ROW_PX || (lines.length === 1 && (Math.abs(room) < SIZED_PX || sizedByContent(el, w.zone)))) return
   const tight = Math.max(TIGHT_PX, width * TIGHT_SHARE)
   if (room >= tight) return
   const which = lines.length === 1 ? 'its line' : `its last line (of ${lines.length})`
@@ -161,7 +195,7 @@ function checkRow(el: Element, cs: CSSStyleDeclaration, w: Walk) {
   const grid = /grid$/.test(cs.display)
   const row = /flex$/.test(cs.display) && /^row/.test(cs.flexDirection)
   if ((!grid && !row) || !/^(normal|stretch)$/.test(cs.alignItems)) return
-  const cards: { el: Element; n: number; box: Box }[] = []
+  const cards: { el: Element; n: number; row: number }[] = []
   let n = 0
   for (const child of el.children) {
     if (child.hasAttribute('hidden')) continue
@@ -169,16 +203,18 @@ function checkRow(el: Element, cs: CSSStyleDeclaration, w: Walk) {
     if (ccs.display === 'none' || ccs.position === 'absolute' || ccs.position === 'fixed') continue
     n++
     if (!shown(ccs) || child.closest('[data-ar-wrap-ok]')) continue
-    if (!/^(auto|normal|stretch)$/.test(ccs.alignSelf) || ccs.gridTemplateRows === 'subgrid' || !paints(child, ccs)) continue
+    // an item with a ratio of its own (a picture, aspect-ratio) is not stretched by normal
+    if (!/^(auto|normal|stretch)$/.test(ccs.alignSelf) || ccs.gridTemplateRows === 'subgrid' || child.matches(OPAQUE) || ccs.aspectRatio !== 'auto' || !paints(child, ccs)) continue
     const r = child.getBoundingClientRect()
     if (!r.width || !r.height) continue
-    // the row it is in: where its margin box starts
-    cards.push({ el: child, n, box: { l: r.left, t: r.top - px(ccs.marginTop) * w.k, r: r.right, b: r.bottom } })
+    // the row it is in: where its margin box starts as laid out (offsetTop: before any transform,
+    // canvas px), the same for every child of one row
+    cards.push({ el: child, n, row: (child as HTMLElement).offsetTop - px(ccs.marginTop) })
   }
   // grouped by row: margin boxes starting together
   const rows: (typeof cards)[] = []
   for (const c of cards) {
-    const same = rows.find((r) => Math.abs(r[0].box.t - c.box.t) <= ROW_PX * w.k)
+    const same = rows.find((r) => Math.abs(r[0].row - c.row) <= ROW_PX)
     if (same) same.push(c)
     else rows.push([c])
   }
@@ -190,11 +226,16 @@ function checkRow(el: Element, cs: CSSStyleDeclaration, w: Walk) {
     })
     const top = Math.min(...sized.map((c) => c.top))
     const bottom = Math.max(...sized.map((c) => c.bottom))
-    const off = sized.map((c) => ({ c, by: (c.top - top + bottom - c.bottom) / w.k })).filter((o) => o.by > ROW_PX)
-    if (!off.length || off.length === sized.length) continue
-    const full = sized.find((c) => !off.some((o) => o.c === c))!
-    const said = off.map(({ c, by }) => `child ${c.n} (${named(c.el)}) is ${Math.round(by)}px shorter than child ${full.n}`).join(', ')
-    w.found.push({ kind: 'row', box: `a ${named(el)} in ${w.zoneName}`, text: `stretches its children to one height, but ${said}: their boxes do not line up` })
+    // each child's top against the row's, and its bottom against the row's, apart: a child moved
+    // (a transform) is off at both ends, a shorter one at one
+    const said = sized.flatMap((c) => {
+      const lower = (c.top - top) / w.k
+      const higher = (bottom - c.bottom) / w.k
+      const ends = [lower > ROW_PX && `starts ${Math.round(lower)}px below the row's top`, higher > ROW_PX && `ends ${Math.round(higher)}px above the row's bottom`].filter(Boolean)
+      return ends.length ? [`child ${c.n} (${named(c.el)}) ${ends.join(' and ')}`] : []
+    })
+    if (!said.length) continue
+    w.found.push({ kind: 'row', box: `a ${named(el)} in ${w.zoneName}`, text: `stretches its children to one height, but ${said.join(', ')}: their boxes do not line up` })
   }
 }
 
@@ -223,7 +264,8 @@ export function lintSlide(slide: HTMLElement): Lint[] {
   for (const zone of slide.querySelectorAll(ZONES)) {
     const zcs = getComputedStyle(zone)
     if (!shown(zcs) || zone.hasAttribute('data-ar-wrap-ok')) continue
-    const w: Walk = { k, zoneName: zoneName(zone), found, titleLines: TITLE_LINES }
+    const w: Walk = { k, zone, zoneName: zoneName(zone), found, titleLines: TITLE_LINES }
+    checkLines(zone, w)
     checkRow(zone, zcs, w)
     walk(zone, w)
   }

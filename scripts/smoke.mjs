@@ -337,10 +337,11 @@ Deck
 // a fourth deck of the smoke project only: a file name and a cover heading far too long for the
 // one line each has in its card, which must cut them and stay as tall as the others; its first
 // theme is THEME, which its cover wears
+// (its cover heading takes four lines on purpose: marked as meant, data-ar-wrap-ok, for the layout lint)
 const LONG_HEADING = 'A cover heading just as long, far longer than the one line its card keeps for it under the title'
 const LONG = ['TheDeckWhoseFileName-is_so-long-that-no-card-of-the-list-could-ever-hold-it-on-one-line.vue', `<template lang="pug">
 Deck(:themes="['${THEME}', 'base']")
-  Slide(layout="cover")
+  Slide(layout="cover" data-ar-wrap-ok)
     h1 ${LONG_HEADING}
   Slide
     h2 A long name
@@ -509,8 +510,9 @@ const OVERFLOW_TITLE = 'Too long from step 2'
 // a deck for the layout lint (core/lint.ts), in the same decks folder: everything fits, but its
 // first slide has a title on more than two lines and an element marked data-ar-nowrap on more than
 // one (and one marked as meant, data-ar-wrap-ok: not said); its second, cards stretched side by
-// side, one 22px shorter (its own margin); its third, a line 2px short of its box (a box as wide
-// as its text, the text's box 2px wider: tight, in any font); its fourth, all of that again, on a
+// side, one 22px shorter (its own margin); its third, a line 2px short of its box (a box as wide as
+// its text and an empty span padded 2px after it, which the lint does not count: tight, in any
+// font, and no overflow); its fourth, all of that again, on a
 // slide marked data-ar-wrap-ok: nothing said
 const LINT_TITLE = 'A title long enough to go on and on, line after line, well past the two lines a slide title is allowed by default here'
 const LINTING = ['Linting.vue', `<template lang="pug">
@@ -529,7 +531,7 @@ Deck
   Slide
     h2 Tight
     div(style="width: max-content")
-      p(style="width: calc(100% + 2px)") a tight line
+      p a tight line#[span(style="padding-right: 2px")]
   Slide(data-ar-wrap-ok)
     h2 ${LINT_TITLE}
     p
@@ -538,13 +540,13 @@ Deck
       div(style="background: currentColor; opacity: .2") one
       div(style="background: currentColor; opacity: .2; margin-bottom: 22px") two
     div(style="width: max-content")
-      p(style="width: calc(100% + 2px)") a tight line
+      p a tight line#[span(style="padding-right: 2px")]
 </template>
 `]
 // what the lint says of each of LINTING's first three slides (the dev warning's and the export's words)
 const LINT_SAID = [
   /the title wraps onto \d+ lines \(2 allowed: a title; data-ar-title-lines changes it\); a span in the body wraps onto \d+ lines \(1 allowed: data-ar-nowrap\)/,
-  /a div\.cols-3 in the body stretches its children to one height, but child 2 \(div\) is 22px shorter than child 1: their boxes do not line up/,
+  /a div\.cols-3 in the body stretches its children to one height, but child 2 \(div\) ends 22px above the row's bottom: their boxes do not line up/,
   /a p in the body fills its line to within 2\.0px of its box: another font or engine may wrap it \(fragile\)/,
 ]
 const LINT_FIX = / Fix the slide \(shorter text, more room, a smaller size\), or, if it is meant, mark it data-ar-wrap-ok\./

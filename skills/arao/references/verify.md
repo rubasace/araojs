@@ -106,8 +106,8 @@ finding means:
   (fragile)`: it fits, but by less than 4px (or 1% of its box): in another theme, in Safari, or
   after a one-letter edit, a word drops to a new line. Give it a little room (a few letters
   less, a wider column) so it fits either way, or let it wrap on purpose;
-- `a div.cols-3 in the body stretches its children to one height, but child 2 (div.card) is
-  22px shorter than child 1`: cards side by side that should match do not (usually a margin on
+- `a div.cols-3 in the body stretches its children to one height, but child 2 (div.card) ends
+  22px above the row's bottom`: cards side by side that should match do not (usually a margin on
   one of them). Remove the margin, or give every card the same one.
 
 For each: fix the slide, or, when the wrap or the difference is what you want, mark it as meant

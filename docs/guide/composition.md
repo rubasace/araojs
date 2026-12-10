@@ -249,7 +249,7 @@ What it finds:
 | `wraps onto N lines (M allowed: data-ar-nowrap)` | an element marked to stay on one line (`data-ar-nowrap`) or on at most N (`data-ar-lines="N"`) takes more | shorter text, more room for it |
 | `the title wraps onto N lines (2 allowed: …)` | the slide's title (its `h1` or `h2`) takes more than two lines | a shorter title, a subtitle (`h3`) for the rest |
 | `fills its line to within Npx of its box: … (fragile)` | the last line of a text has less than 4px (or 1% of its box's width) left: another font, another browser, or one more letter puts a word on a new line | a little more room, or a few letters less |
-| `stretches its children to one height, but child N … is Npx shorter …` | blocks side by side that the layout stretches to one height (`.cols-*`, `.cols`, a grid, a flex row with its default `align-items`) and that show their box (a background, a border, a shadow: cards) do not line up: one ends higher or starts lower than the others, usually by a margin of its own | remove the margin, or give the same one to all of them |
+| `stretches its children to one height, but child N … ends Npx above the row's bottom` (or starts below its top) | blocks side by side that the layout stretches to one height (`.cols-*`, `.cols`, a grid, a flex row with its default `align-items`) and that show their box (a background, a border, a shadow: cards) do not line up: one ends higher or starts lower than the row, usually by a margin of its own (or a transform) | remove the margin, or give the same one to all of them |
 
 Mark what must not wrap, or what may:
 

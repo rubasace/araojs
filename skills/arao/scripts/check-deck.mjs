@@ -127,6 +127,8 @@ async function open(engine, theme, rec) {
   try {
     await page.goto(at(theme))
     await page.waitForSelector('.ar-slide', { timeout: 15000 })
+    // and one of them on screen (a deck whose slides are all hidden shows nothing to check)
+    await page.waitForFunction(() => [...document.querySelectorAll('.ar-slide')].some((e) => getComputedStyle(e).display !== 'none'), null, { timeout: 15000 })
   } catch (e) {
     throw new Error(`no .ar-slide rendered at ${url} (wrong URL or port? is the dev server running?): ${e.message.split('\n')[0]}`)
   }
