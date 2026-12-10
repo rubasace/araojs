@@ -3,7 +3,7 @@
 //   createDeckApp()   the whole app: the engine installed, the deck picked from the path, /<name>
 //   default export    the Vue plugin (app.use(Arao)), for a project with its own app shell
 //   components, directives and composables, for code that wants them by name
-//   ProgressBar, SlideNumber: the addons, imported by the decks that use them
+//   ProgressBar, SlideNumber, BackgroundPattern: the addons, imported by the decks that use them
 // It needs the Vite plugin (araojs/vite): the engine reads the project's decks, snippets and
 // images (and the icons they use) through virtual modules only that plugin provides. Its CSS comes along with it.
 // The plugin goes first: its imports set the order of the CSS in the build. The layouts (the
@@ -30,6 +30,7 @@ export { useDeck } from './state/deck'
 export { useSlide } from './state/slide'
 export { default as ProgressBar } from './addons/ProgressBar.vue'
 export { default as SlideNumber } from './addons/SlideNumber.vue'
+export { default as BackgroundPattern } from './addons/BackgroundPattern.vue'
 export { createDeckApp } from './app'
 export { defineShortcuts } from './core/shortcuts'
 export type { Command, ShortcutMap } from './core/shortcuts'

@@ -13,7 +13,7 @@
 <template lang="pug">
 Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   ProgressBar
-  BackgroundPattern(v-if="v.pattern !== 'off'" :type="v.pattern" :density="v.patternDense ? 1.8 : 1")
+  BackgroundPattern(v-if="v.pattern !== 'off'" :type="v.pattern" :density="v.patternDensity" :opacity="v.patternOpacity" :seed="v.patternSeed")
   template(#footer="{ number, total }")
     span Arao · Components that look finished
     span {{ number }} / {{ total }}
@@ -690,7 +690,17 @@ const decisions = [
   { key: 'badge', title: 'Badge style', hint: 'the tone is per use: neutral, accent, success…', recommended: 'soft', options: ['soft', 'solid', 'outlined'], toggles: [{ key: 'badgeDot', label: 'dot', default: true, recommended: true }, { key: 'badgeDepth', label: 'depth', root: true }] },
   { key: 'statDelta', title: 'Stat delta', hint: 'where the delta goes: its own line, or beside the figure (no line of its own)', recommended: 'pill', options: [{ value: 'below', label: 'below' }, { value: 'inline', label: 'inline' }, { value: 'sup', label: 'sup' }, { value: 'pill', label: 'pill' }] },
   { key: 'process', title: 'Process', recommended: 'circles', options: ['circles', 'chevrons'] },
-  { key: 'pattern', explore: true, title: 'Background pattern', hint: 'the BackgroundPattern addon: shapes on the edges of every slide, from a seed, in A and B', default: 'off', options: ['off', 'blobs', 'lines', 'dots', 'shapes'], toggles: [{ key: 'patternDense', label: 'dense' }] },
+  {
+    key: 'pattern', explore: true, title: 'Background pattern', default: 'off',
+    hint: 'the BackgroundPattern addon: shapes on the edges of every slide, its own on each, from a seed (A and B)',
+    options: ['off', 'shapes', 'outline', 'confetti', 'corner', 'mixed', 'dots'],
+    sliders: [
+      { key: 'patternOpacity', label: 'opacity', min: 0.05, max: 0.6, step: 0.01, default: 0.3 },
+      { key: 'patternDensity', label: 'density', min: 0.5, max: 2.5, step: 0.1, default: 1 },
+      { key: 'patternSeed', label: 'seed', min: 1, max: 40, step: 1, default: 1 },
+    ],
+    css: (s) => (s.pattern === 'off' ? '' : `BackgroundPattern(type="${s.pattern}" seed="${s.patternSeed}" density="${s.patternDensity}" opacity="${s.patternOpacity}")`),
+  },
   // explore: knobs to look at placements, nothing to decide
   {
     key: 'pin', title: 'Pinned badge', explore: true, default: 'centre',

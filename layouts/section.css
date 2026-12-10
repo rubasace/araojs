@@ -113,6 +113,12 @@
   --ar-timeline-color: var(--_ar-section-fg);
   --ar-process-color: var(--_ar-section-fg);
   --ar-process-number-color: var(--_ar-section-bg);
+  /* a BackgroundPattern's shapes on it (addons/BackgroundPattern.vue) are its text colour, all
+     three: the accent and the muted grey would not read on the accent. A theme still sets them
+     for .layout-section */
+  --ar-pattern-color-1: var(--_ar-section-fg);
+  --ar-pattern-color-2: var(--_ar-section-fg);
+  --ar-pattern-color-3: var(--_ar-section-fg);
 }
 
 /* the header and the body as tall and as wide as their content, the two of them centred both

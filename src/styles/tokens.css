@@ -201,6 +201,10 @@
   --ar-progress-height: 8px;         /* ProgressBar */
   --ar-progress-duration: .35s;
   --ar-slide-number-size: 24px;      /* SlideNumber */
+  --ar-pattern-opacity: .3;          /* BackgroundPattern: the strength of all of its shapes, 0..1
+                                        (each shape is drawn at a share of it) */
+  --ar-pattern-stroke: 3px;          /* … the width of its outlines, whatever the shape's size */
+  /* --ar-pattern-color-1, -2, -3: below */
 
   /* ---- cards and badges (utilities.css: .card, .badge) ---- */
   --ar-card-pad: .9em;               /* a card's padding, a length: at its top and bottom; at its
@@ -527,6 +531,15 @@
   --_ar-callout-warning: var(--ar-callout-warning, var(--ar-warning));
   --_ar-callout-danger: var(--ar-callout-danger, var(--ar-danger));
   --_ar-callout-radius: var(--ar-callout-radius, var(--_ar-radius-md));
+
+  /* BackgroundPattern's colours (addons/BackgroundPattern.vue): the first, most of its shapes
+     (its outlines, its rings, the halftone), --ar-accent; the second, what sits behind them (a
+     disc in a ring, the large filled shapes, the even dot grid), --ar-muted; the third, the
+     accents among them (one ring, some filled shapes), --ar-accent mixed with the text colour.
+     On a section, all three are its text colour (layouts/section.css) */
+  --_ar-pattern-1: var(--ar-pattern-color-1, var(--ar-accent));
+  --_ar-pattern-2: var(--ar-pattern-color-2, var(--ar-muted));
+  --_ar-pattern-3: var(--ar-pattern-color-3, color-mix(in oklab, var(--ar-accent) 60%, var(--ar-fg)));
 }
 /* docked in the presenter view, the controls sit in no theme, so they have no accent to take:
    their accent defaults to their text colour. On them and inside them (each element resolves
