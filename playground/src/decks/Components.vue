@@ -5,8 +5,8 @@
      components. The variant board (../board/VariantPanel.vue, beside the deck) switches A and B
      on the spot (one flag: each pair is `Slide(v-if="plain")` and `Slide(v-else)`, so the slide
      keeps its place) and picks each open choice; the choices are classes and attributes bound
-     below (tableClass, cardClass, v.badge, statClass, calloutClass, v.process, v.compare,
-     v.kicker), and the ones that are a token for every slide (radius, rule look, badge depth,
+     below (tableClass, cardClass, v.badge, statClass, calloutClass, v.process), and the
+     ones that are a token for every slide (radius, rule look, badge depth,
      callout icon) are written on <html> by the board and read by the <style> at the end. The
      lab slides (every badge, what a kicker brings, corners inside corners) are the same in A and B. The choices are kept
      in this browser (../board/variants.js). -->
@@ -20,7 +20,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
 
   //- ---------------------------------------------------------------- opening
   Slide(layout="cover")
-    p.kicker(v-if="!plain" :class="v.kicker") Arao 0.6 · Preview
+    p.kicker.line(v-if="!plain") Arao 0.6 · Preview
     .bar(v-else)
     h1 Slides that look finished
     p.muted Seven component families for talks to business, tech leads and conferences
@@ -41,7 +41,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
 
   //- ---------------------------------------------------------------- tables
   Slide(layout="section")
-    p.kicker(v-if="!plain" :class="v.kicker") Part 1
+    p.kicker.line(v-if="!plain") Part 1
     h1 Tables
     p Figures that read from the back row
     Notes
@@ -87,7 +87,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
           td(v-for="(x, i) in totals" :key="i") {{ x.toFixed(1) }}
           td {{ totalYoy }}
     Notes
-      p B: table.num.striped right-aligns every figure column, .highlight-5 marks Q4, tfoot sets the total, caption the source. .elevated raises it on a sheet; .compact tightens it.
+      p B: table.num.striped right-aligns every figure column, .highlight-5 marks Q4, tfoot sets the total, caption the source. .elevated lifts it; .compact tightens it.
 
   Slide(v-if="plain")
     h2 Which vendor fits
@@ -121,7 +121,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
 
   //- ---------------------------------------------------------------- cards & badges
   Slide(layout="section")
-    p.kicker(v-if="!plain" :class="v.kicker") Part 2
+    p.kicker.line(v-if="!plain") Part 2
     h1 Cards & badges
     p One surface per idea
     Notes
@@ -152,7 +152,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
         ul
           li(v-for="f in p.features" :key="f") {{ f }}
     Notes
-      p B: a .card per plan in .cols-3; .card.accent is the one that stands out, a span.badge.accent over its heading says why, the others a neutral span.badge. Card look: flat or outlined; .elevated raises any of them.
+      p B: a .card per plan in .cols-3; .card.accent is the one that stands out, a span.badge.accent over its heading says why, the others a neutral span.badge. Card look: flat or outlined; .elevated lifts any of them.
 
   Slide(v-if="plain" layout="grid")
     h2 Platform initiatives this half
@@ -191,7 +191,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
 
   //- ---------------------------------------------------------------- key figures
   Slide(layout="section")
-    p.kicker(v-if="!plain" :class="v.kicker") Part 3
+    p.kicker.line(v-if="!plain") Part 3
     h1 Key figures
     p The number first, then the story
     Notes
@@ -261,7 +261,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
 
   //- ---------------------------------------------------------------- callouts
   Slide(layout="section")
-    p.kicker(v-if="!plain" :class="v.kicker") Part 4
+    p.kicker.line(v-if="!plain") Part 4
     h1 Callouts
     p The one line to remember
     Notes
@@ -315,7 +315,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
 
   //- ---------------------------------------------------------------- timelines & processes
   Slide(layout="section")
-    p.kicker(v-if="!plain" :class="v.kicker") Part 5
+    p.kicker.line(v-if="!plain") Part 5
     h1 Timelines & processes
     p Where we are, and what comes next
     Notes
@@ -425,7 +425,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
 
   //- ---------------------------------------------------------------- comparisons
   Slide(layout="section")
-    p.kicker(v-if="!plain" :class="v.kicker") Part 6
+    p.kicker.line(v-if="!plain") Part 6
     h1 Comparisons
     p Two options, one decision
     Notes
@@ -445,7 +445,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
         li(v-for="x in buy.cons" :key="x") − {{ x }}
     Notes
       p A: split, plus and minus typed in the text.
-  Slide.middle(v-else layout="compare" marker="'vs'" :look="v.compare")
+  Slide.middle(v-else layout="compare" marker="'vs'" look="columns")
     h2 Build or buy
     .card(:class="cardClass")
       h3 Build
@@ -475,7 +475,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
         li(v-for="x in target" :key="x") {{ x }}
     Notes
       p A: split, two headings, two lists.
-  Slide.middle(v-else layout="compare" marker="'→'" :look="v.compare")
+  Slide.middle(v-else layout="compare" marker="'→'" look="columns")
     h2 From one monolith to six services
     div
       p.kicker Today
@@ -500,7 +500,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       p Checkout time, p50 · June (−40%)
     Notes
       p A: split, the figures as headings.
-  Slide.middle(v-else layout="compare" marker="'→'" :look="v.compare")
+  Slide.middle(v-else layout="compare" marker="'→'" look="columns")
     h2 Checkout, before and after
     div(v-for="k in checkout" :key="k.caption")
       .card(v-if="statInCard" :class="statWrapClass" :style="statWrapStyle")
@@ -518,7 +518,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
         |  {{ p.per }}
     Notes
       p A: two columns of text.
-  Slide.middle(v-else layout="compare" marker="'vs'" :look="v.compare")
+  Slide.middle(v-else layout="compare" marker="'vs'" look="columns")
     h2 Business or Enterprise
     .card(v-for="p in plans.slice(1)" :key="p.name" :class="[cardClass, { accent: p.recommended }]")
       span.badge.accent(v-if="p.recommended" :class="v.badge") Recommended
@@ -541,7 +541,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
             td {{ r[1] }}
     Notes
       p A: split, two bare tables.
-  Slide.middle(v-else layout="compare" marker="'→'" :look="v.compare")
+  Slide.middle(v-else layout="compare" marker="'→'" look="columns")
     h2 Q3 against Q4
     div(v-for="q in halfTables" :key="q.name")
       h3 {{ q.name }}
@@ -559,7 +559,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
 
   //- ---------------------------------------------------------------- kickers
   Slide(layout="section")
-    p.kicker(v-if="!plain" :class="v.kicker") Part 7
+    p.kicker.line(v-if="!plain") Part 7
     h1 Kickers
     p Context above the title
     Notes
@@ -574,7 +574,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     Notes
       p A: the category as a subtitle under the title.
   Slide(v-else)
-    p.kicker(:class="v.kicker") Case study · Retail
+    p.kicker.line Case study · Retail
     h2 Northwind cut checkout time by 40%
     .cols.middle.grow(style="--ar-cols: 3fr 2fr")
       ul
@@ -583,7 +583,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
         Stat.text-lg(:class="deltaClass" value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") was 4.1 s
       Stat.text-lg(v-else :class="statClass" value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") was 4.1 s
     Notes
-      p B: p.kicker right before the h2 joins the header; the h2 still names the slide. Look: plain, pill, line.
+      p B: p.kicker right before the h2 joins the header; the h2 still names the slide. Look: .line, a short rule before it.
 
   Slide.top(v-if="plain" layout="grid" align="start" text-size="1em")
     h2 Three bets for next year
@@ -596,7 +596,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     h2 Three bets for next year
     .cols-3
       .card(v-for="(b, i) in bets" :key="b.name" :class="cardClass")
-        p.kicker(:class="v.kicker") Bet {{ i + 1 }}
+        p.kicker.line Bet {{ i + 1 }}
         h3 {{ b.name }}
         p.muted {{ b.what }}
     Notes
@@ -623,13 +623,13 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       .card(:class="cardClass")
         span.badge.accent(:class="v.badge") Q3
         h3 Margin
-        Stat.card(value="64" unit="%" label="Gross margin" delta="+3 pt" :class="[deltaClass, { elevated }]")
+        Stat.card(value="64" unit="%" label="Gross margin" delta="+3 pt" :class="deltaClass")
       Callout(type="key" title="Takeaway" :class="calloutClass")
         span.badge.accent(:class="v.badge") New
         |  Config ships through the same pipeline as code.
       .card(:class="cardClass")
         h3 By region
-        table.num.compact(:class="[v.table, elevated ? 'elevated' : 'boxed']")
+        table.num.compact.striped.elevated
           thead
             tr
               th Region
@@ -660,7 +660,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
 
   //- ---------------------------------------------------------------- closing
   Slide(layout="cover")
-    p.kicker(v-if="!plain" :class="v.kicker") Next step
+    p.kicker.line(v-if="!plain") Next step
     .bar(v-else)
     h1 Choose the defaults
     p.muted Every look on these slides is one class away
@@ -683,71 +683,64 @@ const decisions = [
       { value: 'b', letter: 'B', label: 'with components', hotkey: 'b' },
     ],
   },
-  { key: 'elevation', title: 'Elevation', hint: '.elevated on tables, cards, Stats, Callouts', recommended: 'on', options: ['off', 'on'] },
   { key: 'radius', title: 'Radius', hint: 'the theme’s --ar-radius .35x · as it is · 1.8x: every step follows', root: true, recommended: 'theme', options: ['sharp', { value: 'theme', label: 'theme' }, 'round'] },
   { key: 'rule', title: 'Rule', hint: 'how .rule-* is drawn (--ar-rule-look)', root: true, recommended: 'capsule', options: ['capsule', 'band', 'short'] },
-  { key: 'table', title: 'Table', hint: 'striped: decided', recommended: 'striped', options: ['striped'], toggles: [{ key: 'compact', label: 'compact' }] },
-  { key: 'card', title: 'Card', hint: 'elevated: none = the sheet alone, flat = its fill on it', recommended: 'flat', options: ['flat', { value: '', label: 'none' }, 'outlined'] },
+  { key: 'table', title: 'Table', hint: 'striped and elevated: decided; compact tightens it', options: [], toggles: [{ key: 'compact', label: 'compact' }] },
+  { key: 'card', title: 'Card', hint: 'elevated: decided', recommended: 'flat', options: ['flat', 'outlined'] },
   { key: 'badge', title: 'Badge style', hint: 'the tone is per use: neutral, accent, success…', recommended: 'soft', options: ['soft', 'solid', 'outlined'], toggles: [{ key: 'badgeDot', label: 'dot', default: true, recommended: true }, { key: 'badgeDepth', label: 'depth', root: true }] },
   { key: 'stat', title: 'Stat', recommended: 'card rule-top', options: ['plain', 'card', { value: 'card rule-top', label: 'card + rule' }, { value: 'in-card', label: 'inside .card' }] },
   { key: 'statDelta', title: 'Stat delta', hint: 'where the delta goes: its own line, or beside the figure (no line of its own)', recommended: 'pill', options: [{ value: 'below', label: 'below' }, { value: 'inline', label: 'inline' }, { value: 'sup', label: 'sup' }, { value: 'pill', label: 'pill' }] },
   { key: 'callout', title: 'Callout', hint: 'ring: the Sidevoice alert', recommended: 'tint', options: ['tint', 'ring', 'outlined'], toggles: [{ key: 'calloutRule', label: 'rule', default: true, recommended: true }] },
   { key: 'calloutIcon', title: 'Callout icon', root: true, recommended: 'centred', options: ['top', 'centred'] },
   { key: 'process', title: 'Process', recommended: 'circles', options: ['circles', 'chevrons'] },
-  { key: 'compare', title: 'Compare', recommended: 'columns', options: ['columns', 'panels'] },
-  { key: 'kicker', title: 'Kicker', options: [{ value: '', label: 'plain' }, 'pill', 'line'] },
 ]
 const board = useVariants('arao-board:components', decisions)
 const v = board.state
 const plain = computed(() => v.ab === 'a')
 
-// the classes the choices make
-const elevated = computed(() => v.elevation === 'on')
-const tableClass = computed(() => [v.table, { compact: v.compact, elevated: elevated.value }])
-const cardClass = computed(() => [v.card, { elevated: elevated.value }])
+// the classes the choices make. Decided: elevated cards, tables and Callouts (never a Stat:
+// it has no box), striped tables, compare in columns, the kicker's line
+const tableClass = computed(() => ['striped', 'elevated', { compact: v.compact }])
+const cardClass = computed(() => [v.card, 'elevated'])
 const statInCard = computed(() => v.stat === 'in-card')
 // where a Stat's delta goes (a class on every Stat: below is the default, no class)
 const deltaClass = computed(() => (v.statDelta === 'below' ? '' : `delta-${v.statDelta}`))
-const statClass = computed(() => [v.stat === 'plain' ? '' : v.stat, deltaClass.value, { elevated: elevated.value }])
+const statClass = computed(() => [v.stat === 'plain' ? '' : v.stat, deltaClass.value])
 // a plain Stat inside a .card: the card is the surface, and has the rule
 const statWrapClass = computed(() => [cardClass.value, 'rule-top'])
 // with the padding a Stat.card has, so that the two compare as surfaces, not as paddings (.card's is
 // wider: a €14.3M in default's serif would not fit a third of the row)
 const statWrapStyle = '--ar-card-pad: var(--ar-stat-card-pad)'
-const statSurface = computed(() => v.stat !== 'plain' || elevated.value)
-const calloutClass = computed(() => [v.callout === 'tint' ? '' : v.callout, { 'rule-left': v.calloutRule, elevated: elevated.value }])
+const statSurface = computed(() => v.stat !== 'plain')
+const calloutClass = computed(() => [v.callout === 'tint' ? '' : v.callout, 'elevated', { 'rule-left': v.calloutRule }])
 
 // which choices each slide shows (by its title): the board marks them there and jumps to them
 const uses = {
-  'Slides that look finished': ['kicker'],
-  'Revenue by region': ['table', 'elevation'],
+  'Revenue by region': ['table'],
   'Which vendor fits': ['table', 'badge'],
-  'Choose a plan': ['card', 'badge', 'elevation', 'radius'],
+  'Choose a plan': ['card', 'badge', 'radius'],
   'Platform initiatives this half': ['card', 'badge'],
   'Every badge': ['badge', 'radius'],
-  'Q3 at a glance': ['stat', 'statDelta', 'elevation', 'rule', 'radius'],
+  'Q3 at a glance': ['stat', 'statDelta', 'rule', 'radius'],
   'Platform reliability': ['stat', 'statDelta'],
   'Two numbers for the board': ['stat', 'statDelta'],
   'Where the delta goes': ['statDelta', 'stat'],
   'Checkout outage, 14 March': ['callout', 'calloutIcon'],
-  'Before you move to API v2': ['callout', 'calloutIcon', 'rule', 'elevation', 'radius'],
+  'Before you move to API v2': ['callout', 'calloutIcon', 'rule', 'radius'],
   'The decision': ['callout', 'calloutIcon'],
   'From pilot to everyone': ['process'],
   'How a change ships': ['process'],
   'Onboarding in three steps': ['process'],
   'How a hotfix ships': ['process'],
-  'Build or buy': ['compare', 'card', 'badge'],
-  'From one monolith to six services': ['compare'],
-  'Checkout, before and after': ['compare', 'stat', 'statDelta'],
-  'Business or Enterprise': ['compare', 'card'],
-  'Q3 against Q4': ['compare', 'table'],
-  'Kickers': ['kicker'],
-  'Northwind cut checkout time by 40%': ['kicker', 'stat', 'statDelta'],
-  'Three bets for next year': ['kicker', 'card'],
-  'What a kicker brings': ['kicker', 'badge', 'rule'],
-  'Corners inside corners': ['radius', 'card', 'stat', 'callout', 'table', 'elevation'],
-  'Cards inside panels': ['radius', 'card', 'compare'],
-  'Choose the defaults': ['kicker'],
+  'Build or buy': ['card', 'badge'],
+  'Checkout, before and after': ['stat', 'statDelta'],
+  'Business or Enterprise': ['card'],
+  'Q3 against Q4': ['table'],
+  'Northwind cut checkout time by 40%': ['stat', 'statDelta'],
+  'Three bets for next year': ['card'],
+  'What a kicker brings': ['badge', 'rule'],
+  'Corners inside corners': ['radius', 'card', 'stat', 'callout'],
+  'Cards inside panels': ['radius', 'card'],
 }
 
 // ---- lab slides
