@@ -286,7 +286,9 @@ first and last line; pinned further in (a `--ar-badge-pin-y` between 0 and 1), i
 there. Where on the edge is the theme's (`--ar-badge-pin-x`, `--ar-badge-pin-y`, nudged by
 `--ar-badge-pin-dx` and `--ar-badge-pin-dy`: [Theme tokens](theme-tokens.md#cards-and-badges)), or
 a class on the badge; a value of your own goes in the card's `style`. `--ar-elevation: off` lays it
-flat.
+flat. The card that holds it does not clip at its sides as a column's child otherwise does
+(Safari clips a rounded box on both axes where one is asked, which would cut the badge's outer
+half): what is wider in that card than the card shows past its edge.
 
 | Class | Effect |
 |---|---|
@@ -479,7 +481,8 @@ Slide(layout="split")
 - A `Snippet`, or an `Img` that should fill, needs a box with a height: `.grow` on the columns
   around it.
 - In columns and rows, a child is never wider than its track: what is wider inside it is clipped
-  at the track's edge, never painted over its neighbour; rows grow to fit their content. A child
+  at the track's edge, never painted over its neighbour (except a card holding a `.badge.pin`,
+  which does not clip); rows grow to fit their content. A child
   collapsed by `v-step.collapse` frees its track.
 - `--ar-cols` and `--ar-rows` are CSS grid tracks, taken as written, and apply to the element whose
   style sets them, never inherited (columns inside columns start equal again). Write whole `fr`:
