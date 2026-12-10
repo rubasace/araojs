@@ -514,7 +514,7 @@ const OVERFLOW_TITLE = 'Too long from step 2'
 // its text and an empty span padded 2px after it, which the lint does not count: tight, in any
 // font, and no overflow); its fourth, all of that again, on a
 // slide marked data-ar-wrap-ok: nothing said
-const LINT_TITLE = 'A title long enough to go on and on, line after line, well past the two lines a slide title is allowed by default here'
+const LINT_TITLE = 'A title long enough to go on and on, line after line, well past the two lines a slide title is allowed by default here, in any theme, whatever the size its headings are drawn at, and then some more words again'
 const LINTING = ['Linting.vue', `<template lang="pug">
 Deck
   Slide
