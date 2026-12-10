@@ -1,14 +1,16 @@
 /**
  * Options side by side, to choose between: two or three, each headed by its name.
- * Each child of the body is an option: the `h3` it starts with its name (after its label, if it
- * has one), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
+ * Each child of the body is an option: the `h3` it starts with its name (after its label and a
+ * kicker, if it has them), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
  * against it, an `h4` before a list a small heading of its own). One column each, as tall as the
  * tallest, under the title (`Slide.middle` centres them in the space left); with three or more,
  * their text is a step smaller (every option written counts, revealed or not: the size stays the
  * same from step to step). `.recommended` on one marks it: its edge, a band along its top and its
  * name in the accent. Say it in words too: a `small` it starts with, before its name
  * (`small Recommended`), is its label, drawn on its top edge (on the accent on the recommended
- * one, outlined on another: `small Today`); the words are yours, in the talk's language. Between
+ * one, outlined on another: `small Today`); a `.badge` it starts with is its label too, on that
+ * edge in the badge's own fill (`span.badge.accent Recommended`); the words are yours, in the
+ * talk's language. A `.kicker` before its name is a line over it. Between
  * two options, `marker` draws a sign in a disc: a CSS string, its quotes inside the attribute's
  * (`marker="'vs'"`; `marker="vs"` is no string, and draws nothing), `'→'` for a before and an
  * after (two options, the arrow: no other slide needed), on every pair with three. Two looks:
@@ -143,12 +145,13 @@
 .layout-compare > .ar-body:has(> :nth-child(3 of :not([hidden]))) > :not([hidden]) { font-size: .85em; }
 /* the recommended one: its edge and its band in the accent, its name too */
 .layout-compare > .ar-body > .recommended:not([hidden]) { border-color: var(--_ar-compare-accent); }
-.layout-compare > .ar-body > .recommended > :is(h3:first-child, small:first-child + h3) { color: var(--_ar-compare-accent); }
+.layout-compare > .ar-body > .recommended > h3:nth-child(1 of :not(small, .badge, .kicker)) { color: var(--_ar-compare-accent); }
 
-/* its name: the h3 it starts with, after its label if it has one (an h3 after a p is a heading
-   of its text); an h4 a small heading inside it (Pros, Cons); its lists closer to the text than
-   the slide's are; no margin before its first line or after its last */
-.layout-compare > .ar-body > :not([hidden]) > :is(h3:first-child, small:first-child + h3) {
+/* its name: the h3 it starts with, after its label (a small, a .badge) and a kicker
+   (utilities.css) if it has them (an h3 after a p is a heading of its text); an h4 a small
+   heading inside it (Pros, Cons); its lists closer to the text than the slide's are; no margin
+   before its first line or after its last */
+.layout-compare > .ar-body > :not([hidden]) > h3:nth-child(1 of :not(small, .badge, .kicker)) {
   margin: 0 0 .4em;
   font-size: calc(var(--ar-title) * .5);
   line-height: 1.15;
@@ -160,7 +163,7 @@
 }
 .layout-compare > .ar-body > :not([hidden]) > :is(ul, ol) { margin: .1em 0 .5em; }
 .layout-compare > .ar-body > :not([hidden]) > :first-child,
-.layout-compare > .ar-body > :not([hidden]) > small:first-child + * { margin-top: 0; }
+.layout-compare > .ar-body > :not([hidden]) > :is(small, .badge):first-child + * { margin-top: 0; }
 .layout-compare > .ar-body > :not([hidden]) > :last-child { margin-bottom: 0; }
 /* a block placed with top / middle / bottom / center (utilities.css) straight in an option fills
    the height left in it, as in the body, so it has room to place its content (a price at the
@@ -170,8 +173,10 @@
 /* its label: a small it starts with, on its top edge, in the middle of the band, where its
    content starts across (its padding, in the option's em); out of the flow, so that every
    option's name starts at the same height, label or not. Outlined on the backdrop (the slide's
-   background) on any option, on the accent on the recommended one */
-.layout-compare > .ar-body > :not([hidden]) > small:first-child {
+   background) on any option, on the accent on the recommended one. A .badge it starts with
+   (utilities.css) is placed the same, in its own fill, size and colour (the badge's, !important):
+   span.badge.accent on the recommended one is its accent label */
+.layout-compare > .ar-body > :not([hidden]) > :is(small, .badge):first-child {
   position: absolute; z-index: 1;
   top: calc(var(--_ar-compare-em) * var(--_ar-compare-band) / -2);
   left: calc(var(--_ar-compare-em) * var(--_ar-compare-pad-x));
@@ -185,7 +190,7 @@
   font-size: .58em; font-weight: 700; line-height: 1.2; letter-spacing: .07em; text-transform: uppercase;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.layout-compare > .ar-body > .recommended > small:first-child {
+.layout-compare > .ar-body > .recommended > :is(small, .badge):first-child {
   background: var(--_ar-compare-accent); color: var(--_ar-compare-accent-fg);
   box-shadow: none;
 }

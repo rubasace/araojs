@@ -114,7 +114,7 @@ Do:
 - Pros and cons are `ul.pros` / `ul.cons` (a check / a cross before each item, in the theme's
   colours); the mark is drawn, so a heading before the list (`h3 Pros`) or its `aria-label` says
   which. In `compare`, mark the option to pick with `.recommended` and say it in words, a `small`
-  before its name (`small Recommended`, in the talk's language); `marker="'vs'"` or `'→'` between
+  before its name (`small Recommended`, in the talk's language; a leading `span.badge.accent` works too); `marker="'vs'"` or `'→'` between
   options, `look="columns"` for plain columns.
 - Give a slide only its layout's zones as named templates (`template(#image)` on `image-*`;
   `#title` on any): another name is not placed, and fails `vue-tsc`. The other layouts read the

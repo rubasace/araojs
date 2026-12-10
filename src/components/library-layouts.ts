@@ -109,15 +109,17 @@ export interface LibraryLayouts {
   /**
    * Options side by side, to choose between: two or three, each headed by its name.
    *
-   * Each child of the body is an option: the `h3` it starts with its name (after its label, if it
-   * has one), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
+   * Each child of the body is an option: the `h3` it starts with its name (after its label and a
+   * kicker, if it has them), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
    * against it, an `h4` before a list a small heading of its own). One column each, as tall as the
    * tallest, under the title (`Slide.middle` centres them in the space left); with three or more,
    * their text is a step smaller (every option written counts, revealed or not: the size stays the
    * same from step to step). `.recommended` on one marks it: its edge, a band along its top and its
    * name in the accent. Say it in words too: a `small` it starts with, before its name
    * (`small Recommended`), is its label, drawn on its top edge (on the accent on the recommended
-   * one, outlined on another: `small Today`); the words are yours, in the talk's language. Between
+   * one, outlined on another: `small Today`); a `.badge` it starts with is its label too, on that
+   * edge in the badge's own fill (`span.badge.accent Recommended`); the words are yours, in the
+   * talk's language. A `.kicker` before its name is a line over it. Between
    * two options, `marker` draws a sign in a disc: a CSS string, its quotes inside the attribute's
    * (`marker="'vs'"`; `marker="vs"` is no string, and draws nothing), `'→'` for a before and an
    * after (two options, the arrow: no other slide needed), on every pair with three. Two looks:
@@ -170,15 +172,17 @@ export interface LibraryLayouts {
     /**
      * Options side by side, to choose between: two or three, each headed by its name.
      *
-     * Each child of the body is an option: the `h3` it starts with its name (after its label, if it
-     * has one), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
+     * Each child of the body is an option: the `h3` it starts with its name (after its label and a
+     * kicker, if it has them), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
      * against it, an `h4` before a list a small heading of its own). One column each, as tall as the
      * tallest, under the title (`Slide.middle` centres them in the space left); with three or more,
      * their text is a step smaller (every option written counts, revealed or not: the size stays the
      * same from step to step). `.recommended` on one marks it: its edge, a band along its top and its
      * name in the accent. Say it in words too: a `small` it starts with, before its name
      * (`small Recommended`), is its label, drawn on its top edge (on the accent on the recommended
-     * one, outlined on another: `small Today`); the words are yours, in the talk's language. Between
+     * one, outlined on another: `small Today`); a `.badge` it starts with is its label too, on that
+     * edge in the badge's own fill (`span.badge.accent Recommended`); the words are yours, in the
+     * talk's language. A `.kicker` before its name is a line over it. Between
      * two options, `marker` draws a sign in a disc: a CSS string, its quotes inside the attribute's
      * (`marker="'vs'"`; `marker="vs"` is no string, and draws nothing), `'→'` for a before and an
      * after (two options, the arrow: no other slide needed), on every pair with three. Two looks:

@@ -130,9 +130,12 @@ Two or three, one column each, as tall as the tallest, from the top under the ti
 more their text is a step smaller. `.recommended` on one marks it: its edge, a band along its top
 and its name in the accent. Say it in words too: a `small` the option starts with, before its
 name, is its label, drawn on its top edge (`small Recommended`, `small Our pick`; on another
-option, outlined: `small Today`). The words are the deck's, in the talk's language: the layout
-writes none. `marker` draws a sign between two options, in a disc: a CSS string, its quotes inside
-the attribute's (`marker="'vs'"`; default `none`); with three options, between each two.
+option, outlined: `small Today`); a [`.badge`](composition.md#cards-and-badges) it starts with is
+its label too, on that edge in the badge's own fill (`span.badge.accent Recommended`). The words
+are the deck's, in the talk's language: the layout writes none. A
+[`.kicker`](composition.md#a-kicker-above-the-title) before its name is a line over it. `marker`
+draws a sign between two options, in a disc: a CSS string, its quotes inside the attribute's
+(`marker="'vs'"`; default `none`); with three options, between each two.
 `marker="vs"`, without them, is no CSS string, and draws nothing.
 
 <!-- example:compare -->
@@ -195,7 +198,7 @@ Slide(layout="compare" look="columns" marker="'→'")
 ```
 
 - An option is any element (a `div`, a `section`). Its name is the `h3` it starts with, after
-  its label: an `h3` after a `p` is a heading of its text. An `h4` in it is a small heading of
+  its label and a kicker: an `h3` after a `p` is a heading of its text. An `h4` in it is a small heading of
   its own (`h4 Pros` before its `ul.pros`), and a block with `.bottom` in it sits at its bottom
   (a price under the text, level with the others').
 - `v-step` on an option reveals it, the marker before it with it. The marker, and the line in
