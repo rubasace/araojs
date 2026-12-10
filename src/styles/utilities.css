@@ -129,7 +129,10 @@
  * alone, `.card.flat.elevated` its fill on the sheet, `.card.outlined.elevated` its edge), a rule
  * (Rules, below) draws a bar on a side, `accent` marks the one that stands out (the recommended
  * plan). Every look is a `--ar-card-*` token, so a theme restyles it; its padding is in em, so `Slide.fit` and the
- * scales shrink it with the text (its edge, corners and shadow stay as the theme sets them). On
+ * scales shrink it with the text (its edge, corners and shadow stay as the theme sets them). Its
+ * corners are the theme's large step (`--ar-radius-lg`); what is rounded inside it (a card, a
+ * `Stat.card`, a `Callout`, a table, a badge) takes the corners left inside it, the card's less
+ * its padding, so that the two run alike. On
  * a `section`, whose background is the accent, its accent is the section's text colour. It keeps
  * its own box wherever it is (set it through its tokens: `style="--ar-card-pad: .6em"`): a
  * layout's padding, background or divider for its blocks gives way to it (grid's `cards`,
@@ -170,23 +173,44 @@
    and -edge, over the sheet and under the shadow .elevated gives it (--_ar-sheet, --_ar-lift:
    Elevation, below): flat unless one says. Every card has the outlined one's edge (or the
    accent's), unseen on a flat one: its room kept, so that the content of every card sits alike,
-   side by side. Positioned: a rule (Rules, below) is drawn in it */
+   side by side. Positioned: a rule (Rules, below) is drawn in it. Its padding is one length, at
+   its top and bottom, .1em more at its sides. Its corners (--_ar-card-corner) are its own
+   (--_ar-card-radius, the large step), or the corners left inside the surface it is in where
+   those are smaller (--_ar-radius-in: Corners inside corners, below) */
 .ar-slide .card {
+  --_ar-card-corner: min(var(--_ar-card-radius), var(--_ar-radius-in, var(--_ar-card-radius)));
   --_ar-card-fill: var(--ar-card-bg);
   --_ar-card-edge: var(--ar-card-border);
   --_ar-rule: var(--_ar-card-accent);
-  --_ar-rule-radius: var(--_ar-card-radius);
+  --_ar-rule-radius: var(--_ar-card-corner);
   --_ar-rule-edge: 2px;
-  --_ar-rule-from: .9em; --_ar-rule-start: 1em;
+  --_ar-rule-from: var(--ar-card-pad); --_ar-rule-start: calc(var(--ar-card-pad) + .1em);
   position: relative;
   box-sizing: border-box; min-width: 0;
   margin-inline: 0 !important;
-  padding: var(--ar-card-pad) !important;
+  padding: var(--ar-card-pad) calc(var(--ar-card-pad) + .1em) !important;
   border: var(--_ar-card-edge) !important;
-  border-radius: var(--_ar-card-radius) !important;
+  border-radius: var(--_ar-card-corner) !important;
   background: linear-gradient(var(--_ar-card-fill), var(--_ar-card-fill)) var(--_ar-sheet, transparent) !important;
   box-shadow: var(--_ar-lift, none) !important;
 }
+/* Corners inside corners: a card gives what is inside it the corners left inside it, its corners
+   less its padding (never less than --_ar-radius-min, nor more than its corners: tokens.css),
+   worked out on it, in its em (registered: a length, inherited as one), and set on its children
+   as --_ar-radius-in, which their content inherits: a card, Stat.card, a Callout, a table, a
+   badge, a kicker's pill or a process's card inside takes the smaller of its own corners and
+   those. Its corners as they are, so a third level follows the second (a badge in a card in
+   compare's panel). A card straight in a card would read its own (its children's
+   --_ar-radius-in is its own --_ar-card-inner, which it declares too) and loop: it takes the
+   one around it from --_ar-card-inner-up, which it inherits instead of declaring. Not a
+   Stat.card (a .card too): its figure and its label have no corners */
+@property --_ar-card-inner { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.ar-slide .card:not(.ar-stat) {
+  --_ar-card-inner: max(var(--_ar-card-corner) - var(--ar-card-pad), min(var(--_ar-card-corner), var(--_ar-radius-min)));
+  --_ar-card-inner-up: var(--_ar-card-inner);
+}
+.ar-slide .card:not(.ar-stat) > * { --_ar-radius-in: var(--_ar-card-inner); }
+.ar-slide .card:not(.ar-stat) > .card:not(.ar-stat) { --_ar-card-inner-up: inherit; --_ar-radius-in: var(--_ar-card-inner-up); }
 .ar-slide .card:not(.outlined, .accent) { border-color: transparent !important; }
 /* its content: a column, as a side of split or a zone is; zero specificity, so a placement class
    on it (.row, .cols-2, .stack) or a layout's rule for its blocks says otherwise */
@@ -234,7 +258,7 @@
 }
 
 /**
- * Badges: a small label on a pill, inline in a heading, in text, in a table's cell or on a card.
+ * Badges: a small label, inline in a heading, in text, in a table's cell or on a card.
  * A `badge` is a word or two (New, Beta, Recommended, a status), smaller than the text around it
  * (`--ar-badge-size`, of a heading's size in a heading) and bold. Two choices, apart: its tone,
  * what it means (`neutral` unless a class says: `accent`, `success`, `warning`, `danger`: the
@@ -244,13 +268,14 @@
  * written, in the PDF's text too, and part of the heading it is in (so of the slide's name, in the
  * jump menu); its tone and its dot are colour, so its words say what it is. Straight in a block
  * that stacks its children (a card, a side of split) it keeps its width, at the start. `upper`
- * sets it in capitals.
+ * sets it in capitals. Its corners are the theme's small step (`--ar-radius-sm`), less inside a
+ * surface whose corners leave less (a card, a `Callout`: Cards, above).
  * @example
  * h2 Release notes #[span.badge.accent.solid New]
  * p The exporter #[span.badge Beta] writes a page per step.
  * @example
  * td: span.badge.success.dot Shipped
- * @class badge     a small pill for a label: smaller, bold text (`--ar-badge-size`) on a tint of
+ * @class badge     a small label: smaller, bold text (`--ar-badge-size`) on a tint of
  *                  its tone (`--ar-badge-tint`), its words in it; neutral and soft unless a class
  *                  says
  * @class neutral   on a badge: the tone of its text colour: the tone of a badge with no tone
@@ -265,18 +290,20 @@
  * @class outlined  on a badge: an edge in its tone, its words in it, no fill
  * @class dot       on a badge: a dot in its tone before its words, a status
  */
-/* a pill: its size, its fill and its colour are the look (!important, as the classes' sizes and
+/* its size, its fill and its colour are the look (!important, as the classes' sizes and
    colours). Its tone is its colour, worked out against the text around it (a tone mixed with
    currentColor, --ar-success: dark on a light slide, light on a dark one), so its tint, its edge
    and its dot are currentColor. A solid one keeps that colour, its fill, and paints its words in
    another (-webkit-text-fill-color, every browser has it): its colour changed, its tone would be
    worked out against itself. An edge of one width on every badge, transparent but on an outlined
    one, so that all are of one size; as wide as its words, also where a column would stretch it
-   (a card, a side of split); its depth is --ar-badge-shadow (none: flat) */
+   (a card, a side of split); its depth is --ar-badge-shadow (none: flat); its corners the small
+   step, or the corners left inside the surface it is in (--_ar-radius-in: Cards, above) */
 .ar-slide .badge {
   display: inline-block; width: fit-content; box-sizing: border-box;
   padding: var(--ar-badge-pad);
-  border: .08em solid transparent; border-radius: var(--_ar-badge-radius);
+  border: .08em solid transparent;
+  border-radius: min(var(--_ar-badge-radius), var(--_ar-radius-in, var(--_ar-badge-radius)));
   background: color-mix(in srgb, currentColor var(--ar-badge-tint), transparent) !important;
   box-shadow: var(--ar-badge-shadow);
   font-family: var(--ar-font-sans); font-size: var(--ar-badge-size) !important; font-weight: 600;
@@ -293,12 +320,13 @@
 .ar-slide .badge.danger { color: var(--ar-danger) !important; }
 .ar-slide .badge.solid { background: currentColor !important; -webkit-text-fill-color: var(--_ar-badge-on, var(--ar-bg)); }
 .ar-slide .badge.outlined { background: none !important; border-color: currentColor; }
-/* the dot: a disc in its tone, on the middle of its lowercase letters, before its words (on a
-   solid one, in its words' colour). Drawn, it says nothing: the words say the status */
+/* the dot: a mark in its tone, on the middle of its lowercase letters, before its words (on a
+   solid one, in its words' colour), its corners the small step (round where that is half its
+   size or more). Drawn, it says nothing: the words say the status */
 .ar-slide .badge.dot::before {
   content: "";
   display: inline-block; width: .5em; height: .5em; margin-inline-end: .4em;
-  border-radius: 50%; vertical-align: .08em;
+  border-radius: var(--_ar-radius-sm); vertical-align: .08em;
   background: currentColor;
 }
 .ar-slide .badge.solid.dot::before { background: var(--_ar-badge-on, var(--ar-bg)); }
@@ -370,7 +398,8 @@
    its border (the bar starts at its outer edge), --_ar-rule-radius its corners, --_ar-rule-from
    and --_ar-rule-start its padding at the top and at the start (where a short bar starts). The look is read with a container style
    query (overlay.css says how): the bar asks the element. capsule, the default: inset from the
-   side by a little, from its ends by its corners' radius (at least 15 % of the side), round */
+   side by a little, from its ends by its corners' radius (at least 15 % of the side), its ends
+   round (the pill step, --ar-radius-pill) */
 :where(.ar-slide :is(.rule-top, .rule-right, .rule-bottom, .rule-left)) { position: relative; }
 .ar-slide :is(.rule-top, .rule-right, .rule-bottom, .rule-left)::before {
   --_ar-rule-w: var(--ar-rule-width);
@@ -378,7 +407,7 @@
   --_ar-rule-end: max(var(--_ar-rule-radius, 0px), 15%);
   content: "";
   position: absolute; z-index: 1; pointer-events: none;
-  border-radius: var(--_ar-rule-w);
+  border-radius: var(--ar-radius-pill);
   background: var(--_ar-rule, var(--_ar-rule-color));
 }
 .ar-slide .rule-left::before { left: var(--_ar-rule-gap); top: var(--_ar-rule-end); bottom: var(--_ar-rule-end); width: var(--_ar-rule-w); }
@@ -651,11 +680,12 @@
  * @class done       on a step: done, as one before the current step
  * @class upcoming   on a step: still to come: its marker hollow (a chevron, faint), its text muted
  */
-/* the markers: a timeline's dot; a process's numbered circle (circles, and a connected card's) */
+/* the markers: a timeline's dot; a process's numbered circle (circles, and a connected card's):
+   round, the pill step (--ar-radius-pill) */
 .ar-slide :is(ol, ul):is(.timeline, .process:not(.chevrons)) > li::before {
   width: var(--_ar-seq-mark); height: var(--_ar-seq-mark);
   border: var(--_ar-seq-line-width) solid var(--_ar-seq-ring);
-  border-radius: 50%;
+  border-radius: var(--ar-radius-pill);
   background: var(--_ar-seq-fill);
   box-shadow: 0 0 0 var(--_ar-seq-halo) var(--_ar-seq-glow);
 }
@@ -719,12 +749,13 @@
 }
 
 /* connected: a card per step, as tall as the row, its text from the start, its number in a circle
-   at its top, an arrow to the next card in the middle of the gap */
+   at its top, an arrow to the next card in the middle of the gap; its corners the large step, or
+   the corners left inside the surface the list is in (--_ar-radius-in: Cards) */
 .ar-slide :is(ol, ul).process.connected { --_ar-seq-mark: calc(var(--ar-process-size) * .75); text-align: start; }
 .ar-slide :is(ol, ul).process.connected > li {
   --_ar-seq-pad: calc(var(--_ar-seq-em) * .7);
   padding: calc(var(--_ar-seq-pad) * 2 + var(--_ar-seq-mark)) var(--_ar-seq-pad) var(--_ar-seq-pad);
-  border-radius: var(--_ar-process-radius);
+  border-radius: min(var(--_ar-process-radius), var(--_ar-radius-in, var(--_ar-process-radius)));
   background: var(--ar-process-card-bg);
   box-shadow: inset 0 0 0 var(--_ar-seq-line-width) var(--_ar-seq-edge, transparent);
 }
@@ -845,7 +876,7 @@
 /* a row or a cell of a table is highlighted as the table's (Tables, below): its tint, its padding */
 .ar-slide .highlight:not(tr, th, td) {
   background: var(--_ar-highlight) !important;
-  padding: 0 .15em; border-radius: calc(var(--ar-radius) * .5);
+  padding: 0 .15em; border-radius: var(--_ar-radius-sm);
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 .ar-slide .upper { text-transform: uppercase !important; }
@@ -946,29 +977,35 @@
    under it, is off the card, and nothing clips the table (Chromium clips the caption with it,
    the card's corners cutting into its first letter). Its corner cells are rounded as the card
    instead, so that what they paint (the header's background, a band, a highlight) keeps to its
-   corners (a corner row lower than the radius rounds a little less: CSS cuts a box's radius to
-   its height): the first row is the thead's (with none, the first tbody's), the last the
-   tfoot's (with none, the last tbody's) */
+   corners: the first row is the thead's (with none, the first tbody's), the last the tfoot's
+   (with none, the last tbody's). Its corners (--_ar-table-corner, worked out on the table, in
+   its line height, and inherited as a length by its cells) are the large step, or the corners
+   left inside the surface it is in where those are smaller (--_ar-radius-in: Cards), and never
+   more than a line of its text (1lh): CSS cuts a box's radius to its height, so a corner cell
+   lower than the card's radius would round less than the card, and the card would show past
+   it (a compact table's header row, its lowest, is a little more than a line) */
+@property --_ar-table-corner { syntax: '<length>'; inherits: true; initial-value: 0px; }
 :where(.ar-slide table:is(.boxed, .elevated)) {
+  --_ar-table-corner: min(var(--_ar-table-radius), var(--_ar-radius-in, var(--_ar-table-radius)), 1lh);
   border-collapse: separate; border-spacing: 0;
-  border-radius: var(--_ar-table-radius);
+  border-radius: var(--_ar-table-corner);
 }
 :where(
   .ar-slide table:is(.boxed, .elevated) > thead:first-of-type > tr:first-child,
   .ar-slide table:is(.boxed, .elevated):not(:has(> thead)) > tbody:first-of-type > tr:first-child
-) > :where(:first-child) { border-start-start-radius: var(--_ar-table-radius); }
+) > :where(:first-child) { border-start-start-radius: var(--_ar-table-corner); }
 :where(
   .ar-slide table:is(.boxed, .elevated) > thead:first-of-type > tr:first-child,
   .ar-slide table:is(.boxed, .elevated):not(:has(> thead)) > tbody:first-of-type > tr:first-child
-) > :where(:last-child) { border-start-end-radius: var(--_ar-table-radius); }
+) > :where(:last-child) { border-start-end-radius: var(--_ar-table-corner); }
 :where(
   .ar-slide table:is(.boxed, .elevated) > tfoot:first-of-type > tr:last-child,
   .ar-slide table:is(.boxed, .elevated):not(:has(> tfoot)) > tbody:last-of-type > tr:last-child
-) > :where(:first-child) { border-end-start-radius: var(--_ar-table-radius); }
+) > :where(:first-child) { border-end-start-radius: var(--_ar-table-corner); }
 :where(
   .ar-slide table:is(.boxed, .elevated) > tfoot:first-of-type > tr:last-child,
   .ar-slide table:is(.boxed, .elevated):not(:has(> tfoot)) > tbody:last-of-type > tr:last-child
-) > :where(:last-child) { border-end-end-radius: var(--_ar-table-radius); }
+) > :where(:last-child) { border-end-end-radius: var(--_ar-table-corner); }
 :where(.ar-slide table.boxed) { background: var(--_ar-table-surface); }
 :where(.ar-slide table.elevated) { background: var(--_ar-sheet); box-shadow: var(--_ar-lift); }
 :where(.ar-slide table:is(.boxed, .elevated) > tbody:last-of-type > tr:last-child > *) { border-bottom: 0; }
@@ -1226,13 +1263,14 @@
    default, match-parent, as the slide's text, as the title) */
 .ar-slide > .ar-header > .kicker { text-align: var(--ar-title-align); }
 /* the pill: as wide as its words (never wider than its box), padded in its own size, its corners
-   round (--ar-kicker-radius, more than half its height). The space the letter-spacing leaves after
+   the small step (--ar-kicker-radius), or the corners left inside the surface it is in
+   (--_ar-radius-in: Cards). The space the letter-spacing leaves after
    the last letter is matched before the first (text-indent), so that the words sit in its middle.
    Its text a shade toward the text around it (--ar-kicker-pill-color: tokens.css), its fill a tint
    of that text (--ar-kicker-pill-bg: currentColor, so p.kicker.pill.muted is muted on a muted
    tint) */
 .ar-slide .kicker.pill { width: fit-content; max-width: 100%; box-sizing: border-box; padding: .3em .8em; text-indent: var(--ar-kicker-tracking); }
-.ar-slide :where(.kicker.pill) { color: var(--_ar-kicker-pill-color) !important; background: var(--ar-kicker-pill-bg) !important; border-radius: var(--_ar-kicker-radius); }
+.ar-slide :where(.kicker.pill) { color: var(--_ar-kicker-pill-color) !important; background: var(--ar-kicker-pill-bg) !important; border-radius: min(var(--_ar-kicker-radius), var(--_ar-radius-in, var(--_ar-kicker-radius))); }
 /* as wide as its words, it is placed across as the title's text is: in the header, as a theme's
    --ar-title-align says (start, center, end; its default, match-parent, is no place: at the
    start), and in the middle on a centred slide (a section's and an overlay's: their layouts) */

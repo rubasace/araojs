@@ -107,7 +107,7 @@
 
 /* the body: a column per option, in one row. The panels' look, the default:
      --_ar-compare-fill    an option's background: its text colour, faint (on any background)
-     --_ar-compare-radius  its corners: twice the theme's
+     --_ar-compare-radius  its corners: the large radius step (--ar-radius-lg)
      --_ar-compare-pad-x   its padding at the sides, and --_ar-compare-pad-y top and bottom
      --_ar-compare-edge    the width of its edge, --_ar-compare-band of the band along its top:
                            transparent but on the recommended one, so that every option's
@@ -115,7 +115,7 @@
 .layout-compare > .ar-body {
   --_ar-compare-gap: calc(var(--_ar-compare-gap-panels) * var(--_ar-zoom, 1));
   --_ar-compare-fill: color-mix(in srgb, currentColor 6%, transparent);
-  --_ar-compare-radius: var(--_ar-radius-surface);
+  --_ar-compare-radius: var(--_ar-radius-lg);
   --_ar-compare-pad-x: .9;
   --_ar-compare-pad-y: .85;
   --_ar-compare-edge: .08;
@@ -140,6 +140,17 @@
   background: var(--_ar-compare-fill);
   overflow-wrap: break-word;
 }
+/* corners inside its corners: what is rounded inside a panel (a card, Stat.card, a Callout, a
+   table, a badge) takes the corners left inside it, the panel's less its edge and its padding at
+   the sides (never less than --_ar-radius-min, nor more than its own: tokens.css), worked out on
+   it, in its em (registered: a length), and set on its children as --_ar-radius-in, which their
+   content inherits (utilities.css, Cards). Not an option that is a card, which gives its own;
+   nor in columns, which have no corners (below) */
+@property --_ar-compare-inner { syntax: '<length>'; inherits: true; initial-value: 0; }
+.layout-compare > .ar-body > :not([hidden]) {
+  --_ar-compare-inner: max(var(--_ar-compare-radius) - (var(--_ar-compare-edge) + var(--_ar-compare-pad-x)) * 1em, min(var(--_ar-compare-radius), var(--_ar-radius-min)));
+}
+.layout-compare > .ar-body > :not([hidden], .card) > * { --_ar-radius-in: var(--_ar-compare-inner); }
 /* with three options or more, their text a step smaller (their names keep their size): every
    option written counts, one collapsed until a later step too, so the size is the same at every
    step */
@@ -176,7 +187,8 @@
    option's name starts at the same height, label or not. Outlined on the backdrop (the slide's
    background) on any option, on the accent on the recommended one. A .badge it starts with
    (utilities.css) is placed the same, in its own fill, size and colour (the badge's, !important):
-   span.badge.accent on the recommended one is its accent label. Not in an option that is a card
+   span.badge.accent on the recommended one is its accent label. Its corners are the small radius
+   step, a badge's (not the corners left inside the panel: it sits on its edge). Not in an option that is a card
    (utilities.css: .card): a card draws its own box, and its badge stays its own, in its flow */
 .layout-compare > .ar-body > :not([hidden], .card) > :is(small, .badge):first-child {
   position: absolute; z-index: 1;
@@ -186,7 +198,7 @@
   max-width: calc(100% - 2 * var(--_ar-compare-em) * var(--_ar-compare-pad-x));
   box-sizing: border-box;
   padding: .3em .85em;
-  border-radius: 1em;
+  border-radius: var(--_ar-radius-sm);
   background: var(--_ar-compare-backdrop);
   box-shadow: inset 0 0 0 .1em color-mix(in srgb, currentColor 30%, transparent);
   font-size: .58em; font-weight: 700; line-height: 1.2; letter-spacing: .07em; text-transform: uppercase;
@@ -211,7 +223,7 @@
   box-sizing: border-box;
   display: flex; align-items: center; justify-content: center;
   min-width: 2.1em; height: 2.1em; padding: 0 .55em;
-  border-radius: 1.05em;
+  border-radius: var(--ar-radius-pill);
   background: var(--_ar-compare-accent); color: var(--_ar-compare-accent-fg);
   box-shadow: 0 0 0 .2em var(--_ar-compare-backdrop);
   font-family: var(--ar-font-heading, inherit);
@@ -244,6 +256,8 @@
     --_ar-compare-edge: 0;
   }
   .layout-compare > .ar-body > :not([hidden]) { padding-bottom: 0; }
+  /* no corners, none left inside: what is rounded in a column keeps its own */
+  .layout-compare > .ar-body > :not([hidden], .card) > * { --_ar-radius-in: initial; }
   /* no band across a column: the recommended one is its name in the accent and its label */
   .layout-compare > .ar-body > .recommended:not([hidden]) { border-color: transparent; }
   .layout-compare > .ar-body > :nth-child(n + 2 of :not([hidden], .ar-step-collapsed))::after {

@@ -135,9 +135,11 @@ if (import.meta.env.DEV) watchEffect(() => {
      --ar-stat-good         a change for the better (--ar-success)
      --ar-stat-bad          a change for the worse (--ar-danger)
      --ar-stat-neutral      neither: flat, no trend, good="none" (--ar-muted)
-     --ar-stat-card-pad     Stat.card's padding (.75em .9em)
+     --ar-stat-card-pad     Stat.card's padding, a length: top and bottom; the sides .15em more
+                            (.75em)
      --ar-stat-card-bg      its fill (the text colour at 6 %)
-     --ar-stat-card-radius  its corners (a surface's: 2 x --ar-radius x --ar-radius-scale)
+     --ar-stat-card-radius  its corners (the middle step, --ar-radius-md; inside a card or a
+                            Callout, the corners left inside it where those are smaller)
      --ar-stat-rule-color   a rule's colour on it (--ar-accent)
    The colours that are other tokens are read through a private --_ar-stat-… (tokens.css). On a
    section, whose background is the accent, the section sets good, bad and the rule to its text
@@ -210,21 +212,24 @@ if (import.meta.env.DEV) watchEffect(() => {
    card's transparent border would pad it by its width) */
 .ar-slide .ar-stat:is(.card, .elevated) {
   --_ar-stat-fill: var(--ar-stat-card-bg);
-  padding: var(--ar-stat-card-pad) !important;
+  padding: var(--ar-stat-card-pad) calc(var(--ar-stat-card-pad) + .15em) !important;
   border: 0 !important;
-  border-radius: var(--_ar-stat-card-radius) !important;
+  border-radius: var(--_ar-stat-corner) !important;
   background: linear-gradient(var(--_ar-stat-fill), var(--_ar-stat-fill)) var(--_ar-sheet, transparent) !important;
   box-shadow: var(--_ar-lift, none) !important;
 }
 .ar-slide .ar-stat.elevated { --_ar-stat-fill: transparent; }
-/* what a rule on it reads (utilities.css, Rules): its colour, no edge, its corners, its padding;
-   (0,2,1), over .card's own (a Stat.card is a .card too). On a plain Stat, which has no corners,
-   a line along that side (the band), the room beside it its own */
+/* its corners: its own (the middle step), or the corners left inside the surface it is in (a
+   card, a Callout: --_ar-radius-in, utilities.css, Cards) where those are smaller. What a rule on
+   it reads (utilities.css, Rules): its colour, no edge, its corners, its padding; (0,2,1), over
+   .card's own (a Stat.card is a .card too). On a plain Stat, which has no corners, a line along
+   that side (the band), the room beside it its own */
 .ar-slide div.ar-stat {
+  --_ar-stat-corner: min(var(--_ar-stat-card-radius), var(--_ar-radius-in, var(--_ar-stat-card-radius)));
   --_ar-rule: var(--_ar-stat-rule-color);
   --_ar-rule-edge: 0px;
-  --_ar-rule-radius: var(--_ar-stat-card-radius);
-  --_ar-rule-from: .75em; --_ar-rule-start: .9em;
+  --_ar-rule-radius: var(--_ar-stat-corner);
+  --_ar-rule-from: var(--ar-stat-card-pad); --_ar-rule-start: calc(var(--ar-stat-card-pad) + .15em);
 }
 .ar-slide .ar-stat:not(.card, .elevated) { --ar-rule-look: band; --_ar-rule-radius: 0px; }
 .ar-slide .ar-stat.rule-top:not(.card, .elevated) { padding-top: calc(var(--ar-rule-width) + .4em) !important; }

@@ -121,8 +121,9 @@ if (import.meta.env.DEV) watchEffect(() => {
      --ar-callout-key           a key's (--ar-accent mixed with the text colour)
      --ar-callout-warning       a warning's (--ar-warning)
      --ar-callout-danger        a danger's (--ar-danger)
-     --ar-callout-pad           its padding (.55em .8em)
-     --ar-callout-radius        its corners (a surface's: 2 x --ar-radius x --ar-radius-scale)
+     --ar-callout-pad           its padding, a length: top and bottom; the sides .25em more (.55em)
+     --ar-callout-radius        its corners (the middle step, --ar-radius-md; inside a card, the
+                                corners left inside it where those are smaller)
      --ar-callout-tint          how much of its colour fills it (7%)
      --ar-callout-fill          … in Callout.filled (12%)
      --ar-callout-border-width  Callout.outlined's border, Callout.ring's ring (.05em)
@@ -152,21 +153,25 @@ if (import.meta.env.DEV) watchEffect(() => {
 .ar-slide .ar-callout-danger { --_ar-callout: var(--_ar-callout-danger); }
 
 /* its box: its tint (--_ar-callout-tinted) over the sheet .elevated gives it, its ring (Callout.ring)
-   and the shadow .elevated gives it (--_ar-sheet, --_ar-lift: utilities.css, Elevation). What a
-   rule on it reads (utilities.css, Rules): its colour, its edge, its corners, its padding */
+   and the shadow .elevated gives it (--_ar-sheet, --_ar-lift: utilities.css, Elevation). Its
+   corners (--_ar-callout-corner): its own (the middle step), or the corners left inside the
+   surface it is in (a card: --_ar-radius-in, utilities.css, Cards) where those are smaller. What
+   a rule on it reads (utilities.css, Rules): its colour, its edge, its corners, its padding (one
+   length, at its top and bottom; .25em more at its sides) */
 :where(.ar-slide .ar-callout) { margin: 0 0 .6em; }
 .ar-slide .ar-callout {
+  --_ar-callout-corner: min(var(--_ar-callout-radius), var(--_ar-radius-in, var(--_ar-callout-radius)));
   --_ar-callout-tinted: color-mix(in srgb, var(--_ar-callout) var(--ar-callout-tint), transparent);
   --_ar-rule: var(--_ar-callout);
   --_ar-rule-edge: var(--ar-callout-border-width);
-  --_ar-rule-radius: var(--_ar-callout-radius);
-  --_ar-rule-from: .55em; --_ar-rule-start: .8em;
+  --_ar-rule-radius: var(--_ar-callout-corner);
+  --_ar-rule-from: var(--ar-callout-pad); --_ar-rule-start: calc(var(--ar-callout-pad) + .25em);
   position: relative;
   box-sizing: border-box; min-width: 0;
   line-height: 1.35;
-  padding: var(--ar-callout-pad) !important;
+  padding: var(--ar-callout-pad) calc(var(--ar-callout-pad) + .25em) !important;
   border: var(--ar-callout-border-width) solid transparent !important;
-  border-radius: var(--_ar-callout-radius) !important;
+  border-radius: var(--_ar-callout-corner) !important;
   background: linear-gradient(var(--_ar-callout-tinted), var(--_ar-callout-tinted)) var(--_ar-sheet, transparent) !important;
   box-shadow: var(--_ar-callout-ring, 0 0 #0000), var(--_ar-lift, 0 0 #0000) !important;
 }
@@ -176,6 +181,18 @@ if (import.meta.env.DEV) watchEffect(() => {
 .ar-slide .ar-callout.outlined { --_ar-callout-tinted: transparent; border-color: var(--_ar-callout) !important; }
 .ar-slide .ar-callout.ring { --_ar-callout-ring: inset 0 0 0 var(--ar-callout-border-width) color-mix(in srgb, var(--_ar-callout) 35%, transparent); }
 .ar-slide .ar-callout.ring .ar-callout-title { color: inherit; }
+
+/* corners inside its corners: what is rounded inside it (a badge, a card, Stat.card, a table)
+   takes the corners left inside it, its corners less its padding (never less than
+   --_ar-radius-min, nor more than its corners: tokens.css), worked out on it, in its em
+   (registered: a length), and set on its children as --_ar-radius-in, which their content
+   inherits (utilities.css, Cards). Its child is ar-callout-inner, never another Callout, so
+   nothing loops */
+@property --_ar-callout-inner { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.ar-slide .ar-callout {
+  --_ar-callout-inner: max(var(--_ar-callout-corner) - var(--ar-callout-pad), min(var(--_ar-callout-corner), var(--_ar-radius-min)));
+}
+.ar-slide .ar-callout > * { --_ar-radius-in: var(--_ar-callout-inner); }
 
 /* its type's word: there for a screen reader and the PDF's text, not to see */
 .ar-slide .ar-callout-kind {
