@@ -68,9 +68,9 @@ nothing else: exit code 0, unless `--strict`, which makes it 1 (after writing ev
 that fails makes it 1 either way).
 
 Then the layout lint, measured on the same pages: `<n> slides have layout warnings (…):`, a line
-per slide (its steps found alike together), `<deck>, slide <n> "<title>"[, steps <a>-<b> of <s>]:
-<what was found>`, and what to do once at the end (fix the slide, or mark what is meant
-`data-ar-wrap-ok`). What it finds and the attributes that steer it:
+per slide (its steps found alike together),
+`<deck>, slide <n> "<title>"[, steps <a>-<b> of <s>]: <what was found>`, and what to do once at
+the end (fix the slide, or mark what is meant `data-ar-wrap-ok`). What it finds and the attributes that steer it:
 [When it fits, but wraps or misaligns](../guide/composition.md#when-it-fits-but-wraps-or-misaligns).
 Exit code 0, `--strict` included, unless `--strict-layout`.
 
