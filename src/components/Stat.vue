@@ -216,6 +216,9 @@ if (import.meta.env.DEV) watchEffect(() => {
    .card's box), and the rule's line on it wins (more specific than .card's transparent edge) */
 .ar-slide .ar-stat.card { border: 0 !important; }
 .ar-slide .ar-stat.card.rule { border-top: var(--ar-stat-rule-width) solid var(--_ar-stat-rule-color) !important; }
+/* in columns or rows (utilities.css), a Stat.card is as tall as its row, as a .card beside it is:
+   the gap parts them, its margin under it goes */
+.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4, .rows) > .ar-stat.card { margin-bottom: 0; }
 
 /* straight in a centred slide's body (Slide.center), as wide as its content, in the middle: a
    card's surface or a rule's line is the figure's, not the slide's width */
