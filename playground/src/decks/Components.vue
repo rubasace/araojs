@@ -369,7 +369,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
         strong {{ s.name }}
         | {{ s.what }}
     Notes
-      p B: ol.process, a column per step, numbered by the list, each revealed at its step (v-step="i + 1"). Look: chevrons (decided); Explore: their gradient.
+      p B: ol.process, a column per step, numbered by the list, each revealed at its step (v-step="i + 1"). Look: chevrons, their default gradient (darker at the start, lighter at the point).
 
   Slide(v-if="plain")
     h2 Onboarding in three steps
@@ -719,7 +719,6 @@ const decisions = [
     ],
     css: (state) => pinCss(state),
   },
-  { key: 'chevronGrad', title: 'Chevron gradient', explore: true, root: true, default: 'none', hint: 'process.chevrons (decided): A lighter at the top · B darker to lighter along the flow · C A with an inner top highlight and a faint bottom shade (--ar-process-chevron-shade)', options: ['none', 'A', 'B', 'C'] },
   { key: 'badgeGrad', title: 'Badge gradient', explore: true, rootClass: 'lab-badge-grad-', default: 'c', recommended: 'c', hint: 'a class on <html>, lab-badge-grad-<choice>, read by the badges', options: ['none', 'a', 'b', 'c'] },
   { key: 'ruleSide', title: 'Rule side', explore: true, hint: 'the side of the StatCards’ .rule-*: as decided (left), or another', default: 'decided', options: [{ value: 'decided', label: 'as decided' }, 'top', 'right', 'bottom', 'left'] },
 ]
@@ -762,9 +761,6 @@ const uses = {
   'Platform reliability': ['statDelta', 'ruleSide'],
   'Two numbers for the board': ['statDelta'],
   'Where the delta goes': ['statDelta'],
-  'How a change ships': ['chevronGrad'],
-  'Onboarding in three steps': ['chevronGrad'],
-  'How a hotfix ships': ['chevronGrad'],
   'Build or buy': ['card', 'badge'],
   'Checkout, before and after': ['statDelta'],
   'Business or Enterprise': ['card'],
@@ -925,10 +921,4 @@ const bets = [
    <html>): over the defaults (tokens.css, at :where(:root)), under any theme that sets them */
 /* a Callout's icon, decided: centred beside its text */
 .ar-slide { --ar-callout-icon-align: center; }
-/* the chevrons' gradient (Explore): over each chevron's fill, white or black at a few percent */
-:root[data-vb-chevrongrad="A"] { --ar-process-chevron-shade: linear-gradient(rgb(255 255 255 / .1), rgb(255 255 255 / 0)); }
-:root[data-vb-chevrongrad="B"] { --ar-process-chevron-shade: linear-gradient(to right, rgb(0 0 0 / .08), rgb(255 255 255 / .08)); }
-:root[data-vb-chevrongrad="C"] {
-  --ar-process-chevron-shade: linear-gradient(rgb(255 255 255 / .2), rgb(255 255 255 / .1) 7%, rgb(255 255 255 / .04) 45%, rgb(0 0 0 / 0) 55%, rgb(0 0 0 / .05) 90%, rgb(0 0 0 / .14));
-}
 </style>
