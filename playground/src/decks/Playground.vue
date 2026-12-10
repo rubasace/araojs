@@ -135,6 +135,23 @@ Deck
           td {{ z.name }}
           td {{ z.what }}
 
+  //- a slide of the project's own: a component that wraps Slide (src/slides/WrappedSlide.vue)
+  WrappedSlide
+    h2 A slide in a component
+    p(v-step="2") It counts as a slide: its place, its title, its steps, its page.
+
+  Slide.no-footer(layout="grid" icon-size="120px")
+    h2 #[Icon(name="lucide:shapes")] Icons
+    div(v-for="(t, i) in tech" :key="t.icon" v-step="i + 1")
+      Icon(:name="t.icon" :label="t.label")
+      h3 {{ t.label }}
+
+  Slide(layout="epigraph" size="48px")
+    h2 A layout of the project's own
+    blockquote A layout is a CSS file: this one is src/layouts/epigraph.css.
+    p The playground
+    p Its doc block, its tokens and its parameters work as the library's do.
+
   //- timelines and processes: classes on a plain ol, an item per step (utilities.css)
   Slide
     h2 Product roadmap
@@ -185,23 +202,6 @@ Deck
       li(v-for="(s, i) in method" :key="s.name" v-step="i + 1")
         strong {{ s.name }}
         p {{ s.what }}
-
-  //- a slide of the project's own: a component that wraps Slide (src/slides/WrappedSlide.vue)
-  WrappedSlide
-    h2 A slide in a component
-    p(v-step="2") It counts as a slide: its place, its title, its steps, its page.
-
-  Slide.no-footer(layout="grid" icon-size="120px")
-    h2 #[Icon(name="lucide:shapes")] Icons
-    div(v-for="(t, i) in tech" :key="t.icon" v-step="i + 1")
-      Icon(:name="t.icon" :label="t.label")
-      h3 {{ t.label }}
-
-  Slide(layout="epigraph" size="48px")
-    h2 A layout of the project's own
-    blockquote A layout is a CSS file: this one is src/layouts/epigraph.css.
-    p The playground
-    p Its doc block, its tokens and its parameters work as the library's do.
 
   Slide.with-footer(layout="section")
     h1 The end
