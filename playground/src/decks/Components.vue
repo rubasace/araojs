@@ -357,11 +357,11 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   Slide.middle(v-else)
     h2 How a change ships
     ol.process.text-lg(:class="v.process")
-      li(v-for="s in pipeline" :key="s.name")
+      li(v-for="(s, i) in pipeline" :key="s.name" v-step="i + 1")
         strong {{ s.name }}
         | {{ s.what }}
     Notes
-      p B: ol.process, a column per step, numbered by the list. Look: circles or chevrons.
+      p B: ol.process, a column per step, numbered by the list, each revealed at its step (v-step="i + 1"). Look: circles or chevrons.
 
   Slide(v-if="plain")
     h2 Onboarding in three steps
@@ -374,11 +374,11 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   Slide.middle(v-else)
     h2 Onboarding in three steps
     ol.process.text-lg(:class="v.process")
-      li(v-for="s in onboarding" :key="s.name")
+      li(v-for="(s, i) in onboarding" :key="s.name" v-step="i + 1")
         strong {{ s.name }}
         | {{ s.what }}
     Notes
-      p B: a process of three steps, to see how few steps sit in the row.
+      p B: a process of three steps, to see how few steps sit in the row, each revealed at its step (v-step="i + 1").
 
   Slide(v-if="plain")
     h2 How a hotfix ships
