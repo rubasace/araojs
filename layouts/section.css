@@ -72,6 +72,11 @@
   --ar-callout-danger: currentColor;
   --ar-callout-tint: 0%;
   --ar-callout-fill: 0%;
+  /* a ul.pros or a ul.cons on it (utilities.css): its green checks and red crosses would not read
+     on the accent, so they are its text colour, the two shapes telling them apart (a theme still
+     sets them for .layout-section) */
+  --ar-pros-color: currentColor;
+  --ar-cons-color: currentColor;
   /* its muted text (.muted, and whatever reads --ar-muted in it: a table's head) is its text
      colour dimmed, as overlay's is: the theme's --ar-muted is a grey made for --ar-bg, illegible
      on the accent. At 85 % it keeps 4.5:1 on every built-in theme whose own text on its section

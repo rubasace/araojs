@@ -117,6 +117,15 @@
   /* --ar-timeline-color, --ar-timeline-upcoming-color, --ar-process-color,
      --ar-process-number-color, --ar-process-upcoming-color, --ar-process-radius: below */
 
+  /* ---- pros and cons (utilities.css: ul.pros, ul.cons) ---- */
+  --ar-pros-color: color-mix(in oklab, #1a7f37 70%, currentColor);
+                                     /* a pro's check: a green mixed with the text colour, so it
+                                        is dark on a light slide and light on a dark one (a
+                                        section and an overlay set the text colour:
+                                        layouts/section.css, overlay.css) */
+  --ar-cons-color: color-mix(in oklab, #cf222e 70%, currentColor);
+                                     /* a con's cross: a red, mixed the same way */
+
   /* ---- tables (Slide.vue: a plain table; utilities.css: the classes that vary it) ---- */
   --ar-table-pad: .5em .8em;         /* cell padding */
   --ar-table-compact-pad: .22em .6em;  /* cell padding of table.compact */

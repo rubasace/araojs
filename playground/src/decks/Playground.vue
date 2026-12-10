@@ -475,6 +475,84 @@ Deck
         strong {{ s.name }}
         p {{ s.what }}
 
+  //- options side by side (layouts/compare.css): the recommended one marked, a sign between them;
+  //- pros and cons, lists with a check or a cross (utilities.css), said by their aria-label
+  Slide(layout="compare" marker="'vs'")
+    h2 Build or buy
+    div
+      h3 #[Icon(name="lucide:hammer")] Build
+      p.muted In-house, on our own stack
+      ul.pros(aria-label="Pros")
+        li Fits our process exactly
+        li No licence to pay
+      ul.cons(aria-label="Cons")
+        li Six months to a first release
+        li A team to keep it running
+    div.recommended(v-step="2")
+      small Recommended
+      h3 #[Icon(name="lucide:shopping-cart")] Buy
+      p.muted A product, configured for us
+      ul.pros(aria-label="Pros")
+        li Live next quarter
+        li Upgrades are the vendor's
+      ul.cons(aria-label="Cons")
+        li A licence per seat
+        li Some of our process to adapt
+
+  //- a before and an after: two options and an arrow, here as plain columns
+  Slide(layout="compare" look="columns" marker="'→'")
+    h2 The migration
+    div
+      small Today
+      h3 One monolith
+      ul
+        li One deploy a week, all of it
+        li One database for everything
+        li Forty minutes to build
+    div.recommended(v-step="2")
+      small Next year
+      h3 Twelve services
+      ul
+        li Each team ships on its own
+        li A database per service
+        li Five minutes to build
+
+  //- three options: their text a step smaller, the middle one recommended
+  Slide(layout="compare")
+    h2 Three ways out of the monolith
+    div
+      h3 Rewrite
+      p Start again, switch over in one go.
+      ul.cons(aria-label="Cons")
+        li A year with nothing to show
+    div.recommended
+      small Our pick
+      h3 Strangle
+      p Replace it piece by piece, behind one facade.
+      ul.pros(aria-label="Pros")
+        li Value from the first month
+    div
+      h3 Wrap
+      p Keep it, with an API in front.
+      ul.cons(aria-label="Cons")
+        li The debt stays where it is
+
+  //- pros and cons in the two sides of a split, each side's heading saying which
+  Slide(layout="split" divider="2px solid color-mix(in srgb, currentColor 20%, transparent)")
+    h2 Kubernetes, honestly
+    div
+      h3 Pros
+      ul.pros
+        li Scales by itself
+        li One way to deploy everything
+        li Runs on any cloud
+    div(v-step="2")
+      h3 Cons
+      ul.cons
+        li A platform team to run it
+        li A lot to learn
+        li Overkill for three services
+
   Slide.with-footer(layout="section")
     h1 The end
 </template>

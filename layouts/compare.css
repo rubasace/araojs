@@ -1,0 +1,250 @@
+/**
+ * Options side by side, to choose between: two or three, each headed by its name.
+ * Each child of the body is an option: the `h3` it starts with its name (after its label, if it
+ * has one), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
+ * against it, an `h4` before a list a small heading of its own). One column each, as tall as the
+ * tallest, under the title (`Slide.middle` centres them in the space left); with three or more,
+ * their text is a step smaller (every option written counts, revealed or not: the size stays the
+ * same from step to step). `.recommended` on one marks it: its edge, a band along its top and its
+ * name in the accent. Say it in words too: a `small` it starts with, before its name
+ * (`small Recommended`), is its label, drawn on its top edge (on the accent on the recommended
+ * one, outlined on another: `small Today`); the words are yours, in the talk's language. Between
+ * two options, `marker` draws a sign in a disc: a CSS string, its quotes inside the attribute's
+ * (`marker="'vs'"`; `marker="vs"` is no string, and draws nothing), `'→'` for a before and an
+ * after (two options, the arrow: no other slide needed), on every pair with three. Two looks:
+ * `panels`, each option on a surface (the default), or `columns`, plain columns with a line
+ * between them. Write each option as an element (a `div`, a `section`); `v-step` on one reveals
+ * it, the marker before it with it: the marker and the line between two options show while both
+ * do (one with `v-step.collapse` takes no column until it shows). Drawn left to right, as
+ * `split`'s divider is: the label at an option's left, the marker and the line on its left edge.
+ * @example
+ * Slide(layout="compare" marker="'vs'")
+ *   h2 Build or buy
+ *   div
+ *     h3 Build
+ *     ul.pros(aria-label="Pros")
+ *       li Fits our process
+ *     ul.cons(aria-label="Cons")
+ *       li Six months to a first release
+ *   div.recommended(v-step="2")
+ *     small Recommended
+ *     h3 Buy
+ *     ul.pros(aria-label="Pros")
+ *       li Live next quarter
+ *     ul.cons(aria-label="Cons")
+ *       li A licence per seat
+ * @param look       {panels|columns} how the options are drawn: `panels`, each on a surface
+ *                   (default; any other value too), or `columns`, plain columns with a line
+ *                   between them
+ * @param columns    the options' widths, left to right, as CSS grid columns (default one equal
+ *                   column each)
+ * @param gap        the space between them, a length (default `--ar-gap-md`; `--ar-gap-lg` in
+ *                   `columns`); not a percentage: the marker and the line, placed from an
+ *                   option, would read it as a share of the option's width, not of the body's
+ * @param divider    in `columns`, the line between them, as a CSS border (default a hairline in
+ *                   the text colour, faint; `none` for none)
+ * @param marker     a sign between two options, in a disc: a CSS string, quotes written
+ *                   (`marker="'vs'"`, `marker="'→'"`; default `none`)
+ * @param accent     the colour of the recommended option's edge, band, name and label, and of the
+ *                   marker's disc (default `--ar-accent`)
+ * @param accent-fg  the text on it: the recommended option's label, the marker (default
+ *                   `--ar-accent-fg`)
+ * @param backdrop   the fill of the label of an option that is not the recommended one, and of
+ *                   the ring that parts the marker from the panels (default `--ar-bg`, the
+ *                   slide's background; over a `Background` picture, a colour of it, or
+ *                   `transparent`)
+ */
+
+/* Its tokens, --ar-layout-compare-<thing>, each a @param above (a theme, the project's :root or
+   one slide sets them, a slide also as attributes: Slide(layout="compare" marker="'vs'"); why
+   each is resolved on the slide: cover.css).
+   The options are the body's children (no named templates: what is written is what is read, in
+   order), so the slide stays a column (its header, its body) and the body is the grid, a column
+   per option (grid-auto-flow: column) unless `columns` gives the tracks, in one row as tall as
+   the tallest, placed by --ar-body-align (the top; a slide's middle or bottom class moves it). An
+   option is a column of its own; it does not clip (split's sides do): its marker and the line
+   before it are drawn in the gap, outside it, and a long word wraps (overflow-wrap). What is
+   still too wide in it is said by the overflow check, as for any block. A hidden child is no
+   option (:not([hidden]): a Background's anchor, Background.vue).
+   Steps (directives/step.ts, base.css): an option with v-step keeps its column while it waits
+   (.ar-step-hidden, transparent: what it draws, its marker and its line, with it), one with
+   v-step.collapse takes none (.ar-step-collapsed, display: none). So the marker and the line are
+   drawn by an option that has another in a column before it, not by the first in the row (a
+   collapsed one is in no column: :not([hidden], .ar-step-collapsed), below), and while the
+   option before it waits they wait too: they stand between two options shown. How many options
+   make the text smaller counts them all, collapsed or not: a step does not change it.
+   The look is read with a container style query (overlay.css says how): the body asks the slide,
+   an option the body, which inherits the token. `panels`, the default, is also what a browser
+   with no style queries draws. Each look is a few private values set on the body (below), which
+   the options read: their fill, their corners, their padding, their edge and band (as parts of
+   the option's text: unitless, times 1em where they are drawn), and the gap.
+   The marker and the line are placed from the option that draws them (its left edge, minus half
+   the gap), where a percentage is the option's width, not the body's that the gap's is: the gap
+   is a length (its @param says so; CSS has no way to turn one percentage into the other).
+   Left to right, physical left, as split's divider (the label too, for one way of writing all
+   its parts). Slide.fit and the scales shrink it whole (styles/utilities.css): its sizes in em
+   with the text, its name from --ar-title, and its gap worked out on the slide at full size, both
+   looks' (each registered, in em the slide's text), and drawn in the body times their factor
+   (--_ar-zoom), as split's is. */
+@property --_ar-compare-gap-panels { syntax: '<length-percentage>'; inherits: true; initial-value: 0; }
+@property --_ar-compare-gap-columns { syntax: '<length-percentage>'; inherits: true; initial-value: 0; }
+/* 1em of an option, as a length: what its label and its marker, in text of their own size, place
+   themselves by */
+@property --_ar-compare-em { syntax: '<length>'; inherits: true; initial-value: 0; }
+:where(.layout-compare) {
+  --_ar-compare-columns: var(--ar-layout-compare-columns, none);
+  --_ar-compare-gap-panels: var(--ar-layout-compare-gap, var(--ar-gap-md));
+  --_ar-compare-gap-columns: var(--ar-layout-compare-gap, var(--ar-gap-lg));
+  --_ar-compare-divider: var(--ar-layout-compare-divider, .05em solid color-mix(in srgb, currentColor 22%, transparent));
+  --_ar-compare-marker: var(--ar-layout-compare-marker, none);
+  --_ar-compare-accent: var(--ar-layout-compare-accent, var(--ar-accent));
+  --_ar-compare-accent-fg: var(--ar-layout-compare-accent-fg, var(--ar-accent-fg));
+  --_ar-compare-backdrop: var(--ar-layout-compare-backdrop, var(--ar-bg));
+}
+
+/* the body: a column per option, in one row. The panels' look, the default:
+     --_ar-compare-fill    an option's background: its text colour, faint (on any background)
+     --_ar-compare-radius  its corners: twice the theme's
+     --_ar-compare-pad-x   its padding at the sides, and --_ar-compare-pad-y top and bottom
+     --_ar-compare-edge    the width of its edge, --_ar-compare-band of the band along its top:
+                           transparent but on the recommended one, so that every option's
+                           content starts at the same place */
+.layout-compare > .ar-body {
+  --_ar-compare-gap: calc(var(--_ar-compare-gap-panels) * var(--_ar-zoom, 1));
+  --_ar-compare-fill: color-mix(in srgb, currentColor 6%, transparent);
+  --_ar-compare-radius: calc(var(--ar-radius) * 2);
+  --_ar-compare-pad-x: .9;
+  --_ar-compare-pad-y: .85;
+  --_ar-compare-edge: .08;
+  --_ar-compare-band: .25;
+  display: grid;
+  grid-template-columns: var(--_ar-compare-columns);
+  grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  align-content: safe var(--ar-body-align);
+  column-gap: var(--_ar-compare-gap);
+}
+/* an option: a column, its content from the top, on its surface */
+.layout-compare > .ar-body > :not([hidden]) {
+  --_ar-compare-em: 1em;
+  position: relative;
+  display: flex; flex-direction: column;
+  min-width: 0; min-height: 0;
+  box-sizing: border-box;
+  padding: calc(var(--_ar-compare-pad-y) * 1em) calc(var(--_ar-compare-pad-x) * 1em);
+  border: solid transparent;
+  border-width: calc(var(--_ar-compare-band) * 1em) calc(var(--_ar-compare-edge) * 1em) calc(var(--_ar-compare-edge) * 1em);
+  border-radius: var(--_ar-compare-radius);
+  background: var(--_ar-compare-fill);
+  overflow-wrap: break-word;
+}
+/* with three options or more, their text a step smaller (their names keep their size): every
+   option written counts, one collapsed until a later step too, so the size is the same at every
+   step */
+.layout-compare > .ar-body:has(> :nth-child(3 of :not([hidden]))) > :not([hidden]) { font-size: .85em; }
+/* the recommended one: its edge and its band in the accent, its name too */
+.layout-compare > .ar-body > .recommended:not([hidden]) { border-color: var(--_ar-compare-accent); }
+.layout-compare > .ar-body > .recommended > :is(h3:first-child, small:first-child + h3) { color: var(--_ar-compare-accent); }
+
+/* its name: the h3 it starts with, after its label if it has one (an h3 after a p is a heading
+   of its text); an h4 a small heading inside it (Pros, Cons); its lists closer to the text than
+   the slide's are; no margin before its first line or after its last */
+.layout-compare > .ar-body > :not([hidden]) > :is(h3:first-child, small:first-child + h3) {
+  margin: 0 0 .4em;
+  font-size: calc(var(--ar-title) * .5);
+  line-height: 1.15;
+}
+.layout-compare > .ar-body > :not([hidden]) > h4 {
+  margin: .5em 0 .1em;
+  font-size: .72em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--ar-muted);
+}
+.layout-compare > .ar-body > :not([hidden]) > :is(ul, ol) { margin: .1em 0 .5em; }
+.layout-compare > .ar-body > :not([hidden]) > :first-child,
+.layout-compare > .ar-body > :not([hidden]) > small:first-child + * { margin-top: 0; }
+.layout-compare > .ar-body > :not([hidden]) > :last-child { margin-bottom: 0; }
+/* a block placed with top / middle / bottom / center (utilities.css) straight in an option fills
+   the height left in it, as in the body, so it has room to place its content (a price at the
+   bottom) */
+.layout-compare > .ar-body > :not([hidden]) > :is(.top, .middle, .bottom, .center) { flex: 1 1 auto; min-height: 0; }
+
+/* its label: a small it starts with, on its top edge, in the middle of the band, where its
+   content starts across (its padding, in the option's em); out of the flow, so that every
+   option's name starts at the same height, label or not. Outlined on the backdrop (the slide's
+   background) on any option, on the accent on the recommended one */
+.layout-compare > .ar-body > :not([hidden]) > small:first-child {
+  position: absolute; z-index: 1;
+  top: calc(var(--_ar-compare-em) * var(--_ar-compare-band) / -2);
+  left: calc(var(--_ar-compare-em) * var(--_ar-compare-pad-x));
+  translate: 0 -50%;
+  max-width: calc(100% - 2 * var(--_ar-compare-em) * var(--_ar-compare-pad-x));
+  box-sizing: border-box;
+  padding: .3em .85em;
+  border-radius: 1em;
+  background: var(--_ar-compare-backdrop);
+  box-shadow: inset 0 0 0 .1em color-mix(in srgb, currentColor 30%, transparent);
+  font-size: .58em; font-weight: 700; line-height: 1.2; letter-spacing: .07em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.layout-compare > .ar-body > .recommended > small:first-child {
+  background: var(--_ar-compare-accent); color: var(--_ar-compare-accent-fg);
+  box-shadow: none;
+}
+
+/* the marker: a sign in a disc, on the left edge of every option with another in a column before
+   it, in the middle of the gap and of the options' height (on the line between columns, over
+   it), drawn by that option (so v-step reveals it with it). Its own text size; placed in the
+   option's em. A ring of the backdrop (the slide's background) parts it from the panels it
+   overlaps. none draws nothing */
+.layout-compare > .ar-body > :nth-child(n + 2 of :not([hidden], .ar-step-collapsed))::before {
+  content: var(--_ar-compare-marker);
+  position: absolute; z-index: 2;
+  top: 50%;
+  left: calc(-1 * (var(--_ar-compare-gap) / 2 + var(--_ar-compare-em) * var(--_ar-compare-edge)));
+  translate: -50% -50%;
+  box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  min-width: 2.1em; height: 2.1em; padding: 0 .55em;
+  border-radius: 1.05em;
+  background: var(--_ar-compare-accent); color: var(--_ar-compare-accent-fg);
+  box-shadow: 0 0 0 .2em var(--_ar-compare-backdrop);
+  font-family: var(--ar-font-heading, inherit);
+  font-size: .66em; font-weight: 700; line-height: 1;
+  white-space: nowrap;
+  opacity: var(--_ar-compare-between, 1);
+  transition: opacity var(--ar-step-duration) ease;
+}
+/* while the option in the column before an option waits for its step, that option's marker and
+   line wait with it (the option's own fade, base.css's, does not reach them: they are its
+   pseudo-elements, faded here the same way). The option before is the one ranked one less among
+   those in a column: up to the fourth */
+.layout-compare > .ar-body > :nth-child(1 of :not([hidden], .ar-step-collapsed)).ar-step-hidden ~ :nth-child(2 of :not([hidden], .ar-step-collapsed)),
+.layout-compare > .ar-body > :nth-child(2 of :not([hidden], .ar-step-collapsed)).ar-step-hidden ~ :nth-child(3 of :not([hidden], .ar-step-collapsed)),
+.layout-compare > .ar-body > :nth-child(3 of :not([hidden], .ar-step-collapsed)).ar-step-hidden ~ :nth-child(4 of :not([hidden], .ar-step-collapsed)) {
+  --_ar-compare-between: 0;
+}
+
+/* columns: plain columns (no fill, no corners, no padding at the sides, no edge), farther apart,
+   a line in the middle of the gap before every option with another in a column before it (drawn
+   by it, from the top of its band to its bottom, as the marker is); the recommended one's band
+   and name still in the accent */
+@container style(--ar-layout-compare-look: columns) {
+  .layout-compare > .ar-body {
+    --_ar-compare-gap: calc(var(--_ar-compare-gap-columns) * var(--_ar-zoom, 1));
+    --_ar-compare-fill: none;
+    --_ar-compare-radius: 0;
+    --_ar-compare-pad-x: 0;
+    --_ar-compare-pad-y: .85;
+    --_ar-compare-edge: 0;
+  }
+  .layout-compare > .ar-body > :not([hidden]) { padding-bottom: 0; }
+  .layout-compare > .ar-body > :nth-child(n + 2 of :not([hidden], .ar-step-collapsed))::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--_ar-compare-band) * -1em); bottom: 0;
+    left: calc(var(--_ar-compare-gap) / -2);
+    border-left: var(--_ar-compare-divider);
+    translate: -50% 0;
+    opacity: var(--_ar-compare-between, 1);
+    transition: opacity var(--ar-step-duration) ease;
+  }
+}

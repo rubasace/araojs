@@ -868,6 +868,68 @@
 }
 
 /**
+ * Pros and cons: a list whose bullets are a check or a cross, for what speaks for something and
+ * what speaks against it.
+ * On a plain `ul`: `pros` puts a check before each item, `cons` a cross, in the theme's colours
+ * for a gain and a cost (`--ar-pros-color`, `--ar-cons-color`: a sober green and red, mixed with
+ * the text colour so that they read on a light slide and on a dark one; on a section or an
+ * overlay slide its text colour, the marks' shapes telling them apart). The item's words carry the meaning; the
+ * mark is drawn, not said (a screen reader and the PDF's text have the words only), so the list
+ * says what it is in words: a heading before it ("Pros", "Cons", "What we gain"), or an
+ * `aria-label` when nothing on the slide says it (an option of `compare` holding both). Its text
+ * is any list's; the mark is an em of it, beside the item's first line, inside the item. In a
+ * side of `split` or an option of `compare`, or the side or the option itself.
+ * @example
+ * Slide(layout="split")
+ *   h2 Kubernetes, honestly
+ *   div
+ *     h3 Pros
+ *     ul.pros
+ *       li Scales by itself
+ *       li One way to deploy
+ *   div
+ *     h3 Cons
+ *     ul.cons
+ *       li A platform team to run it
+ * @class pros  on a list: a check before each item (`--ar-pros-color`); a heading before it, or its
+ *              `aria-label`, says what it is
+ * @class cons  on a list: a cross before each item (`--ar-cons-color`); a heading before it, or its
+ *              `aria-label`, says what it is
+ */
+/* The list: no marker of the browser's (a zero-width one, not none: WebKit drops the list role of
+   a list with none, and VoiceOver would not read it as a list) and no indent of its own; each
+   item is indented, by the mark and a gap, in its own padding. The mark: a glyph drawn in its
+   colour through its shape (an SVG mask, its stroke the mask's alpha), an em square in the item's
+   indent, at its start, centred on its first line (1lh: its line height). Placed in the item, not
+   in the list's padding: a layout's rule for its blocks (specificity (0,3,0) and more) wins over
+   the list's (0,2,1) when the list is one of them (an option of compare, its padding; a
+   right-hand side of split, the half gap its divider takes), and the mark stays inside whatever
+   padding the list ends up with. It is a picture, not text: nothing to read, to copy, or in a
+   PDF. Its colour is read on each item (--_ar-pros-mark), so one set on an item counts */
+.ar-slide :is(ul, ol):is(.pros, .cons) {
+  list-style: "\200B";
+  padding-inline-start: 0;
+}
+.ar-slide :is(ul, ol):is(.pros, .cons) > li { position: relative; padding-inline-start: 1.4em; }
+.ar-slide :is(ul, ol):is(.pros, .cons) > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0; top: calc((1lh - 1em) / 2);
+  width: 1em; height: 1em;
+  background: var(--_ar-pros-mark);
+  -webkit-mask: var(--_ar-pros-glyph) center / contain no-repeat;
+  mask: var(--_ar-pros-glyph) center / contain no-repeat;
+}
+.ar-slide :is(ul, ol).pros > li {
+  --_ar-pros-mark: var(--ar-pros-color);
+  --_ar-pros-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+.ar-slide :is(ul, ol).cons > li {
+  --_ar-pros-mark: var(--ar-cons-color);
+  --_ar-pros-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+}
+
+/**
  * On a Slide: where its body sits, and its footer, whatever the theme and the layout say.
  * The body starts at the top on every slide (`--ar-body-align`, which a theme or a layout may
  * change); these place it on one slide. The footer is the Deck's `#footer`, shown by the default

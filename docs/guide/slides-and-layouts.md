@@ -9,7 +9,8 @@ slide's attributes too ([Layout parameters](#layout-parameters)). Every prop and
 ## Layouts
 
 `default` (a content slide), `cover`, `section`, `split` (two sides under the title), `grid`
-(blocks in balanced rows: features, pillars, logos), `quote`, `statement` (one phrase or figure,
+(blocks in balanced rows: features, pillars, logos), `compare` (two or three options side by side,
+one of them recommended; a before and an after), `quote`, `statement` (one phrase or figure,
 huge), `overlay` (text over a full-slide `Background`), `caption` (one picture and its caption)
 and `image-left` / `image-right` (a full-height, edge-to-edge picture beside the text). Each is
 one CSS file of the library; the full table, and the tokens each one reads:
@@ -121,6 +122,96 @@ Deck
 <!-- /example -->
 
 ![The grid example](../assets/shots/features.png)
+
+Options to choose between, side by side: in a `compare` slide each child of the body is an option,
+the `h3` it starts with its name, then what it is (a `p`, a list: `ul.pros` and `ul.cons`, a
+check or a cross before each item, [Pros and cons](../reference/components.md#utility-classes)).
+Two or three, one column each, as tall as the tallest, from the top under the title; with three or
+more their text is a step smaller. `.recommended` on one marks it: its edge, a band along its top
+and its name in the accent. Say it in words too: a `small` the option starts with, before its
+name, is its label, drawn on its top edge (`small Recommended`, `small Our pick`; on another
+option, outlined: `small Today`). The words are the deck's, in the talk's language: the layout
+writes none. `marker` draws a sign between two options, in a disc: a CSS string, its quotes inside
+the attribute's (`marker="'vs'"`; default `none`); with three options, between each two.
+`marker="vs"`, without them, is no CSS string, and draws nothing.
+
+<!-- example:compare -->
+
+```vue
+<template lang="pug">
+Deck
+  Slide(layout="compare" marker="'vs'")
+    h2 Build or buy
+    div
+      h3 Build
+      p.muted In-house, on our own stack
+      ul.pros(aria-label="Pros")
+        li Fits our process exactly
+      ul.cons(aria-label="Cons")
+        li Six months to a first release
+        li A team to keep it running
+    div.recommended(v-step="2")
+      small Recommended
+      h3 Buy
+      p.muted A product, configured for us
+      ul.pros(aria-label="Pros")
+        li Live next quarter
+        li Upgrades are the vendor's
+      ul.cons(aria-label="Cons")
+        li A licence per seat
+</template>
+```
+
+<!-- /example -->
+
+![The compare example, at its last step](../assets/shots/compare.png)
+
+A before and an after is two options and an arrow, `marker="'→'"`: no other layout. `look`
+draws the options `panels`, each on a surface (the default), or `columns`, plain columns with a
+line between them (`divider`, a CSS border, changes it; `none` for none). `columns` sets their
+widths (`2fr 1fr`), `gap` the space between them (a length: `96px`, `3em`, not a percentage,
+which the marker and the line, placed from an option, would read as a share of its width),
+`accent` the colour of the recommended option and of the marker (default `--ar-accent`),
+`accent-fg` the text on it. `backdrop` fills the label of an option that is not the
+recommended one and the ring that parts the marker from the panels: the slide's background,
+`--ar-bg`, by default; over a `Background` picture it would be a patch of that colour, so give
+it a colour of the picture, or `transparent`.
+
+```pug
+Slide(layout="compare" look="columns" marker="'→'")
+  h2 The migration
+  div
+    small Today
+    h3 One monolith
+    ul
+      li One deploy a week, all of it
+      li Forty minutes to build
+  div.recommended(v-step="2")
+    small Next year
+    h3 Twelve services
+    ul
+      li Each team ships on its own
+      li Five minutes to build
+```
+
+- An option is any element (a `div`, a `section`). Its name is the `h3` it starts with, after
+  its label: an `h3` after a `p` is a heading of its text. An `h4` in it is a small heading of
+  its own (`h4 Pros` before its `ul.pros`), and a block with `.bottom` in it sits at its bottom
+  (a price under the text, level with the others').
+- `v-step` on an option reveals it, the marker before it with it. The marker, and the line in
+  `columns`, stand between two options shown: while the option before one waits for its step,
+  they wait too, so revealing out of order (the third before the second) shows no sign beside an
+  empty column. An option with `v-step.collapse` takes no column until it shows, and the first
+  option shown draws none. How many options make the text smaller counts every option written,
+  shown or not: the size stays the same from step to step.
+- `.recommended` is drawn, the label said: a screen reader and the PDF's text read the label's
+  words, not the band; a screen reader reads the marker's sign too, before the option it stands
+  beside ("vs", "right arrow"). Its text and the marker's are `accent-fg` on `accent`: a theme whose
+  `--ar-accent-fg` is faint on its accent sets `--ar-layout-compare-accent-fg` (`aurora` does).
+- `Slide.fit` and the scales shrink it whole, the gap, the label and the marker with the text.
+  `Slide.middle` centres the options in the space under the title.
+- It is drawn left to right, as `split`'s divider is: the label at an option's left, the marker and
+  the line on its left edge.
 
 A quotation (two `p`, the quote then its author, work too) and a statement, a phrase or a figure
 that is the slide (a `p` first works too, without a name in the jump menu):
@@ -676,6 +767,11 @@ declare module 'araojs' {
 ## Lists and tables
 
 - Lists: `--ar-list-gap` is the space between items (default `0`).
+- Pros and cons: `ul.pros` puts a check before each item, `ul.cons` a cross, in a sober green and
+  red (`--ar-pros-color`, `--ar-cons-color`; on a section or an overlay slide its text colour). The mark is
+  drawn, the words carry the meaning: put a heading before the list that says what it is
+  ("Pros", "Cons"), or an `aria-label` on it (`ul.pros(aria-label="Pros")`) where nothing on the
+  slide says it ([Utility classes](../reference/components.md#utility-classes)).
 
 ### Tables
 
