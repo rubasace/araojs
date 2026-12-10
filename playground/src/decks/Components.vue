@@ -227,6 +227,13 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     Notes
       p B: four StatCards in .cols-4; latency and time to restore have good="down". Four cards take .text-sm.
 
+  Slide.middle
+    h2 Deltas, below
+    .cols-4.text-sm
+      StatCard(v-for="k in belowDeltas" :key="k.label" :class="[cardClass, ruleOn('left')]" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
+    Notes
+      p Lab slide, the same in A and B: the delta below (no delta-* class, the library's default) whatever the board's Stat delta says: a rise for the better (green, up), a fall for the better (good="down": green, down), a rise for the worse (good="down": red, up), and no delta. The colours are --ar-stat-good and --ar-stat-bad (--ar-success, --ar-danger by default), a theme's to retune.
+
   Slide(v-if="plain")
     h2 Two numbers for the board
     ul
@@ -840,6 +847,12 @@ const reliability = [
   { value: '120', unit: 'ms', label: 'p95 latency', delta: '−42 ms', good: 'down' },
   { value: '48', label: 'Deploys a day', delta: '+31' },
   { value: '18', unit: 'min', label: 'Time to restore', delta: '−9 min', good: 'down' },
+]
+const belowDeltas = [
+  { value: '€4.2M', label: 'Revenue', delta: '+18%', caption: 'year on year' },
+  { value: '72', unit: 'ms', label: 'p95 latency', delta: '−40%', good: 'down', caption: 'vs Q2' },
+  { value: '2.1', unit: '%', label: 'Monthly churn', delta: '+1.2 pt', good: 'down', caption: 'vs Q2' },
+  { value: '48', label: 'Deploys a day', caption: 'last 30 days' },
 ]
 const pair = [
   { value: '€2.1M', label: 'Saved this year', delta: '+€0.6M', caption: 'vs plan' },
