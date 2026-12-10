@@ -135,8 +135,8 @@ Deck
           td {{ z.name }}
           td {{ z.what }}
 
-  //- tables: plain HTML, the classes of utilities.css (Tables). A feature matrix: marks, a
-  //- highlighted column, a caption as its source line
+  //- tables: plain HTML, set already (bands, rounded corners), the classes of utilities.css
+  //- (Tables). A feature matrix: marks, a highlighted column, a caption as its source line
   Slide
     h2 Plans compared
     table.highlight-3
@@ -175,10 +175,11 @@ Deck
           td.yes Yes
 
   //- the marks alone: their words kept for a screen reader in a span.visually-hidden (unseen; the
-  //- PDF's text has only what is drawn, so the words above are the ones to write when it matters)
+  //- PDF's text has only what is drawn, so the words above are the ones to write when it matters),
+  //- the table raised above the slide
   Slide
     h2 Plans compared, marks alone
-    table.boxed.highlight-3
+    table.elevated.highlight-3
       thead
         tr
           th Feature
@@ -231,11 +232,10 @@ Deck
           td(v-for="(q, i) in totals" :key="i") {{ q.toFixed(1) }}
           td +17%
 
-  //- the variants, one slide each: a class on the table (lined is the look with no class)
-  Slide(v-for="v in tableVariants" :key="v")
+  //- tighter cells, raised: compact and elevated on the table
+  Slide
     h2 Pipeline by stage
-    h3 table.{{ v.split(' ').join('.') }}
-    table.num(:class="v")
+    table.num.compact.elevated
       caption Source: CRM, open and closed deals this quarter.
       thead
         tr
@@ -317,8 +317,6 @@ const revenue = [
   { region: 'APAC', quarters: [1.8, 2.0, 2.3, 2.9], yoy: '+31%' },
 ]
 const totals = [0, 1, 2, 3].map((i) => revenue.reduce((sum, r) => sum + r.quarters[i], 0))
-
-const tableVariants = ['lined', 'striped', 'boxed', 'minimal', 'boxed compact']
 
 const zones = [
   { name: 'Header', what: 'The heading the slide starts with, and its subtitle' },

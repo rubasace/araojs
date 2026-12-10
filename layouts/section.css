@@ -44,14 +44,16 @@
   /* a table on it the same: what a table draws in the accent (the marks of yes and partial, a
      highlight, a highlighted column's header) in its text colour, its header in its muted text
      (set below; a theme may give the header the text's or the accent's colour, made for --ar-bg),
-     and table.boxed's card, made from the page's colour elsewhere, a tint of it, under which its text
-     stays legible */
+     and its bands, made from the page's text colour elsewhere, a tint of its own. An elevated
+     table keeps the theme's colours, on a sheet of the theme's background (--ar-elevated-surface:
+     none on a slide in the theme's colours) */
   --ar-table-head-color: var(--ar-muted);
   --ar-table-yes: currentColor;
   --ar-table-partial: currentColor;
   --ar-table-highlight: color-mix(in srgb, currentColor 16%, transparent);
   --ar-table-highlight-color: currentColor;
-  --ar-table-surface: color-mix(in srgb, currentColor 10%, transparent);
+  --ar-table-stripe: color-mix(in srgb, currentColor 8%, transparent);
+  --ar-elevated-surface: var(--_ar-theme-bg);
   /* its muted text (.muted, and whatever reads --ar-muted in it: a table's head) is its text
      colour dimmed, as overlay's is: the theme's --ar-muted is a grey made for --ar-bg, illegible
      on the accent. At 85 % it keeps 4.5:1 on every built-in theme whose own text on its section

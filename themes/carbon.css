@@ -22,7 +22,6 @@
   --ar-title-color: var(--ar-fg);
 
   --ar-table-head-color: var(--ar-accent);
-  --ar-table-border: 2px solid rgb(241 241 243 / .12);
   --ar-table-stripe: rgb(241 241 243 / .035);
 
   --ar-code-theme: github-dark-high-contrast;

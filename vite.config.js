@@ -39,7 +39,7 @@ function keepImportMeta() {
 // too, so that the guard cannot go stale unseen.
 const CSS_ORDER = [
   [':where(.ar-img)', ':where(.cols, .cols-2, .cols-3, .cols-4, .rows) > *', 'an Img in the columns or rows of the utility classes clips overflow-x like their other children'],
-  [':where(.ar-slide table)', ':where(.ar-slide table.boxed)', "the table classes win over a plain table's look (Slide.vue), at the same zero specificity"],
+  [':where(.ar-slide table)', ':where(.ar-slide table.compact)', "the table classes win over a plain table's look (Slide.vue), at the same zero specificity"],
   ['.ar-snippet-line', '[data-ar-slide] *', "the step fade wins over Snippet's own transitions"],
   ['.ar-snippet-tx', '[data-ar-slide] *', "the step fade wins over Snippet's own transitions"],
 ]

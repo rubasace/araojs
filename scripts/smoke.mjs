@@ -1472,7 +1472,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
 
   // The slides of the deck, on the playground's. A slide of the project's own (WrappedSlide,
   // src/slides/WrappedSlide.vue: a component that renders a Slide, the deck's content passed on
-  // through its slot) is a slide like the others: in its place (right after the last table variant,
+  // through its slot) is a slide like the others: in its place (right after the last table slide,
   // "Pipeline by stage", right before "Icons"), its heading the title of its header and its name in
   // the jump list, at its number; its two steps walked (#/n/1, #/n/2, then the next slide); a page
   // per step in the export's book. And Agenda (on the playground's two slides of the default layout
