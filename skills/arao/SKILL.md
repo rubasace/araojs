@@ -98,6 +98,12 @@ Do:
   a gap, `.top` / `.middle` / `.bottom` / `.center` to place content, `.gap-sm` / `.gap-lg`,
   `.text-sm` / `.text-lg` / `.text-xl`, `.accent`, `.muted`, `.highlight`. A `Snippet` (or an `Img`
   that should fill) inside columns needs `.grow` on them: they are as tall as their content.
+- Put one block's content on a surface with `.card` (a feature, a plan, a person): straight in
+  `.cols-3` (cards of a row equally tall), as a side of `split` or a block of `grid` (a `div.card`
+  each), its first heading the card's; `.outlined`, `.elevated` (default flat), and `.accent` for
+  the one that stands out (the recommended plan). A label on a pill is `span.badge` (`.accent`,
+  `.outlined`), in a heading, in text, in a cell, or straight in a card above its heading:
+  `span.badge.accent Recommended`. Their look is the theme's; no CSS.
 - Give a slide only its layout's zones as named templates (`template(#image)` on `image-*`;
   `#title` on any): another name is not placed, and fails `vue-tsc`. The other layouts read the
   body's children: `split`'s two sides, `grid`'s blocks, each a `div`.

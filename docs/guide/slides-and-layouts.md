@@ -87,8 +87,9 @@ Slide(layout="section")
 A grid of blocks: each child of the body is a block (a picture or an `Icon` first, drawn at one
 size, then its `h3` and a muted `p`), in rows balanced by how many there are (4 as 2 + 2, 5 as
 3 + 2, 7 as 4 + 3, 9 as 3 + 3 + 3…), the last one centred; `columns="4"` fixes the count,
-`rows="2"` the rows, `cards` gives each block a background, `align="start"` lines their content
-up on the left. A block's parts are found at any depth in it (a link around them, a component of
+`rows="2"` the rows, `cards` gives each block a background (a block written as a `div.card` has a
+card's look instead, its padding, edge or shadow: [Cards and badges](composition.md#cards-and-badges)),
+`align="start"` lines their content up on the left. A block's parts are found at any depth in it (a link around them, a component of
 your own), its picture when it comes first. Past
 eight blocks, keep each short (an icon, a title and a one-line description): the blocks get
 smaller as they grow in number (the pictures from nine on; the padding, the gap and the text too

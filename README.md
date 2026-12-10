@@ -125,8 +125,8 @@ says where you are.
 
 A cover, a split, a grid of features, a quote, a statement, text over a picture, a picture and
 its caption, a section: one prop each, plain HTML inside, no CSS; an agenda that follows the
-talk, one component. Inside a block, a few utility classes (columns, a row, a stack, sizes, the
-accent) read the theme's tokens. A layout of your own is one CSS file in `src/layouts`.
+talk, one component. Inside a block, a few utility classes (columns, a row, a stack, cards and
+badges, sizes, the accent) read the theme's tokens. A layout of your own is one CSS file in `src/layouts`.
 
 [Layouts](docs/guide/slides-and-layouts.md) · [Composition](docs/guide/composition.md)
 

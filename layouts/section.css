@@ -2,8 +2,9 @@
  * A divider between the parts of a talk.
  * Its content centred both ways, on the accent; its title larger; the deck's footer hidden. Its
  * title, its subtitle, its footer, an `Agenda` and what a table draws in the accent (its marks, a
- * highlight) take its text colour, and its muted text (`.muted`) that colour dimmed. Its title
- * is an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
+ * highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
+ * badges on it are drawn in its text colour where they would be in the accent. Its title is an
+ * `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
  * @example
  * Slide(layout="section")
  *   h1 Why a framework?
@@ -62,6 +63,15 @@
      text's). Its colour, not currentColor, so muted inside muted is no dimmer. A theme still sets
      it for .layout-section */
   --ar-muted: color-mix(in srgb, var(--_ar-section-fg) 85%, transparent);
+  /* cards and badges on it (utilities.css) are drawn in its text colour where they would be in the
+     accent, which is its background (an accent card's heading, edge and fill, the Icon first in a
+     card, an accent badge's fill, an outlined accent badge's edge and text), and an accent badge's
+     text, on that colour, is its background. A card (raised by default) or an elevated table keeps
+     the theme's colours, on a sheet of the theme's background (--ar-elevated-surface, above). A theme still sets them for .layout-section: one whose sections show a
+     picture or a gradient over their background sets the badge's text (aurora) */
+  --ar-card-accent: var(--_ar-section-fg);
+  --ar-badge-accent: var(--_ar-section-fg);
+  --ar-badge-accent-color: var(--_ar-section-bg);
   /* no header band on a section: its title is part of the centred group */
   --ar-header-height: auto;
 }
