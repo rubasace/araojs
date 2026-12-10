@@ -13,6 +13,7 @@
 <template lang="pug">
 Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   ProgressBar
+  BackgroundPattern(v-if="v.pattern !== 'off'" :type="v.pattern" :density="v.patternDense ? 1.8 : 1")
   template(#footer="{ number, total }")
     span Arao · Components that look finished
     span {{ number }} / {{ total }}
@@ -636,14 +637,13 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       .card(:class="cardClass")
         span.badge(:class="v.badge") Monolith
         p One release train for every team
-    div.recommended
-      small Proposed
+    div
       h3 Next year
-      .card(:class="cardClass")
+      .card.accent(:class="cardClass")
         span.badge.accent(:class="v.badge") Services
         p Each team ships when it is ready
     Notes
-      p Lab slide, the same in A and B: compare's panels (look="panels" whatever the board says) with a card in each. The card takes the corners left inside the panel; in columns, which have no corners, it keeps its own.
+      p Lab slide, the same in A and B: compare's panels (look="panels") with a card in each, the one to pick an accent card. The card takes the corners left inside the panel; in columns, which have no corners, it keeps its own.
 
   //- ---------------------------------------------------------------- closing
   Slide(layout="cover")
@@ -657,7 +657,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
 
 <script setup>
 import { computed } from 'vue'
-import { ProgressBar } from 'araojs'
+import { BackgroundPattern, ProgressBar } from 'araojs'
 import VariantPanel from '../board/VariantPanel.vue'
 import { useVariants } from '../board/variants.js'
 
@@ -679,6 +679,7 @@ const decisions = [
   { key: 'callout', title: 'Callout', hint: 'ring: the Sidevoice alert', recommended: 'tint', options: ['tint', 'ring', 'outlined'], toggles: [{ key: 'calloutRule', label: 'rule', default: true, recommended: true }] },
   { key: 'calloutIcon', title: 'Callout icon', root: true, recommended: 'centred', options: ['top', 'centred'] },
   { key: 'process', title: 'Process', recommended: 'circles', options: ['circles', 'chevrons'] },
+  { key: 'pattern', title: 'Background pattern', hint: 'the BackgroundPattern addon: shapes on the edges of every slide, from a seed, in A and B', default: 'off', options: ['off', 'blobs', 'lines', 'dots', 'shapes'], toggles: [{ key: 'patternDense', label: 'dense' }] },
 ]
 const board = useVariants('arao-board:components', decisions)
 const v = board.state

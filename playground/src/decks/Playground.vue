@@ -503,7 +503,8 @@ Deck
         strong {{ s.name }}
         p {{ s.what }}
 
-  //- options side by side (layouts/compare.css): the recommended one marked, a sign between them;
+  //- options side by side (layouts/compare.css): the one to pick said by a badge over its name, a
+  //- sign between them;
   //- pros and cons, lists with a check or a cross (utilities.css), said by their aria-label
   Slide(layout="compare" marker="'vs'")
     h2 Build or buy
@@ -516,8 +517,8 @@ Deck
       ul.cons(aria-label="Cons")
         li Six months to a first release
         li A team to keep it running
-    div.recommended(v-step="2")
-      small Recommended
+    div(v-step="2")
+      span.badge.accent Recommended
       h3 #[Icon(name="lucide:shopping-cart")] Buy
       p.muted A product, configured for us
       ul.pros(aria-label="Pros")
@@ -531,21 +532,21 @@ Deck
   Slide(layout="compare" look="columns" marker="'→'")
     h2 The migration
     div
-      small Today
+      p.kicker Today
       h3 One monolith
       ul
         li One deploy a week, all of it
         li One database for everything
         li Forty minutes to build
-    div.recommended(v-step="2")
-      small Next year
+    div(v-step="2")
+      p.kicker Next year
       h3 Twelve services
       ul
         li Each team ships on its own
         li A database per service
         li Five minutes to build
 
-  //- three options: their text a step smaller, the middle one recommended
+  //- three options: their text a step smaller, the middle one an accent card with a badge
   Slide(layout="compare")
     h2 Three ways out of the monolith
     div
@@ -553,8 +554,8 @@ Deck
       p Start again, switch over in one go.
       ul.cons(aria-label="Cons")
         li A year with nothing to show
-    div.recommended
-      small Our pick
+    .card.accent
+      span.badge.accent Our pick
       h3 Strangle
       p Replace it piece by piece, behind one facade.
       ul.pros(aria-label="Pros")
@@ -581,8 +582,7 @@ Deck
         li A lot to learn
         li Overkill for three services
 
-  //- a badge as an option's label (on its top edge, in the badge's own fill) and a kicker over
-  //- its name: the h3 after them is still the option's name
+  //- a badge and a kicker over an option's name: the h3 after them is still the option's name
   Slide(layout="compare" marker="'vs'")
     h2 Where the orders go
     div
@@ -593,7 +593,7 @@ Deck
         li No schema to migrate
       ul.cons(aria-label="Cons")
         li Joins written by hand
-    div.recommended(v-step="2")
+    div(v-step="2")
       span.badge.accent Recommended
       p.kicker Option B
       h3 Postgres

@@ -109,19 +109,17 @@ export interface LibraryLayouts {
   /**
    * Options side by side, to choose between: two or three, each headed by its name.
    *
-   * Each child of the body is an option: the `h3` it starts with its name (after its label and a
-   * kicker, if it has them), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
-   * against it, an `h4` before a list a small heading of its own). One column each, as tall as the
+   * Each child of the body is an option: the `h3` it starts with its name (after a `.kicker` or a
+   * `.badge`, if it has one), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what
+   * speaks for it and against it, an `h4` before a list a small heading of its own). One column each, as tall as the
    * tallest, under the title (`Slide.middle` centres them in the space left); with three or more,
    * their text is a step smaller (every option written counts, revealed or not: the size stays the
    * same from step to step). An option's content runs from its top, centred across (`align="start"`
    * puts it at its start): its text centred, a list a block in the middle with its items at their
-   * start, a table and a card as wide as the option, each in its own alignment. `.recommended` on one marks it: its edge, a band along its top and its
-   * name in the accent. Say it in words too: a `small` it starts with, before its name
-   * (`small Recommended`), is its label, drawn on its top edge (on the accent on the recommended
-   * one, outlined on another: `small Today`); a `.badge` it starts with is its label too, on that
-   * edge in the badge's own fill (`span.badge.accent Recommended`); the words are yours, in the
-   * talk's language. A `.kicker` before its name is a line over it. Between
+   * start, a table and a card as wide as the option, each in its own alignment. The one to pick is
+   * said by what is in it, as anywhere: a `.card.accent` as the option, a `span.badge.accent` over
+   * its name (on the card's edge: `.badge.pin`), in words of the talk's language; compare draws no
+   * mark of its own. A `.kicker` before its name is a line over it. Between
    * two options, `marker` draws a sign in a disc of one size, centred on the gap and on the row of
    * options, whatever their heights: a CSS string, its quotes inside the attribute's
    * (`marker="'vs'"`; `marker="vs"` is no string, and draws nothing), short (two or three letters);
@@ -133,18 +131,15 @@ export interface LibraryLayouts {
    * line one has and another has not leaves the rest level. Write each option as an element (a `div`, a `section`); `v-step` on one reveals
    * it, the marker before it with it: the marker and the line between two options show while both
    * do (one with `v-step.collapse` takes no column until it shows). Drawn left to right, as
-   * `split`'s divider is: the label at an option's left, the marker and the line on its left edge.
+   * `split`'s divider is: the marker and the line on an option's left edge.
    *
    * Parameters (attributes):
-   * - `accent`: the colour of the recommended option's edge, band, name and label, and of the
-   *   marker's disc (default `--ar-accent`)
-   * - `accent-fg`: the text on it: the recommended option's label, the marker (default
-   *   `--ar-accent-fg`)
+   * - `accent`: the marker's disc (default `--ar-accent`)
+   * - `accent-fg`: the marker's sign, on it (default `--ar-accent-fg`)
    * - `align`: one of `center`, `start`: an option's content across: `center` (default) or
    *   `start`; its own in an option's `style` (`style="--ar-layout-compare-align: start"`)
-   * - `backdrop`: the fill of the label of an option that is not the recommended one, and of the
-   *   ring that parts the marker from the panels (default `--ar-bg`, the slide's background;
-   *   over a `Background` picture, a colour of it, or `transparent`)
+   * - `backdrop`: the ring that parts the marker from the panels (default `--ar-bg`, the slide's
+   *   background; over a `Background` picture, a colour of it, or `transparent`)
    * - `columns`: the options' widths, left to right, as CSS grid columns (default one equal
    *   column each)
    * - `divider`: in `columns`, the line between them, as a CSS border (default a hairline in the
@@ -167,8 +162,8 @@ export interface LibraryLayouts {
    *       li Fits our process
    *     ul.cons(aria-label="Cons")
    *       li Six months to a first release
-   *   div.recommended(v-step="2")
-   *     small Recommended
+   *   .card.accent(v-step="2")
+   *     span.badge.accent Recommended
    *     h3 Buy
    *     ul.pros(aria-label="Pros")
    *       li Live next quarter
@@ -180,19 +175,17 @@ export interface LibraryLayouts {
     /**
      * Options side by side, to choose between: two or three, each headed by its name.
      *
-     * Each child of the body is an option: the `h3` it starts with its name (after its label and a
-     * kicker, if it has them), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
-     * against it, an `h4` before a list a small heading of its own). One column each, as tall as the
+     * Each child of the body is an option: the `h3` it starts with its name (after a `.kicker` or a
+     * `.badge`, if it has one), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what
+     * speaks for it and against it, an `h4` before a list a small heading of its own). One column each, as tall as the
      * tallest, under the title (`Slide.middle` centres them in the space left); with three or more,
      * their text is a step smaller (every option written counts, revealed or not: the size stays the
      * same from step to step). An option's content runs from its top, centred across (`align="start"`
      * puts it at its start): its text centred, a list a block in the middle with its items at their
-     * start, a table and a card as wide as the option, each in its own alignment. `.recommended` on one marks it: its edge, a band along its top and its
-     * name in the accent. Say it in words too: a `small` it starts with, before its name
-     * (`small Recommended`), is its label, drawn on its top edge (on the accent on the recommended
-     * one, outlined on another: `small Today`); a `.badge` it starts with is its label too, on that
-     * edge in the badge's own fill (`span.badge.accent Recommended`); the words are yours, in the
-     * talk's language. A `.kicker` before its name is a line over it. Between
+     * start, a table and a card as wide as the option, each in its own alignment. The one to pick is
+     * said by what is in it, as anywhere: a `.card.accent` as the option, a `span.badge.accent` over
+     * its name (on the card's edge: `.badge.pin`), in words of the talk's language; compare draws no
+     * mark of its own. A `.kicker` before its name is a line over it. Between
      * two options, `marker` draws a sign in a disc of one size, centred on the gap and on the row of
      * options, whatever their heights: a CSS string, its quotes inside the attribute's
      * (`marker="'vs'"`; `marker="vs"` is no string, and draws nothing), short (two or three letters);
@@ -204,18 +197,15 @@ export interface LibraryLayouts {
      * line one has and another has not leaves the rest level. Write each option as an element (a `div`, a `section`); `v-step` on one reveals
      * it, the marker before it with it: the marker and the line between two options show while both
      * do (one with `v-step.collapse` takes no column until it shows). Drawn left to right, as
-     * `split`'s divider is: the label at an option's left, the marker and the line on its left edge.
+     * `split`'s divider is: the marker and the line on an option's left edge.
      *
      * Parameters (attributes):
-     * - `accent`: the colour of the recommended option's edge, band, name and label, and of the
-     *   marker's disc (default `--ar-accent`)
-     * - `accent-fg`: the text on it: the recommended option's label, the marker (default
-     *   `--ar-accent-fg`)
+     * - `accent`: the marker's disc (default `--ar-accent`)
+     * - `accent-fg`: the marker's sign, on it (default `--ar-accent-fg`)
      * - `align`: one of `center`, `start`: an option's content across: `center` (default) or
      *   `start`; its own in an option's `style` (`style="--ar-layout-compare-align: start"`)
-     * - `backdrop`: the fill of the label of an option that is not the recommended one, and of the
-     *   ring that parts the marker from the panels (default `--ar-bg`, the slide's background;
-     *   over a `Background` picture, a colour of it, or `transparent`)
+     * - `backdrop`: the ring that parts the marker from the panels (default `--ar-bg`, the slide's
+     *   background; over a `Background` picture, a colour of it, or `transparent`)
      * - `columns`: the options' widths, left to right, as CSS grid columns (default one equal
      *   column each)
      * - `divider`: in `columns`, the line between them, as a CSS border (default a hairline in the
@@ -238,8 +228,8 @@ export interface LibraryLayouts {
      *       li Fits our process
      *     ul.cons(aria-label="Cons")
      *       li Six months to a first release
-     *   div.recommended(v-step="2")
-     *     small Recommended
+     *   .card.accent(v-step="2")
+     *     span.badge.accent Recommended
      *     h3 Buy
      *     ul.pros(aria-label="Pros")
      *       li Live next quarter
@@ -249,14 +239,13 @@ export interface LibraryLayouts {
      */
     layout?: 'compare'
     /**
-     * the colour of the recommended option's edge, band, name and label, and of the marker's disc
-     * (default `--ar-accent`)
+     * the marker's disc (default `--ar-accent`)
      *
      * `--ar-layout-compare-accent`
      */
     accent?: string
     /**
-     * the text on it: the recommended option's label, the marker (default `--ar-accent-fg`)
+     * the marker's sign, on it (default `--ar-accent-fg`)
      *
      * `--ar-layout-compare-accent-fg`
      */
@@ -269,9 +258,8 @@ export interface LibraryLayouts {
      */
     align?: 'center' | 'start'
     /**
-     * the fill of the label of an option that is not the recommended one, and of the ring that
-     * parts the marker from the panels (default `--ar-bg`, the slide's background; over a
-     * `Background` picture, a colour of it, or `transparent`)
+     * the ring that parts the marker from the panels (default `--ar-bg`, the slide's background;
+     * over a `Background` picture, a colour of it, or `transparent`)
      *
      * `--ar-layout-compare-backdrop`
      */
