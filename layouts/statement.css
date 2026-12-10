@@ -60,6 +60,10 @@
 .layout-statement:not(:has(> .ar-header)) > .ar-body > :nth-child(1 of :not([hidden], .kicker)) { margin-bottom: calc(var(--_ar-statement-gap) * var(--_ar-zoom, 1)); }
 /* the rest: small, muted */
 .layout-statement > .ar-header > .ar-subtitle { text-align: inherit; }
+/* a kicker above the statement (utilities.css): placed as the statement is, as its title, not
+   where a theme's --ar-title-align puts other titles */
+.layout-statement > .ar-header > .kicker { text-align: inherit; }
+.layout-statement > .ar-header > .kicker.pill { align-self: auto; }
 .layout-statement > .ar-body > :not(:nth-child(1 of :not([hidden], .kicker))),
 .layout-statement > .ar-header ~ .ar-body > * {
   color: var(--ar-muted);

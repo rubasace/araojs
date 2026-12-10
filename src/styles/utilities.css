@@ -317,8 +317,9 @@
  *   h1 Architecture
  * @class kicker  a short line above a title: small, bold, spaced out, in capitals and in the
  *                accent (`--ar-kicker-*`); right before the slide's title, part of its header
- * @class pill    on a `kicker`: on a tinted pill, as wide as its words (`--ar-kicker-pill-bg`)
- * @class line    on a `kicker`: a short rule before its words, in its colour
+ * @class pill    on a `kicker`: on a pill tinted with its text's colour, as wide as its words
+ *                (`--ar-kicker-pill-bg`, `--ar-kicker-pill-color`)
+ * @class line    on a `kicker`: a short rule before its words, in its text's colour
  *                (`--ar-kicker-line-color`)
  */
 /* its gap to the title under it (in a stack or a row, theirs instead), and its look: !important
@@ -336,22 +337,30 @@
   text-transform: var(--ar-kicker-case) !important;
   color: var(--_ar-kicker-color) !important;
 }
+/* in the header, its text aligned as the title's is (--ar-title-align: start, center, end; its
+   default, match-parent, as the slide's text, as the title) */
+.ar-slide > .ar-header > .kicker { text-align: var(--ar-title-align); }
 /* the pill: as wide as its words (never wider than its box), padded in its own size, its corners
    round (--ar-kicker-radius, more than half its height). The space the letter-spacing leaves after
-   the last letter is matched before the first (text-indent), so that the words sit in its middle */
+   the last letter is matched before the first (text-indent), so that the words sit in its middle.
+   Its text a shade toward the text around it (--ar-kicker-pill-color: tokens.css), its fill a tint
+   of that text (--ar-kicker-pill-bg: currentColor, so p.kicker.pill.muted is muted on a muted
+   tint) */
 .ar-slide .kicker.pill { width: fit-content; max-width: 100%; box-sizing: border-box; padding: .3em .8em; text-indent: var(--ar-kicker-tracking); }
-.ar-slide :where(.kicker.pill) { background: var(--_ar-kicker-pill-bg) !important; border-radius: var(--ar-kicker-radius); }
+.ar-slide :where(.kicker.pill) { color: var(--_ar-kicker-pill-color) !important; background: var(--ar-kicker-pill-bg) !important; border-radius: var(--ar-kicker-radius); }
 /* as wide as its words, it is placed across as the title's text is: in the header, as a theme's
    --ar-title-align says (start, center, end; its default, match-parent, is no place: at the
    start), and in the middle on a centred slide (a section's and an overlay's: their layouts) */
 .ar-slide > .ar-header > .kicker.pill { align-self: var(--ar-title-align); }
 .ar-slide.center .kicker.pill { margin-inline: auto; }
 /* the line: a rule before its first word, --ar-kicker-line-width long, on the middle of its
-   capitals; a line box's piece of text, it follows the text's alignment */
+   capitals; a line box's piece of text, it follows the text's alignment. In its text's colour
+   (--ar-kicker-line-color: currentColor, read on the rule, whose colour is the kicker's), so that
+   p.kicker.line.muted is muted, rule and all */
 .ar-slide .kicker.line::before {
   content: "";
   display: inline-block; vertical-align: .3em;
   width: var(--ar-kicker-line-width); height: .12em;
   margin-inline-end: .6em;
-  background: var(--_ar-kicker-line-color);
+  background: var(--ar-kicker-line-color);
 }

@@ -50,11 +50,11 @@
      text's). Its colour, not currentColor, so muted inside muted is no dimmer. A theme still sets
      it for .layout-section */
   --ar-muted: color-mix(in srgb, var(--_ar-section-fg) 85%, transparent);
-  /* a kicker on it (utilities.css) takes its text colour, its pill a fill of that colour and its
-     line that colour: the accent they are drawn in elsewhere is the section's background */
+  /* a kicker on it (utilities.css) takes its text colour (its pill's text and its line follow
+     it), its pill a slightly stronger fill of that colour: the accent it is drawn in elsewhere is
+     the section's background */
   --ar-kicker-color: currentColor;
   --ar-kicker-pill-bg: color-mix(in srgb, currentColor 14%, transparent);
-  --ar-kicker-line-color: currentColor;
   /* no header band on a section: its title is part of the centred group */
   --ar-header-height: auto;
 }

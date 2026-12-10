@@ -249,7 +249,8 @@ VNodes.props = ['nodes']
 // was body before kickers existed (a p, a .bar, two kickers) still is. In a #title slot, which is
 // all header, the headings may come after anything.
 // → [first, title, end): the header's run is nodes[first] up to nodes[end - 1], its title starting
-// at nodes[title] (first < title with a kicker); all -1 when there is none.
+// at nodes[title] (first < title with a kicker); all -1 when there is none. A Notes or a Background
+// between the kicker and the title goes into the header with them: harmless, neither draws there.
 const blank = (n: VNode) => n.type === Comment || n.type === Notes || n.type === Background || (n.type === Text && !String(n.children).trim())
 const opens = (n: VNode) => n.type === 'h1' || n.type === 'h2'
 const heading = (n: VNode) => typeof n.type === 'string' && /^h[1-6]$/.test(n.type)

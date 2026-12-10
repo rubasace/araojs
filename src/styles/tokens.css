@@ -101,7 +101,9 @@
   --ar-kicker-gap: .5em;             /* under it, above the title (em: its own size) */
   --ar-kicker-radius: 1em;           /* .pill's corners: more than half its height, round */
   --ar-kicker-line-width: 1.6em;     /* .line's rule: its length (em: the kicker's size) */
-  /* --ar-kicker-color, --ar-kicker-pill-bg, --ar-kicker-line-color: below */
+  --ar-kicker-pill-bg: color-mix(in srgb, currentColor 12%, transparent); /* .pill's fill: its text's colour, light */
+  --ar-kicker-line-color: currentColor; /* .line's rule: its text's colour */
+  /* --ar-kicker-color, --ar-kicker-pill-color: below */
   --ar-footer-height: 88px;
   --ar-footer-size: 24px;
   --ar-footer-align: space-between;
@@ -253,6 +255,7 @@
      --ar-title-size, --ar-title-color, --ar-title-gap: the slide's title (Slide.vue), whatever its
        tag; the gap, under the header, counts in the title's size
      --ar-subtitle-size, --ar-subtitle-color: its subtitle
+     --ar-kicker-color, --ar-kicker-pill-color: a kicker's colour, and its text's on its pill
      --ar-highlight: the marker behind .highlight text (utilities.css), a CSS background */
 :where(*) {
   --_ar-footer-color: var(--ar-footer-color, var(--ar-muted));
@@ -267,11 +270,13 @@
   --_ar-title-gap: var(--ar-title-gap, calc(var(--_ar-title-size) * .6));
   --_ar-subtitle-size: var(--ar-subtitle-size, calc(var(--ar-title) * .45));
   --_ar-subtitle-color: var(--ar-subtitle-color, var(--ar-muted));
-  /* the kicker (utilities.css): its colour, the accent; .pill's fill, that colour light; .line's
-     rule, that colour. On a section and an overlay, the slide's text colour (their layouts) */
+  /* the kicker (utilities.css): its colour, the accent (on a section and an overlay, the slide's
+     text colour: their layouts); on its .pill, that colour a shade toward the text around it
+     (currentColor, read where it is drawn: in color, the kicker's parent's), so that it reads on
+     the tint of itself it sits on: darker on a light page, lighter on a dark one; on a section
+     and an overlay, their text colour as it is */
   --_ar-kicker-color: var(--ar-kicker-color, var(--ar-accent));
-  --_ar-kicker-pill-bg: var(--ar-kicker-pill-bg, color-mix(in srgb, var(--_ar-kicker-color) 12%, transparent));
-  --_ar-kicker-line-color: var(--ar-kicker-line-color, var(--_ar-kicker-color));
+  --_ar-kicker-pill-color: var(--ar-kicker-pill-color, color-mix(in srgb, var(--_ar-kicker-color) 70%, currentColor));
   --_ar-highlight: var(--ar-highlight, color-mix(in srgb, var(--ar-accent) 25%, transparent));
 }
 /* docked in the presenter view, the controls sit in no theme, so they have no accent to take:
