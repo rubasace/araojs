@@ -210,6 +210,12 @@ if (import.meta.env.DEV) watchEffect(() => {
 }
 .ar-slide .ar-stat.rule { border-top: var(--ar-stat-rule-width) solid var(--_ar-stat-rule-color) !important; }
 .ar-slide .ar-stat.rule:not(.card) { padding-top: .5em !important; }
+/* the utility class .card (utilities.css: a card's box, !important too, and later in the CSS)
+   matches Stat.card as well: its edge, a transparent border round every flat card, would pad the
+   Stat by its width and hide Stat.card.rule's line. A Stat's card has no edge (more specific than
+   .card's box), and the rule's line on it wins (more specific than .card's transparent edge) */
+.ar-slide .ar-stat.card { border: 0 !important; }
+.ar-slide .ar-stat.card.rule { border-top: var(--ar-stat-rule-width) solid var(--_ar-stat-rule-color) !important; }
 
 /* straight in a centred slide's body (Slide.center), as wide as its content, in the middle: a
    card's surface or a rule's line is the figure's, not the slide's width */
