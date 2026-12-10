@@ -957,6 +957,4 @@ const bets = [
 .ar-slide :is(.ar-stat.delta-corner, .delta-corner > .ar-stat) > .ar-stat-caption { grid-row: 4; }
 /* end: figure, label, delta and caption flush right */
 .ar-slide :is(.ar-stat.end, .end > .ar-stat) { justify-items: end; text-align: end; }
-/* a Callout's icon, decided: centred beside its text */
-.ar-slide { --ar-callout-icon-align: center; }
 </style>

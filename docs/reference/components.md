@@ -830,7 +830,7 @@ Its look is a class on it, one per slide (or per deck) is the sober choice:
 With any look, `rule-left` (or another side) draws a rule in its colour inside its rounded
 corners, and `elevated` raises it, a shadow under it, its tint as without it
 ([Elevation and rules](#elevation-and-rules));
-`--ar-callout-icon-align: center` sets its icon in the middle of its height.
+Its icon sits in the middle of its height; `--ar-callout-icon-align: start` puts it on its first line.
 
 ```pug
 Slide

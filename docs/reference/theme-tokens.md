@@ -517,7 +517,7 @@ to one of the fixed hues changes that type's colour (`folio`, whose accent is a 
 | `--ar-callout-tint` | `7%` | how much of its colour fills it, in its default look |
 | `--ar-callout-fill` | `12%` | how much fills `Callout.filled` |
 | `--ar-callout-border-width` | `.05em` | `Callout.outlined`'s border (transparent in the other looks, so all are one size), `Callout.ring`'s ring |
-| `--ar-callout-icon-align` | `start` | its icon beside its content: `start`, on its first line; `center`, in the middle of its height |
+| `--ar-callout-icon-align` | `center` | its icon beside its content: `center`, in the middle of its height; `start`, on its first line |
 
 The defaults keep its title at 4.5:1 or more on its box, in each look, in every built-in theme; a
 colour of your own should too (its icon needs 3:1). On a `section`, with no tint, its title and

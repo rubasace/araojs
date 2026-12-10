@@ -274,8 +274,8 @@
   --ar-callout-tint: 7%;             /* how much of its colour fills it, in its default look */
   --ar-callout-fill: 12%;            /* … in Callout.filled */
   --ar-callout-border-width: .05em;  /* Callout.outlined's border, Callout.ring's ring */
-  --ar-callout-icon-align: start;    /* its icon beside its content: start, on its first line;
-                                        center, in the middle of its height */
+  --ar-callout-icon-align: center;   /* its icon beside its content: center, in the middle of its height;
+                                        start, on its first line */
   /* --ar-callout-note, --ar-callout-tip, --ar-callout-key, --ar-callout-warning,
      --ar-callout-danger, --ar-callout-radius: below */
 
