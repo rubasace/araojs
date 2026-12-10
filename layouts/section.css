@@ -42,12 +42,13 @@
   --ar-agenda-done-color: color-mix(in srgb, currentColor 80%, transparent);
   --ar-agenda-done-number-color: currentColor;
   /* a table on it the same: what a table draws in the accent (the marks of yes and partial, a
-     highlight, a highlighted column's header) in its text colour, its header in its muted text
-     (set below; a theme may give the header the text's or the accent's colour, made for --ar-bg),
-     and its bands, made from the page's text colour elsewhere, a tint of its own. An elevated
-     table keeps the theme's colours, on a sheet of the theme's background (--ar-elevated-surface:
-     none on a slide in the theme's colours) */
-  --ar-table-head-color: var(--ar-muted);
+     highlight, a highlighted column's header) in its text colour, its header in that colour
+     dimmed as its muted text is (a theme may give the header the text's or the accent's colour,
+     made for --ar-bg), and its bands, made from the page's text colour elsewhere, a tint of its
+     own. All of them from currentColor, resolved where they are drawn: an elevated table lies on
+     a sheet of the theme's background in the theme's text colour (--ar-elevated-surface: none on
+     a slide in the theme's colours), and they follow it there */
+  --ar-table-head-color: color-mix(in srgb, currentColor 85%, transparent);
   --ar-table-yes: currentColor;
   --ar-table-partial: currentColor;
   --ar-table-highlight: color-mix(in srgb, currentColor 16%, transparent);
