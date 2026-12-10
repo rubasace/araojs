@@ -260,11 +260,11 @@ is in its text colour. How they lay out their items is their own, also as a side
 | `.horizontal` | on a timeline: across the block, a column per item, of equal width, the dots on one line, each label and text centred under its dot; 3 to 6 items across the slide, 7 short ones at most |
 | `.process` | on an `ol`: the steps of a process across the block, a column per step, each numbered, its title and text under its number; `circles` unless a variant says; 3 to 6 steps across the slide, 7 short ones at most |
 | `.circles` | on a process: a numbered circle per step (`--ar-process-size`, `--ar-process-color`, `--ar-process-number-color`) on a line (`--ar-process-line`): the look of a process with no variant, kept whatever the default becomes |
-| `.chevrons` | on a process: a band of arrows, the step's number in each (`01`), its title and text under it |
+| `.chevrons` | on a process: a band of arrows, the step's number in each (`01`, read as 1), its title and text under it |
 | `.connected` | on a process: a card per step (`--ar-process-card-bg`, `--ar-process-radius`), its number in a circle, its title and text from the start, an arrow (`--ar-process-line`) from each card to the next |
-| `.current` | on an item of either: the one the story is at, its marker ringed (a connected card, its edge), its label in the accent (`--ar-timeline-color`, `--ar-process-color`); the items before it look done, those after it upcoming |
+| `.current` | on an item of either: the one the story is at, its marker ringed (a connected card, its edge; a chevron, a pointer under it), its label in the accent (`--ar-timeline-color`, `--ar-process-color`); the items before it look done, those after it upcoming; with two current items, each looks current and those between them done |
 | `.done` | on an item: done, its marker and the line up to it in the accent; the look of an item before the current one |
-| `.upcoming` | on an item: still to come, its marker hollow (a chevron, faint), its text muted (`--ar-timeline-upcoming-color`, `--ar-process-upcoming-color`); the look of an item after the current one, or after the last done one when none is current |
+| `.upcoming` | on an item: still to come, its marker hollow (a chevron, faint), its text muted (`--ar-timeline-upcoming-color`, `--ar-process-upcoming-color`); the look of an unmarked item after the last done or current one (one before a done item looks done) |
 
 ```pug
 ol.timeline
@@ -280,7 +280,11 @@ ol.process.chevrons
 - A state is drawn, not said: a screen reader reads each item's words as written. Say it in the
   words, or add `aria-current="step"` to the current item.
 - Reveal one item per step with `v-step` on each: the line or the arrow of the last item shown
-  waits for the next one to show.
+  waits for the next one to show, and one to an item still hidden (revealed out of order) waits
+  for it. With `v-step.collapse`, the line goes to the next item shown, and the last chevron shown
+  ends at the list's edge.
+- A horizontal timeline and a process are drawn left to right, their lines, chevrons and arrows
+  pointing right, whatever the page's `dir`.
 
 **On a `Slide`** itself:
 

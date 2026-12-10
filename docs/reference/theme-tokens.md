@@ -226,8 +226,8 @@ in a theme, at the project's `:root`, on one slide or on the list itself, in its
 | `--ar-timeline-line` | the text colour at 25 % over transparent | the line from dot to dot (a CSS colour) |
 | `--ar-timeline-dot-size` | `.55em` | the dots' size |
 | `--ar-timeline-gap` | `.8em` | the space between items: down a vertical timeline, across a horizontal one |
-| `--ar-timeline-upcoming-color` | `--ar-muted` | an item still to come (`.upcoming`, or after the current one): its text and its hollow dot |
-| `--ar-process-color` | `--ar-accent` (a section's text colour on one) | a process's circles and chevrons, its line (or arrows) up to the current or last done step, the current step's title, ring and edge |
+| `--ar-timeline-upcoming-color` | `--ar-muted` | an item still to come (`.upcoming`, or unmarked after the last done or current one): its text and its hollow dot |
+| `--ar-process-color` | `--ar-accent` (a section's text colour on one) | a process's circles and chevrons, its line (or arrows) up to the current or last done step, the current step's title, ring, edge and pointer (a chevron's) |
 | `--ar-process-number-color` | `--ar-accent-fg` (a section's background on one) | the numbers on them (`aurora`: its `--ar-bg`, which reads on its pink and, on a section, on the white circles) |
 | `--ar-process-line` | the text colour at 25 % over transparent | the line from circle to circle (`.circles`), the arrow from card to card (`.connected`) |
 | `--ar-process-size` | `1.6em` | the circles' size, the chevrons' height; a connected card's circle is 0.75x |

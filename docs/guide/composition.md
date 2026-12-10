@@ -171,10 +171,15 @@ does for the talk:
 
 | On an item | Its look |
 |---|---|
-| `.current` | the item the story is at: its marker ringed (a connected card, its edge), its label in the accent. The items before it are done, those after it upcoming, unmarked |
+| `.current` | the item the story is at: its marker ringed (a connected card, its edge; a chevron, a pointer under it), its label in the accent. The items before it are done, those after it upcoming, unmarked |
 | `.done` | done: its marker in the accent, and the line (an arrow) up to it; the look of an item before the current one |
-| `.upcoming` | still to come: its marker hollow (a chevron, faint), its text muted; the look of an item after the current one, or after the last done one when none is current |
+| `.upcoming` | still to come: its marker hollow (a chevron, faint), its text muted; the look of an unmarked item after the last done or current one |
 | (none, in a list with no state) | every marker in the accent, on a faint line |
+
+An unmarked item looks done when a done or a current item comes after it, and upcoming when one
+comes before it and none after: `li.done, li, li.done, li` draws the second item done and the
+fourth upcoming. Mark one item current: with two, each is drawn current, and the unmarked items
+between them done.
 
 ```pug
 //- one current milestone, revealed one item per step
@@ -204,8 +209,13 @@ ol.process.connected
   of equal width; a text that wraps makes its column taller, never wider.
 - **Steps.** Put `v-step` on each item to reveal one at a time: the line (a connected card's arrow)
   of the last item shown is drawn when one after it shows, so the line never runs to an empty
-  place. `v-step.collapse` on the items of a horizontal timeline or a process lays the shown ones
-  out across the whole width, wider as they come.
+  place; revealed out of order (the third item before the second), the line to an item still
+  hidden waits for it too. `v-step.collapse` on the items of a horizontal timeline or a process
+  lays the shown ones out across the whole width, wider as they come, the line going from one
+  shown item to the next, and the last chevron shown ending at the list's edge.
+- **Direction.** A horizontal timeline and a process are drawn for text that runs left to right:
+  their lines, chevrons and arrows point right, whatever the page's `dir` (Arao has no
+  right-to-left mode).
 - **Where.** In the body, a side of `split` (the list itself can be the side: its layout is its
   own, and split's divider still goes beside it), a block of `.cols`, a zone, a `section` slide.
   On a section, whose background is the accent, what they draw in the accent is drawn in its text
@@ -217,7 +227,8 @@ ol.process.connected
   change one (`ol.timeline(style="--ar-timeline-dot-size: .8em")`).
 - **What a screen reader reads.** The list, as an ordered one, and each item's words, as written.
   A process's numbers are the list's own count (`ol(start="4")` starts at 4, `reversed` counts
-  down), and they are read before the step's title. The dots, the lines, the chevrons and the
+  down), and they are read before the step's title (a chevron's `01` is read as 1, where the
+  browser supports alternative text for generated content). The dots, the lines, the chevrons and the
   arrows are drawn: nothing to read. A state is drawn too, not said: say it in the words
   (`Q2 · now`), or add `aria-current="step"` to the current item, which a screen reader announces.
 
