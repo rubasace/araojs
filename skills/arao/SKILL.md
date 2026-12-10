@@ -101,14 +101,14 @@ Do:
 - Put one block's content on a surface with `.card` (a feature, a plan, a person): straight in
   `.cols-3` (cards of a row equally tall), as a side of `split` or a block of `grid` (a `div.card`
   each), its first heading the card's; `.outlined` (default flat), `.elevated` with either or
-  alone, and `.accent` for the one that stands out (the recommended plan). A small label is
+  alone, and `.accent` for the one that stands out (the recommended plan). A label on a pill is
   `span.badge`: a tone (`.accent`, `.success`, `.warning`, `.danger`; default neutral), a style
   (`.solid`, `.outlined`; default soft), `.dot` for a status dot; in a heading, in text, in a
   cell, or straight in a card above its heading: `span.badge.accent Recommended`. `.elevated`
   and `.rule-top` (`-left`, `-right`, `-bottom`) go on a card, a table, a `Stat` or a
   `Callout`. Their look is the theme's; no CSS. Nest them freely (a `Stat.card` or a table in a
-  card, a badge in a `Callout`, a card in a compare option): the inner corners follow the outer
-  ones by themselves; never set a radius on one to match.
+  card, a card in a `Callout` or a compare option): the inner corners follow the outer ones by
+  themselves, a badge stays round; never set a radius on one to match.
 - A sequence is a plain list with a class, an item per `li`, its label or title its first element
   (`strong`, `time`, a heading), its text after it: `ol.timeline` for milestones down the block (a
   roadmap, a history), `ol.timeline.horizontal` across it, `ol.process` for the numbered steps of a

@@ -254,14 +254,14 @@ any:
 | `.elevated` | on a card: on a sheet, a shadow under it ([Elevation and rules](#elevation-and-rules)); alone, the sheet is its only fill |
 | `.accent` | on a card: the one that stands out: an edge (`--ar-card-accent-border`) and its heading in the card's accent (`--ar-card-accent`), and on a flat card a fill of it (`--ar-card-accent-bg`); its text keeps its colour |
 
-**Badges**: a small label, in a heading, in text, in a table's cell, or straight in a
+**Badges**: a small label on a pill, in a heading, in text, in a table's cell, or straight in a
 card (there as wide as its words, at the start). Text set smaller than the text around it
 (`--ar-badge-size`: of a heading's size in a heading) and bold; read as written, by a screen reader
 and in the PDF's text, and part of the heading it is in.
 
 | Class | Effect |
 |---|---|
-| `.badge` | a small label (`--ar-badge-pad`; its corners `--ar-badge-radius`, the small radius step); `.muted` makes it quieter, `.upper` sets it in capitals, `--ar-badge-shadow` gives it depth |
+| `.badge` | a pill (`--ar-badge-pad`, `--ar-badge-radius`: the pill radius step, round wherever it is); `.muted` makes it quieter, `.upper` sets it in capitals, `--ar-badge-shadow` gives it depth |
 
 A badge has a tone and a style, one of each. Its tone is its colour, its text's and its tint's:
 
@@ -427,7 +427,7 @@ pill's tint and its line follow its text's colour); its tokens are `--ar-kicker-
 | Class | Effect |
 |---|---|
 | `.kicker` | a short line above a title: small (`--ar-kicker-size`, `.7em`), bold, spaced out, in capitals and in the accent; on a `section` or an `overlay`, the slide's text colour. Any element but a heading: `p.kicker` |
-| `.kicker.pill` | on a tint of its text's colour (`--ar-kicker-pill-bg`; its corners `--ar-kicker-radius`, the small radius step), that text a shade toward the text around it (`--ar-kicker-pill-color`), as wide as its words, placed as the title's text is: in the middle on a `section` and a `Slide.center`, on the side an `overlay` puts its text |
+| `.kicker.pill` | on a pill tinted with its text's colour (`--ar-kicker-pill-bg`; round, `--ar-kicker-radius`), that text a shade toward the text around it (`--ar-kicker-pill-color`), as wide as its words, placed as the title's text is: in the middle on a `section` and a `Slide.center`, on the side an `overlay` puts its text |
 | `.kicker.line` | a short rule before its words, in its text's colour (`--ar-kicker-line-width`, `--ar-kicker-line-color`) |
 
 **On a `Slide`** itself:

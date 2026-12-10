@@ -52,10 +52,10 @@ layout at once.
 | `--ar-pad-y` | `110px` | slide padding, the safe margin: top and bottom (and the text side of `image-*`); the bottom is always at least `--ar-footer-height`, so the content never sits under the footer |
 | `--ar-pad-x` | `140px` | slide padding, the safe margin: both sides (and the footer's sides) |
 | `--ar-radius` | `4px` | the theme's corner radius: the steps below are made of it, and every component reads a step |
-| `--ar-radius-sm` | half `--ar-radius` | the small step: a badge, a kicker's pill, a badge's dot, the marker behind `.highlight` text, the label on a compare option's edge |
+| `--ar-radius-sm` | half `--ar-radius` | the small step: the marker behind `.highlight` text |
 | `--ar-radius-md` | `--ar-radius` | the middle step: a `Callout`, `Stat.card`, `Img rounded`, the missing-picture box, `grid`'s cards |
 | `--ar-radius-lg` | twice `--ar-radius` | the large step: a card, a boxed or elevated table, compare's panels, a connected process's cards |
-| `--ar-radius-pill` | `999px` | what is always round, whatever its size: a timeline's dots, a process's circles, compare's marker, a rule's ends (`terminal`: `0px`, square as the rest of its screen) |
+| `--ar-radius-pill` | `999px` | what is always round, whatever its size: a badge, a kicker's pill, a badge's dot, compare's labels and marker, a timeline's dots, a process's circles, a rule's ends (`terminal`: `0px`, square as the rest of its screen) |
 | `--ar-gap-sm` / `-md` / `-lg` | `24px` / `48px` / `80px` | `.gap-sm`, `.gap`, `.gap-lg`; `md` is the gap of `.cols`, `.rows`, `.stack` and `.row`; `lg` between `split`'s sides; `sm` between `grid`'s blocks and the footer's children |
 
 A theme sets `--ar-radius` and leaves the steps to follow it; it sets a step only where its look
@@ -66,9 +66,10 @@ takes a multiple of its own: each reads a step, and its own token (`--ar-card-ra
 Corners inside corners: a card, a `Callout` and compare's panels give what is inside them the
 corners left inside them, their own corners less their padding, never less than half the small
 step (a quarter of `--ar-radius`) nor more than their own. A card, a `Stat.card`, a `Callout`,
-a table, a badge, a kicker's pill or a connected process's card inside one takes the smaller of
-those and its own corners, so that the two run alike, a padding apart: nothing to write, a
-`Stat.card` in a card, a badge in a `Callout`, a card in a compare panel do it by themselves.
+a table or a connected process's card inside one takes the smaller of those and its own corners,
+so that the two run alike, a padding apart: nothing to write, a `Stat.card` in a card, a table in
+a card, a card in a compare panel do it by themselves. What is round (a badge, a kicker's pill)
+stays round wherever it is.
 Where the padding is as large as the corners (most themes at their own radius), what is inside is
 nearly square; with rounder corners (`aurora`, a larger `--ar-radius`) it rounds. A boxed or an
 elevated table's corners are also never more than a line of its text (`1lh`), so that its lowest
@@ -206,8 +207,8 @@ colour (`currentColor`), so a mark on it (`p.kicker.pill.muted`, `.accent`) reco
 On a `section`, whose background is the accent, the section sets its colour to its text colour
 (`currentColor`) and its pill to that colour at 14 %; on an `overlay`, its colour to the
 overlay's text colour (the accent may be faint on a picture): change them for `.layout-section`
-or `.layout-overlay`, as `--ar-title-color`. Its pill's corners are the small radius step
-(`terminal`, whose radius is `0px`, has it square).
+or `.layout-overlay`, as `--ar-title-color`. Its pill is round, on the pill radius step
+(`terminal`, which sets that step to `0px`, has it square).
 
 | Token | Default | Meaning |
 |---|---|---|
@@ -218,7 +219,7 @@ or `.layout-overlay`, as `--ar-title-color`. Its pill's corners are the small ra
 | `--ar-kicker-gap` | `.5em` (of its own size) | the space under it, above the title |
 | `--ar-kicker-pill-color` | its colour mixed 70 / 30 with the text around it (on a section and an overlay: their text colour, as it is) | `.pill`'s text: darker than the accent on a light page, lighter on a dark one, so that it reads on its tint |
 | `--ar-kicker-pill-bg` | its text's colour at 12 % (`color-mix(in srgb, currentColor 12%, transparent)`) | `.pill`'s fill (a CSS background) |
-| `--ar-kicker-radius` | `--ar-radius-sm`, the small step | `.pill`'s corners (inside a card or a `Callout`, never more than the corners left inside it: [Spacing and shape](#spacing-and-shape)) |
+| `--ar-kicker-radius` | `--ar-radius-pill`, round | `.pill`'s corners |
 | `--ar-kicker-line-width` | `1.6em` (of its size) | `.line`'s rule: its length |
 | `--ar-kicker-line-color` | its text's colour (`currentColor`) | `.line`'s rule: its colour |
 
@@ -435,7 +436,7 @@ colours back ([Elevation and rules](#elevation-and-rules)).
 | `--ar-card-accent-border` | `2px solid` `--ar-card-accent` | an accent card's edge, a CSS `border` |
 | `--ar-badge-size` | `.65em` | a badge's text, of the text around it (of a heading's in a heading) |
 | `--ar-badge-pad` | `.1em .6em` | its padding |
-| `--ar-badge-radius` | `--ar-radius-sm`, the small step | its corners (inside a card or a `Callout`, never more than the corners left inside it) |
+| `--ar-badge-radius` | `--ar-radius-pill`, round | its corners (`terminal`: square, its pill step `0px`) |
 | `--ar-badge-tint` | `14%` | how much of its tone fills a soft badge (the default style) |
 | `--ar-badge-shadow` | `none` | its depth, a CSS `box-shadow` (an inner highlight over an inner shade, in `em`, gives it some) |
 | `--ar-badge-accent` | `--ar-accent` (a section's text colour on one) | an accent badge's tone: its text and tint, a solid one's fill, an outlined one's edge |
