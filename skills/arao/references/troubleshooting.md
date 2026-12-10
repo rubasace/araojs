@@ -222,6 +222,7 @@
 | `[arao] Agenda's current="…" names no section …` | `current` is no section's place (1 to their count) nor any section's title | a place in range, or the title as the jump menu (`g`) shows it |
 | `[arao] Stat "…": its delta "…" has no sign, and its trend is up …` (or `… says up and its trend down …`, `… says up and its trend flat …`) | `trend` given, and the delta does not say the same: its mark alone (decorative, no text) would show it, or contradict it | write the sign in `delta` (`+12 pts`, `−3`; none, or `±`, for `flat`), or drop `trend` (the sign is the trend) |
 | `[arao] Stat "…": trend="…" is none of up, down, flat, none` (or `good="…" is none of up, down, none`) | a value the prop does not take | `trend`: `up`, `down`, `flat`, `none`; `good`: `up`, `down`, `none` |
+| `[arao] Stat "…": .card on a Stat: a Stat draws no box …` (or `.elevated on a Stat raises nothing …`) | `Stat.card` or `Stat.elevated`: a Stat draws no box | `StatCard` with the same props and classes (`StatCard.elevated.rule-top(…)`), or a `.card` with the `Stat` in it |
 | `[arao] Callout type="…" is none of note, tip, key, warning, danger` | a type the component does not know (`info`, `caution`…): it draws a note | `note`, `tip`, `key`, `warning` or `danger` |
 | `[arao] Deck themes: no theme …` | theme name no source gives | fix the name or add its source |
 | `[arao] … duration …` | `Deck(duration)` not a length | `duration="30m"`, `"1h30"`, `"45:00"` |

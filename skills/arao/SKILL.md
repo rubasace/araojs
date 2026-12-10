@@ -75,7 +75,7 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
   layouts` prints the layouts, then every class, each described. One class it does not print,
   being `Agenda`'s: `ol.agenda`, a hand-written agenda in `Agenda`'s big numbered rows, with
   no state.
-- Global in templates: `Deck Slide Background Img Icon Snippet Notes Agenda Stat Callout`, `v-step`,
+- Global in templates: `Deck Slide Background Img Icon Snippet Notes Agenda Stat StatCard Callout`, `v-step`,
   `v-step-from`. Addons (`ProgressBar`, `SlideNumber`, `BackgroundPattern`) and composables (`useDeck`, `useSlide`)
   are imported from `'araojs'` in `<script setup>`.
 
@@ -101,14 +101,17 @@ Do:
 - Put one block's content on a surface with `.card` (a feature, a plan, a person): straight in
   `.cols-3` (cards of a row equally tall), as a side of `split` or a block of `grid` (a `div.card`
   each), its first heading the card's; `.outlined` (default flat), `.elevated` with either or
-  alone, and `.accent` for the one that stands out (the recommended plan). A label on a pill is
-  `span.badge`: a tone (`.accent`, `.success`, `.warning`, `.danger`; default neutral), a style
-  (`.solid`, `.outlined`; default soft), `.dot` for a status dot; in a heading, in text, in a
-  cell, or straight in a card above its heading: `span.badge.accent Recommended`. `.elevated`
-  and `.rule-top` (`-left`, `-right`, `-bottom`) go on a card, a table, a `Stat` or a
-  `Callout`. Their look is the theme's; no CSS. Nest them freely (a `Stat.card` or a table in a
-  card, a card in a `Callout` or a compare option): the inner corners follow the outer ones by
-  themselves, a badge stays round; never set a radius on one to match.
+  alone (a shadow; its fill and corners as they are), and `.accent` for the one that stands out
+  (the recommended plan). A label on a pill is `span.badge`: a tone (`.accent`, `.success`,
+  `.warning`, `.danger`; default neutral), a style (`.solid`, `.outlined`; default soft), `.dot`
+  for a status dot; in a heading, in text, in a cell, or straight in a card above its heading:
+  `span.badge.accent Recommended`. First in a card, `.pin` sets it on the card's edge (the "Most
+  popular" tab: `span.badge.accent.pin Most popular`; `.pin-start` / `-end`, `.pin-bottom` move
+  it). `.elevated` goes on a card, a table or a `Callout`, `.rule-top` (`-left`, `-right`,
+  `-bottom`) on those and a `Stat`; `--ar-elevation: off` in a theme turns elevation off. Their
+  look is the theme's; no CSS. Nest them freely (a `StatCard` or a table in a card, a card in a
+  `Callout` or a compare option): the inner corners follow the outer ones by themselves, a badge
+  stays round; never set a radius on one to match.
 - A sequence is a plain list with a class, an item per `li`, its label or title its first element
   (`strong`, `time`, a heading), its text after it: `ol.timeline` for milestones down the block (a
   roadmap, a history), `ol.timeline.horizontal` across it, `ol.process` for the numbered steps of a
@@ -118,9 +121,11 @@ Do:
   Their look is the theme's; no CSS.
 - Pros and cons are `ul.pros` / `ul.cons` (a check / a cross before each item, in the theme's
   colours); the mark is drawn, so a heading before the list (`h3 Pros`) or its `aria-label` says
-  which. In `compare`, mark the option to pick with `.recommended` and say it in words, a `small`
-  before its name (`small Recommended`, in the talk's language; a leading `span.badge.accent` works too); `marker="'vs'"` or `'→'` between
-  options, `look="columns"` for plain columns.
+  which. In `compare`, say the option to pick by what is in it, in the talk's language: a
+  `span.badge.accent Recommended` over its name, a `.card.accent` as the option, a `.badge.pin`
+  on that card (compare draws no mark of its own); `marker="'vs'"` or `'→'` (an arrow) between
+  options, `look="columns"` for plain columns, `align="start"` for lists and tables (content is
+  centred by default).
 - Give a slide only its layout's zones as named templates (`template(#image)` on `image-*`;
   `#title` on any): another name is not placed, and fails `vue-tsc`. The other layouts read the
   body's children: `split`'s two sides, `grid`'s blocks, each a `div`.
@@ -136,11 +141,14 @@ Do:
   after it is its caption, a source). Write the sign in `delta`: it is the trend (its mark is
   decorative) and what the PDF's text says; `good="down"` when lower is better (latency, cost),
   so the colour means better or worse; `trend="flat"` for no change. Two to four in `.cols` /
-  `.cols-3` (figures and labels line up; four cards: `.cols-4.text-sm`), a `.stack` of them as a
-  side of `split`, one per block of `grid`, one alone in `Slide.center` (larger: `.text-lg`, and
-  `style="--ar-stat-size: 4.4em"` for the figure). Its look is a class on it, which `npx arao
-  layouts` does not print: none or `.plain`, `.card`, `.elevated`, and `.rule-top` with any. A figure and one line as the whole
-  slide stays `statement` (never a `Stat` in it).
+  `.cols-3` (they share their rows: figures, labels, deltas and captions line up; four cards:
+  `.cols-4.text-sm`), a `.stack` of them as a side of `split`, one per block of `grid`, one alone
+  in `Slide.center` (larger: `.text-lg`, and `style="--ar-stat-size: 4.4em"` for the figure). A
+  `Stat` never draws a box: on a card it is a `StatCard` (same props and caption; its classes the
+  card's: `StatCard.elevated.rule-top(value="64" unit="%" label="Gross margin")`). On a
+  `Stat`, `.rule-top` is a line; on either, `.delta-inline`, `.delta-sup` or `.delta-pill` (which
+  `npx arao layouts` does not print) puts the delta beside the figure (default: under the
+  label). A figure and one line as the whole slide stays `statement` (never a `Stat` in it).
 - The one message a slide lands, set apart (a takeaway, a warning, a decision) is a `Callout`:
   `Callout(type="key" title="Takeaway") One starter, one way to ship.` after the list, `v-step` to
   reveal it. `type`: `note` (default), `tip`, `key`, `warning`, `danger` (its colour, its icon, and
@@ -152,10 +160,10 @@ Do:
 - Start every slide with its heading (`h2`): the first heading names the slide in the jump
   menu, presenter view and notes pages, and there is no other way to name it. A kicker (a short
   line above the title: a part, a category, a step) is a `p.kicker` right before it, in the
-  header with it, the title still naming the slide (`p.kicker.pill` on a tint, `p.kicker.line`
-  after a short rule); write its words in normal case, the capitals are its style. Anything else
-  before the heading (a plain `p`, two kickers) makes it all body: use `template(#title)` for a
-  richer header.
+  header with it, the title still naming the slide (`p.kicker.line` after a short rule; a pill is
+  a badge in it, `p.kicker: span.badge Case study`); write its words in normal case, the capitals
+  are its style. Anything else before the heading (a plain `p`, two kickers) makes it all body:
+  use `template(#title)` for a richer header.
 - Let the body start at the top (the default, the same height on every slide) or place it with a
   class on the slide: `Slide.center` (both ways, text centred), `Slide.middle` (top to bottom
   only), `Slide.bottom`. The same classes on a block place its content inside it.

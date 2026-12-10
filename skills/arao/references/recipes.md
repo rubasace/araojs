@@ -83,12 +83,16 @@ Slide
     li …
 
 Slide(layout="section")
-  p.kicker.pill Part 2              //- on a tinted pill; p.kicker.line: after a short rule
+  p.kicker.line Part 2              //- after a short rule
   h1 Architecture
+
+Slide
+  p.kicker: span.badge.accent Case study   //- a pill above the title: a badge in the kicker
+  h2 Northwind cut checkout time by 40%
 ```
 One `p.kicker`, right before the heading; words in normal case (the capitals are its style). On a
 section or an overlay it takes the slide's text colour. Muted or in its own case: the theme's
-`--ar-kicker-*` tokens, or `p.kicker.muted` on one.
+`--ar-kicker-*` tokens, or `p.kicker.muted` on one. A badge in it is drawn at the kicker's size.
 
 ## Bullet reveal (4 steps)
 ```pug
@@ -152,8 +156,8 @@ Slide(layout="compare" marker="'vs'")
       li Fits our process exactly
     ul.cons(aria-label="Cons")
       li Six months to a first release
-  div.recommended(v-step="2")
-    small Recommended
+  div(v-step="2")
+    span.badge.accent Recommended   //- the pick, said in words; or the option a .card.accent
     h3 Buy
     ul.pros(aria-label="Pros")
       li Live next quarter
@@ -163,11 +167,11 @@ Slide(layout="compare" marker="'vs'")
 Slide(layout="compare" look="columns" marker="'→'")
   h2 The migration
   div
-    small Today
+    p.kicker Today
     h3 One monolith
     p One deploy a week
-  div.recommended(v-step="2")
-    small Next year
+  div(v-step="2")
+    p.kicker Next year
     h3 Twelve services
     p Each team ships on its own
 
@@ -182,12 +186,15 @@ Slide(layout="split")
     ul.cons
       li A platform team to run it
 ```
-Each child of the body is an option (2 or 3), the `h3` it starts with (after its label) its
-name. `.recommended` marks one (edge, band, name in the accent); the words are a `small` before
-its name, written by you in the talk's language (the layout writes none). `marker` is a CSS
-string, quotes written: `'vs'`, `'→'` for a before and an after (no other layout needed);
-`marker="vs"` draws nothing. `look="columns"`: plain columns with a line between them instead of
-panels. `gap` is a length, not a percentage. `ul.pros` / `ul.cons`: a check / a cross before each
+Each child of the body is an option (2 or 3), the `h3` it starts with (after a badge or a
+kicker) its name. The option to pick is said by what is in it, in words you write in the talk's
+language (the layout writes none and draws no mark): a `span.badge.accent` over its name, a
+`.card.accent` as the option, a `.badge.pin` on that card's edge. Content is centred across;
+`align="start"` for lists and tables (one option: `style="--ar-layout-compare-align: start"`).
+`marker` is a CSS string, quotes written: `'vs'`, `'→'` (an arrow, drawn) for a before and an
+after (no other layout needed); `marker="vs"` draws nothing. `look="columns"`: plain columns
+with a line between them instead of panels. `gap` is a length, not a percentage. Options that
+are `Stat`s (or `StatCard`s) share their rows. `ul.pros` / `ul.cons`: a check / a cross before each
 item; the mark is drawn, so a heading before the list (`h3 Pros`) or its `aria-label` says which.
 
 ## Features, a quote, a figure, an agenda
@@ -226,7 +233,7 @@ Slide                           //- the section slides' titles, done / current /
 ```pug
 Slide.middle                    //- the row alone on the slide: in the middle
   h2 Q3 in numbers
-  .cols-3                       //- figures on one line, labels on another
+  .cols-3                       //- they share rows: figures, labels, deltas, captions level
     Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down") vs Q2
     Stat(value="€1.2M" label="Revenue" delta="+12%" v-step="2") Finance, Q3 report
     Stat(value="98.6%" label="Uptime" delta="0.0 pt" trend="flat" v-step="3") Status page
@@ -236,14 +243,17 @@ Slide.center
 Slide
   h2 Cost
   .cols-4.text-sm               //- four cards: a size smaller, or the figures do not fit
-    Stat.card(value="€84k" label="Cloud, a month" delta="−9%" good="down")
-    Stat.card(value="31" label="Services moved" delta="+12")
-    Stat.card(value="4" label="Teams" delta="0" trend="flat")
-    Stat.card(value="€1.2M" label="Saved" delta="+€300k vs plan")
+    StatCard(value="€84k" label="Cloud, a month" delta="−9%" good="down")
+    StatCard(value="31" label="Services moved" delta="+12")
+    StatCard(value="4" label="Teams" delta="0" trend="flat")
+    StatCard.elevated.rule-top(value="€1.2M" label="Saved" delta="+€300k vs plan")
 ```
 The delta's sign is its trend (`+` up, `−` down; its mark is decorative); `good="down"` makes a
-fall green, `good="none"` neither. Looks: none or `.plain`, `.card`, `.elevated`, and `.rule-top` with any (`.card.rule-top`). A
-figure and a line as the whole slide: the `statement` layout.
+fall green, `good="none"` neither. A `Stat` never draws a box: `.rule-top` (or another side) a
+line on it; on a card, `StatCard` (a `.card` with the `Stat` in it, its classes the card's:
+`outlined`, `accent`, `elevated`, `rule-top`). The delta goes under the label, or beside the
+figure with `.delta-inline`, `.delta-sup` or `.delta-pill` (on either). A figure and a line as
+the whole slide: the `statement` layout.
 
 ## A timeline, a process (a roadmap, a history, a method)
 ```pug
@@ -326,7 +336,10 @@ it is in the accent; an icon beside the text is `.card.row`. Looks: flat (none),
 the one that stands out. `span.badge` is a label: a tone (`.accent`, `.success`, `.warning`,
 `.danger`), a style (`.solid`, `.outlined`; soft by default), `.dot`, `.muted`; in a heading, in
 text (`p The exporter #[span.badge Beta]`), in a cell (`td: span.badge.success.dot Shipped`) or
-straight in a card above its heading.
+straight in a card above its heading; first in a card, `.pin` sets it on the card's edge, raised
+(`span.badge.accent.pin Most popular`; `.pin-start`, `.pin-end`, `.pin-bottom` move it), the card
+keeping room for it. `.elevated` only adds a shadow: the card keeps its fill and corners
+(`--ar-elevation: off` in a theme turns it off everywhere).
 
 ## Inside a block: utility classes
 ```pug

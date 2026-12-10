@@ -53,9 +53,9 @@ layout at once.
 | `--ar-pad-x` | `140px` | slide padding, the safe margin: both sides (and the footer's sides) |
 | `--ar-radius` | `4px` | the theme's corner radius: the steps below are made of it, and every component reads a step |
 | `--ar-radius-sm` | half `--ar-radius` | the small step: the marker behind `.highlight` text |
-| `--ar-radius-md` | `--ar-radius` | the middle step: a `Callout`, `Stat.card`, `Img rounded`, the missing-picture box, `grid`'s cards |
-| `--ar-radius-lg` | twice `--ar-radius` | the large step: a card, a boxed or elevated table, compare's panels, a connected process's cards |
-| `--ar-radius-pill` | `999px` | what is always round, whatever its size: a badge, a kicker's pill, a badge's dot, compare's labels and marker, a timeline's dots, a process's circles, a rule's ends (`terminal`: `0px`, square as the rest of its screen) |
+| `--ar-radius-md` | `--ar-radius` | the middle step: a `Callout`, `Img rounded`, the missing-picture box, `grid`'s cards |
+| `--ar-radius-lg` | twice `--ar-radius` | the large step: a card (a `StatCard` too), a boxed, striped or elevated table, compare's panels, a connected process's cards |
+| `--ar-radius-pill` | `999px` | what is always round, whatever its size: a badge, a badge's dot, a Stat's `delta-pill`, compare's marker, a timeline's dots, a process's circles, a rule's ends (`terminal`: `0px`, square as the rest of its screen) |
 | `--ar-gap-sm` / `-md` / `-lg` | `24px` / `48px` / `80px` | `.gap-sm`, `.gap`, `.gap-lg`; `md` is the gap of `.cols`, `.rows`, `.stack` and `.row`; `lg` between `split`'s sides; `sm` between `grid`'s blocks and the footer's children |
 
 A theme sets `--ar-radius` and leaves the steps to follow it; it sets a step only where its look
@@ -64,16 +64,17 @@ takes a multiple of its own: each reads a step, and its own token (`--ar-card-ra
 `--ar-badge-radius`…) defaults to that step, for a theme that sets one component apart.
 
 Corners inside corners: a card, a `Callout` and compare's panels give what is inside them the
-corners left inside them, their own corners less their padding, never less than half the small
-step (a quarter of `--ar-radius`) nor more than their own. A card, a `Stat.card`, a `Callout`,
-a table or a connected process's card inside one takes the smaller of those and its own corners,
-so that the two run alike, a padding apart: nothing to write, a `Stat.card` in a card, a table in
-a card, a card in a compare panel do it by themselves. What is round (a badge, a kicker's pill)
-stays round wherever it is.
-Where the padding is as large as the corners (most themes at their own radius), what is inside is
-nearly square; with rounder corners (`aurora`, a larger `--ar-radius`) it rounds. A boxed or an
-elevated table's corners are also never more than a line of its text (`1lh`), so that its lowest
-corner row, a compact header, keeps to them.
+corners left inside them, their own corners less their padding, never less than half their own
+corners (a step down: a card's large step gives the middle one). A card (a `StatCard`'s too), a
+`Callout`, a table or a connected process's card inside one takes the smaller of those and its
+own corners, so that the two run alike, a padding apart: nothing to write, a `StatCard` in a card,
+a table in a card, a card in a compare panel do it by themselves. What is round (a badge) stays
+round wherever it is.
+Where the padding is as large as half the corners or larger (most themes at their own radius),
+what is inside has half the corners around it; with rounder corners (`aurora`, a larger
+`--ar-radius`) it has those corners less the padding. A boxed, striped or elevated table's corners
+are also never more than a line of its text (`1lh`), so that its lowest corner row, a compact
+header, keeps to them.
 
 Inside what `Slide.fit` and the scales shrink (the body of a slide with `.fit` or a `.scale-*`, a
 block with a `.scale-*`), `--ar-title`, `--ar-gap-sm`, `-md`, `-lg` and `--ar-text-base` are
@@ -155,7 +156,7 @@ it.
 | `--ar-table-head-rule` | `2px solid` the header's colour | the strong line under the header and over a `tfoot` (a CSS `border`) |
 | `--ar-table-stripe` | the text colour at 5 % | the band of every other body row of `table.striped` (a table without the class has none; see below) |
 | `--ar-table-surface` | the text colour at 5 % over `--ar-bg` | the card of `table.boxed` (a CSS background) |
-| `--ar-table-radius` | `--ar-radius-lg`, the large step | the corners of `table.boxed` and `table.elevated`: never more than a line of its text, nor, inside a card, a `Callout` or a compare panel, than the corners left inside it |
+| `--ar-table-radius` | `--ar-radius-lg`, the large step | the corners of `table.boxed`, `table.striped` and `table.elevated`: never more than a line of its text, nor, inside a card, a `Callout` or a compare panel, than the corners left inside it |
 | `--ar-table-highlight` | `--ar-accent` at 13 % | behind a highlighted row, cell or column (`.highlight`, `table.highlight-<n>`) |
 | `--ar-table-highlight-color` | `--ar-accent` | the text of a highlighted column's header (its other cells keep theirs) |
 | `--ar-table-yes` | `--ar-accent` | the check mark of `td.yes` |
@@ -206,14 +207,14 @@ is the accent, and on an `overlay` one, over a picture, the layout sets both to 
 
 ## Kicker
 
-The `.kicker` line above a title, and its `.pill` and `.line`
-([Kicker](../guide/slides-and-layouts.md#kicker)). Its pill's fill and its line follow its text's
-colour (`currentColor`), so a mark on it (`p.kicker.pill.muted`, `.accent`) recolours them too.
-On a `section`, whose background is the accent, the section sets its colour to its text colour
-(`currentColor`) and its pill to that colour at 14 %; on an `overlay`, its colour to the
-overlay's text colour (the accent may be faint on a picture): change them for `.layout-section`
-or `.layout-overlay`, as `--ar-title-color`. Its pill is round, on the pill radius step
-(`terminal`, which sets that step to `0px`, has it square).
+The `.kicker` line above a title, and its `.line`
+([Kicker](../guide/slides-and-layouts.md#kicker)). Its line follows its text's colour
+(`currentColor`), so a mark on it (`p.kicker.line.muted`, `.accent`) recolours it too. On a
+`section`, whose background is the accent, the section sets its colour to its text colour
+(`currentColor`); on an `overlay`, to the overlay's text colour (the accent may be faint on a
+picture): change them for `.layout-section` or `.layout-overlay`, as `--ar-title-color`. A pill
+above a title is a badge in the kicker (`p.kicker: span.badge Case study`), drawn at the kicker's
+size with the badge's tokens ([Cards and badges](#cards-and-badges)).
 
 | Token | Default | Meaning |
 |---|---|---|
@@ -222,9 +223,6 @@ or `.layout-overlay`, as `--ar-title-color`. Its pill is round, on the pill radi
 | `--ar-kicker-case` | `uppercase` | its `text-transform`: `uppercase`, `none`, `capitalize` |
 | `--ar-kicker-tracking` | `.12em` | its `letter-spacing` (a smaller one, `0`, reads better with `--ar-kicker-case: none`) |
 | `--ar-kicker-gap` | `.5em` (of its own size) | the space under it, above the title |
-| `--ar-kicker-pill-color` | its colour mixed 70 / 30 with the text around it (on a section and an overlay: their text colour, as it is) | `.pill`'s text: darker than the accent on a light page, lighter on a dark one, so that it reads on its tint |
-| `--ar-kicker-pill-bg` | its text's colour at 12 % (`color-mix(in srgb, currentColor 12%, transparent)`) | `.pill`'s fill (a CSS background) |
-| `--ar-kicker-radius` | `--ar-radius-pill`, round | `.pill`'s corners |
 | `--ar-kicker-line-width` | `1.6em` (of its size) | `.line`'s rule: its length |
 | `--ar-kicker-line-color` | its text's colour (`currentColor`) | `.line`'s rule: its colour |
 
@@ -271,10 +269,11 @@ draws with, are the tokens above or proportions of them, never literals
 | `--ar-layout-compare-columns` | `columns` | one equal column per option | the options' widths, left to right, as CSS grid columns |
 | `--ar-layout-compare-gap` | `gap` | `--ar-gap-lg` (1.5 times it in `columns`, room for the marker on the line) | the space between them, a length (not a percentage: the marker and the line, placed from an option, would read it as a share of the option's width) |
 | `--ar-layout-compare-divider` | `divider` | `.05em solid` the text colour at 22 % | in `columns`, the line between them, as a CSS border; `none` for none |
-| `--ar-layout-compare-marker` | `marker` | `none` | a sign in a disc between two options, a CSS string, quotes written (`marker="'vs'"`, `'→'`; `marker="vs"` is no string, and draws nothing) |
-| `--ar-layout-compare-accent` | `accent` | `--ar-accent` | the recommended option's edge, band, name and label, and the marker's disc |
-| `--ar-layout-compare-accent-fg` | `accent-fg` | `--ar-accent-fg` (`aurora`: its `--ar-bg`) | the text on it: the recommended option's label, the marker |
-| `--ar-layout-compare-backdrop` | `backdrop` | `--ar-bg` | the fill of the label of an option that is not the recommended one, and of the ring that parts the marker from the panels; over a `Background` picture, a colour of it, or `transparent` |
+| `--ar-layout-compare-align` | `align` | `center` | an option's content across: `center` (a list a block in the middle, its items at their start; a table or a card in its own alignment) or `start`; one option's own in its `style` |
+| `--ar-layout-compare-marker` | `marker` | `none` | a sign in a disc of one size between two options, centred on the gap and on the row of options, a CSS string, quotes written (`marker="'vs'"`; `'→'` an arrow, drawn in CSS; `marker="vs"` is no string, and draws nothing) |
+| `--ar-layout-compare-accent` | `accent` | `--ar-accent` | the marker's disc |
+| `--ar-layout-compare-accent-fg` | `accent-fg` | `--ar-accent-fg` (`aurora`: its `--ar-bg`) | the marker's sign, on the disc |
+| `--ar-layout-compare-backdrop` | `backdrop` | `--ar-bg` | the ring that parts the marker from the panels; over a `Background` picture, a colour of it, or `transparent` |
 | `--ar-layout-quote-size` | `size` | 0.8x `--ar-title` | the quote's size |
 | `--ar-layout-quote-mark` | `mark` | `'“'` | the decorative mark, a CSS string (quotes written: `mark="'«'"`) |
 | `--ar-layout-quote-mark-color` | `mark-color` | `--ar-accent` | its colour |
@@ -339,9 +338,7 @@ change them for `.layout-section`, as `--ar-title-color`.
 | `--ar-stat-good` | `--ar-success` | a change for the better: dark on a light slide, light on a dark one |
 | `--ar-stat-bad` | `--ar-danger` | a change for the worse, mixed the same way |
 | `--ar-stat-neutral` | `--ar-muted` | a change that is neither: flat, no trend, `good="none"` |
-| `--ar-stat-card-pad` | `.75em` | `Stat.card`'s padding, one length: at its top and bottom; its sides .15em more |
-| `--ar-stat-card-bg` | the text colour at 6 % over transparent | its fill: it reads on any background, a section's too |
-| `--ar-stat-card-radius` | `--ar-radius-md`, the middle step | its corners (inside a card or a `Callout`, never more than the corners left inside it) |
+| `--ar-stat-card-pad` | `.75em` | [`StatCard`](components.md#statcard)'s padding, its card's `--ar-card-pad`: at its top and bottom, its sides .1em more; narrower than a card's, so that a figure in a third of the row fits. Its fill, edge and corners are the card's ([Cards and badges](#cards-and-badges)) |
 | `--ar-stat-rule-color` | `--ar-accent` (on a section, its text colour) | a rule's colour on it (`.rule-top`: [Elevation and rules](#elevation-and-rules)) |
 
 ```css
@@ -379,6 +376,7 @@ in a theme, at the project's `:root`, on one slide or on the list itself, in its
 | `--ar-process-size` | `1.6em` | the circles' size, the chevrons' height; a connected card's circle is 0.75x |
 | `--ar-process-gap` | `1em` | the space between steps |
 | `--ar-process-card-bg` | the text colour at 6 % over transparent | a connected card's fill |
+| `--ar-process-chevron-shade` | `none`, flat | a CSS image laid over each chevron's fill, a gradient of white or black at a few percent (`linear-gradient(rgb(255 255 255 / .1), transparent)`: lighter at its top), so that it lifts or shades whatever the fill is: the accent, the current step, a faint upcoming one; the current step's pointer keeps the plain fill |
 | `--ar-process-radius` | `--ar-radius-lg`, the large step | a connected card's corners |
 | `--ar-process-upcoming-color` | `--ar-muted` | a step still to come: its text, its number and its hollow circle (a chevron's fill is this colour at 18 %) |
 
@@ -427,8 +425,8 @@ fills and edges are tints of the text colour (`currentColor`) where they are not
 they read on any background, a section's or a picture's too. On a `section` slide, whose
 background is the accent, the section sets their accent to its text colour (`--ar-card-accent`,
 `--ar-badge-accent`) and an accent badge's text to its background (`--ar-badge-accent-color`):
-change them for `.layout-section`, as `--ar-title-color`. An elevated card takes the theme's own
-colours back ([Elevation and rules](#elevation-and-rules)).
+change them for `.layout-section`, as `--ar-title-color`. An elevated card keeps the theme's own
+colours there ([Elevation and rules](#elevation-and-rules)).
 
 | Token | Default | Meaning |
 |---|---|---|
@@ -437,18 +435,28 @@ colours back ([Elevation and rules](#elevation-and-rules)).
 | `--ar-card-bg` | the text colour at 6 % over transparent | a flat card's fill (a card with no variant, `.card.flat`) |
 | `--ar-card-border` | `2px solid` the text colour at 22 % | an outlined card's edge, a CSS `border`; every card keeps its room, unseen on a flat one, so that the content of every card sits alike |
 | `--ar-card-accent` | `--ar-accent` (a section's text colour on one) | a card's accent: the `Icon` first in it, an accent card's heading, and the two below |
-| `--ar-card-accent-bg` | `--ar-card-accent` at 12 % over transparent | an accent card's fill (a flat one: an outlined one has none, an elevated one its sheet) |
+| `--ar-card-accent-bg` | `--ar-card-accent` at 12 % over transparent | an accent card's fill (a flat one, elevated or not: an outlined one has none) |
 | `--ar-card-accent-border` | `2px solid` `--ar-card-accent` | an accent card's edge, a CSS `border` |
 | `--ar-badge-size` | `.65em` | a badge's text, of the text around it (of a heading's in a heading) |
 | `--ar-badge-pad` | `.1em .6em` | its padding |
 | `--ar-badge-radius` | `--ar-radius-pill`, round | its corners (`terminal`: square, its pill step `0px`) |
 | `--ar-badge-tint` | `14%` | how much of its tone fills a soft badge (the default style) |
 | `--ar-badge-shadow` | `none` | its depth, a CSS `box-shadow` (an inner highlight over an inner shade, in `em`, gives it some) |
+| `--ar-badge-pin-x` | `.5` | a pinned badge (`.badge.pin`, first in a card) across the card's edge, a fraction: `0` at the start of the card's content, `.5` in the middle, `1` at its end |
+| `--ar-badge-pin-y` | `0` | and down: `0` on the card's top edge, `1` on its bottom one; between them inside the card, past them outside it |
+| `--ar-badge-pin-dx` / `--ar-badge-pin-dy` | `0em` | a nudge across and down, a length (in `em`, of the badge) |
+| `--ar-badge-pin-shadow` | a hairline shadow and a soft one under it | its lift above the card, a CSS `box-shadow` (`none`: flat; `--ar-elevation: off` lays it flat too) |
 | `--ar-badge-accent` | `--ar-accent` (a section's text colour on one) | an accent badge's tone: its text and tint, a solid one's fill, an outlined one's edge |
 | `--ar-badge-accent-color` | `--ar-accent-fg` (a section's background on one) | a solid accent badge's text, on `--ar-badge-accent` (`aurora`: its `--ar-bg`, which reads on its pink and, on a section, on the white badge) |
 
 A badge's other tones are the status colours (`--ar-success`, `--ar-warning`, `--ar-danger`:
 [Colours and type](#colours-and-type)); a solid one's text is the slide's background (`--ar-bg`).
+
+The pin's place is plain CSS maths: `--ar-badge-pin-x` and `--ar-badge-pin-y` are fractions, not
+percentages. The `.pin-start`, `.pin-center`, `.pin-end`, `.pin-top` and `.pin-bottom` classes set
+them for one badge; a value of your own goes in the card's `style`
+(`.card(style="--ar-badge-pin-x: .2")`), so that the room the card keeps at that edge (half the
+badge's height) follows it.
 
 ```css
 [data-theme="venue"] {
@@ -464,19 +472,23 @@ A badge's other tones are the status colours (`--ar-success`, `--ar-warning`, `-
 
 ## Elevation and rules
 
-`.elevated` and `.rule-top` / `-right` / `-bottom` / `-left`, on a card, a table, a Stat or a
-Callout ([utility classes](components.md#utility-classes)). An elevated element is a sheet of the
-theme's own colours, as the theme sets them on the deck (`--ar-bg`, `--ar-fg`, `--ar-muted`, the
-card's and the badge's accents), so it reads on a section's accent and over a picture. A rule is
-drawn inside the element's box, its rounded corners kept; its colour is the element's (a Callout's
-type colour, a Stat's `--ar-stat-rule-color`, a card's accent) or `--ar-rule-color`.
+`.elevated` on a card, a table or a Callout, and `.rule-top` / `-right` / `-bottom` / `-left` on
+those and a Stat ([utility classes](components.md#utility-classes)). An elevated element is lifted,
+a shadow under it, and nothing else: it keeps the colour and the corners it has without it. It
+keeps the theme's own colours, as the theme sets them on the deck (`--ar-bg`, `--ar-fg`,
+`--ar-muted`, the card's and the badge's accents), so on a section's accent and over an overlay's
+picture, which change them around it, it lies on a sheet of the theme's background and reads
+there. A Stat has no box to raise (`StatCard.elevated`). A rule is drawn inside the element's box,
+its rounded corners kept; its colour is the element's (a Callout's type colour, a Stat's
+`--ar-stat-rule-color`, a card's accent) or `--ar-rule-color`.
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-elevated-surface` | `--ar-bg` a step lighter (oklch lightness + .05; where a browser cannot make a colour from another, `--ar-bg` mixed with 8 % white) | the sheet; its text is `--ar-fg` |
+| `--ar-elevation` | `on` | `off` turns `.elevated` off wherever it is set (a theme, the project's `:root`, a slide): no sheet, no shadow, each element as it is without it; a pinned badge lies flat too |
+| `--ar-elevated-surface` | none on a slide in the theme's colours; on a `section` and an `overlay`, the theme's background (their layouts set it) | the sheet, under the element's own look; its text is `--ar-fg` |
 | `--ar-elevated-shadow` | a hairline shadow and a soft one under it | its `box-shadow`; keep its blur not much more than the spread it is pulled in by, so it falls under the element and a box that clips its sides (a column, a side of `split`) cuts none of it |
 | `--ar-rule-width` | `.22em` | a rule's thickness, of the element's text |
-| `--ar-rule-look` | `capsule` | how a rule is drawn: `capsule`, a rounded bar inset from the corners; `band`, the whole side, its ends cut by the rounded corners; `short`, a short rounded bar at the side's start (a plain Stat, with no corners, always draws a line) |
+| `--ar-rule-look` | `capsule` | how a rule is drawn: `capsule`, a rounded bar inset from the corners; `band`, the whole side, its ends cut by the rounded corners; `short`, a short rounded bar at the side's start (a Stat, with no corners, always draws a line) |
 | `--ar-rule-color` | `--ar-accent` | a rule's colour where the element has none of its own |
 
 ## Callout

@@ -10,8 +10,8 @@ Deck
       ul.cons(aria-label="Cons")
         li Six months to a first release
         li A team to keep it running
-    div.recommended(v-step="2")
-      small Recommended
+    div(v-step="2")
+      span.badge.accent Recommended
       h3 Buy
       p.muted A product, configured for us
       ul.pros(aria-label="Pros")

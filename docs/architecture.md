@@ -11,7 +11,7 @@ this: [the docs](index.md) are their manual, [the Arao skill](../skills/arao/) t
 | `composables/` | effects | small internal composables, one per file, that tie the state to the browser: the URL, other windows, keys, touch, the mouse, fullscreen |
 | `core/` | the pure how | plain modules with no Vue component state: sync, exporter, flip, image, icons, overflow |
 | `views/` | full screens | what a window shows: the deck's `AudienceView`, `PresenterView` and `ExportView`, and `DeckSelectorView`, the list of decks `createDeckApp` shows at `/` |
-| `components/` | what deck authors write | `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`, `Stat`, `Callout`; `internal/` holds the engine's own components, which no author names: `Stage` (the scaled canvas), `Controls`, `PresenterBar`, `Thumbnail` (a deck drawn as its cover) and `DeckCover` (a cover in the list); `directives/` holds `v-step` and `v-step-from` |
+| `components/` | what deck authors write | `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`, `Stat`, `StatCard`, `Callout`; `internal/` holds the engine's own components, which no author names: `Stage` (the scaled canvas), `Controls`, `PresenterBar`, `Thumbnail` (a deck drawn as its cover) and `DeckCover` (a cover in the list); `directives/` holds `v-step` and `v-step-from` |
 | `addons/` | drawn over every slide, or on each | `ProgressBar`, `SlideNumber`; `BackgroundPattern`, which each slide draws in its background layer (`PatternLayer`, the shapes from `pattern.ts`, seeded by the slide's place) |
 | `i18n/` | the UI's words | the engine's own text, one catalogue per language (`en.ts`, `es.ts`, `de.ts`, `fr.ts`, `it.ts`, `pl.ts`, `ja.ts`, `zh-Hans.ts`), and `i18n.ts`, the lookup: `t(key, ...values)` and `lang` ([Interface language](#interface-language)) |
 | `env.d.ts` | types | the shapes of the virtual modules the Vite plugin gives the engine (`virtual:arao/decks`, `…/images`, `…/themes`…) |
@@ -170,7 +170,7 @@ and fullscreen.
 ## CSS
 
 Every component carries its own CSS, in the `<style>` block of its `.vue` file: `Img`, `Icon`,
-`Snippet`, `Slide` (its zones, its footer, the slide's content), `Background`, `Agenda`, `Stat`, the addons, the
+`Snippet`, `Slide` (its zones, its footer, the slide's content), `Background`, `Agenda`, `Stat`, `StatCard`, the addons, the
 views and their parts. The slide layouts are not
 components' CSS: each is a file of its own ([Layouts](#layouts)). Not scoped: a theme or a deck must be able to override any of it, so
 the selectors are the `ar-` classes at the specificity they always had (zero, with `:where()`,
@@ -221,7 +221,8 @@ and the muted colour of a timeline and of a process, a process's numbers and its
 and the radius steps every rounded thing reads (`--_ar-radius-sm`, `-md`, `-lg`, made of
 `--ar-radius`). The corners a surface leaves inside it are not there: declared on every element,
 they would reach no further than its children. A card, a `Callout` and compare's panel work them
-out on themselves (their corners less their padding, registered so that their `em` are theirs)
+out on themselves (their corners less their padding, never less than half their corners,
+registered so that their `em` are theirs)
 and set them on their children as `--_ar-radius-in`, which what is inside inherits and takes
 where it is smaller than its own step.
 `base.css` holds the page (`html`, `body`, `#app`), the viewport the audience and
@@ -230,7 +231,7 @@ export views share, and the classes `v-step` sets.
 The library build concatenates it all into `dist/arao.css` in import order, and order decides
 between two rules of the same specificity on the same element. `plugin.ts` imports in that order
 and its header says why: `tokens.css`; the views (through `Deck`); `Snippet`, `Img` (with
-`Background`), `Slide`, `Icon`, `Stat`, `Notes`, `Agenda`, `Callout` (after `Icon`, which it draws), then `utilities.css`: `Img` before the utility
+`Background`), `Slide`, `Icon`, `Stat`, `StatCard` (after `Stat`, which it holds), `Notes`, `Agenda`, `Callout` (after `Icon`, which it draws), then `utilities.css`: `Img` before the utility
 classes (the children of their columns clip `overflow-x`), `Slide` before them too (a plain table's
 look, which the table classes vary at the same zero specificity); `base.css` last (its step fade wins
 over Snippet's own transitions); the library build fails if `dist/arao.css` loses three of them (the

@@ -127,16 +127,18 @@ Options to choose between, side by side: in a `compare` slide each child of the 
 the `h3` it starts with its name, then what it is (a `p`, a list: `ul.pros` and `ul.cons`, a
 check or a cross before each item, [Pros and cons](../reference/components.md#utility-classes)).
 Two or three, one column each, as tall as the tallest, from the top under the title; with three or
-more their text is a step smaller. `.recommended` on one marks it: its edge, a band along its top
-and its name in the accent. Say it in words too: a `small` the option starts with, before its
-name, is its label, drawn on its top edge (`small Recommended`, `small Our pick`; on another
-option, outlined: `small Today`); a [`.badge`](composition.md#cards-and-badges) it starts with is
-its label too, on that edge in the badge's own fill (`span.badge.accent Recommended`). The words
-are the deck's, in the talk's language: the layout writes none. A
+more their text is a step smaller. An option's content is centred across (a list a block in the
+middle, its items at their start; a table or a card in its own alignment); `align="start"` puts it
+at its start, for lists and tables (one option alone: `style="--ar-layout-compare-align: start"`).
+The option to pick is said by what is in it, as anywhere: a `.card.accent` as the option, a
+[`span.badge.accent`](composition.md#cards-and-badges) over its name (`span.badge.accent
+Recommended`, in its flow, aligned as its content), a `.badge.pin` on a card's edge. The words are
+the deck's, in the talk's language: the layout writes none, and draws no mark of its own. A
 [`.kicker`](composition.md#a-kicker-above-the-title) before its name is a line over it. `marker`
-draws a sign between two options, in a disc: a CSS string, its quotes inside the attribute's
-(`marker="'vs'"`; default `none`); with three options, between each two.
-`marker="vs"`, without them, is no CSS string, and draws nothing.
+draws a sign between two options, in a disc of one size, centred on the gap and on the row of
+options whatever their heights: a CSS string, its quotes inside the attribute's (`marker="'vs'"`;
+default `none`); with three options, between each two. `marker="vs"`, without them, is no CSS
+string, and draws nothing.
 
 <!-- example:compare -->
 
@@ -153,8 +155,8 @@ Deck
       ul.cons(aria-label="Cons")
         li Six months to a first release
         li A team to keep it running
-    div.recommended(v-step="2")
-      small Recommended
+    div(v-step="2")
+      span.badge.accent Recommended
       h3 Buy
       p.muted A product, configured for us
       ul.pros(aria-label="Pros")
@@ -169,28 +171,28 @@ Deck
 
 ![The compare example, at its last step](../assets/shots/compare.png)
 
-A before and an after is two options and an arrow, `marker="'→'"`: no other layout. `look`
-draws the options `panels`, each on a surface (the default), or `columns`, plain columns with a
-line between them (`divider`, a CSS border, changes it; `none` for none). `columns` sets their
-widths (`2fr 1fr`), `gap` the space between them (a length: `96px`, `3em`, not a percentage,
-which the marker and the line, placed from an option, would read as a share of its width),
-`accent` the colour of the recommended option and of the marker (default `--ar-accent`),
-`accent-fg` the text on it. `backdrop` fills the label of an option that is not the
-recommended one and the ring that parts the marker from the panels: the slide's background,
-`--ar-bg`, by default; over a `Background` picture it would be a patch of that colour, so give
-it a colour of the picture, or `transparent`.
+A before and an after is two options and an arrow, `marker="'→'"` (drawn in CSS, not a character
+of the theme's font): no other layout. The marker's text is trimmed to its letters' height, so it
+sits in the middle of the disc in any theme's font. `look` draws the options `panels`, each on a
+surface (the default), or `columns`, plain columns with a line between them (`divider`, a CSS
+border, changes it; `none` for none). `columns` sets their widths (`2fr 1fr`), `gap` the space
+between them (a length: `96px`, `3em`, not a percentage, which the marker and the line, placed
+from an option, would read as a share of its width), `accent` the marker's disc (default
+`--ar-accent`), `accent-fg` its sign. `backdrop` fills the ring that parts the marker from the
+panels: the slide's background, `--ar-bg`, by default; over a `Background` picture it would be a
+patch of that colour, so give it a colour of the picture, or `transparent`.
 
 ```pug
 Slide(layout="compare" look="columns" marker="'→'")
   h2 The migration
   div
-    small Today
+    p.kicker Today
     h3 One monolith
     ul
       li One deploy a week, all of it
       li Forty minutes to build
-  div.recommended(v-step="2")
-    small Next year
+  div(v-step="2")
+    p.kicker Next year
     h3 Twelve services
     ul
       li Each team ships on its own
@@ -198,8 +200,8 @@ Slide(layout="compare" look="columns" marker="'→'")
 ```
 
 - An option is any element (a `div`, a `section`). Its name is the `h3` it starts with, after
-  its label and a kicker: an `h3` after a `p` is a heading of its text. An `h4` in it is a small heading of
-  its own (`h4 Pros` before its `ul.pros`), and a block with `.bottom` in it sits at its bottom
+  a badge and a kicker: an `h3` after a `p` is a heading of its text. An `h4` in it is a small
+  heading of its own (`h4 Pros` before its `ul.pros`), and a block with `.bottom` in it sits at its bottom
   (a price under the text, level with the others').
 - `v-step` on an option reveals it, the marker before it with it. The marker, and the line in
   `columns`, stand between two options shown: while the option before one waits for its step,
@@ -207,14 +209,17 @@ Slide(layout="compare" look="columns" marker="'→'")
   empty column. An option with `v-step.collapse` takes no column until it shows, and the first
   option shown draws none. How many options make the text smaller counts every option written,
   shown or not: the size stays the same from step to step.
-- `.recommended` is drawn, the label said: a screen reader and the PDF's text read the label's
-  words, not the band; a screen reader reads the marker's sign too, before the option it stands
-  beside ("vs", "right arrow"). Its text and the marker's are `accent-fg` on `accent`: a theme whose
-  `--ar-accent-fg` is faint on its accent sets `--ar-layout-compare-accent-fg` (`aurora` does).
-- `Slide.fit` and the scales shrink it whole, the gap, the label and the marker with the text.
+- Options that are `Stat`s (or hold one alone, in a card or not: a `StatCard`) share their rows:
+  their figures on one line, their labels on the next, then their deltas and captions, so that a
+  line one has and another has not leaves the rest level.
+- What says the pick is text: a screen reader and the PDF's text read a badge's words; a screen
+  reader reads the marker's sign too, before the option it stands beside ("vs"; the arrow, drawn,
+  has no text). The marker's sign is `accent-fg` on `accent`: a theme whose `--ar-accent-fg` is
+  faint on its accent sets `--ar-layout-compare-accent-fg` (`aurora` does).
+- `Slide.fit` and the scales shrink it whole, the gap and the marker with the text.
   `Slide.middle` centres the options in the space under the title.
-- It is drawn left to right, as `split`'s divider is: the label at an option's left, the marker and
-  the line on its left edge.
+- It is drawn left to right, as `split`'s divider is: the marker and the line on an option's left
+  edge.
 
 A quotation (two `p`, the quote then its author, work too) and a statement, a phrase or a figure
 that is the slide (a `p` first works too, without a name in the jump menu):
@@ -443,14 +448,14 @@ Slide
   it together. Its words are aligned as the title's: as the slide's text, or where a theme's
   `--ar-title-align` puts the titles.
 - Its look: small, bold, spaced out, in capitals and in the accent; on a `section` and an
-  `overlay`, in the slide's text colour. Two variants: `p.kicker.pill` on a tinted pill, as wide
-  as its words (placed as the title's text is: in the middle on a section and a `Slide.center`,
-  on the side an overlay puts its text), and `p.kicker.line` with a short rule before it. Its
-  tokens (`--ar-kicker-*`: [Theme tokens](../reference/theme-tokens.md#kicker)) make it muted or
-  keep its case, and a mark on it wins (`p.kicker.muted`). The class and its variants:
+  `overlay`, in the slide's text colour. One variant, `p.kicker.line`, with a short rule before
+  it. A pill above a title is a badge in the kicker, drawn at the kicker's size:
+  `p.kicker: span.badge Case study`. Its tokens (`--ar-kicker-*`:
+  [Theme tokens](../reference/theme-tokens.md#kicker)) make it muted or keep its case, and a mark
+  on it wins (`p.kicker.muted`). The class and its variant:
   [Composition](composition.md#a-kicker-above-the-title).
 - Write its words in their normal case (`Part 2`, not `PART 2`): the capitals are its style's, and
-  a screen reader reads the words. The pill and the line are drawn and say nothing.
+  a screen reader reads the words. The line is drawn and says nothing; a badge's words are text.
 
 ### Placing the body
 
@@ -887,13 +892,13 @@ A variant is a class on the `table`, one of them, and `compact` with any:
 | Class | Look |
 |---|---|
 | `lined` | a hairline under every row, the header's rule stronger: the look of a table with no class (the class keeps it, whatever the default) |
-| `striped` | every other body row on a band (`--ar-table-stripe`), instead of the hairlines |
+| `striped` | every other body row on a band (`--ar-table-stripe`), instead of the hairlines, its corners rounded as `boxed`'s |
 | `boxed` | the table on a card (`--ar-table-surface`, rounded as the large radius step, `--ar-table-radius`), its hairlines inside |
 | `minimal` | no rules but the header's (and the one over a `tfoot`) |
 | `compact` | tighter cells (`--ar-table-compact-pad`), for more rows on a slide |
 
-Two of them together add up: `table.lined.striped` has the hairlines over the bands,
-`table.boxed.striped` the bands on the card.
+Two of them together add up: `table.lined.striped` has the hairlines over the bands (square, as a
+lined table), `table.boxed.striped` the bands on the card.
 
 `--ar-table-stripe` is the band of `table.striped` only. Up to 0.5, a theme or a deck that set it
 banded every table: to keep that look, add `.striped` to those tables (a theme cannot add it for
