@@ -1,15 +1,20 @@
 <!-- The variant board (playground only, not the library): a panel beside the deck with one card
      per open decision, its options as buttons, the chosen one filled, the one its PR recommends
-     with a dot. Put it inside Deck, as an addon:
+     with a dot; in two sections, Decide (the open look decisions) and Explore (knobs that show a
+     placement or a variant, nothing to decide: explore: true). Put it inside Deck, as an addon:
        VariantPanel(:board="board" :decisions="decisions" :uses="uses")
      board      useVariants() (./variants.js): the choices, read and written here
      decisions  what to show, in order: { key, title, options, recommended?, toggles?, hint?,
-                root? }; the one with `primary: true` is the switch at the top (its options may
+                root?, explore?, sliders?, slidersWhen?, css? }; the one with `primary: true` is
+                the switch at the top (its options may
                 carry `letter`, `hint` and `hotkey`, a key that picks it). toggles: on/off
                 add-ons ({ key, label?, default?, root? }); hint: a line under the card's title;
                 root: the choice is also written on <html> as data-vb-<key>="<value>", for a
                 deck's CSS to read (a token set for every slide: :root[data-vb-radius="round"]),
-                in every drawing of the deck but a thumbnail
+                in every drawing of the deck but a thumbnail; sliders: number knobs ({ key, label,
+                min, max, step, unit?, default? }), shown while the decision's value is
+                slidersWhen (always without it); css: (state) => a CSS line the card shows, to
+                copy (the values the sliders make, as a theme would write them)
      uses       slide title → the decision keys that slide shows: those cards are marked on it,
                 and each card lists the slides that show it, to jump to them
      Where it shows: the audience window only. Not in ?export (the PDF), not in the presenter
@@ -20,7 +25,7 @@
      Keys: its buttons never take the focus from a click (mousedown is prevented), so Space, Enter
      and the arrows stay the deck's (composables/useKeyboard.ts gives a focused button Space and
      Enter); reached with Tab they work as buttons. It has no text field, which would keep every
-     key. The primary decision's hotkeys (A, B) are read on the window, with the deck's rules:
+     key; a slider gives the focus back when let go (blur), so the arrows are the deck's again. The primary decision's hotkeys (A, B) are read on the window, with the deck's rules:
      not with Ctrl, Cmd or Alt, not inside a text field. -->
 <template>
   <Teleport to="body" v-if="shown">
@@ -64,11 +69,12 @@
       </section>
       <p v-if="primaryHint" class="vb-hint">{{ primaryHint }}</p>
 
-      <h2 class="vb-section">Looks <span>· the open decisions</span></h2>
+      <template v-for="g in groups" :key="g.title">
+      <h2 v-if="g.cards.length" class="vb-section" :class="'vb-section-' + g.title.toLowerCase()">{{ g.title }} <span>· {{ g.sub }}</span></h2>
 
-      <div class="vb-cards" :class="{ quiet: dimmed }">
+      <div v-if="g.cards.length" class="vb-cards" :class="['vb-cards-' + g.title.toLowerCase(), { quiet: dimmed }]">
         <section
-          v-for="d in rest"
+          v-for="d in g.cards"
           :key="d.key"
           class="vb-card"
           :class="{ here: here.has(d.key) }"
@@ -113,8 +119,26 @@
               @click="board.state[t.key] = !board.state[t.key]"
             >+ {{ t.label ?? t.key }}</button>
           </div>
+          <div v-if="d.sliders && (!d.slidersWhen || board.state[d.key] === d.slidersWhen)" class="vb-sliders">
+            <label v-for="s in d.sliders" :key="s.key" class="vb-slider">
+              <span class="vb-slider-label">{{ s.label ?? s.key }}</span>
+              <input
+                type="range"
+                :min="s.min" :max="s.max" :step="s.step ?? 1"
+                v-model.number="board.state[s.key]"
+                @pointerup="$event.target.blur()"
+                @change="$event.target.blur()"
+              >
+              <output class="vb-slider-value">{{ board.state[s.key] }}{{ s.unit ?? '' }}</output>
+            </label>
+            <div v-if="d.css" class="vb-css">
+              <code>{{ d.css(board.state) }}</code>
+              <button type="button" class="vb-text" title="Copy the line" @mousedown.prevent @click="copy(d)">{{ copied === d.key ? 'Copied' : 'Copy' }}</button>
+            </div>
+          </div>
         </section>
       </div>
+      </template>
 
       <footer class="vb-foot">
         <span><i class="vb-dot" aria-hidden="true"></i> the PR’s recommendation</span>
@@ -145,6 +169,18 @@ const labelOf = (o) => (typeof o === 'object' ? o.label ?? String(o.value) : o)
 
 const primary = computed(() => props.decisions.find((d) => d.primary))
 const rest = computed(() => props.decisions.filter((d) => !d.primary))
+// two sections: what is left to decide, and what is only there to look at
+const groups = computed(() => [
+  { title: 'Decide', sub: 'the open look decisions', cards: rest.value.filter((d) => !d.explore) },
+  { title: 'Explore', sub: 'placements and variants to look at, nothing to decide', cards: rest.value.filter((d) => d.explore) },
+])
+// a card's CSS line, to the clipboard
+const copied = ref(null)
+async function copy(d) {
+  try { await navigator.clipboard.writeText(d.css(props.board.state)) } catch { return /* no clipboard: the line selects whole on a click */ }
+  copied.value = d.key
+  setTimeout(() => { copied.value = null }, 1200)
+}
 const primaryOption = computed(() => primary.value?.options.find((o) => valueOf(o) === props.board.state[primary.value.key]))
 const primaryLetter = computed(() => primaryOption.value?.letter ?? labelOf(primaryOption.value ?? ''))
 const primaryLabel = computed(() => (primaryOption.value ? labelOf(primaryOption.value) : ''))
@@ -334,6 +370,23 @@ if (deck.role === 'audience' || deck.role === 'presenter') {
 .vb-option.rec::after { position: absolute; top: -3px; right: -3px; box-shadow: 0 0 0 2px var(--vb-card); }
 .vb-toggle { border-style: dashed; }
 .vb-toggle.on { border-style: solid; }
+
+/* Explore: knobs, not decisions, set apart */
+.vb-section-explore { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--vb-line); }
+.vb-cards-explore .vb-card { background: none; box-shadow: inset 0 0 0 1px var(--vb-line); }
+.vb-cards-explore .vb-card.here { box-shadow: inset 3px 0 0 var(--vb-accent), inset 0 0 0 1px rgb(92 203 227 / .35); }
+
+/* sliders, and the CSS line they make */
+.vb-sliders { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.vb-slider { display: grid; grid-template-columns: 66px 1fr 54px; align-items: center; gap: 6px; font-size: 12px; }
+.vb-slider-label { color: var(--vb-muted); }
+.vb-slider input { width: 100%; accent-color: var(--vb-accent); }
+.vb-slider-value { text-align: right; font-variant-numeric: tabular-nums; }
+.vb-css { display: flex; align-items: flex-start; gap: 6px; margin-top: 4px; }
+.vb-css code {
+  flex: 1; padding: 5px 7px; border-radius: 6px; background: rgb(0 0 0 / .35);
+  font: 11px/1.4 ui-monospace, monospace; color: var(--vb-fg); user-select: all; overflow-wrap: anywhere;
+}
 
 .vb-foot {
   margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 4px;

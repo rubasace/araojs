@@ -5,8 +5,8 @@
      components. The variant board (../board/VariantPanel.vue, beside the deck) switches A and B
      on the spot (one flag: each pair is `Slide(v-if="plain")` and `Slide(v-else)`, so the slide
      keeps its place) and picks each open choice; the choices are classes and attributes bound
-     below (tableClass, cardClass, v.badge, statCardClass, deltaClass, calloutClass, v.process), and the
-     ones that are a token for every slide (radius, rule look, badge depth,
+     below (tableClass, cardClass, v.badge, statCardClass, deltaClass, v.process), and the
+     ones that are a token for every slide (rule look, badge depth,
      callout icon) are written on <html> by the board and read by the <style> at the end. The
      lab slides (every badge, what a kicker brings, corners inside corners) are the same in A and B. The choices are kept
      in this browser (../board/variants.js). -->
@@ -143,9 +143,9 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   Slide.middle(v-else)
     h2 Choose a plan
     .cols-3
-      .card(v-for="p in plans" :key="p.name" :class="[cardClass, { accent: p.recommended }]")
-        span.badge.accent(v-if="p.recommended" :class="v.badge") Recommended
-        span.badge(v-else :class="v.badge") {{ p.tag }}
+      .card(v-for="p in plans" :key="p.name" :class="[cardClass, { accent: p.recommended }]" :style="p.recommended ? pinStyle : null")
+        span.badge.accent(v-if="p.recommended" :class="[v.badge, pinClass]") Recommended
+        span.badge(v-if="!p.recommended || pinned" :class="v.badge") {{ p.tag }}
         h3 {{ p.name }}
         .stack.gap-sm
           p.text-xl: strong {{ p.price }}
@@ -153,7 +153,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
         ul
           li(v-for="f in p.features" :key="f") {{ f }}
     Notes
-      p B: a .card per plan in .cols-3; .card.accent is the one that stands out, a span.badge.accent over its heading says why, the others a neutral span.badge. Card look: flat or outlined; .elevated lifts any of them.
+      p B: a .card per plan in .cols-3; .card.accent is the one that stands out, a span.badge.accent says why: over its heading, or pinned on its edge (span.badge.accent.pin, first in the card); the others a neutral span.badge. Card look: flat or outlined; .elevated lifts any of them.
 
   Slide(v-if="plain" layout="grid")
     h2 Platform initiatives this half
@@ -274,7 +274,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       li(v-for="f in outage" :key="f") {{ f }}
     Callout(type="key" title="Takeaway" :class="calloutClass" v-step="2") Config changes ship through the same pipeline as code.
     Notes
-      p B: Callout(type="key" title="Takeaway"), revealed at step 2. Look: a tint, a ring or an outline; .rule-left and .elevated with any.
+      p B: Callout(type="key" title="Takeaway"), revealed at step 2: a tint, its icon centred, elevated; a rule (.rule-left) only where the author adds one.
 
   Slide.middle(v-if="plain")
     h2 Before you move to API v2
@@ -628,7 +628,21 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
               td {{ r[1] }}
     p.muted.text-sm(style="margin-top: 1.2em") A surface gives what is inside it the corners left inside it: its own, less its padding.
     Notes
-      p Lab slide, the same in A and B: a StatCard in a card, a table in a card, badges in a card and in a Callout. Each inner corner is the outer one less the padding between them (never less than half the theme's small step), so the two run alike; a badge is round and stays round. Try it with the board's radius at round.
+      p Lab slide, the same in A and B: a StatCard in a card, a table in a card, badges in a card and in a Callout. Each inner corner is the outer one less the padding between them (never less than half the theme's small step), so the two run alike; a badge is round and stays round.
+
+  Slide.middle
+    h2 Every rule side
+    .stack.gap-md.text-sm
+      .cols-4
+        .card(v-for="s in sides" :key="'c' + s" :class="[cardClass, 'rule-' + s]")
+          h3 Card
+          p.muted .rule-{{ s }}
+      .cols-4
+        StatCard(v-for="s in sides" :key="'s' + s" :class="[cardClass, 'rule-' + s, deltaClass]" value="64" unit="%" :label="'.rule-' + s" delta="+3 pt")
+      .cols-4
+        Callout(v-for="s in sides" :key="'k' + s" type="key" title="Takeaway" :class="[calloutLook, 'rule-' + s]") .rule-{{ s }}
+    Notes
+      p Lab slide, the same in A and B: .rule-top, -right, -bottom and -left on a card, a StatCard and a Callout, side by side; the board's Rule look (capsule, band, short) draws them all.
 
   Slide.middle(layout="compare" look="panels" marker="'→'")
     h2 Cards inside panels
@@ -670,16 +684,28 @@ const decisions = [
       { value: 'b', letter: 'B', label: 'with components', hotkey: 'b' },
     ],
   },
-  { key: 'radius', title: 'Radius', hint: 'the theme’s --ar-radius .35x · as it is · 1.8x: every step follows', root: true, recommended: 'theme', options: ['sharp', { value: 'theme', label: 'theme' }, 'round'] },
   { key: 'rule', title: 'Rule', hint: 'how .rule-* is drawn (--ar-rule-look)', root: true, recommended: 'capsule', options: ['capsule', 'band', 'short'] },
   { key: 'table', title: 'Table', hint: 'striped and elevated: decided; compact tightens it', options: [], toggles: [{ key: 'compact', label: 'compact' }] },
   { key: 'card', title: 'Card', hint: 'elevated: decided', recommended: 'flat', options: ['flat', 'outlined'] },
   { key: 'badge', title: 'Badge style', hint: 'the tone is per use: neutral, accent, success…', recommended: 'soft', options: ['soft', 'solid', 'outlined'], toggles: [{ key: 'badgeDot', label: 'dot', default: true, recommended: true }, { key: 'badgeDepth', label: 'depth', root: true }] },
   { key: 'statDelta', title: 'Stat delta', hint: 'where the delta goes: its own line, or beside the figure (no line of its own)', recommended: 'pill', options: [{ value: 'below', label: 'below' }, { value: 'inline', label: 'inline' }, { value: 'sup', label: 'sup' }, { value: 'pill', label: 'pill' }] },
-  { key: 'callout', title: 'Callout', hint: 'ring: the Sidevoice alert', recommended: 'tint', options: ['tint', 'ring', 'outlined'], toggles: [{ key: 'calloutRule', label: 'rule', default: true, recommended: true }] },
-  { key: 'calloutIcon', title: 'Callout icon', root: true, recommended: 'centred', options: ['top', 'centred'] },
   { key: 'process', title: 'Process', recommended: 'circles', options: ['circles', 'chevrons'] },
-  { key: 'pattern', title: 'Background pattern', hint: 'the BackgroundPattern addon: shapes on the edges of every slide, from a seed, in A and B', default: 'off', options: ['off', 'blobs', 'lines', 'dots', 'shapes'], toggles: [{ key: 'patternDense', label: 'dense' }] },
+  { key: 'pattern', explore: true, title: 'Background pattern', hint: 'the BackgroundPattern addon: shapes on the edges of every slide, from a seed, in A and B', default: 'off', options: ['off', 'blobs', 'lines', 'dots', 'shapes'], toggles: [{ key: 'patternDense', label: 'dense' }] },
+  // explore: knobs to look at placements, nothing to decide
+  {
+    key: 'pin', title: 'Pinned badge', explore: true, default: 'centre',
+    hint: 'Choose a plan: the Recommended badge on the card’s edge (.badge.pin), or in it (off); custom: the tokens by hand',
+    options: ['off', 'centre', 'start', 'end', 'bottom', 'custom'],
+    slidersWhen: 'custom',
+    sliders: [
+      { key: 'pinX', label: 'across', min: 0, max: 100, step: 1, unit: '%', default: 50 },
+      { key: 'pinY', label: 'edge', min: -50, max: 150, step: 1, unit: '%', default: 0 },
+      { key: 'pinDx', label: 'nudge x', min: -2, max: 2, step: 0.05, unit: 'em', default: 0 },
+      { key: 'pinDy', label: 'nudge y', min: -2, max: 2, step: 0.05, unit: 'em', default: 0 },
+    ],
+    css: (state) => pinCss(state),
+  },
+  { key: 'ruleSide', title: 'Rule side', explore: true, hint: 'the side of the StatCards’ .rule-*: as decided (top), or another', default: 'decided', options: [{ value: 'decided', label: 'as decided' }, 'top', 'right', 'bottom', 'left'] },
 ]
 const board = useVariants('arao-board:components', decisions)
 const v = board.state
@@ -691,25 +717,37 @@ const tableClass = computed(() => ['striped', 'elevated', { compact: v.compact }
 const cardClass = computed(() => [v.card, 'elevated'])
 // where a Stat's delta goes (a class on every Stat: below is the default, no class)
 const deltaClass = computed(() => (v.statDelta === 'below' ? '' : `delta-${v.statDelta}`))
+// the side of a rule (Explore: as decided, StatCards on top and Callouts on the left, or one side)
+const ruleOn = (decided) => `rule-${v.ruleSide === 'decided' ? decided : v.ruleSide}`
 // a StatCard: the card's look, elevated, with a rule; its Stat's delta where the board says
-const statCardClass = computed(() => [cardClass.value, 'rule-top', deltaClass.value])
-const calloutClass = computed(() => [v.callout === 'tint' ? '' : v.callout, 'elevated', { 'rule-left': v.calloutRule }])
+const statCardClass = computed(() => [cardClass.value, ruleOn('top'), deltaClass.value])
+// the pinned badge (Explore): a class on the badge, or the tokens by hand in the card's style (so
+// that the card keeps its room where the badge is)
+const pinned = computed(() => v.pin !== 'off')
+const pinClass = computed(() => ({ centre: 'pin pin-center', start: 'pin pin-start', end: 'pin pin-end', bottom: 'pin pin-bottom', custom: 'pin' })[v.pin] ?? '')
+const pinStyle = computed(() => (v.pin === 'custom' ? pinCss(v) : null))
+function pinCss(state) {
+  const n = (x) => String(Math.round(x * 1000) / 1000)
+  return `--ar-badge-pin-x: ${n(state.pinX / 100)}; --ar-badge-pin-y: ${n(state.pinY / 100)}; --ar-badge-pin-dx: ${n(state.pinDx)}em; --ar-badge-pin-dy: ${n(state.pinDy)}em`
+}
+// a Callout: decided, its tint (the default look), its icon centred (the <style> below), elevated,
+// no rule (an author's opt-in)
+const calloutLook = ['elevated']
+const calloutClass = calloutLook
 
 // which choices each slide shows (by its title): the board marks them there and jumps to them
 const uses = {
   'Revenue by region': ['table'],
   'Which vendor fits': ['table', 'badge'],
-  'Choose a plan': ['card', 'badge', 'radius'],
+  'Choose a plan': ['card', 'badge', 'pin'],
   'Platform initiatives this half': ['card', 'badge'],
-  'Every badge': ['badge', 'radius'],
-  'Q3 at a glance': ['statDelta', 'rule', 'radius'],
-  'Platform reliability': ['statDelta'],
+  'Every badge': ['badge'],
+  'Q3 at a glance': ['statDelta', 'rule', 'ruleSide'],
+  'Platform reliability': ['statDelta', 'ruleSide'],
   'Two numbers for the board': ['statDelta'],
   'Where the delta goes': ['statDelta'],
-  'Checkout outage, 14 March': ['callout', 'calloutIcon'],
-  'Before you move to API v2': ['callout', 'calloutIcon', 'rule', 'radius'],
-  'The decision': ['callout', 'calloutIcon'],
-  'From pilot to everyone': ['process'],
+    'Before you move to API v2': ['rule'],
+    'From pilot to everyone': ['process'],
   'How a change ships': ['process'],
   'Onboarding in three steps': ['process'],
   'How a hotfix ships': ['process'],
@@ -720,11 +758,13 @@ const uses = {
   'Northwind cut checkout time by 40%': ['statDelta'],
   'Three bets for next year': ['card'],
   'What a kicker brings': ['badge', 'rule'],
-  'Corners inside corners': ['radius', 'card', 'callout'],
-  'Cards inside panels': ['radius', 'card'],
+  'Corners inside corners': ['card'],
+  'Cards inside panels': ['card'],
+  'Every rule side': ['rule', 'card'],
 }
 
 // ---- lab slides
+const sides = ['top', 'right', 'bottom', 'left']
 const deltaPlacements = [
   { cls: '', code: 'StatCard (below)' },
   { cls: 'delta-inline', code: 'StatCard.delta-inline' },
@@ -772,7 +812,7 @@ const matrix = [
 
 const plans = [
   { name: 'Starter', tag: 'Small teams', price: '$0', per: 'Free for one team', features: ['Five projects', 'Community support', 'Weekly backups'] },
-  { name: 'Business', price: '$24', per: 'Per user, per month', recommended: true, features: ['Unlimited projects', 'Single sign-on', 'Daily backups'] },
+  { name: 'Business', tag: 'Growing teams', price: '$24', per: 'Per user, per month', recommended: true, features: ['Unlimited projects', 'Single sign-on', 'Daily backups'] },
   { name: 'Enterprise', tag: 'Large companies', price: 'Custom', per: 'Billed yearly', features: ['Dedicated region', 'Audit log', '24/7 support'] },
 ]
 
@@ -863,16 +903,11 @@ const bets = [
 <style>
 /* the board's choices that are a token for every slide (VariantPanel writes data-vb-<key> on
    <html>): over the defaults (tokens.css, at :where(:root)), under any theme that sets them */
-/* radius: the theme's own --ar-radius, times a factor, so that each theme keeps its character
-   (terminal stays square). Read where the theme sets it, on the element that wears it, and set
-   on the slides inside, from which every step is made (tokens.css) */
-[data-theme] { --vb-theme-radius: var(--ar-radius); }
-:root[data-vb-radius="sharp"] .ar-slide { --ar-radius: calc(var(--vb-theme-radius) * .35); }
-:root[data-vb-radius="round"] .ar-slide { --ar-radius: calc(var(--vb-theme-radius) * 1.8); }
 :root[data-vb-rule="band"] { --ar-rule-look: band; }
 :root[data-vb-rule="short"] { --ar-rule-look: short; }
 :root[data-vb-badgedepth="true"] {
   --ar-badge-shadow: inset 0 .08em 0 rgb(255 255 255 / .3), inset 0 -.08em 0 rgb(0 0 0 / .12), 0 .06em .16em rgb(0 0 0 / .2);
 }
-:root[data-vb-callouticon="centred"] { --ar-callout-icon-align: center; }
+/* a Callout's icon, decided: centred beside its text */
+.ar-slide { --ar-callout-icon-align: center; }
 </style>

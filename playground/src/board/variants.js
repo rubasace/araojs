@@ -9,7 +9,7 @@
 // that puts every one back to its default.
 // Each decision's value is one of its options (a string, or { value, label }); its default is
 // `default`, else `recommended`, else its first option; a toggle (`toggles`, or one `toggle`) is a
-// boolean, its `default` or false.
+// boolean, its `default` or false; a slider (`sliders`) a number, its `default` or its `min`.
 // Saved to localStorage on every change and read back on load, so a reload, the presenter window
 // and a PDF printed from this browser (?export) wear the same choices; another window of the same
 // browser that changes them is followed (the storage event). A saved value that is no longer one
@@ -26,6 +26,7 @@ export function defaultsOf(decisions) {
     const values = d.options.map(optionValue)
     out[d.key] = d.default ?? d.recommended ?? values[0]
     for (const t of togglesOf(d)) out[t.key] = t.default ?? false
+    for (const s of d.sliders ?? []) out[s.key] = s.default ?? s.min ?? 0
   }
   return out
 }
@@ -35,6 +36,7 @@ export function useVariants(storageKey, decisions) {
   const valid = (key, value) => {
     const d = decisions.find((x) => x.key === key)
     if (d) return d.options.map(optionValue).includes(value)
+    if (decisions.some((x) => (x.sliders ?? []).some((s) => s.key === key))) return typeof value === 'number' && Number.isFinite(value)
     return decisions.some((x) => togglesOf(x).some((t) => t.key === key)) && typeof value === 'boolean'
   }
   const read = () => {
