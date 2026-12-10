@@ -210,8 +210,8 @@
  * mark is drawn, not said (a screen reader and the PDF's text have the words only), so the list
  * says what it is in words: a heading before it ("Pros", "Cons", "What we gain"), or an
  * `aria-label` when nothing on the slide says it (an option of `compare` holding both). Its text
- * is any list's; the mark is an em of it, beside the item's first line. In a side of `split`, or
- * an option of `compare`.
+ * is any list's; the mark is an em of it, beside the item's first line, inside the item. In a
+ * side of `split` or an option of `compare`, or the side or the option itself.
  * @example
  * Slide(layout="split")
  *   h2 Kubernetes, honestly
@@ -230,21 +230,24 @@
  *              `aria-label`, says what it is
  */
 /* The list: no marker of the browser's (a zero-width one, not none: WebKit drops the list role of
-   a list with none, and VoiceOver would not read it as a list), its items indented by the mark
-   and a gap. The mark: a glyph drawn in its colour through its shape (an SVG mask, its stroke the
-   mask's alpha), an em square in the indent, centred on the item's first line (1lh: its line
-   height). It is a picture, not text: nothing to read, to copy, or in a PDF. Its colour is read
-   on each item (--_ar-pros-mark), so one set on an item counts. Specificity (0,2,2): a layout's
-   rule for its blocks wins (split's divider on a right-hand side, for one) */
+   a list with none, and VoiceOver would not read it as a list) and no indent of its own; each
+   item is indented, by the mark and a gap, in its own padding. The mark: a glyph drawn in its
+   colour through its shape (an SVG mask, its stroke the mask's alpha), an em square in the item's
+   indent, at its start, centred on its first line (1lh: its line height). Placed in the item, not
+   in the list's padding: a layout's rule for its blocks (specificity (0,3,0) and more) wins over
+   the list's (0,2,1) when the list is one of them (an option of compare, its padding; a
+   right-hand side of split, the half gap its divider takes), and the mark stays inside whatever
+   padding the list ends up with. It is a picture, not text: nothing to read, to copy, or in a
+   PDF. Its colour is read on each item (--_ar-pros-mark), so one set on an item counts */
 .ar-slide :is(ul, ol):is(.pros, .cons) {
   list-style: "\200B";
-  padding-inline-start: 1.4em;
+  padding-inline-start: 0;
 }
-.ar-slide :is(ul, ol):is(.pros, .cons) > li { position: relative; }
+.ar-slide :is(ul, ol):is(.pros, .cons) > li { position: relative; padding-inline-start: 1.4em; }
 .ar-slide :is(ul, ol):is(.pros, .cons) > li::before {
   content: "";
   position: absolute;
-  inset-inline-start: -1.4em; top: calc((1lh - 1em) / 2);
+  inset-inline-start: 0; top: calc((1lh - 1em) / 2);
   width: 1em; height: 1em;
   background: var(--_ar-pros-mark);
   -webkit-mask: var(--_ar-pros-glyph) center / contain no-repeat;
