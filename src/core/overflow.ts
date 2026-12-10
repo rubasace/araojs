@@ -24,7 +24,7 @@
 //     split): what shows in it past its content box, which it cuts off.
 // What shows: text (the lines of an element's own text, and what of it sticks out of its box; an
 // inline element's text, a strong or an em, by its lines too: each line as tall as its
-// line-height, not as its glyphs' box), media and the library's components that crop by design (Img, Snippet, Icon, img, svg, video,
+// line-height, or as its font's size when that is more, not as its glyphs' box), media and the library's components that crop by design (Img, Snippet, Icon, img, svg, video,
 // canvas…: their own box, nothing inside), and the box of an element that paints itself (a
 // background, a border, a shadow: a card). An element that paints nothing is only what it holds:
 // a list as tall as the items still to come (a step not shown yet takes its room) shows only its
@@ -97,12 +97,13 @@ function holdsText(el: Element) {
 // Lines of text as laid out (their client rects), each taken as tall as the line-height (line, in
 // the viewport's px; 0, a line-height of 'normal': the glyphs' box then), not as its glyphs' box:
 // a font whose ascent and descent add up to more than the line-height (most do at 1.2) draws
-// within its lines all the same.
-function lines(rects: DOMRectList, line: number): Box | null {
+// within its lines all the same. Never shorter than the font's size (em, viewport px), though: a
+// line-height under 1 (8px lines of 32px text) does not hold its glyphs, which still show.
+function lines(rects: DOMRectList, line: number, em: number): Box | null {
   let out: Box | null = null
   for (const r of rects) {
     if (!r.width && !r.height) continue
-    const half = (line ? Math.min(line, r.height) : r.height) / 2
+    const half = (line ? Math.min(Math.max(line, em), r.height) : r.height) / 2
     const mid = (r.top + r.bottom) / 2
     out = union(out, { l: r.left, r: r.right, t: mid - half, b: mid + half })
   }
@@ -138,7 +139,7 @@ function text(el: Element, cs: CSSStyleDeclaration, k: number): Box | null {
   for (const node of el.childNodes) {
     if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) continue
     range.selectNodeContents(node)
-    out = union(out, lines(range.getClientRects(), line))
+    out = union(out, lines(range.getClientRects(), line, px(cs.fontSize) * k))
   }
   return out
 }
@@ -164,7 +165,7 @@ function content(el: Element, cs: CSSStyleDeclaration, w: Walk): Box | null {
     } else if (holdsText(child)) {
       // its text: an inline element's by its lines (its box is its glyphs', taller than its lines
       // in a font such as meridian's Source Sans 3), another's by its box
-      if (ccs.display === 'inline') out = union(out, lines(child.getClientRects(), px(ccs.lineHeight) * w.k))
+      if (ccs.display === 'inline') out = union(out, lines(child.getClientRects(), px(ccs.lineHeight) * w.k, px(ccs.fontSize) * w.k))
       else {
         const r = child.getBoundingClientRect()
         if (r.width || r.height) out = union(out, fromRect(r))
