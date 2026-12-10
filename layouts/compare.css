@@ -50,10 +50,11 @@
    The options are the body's children (no named templates: what is written is what is read, in
    order), so the slide stays a column (its header, its body) and the body is the grid, a column
    per option (grid-auto-flow: column) unless `columns` gives the tracks, in one row as tall as
-   the tallest, placed by --ar-body-align (the top; a slide's middle or bottom class moves it). An option is a column of its own; it does not clip (split's sides do): its marker and the
-   line before it are drawn in the gap, outside it. What is too wide in it is said by the overflow
-   check, as for any block. A hidden child is no option (:not([hidden]): a Background's anchor,
-   Background.vue).
+   the tallest, placed by --ar-body-align (the top; a slide's middle or bottom class moves it). An
+   option is a column of its own; it does not clip (split's sides do): its marker and the line
+   before it are drawn in the gap, outside it, and a long word wraps (overflow-wrap). What is
+   still too wide in it is said by the overflow check, as for any block. A hidden child is no
+   option (:not([hidden]): a Background's anchor, Background.vue).
    The look is read with a container style query (overlay.css says how): the body asks the slide,
    an option the body, which inherits the token. `panels`, the default, is also what a browser
    with no style queries draws. Each look is a few private values set on the body (below), which

@@ -191,7 +191,8 @@ Slide(layout="compare" look="columns" marker="'→'")
   with it. An `h4` in it is a small heading of its own (`h4 Pros` before its `ul.pros`), and a
   block with `.bottom` in it sits at its bottom (a price under the text, level with the others').
 - `.recommended` is drawn, the label said: a screen reader and the PDF's text read the label's
-  words, not the band. Its text and the marker's are `accent-fg` on `accent`: a theme whose
+  words, not the band; a screen reader reads the marker's sign too, before the option it stands
+  beside ("vs", "right arrow"). Its text and the marker's are `accent-fg` on `accent`: a theme whose
   `--ar-accent-fg` is faint on its accent sets `--ar-layout-compare-accent-fg` (`aurora` does).
 - `Slide.fit` and the scales shrink it whole, the gap, the label and the marker with the text.
   `Slide.middle` centres the options in the space under the title.
