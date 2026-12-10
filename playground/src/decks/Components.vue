@@ -234,6 +234,35 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     Notes
       p Lab slide, the same in A and B: the delta below (no delta-* class, the library's default) whatever the board's Stat delta says: a rise for the better (green, up), a fall for the better (good="down": green, down), a rise for the worse (good="down": red, up), and no delta. The colours are --ar-stat-good and --ar-stat-bad (--ar-success, --ar-danger by default), a theme's to retune.
 
+  Slide.middle
+    h2 Deltas, corner
+    .cols-4.text-sm
+      StatCard.delta-corner(v-for="k in belowDeltas" :key="k.label" :class="[cardClass, ruleOn('left')]" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
+    Notes
+      p Lab slide (A/B for the owner), the same in A and B: the same four StatCards as Deltas, below, with .delta-corner, a lab class of this deck (its style block), not the library's: the delta in the top-right corner, a slot of its own above the figure, at the same point in every card whatever the figure's size; the slot is kept in a card without a delta, so the figures stay on one line.
+
+  Slide.middle
+    h2 Right-aligned figures
+    .cols-4.text-sm
+      StatCard.end(v-for="k in belowDeltas" :key="k.label" :class="[cardClass, ruleOn('left')]" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
+    Notes
+      p Lab slide (A/B for the owner), the same in A and B: the same four StatCards with .end, a lab class of this deck: figure, label, delta (below) and caption flush right. The rule stays on the left, the decided side, so only the alignment changes.
+
+  Slide
+    h2 With a card and without
+    p.muted.text-sm .delta-corner
+    .cols-4.text-sm
+      template(v-for="c in cardOrNot" :key="'corner' + c.code")
+        StatCard.delta-corner(v-if="c.card" :class="[cardClass, ruleOn('left')]" value="72" unit="ms" :label="c.code" :delta="c.delta ? '−40%' : undefined" good="down") vs Q2
+        Stat.delta-corner(v-else value="72" unit="ms" :label="c.code" :delta="c.delta ? '−40%' : undefined" good="down") vs Q2
+    p.muted.text-sm(style="margin-top: 1.2em") .end (delta below)
+    .cols-4.text-sm
+      template(v-for="c in cardOrNot" :key="'end' + c.code")
+        StatCard.end(v-if="c.card" :class="[cardClass, ruleOn('left')]" value="72" unit="ms" :label="c.code" :delta="c.delta ? '−40%' : undefined" good="down") vs Q2
+        Stat.end(v-else value="72" unit="ms" :label="c.code" :delta="c.delta ? '−40%' : undefined" good="down") vs Q2
+    Notes
+      p Lab slide (A/B for the owner), the same in A and B: one Stat, on a card (StatCard) and plain, each with its delta and without, in the corner (.delta-corner) and right-aligned (.end); lab classes of this deck.
+
   Slide(v-if="plain")
     h2 Two numbers for the board
     ul
@@ -844,6 +873,12 @@ const reliability = [
   { value: '48', label: 'Deploys a day', delta: '+31' },
   { value: '18', unit: 'min', label: 'Time to restore', delta: '−9 min', good: 'down' },
 ]
+const cardOrNot = [
+  { code: 'StatCard, delta', card: true, delta: true },
+  { code: 'StatCard, none', card: true },
+  { code: 'Stat, delta', delta: true },
+  { code: 'Stat, none' },
+]
 const belowDeltas = [
   { value: '€4.2M', label: 'Revenue', delta: '+18%', caption: 'year on year' },
   { value: '72', unit: 'ms', label: 'p95 latency', delta: '−40%', good: 'down', caption: 'vs Q2' },
@@ -919,6 +954,28 @@ const bets = [
 <style>
 /* the board's choices that are a token for every slide (VariantPanel writes data-vb-<key> on
    <html>): over the defaults (tokens.css, at :where(:root)), under any theme that sets them */
+/* lab classes (A/B for the owner, not the library's): on a Stat or a StatCard.
+   delta-corner: the delta in the top-right corner, in a slot of its own above the figure (the
+   Stat's first row; the figure, the label and the caption a row down), so it is at the same point
+   in every card whatever the figure's size, and the figure never runs under it; Stats side by
+   side share that row as the others (Stat.vue), so one without a delta keeps it, empty. Drawn as
+   delta-pill's pill (Stat.vue), its line trimmed to its capitals; at the foot of that row (a
+   card's top padding is in the row too, for a plain Stat beside it), on one line with the others */
+.ar-slide :is(.ar-stat.delta-corner, .delta-corner > .ar-stat) > .ar-stat-figure > .ar-stat-delta {
+  grid-row: 1; justify-self: end; align-self: end;
+  margin: 0 0 .5em;
+  padding: .4em .46em;
+  border-radius: var(--ar-radius-pill);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: .6em; line-height: 1; text-box: trim-both cap alphabetic;
+  white-space: nowrap;
+}
+.ar-slide :is(.ar-stat.delta-corner, .delta-corner > .ar-stat) > .ar-stat-figure > .ar-stat-delta > .ar-stat-mark { margin-right: .18em; }
+.ar-slide :is(.ar-stat.delta-corner, .delta-corner > .ar-stat) > .ar-stat-figure > .ar-stat-value { grid-row: 2; }
+.ar-slide :is(.ar-stat.delta-corner, .delta-corner > .ar-stat) > .ar-stat-label { grid-row: 3; }
+.ar-slide :is(.ar-stat.delta-corner, .delta-corner > .ar-stat) > .ar-stat-caption { grid-row: 4; }
+/* end: figure, label, delta and caption flush right */
+.ar-slide :is(.ar-stat.end, .end > .ar-stat) { justify-items: end; text-align: end; }
 /* a Callout's icon, decided: centred beside its text */
 .ar-slide { --ar-callout-icon-align: center; }
 </style>
