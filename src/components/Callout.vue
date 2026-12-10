@@ -182,15 +182,15 @@ if (import.meta.env.DEV) watchEffect(() => {
 .ar-slide .ar-callout.ring { --_ar-callout-ring: inset 0 0 0 var(--ar-callout-border-width) color-mix(in srgb, var(--_ar-callout) 35%, transparent); }
 .ar-slide .ar-callout.ring .ar-callout-title { color: inherit; }
 
-/* corners inside its corners: what is rounded inside it (a card, Stat.card, a table)
-   takes the corners left inside it, its corners less its padding (never less than
-   --_ar-radius-min, nor more than its corners: tokens.css), worked out on it, in its em
+/* corners inside its corners: what is rounded inside it (a card, a StatCard, a table)
+   takes the corners left inside it, its corners less its padding (never less than half its
+   corners: tokens.css), worked out on it, in its em
    (registered: a length), and set on its children as --_ar-radius-in, which their content
    inherits (utilities.css, Cards). Its child is ar-callout-inner, never another Callout, so
    nothing loops */
 @property --_ar-callout-inner { syntax: '<length>'; inherits: true; initial-value: 0px; }
 .ar-slide .ar-callout {
-  --_ar-callout-inner: max(var(--_ar-callout-corner) - var(--ar-callout-pad), min(var(--_ar-callout-corner), var(--_ar-radius-min)));
+  --_ar-callout-inner: max(var(--_ar-callout-corner) - var(--ar-callout-pad), var(--_ar-callout-corner) * .5);
 }
 .ar-slide .ar-callout > * { --_ar-radius-in: var(--_ar-callout-inner); }
 

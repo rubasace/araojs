@@ -193,7 +193,8 @@
   box-shadow: var(--_ar-lift, none) !important;
 }
 /* Corners inside corners: a card gives what is inside it the corners left inside it, its corners
-   less its padding (never less than --_ar-radius-min, nor more than its corners: tokens.css),
+   less its padding (never less than half its corners, a step down, however wide its padding:
+   tokens.css),
    worked out on it, in its em (registered: a length, inherited as one), and set on its children
    as --_ar-radius-in, which their content inherits: a card (StatCard's), a Callout, a table or a
    process's card inside takes the smaller of its own corners and those (what is round, a badge,
@@ -203,7 +204,7 @@
    takes the one around it from --_ar-card-inner-up, which it inherits instead of declaring */
 @property --_ar-card-inner { syntax: '<length>'; inherits: true; initial-value: 0px; }
 .ar-slide .card {
-  --_ar-card-inner: max(var(--_ar-card-corner) - var(--ar-card-pad), min(var(--_ar-card-corner), var(--_ar-radius-min)));
+  --_ar-card-inner: max(var(--_ar-card-corner) - var(--ar-card-pad), var(--_ar-card-corner) * .5);
   --_ar-card-inner-up: var(--_ar-card-inner);
 }
 .ar-slide .card > * { --_ar-radius-in: var(--_ar-card-inner); }

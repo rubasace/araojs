@@ -430,18 +430,17 @@
      (--ar-radius-pill, what is always round, a badge too, is at the root:
      its default is no other token.)
      Corners inside corners: a surface (a card, a Callout, compare's panel) gives what is inside
-     it the corners left inside it: its corners less its padding, never less than
-     --_ar-radius-min (half the small step) nor more than its corners, worked out on it (in its
+     it the corners left inside it: its corners less its padding, never less than half its
+     corners (a step down: a card's large step gives the middle one), worked out on it (in its
      em) and set on its children as --_ar-radius-in, which their content inherits (utilities.css,
      Callout.vue, layouts/compare.css). Not declared here: declared on every element, it would
-     reach no further than the children. What is rounded inside a surface (a card, Stat.card, a
+     reach no further than the children. What is rounded inside a surface (a card, StatCard's, a
      Callout, a table, a process's cards) takes the smaller of its own corners and those, so that
      the two run alike, the inner a padding inside the outer. Not what is round (a badge, the
      pill step): a capsule stays a capsule wherever it is */
   --_ar-radius-sm: var(--ar-radius-sm, calc(var(--ar-radius) * .5));
   --_ar-radius-md: var(--ar-radius-md, var(--ar-radius));
   --_ar-radius-lg: var(--ar-radius-lg, calc(var(--ar-radius) * 2));
-  --_ar-radius-min: calc(var(--_ar-radius-sm) * .5);
   /* a Stat's (Stat.vue): a change for the better, --ar-success; for the worse, --ar-danger; one
      that is neither (flat, no trend, good="none"), --ar-muted; its rule, --ar-accent (on a
      section, its text colour: layouts/section.css) */

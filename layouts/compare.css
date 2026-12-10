@@ -143,13 +143,13 @@
   overflow-wrap: break-word;
 }
 /* corners inside its corners: what is rounded inside a panel (a card, a StatCard, a Callout, a
-   table) takes the corners left inside it, the panel's less its padding at the sides (never less than --_ar-radius-min, nor more than its own: tokens.css), worked out on
-   it, in its em (registered: a length), and set on its children as --_ar-radius-in, which their
+   table) takes the corners left inside it, the panel's less its padding at the sides (never
+   less than half its own: tokens.css), worked out on it, in its em (registered: a length), and set on its children as --_ar-radius-in, which their
    content inherits (utilities.css, Cards). Not an option that is a card, which gives its own;
    nor in columns, which have no corners (below) */
 @property --_ar-compare-inner { syntax: '<length>'; inherits: true; initial-value: 0; }
 .layout-compare > .ar-body > :not([hidden]) {
-  --_ar-compare-inner: max(var(--_ar-compare-radius) - var(--_ar-compare-pad-x) * 1em, min(var(--_ar-compare-radius), var(--_ar-radius-min)));
+  --_ar-compare-inner: max(var(--_ar-compare-radius) - var(--_ar-compare-pad-x) * 1em, var(--_ar-compare-radius) * .5);
 }
 .layout-compare > .ar-body > :not([hidden], .card) > * { --_ar-radius-in: var(--_ar-compare-inner); }
 /* with three options or more, their text a step smaller (their names keep their size): every

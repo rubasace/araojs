@@ -37,14 +37,19 @@ const layer = shallowRef<HTMLElement | null>(null)
 const box = shallowRef<PatternBox | null>(null)
 
 const px = (v: string) => parseFloat(v) || 0
+// Measured on a slide not on screen too (v-show: display none, no box of its own), so that every
+// slide is drawn already when it shows (a transition, the presenter's preview, the export's
+// page): its size is the canvas's, as Stage.vue sets it; its padding and its footer's display are
+// the computed style's, which needs no box.
 function measure() {
   const el = props.el
   if (!el.isConnected) return
   layer.value = el.querySelector<HTMLElement>(':scope > .ar-slide-bg')
   const cs = getComputedStyle(el)
   const footer = el.querySelector(':scope > .ar-footer')
+  const canvas = el.closest<HTMLElement>('.ar-canvas')
   const next: PatternBox = {
-    w: el.offsetWidth, h: el.offsetHeight,
+    w: px(canvas?.style.width ?? '') || el.offsetWidth, h: px(canvas?.style.height ?? '') || el.offsetHeight,
     top: px(cs.paddingTop), right: px(cs.paddingRight), bottom: px(cs.paddingBottom), left: px(cs.paddingLeft),
     footer: !!footer && getComputedStyle(footer).display !== 'none',
   }
