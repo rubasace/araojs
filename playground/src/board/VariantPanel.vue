@@ -307,11 +307,11 @@ if (deck.role === 'audience' || deck.role === 'presenter') {
 .vb-card.here { box-shadow: inset 3px 0 0 var(--vb-accent), inset 0 0 0 1px rgb(92 203 227 / .35); }
 .vb-cards.quiet .vb-card { opacity: .55; }
 .vb-cards.quiet .vb-card:hover { opacity: 1; }
-.vb-card-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.vb-card-head { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 6px; }
 .vb-card-title { flex: 1; font-weight: 600; }
 .vb-card-hint { margin: -3px 0 6px; color: var(--vb-muted); font-size: 11.5px; }
 .vb-card.here .vb-card-title { color: var(--vb-accent); }
-.vb-where { display: flex; gap: 3px; }
+.vb-where { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px; }
 .vb-goto {
   min-width: 22px; height: 20px; padding: 0 5px; border: 0; border-radius: 5px;
   background: rgb(255 255 255 / .06); color: var(--vb-muted) !important;

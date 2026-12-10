@@ -100,10 +100,13 @@ Do:
   that should fill) inside columns needs `.grow` on them: they are as tall as their content.
 - Put one block's content on a surface with `.card` (a feature, a plan, a person): straight in
   `.cols-3` (cards of a row equally tall), as a side of `split` or a block of `grid` (a `div.card`
-  each), its first heading the card's; `.outlined`, `.elevated` (default flat), and `.accent` for
-  the one that stands out (the recommended plan). A label on a pill is `span.badge` (`.accent`,
-  `.outlined`), in a heading, in text, in a cell, or straight in a card above its heading:
-  `span.badge.accent Recommended`. Their look is the theme's; no CSS.
+  each), its first heading the card's; `.outlined` (default flat), `.elevated` with either or
+  alone, and `.accent` for the one that stands out (the recommended plan). A label on a pill is
+  `span.badge`: a tone (`.accent`, `.success`, `.warning`, `.danger`; default neutral), a style
+  (`.solid`, `.outlined`; default soft), `.dot` for a status dot; in a heading, in text, in a
+  cell, or straight in a card above its heading: `span.badge.accent Recommended`. `.elevated`
+  and `.rule-top` (`-left`, `-right`, `-bottom`) go on a card, a table, a `Stat` or a
+  `Callout`. Their look is the theme's; no CSS.
 - A sequence is a plain list with a class, an item per `li`, its label or title its first element
   (`strong`, `time`, a heading), its text after it: `ol.timeline` for milestones down the block (a
   roadmap, a history), `ol.timeline.horizontal` across it, `ol.process` for the numbered steps of a
@@ -134,15 +137,15 @@ Do:
   `.cols-3` (figures and labels line up; four cards: `.cols-4.text-sm`), a `.stack` of them as a
   side of `split`, one per block of `grid`, one alone in `Slide.center` (larger: `.text-lg`, and
   `style="--ar-stat-size: 4.4em"` for the figure). Its look is a class on it, which `npx arao
-  layouts` does not print: none or `.plain`, `.card`, `.rule`. A figure and one line as the whole
+  layouts` does not print: none or `.plain`, `.card`, `.elevated`, and `.rule-top` with any. A figure and one line as the whole
   slide stays `statement` (never a `Stat` in it).
 - The one message a slide lands, set apart (a takeaway, a warning, a decision) is a `Callout`:
   `Callout(type="key" title="Takeaway") One starter, one way to ship.` after the list, `v-step` to
   reveal it. `type`: `note` (default), `tip`, `key`, `warning`, `danger` (its colour, its icon, and
   the word a screen reader says: never colour alone). It writes no title of its own: give
   `title="…"` in the deck's language. `icon="lucide:…"` another icon, `icon="none"` none. Its look
-  is a class on it, which `npx arao layouts` does not print: none (a rule down its side), `.filled`,
-  `.outlined`; one look per deck. Two or three side by side: `.cols-2` / `.cols-3`; one as the
+  is a class on it, which `npx arao layouts` does not print: none (a faint tint), `.filled`,
+  `.outlined`, `.ring`, and `.rule-left` with any; one look per deck. Two or three side by side: `.cols-2` / `.cols-3`; one as the
   whole slide: `Slide.center` and `Callout.filled`. One per slide, not a second body.
 - Start every slide with its heading (`h2`): the first heading names the slide in the jump
   menu, presenter view and notes pages, and there is no other way to name it. A kicker (a short

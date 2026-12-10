@@ -283,6 +283,10 @@
   font-style: normal; line-height: 1.25; letter-spacing: .02em;
   text-indent: 0; white-space: nowrap; vertical-align: .12em;
 }
+/* the defaults, named, so that a deck can ask for them whatever the default becomes: the tone of
+   the text around it (.muted, !important, still makes it quieter), and the tint */
+.ar-slide .badge.neutral { color: inherit; }
+.ar-slide .badge.soft { background: color-mix(in srgb, currentColor var(--ar-badge-tint), transparent) !important; }
 .ar-slide .badge.accent { color: var(--_ar-badge-accent) !important; --_ar-badge-on: var(--_ar-badge-accent-color); }
 .ar-slide .badge.success { color: var(--ar-success) !important; }
 .ar-slide .badge.warning { color: var(--ar-warning) !important; }

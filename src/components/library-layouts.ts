@@ -141,9 +141,9 @@ export interface LibraryLayouts {
    *   column each)
    * - `divider`: in `columns`, the line between them, as a CSS border (default a hairline in the
    *   text colour, faint; `none` for none)
-   * - `gap`: the space between them, a length (default `--ar-gap-md`; `--ar-gap-lg` in
-   *   `columns`); not a percentage: the marker and the line, placed from an option, would read
-   *   it as a share of the option's width, not of the body's
+   * - `gap`: the space between them, a length (default `--ar-gap-lg`; 1.5 times it in `columns`,
+   *   room for the marker on the line); not a percentage: the marker and the line, placed from
+   *   an option, would read it as a share of the option's width, not of the body's
    * - `look`: one of `panels`, `columns`: how the options are drawn: `panels`, each on a surface
    *   (default; any other value too), or `columns`, plain columns with a line between them
    * - `marker`: a sign between two options, in a disc: a CSS string, quotes written
@@ -204,9 +204,9 @@ export interface LibraryLayouts {
      *   column each)
      * - `divider`: in `columns`, the line between them, as a CSS border (default a hairline in the
      *   text colour, faint; `none` for none)
-     * - `gap`: the space between them, a length (default `--ar-gap-md`; `--ar-gap-lg` in
-     *   `columns`); not a percentage: the marker and the line, placed from an option, would read
-     *   it as a share of the option's width, not of the body's
+     * - `gap`: the space between them, a length (default `--ar-gap-lg`; 1.5 times it in `columns`,
+     *   room for the marker on the line); not a percentage: the marker and the line, placed from
+     *   an option, would read it as a share of the option's width, not of the body's
      * - `look`: one of `panels`, `columns`: how the options are drawn: `panels`, each on a surface
      *   (default; any other value too), or `columns`, plain columns with a line between them
      * - `marker`: a sign between two options, in a disc: a CSS string, quotes written
@@ -267,9 +267,9 @@ export interface LibraryLayouts {
      */
     divider?: string
     /**
-     * the space between them, a length (default `--ar-gap-md`; `--ar-gap-lg` in `columns`); not a
-     * percentage: the marker and the line, placed from an option, would read it as a share of the
-     * option's width, not of the body's
+     * the space between them, a length (default `--ar-gap-lg`; 1.5 times it in `columns`, room for
+     * the marker on the line); not a percentage: the marker and the line, placed from an option,
+     * would read it as a share of the option's width, not of the body's
      *
      * `--ar-layout-compare-gap`
      */

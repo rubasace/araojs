@@ -208,7 +208,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     h2 Q3 at a glance
     .cols-3
       template(v-for="k in kpis" :key="k.label")
-        .card(v-if="statInCard" :class="statWrapClass")
+        .card(v-if="statInCard" :class="statWrapClass" :style="statWrapStyle")
           Stat(:value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
         Stat(v-else :class="statClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
     Notes
@@ -226,7 +226,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     h3 Last 30 days, against the 30 before
     .cols-4(:class="{ 'text-sm': statSurface }")
       template(v-for="k in reliability" :key="k.label")
-        .card(v-if="statInCard" :class="statWrapClass")
+        .card(v-if="statInCard" :class="statWrapClass" :style="statWrapStyle")
           Stat(:value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good")
         Stat(v-else :class="statClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good")
     Notes
@@ -242,7 +242,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     h2 Two numbers for the board
     .cols-2
       template(v-for="k in pair" :key="k.label")
-        .card(v-if="statInCard" :class="statWrapClass")
+        .card(v-if="statInCard" :class="statWrapClass" :style="statWrapStyle")
           Stat(:value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
         Stat(v-else :class="statClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
     Notes
@@ -492,7 +492,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   Slide.middle(v-else layout="compare" marker="'→'" :look="v.compare")
     h2 Checkout, before and after
     div(v-for="k in checkout" :key="k.caption")
-      .card(v-if="statInCard" :class="statWrapClass")
+      .card(v-if="statInCard" :class="statWrapClass" :style="statWrapStyle")
         Stat.text-lg(:value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" good="down") {{ k.caption }}
       Stat.text-lg(v-else :class="statClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" good="down") {{ k.caption }}
     Notes
@@ -568,7 +568,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     .cols.middle.grow(style="--ar-cols: 3fr 2fr")
       ul
         li(v-for="x in caseStudy" :key="x") {{ x }}
-      .card(v-if="statInCard" :class="statWrapClass")
+      .card(v-if="statInCard" :class="statWrapClass" :style="statWrapStyle")
         Stat.text-lg(value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") was 4.1 s
       Stat.text-lg(v-else :class="statClass" value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") was 4.1 s
     Notes
@@ -591,16 +591,16 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     Notes
       p B: a kicker over each card's heading, anywhere it looks the same.
 
-  Slide
+  Slide.middle
     h2 What a kicker brings
-    .cols-3.top
+    .cols-3.gap-lg
       div(v-for="h in heads" :key="h.code")
-        p.kicker(v-if="h.kicker !== undefined" :class="h.kicker") Case study
-        span.badge.accent(v-else-if="h.badge" :class="v.badge") Case study
-        div(v-if="h.rule" class="rule-top" style="--ar-rule-look: short; padding-top: .7em")
-          h3 A faster checkout
-        h3(v-else) A faster checkout
-        p.muted.text-sm
+        .stack.gap-sm
+          p.kicker(v-if="h.kicker !== undefined" :class="h.kicker") Case study
+          span.badge.accent(v-else-if="h.badge" :class="v.badge") Case study
+          h3.rule-top(v-if="h.rule" style="--ar-rule-look: short; padding-top: .6em") A faster checkout
+          h3(v-else) A faster checkout
+        p.muted.text-sm(style="margin-top: .6em")
           code {{ h.code }}
     Notes
       p Lab slide, the same in A and B. A kicker, written right before a slide's title, joins the header: it stays out of the slide's name (the jump menu, the presenter view, the notes pages), the title still names the slide. Its looks are text, a pill, a line. A badge or a rule above the title look alike, but in the body: the badge is part of what it is in (in a heading, of the slide's name).
@@ -655,23 +655,26 @@ const statInCard = computed(() => v.stat === 'in-card')
 const statClass = computed(() => [v.stat === 'plain' ? '' : v.stat, { elevated: elevated.value }])
 // a plain Stat inside a .card: the card is the surface, and has the rule
 const statWrapClass = computed(() => [cardClass.value, 'rule-top'])
+// with the padding a Stat.card has, so that the two compare as surfaces, not as paddings (.card's is
+// wider: a €14.3M in default's serif would not fit a third of the row)
+const statWrapStyle = '--ar-card-pad: var(--ar-stat-card-pad)'
 const statSurface = computed(() => v.stat !== 'plain' || elevated.value)
 const calloutClass = computed(() => [v.callout === 'tint' ? '' : v.callout, { 'rule-left': v.calloutRule, elevated: elevated.value }])
 
 // which choices each slide shows (by its title): the board marks them there and jumps to them
 const uses = {
   'Slides that look finished': ['kicker'],
-  'Revenue by region': ['table', 'elevation', 'radius'],
-  'Which vendor fits': ['table', 'elevation', 'badge'],
+  'Revenue by region': ['table', 'elevation'],
+  'Which vendor fits': ['table', 'badge'],
   'Choose a plan': ['card', 'badge', 'elevation', 'radius'],
-  'Platform initiatives this half': ['card', 'badge', 'elevation'],
+  'Platform initiatives this half': ['card', 'badge'],
   'Every badge': ['badge', 'radius'],
   'Q3 at a glance': ['stat', 'elevation', 'rule', 'radius'],
-  'Platform reliability': ['stat', 'elevation', 'rule'],
-  'Two numbers for the board': ['stat', 'rule'],
-  'Checkout outage, 14 March': ['callout', 'calloutIcon', 'rule', 'elevation'],
+  'Platform reliability': ['stat'],
+  'Two numbers for the board': ['stat'],
+  'Checkout outage, 14 March': ['callout', 'calloutIcon'],
   'Before you move to API v2': ['callout', 'calloutIcon', 'rule', 'elevation', 'radius'],
-  'The decision': ['callout', 'calloutIcon', 'rule'],
+  'The decision': ['callout', 'calloutIcon'],
   'From pilot to everyone': ['process'],
   'How a change ships': ['process'],
   'Onboarding in three steps': ['process'],

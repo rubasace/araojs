@@ -134,14 +134,15 @@ Deck
 |---|---|
 | Placement | `cols` (one column per child; uneven: `style="--ar-cols: 2fr 1fr"`), `cols-2`, `cols-3`, `cols-4` (filled row by row), `rows` (`--ar-rows`), `stack`, `row` |
 | Alignment | `top`, `middle`, `bottom`, `center` (both ways, its text too) |
-| Cards | `card`; on it, `flat` (the default), `outlined`, `elevated`, and `accent` with any of them ([Cards and badges](#cards-and-badges)) |
-| Badges | `badge`; on it, `neutral` (the default), `accent`, `outlined` |
+| Cards | `card`; on it, `flat` (the default), `outlined`, and `accent` with any of them ([Cards and badges](#cards-and-badges)) |
+| Badges | `badge`; on it, a tone (`neutral`, the default, `accent`, `success`, `warning`, `danger`), a style (soft by default, `solid`, `outlined`), `dot` |
+| Elevation and rules | `elevated`, `rule-top`, `rule-right`, `rule-bottom`, `rule-left`, on a card, a table, a `Stat` or a `Callout`, with its own look ([Utility classes](../reference/components.md#utility-classes)) |
 | Spacing | `gap-sm`, `gap`, `gap-lg` |
 | Timelines | `timeline` on a list, `horizontal` on it; `current`, `done`, `upcoming` on an item ([Timelines and processes](#timelines-and-processes)) |
 | Processes | `process` on an `ol`; on it, `circles` (the default), `chevrons`, `connected`; the same states on a step |
 | Size | `grow`, `text-sm`, `text-lg`, `text-xl` |
 | Colour and marks | `accent`, `muted`, `highlight`, `upper`, `visually-hidden` (read by a screen reader, not seen) |
-| Tables | on a `table`: `lined`, `striped`, `boxed`, `minimal`, `compact`, `num`, `highlight-1` … `highlight-6`; on a row or a cell: `highlight`, `num`, `yes`, `no`, `partial` ([Tables](slides-and-layouts.md#tables)) |
+| Tables | on a `table`: `lined`, `striped`, `boxed`, `minimal`, `compact`, `elevated`, `num`, `highlight-1` … `highlight-6`; on a row or a cell: `highlight`, `num`, `yes`, `no`, `partial` ([Tables](slides-and-layouts.md#tables)) |
 | Pros and cons | `pros`, `cons` (on a `ul`: a check, a cross before each item; a heading or an `aria-label` says which) |
 | Kicker | `kicker`, and on it `pill` or `line` ([below](#a-kicker-above-the-title)) |
 
@@ -221,8 +222,9 @@ icon. A heading further in (in columns inside the card, in a card inside it) kee
 |---|---|
 | (none), `.flat` | a faint fill of its text colour, no edge: the default |
 | `.outlined` | an edge, no fill |
-| `.elevated` | a sheet a step lighter than the slide, a shadow under it, in the theme's own colours (its text, its muted text, its accents) wherever it is |
-| `.accent` | with any of the three: the one that stands out (the recommended plan), an edge and its heading in the accent, and on a flat card a fill of it |
+| `.elevated` | with either, or alone: a sheet a step lighter than the slide, a shadow under it, in the theme's own colours (its text, its muted text, its accents) wherever it is; `.flat.elevated`, the fill over the sheet |
+| `.accent` | with any of them: the one that stands out (the recommended plan), an edge and its heading in the accent, and on a flat card a fill of it |
+| `.rule-top` (or another side) | with any of them: a rule along that side in the card's accent, inside its rounded corners |
 
 A **badge** is a label on a pill: a word or two (New, Beta, Recommended, a status) in
 `span.badge`, inline in a heading, in text or in a table's cell, or straight in a card, above its
@@ -230,9 +232,12 @@ heading. It is set smaller than the text around it, and bold.
 
 | On a badge | Its look |
 |---|---|
-| (none), `.neutral` | a fill of its text colour: the default (with `.muted`, a quieter one) |
-| `.accent` | on the accent |
-| `.outlined` | an edge in its text colour, no fill; `.outlined.accent`, in the accent |
+| (none), `.neutral` | its tone, its text colour: the default (with `.muted`, a quieter one) |
+| `.accent`, `.success`, `.warning`, `.danger` | its tone: the accent, a status colour |
+| (none) | its style, soft: its words in its tone on a tint of it |
+| `.solid` | on its tone, its words the slide's background |
+| `.outlined` | an edge and its words in its tone, no fill |
+| `.dot` | a status dot before its words |
 
 ```pug
 //- a person: an icon beside the text, the card a row
@@ -243,7 +248,7 @@ heading. It is set smaller than the text around it, and bold.
     p.muted Platform lead
 
 //- a status in a table's cell
-td: span.badge.accent Shipped
+td: span.badge.success.dot Shipped
 ```
 
 - Every look is a token, `--ar-card-*` and `--ar-badge-*`
@@ -253,8 +258,8 @@ td: span.badge.accent Shipped
   stay as they are when the text shrinks. `flat` and `neutral` name the default look, so that a
   deck can ask for it whatever the default becomes.
 - `.accent` on a card or a badge is not text in the accent, as it is on any other element: a card
-  keeps its text's colour (its heading takes the accent), a badge's text is the colour that reads on
-  the accent (`--ar-badge-accent-color`).
+  keeps its text's colour (its heading takes the accent), a badge's tone is the accent: its words in
+  it on a tint of it, or, solid, on it in the colour that reads there (`--ar-badge-accent-color`).
 - A card keeps its own box wherever it is: as a block of `grid`, its padding and its background are
   the card's, not grid's (whose `cards` parameter gives plain blocks a background); as a side of
   `split`, the `divider` gives way to it. Its heading there is still the layout's (a side's
@@ -265,8 +270,8 @@ td: span.badge.accent Shipped
 - Reveal cards one at a time with `v-step` on each.
 - On a `section` slide, whose background is the accent, what a card or a badge draws in the accent
   is drawn in the section's text colour instead: an accent card's heading, edge and fill, the
-  `Icon` first in a card, an accent badge (its text then the section's background) and an outlined
-  accent one. So the accent card still stands out there, by its edge
+  `Icon` first in a card, an accent badge (a solid one's text then the section's background) and
+  an outlined accent one. So the accent card still stands out there, by its edge
   (`--ar-card-accent`, `--ar-badge-accent`, `--ar-badge-accent-color`, which `section` sets; a
   theme tunes them for `.layout-section`).
 - A flat or an outlined card is a tint of the slide's text colour, so it reads on a section and
@@ -323,10 +328,12 @@ Deck
   ([Interface language](presenting.md#interface-language)). A deck in Spanish read in an English
   browser says "Warning:" before its title. A title that starts with the word in that language
   (`title="Warning"`) says it already, and the hidden word is left out.
-- On a `section` slide it takes the section's text colour, with no tint and no fill: the rule or
-  the outlined look keeps a box there; a `filled` one is its icon and its text.
-- Its look is a class on it: none (the rule down its side, the default), `filled`, `outlined`.
-  One look for a deck reads as a system; mixing them on one slide reads as noise.
+- On a `section` slide it takes the section's text colour, with no tint and no fill: a rule
+  (`rule-left`), the outlined look or the ring keeps a box there; a default or a `filled` one is
+  its icon and its text.
+- Its look is a class on it: none (a faint tint, the default), `filled`, `outlined`, `ring`;
+  with any, `rule-left` for a rule down its side and `elevated` for a sheet under it. One look
+  for a deck reads as a system; mixing them on one slide reads as noise.
 - It is sized in `em`, as one piece: `Slide.fit` and the scales shrink it, and a `.text-*` class
   on it, or on the columns around several, makes it smaller or larger.
 - One per slide is a callout; three on every slide is a second body. A slide that is all warnings

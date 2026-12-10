@@ -154,7 +154,7 @@ file of the same name replaces it.
 | `section` | everything centred both ways, on `--ar-accent` in `--ar-accent-fg` (the title, its subtitle, the footer, an [`Agenda`](#agenda) and a table's marks and highlight too; `.muted` text that colour at 85 %; cards and badges in that colour where they would be in the accent); its title (an `h1`) at 1.4x `--ar-title`; no footer | default, `#title` |
 | `split` | the header across the top, then the body's two children side by side, its two sides, filling the rest; a side may start with an `h3` (after a badge or two, or a `.kicker`), its heading (`columns="2fr 1fr"`, `gap`, `divider="2px solid …"`; default `1fr 1fr`, no divider) | default, `#title` |
 | `grid` | each child of the body a block (a leading `Icon`/`Img`/`img`/`svg` at one size, an `h3`, a muted `p`), in rows balanced by their count (1-3 in a row, 4: 2+2, 5: 3+2, 6: 3+3, 7: 4+3, 8: 4+4, 9: 3+3+3, 10: 5+5, 11: 4+4+3, 12: 4x3, 13 and more at `max-columns`), the last one centred; the more blocks, the smaller their pictures, padding, gap and text (from 9, 11, 12 and 16 blocks), so that up to 20 fit, each a title and a one-line description; a block's parts found at any depth in it (`columns`, `rows`, `max-columns`, `gap`, `align`, `cards`, `icon-size`, `text-size`) | default, `#title` |
-| `compare` | each child of the body an option, the `h3` it starts with (after its label and a `.kicker`, if any) its name, side by side in a column each, as tall as the tallest, from the top (with three or more written, revealed or not, their text a step smaller); `.recommended` on one draws its edge, a band along its top and its name in the accent, and a `small` an option starts with is its label, on its top edge (the accent's on the recommended one, outlined on another; a `.badge` it starts with too, in the badge's own fill); an `h4` in an option a small heading; drawn left to right (`look`: `panels`, each on a surface, by default, or `columns`, plain with a line between them; `marker`, a sign in a disc between two options shown, a CSS string, quotes written: `'vs'`, `'→'`; `columns`, `gap` (a length), `divider`, `accent`, `accent-fg`, `backdrop`, the label's and the marker ring's fill) | default, `#title` |
+| `compare` | each child of the body an option, the `h3` it starts with (after its label and a `.kicker`, if any) its name, side by side in a column each, as tall as the tallest, from the top (with three or more written, revealed or not, their text a step smaller); `.recommended` on one draws its edge, a band along its top and its name in the accent (in `columns`, its name alone), and a `small` an option starts with is its label, on its top edge (the accent's on the recommended one, outlined on another; a `.badge` it starts with too, in the badge's own fill; not in an option that is a `.card`, which draws its own box and keeps its badge in its flow); an `h4` in an option a small heading; drawn left to right (`look`: `panels`, each on a surface, by default, or `columns`, plain with a line between them; `marker`, a sign in a disc between two options shown, a CSS string, quotes written: `'vs'`, `'→'`; `columns`, `gap` (a length), `divider`, `accent`, `accent-fg`, `backdrop`, the label's and the marker ring's fill) | default, `#title` |
 | `quote` | a `blockquote` opened by a big mark, and its `cite` (small, muted), in the middle; also two `p` (`size`, `mark`, `mark-color`, `align`); the footer shown | default, `#title` |
 | `statement` | its title (an `h2`) huge in the accent, the rest small under it, in the middle; also a `p` first (`size`, `color`, `align`) | default, `#title` |
 | `overlay` | for a slide with a `Background`: the title and the text, in `--ar-on-image` (white by default), in one of nine places (`position`: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left` by default, `bottom`, `bottom-right`), their lines aligned to that side, over a scrim (`--ar-scrim`, black by default) that darkens the picture from there (`scrim`: `0` to `1`, default `.6`; `color`); on Firefox < 151 and Safari < 18 every position falls back to the bottom left | default, `#title` |
@@ -243,14 +243,15 @@ box is the look, so `!important` as the classes' sizes and colours are: its padd
 corners and shadow win over a layout's rules for its blocks (grid's padding and `cards`, split's
 divider), and it has no side margin; change them through its tokens
 (`.card(style="--ar-card-pad: .6em")`). The heading and the text of a side of `split` or a block
-of `grid` stay the layout's. One look, and `.accent` with any of them:
+of `grid` stay the layout's. One look, `.elevated` with any of them or alone, and `.accent` with
+any:
 
 | Class | Effect |
 |---|---|
 | `.card` | padded (`--ar-card-pad`), rounded (`--ar-card-radius`), its content a column; `flat` unless a variant says |
-| `.flat` | on a card: a faint fill of its text colour (`--ar-card-bg`), no edge: the look of a card with no variant, kept whatever the default becomes |
+| `.flat` | on a card: a faint fill of its text colour (`--ar-card-bg`), no edge: the look of a card with no variant, kept whatever the default becomes; with `.elevated`, that fill over the sheet |
 | `.outlined` | on a card: an edge (`--ar-card-border`), no fill |
-| `.elevated` | on a card: a sheet a step lighter than the slide (`--ar-card-surface`), a shadow under it (`--ar-card-shadow`), in the theme's own colours wherever it is (`--ar-bg`, `--ar-fg`, `--ar-muted` and the card and badge accents as the theme sets them on the deck, over what a layout or the slide changes: legible on a section, over a picture) |
+| `.elevated` | on a card: on a sheet, a shadow under it ([Elevation and rules](#elevation-and-rules)); alone, the sheet is its only fill |
 | `.accent` | on a card: the one that stands out: an edge (`--ar-card-accent-border`) and its heading in the card's accent (`--ar-card-accent`), and on a flat card a fill of it (`--ar-card-accent-bg`); its text keeps its colour |
 
 **Badges**: a small label on a pill, in a heading, in text, in a table's cell, or straight in a
@@ -260,10 +261,22 @@ and in the PDF's text, and part of the heading it is in.
 
 | Class | Effect |
 |---|---|
-| `.badge` | a pill (`--ar-badge-pad`, `--ar-badge-radius`) on a fill of its text colour (`--ar-badge-bg`); `neutral` unless a variant says; `.muted` makes it quieter, `.upper` sets it in capitals |
-| `.neutral` | on a badge: that fill: the look of a badge with no variant, kept whatever the default becomes |
-| `.accent` | on a badge: on the accent (`--ar-badge-accent`; on a section, its text colour), its text `--ar-badge-accent-color` (default `--ar-accent-fg`; on a section, its background); with `.outlined`, an edge and text in that accent |
-| `.outlined` | on a badge: an edge in its text colour, no fill |
+| `.badge` | a pill (`--ar-badge-pad`, `--ar-badge-radius`); `.muted` makes it quieter, `.upper` sets it in capitals, `--ar-badge-shadow` gives it depth |
+
+A badge has a tone and a style, one of each. Its tone is its colour, its text's and its tint's:
+
+| Class | Tone |
+|---|---|
+| `.neutral` | its text colour: the tone of a badge with none, kept whatever the default becomes |
+| `.accent` | the accent (`--ar-badge-accent`; on a section, its text colour) |
+| `.success`, `.warning`, `.danger` | a status: `--ar-success`, `--ar-warning`, `--ar-danger` |
+
+| Class | Style |
+|---|---|
+| (none) | soft: its words in its tone, on a tint of it (`--ar-badge-tint`) |
+| `.solid` | on its tone, its words the slide's background (an accent one: `--ar-badge-accent-color`) |
+| `.outlined` | an edge and its words in its tone, no fill |
+| `.dot` | with any: a status dot before its words, in its tone (on a solid one, in its words' colour) |
 
 ```pug
 .cols-3
@@ -274,12 +287,20 @@ and in the PDF's text, and part of the heading it is in.
     span.badge.accent Recommended
     h3 Team
     p Every deck, one theme
-  .card.elevated.row
+  .card.flat.elevated.row
     Icon.accent(name="lucide:users" size="96")
     .grow
-      h3 Ana Ruiz #[span.badge.outlined Lead]
+      h3 Ana Ruiz #[span.badge.success.dot Lead]
       p.muted Platform lead
 ```
+
+**Elevation and rules**: two marks a card, a table, a Stat or a Callout take, with its own look
+([Theme tokens](theme-tokens.md#elevation-and-rules)).
+
+| Class | Effect |
+|---|---|
+| `.elevated` | a sheet a step lighter than the slide (`--ar-elevated-surface`), a shadow under it (`--ar-elevated-shadow`), in the theme's own colours wherever it is (`--ar-bg`, `--ar-fg`, `--ar-muted` and the card and badge accents as the theme sets them on the deck, over what a layout or the slide changes: legible on a section, over a picture); its look's fill, if any, over the sheet |
+| `.rule-top`, `.rule-right`, `.rule-bottom`, `.rule-left` | a rule along that side, inside the element's box, its rounded corners kept (`--ar-rule-width`, `--ar-rule-look`: `capsule`, `band` or `short`), in the element's colour (a Callout's type, a Stat's rule colour, a card's accent) or `--ar-rule-color` |
 
 **Spacing**, **size** and **colour**:
 
@@ -302,7 +323,8 @@ variant on the `table`, one of them, and `.compact` with any:
 |---|---|
 | `.lined` | a hairline under every row, the header's rule stronger: the look of a table with no class |
 | `.striped` | every other body row on a band (`--ar-table-stripe`), instead of the hairlines |
-| `.boxed` | the table on a card (`--ar-table-surface`, rounded as `--ar-radius`), its hairlines inside |
+| `.boxed` | the table on a card (`--ar-table-surface`, rounded as a surface), its hairlines inside |
+| `.elevated` | with any of the others: the table on a sheet, a shadow under it ([Elevation and rules](#elevation-and-rules)), rounded as a surface |
 | `.minimal` | no rules but the header's (and the one over a `tfoot`) |
 | `.compact` | tighter cells (`--ar-table-compact-pad`) |
 
@@ -331,8 +353,8 @@ is in its text colour. How they lay out their items is their own, also as a side
 | Class | Effect |
 |---|---|
 | `.timeline` | on a list: milestones down the block, a dot beside each label (`--ar-timeline-dot-size`), a line from dot to dot (`--ar-timeline-line`), its text from the start; in a centred block (`Slide.center`, `.center`), the list centred |
-| `.horizontal` | on a timeline: across the block, a column per item, of equal width, the dots on one line, each label and text centred under its dot; 3 to 6 items across the slide, 7 short ones at most |
-| `.process` | on an `ol`: the steps of a process across the block, a column per step, each numbered, its title and text under its number; `circles` unless a variant says; 3 to 6 steps across the slide, 7 short ones at most |
+| `.horizontal` | on a timeline: across the block, a column per item, of equal width, the dots on one line, each label and text centred under its dot; 3 to 6 items across the slide, 7 short ones at most; a column at most 8em of the list's text wide, so two or three items sit in the middle at that width rather than stretch across |
+| `.process` | on an `ol`: the steps of a process across the block, a column per step, each numbered, its title and text under its number; `circles` unless a variant says; 3 to 6 steps across the slide, 7 short ones at most; two or three sit in the middle, as a timeline's do |
 | `.circles` | on a process: a numbered circle per step (`--ar-process-size`, `--ar-process-color`, `--ar-process-number-color`) on a line (`--ar-process-line`): the look of a process with no variant, kept whatever the default becomes |
 | `.chevrons` | on a process: a band of arrows, the step's number in each (`01`, read as 1), its title and text under it |
 | `.connected` | on a process: a card per step (`--ar-process-card-bg`, `--ar-process-radius`), its number in a circle, its title and text from the start, an arrow (`--ar-process-line`) from each card to the next |
@@ -646,7 +668,7 @@ deck's CSS):
 | the caption | `ar-stat-caption` | the default slot, small, in `--ar-muted` |
 
 The colour says better or worse, not up or down: a trend the way `good` says is good
-(`--ar-stat-good`, a green), the other way bad (`--ar-stat-bad`, a red); flat, no trend, or
+(`--ar-stat-good`, `--ar-success`), the other way bad (`--ar-stat-bad`, `--ar-danger`); flat, no trend, or
 `good="none"`, neutral (`--ar-stat-neutral`, the muted colour). A latency that went down:
 `Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down")`, in green.
 
@@ -656,8 +678,8 @@ Its look, a class on it:
 |---|---|
 | none, or `plain` | the figure and its label on the slide, nothing around them: the default (`plain` says so, whatever the default becomes) |
 | `card` | on a surface: a faint fill of its text colour, padded, rounded (`--ar-stat-card-*`) |
-| `rule` | under a rule in the accent, across its width (`--ar-stat-rule-*`). Not `bar`: in a `cover` slide, `.bar` is the cover's accent pill |
-| `card rule` | both: a card with the rule along its top |
+| `elevated` | on a sheet, padded and rounded as a card; with `card`, the card's fill over the sheet ([Elevation and rules](#elevation-and-rules)) |
+| `rule-top` (or another side) | with any: a rule in `--ar-stat-rule-color`; on a card, inside its rounded corners; on a plain Stat, a line across that side, the Stat padded from it. Not `bar`: in a `cover` slide, `.bar` is the cover's accent pill |
 
 ```pug
 Slide.middle
@@ -675,8 +697,8 @@ Slide
   h2 Cost
   .cols-3
     Stat.card(value="€84k" label="Cloud, a month" delta="−9%" good="down")
-    Stat.card.rule(value="€1.2M" label="Saved this year" delta="+€300k vs plan")
-    Stat.rule(value="31" label="Services moved" delta="+12")
+    Stat.card.rule-top(value="€1.2M" label="Saved this year" delta="+€300k vs plan")
+    Stat.rule-top(value="31" label="Services moved" delta="+12")
 ```
 
 - Every size in it is in `em`, of its own text (the text of the block it is in): it is one piece.
@@ -731,18 +753,23 @@ list, a `Snippet`.
 | Type | For | Icon | Colour (its token) |
 |---|---|---|---|
 | `note` | something to know, beside the point | `lucide:info` | the muted text colour (`--ar-callout-note`) |
-| `tip` | a better way to do it | `lucide:lightbulb` | a green (`--ar-callout-tip`) |
+| `tip` | a better way to do it | `lucide:lightbulb` | a green (`--ar-callout-tip`, `--ar-success`) |
 | `key` | the one thing to remember: the takeaway, a decision | `lucide:key-round` | the accent (`--ar-callout-key`) |
-| `warning` | a risk, a pitfall | `lucide:alert-triangle` | an amber (`--ar-callout-warning`) |
-| `danger` | what breaks, or cannot be undone | `lucide:alert-octagon` | a red (`--ar-callout-danger`) |
+| `warning` | a risk, a pitfall | `lucide:alert-triangle` | an amber (`--ar-callout-warning`, `--ar-warning`) |
+| `danger` | what breaks, or cannot be undone | `lucide:alert-octagon` | a red (`--ar-callout-danger`, `--ar-danger`) |
 
 Its look is a class on it, one per slide (or per deck) is the sober choice:
 
 | Class | Look |
 |---|---|
-| none, or `rule` | a rule down its side in its colour, the box faintly tinted with it (the default) |
-| `filled` | a stronger tint, no rule; with `rule` too, the stronger tint and the rule |
-| `outlined` | a border in its colour, no tint; with `rule` too, the border and the rule on its side |
+| none | the box faintly tinted with its colour (the default) |
+| `filled` | a stronger tint |
+| `outlined` | a border in its colour, no tint |
+| `ring` | the faint tint and a hairline ring of its colour, its title in the text colour |
+
+With any look, `rule-left` (or another side) draws a rule in its colour inside its rounded
+corners, and `elevated` puts it on a sheet ([Elevation and rules](#elevation-and-rules));
+`--ar-callout-icon-align: center` sets its icon in the middle of its height.
 
 ```pug
 Slide
@@ -750,7 +777,7 @@ Slide
   ul
     li Twelve teams, twelve ways to deploy
     li Onboarding took three weeks
-  Callout(type="key" title="Takeaway" v-step="2") One starter, one version, one way to ship.
+  Callout.rule-left(type="key" title="Takeaway" v-step="2") One starter, one version, one way to ship.
 Slide.center
   h2 The decision
   Callout.filled(type="key" title="Decision") We move to Postgres in Q3.

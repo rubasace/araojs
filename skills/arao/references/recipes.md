@@ -242,7 +242,7 @@ Slide
     Stat.card(value="€1.2M" label="Saved" delta="+€300k vs plan")
 ```
 The delta's sign is its trend (`+` up, `−` down; its mark is decorative); `good="down"` makes a
-fall green, `good="none"` neither. Looks: none or `.plain`, `.card`, `.rule`, `.card.rule`. A
+fall green, `good="none"` neither. Looks: none or `.plain`, `.card`, `.elevated`, and `.rule-top` with any (`.card.rule-top`). A
 figure and a line as the whole slide: the `statement` layout.
 
 ## A timeline, a process (a roadmap, a history, a method)
@@ -322,9 +322,11 @@ Slide
 A `.card` goes straight in `.cols-3` (the cards of a row as tall as each other), or is a side of
 `split` or a block of `grid` (`div.card` each): its first heading is the card's, an `Icon` first in
 it is in the accent; an icon beside the text is `.card.row`. Looks: flat (none), `.outlined`,
-`.elevated`, and `.accent` with any of them for the one that stands out. `span.badge` is a label
-(`.accent`, `.outlined`, `.muted`), in a heading, in text (`p The exporter #[span.badge Beta]`), in a
-cell (`td: span.badge.accent Shipped`) or straight in a card above its heading.
+`.elevated` with either or alone, `.rule-top` (or another side), and `.accent` with any of them for
+the one that stands out. `span.badge` is a label: a tone (`.accent`, `.success`, `.warning`,
+`.danger`), a style (`.solid`, `.outlined`; soft by default), `.dot`, `.muted`; in a heading, in
+text (`p The exporter #[span.badge Beta]`), in a cell (`td: span.badge.success.dot Shipped`) or
+straight in a card above its heading.
 
 ## Inside a block: utility classes
 ```pug
@@ -371,7 +373,7 @@ Slide.center
   Callout.filled(type="key" title="Decision") We move to Postgres in Q3.
 ```
 Types: `note` (default), `tip`, `key`, `warning`, `danger`. No title unless given (the deck's
-words). Looks: none (rule down its side), `.filled`, `.outlined`. In a block of `grid`, a `p` in it
+words). Looks: none (a faint tint), `.filled`, `.outlined`, `.ring`; `.rule-left` with any. In a block of `grid`, a `p` in it
 is the block's small caption: write its text without `p`, or use `.cols-3`.
 
 ## A crowded slide that must fit

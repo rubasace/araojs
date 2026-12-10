@@ -36,8 +36,8 @@
   --ar-title-color: currentColor;
   --ar-subtitle-color: currentColor;
   --ar-footer-color: currentColor;
-  /* a Stat on it (Stat.vue) the same: a green or a red for its delta, and the accent for the line
-     of Stat.rule, are illegible on the accent, so they are its text colour (the delta's sign and
+  /* a Stat on it (Stat.vue) the same: a green or a red for its delta, and the accent for a rule
+     on it (.rule-top), are illegible on the accent, so they are its text colour (the delta's sign and
      its mark still say which way it went; a theme still sets them for .layout-section) */
   --ar-stat-good: currentColor;
   --ar-stat-bad: currentColor;
