@@ -427,9 +427,10 @@
   /* the radius steps, made of the theme's --ar-radius: every component reads one, never a
      multiple of its own (a theme sets --ar-radius, and a step where its look asks):
        --ar-radius-sm   half of it: the marker behind .highlight text
-       --ar-radius-md   --ar-radius itself: a Callout, Stat.card, Img rounded, the missing
-                        picture, grid's cards
-       --ar-radius-lg   twice it: a card, a table (boxed, elevated), compare's panels, a
+       --ar-radius-md   --ar-radius itself: a Callout, Img rounded, the missing picture,
+                        grid's cards
+       --ar-radius-lg   twice it: a card (a StatCard too), a table (boxed, striped,
+                        elevated), compare's panels, a
                         connected process's cards
      (--ar-radius-pill, what is always round, a badge too, is at the root:
      its default is no other token.)
