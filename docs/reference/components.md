@@ -138,6 +138,10 @@ Attributes the engine reads on any element inside a slide:
 |---|---|
 | `data-ar-bleed` | the element is meant to reach past its box (a picture pulled out to the slide's edge with negative margins): the overflow check skips it and what is inside it |
 | `data-ar-busy` | the element is still loading: the export waits for it before taking the page, and the overflow check before measuring ([Late content](../guide/export.md#late-content)) |
+| `data-ar-nowrap` | the element must stay on one line: the layout lint warns when it takes more ([When it fits, but wraps or misaligns](../guide/composition.md#when-it-fits-but-wraps-or-misaligns)) |
+| `data-ar-lines="N"` | the element may take N lines, no more (on the slide's title: its own limit); the layout lint warns past them |
+| `data-ar-title-lines="N"` | the titles inside it (a slide, a wrapper, the deck) may take N lines (default 2) |
+| `data-ar-wrap-ok` | what wraps, nearly wraps or misaligns in it is meant: the layout lint says nothing of it, or of what is inside it |
 
 ### Layouts
 
