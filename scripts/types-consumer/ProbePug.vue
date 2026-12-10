@@ -26,6 +26,15 @@ Deck
     template(#author) Kent Beck
   Slide(layout="overlay" position="bottom-right" scrim="0")
     h2 Overlay
+  Slide(layout="compare" look="columns" marker="'→'" backdrop="transparent")
+    h2 Compare
+    div
+      small Today
+      h3 Before
+    div.recommended(v-step="2")
+      h3 After
+  <!-- @vue-expect-error compare's look is panels or columns -->
+  Slide(layout="compare" look="cards")
   <!-- @vue-expect-error position is one of nine places -->
   Slide(layout="overlay" position="start end")
   <!-- @vue-expect-error columns is image-right's parameter, not cover's -->

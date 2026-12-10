@@ -47,7 +47,7 @@ const quote: SlideLayouts['quote'] = { size: '80px', mark: "'«'", markColor: 'r
 const statement: SlideLayouts['statement'] = { size: '200px', color: 'red', align: 'center' }
 const overlay: SlideLayouts['overlay'] = { position: 'top-right', scrim: '.4', color: '#fff' }
 const caption: SlideLayouts['caption'] = { captionSize: '24px', captionAlign: 'start' }
-const compare: SlideLayouts['compare'] = { look: 'columns', columns: '2fr 1fr', gap: '96px', divider: 'none', marker: "'vs'", accent: 'red', accentFg: 'white' }
+const compare: SlideLayouts['compare'] = { look: 'columns', columns: '2fr 1fr', gap: '96px', divider: 'none', marker: "'vs'", accent: 'red', accentFg: 'white', backdrop: 'transparent' }
 void [own, cover, callout, section, grid, split, quote, statement, overlay, caption, compare]
 // @ts-expect-error title is an HTML attribute: no parameter
 const titled: SlideLayouts['callout'] = { title: 'x' }

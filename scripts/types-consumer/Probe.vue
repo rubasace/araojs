@@ -40,6 +40,16 @@
     <Slide layout="split" divider="2px solid red" gap="96px" />
     <Slide layout="quote" mark="'«'" mark-color="red" />
     <Slide layout="caption" caption-size="24px" captionAlign="start" />
+    <!-- compare: its options are the body's children; its parameters, look one of two -->
+    <Slide layout="compare" look="columns" marker="'vs'" accent-fg="white" backdrop="transparent">
+      <h2>Build or buy</h2>
+      <div><h3>Build</h3><ul class="pros" aria-label="Pros"><li>Fits</li></ul></div>
+      <div v-step="2" class="recommended"><small>Recommended</small><h3>Buy</h3></div>
+    </Slide>
+    <!-- @vue-expect-error compare's look is panels or columns -->
+    <Slide layout="compare" look="cards" />
+    <!-- @vue-expect-error marker is compare's parameter, not split's -->
+    <Slide layout="split" marker="'vs'" />
     <!-- @vue-expect-error agenda is no layout any more: a Slide with an Agenda in it -->
     <Slide layout="agenda" />
     <!-- @vue-expect-error icon-size is grid's parameter, not split's -->
