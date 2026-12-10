@@ -687,7 +687,6 @@ const decisions = [
   },
   { key: 'rule', title: 'Rule', hint: 'how .rule-* is drawn (--ar-rule-look)', root: true, recommended: 'capsule', options: ['capsule', 'band', 'short'] },
   { key: 'table', title: 'Table', hint: 'striped and elevated: decided; compact tightens it', options: [], toggles: [{ key: 'compact', label: 'compact' }] },
-  { key: 'card', title: 'Card', hint: 'elevated: decided', recommended: 'flat', options: ['flat', 'outlined'] },
   { key: 'statDelta', title: 'Stat delta', hint: 'where the delta goes: its own line, or beside the figure (no line of its own)', recommended: 'pill', options: [{ value: 'below', label: 'below' }, { value: 'inline', label: 'inline' }, { value: 'sup', label: 'sup' }, { value: 'pill', label: 'pill' }] },
   {
     key: 'pattern', explore: true, title: 'Background pattern', default: 'off',
@@ -725,7 +724,7 @@ const plain = computed(() => v.ab === 'a')
 // the classes the choices make. Decided: elevated cards, tables and Callouts (never a Stat:
 // it has no box), striped tables, compare in columns, the kicker's line
 const tableClass = computed(() => ['striped', 'elevated', { compact: v.compact }])
-const cardClass = computed(() => [v.card, 'elevated'])
+const cardClass = computed(() => ['flat', 'elevated'])
 // where a Stat's delta goes (a class on every Stat: below is the default, no class)
 const deltaClass = computed(() => (v.statDelta === 'below' ? '' : `delta-${v.statDelta}`))
 // the side of a rule (Explore: as decided, StatCards on top and Callouts on the left, or one side)
