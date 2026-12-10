@@ -133,6 +133,316 @@
 .ar-slide .gap-lg { gap: var(--ar-gap-lg); }
 
 /**
+ * Timelines: a list as milestones on a line, a dot for each, down the block or across it.
+ * Written on a plain `ol` (or `ul`): each `li` a milestone, its first element its label (a
+ * `strong`, a date in a `time`, a heading), bold on a line of its own, the rest its text, smaller.
+ * Down the block unless `horizontal`: across it, a column per item, the dots on one line, each
+ * label and text centred under its dot (3 to 6 items across the slide, 7 short ones at most; in a
+ * side of split, vertical). States, as the agenda's: `current` on the item the story is at (its
+ * dot ringed, its label in the accent) makes those before it done (their dots, and the line up to
+ * it, in the accent) and those after it upcoming (a hollow dot, muted text); `done` and `upcoming`
+ * mark one by hand, and the unmarked items after the last done one are upcoming. With no state,
+ * every dot is in the accent on a faint line. A state is drawn, not said: a screen reader reads
+ * the list and its words as written (say it in the words, or add `aria-current="step"` to the
+ * current item). One item per step: `v-step` on each, the line reaches an item as it shows. Its
+ * sizes are in em (`Slide.fit`, the scales and a `text-*` class on the list size it whole), its
+ * look `--ar-timeline-*` tokens; on a section, what is in the accent is in its text colour.
+ * @example
+ * ol.timeline
+ *   li.done
+ *     strong Q1
+ *     p Interviews with twelve customers
+ *   li.current(v-step="2")
+ *     strong Q2
+ *     p A beta with three of them
+ *   li(v-step="3")
+ *     strong Q3
+ *     p General availability
+ * @example
+ * ol.timeline.horizontal
+ *   li #[strong 2019] Founded in a garage
+ *   li #[strong 2021] Series A
+ *   li #[strong 2024] Four offices
+ * @class timeline    on a list: its items as milestones on a line, down the block: a dot for each,
+ *                    its first element (`strong`, `time`, a heading) its label, its text under it
+ * @class horizontal  on a timeline: across the block, a column per item, its dots on one line,
+ *                    labels and texts centred under them (3 to 6 items across the slide)
+ * @class current     on an item of a timeline or a process: the one the story is at, its marker
+ *                    ringed and its label in the accent; those before it are done, those after it
+ *                    upcoming
+ * @class done        on an item: done, as one before the current item: its marker, and the line
+ *                    up to it, in the accent
+ * @class upcoming    on an item: still to come, as one after the current item (or after the last
+ *                    done one): its marker hollow, its text muted
+ */
+/* The list: no marker of the browser's (a zero-width one, not none: WebKit drops the list role of
+   a list with none, and VoiceOver would not read it as a list), no indent; what is drawn is drawn
+   by its items (their ::before, the marker: a dot, a circle, a chevron; their ::after, the line or
+   the arrow to the next item), nothing a screen reader reads but a process's numbers, which are
+   the list's own count (counter(list-item): start, reversed and value count). Its sizes are worked
+   out on the list (registered: em there is the list's text), every item and mark sharing them,
+   the items' text a size down (.8em, the label back up to the list's):
+     --_ar-seq-em     1em of the list, the unit of what follows
+     --_ar-seq-mark   the marker: a dot, a circle, a chevron's height
+     --_ar-seq-gap    between the items
+   then the line's width, the ring around a current marker (and the room kept for it), and the
+   middle of an item's first line, where a vertical timeline's dot sits (its label's, when it has
+   one). Specificity (0,2,1) and up, as an agenda's: a layout's rule for its blocks wins (split's
+   margin and padding on a right-hand side, for its divider) */
+@property --_ar-seq-em { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --_ar-seq-mark { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --_ar-seq-gap { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.ar-slide :is(ol, ul):is(.timeline, .process) {
+  --_ar-seq-em: 1em;
+  --_ar-seq-line-width: calc(var(--_ar-seq-em) * .08);
+  --_ar-seq-halo: calc(var(--_ar-seq-em) * .15);
+  list-style: "\200B";
+  margin: 0; padding: 0;
+}
+.ar-slide :is(ol, ul).timeline { --_ar-seq-mark: var(--ar-timeline-dot-size); --_ar-seq-gap: var(--ar-timeline-gap); }
+.ar-slide :is(ol, ul).process { --_ar-seq-mark: var(--ar-process-size); --_ar-seq-gap: var(--ar-process-gap); }
+/* an item: its text a size down, its colours (read on each item, so that one set on an item counts):
+     --_ar-seq-color   the accent: the marker, the line up to the current item, its label
+     --_ar-seq-line    the line (an arrow) to the next item
+     --_ar-seq-fill    the marker's fill; --_ar-seq-ring its ring (an upcoming one is hollow)
+     --_ar-seq-tint    a chevron's fill (an upcoming one is faint)
+     --_ar-seq-number  a number's colour, on the fill */
+.ar-slide :is(ol, ul):is(.timeline, .process) > li {
+  --_ar-seq-mid: calc(var(--_ar-seq-em) * .52);
+  --_ar-seq-fill: var(--_ar-seq-color);
+  --_ar-seq-tint: var(--_ar-seq-color);
+  --_ar-seq-ring: transparent;
+  --_ar-seq-glow: transparent;
+  position: relative;
+  margin: 0;
+  font-size: .8em; line-height: 1.3;
+  overflow-wrap: break-word;
+}
+.ar-slide :is(ol, ul).timeline > li {
+  --_ar-seq-color: var(--_ar-timeline-color);
+  --_ar-seq-line: var(--ar-timeline-line);
+  --_ar-seq-upcoming: var(--_ar-timeline-upcoming);
+}
+.ar-slide :is(ol, ul).process > li {
+  --_ar-seq-color: var(--_ar-process-color);
+  --_ar-seq-line: var(--ar-process-line);
+  --_ar-seq-upcoming: var(--_ar-process-upcoming);
+  --_ar-seq-number: var(--_ar-process-number);
+}
+/* its label (a timeline's) or its title (a process's): its first element, if a strong, a b, a time
+   or a heading, on a line of its own, bold, at the list's size (whatever its tag: an h2 is no
+   title's size or colour here); its text's margins inside it go */
+.ar-slide :is(ol, ul):is(.timeline, .process) > li:has(> :first-child:is(strong, b, time, h1, h2, h3, h4, h5, h6)) {
+  --_ar-seq-mid: calc(var(--_ar-seq-em) * .6);
+}
+.ar-slide :is(ol, ul):is(.timeline, .process) > li > :first-child:is(strong, b, time, h1, h2, h3, h4, h5, h6) {
+  display: block;
+  margin: 0 0 .15em;
+  font-size: 1.25em; line-height: 1.2; font-weight: 700;
+  color: inherit;
+  text-wrap: balance;
+}
+.ar-slide :is(ol, ul):is(.timeline, .process) > li > p { margin: 0; }
+.ar-slide :is(ol, ul):is(.timeline, .process) > li > p + p { margin-top: .4em; }
+.ar-slide :is(ol, ul):is(.timeline, .process) > li > :last-child { margin-bottom: 0; }
+/* the marker and the line to the next item: drawn, so read by nobody (a number is the list's) */
+.ar-slide :is(ol, ul):is(.timeline, .process) > li::before {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+}
+.ar-slide :is(ol, ul):is(.timeline, .process) > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  background: var(--_ar-seq-line);
+  transition: opacity var(--ar-step-duration) ease;
+}
+
+/* a vertical timeline: the items down the block, the dot of each beside its first line, the line
+   from dot to dot (each item draws the one to the next), its text from the start (in a centred
+   block, the list itself centred: below). How it lays its items out is its own, also where a layout
+   lays out its blocks (split's sides are columns, (0,3,0)): written in the body or a zone, (0,4,1);
+   a layout's margin and padding for a block (split's, for its divider) still win */
+.ar-slide :is(.ar-body, .ar-zone) :is(ol, ul).timeline:not(.horizontal) { display: flex; }
+.ar-slide :is(ol, ul).timeline:not(.horizontal) {
+  display: flex; flex-direction: column; gap: var(--_ar-seq-gap);
+  text-align: start;
+}
+.ar-slide :is(ol, ul).timeline:not(.horizontal) > li {
+  padding-inline-start: calc(var(--_ar-seq-halo) + var(--_ar-seq-mark) + var(--_ar-seq-em) * .6);
+}
+.ar-slide :is(ol, ul).timeline:not(.horizontal) > li::before {
+  top: calc(var(--_ar-seq-mid) - var(--_ar-seq-mark) / 2);
+  inset-inline-start: var(--_ar-seq-halo);
+}
+.ar-slide :is(ol, ul).timeline:not(.horizontal) > li:not(:last-child)::after {
+  inset-inline-start: calc(var(--_ar-seq-halo) + var(--_ar-seq-mark) / 2 - var(--_ar-seq-line-width) / 2);
+  width: var(--_ar-seq-line-width);
+  top: calc(var(--_ar-seq-mid) + var(--_ar-seq-mark) / 2 + var(--_ar-seq-halo));
+  bottom: calc(var(--_ar-seq-mark) / 2 + var(--_ar-seq-halo) - var(--_ar-seq-mid) - var(--_ar-seq-gap));
+}
+:where(.ar-slide.center > .ar-body, .ar-slide .center) > :is(ol, ul).timeline:not(.horizontal) {
+  width: fit-content; max-width: 100%; margin-inline: auto;
+}
+
+/* across the block (a horizontal timeline, a process): a column per item, of equal width, the
+   marker centred at the top of each, its label and text centred under it, the line from marker to
+   marker across the gap (its grid its own, as above) */
+.ar-slide :is(.ar-body, .ar-zone) :is(ol, ul):is(.timeline.horizontal, .process) { display: grid; }
+.ar-slide :is(ol, ul).timeline.horizontal,
+.ar-slide :is(ol, ul).process {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  column-gap: var(--_ar-seq-gap);
+  text-align: center;
+}
+.ar-slide :is(ol, ul).timeline.horizontal > li,
+.ar-slide :is(ol, ul).process:is(.circles, :not(.chevrons, .connected)) > li {
+  padding-top: calc(var(--_ar-seq-halo) * 2 + var(--_ar-seq-mark) + var(--_ar-seq-em) * .4);
+}
+.ar-slide :is(ol, ul).timeline.horizontal > li::before,
+.ar-slide :is(ol, ul).process:is(.circles, :not(.chevrons, .connected)) > li::before {
+  top: var(--_ar-seq-halo);
+  left: calc(50% - var(--_ar-seq-mark) / 2);
+}
+.ar-slide :is(ol, ul).timeline.horizontal > li:not(:last-child)::after,
+.ar-slide :is(ol, ul).process:is(.circles, :not(.chevrons, .connected)) > li:not(:last-child)::after {
+  top: calc(var(--_ar-seq-halo) + var(--_ar-seq-mark) / 2 - var(--_ar-seq-line-width) / 2);
+  height: var(--_ar-seq-line-width);
+  left: calc(50% + var(--_ar-seq-mark) / 2 + var(--_ar-seq-halo));
+  width: calc(100% + var(--_ar-seq-gap) - var(--_ar-seq-mark) - var(--_ar-seq-halo) * 2);
+}
+
+/**
+ * Processes: the steps of a method or a pipeline, numbered, across the block.
+ * Written on a plain `ol`: each `li` a step, a column of its own, its number drawn from the list's
+ * own count (a screen reader reads an ordered list; `start` and `reversed` count too), its first
+ * element its title (a `strong`, a heading), bold, the rest a short text, smaller. One look,
+ * `circles` unless a variant says: numbered circles on a line; `chevrons`, a band of arrows, the
+ * numbers in them; `connected`, a card per step and an arrow to the next. 3 to 6 steps across the
+ * slide, 7 short ones at most; in a side of split, 3 or 4. The states of a timeline's items work
+ * on its steps (`current`, `done`, `upcoming`). Sizes in em, the look `--ar-process-*` tokens; on
+ * a section, its markers are in its text colour, their numbers in its background.
+ * @example
+ * ol.process
+ *   li
+ *     strong Discover
+ *     p Interview twelve customers
+ *   li(v-step="2")
+ *     strong Define
+ *     p One problem worth solving
+ *   li(v-step="3")
+ *     strong Deliver
+ *     p Ship it to three of them
+ * @example
+ * ol.process.chevrons
+ *   li #[strong Plan] Scope and budget
+ *   li.current #[strong Build] Two-week sprints
+ *   li #[strong Run] On call, measured
+ * @class process    on an `ol`: its items as the steps of a process, across the block, each
+ *                   numbered, its title and text under its number; `circles` unless a variant says
+ * @class circles    on a process: numbered circles on a line: the look of a process with no
+ *                   variant, kept whatever the default becomes
+ * @class chevrons   on a process: a band of arrows, its number in each, the title and the text
+ *                   under it
+ * @class connected  on a process: a card per step (its number, title and text), an arrow from each
+ *                   card to the next
+ * @class current    on a step: the one the story is at, its marker ringed (a card, its edge) and
+ *                   its title in the accent; those before it are done, those after it upcoming
+ * @class done       on a step: done, as one before the current step
+ * @class upcoming   on a step: still to come: its marker hollow (a chevron, faint), its text muted
+ */
+/* the markers: a timeline's dot; a process's numbered circle (circles, and a connected card's) */
+.ar-slide :is(ol, ul):is(.timeline, .process:not(.chevrons)) > li::before {
+  width: var(--_ar-seq-mark); height: var(--_ar-seq-mark);
+  border: var(--_ar-seq-line-width) solid var(--_ar-seq-ring);
+  border-radius: 50%;
+  background: var(--_ar-seq-fill);
+  box-shadow: 0 0 0 var(--_ar-seq-halo) var(--_ar-seq-glow);
+}
+.ar-slide :is(ol, ul).process:not(.chevrons) > li::before {
+  content: counter(list-item);
+  display: flex; align-items: center; justify-content: center;
+  font-size: calc(var(--_ar-seq-mark) * .48); font-weight: 700; line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--_ar-seq-number);
+}
+
+/* chevrons: a band of arrows at the top, one per step, its number centred over the step's column,
+   the gap between two arrows (--_ar-seq-notch) the same all along their edge: each reaches past
+   its column on both sides by --_ar-seq-reach (half the gap, plus half the point's depth, less
+   half that gap), the first with a straight edge at its start, the last ending at its column */
+.ar-slide :is(ol, ul).process.chevrons {
+  --_ar-seq-depth: calc(var(--_ar-seq-mark) * .4);
+  --_ar-seq-notch: calc(var(--_ar-seq-em) * .12);
+  --_ar-seq-reach: calc((var(--_ar-seq-gap) + var(--_ar-seq-depth) - var(--_ar-seq-notch)) / 2);
+}
+.ar-slide :is(ol, ul).process.chevrons > li { padding-top: calc(var(--_ar-seq-mark) + var(--_ar-seq-em) * .4); }
+.ar-slide :is(ol, ul).process.chevrons > li::before {
+  content: counter(list-item, decimal-leading-zero);
+  top: 0; left: calc(-1 * var(--_ar-seq-reach)); right: calc(-1 * var(--_ar-seq-reach));
+  height: var(--_ar-seq-mark);
+  padding-inline: var(--_ar-seq-reach);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--_ar-seq-tint);
+  clip-path: polygon(0 0, calc(100% - var(--_ar-seq-depth)) 0, 100% 50%, calc(100% - var(--_ar-seq-depth)) 100%, 0 100%, var(--_ar-seq-depth) 50%);
+  font-size: calc(var(--_ar-seq-mark) * .42); font-weight: 700; line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums; letter-spacing: .04em;
+  color: var(--_ar-seq-number);
+}
+.ar-slide :is(ol, ul).process.chevrons > li:first-child::before {
+  left: 0; padding-left: 0;
+  clip-path: polygon(0 0, calc(100% - var(--_ar-seq-depth)) 0, 100% 50%, calc(100% - var(--_ar-seq-depth)) 100%, 0 100%);
+}
+.ar-slide :is(ol, ul).process.chevrons > li:last-child::before { right: 0; padding-right: 0; }
+.ar-slide :is(ol, ul).process.chevrons > li:not(:last-child)::after { content: none; }
+
+/* connected: a card per step, as tall as the row, its text from the start, its number in a circle
+   at its top, an arrow to the next card in the middle of the gap */
+.ar-slide :is(ol, ul).process.connected { --_ar-seq-mark: calc(var(--ar-process-size) * .75); text-align: start; }
+.ar-slide :is(ol, ul).process.connected > li {
+  --_ar-seq-pad: calc(var(--_ar-seq-em) * .7);
+  padding: calc(var(--_ar-seq-pad) * 2 + var(--_ar-seq-mark)) var(--_ar-seq-pad) var(--_ar-seq-pad);
+  border-radius: var(--_ar-process-radius);
+  background: var(--ar-process-card-bg);
+  box-shadow: inset 0 0 0 var(--_ar-seq-line-width) var(--_ar-seq-edge, transparent);
+}
+.ar-slide :is(ol, ul).process.connected > li::before { top: var(--_ar-seq-pad); left: var(--_ar-seq-pad); box-shadow: none; }
+.ar-slide :is(ol, ul).process.connected > li:not(:last-child)::after {
+  --_ar-seq-arrow: calc(var(--_ar-seq-em) * .38);
+  top: calc(50% - var(--_ar-seq-arrow) * .6);
+  left: calc(100% + var(--_ar-seq-gap) / 2 - var(--_ar-seq-arrow) / 2);
+  width: var(--_ar-seq-arrow); height: calc(var(--_ar-seq-arrow) * 1.2);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* the states. An item still to come: marked so, or after a done or the current one with none
+   current after it: muted, its marker hollow (a chevron faint); the current one: its marker
+   ringed (a connected card, its edge), its label in the accent; the line up to the last done or
+   current item in the accent. Done is the look of an item with no state */
+.ar-slide :is(ol, ul):is(.timeline, .process) > li.upcoming,
+.ar-slide :is(ol, ul):is(.timeline, .process) > li:is(.done, .current) ~ li:not(.done, .current, .upcoming):not(:has(~ li.current)) {
+  --_ar-seq-fill: transparent;
+  --_ar-seq-ring: var(--_ar-seq-upcoming);
+  --_ar-seq-tint: color-mix(in srgb, var(--_ar-seq-upcoming) 18%, transparent);
+  --_ar-seq-number: var(--_ar-seq-upcoming);
+  color: var(--_ar-seq-upcoming);
+}
+.ar-slide :is(ol, ul):is(.timeline, .process) > li.current {
+  --_ar-seq-glow: color-mix(in srgb, var(--_ar-seq-color) 30%, transparent);
+  --_ar-seq-edge: var(--_ar-seq-color);
+}
+.ar-slide :is(ol, ul):is(.timeline, .process) > li.current > :first-child:is(strong, b, time, h1, h2, h3, h4, h5, h6) {
+  color: var(--_ar-seq-color);
+}
+.ar-slide :is(ol, ul):is(.timeline, .process) > li:has(~ li:is(.done, .current))::after {
+  background: var(--_ar-seq-color);
+}
+/* revealed by steps: the line (the arrow) of the last item shown goes, until one after it shows */
+.ar-slide :is(ol, ul):is(.timeline, .process) > li:not(:has(~ li:not(.ar-step-hidden, .ar-step-collapsed, [hidden])))::after {
+  opacity: 0;
+}
+
+/**
  * Size: an element that fills the space left, and text a size up or down.
  * The text sizes are the theme's tokens, in em: a size up or down from the text around.
  * The scales shrink everything inside what they are on, to make a crowded slide fit: on a `Slide`

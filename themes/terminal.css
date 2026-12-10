@@ -41,8 +41,12 @@
 
   --ar-progress-height: 6px;
 }
-/* the section slides: a darker screen, its heading glowing in the accent */
+/* the section slides: a darker screen, its heading glowing in the accent. The section's own text
+   and background colours, not --ar-accent-fg (text on the accent): what reads them there (a
+   process's numbers, drawn in its background on circles of its text colour; its muted text) gets
+   the screen's */
 [data-theme="terminal"] .layout-section {
-  --ar-accent-fg: var(--ar-accent);
-  --ar-slide-bg-image: radial-gradient(55% 60% at 50% 50%, rgb(78 240 138 / .16), transparent 75%), linear-gradient(#060b07, #060b07);
+  --ar-layout-section-bg: #060b07;
+  --ar-layout-section-fg: var(--ar-accent);
+  --ar-slide-bg-image: radial-gradient(55% 60% at 50% 50%, rgb(78 240 138 / .16), transparent 75%);
 }
