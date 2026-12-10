@@ -6,7 +6,7 @@ Deck
     div
       p.kicker Plain
       h3 p.kicker
-      p Small capitals, in the accent
+      p Small, in capitals, in the accent
     div
       p.kicker.pill Pill
       h3 p.kicker.pill

@@ -677,8 +677,8 @@ export interface LibraryLayouts {
    *
    * Its content centred both ways, on the accent; its title larger; the deck's footer hidden. Its
    * title, its subtitle, its footer, a `.kicker` and an `Agenda` in it take its text colour, and
-   * its muted text (`.muted`) that colour dimmed. Its title is an `h1` (an `h2` looks the same), a subtitle after
-   * it an `h2` or a plain `p`.
+   * its muted text (`.muted`) that colour dimmed. Its title is an `h1` (an `h2` looks the same),
+   * a subtitle after it an `h2` or a plain `p`.
    *
    * Parameters (attributes):
    * - `bg`: the slide's background (default `--ar-accent`); the theme's default background
@@ -700,8 +700,8 @@ export interface LibraryLayouts {
      *
      * Its content centred both ways, on the accent; its title larger; the deck's footer hidden. Its
      * title, its subtitle, its footer, a `.kicker` and an `Agenda` in it take its text colour, and
-     * its muted text (`.muted`) that colour dimmed. Its title is an `h1` (an `h2` looks the same), a subtitle after
-     * it an `h2` or a plain `p`.
+     * its muted text (`.muted`) that colour dimmed. Its title is an `h1` (an `h2` looks the same),
+     * a subtitle after it an `h2` or a plain `p`.
      *
      * Parameters (attributes):
      * - `bg`: the slide's background (default `--ar-accent`); the theme's default background

@@ -252,7 +252,7 @@ its tokens are `--ar-kicker-*` ([Theme tokens](theme-tokens.md#kicker)).
 | Class | Effect |
 |---|---|
 | `.kicker` | a short line above a title: small (`--ar-kicker-size`, `.7em`), bold, spaced out, in capitals and in the accent; on a `section` or an `overlay`, the slide's text colour. Any element but a heading: `p.kicker` |
-| `.kicker.pill` | on a tinted pill (`--ar-kicker-pill-bg`), as wide as its words: in the middle on a `section`, a `Slide.center` and an `overlay` placed in the middle or on the right |
+| `.kicker.pill` | on a tinted pill (`--ar-kicker-pill-bg`), as wide as its words, placed as the title's text is: in the middle on a `section` and a `Slide.center`, on the side an `overlay` puts its text |
 | `.kicker.line` | a short rule before its words (`--ar-kicker-line-width`, `--ar-kicker-line-color`) |
 
 **On a `Slide`** itself:

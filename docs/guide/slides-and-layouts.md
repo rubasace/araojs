@@ -336,8 +336,8 @@ Slide
 
 - The title still names the slide (the jump menu, the presenter view, the notes pages, an
   `Agenda`'s sections), never the kicker: it is a `p`, not a heading. Any element with the class
-  works (a `div.kicker` around an icon and a word), but a heading: an `h3.kicker` before the title
-  is a heading of the body, as before.
+  works but a heading (a `div.kicker` around an icon and a word too): an `h3.kicker` before the
+  title is a heading of the body, as before.
 - Only that one element, the first thing the slide shows (`Notes`, `Background` and a `v-if`
   that renders nothing aside), goes into the header. Anything else before the title still makes
   the whole slot the body, as it always has: a plain `p`, a cover's `.bar` (`.bar`, then a kicker,
@@ -347,11 +347,11 @@ Slide
   on a slide with one; a header band (`--ar-header-height`) centres the kicker and the title in
   it together.
 - Its look: small, bold, spaced out, in capitals and in the accent; on a `section` and an
-  `overlay`, in the slide's text colour. Two variants: `p.kicker.pill` on a tinted pill, as wide as
-  its words (in the middle on a section, a `Slide.center` and an overlay placed in the middle or on
-  the right), and `p.kicker.line` with a short rule before it. Its tokens (`--ar-kicker-*`: [Theme
-  tokens](../reference/theme-tokens.md#kicker)) make it muted or keep its case, and a mark on it
-  wins (`p.kicker.muted`). The class and its variants:
+  `overlay`, in the slide's text colour. Two variants: `p.kicker.pill` on a tinted pill, as wide
+  as its words (placed as the title's text is: in the middle on a section and a `Slide.center`,
+  on the side an overlay puts its text), and `p.kicker.line` with a short rule before it. Its
+  tokens (`--ar-kicker-*`: [Theme tokens](../reference/theme-tokens.md#kicker)) make it muted or
+  keep its case, and a mark on it wins (`p.kicker.muted`). The class and its variants:
   [Composition](composition.md#a-kicker-above-the-title).
 - Write its words in their normal case (`Part 2`, not `PART 2`): the capitals are its style's, and
   a screen reader reads the words. The pill and the line are drawn and say nothing.

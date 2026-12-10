@@ -53,10 +53,11 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
   "after the previous element". Step 1 is what shows when the slide arrives. A slide counts its
   own steps (the largest `v-step` or Snippet highlight step): never declare a count.
 - **A content slide has three zones**: the header (the `h1`/`h2` it starts with, its title, an
-  `h3` right after it, its subtitle, and a `p.kicker` right before it, a line above it), the body (everything else, from the top, right under the
-  header) and the deck's footer (`Deck`'s `#footer`). The title looks the same whatever its tag.
-  Convention: `h1` on a cover or a section, `h2` a slide's title, `h3` a subtitle or a heading
-  inside (a side of `split`, a block of `grid`).
+  `h3` right after it, its subtitle, and a `p.kicker` right before it, a line above it), the
+  body (everything else, from the top, right under the header) and the deck's footer (`Deck`'s
+  `#footer`). The title looks the same whatever its tag. Convention: `h1` on a cover or a
+  section, `h2` a slide's title, `h3` a subtitle or a heading inside (a side of `split`, a
+  block of `grid`).
 - **A layout is a CSS file.** `Slide(layout="x")` gives the slide the class `layout-x`; the
   library's layouts (`npx arao layouts` lists them) and the project's `src/layouts/<name>.css`
   style it. `layout` is `Slide`'s only prop; the layout's tokens

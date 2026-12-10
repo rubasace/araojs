@@ -106,8 +106,8 @@ Deck
     h2 Three kickers
     div
       p.kicker Plain
-      h3 Small capitals
-      p In the accent, spaced out
+      h3 In capitals
+      p Small, spaced out, in the accent
     div
       p.kicker.pill Pill
       h3 On a tint

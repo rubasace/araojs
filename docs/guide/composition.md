@@ -138,7 +138,7 @@ Deck
     div
       p.kicker Plain
       h3 p.kicker
-      p Small capitals, in the accent
+      p Small, in capitals, in the accent
     div
       p.kicker.pill Pill
       h3 p.kicker.pill
@@ -157,7 +157,7 @@ Deck
 | Class | Look |
 |---|---|
 | `kicker` | small, bold, spaced out, in capitals and in the accent; on a `section` or an `overlay`, in the slide's text colour |
-| `kicker.pill` | on a tinted pill of its colour, as wide as its words; in the middle on a `section`, a `Slide.center` and an `overlay` placed in the middle or on the right, and where a theme's `--ar-title-align` says in a header |
+| `kicker.pill` | on a tinted pill of its colour, as wide as its words, placed as the title's text is: in the middle on a `section` and a `Slide.center`, on the side an `overlay` puts its text, where a theme's `--ar-title-align` says in a header, at the start elsewhere |
 | `kicker.line` | a short rule before its words, in its colour |
 
 - Its size is in `em`, of the text around it (`.7em`: the slide's text in the header), so it
@@ -166,11 +166,11 @@ Deck
   `.accent` and `.text-*` on it win. A theme changes it through its tokens (`--ar-kicker-*`:
   [Theme tokens](../reference/theme-tokens.md#kicker)): muted instead of the accent, its own
   case, a square pill (`terminal`'s).
-- Its text on its pill keeps at least 3:1 on every built-in theme (`default`'s, the lowest, 3.2:1:
-  the kicker is large text, bold and 29 px there), 4.5:1 or close on the others. Write its words in
+- Its text on its pill keeps at least 3:1 on every built-in theme (`default`'s, the lowest, 3.2:1,
+  where the kicker is large text: 29 px), 4.5:1 or close on the others. Write its words in
   their normal case: the capitals are its style's, and a screen reader reads the words. The pill
   and the line are drawn and say nothing.
-- One kicker per title: in a block, a `.stack` or a `.row`, their gap stands instead of its own.
+- In a `.stack` or a `.row`, their gap stands instead of the kicker's own.
 
 ## When it does not fit
 
