@@ -17,9 +17,9 @@
   --ar-pad-y: 104px;
   --ar-pad-x: 120px;
   --ar-radius: 0px;                  /* square corners: every step made of it is 0 too */
-  --ar-radius-pill: 0px;             /* and what is round elsewhere (a timeline's dots, a process's
-                                        circles, compare's marker, a rule's ends) square, as
-                                        everything else on the screen */
+  --ar-radius-pill: 0px;             /* and what is round elsewhere (a badge, a kicker's pill, a
+                                        timeline's dots, a process's circles, compare's marker, a
+                                        rule's ends) square, as everything else on the screen */
   --ar-list-gap: .3em;
 
   --ar-slide-bg-image: radial-gradient(70% 70% at 50% 45%, rgb(78 240 138 / .07), transparent 75%);

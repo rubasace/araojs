@@ -629,7 +629,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
               td {{ r[1] }}
     p.muted.text-sm(style="margin-top: 1.2em") A surface gives what is inside it the corners left inside it: its own, less its padding.
     Notes
-      p Lab slide, the same in A and B: a Stat.card and a badge in a card, a badge in a Callout, a table in a card. Each inner corner is the outer one less the padding between them (never less than half the theme's small step), so the two run alike. Try it with the board's radius at round.
+      p Lab slide, the same in A and B: a Stat.card in a card, a table in a card, badges in a card and in a Callout. Each inner corner is the outer one less the padding between them (never less than half the theme's small step), so the two run alike; a badge is round and stays round. Try it with the board's radius at round.
 
   Slide.middle(layout="compare" look="panels" marker="'→'")
     h2 Cards inside panels

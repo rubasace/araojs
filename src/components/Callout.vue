@@ -182,7 +182,7 @@ if (import.meta.env.DEV) watchEffect(() => {
 .ar-slide .ar-callout.ring { --_ar-callout-ring: inset 0 0 0 var(--ar-callout-border-width) color-mix(in srgb, var(--_ar-callout) 35%, transparent); }
 .ar-slide .ar-callout.ring .ar-callout-title { color: inherit; }
 
-/* corners inside its corners: what is rounded inside it (a badge, a card, Stat.card, a table)
+/* corners inside its corners: what is rounded inside it (a card, Stat.card, a table)
    takes the corners left inside it, its corners less its padding (never less than
    --_ar-radius-min, nor more than its corners: tokens.css), worked out on it, in its em
    (registered: a length), and set on its children as --_ar-radius-in, which their content

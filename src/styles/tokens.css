@@ -68,7 +68,8 @@
   --ar-radius: 4px;                  /* the theme's corner radius: the steps every component reads
                                         are made of it (--ar-radius-sm, -md, -lg: below) */
   --ar-radius-pill: 999px;           /* the step of what is always round, whatever its size: a
-                                        timeline's dots, a process's circles, compare's marker, a
+                                        badge, a kicker's pill, a badge's dot, compare's labels
+                                        and marker, a timeline's dots, a process's circles, a
                                         rule's ends (a theme may square them: terminal) */
   /* --ar-radius-sm, --ar-radius-md, --ar-radius-lg: below (their defaults are --ar-radius's) */
   --ar-success: color-mix(in oklab, #1f7a4d 68%, currentColor);
@@ -409,21 +410,22 @@
   --_ar-controls-accent: var(--ar-controls-accent, var(--ar-accent));
   /* the radius steps, made of the theme's --ar-radius: every component reads one, never a
      multiple of its own (a theme sets --ar-radius, and a step where its look asks):
-       --ar-radius-sm   half of it: a badge, a kicker's pill, a badge's dot, the marker behind
-                        .highlight text, compare's option labels
+       --ar-radius-sm   half of it: the marker behind .highlight text
        --ar-radius-md   --ar-radius itself: a Callout, Stat.card, Img rounded, the missing
                         picture, grid's cards
        --ar-radius-lg   twice it: a card, a table (boxed, elevated), compare's panels, a
                         connected process's cards
-     (--ar-radius-pill, what is always round, is at the root: its default is no other token.)
+     (--ar-radius-pill, what is always round, a badge and a kicker's pill too, is at the root:
+     its default is no other token.)
      Corners inside corners: a surface (a card, a Callout, compare's panel) gives what is inside
      it the corners left inside it: its corners less its padding, never less than
      --_ar-radius-min (half the small step) nor more than its corners, worked out on it (in its
      em) and set on its children as --_ar-radius-in, which their content inherits (utilities.css,
      Callout.vue, layouts/compare.css). Not declared here: declared on every element, it would
      reach no further than the children. What is rounded inside a surface (a card, Stat.card, a
-     Callout, a table, a badge, a kicker's pill, a process's cards) takes the smaller of its own
-     corners and those, so that the two run alike, the inner a padding inside the outer */
+     Callout, a table, a process's cards) takes the smaller of its own corners and those, so that
+     the two run alike, the inner a padding inside the outer. Not what is round (a badge, a
+     kicker's pill, the pill step): a capsule stays a capsule wherever it is */
   --_ar-radius-sm: var(--ar-radius-sm, calc(var(--ar-radius) * .5));
   --_ar-radius-md: var(--ar-radius-md, var(--ar-radius));
   --_ar-radius-lg: var(--ar-radius-lg, calc(var(--ar-radius) * 2));
@@ -469,8 +471,8 @@
      and an overlay, their text colour as it is */
   --_ar-kicker-color: var(--ar-kicker-color, var(--ar-accent));
   --_ar-kicker-pill-color: var(--ar-kicker-pill-color, color-mix(in srgb, var(--_ar-kicker-color) 70%, currentColor));
-  /* its pill's corners: the small step */
-  --_ar-kicker-radius: var(--ar-kicker-radius, var(--_ar-radius-sm));
+  /* its pill's corners: round, the pill step */
+  --_ar-kicker-radius: var(--ar-kicker-radius, var(--ar-radius-pill));
   --_ar-highlight: var(--ar-highlight, color-mix(in srgb, var(--ar-accent) 25%, transparent));
   /* cards and badges (utilities.css):
        --ar-card-radius         a card's corners: the large step
@@ -483,14 +485,14 @@
                                 --ar-accent (on a section, its text colour)
        --ar-badge-accent-color  .badge.accent.solid's text, on --ar-badge-accent: --ar-accent-fg
                                 (on a section, its background)
-       --ar-badge-radius        a badge's corners: the small step */
+       --ar-badge-radius        a badge's corners: round, the pill step */
   --_ar-card-radius: var(--ar-card-radius, var(--_ar-radius-lg));
   --_ar-card-accent: var(--ar-card-accent, var(--ar-accent));
   --_ar-card-accent-bg: var(--ar-card-accent-bg, color-mix(in srgb, var(--_ar-card-accent) 12%, transparent));
   --_ar-card-accent-border: var(--ar-card-accent-border, 2px solid var(--_ar-card-accent));
   --_ar-badge-accent: var(--ar-badge-accent, var(--ar-accent));
   --_ar-badge-accent-color: var(--ar-badge-accent-color, var(--ar-accent-fg));
-  --_ar-badge-radius: var(--ar-badge-radius, var(--_ar-radius-sm));
+  --_ar-badge-radius: var(--ar-badge-radius, var(--ar-radius-pill));
   /* elevation and rules (utilities.css):
        --ar-elevated-surface  .elevated's sheet: --ar-bg a step lighter (its text is --ar-fg):
                               oklch lightness + .05 (below), or where a browser cannot make a
