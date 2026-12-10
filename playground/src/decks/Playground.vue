@@ -580,6 +580,27 @@ Deck
         li A lot to learn
         li Overkill for three services
 
+  //- a badge as an option's label (on its top edge, in the badge's own fill) and a kicker over
+  //- its name: the h3 after them is still the option's name
+  Slide(layout="compare" marker="'vs'")
+    h2 Where the orders go
+    div
+      span.badge Today
+      p.kicker Option A
+      h3 A document store
+      ul.pros(aria-label="Pros")
+        li No schema to migrate
+      ul.cons(aria-label="Cons")
+        li Joins written by hand
+    div.recommended(v-step="2")
+      span.badge.accent Recommended
+      p.kicker Option B
+      h3 Postgres
+      ul.pros(aria-label="Pros")
+        li A database we already run
+      ul.cons(aria-label="Cons")
+        li Migrations to plan
+
   Slide.with-footer(layout="section")
     h1 The end
 </template>
