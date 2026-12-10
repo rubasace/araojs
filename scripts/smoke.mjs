@@ -238,6 +238,9 @@ const PKG = lib.name
 const BIN = typeof lib.bin === 'string' ? PKG.replace(/^@[^/]+\//, '') : Object.keys(lib.bin ?? {})[0]
 if (!BIN) throw new Error('package.json has no "bin"')
 const CONTENT = ['decks', 'images', 'snippets', 'layouts', 'slides'] // from the playground's src/
+// left out: the integration branch's components showcase (decks/Components.vue), which needs the
+// playground's src/board and is a page for people, not one of the decks these checks count
+const NOT_CONTENT = new Set(['Components.vue'])
 // a deck of the smoke project only: with the playground's, the project has several. MARK, its
 // heading, tells it from the others once open. Faces keeps every useDeck() it is handed (one per
 // drawing of the deck) in window.__faces, for the face check and the duration check (15 min:
@@ -612,7 +615,7 @@ try {
   }
   for (const dir of CONTENT) {
     const from = join(repo, 'playground', 'src', dir)
-    if (await stat(from).catch(() => null)) await cp(from, join(project, 'src', dir), { recursive: true })
+    if (await stat(from).catch(() => null)) await cp(from, join(project, 'src', dir), { recursive: true, filter: (f) => !NOT_CONTENT.has(basename(f)) })
   }
   await mkdir(join(project, 'src', 'decks'), { recursive: true })
   await writeFile(join(project, 'src', 'decks', SECOND[0]), SECOND[1])
