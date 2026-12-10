@@ -5,11 +5,11 @@
      components. The variant board (../board/VariantPanel.vue, beside the deck) switches A and B
      on the spot (one flag: each pair is `Slide(v-if="plain")` and `Slide(v-else)`, so the slide
      keeps its place) and picks each open choice; the choices are classes and attributes bound
-     below (tableClass, cardClass, v.badge, statCardClass, deltaClass), and the
-     ones that are a token for every slide (badge depth,
-     callout icon) are written on <html> by the board and read by the <style> at the end. The
-     lab slides (every badge, what a kicker brings, corners inside corners) are the same in A and B. The choices are kept
-     in this browser (../board/variants.js). -->
+     below (tableClass, statCardClass, deltaClass, pinClass). What is decided is written as it is
+     (cardClass, calloutClass; the Callout's centred icon and the lab classes in the <style> at
+     the end). The lab slides (every badge, the deltas, what a kicker brings, corners inside
+     corners) are the same in A and B. The choices are kept in this browser
+     (../board/variants.js). -->
 <template lang="pug">
 Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   ProgressBar
@@ -111,7 +111,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
           th Requirement
           th(v-for="(name, i) in vendors" :key="name")
             | {{ name }}{{ i === 0 ? " " : "" }}
-            span.badge.accent(v-if="i === 0" :class="v.badge") Our pick
+            span.badge.accent(v-if="i === 0") Our pick
       tbody
         tr(v-for="f in matrix" :key="f.name")
           td {{ f.name }}
@@ -144,8 +144,8 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     h2 Choose a plan
     .cols-3
       .card(v-for="p in plans" :key="p.name" :class="[cardClass, { accent: p.recommended }]" :style="p.recommended ? pinStyle : null")
-        span.badge.accent(v-if="p.recommended" :class="[v.badge, pinClass]") Recommended
-        span.badge(v-if="!p.recommended || pinned" :class="v.badge") {{ p.tag }}
+        span.badge.accent(v-if="p.recommended" :class="pinClass") Recommended
+        span.badge(v-if="!p.recommended || pinned") {{ p.tag }}
         h3 {{ p.name }}
         .stack.gap-sm
           p.text-xl: strong {{ p.price }}
@@ -170,7 +170,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
         .row
           Icon.accent(:name="i.icon" size="64")
           .grow
-          span.badge(:class="[v.badge, i.tone, 'dot']") {{ i.status }}
+          span.badge(:class="[i.tone, 'dot']") {{ i.status }}
         h3 {{ i.name }}
         p.muted {{ i.what }}
     Notes
@@ -186,9 +186,9 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
         span.muted.text-sm {{ s }}
         span(v-for="t in tones" :key="t.tone")
           span.badge(:class="[s, t.tone, 'dot']") {{ t.word }}
-    p.muted.text-sm Tone: what it means. Style: how loud it is. Depth and the dot follow the board.
+    p.muted.text-sm Tone: what it means. Style: how loud it is. Flat; .dot marks a status.
     Notes
-      p Lab slide, the same in A and B: every tone (neutral, accent, success, warning, danger) in every style (soft, solid, outlined). .dot and the depth token follow the board.
+      p Lab slide, the same in A and B: every tone (neutral, accent, success, warning, danger) in every style (soft, solid, outlined), flat (the default: no depth), each with .dot.
 
   //- ---------------------------------------------------------------- key figures
   Slide(layout="section")
@@ -482,7 +482,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       ul.cons(aria-label="Cons")
         li(v-for="x in build.cons" :key="x") {{ x }}
     .card.accent(:class="cardClass" v-step="2")
-      span.badge.accent(:class="v.badge") Recommended
+      span.badge.accent Recommended
       h3 Buy
       ul.pros(aria-label="Pros")
         li(v-for="x in buy.pros" :key="x") {{ x }}
@@ -547,7 +547,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   Slide.middle(v-else layout="compare" marker="'vs'" look="columns")
     h2 Business or Enterprise
     .card(v-for="p in plans.slice(1)" :key="p.name" :class="[cardClass, { accent: p.recommended }]")
-      span.badge.accent(v-if="p.recommended" :class="v.badge") Recommended
+      span.badge.accent(v-if="p.recommended") Recommended
       h3 {{ p.name }}
       p.text-xl: strong {{ p.price }}
       p.muted.text-sm {{ p.per }}
@@ -628,29 +628,26 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
 
   Slide.middle
     h2 What a kicker brings
-    .cols-3.gap-lg
+    .cols-2.gap-lg
       div(v-for="h in heads" :key="h.code")
         .stack.gap-sm
-          p.kicker(v-if="h.kicker !== undefined" :class="h.kicker") Case study
-          p.kicker(v-else-if="h.kickerBadge"): span.badge(:class="v.badge") Case study
-          span.badge.accent(v-else-if="h.badge" :class="v.badge") Case study
-          h3.rule-top(v-if="h.rule" style="--ar-rule-look: short; padding-top: .6em") A faster checkout
-          h3(v-else) A faster checkout
+          p.kicker.line(v-if="h.kicker") Case study
+          h3 A faster checkout
         p.muted.text-sm(style="margin-top: .6em")
           code {{ h.code }}
     Notes
-      p Lab slide, the same in A and B. A kicker, written right before a slide's title, joins the header: it stays out of the slide's name (the jump menu, the presenter view, the notes pages), the title still names the slide. Its looks: text, or a line before it; a pill above a title is a badge in the kicker (p.kicker: span.badge). A badge or a rule above the title look alike, but in the body: the badge is part of what it is in (in a heading, of the slide's name).
+      p Lab slide, the same in A and B. A kicker, written right before a slide's title, joins the header: it stays out of the slide's name (the jump menu, the presenter view, the notes pages), the title still names the slide. Its look, decided: a short line before its words (p.kicker.line), against a heading without one.
 
   //- ---------------------------------------------------------------- corners
   Slide.middle
     h2 Corners inside corners
     .cols-3
       .card(:class="cardClass")
-        span.badge.accent(:class="v.badge") Q3
+        span.badge.accent Q3
         h3 Margin
         StatCard(value="64" unit="%" label="Gross margin" delta="+3 pt" :class="statCardClass")
       Callout(type="key" title="Takeaway" :class="calloutClass")
-        span.badge.accent(:class="v.badge") New
+        span.badge.accent New
         |  Config ships through the same pipeline as code.
       .card(:class="cardClass")
         h3 By region
@@ -686,12 +683,12 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     div
       h3 Today
       .card(:class="cardClass")
-        span.badge(:class="v.badge") Monolith
+        span.badge Monolith
         p One release train for every team
     div
       h3 Next year
       .card.accent(:class="cardClass")
-        span.badge.accent(:class="v.badge") Services
+        span.badge.accent Services
         p Each team ships when it is ready
     Notes
       p Lab slide, the same in A and B: compare's panels (look="panels") with a card in each, the one to pick an accent card. The card takes the corners left inside the panel; in columns, which have no corners, it keeps its own.
@@ -722,7 +719,7 @@ const decisions = [
     ],
   },
   { key: 'table', title: 'Table', hint: 'striped and elevated: decided; compact tightens it', options: [], toggles: [{ key: 'compact', label: 'compact' }] },
-  { key: 'statDelta', title: 'Stat delta', hint: 'where the delta goes: its own line, or beside the figure (no line of its own)', recommended: 'pill', options: [{ value: 'below', label: 'below' }, { value: 'inline', label: 'inline' }, { value: 'sup', label: 'sup' }, { value: 'pill', label: 'pill' }] },
+  { key: 'statDelta', title: 'Stat delta', hint: 'where the delta goes: its own line, or beside the figure (no line of its own; it drops under a figure too wide for both)', recommended: 'below', options: [{ value: 'below', label: 'below' }, { value: 'inline', label: 'inline' }, { value: 'sup', label: 'sup' }, { value: 'pill', label: 'pill' }] },
   {
     key: 'pattern', explore: true, title: 'Background pattern', default: 'off',
     hint: 'the BackgroundPattern addon: shapes on the edges of every slide, its own on each, from a seed (A and B)',
@@ -748,7 +745,6 @@ const decisions = [
     ],
     css: (state) => pinCss(state),
   },
-  { key: 'badgeGrad', title: 'Badge gradient', explore: true, rootClass: 'lab-badge-grad-', default: 'c', recommended: 'c', hint: 'a class on <html>, lab-badge-grad-<choice>, read by the badges', options: ['none', 'a', 'b', 'c'] },
   { key: 'ruleSide', title: 'Rule side', explore: true, hint: 'the side of the StatCards’ .rule-*: as decided (left), or another', default: 'decided', options: [{ value: 'decided', label: 'as decided' }, 'top', 'right', 'bottom', 'left'] },
 ]
 const board = useVariants('arao-board:components', decisions)
@@ -782,24 +778,15 @@ const calloutClass = calloutLook
 // which choices each slide shows (by its title): the board marks them there and jumps to them
 const uses = {
   'Revenue by region': ['table'],
-  'Which vendor fits': ['table', 'badge'],
-  'Choose a plan': ['card', 'badge', 'pin'],
-  'Platform initiatives this half': ['card', 'badge'],
-  'Every badge': ['badge'],
+  'Which vendor fits': ['table'],
+  'Choose a plan': ['pin'],
   'Q3 at a glance': ['statDelta', 'ruleSide'],
   'Platform reliability': ['statDelta', 'ruleSide'],
   'Two numbers for the board': ['statDelta'],
   'Where the delta goes': ['statDelta'],
-  'Build or buy': ['card', 'badge'],
   'Checkout, before and after': ['statDelta'],
-  'Business or Enterprise': ['card'],
   'Q3 against Q4': ['table'],
   'Northwind cut checkout time by 40%': ['statDelta'],
-  'Three bets for next year': ['card'],
-  'What a kicker brings': ['badge'],
-  'Corners inside corners': ['card'],
-  'Cards inside panels': ['card'],
-  'Every rule side': ['card'],
 }
 
 // ---- lab slides
@@ -820,11 +807,7 @@ const tones = [
 const badgeStyles = ['soft', 'solid', 'outlined']
 const badgeGrid = '--ar-cols: 5em repeat(5, minmax(0, 1fr))'
 const heads = [
-  { code: 'p.kicker', kicker: '' },
-  { code: 'p.kicker: span.badge', kickerBadge: true },
-  { code: 'p.kicker.line', kicker: 'line' },
-  { code: 'span.badge.accent', badge: true },
-  { code: '.rule-top (short)', rule: true },
+  { code: 'p.kicker.line', kicker: true },
   { code: 'h3 alone' },
 ]
 
@@ -952,8 +935,6 @@ const bets = [
 </script>
 
 <style>
-/* the board's choices that are a token for every slide (VariantPanel writes data-vb-<key> on
-   <html>): over the defaults (tokens.css, at :where(:root)), under any theme that sets them */
 /* lab classes (A/B for the owner, not the library's): on a Stat or a StatCard.
    delta-corner: the delta in the top-right corner, in a slot of its own above the figure (the
    Stat's first row; the figure, the label and the caption a row down), so it is at the same point
