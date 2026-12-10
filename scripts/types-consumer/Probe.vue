@@ -102,7 +102,7 @@
 </template>
 
 <script setup lang="ts">
-const themes = ['default'] as const
+const themes = ['base'] as const
 // a layout chosen from data: one of two
 const either = (n: number): 'callout' | 'image-left' => (n ? 'callout' : 'image-left')
 </script>

@@ -13,7 +13,7 @@
 ## Props and attributes
 
 - **A plain attribute is a string; a `:`-bound one is JavaScript.** Numbers, booleans, arrays
-  and objects need the colon: `:size="36"`, `:line-numbers="false"`, `:themes="['default']"`,
+  and objects need the colon: `:size="36"`, `:line-numbers="false"`, `:themes="['base']"`,
   `:highlights='{ "2-3": 2 }'` (JSON in single quotes). Without it, `size="36"` is the string
   `"36"` and `line-numbers="false"` the string `"false"`: Vue warns and the line numbers stay.
 - Props that take text, or a number written as text, are plain: `columns="2fr 1fr"`,
@@ -23,10 +23,15 @@
 
 A deck for araojs 0.5 or older that lists no theme looks different: it wears `meridian` now (a
 cool white page, navy titles, a teal accent, Manrope and Source Sans 3), where it wore `default`
-(a warm light page, Gelasio, a blue accent). To keep the old look, list it:
-`Deck(:themes="['default']")` (first, if it lists others). A plain `:root { --ar-… }` rule of the
-project's no longer reaches such a deck where meridian sets the token: write
-`:root, [data-theme] { … }`, or list `default`.
+(a warm light page, Gelasio, a blue accent). That look is the `base` theme now, and no theme is
+named `default`: to keep it, list `base`, `Deck(:themes="['base']")` (first, if it lists
+others). A deck that lists `'default'`, or a `?theme=default` link, gets an `[arao]` warning
+(`Deck themes: no theme "default"`, `?theme=default: no theme "default"`) and wears the first
+of its themes: replace `default` with `base`. A project theme file declaring
+`[data-theme="default"]` to refine the defaults is now just a theme of its own named `default`:
+rename its selector to `base`. A plain `:root { --ar-… }` rule of the project's no longer
+reaches a deck that wears meridian where meridian sets the token: write
+`:root, [data-theme] { … }`, or list `base`.
 
 `Slide` has one prop, `layout`. What a deck for araojs 0.4 or older wrote:
 - **A removed prop is silently an HTML attribute on the slide**, no warning: `title`, `align`,

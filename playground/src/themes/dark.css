@@ -1,6 +1,6 @@
 /* A project theme, as any slides project would write one: a [data-theme="<name>"] rule in a CSS
    file of src/themes, which the plugin finds and loads (nothing to import), declaring only the
-   tokens it changes over the defaults (the `default` theme). This one is the engine's former
+   tokens it changes over the defaults (the `base` theme). This one is the engine's former
    default look: dark, Inter, an orange accent and a dark code window. */
 [data-theme="dark"] {
   --ar-letterbox: #000;

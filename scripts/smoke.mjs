@@ -70,7 +70,7 @@
 //      second and the fourth deck's cover heading under its title, its path as its link's
 //      (decoded), every card as tall as the others, its title, cover heading and path on one line
 //      each (the fourth deck's cut), each cover in its deck's first theme (the fourth's THEME, the
-//      fifth's IMPORTED, the second's default, the others' meridian), and the page's URL left as it was; each link (the first
+//      fifth's IMPORTED, the second's base, the others' meridian), and the page's URL left as it was; each link (the first
 //      followed with the keyboard) opens its deck; the links keep the page's query, and the
 //      covers stay covers on /?presenter; ?deck=<name> is moved to /<name>, keeping the rest of
 //      the query and the hash; an unknown path, and an unknown ?deck=, show the list with a
@@ -124,15 +124,16 @@
 //      presenter view's preview no function acts
 //   5b. themes, under the dev server, on the third deck (no themes listed): it wears 'meridian' and
 //      lists 'meridian', then THEME, THEME-extra, ROOM, IMPORTED and LINKED (source after source),
-//      then the other built-in themes ('default' among them); a theme added to the linked package (outside the root) while
+//      then the other built-in themes ('base' among them); a theme added to the linked package (outside the root) while
 //      it runs is offered by the next page; t cycles to THEME, and ?theme=THEME wears it; each
 //      built-in theme is worn with ?theme=, with a background of its own; the
 //      defaults reach what is drawn outside every theme (the presenter view); a :root rule of the
-//      project's own wins over a default in 'default' (and a default that is another token follows
+//      project's own wins over a default in 'base' (and a default that is another token follows
 //      it), a theme wins over that rule (meridian, worn with no ?theme=, too), and the picker's
-//      swatch of 'default' shows it; :root
+//      swatch of 'base' shows it; :root
 //      { --ar-controls-accent } reaches the presenter view's docked controls, and its length
-//      editor's shadow follows :root { --ar-presenter-bg }. On the fifth deck, IMPORTED (the theme
+//      editor's shadow follows :root { --ar-presenter-bg }; ?theme=default (no theme is named so)
+//      gives one [arao] warning and the deck wears meridian. On the fifth deck, IMPORTED (the theme
 //      package's) is worn with no warning
 //   5c. speaker notes, under the dev server, on the third deck: the v-steps inside Notes add no step
 //      (the slide has two in the audience and in the presenter view), the presenter's panel shows
@@ -178,8 +179,9 @@
 //      ("p" at / opens /<second>?presenter); createDeckApp({ deckList: 'always' }) lists it at /,
 //      with its cover; createDeckApp({ deckList: 'sometimes' }) opens it, with one [arao]
 //      warning. On a decks folder holding a deck that lists a theme there is not before THEME, and
-//      one that lists no theme there is: / lists them with no warning, their covers in THEME and
-//      in meridian; each opens in that theme, with one [arao] warning. On a decks folder of 14
+//      one that lists only 'default' (no theme is named so: the defaults' theme is base): / lists
+//      them with no warning, their covers in THEME and in meridian; each opens in that theme, with
+//      one [arao] warning. On a decks folder of 14
 //      decks, at 390x844: the
 //      covers far below the screen are not drawn until scrolled to; a deck that throws as it is
 //      drawn says "No preview" (one [arao] warning); /café is shown as such, not
@@ -297,7 +299,7 @@ const UTILITY_CLASSES = ['cols', 'cols-2', 'rows', 'stack', 'row', 'middle', 'ga
 // colour of its .bar (--ar-layout-cover-bar: BAR), and an attribute that is none (data-smoke)
 const BAR = ['rgb(1, 2, 3)', 'rgb(4, 5, 6)']
 const SECOND = ['Second.vue', `<template lang="pug">
-Deck(:themes="['default', '${THEME}']" duration="15m")
+Deck(:themes="['base', '${THEME}']" duration="15m")
   Faces
   Slide(layout="cover" :bar="bar" data-smoke="kept")
     .bar
@@ -337,7 +339,7 @@ Deck
 // theme is THEME, which its cover wears
 const LONG_HEADING = 'A cover heading just as long, far longer than the one line its card keeps for it under the title'
 const LONG = ['TheDeckWhoseFileName-is_so-long-that-no-card-of-the-list-could-ever-hold-it-on-one-line.vue', `<template lang="pug">
-Deck(:themes="['${THEME}', 'default']")
+Deck(:themes="['${THEME}', 'base']")
   Slide(layout="cover")
     h1 ${LONG_HEADING}
   Slide
@@ -348,7 +350,7 @@ Deck(:themes="['${THEME}', 'default']")
 
 // a fifth deck of the smoke project only: it lists IMPORTED, the theme package's, first
 const VENUE = ['Venue.vue', `<template lang="pug">
-Deck(:themes="['${IMPORTED}', 'default']")
+Deck(:themes="['${IMPORTED}', 'base']")
   Slide(layout="cover")
     h1 A deck in a theme of its own
   Slide
@@ -507,7 +509,7 @@ const OVERFLOW_TITLE = 'Too long from step 2'
 // the first theme each deck's cover wears in the list, by deck name, and its canvas's background
 // (SAMPLE's, HALL's; null: the theme's, whatever it is); a deck not here lists no theme, and wears
 // meridian
-const COVER_THEMES = { [basename(LONG[0], '.vue')]: [THEME, SAMPLE.bg], Venue: [IMPORTED, HALL.bg], [basename(SECOND[0], '.vue')]: ['default', null] }
+const COVER_THEMES = { [basename(LONG[0], '.vue')]: [THEME, SAMPLE.bg], Venue: [IMPORTED, HALL.bg], [basename(SECOND[0], '.vue')]: ['base', null] }
 
 // the title each deck's card must show, its file name in words, written out (not worked out the
 // way the engine does): words split at a lower-to-upper case change and at - and _, the first
@@ -627,7 +629,7 @@ try {
   log(`decks: ${decks.join(', ')}`)
   // the library's built-in themes, as the installed package ships them (themes/<name>.css, each
   // file naming its theme): 'meridian' leading (the theme a deck that lists none wears), the
-  // others by name ('default' among them)
+  // others by name ('base' among them)
   const builtins = async () => {
     const names = (await readdir(join(project, 'node_modules', PKG, 'themes')).catch(() => []))
       .filter((f) => f.endsWith('.css')).map((f) => basename(f, '.css')).sort()
@@ -765,10 +767,10 @@ try {
     await mkdir(join(project, 'src', 'dupes'), { recursive: true })
     await writeFile(join(project, 'src', 'dupes', 'room.css'), `[data-theme="${ROOM}"] { --ar-accent: rgb(1, 1, 1); }\n`)
     // a project theme named like a built-in one: it replaces it (the built-in file is not loaded),
-    // and a message says so; a project's own default says nothing (the built-in one sets no token)
+    // and a message says so; a project's own base says nothing (the built-in one sets no token)
     const over = (await builtins())[1]
     await mkdir(join(project, 'src', 'over'), { recursive: true })
-    await writeFile(join(project, 'src', 'over', 'mine.css'), `[data-theme="${over}"] { --ar-accent: rgb(2, 2, 2); }\n[data-theme="default"] { --ar-accent: rgb(3, 3, 3); }\n`)
+    await writeFile(join(project, 'src', 'over', 'mine.css'), `[data-theme="${over}"] { --ar-accent: rgb(2, 2, 2); }\n[data-theme="base"] { --ar-accent: rgb(3, 3, 3); }\n`)
     const cases = [
       { add: ['arao-no-such-themes'], says: /\[arao\] themes: no package "arao-no-such-themes" installed/ },
       { add: ['arao-empty-themes'], says: /\[arao\] themes: package "arao-empty-themes" gives no theme/ },
@@ -2299,9 +2301,10 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
   async function themes(base) {
     const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } })
     const complaints = []
-    const open = async (query, style, deck = untimed) => {
+    // said: an array to collect the page's warnings and errors in, instead of complaining of them
+    const open = async (query, style, deck = untimed, said = null) => {
       const page = await context.newPage()
-      page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`${deck}${query}: console ${m.type()}: ${m.text()}`))
+      page.on('console', (m) => ['warning', 'error'].includes(m.type()) && (said ? said.push(m.text()) : complaints.push(`${deck}${query}: console ${m.type()}: ${m.text()}`)))
       page.on('pageerror', (e) => complaints.push(`${deck}${query}: page error: ${e.message}`))
       await page.goto(new URL(`${deck}${query.replace(/^&/, '?')}`, base).href)
       if (style) await page.addStyleTag({ content: style })
@@ -2349,7 +2352,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       if (cycled.theme !== THEME || cycled.bg !== SAMPLE.bg) complaints.push(`t: wears "${cycled.theme}" (background ${cycled.bg}), not ${THEME} (${SAMPLE.bg})`)
       await page.close()
 
-      // each built-in theme, asked for: worn, its background its own (default's is the defaults')
+      // each built-in theme, asked for: worn, its background its own (base's is the defaults')
       const backgrounds = new Map([[plain.bg, 'meridian']])
       for (const name of builtin.slice(1)) {
         page = await open(`&theme=${encodeURIComponent(name)}`)
@@ -2393,17 +2396,27 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       if (!set.shadow.includes(PBG)) complaints.push(`:root { --ar-presenter-bg: ${PBG} }: --ar-presenter-shadow is "${set.shadow.trim()}", not drawn from it`)
       await page.close()
 
+      // no theme is named default (the defaults' theme is base): ?theme=default is a name that is
+      // no theme, so one [arao] warning naming it, and the deck wears its first theme, meridian
+      const said = []
+      page = await open('&theme=default', null, untimed, said)
+      const gone = await look(page)
+      if (gone.theme !== 'meridian') complaints.push(`?theme=default: wears "${gone.theme}", not meridian`)
+      if (said.length !== 1 || !/^\[arao\] \?theme=default: no theme "default" .*the deck wears meridian$/.test(said[0]))
+        complaints.push(`?theme=default: said ${said.length ? said.join(' | ') : 'nothing'}, not one [arao] warning that there is no theme "default"`)
+      await page.close()
+
       // a :root rule of the project's own wins over a default, and the h2 title (whose default is
-      // the accent) follows it, in default (the defaults as they are); a theme's own value wins
+      // the accent) follows it, in base (the defaults as they are); a theme's own value wins
       // over the rule: meridian's, which the deck wears with no ?theme=, and THEME's
       const MINE = 'rgb(1, 2, 3)'
-      page = await open('&theme=default', `:root { --ar-accent: ${MINE}; }`)
+      page = await open('&theme=base', `:root { --ar-accent: ${MINE}; }`)
       const mine = await look(page)
-      if (mine.theme !== 'default' || mine.title !== MINE) complaints.push(`:root { --ar-accent: ${MINE} } and ?theme=default: wears "${mine.theme}", the h2 title ${mine.title}, not ${MINE}`)
-      // the picker's swatches: default's shows the rule (what default wears), THEME's and
+      if (mine.theme !== 'base' || mine.title !== MINE) complaints.push(`:root { --ar-accent: ${MINE} } and ?theme=base: wears "${mine.theme}", the h2 title ${mine.title}, not ${MINE}`)
+      // the picker's swatches: base's shows the rule (what base wears), THEME's and
       // meridian's their own accent
       const swatches = Object.fromEntries((await picker(page)).map((t) => [t.name, t.swatch]))
-      if (!swatches.default?.includes(MINE)) complaints.push(`:root { --ar-accent: ${MINE} }: the swatch of default is ${swatches.default}`)
+      if (!swatches.base?.includes(MINE)) complaints.push(`:root { --ar-accent: ${MINE} }: the swatch of base is ${swatches.base}`)
       if (!swatches[THEME]?.includes(SAMPLE.accent)) complaints.push(`:root { --ar-accent: ${MINE} }: the swatch of ${THEME} is ${swatches[THEME]}, not its own accent ${SAMPLE.accent}`)
       if (!swatches.meridian || swatches.meridian.includes(MINE)) complaints.push(`:root { --ar-accent: ${MINE} }: the swatch of meridian is ${swatches.meridian}, not its own accent`)
       await page.close()
@@ -2439,7 +2452,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       const hall = await look(page)
       if (hall.theme !== IMPORTED || hall.bg !== HALL.bg) complaints.push(`/${venue}: wears "${hall.theme}" (background ${hall.bg}), not ${IMPORTED} (${HALL.bg})`)
       await page.close()
-      console.log(`  dev themes: ${complaints.length ? 'problems below' : `meridian worn, ${all.join(', ')} listed, t and ?theme= wear ${THEME}, ?theme= each built-in theme, defaults outside themes, :root wins over defaults (and reaches the docked controls and default's swatch), themes (meridian too) over :root, ${IMPORTED} (a theme package's) worn`}`)
+      console.log(`  dev themes: ${complaints.length ? 'problems below' : `meridian worn, ${all.join(', ')} listed, t and ?theme= wear ${THEME}, ?theme= each built-in theme, ?theme=default warns and wears meridian, defaults outside themes, :root wins over defaults (and reaches the docked controls and base's swatch), themes (meridian too) over :root, ${IMPORTED} (a theme package's) worn`}`)
     } finally {
       await context.close()
     }
@@ -2752,7 +2765,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       // the playground's deck lists no themes: it wears meridian and offers every built-in one,
       // each walked
       const builtin = await builtins()
-      if (builtin[0] !== 'meridian' || !builtin.includes('default') || builtin.length < 3) fail(`the package's built-in themes are ${builtin.join(', ')}: not meridian, default and more`)
+      if (builtin[0] !== 'meridian' || !builtin.includes('base') || builtin.length < 3) fail(`the package's built-in themes are ${builtin.join(', ')}: not meridian, base and more`)
       for (const name of builtin.slice(1)) await walk(base, 'playground', mode, `?theme=${encodeURIComponent(name)}`)
       await selector(base, mode)
       await layoutParams(base, mode)
@@ -2807,11 +2820,11 @@ throw new Error('smoke: this deck throws as it is drawn')
   // own, given the site's URL.
   const solo = 'src/solo' // a decks folder holding the second deck alone
   // a decks folder holding two copies of the second deck: one lists a theme there is not before
-  // THEME, the other no theme there is
+  // THEME, the other only 'default', which is no theme (the defaults' theme is base)
   const listed = 'src/listed'
   const LISTED = {
-    'Listed.vue': SECOND[1].replace(`:themes="['default', '${THEME}']"`, `:themes="['nosuch', '${THEME}']"`),
-    'Nameless.vue': SECOND[1].replace(`:themes="['default', '${THEME}']"`, `:themes="['nosuch']"`),
+    'Listed.vue': SECOND[1].replace(`:themes="['base', '${THEME}']"`, `:themes="['nosuch', '${THEME}']"`),
+    'Nameless.vue': SECOND[1].replace(`:themes="['base', '${THEME}']"`, `:themes="['default']"`),
   }
   const crowd = 'src/crowd' // a decks folder of many decks, one of which cannot be drawn
   const asIs = { 'src/main.js': files['src/main.js'], 'vite.config.js': files['vite.config.js'] }
@@ -2832,8 +2845,8 @@ Deck
     h2 A word its scrim takes
 </template>
 ` }
-  const crowded = { 'Broken.vue': tiny('Broken', ['default'], THROWS_DRAWN), 'Café.vue': tiny('Café', ['default']) }
-  for (let i = 1; i <= 12; i++) crowded[`Deck${String(i).padStart(2, '0')}.vue`] = tiny(`Deck ${i}`, ['default'])
+  const crowded = { 'Broken.vue': tiny('Broken', ['base'], THROWS_DRAWN), 'Café.vue': tiny('Café', ['base']) }
+  for (let i = 1; i <= 12; i++) crowded[`Deck${String(i).padStart(2, '0')}.vue`] = tiny(`Deck ${i}`, ['base'])
 
   // a project's only deck opens at / and at /<second>: the two windows are one deck's, in step
   // either way, / staying / in the address bar; "p" at / opens the presenter at /<second>?presenter
@@ -3027,9 +3040,9 @@ Deck
       checks: [lazy] },
     { name: 'layout parameters given values they do not take', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${valued}',`) },
       checks: [valueWarnings] },
-    { name: `Deck(:themes="['nosuch', '${THEME}']") and Deck(:themes="['nosuch']")`, files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${listed}',`) },
+    { name: `Deck(:themes="['nosuch', '${THEME}']") and Deck(:themes="['default']")`, files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${listed}',`) },
       visits: [{ path: '', list: 2, covers: { listed: THEME, nameless: 'meridian' } },
-        { path: 'listed', deck: true, theme: THEME, warns: '"nosuch"' }, { path: 'nameless', deck: true, theme: 'meridian', warns: '"nosuch"' }] },
+        { path: 'listed', deck: true, theme: THEME, warns: '"nosuch"' }, { path: 'nameless', deck: true, theme: 'meridian', warns: 'no theme "default"' }] },
   ]
 
   async function visit(base, variant, { path, deck, list, warns, theme, covers }) {
@@ -3226,30 +3239,30 @@ Deck
   // under it and printed from vite preview there (--url <its base>)
   const cases = [
     { name: 'talks', base: 'talks', args: [],
-      files: { 'Talks.vue': tiny('Talks', ['default']), 'Second.vue': tiny('Second', ['default']) },
+      files: { 'Talks.vue': tiny('Talks', ['base']), 'Second.vue': tiny('Second', ['base']) },
       code: 0, pdfs: { 'talks.pdf': 3, 'second.pdf': 3 },
       lines: [/^talks\/talks\.pdf: /m, /^2 of 2 decks exported, 6 pages$/m],
       errs: [/--url http:\/\/\S+\/talks\/ ends in the name of the deck "Talks"\. If it is that deck's own URL, give the site's base instead, --url http:\/\/\S+\/ .*if the site's base is named like the deck, nothing to do/] },
     { name: 'theme', args: ['--theme', THEME],
-      files: { 'Second.vue': tiny('Second', ['default']), '.Hidden.vue': tiny('Hidden', ['default', THEME]) },
-      link: { 'Third.vue': tiny('Third', ['default', THEME]) },
+      files: { 'Second.vue': tiny('Second', ['base']), '.Hidden.vue': tiny('Hidden', ['base', THEME]) },
+      link: { 'Third.vue': tiny('Third', ['base', THEME]) },
       code: 0, pdfs: { [`third-${THEME}.pdf`]: 3, 'second.pdf': 3 },
-      lines: [new RegExp(`^theme/second\\.pdf: .*theme default \\(it does not list ${THEME}`, 'm'), new RegExp(`^theme/third-${THEME}\\.pdf: .*theme ${THEME}$`, 'm'), /^2 of 2 decks exported, 6 pages$/m] },
+      lines: [new RegExp(`^theme/second\\.pdf: .*theme base \\(it does not list ${THEME}`, 'm'), new RegExp(`^theme/third-${THEME}\\.pdf: .*theme ${THEME}$`, 'm'), /^2 of 2 decks exported, 6 pages$/m] },
     { name: 'typo', args: ['--theme', 'nosuch'],
-      files: { 'Second.vue': tiny('Second', ['default']), 'Third.vue': tiny('Third', ['default', THEME]) },
+      files: { 'Second.vue': tiny('Second', ['base']), 'Third.vue': tiny('Third', ['base', THEME]) },
       code: 1, pdfs: {}, errs: [/no deck lists the theme "nosuch"/] },
     { name: 'partial', args: [],
-      files: { 'Broken.vue': tiny('Broken', ['default'], THROWS), 'Second.vue': tiny('Second', ['default']), 'Third.vue': tiny('Third', ['default']) },
+      files: { 'Broken.vue': tiny('Broken', ['base'], THROWS), 'Second.vue': tiny('Second', ['base']), 'Third.vue': tiny('Third', ['base']) },
       code: 1, pdfs: { 'second.pdf': 3, 'third.pdf': 3 },
       lines: [/^2 of 3 decks exported, 6 pages; failed: Broken$/m], errs: [/Broken: the deck threw before its pages were ready: .*smoke: this deck throws/] },
     { name: 'clash', args: ['--theme', THEME],
-      files: { 'Alpha.vue': tiny('Alpha', ['default', THEME]), [`alpha-${THEME}.vue`]: tiny('Not Alpha', ['default']),
-        'Beta.vue': tiny('Beta', ['default']), 'beta.vue': tiny('Beta again', ['default']) },
+      files: { 'Alpha.vue': tiny('Alpha', ['base', THEME]), [`alpha-${THEME}.vue`]: tiny('Not Alpha', ['base']),
+        'Beta.vue': tiny('Beta', ['base']), 'beta.vue': tiny('Beta again', ['base']) },
       code: 1, pdfs: { [`alpha-${THEME}.pdf`]: 3, 'beta.pdf': 3 },
       lines: [new RegExp(`^clash/alpha-${THEME}\\.pdf: .*theme ${THEME}$`, 'm'), new RegExp(`^2 of 4 decks exported, 6 pages; failed: alpha-${THEME}, beta$`, 'm')],
       errs: [/differ only in case.*Beta and beta/, new RegExp(`alpha-${THEME}: clash/alpha-${THEME}\\.pdf is Alpha's, written in this run: not overwritten`), /beta: clash\/beta\.pdf is Beta's/] },
     { name: 'imported', args: ['--theme', IMPORTED],
-      files: { 'Gamma.vue': tiny('Gamma', ['default', IMPORTED]), 'Second.vue': tiny('Second', ['default']) },
+      files: { 'Gamma.vue': tiny('Gamma', ['base', IMPORTED]), 'Second.vue': tiny('Second', ['base']) },
       code: 0, pdfs: { [`gamma-${IMPORTED}.pdf`]: 3, 'second.pdf': 3 },
       lines: [new RegExp(`^imported/gamma-${IMPORTED}\\.pdf: .*theme ${IMPORTED}$`, 'm'), /^2 of 2 decks exported, 6 pages$/m] },
     // the slides that do not fit: listed at the end (the first one's steps 2 and 3, alike, on one

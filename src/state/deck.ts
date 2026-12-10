@@ -121,7 +121,7 @@ export function createDeck(props: DeckProps) {
   }
 
   // ---- the theme (state/theme.ts): ?theme=<name> in the URL, else the first of its themes ---
-  const look = createTheme({ themes: () => props.themes, initial: query.get('theme'), warn: !thumbnail })
+  const look = createTheme({ themes: () => props.themes, initial: query.get('theme'), warn: !thumbnail, check: mode !== 'export' })
   const { theme } = look
 
   // ---- the talk's timer and its length (state/timer.ts), kept by every window ----------------

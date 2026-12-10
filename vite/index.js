@@ -34,7 +34,7 @@
 // background wants ~3840 px wide (twice its size in canvas px); prefer WebP/AVIF/JPEG for photos.
 //
 // Themes come only from their sources: first the library's own (its themes/ folder, one file per
-// theme: `meridian`, the theme a deck wears unless it lists others, and `default`, the engine's
+// theme: `meridian`, the theme a deck wears unless it lists others, and `base`, the engine's
 // defaults as they are, both always; and the other built-in themes, all of them unless arao({
 // builtinThemes }) says false or which); then arao({ themes }), the project's,
 // one source or a list of them, in order (default 'src/themes'):
@@ -54,7 +54,7 @@
 // partials), and are not loaded on their own. A name two of the project's sources give is offered
 // once, where it comes first, and Vite warns: both files are loaded and both apply; at equal
 // specificity the later source wins. A project theme named like a built-in one replaces it: the
-// built-in file is not loaded at all (nor its fonts), and Vite says so (but for 'default', which
+// built-in file is not loaded at all (nor its fonts), and Vite says so (but for 'base', which
 // sets nothing). A built-in theme turned off (builtinThemes) is not loaded either: its CSS, and so
 // its fonts, stay out of the build.
 // Sources are taken by their real folder (symlinks resolved: a linked package is watched where its
@@ -130,10 +130,10 @@ const { name: PACKAGE } = require('../package.json')
 /**
  * arao()'s options: the three content folders (paths from the Vite root, or absolute), the theme
  * sources (a folder or a package, or a list of them), the built-in themes to load (true: all,
- * false: none but default, or their names), the project's layouts folder, the declaration file of
- * its layouts' names (true: src/arao-layouts.d.ts, a path from the Vite root, or false: none), icon
- * names to include whatever the source says, the web fonts (fonts.js), and the options of Vue's own
- * plugin (plugin-vue).
+ * false: none but meridian and base, or their names and those two), the project's layouts
+ * folder, the declaration file of its layouts' names (true: src/arao-layouts.d.ts, a path from the
+ * Vite root, or false: none), icon names to include whatever the source says, the web fonts
+ * (fonts.js), and the options of Vue's own plugin (plugin-vue).
  * @typedef {{ decks?: string, snippets?: string, images?: string, themes?: string | string[], builtinThemes?: boolean | string[], layouts?: string, dts?: boolean | string, icons?: string[], fonts?: import('./fonts.js').FontsOption, vue?: import('@vitejs/plugin-vue').Options }} AraoOptions
  * @typedef {'decks' | 'snippets' | 'images'} Folder
  * @typedef {{ spec: string, dir: string, pkg: string | null, label: string, files?: string[] }} ThemeSource
@@ -156,10 +156,10 @@ const DEFAULT_THEMES = 'src/themes'
 // DEFAULT_THEME is the one a Deck without themes offers first, and so wears, and the one a list
 // left with no theme falls back to (state/theme.ts); BARE_THEME sets nothing, the engine's defaults
 // as they are (what every deck wore before DEFAULT_THEME was meridian). The others are loaded as
-// builtinThemes says
+// builtinThemes says. No theme of the library is named 'default'
 const BUILTIN_THEMES = fileURLToPath(new URL('../themes', import.meta.url))
 const DEFAULT_THEME = 'meridian'
-const BARE_THEME = 'default'
+const BARE_THEME = 'base'
 const ALWAYS_THEMES = [DEFAULT_THEME, BARE_THEME]
 // the library's own layouts: the layouts/ folder at the package's root, one file per layout, named
 // as the layout (<name>.css), always loaded but where the project has a file of the same name
@@ -569,7 +569,7 @@ export default function arao(options = {}) {
     return t.trim()
   })
   if (!themeSpecs.length) throw new Error('[arao] themes: the list is empty (leave it out for src/themes)')
-  // the built-in themes to load: all (true), none but meridian and default (false), or the ones
+  // the built-in themes to load: all (true), none but meridian and base (false), or the ones
   // named, and those two
   const builtinNames = filesIn(BUILTIN_THEMES, '.css')
   for (const name of ALWAYS_THEMES) if (!builtinNames.includes(name))
@@ -887,7 +887,7 @@ export const themeSources = ${JSON.stringify(themeSources.map((t) => t.label))}`
       }
       // the themes' CSS, each file imported for its styles alone, source after source (a folder
       // missing gives nothing): globs from the root ("/../x" leaves it); of the library's own folder,
-      // only the built-in themes to load ({default,folio,meridian}.css)
+      // only the built-in themes to load ({base,folio,meridian}.css)
       if (id === resolved('theme-styles')) {
         const { loaded } = themesOfSources(themeSources, root)
         return themeSources.map((t, i) => {

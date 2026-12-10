@@ -43,11 +43,11 @@ src/
   directives/       v-step and v-step-from (step.ts)
   addons/           ProgressBar, SlideNumber: things drawn over every slide
   i18n/             the engine's UI text: one catalogue per language (en.ts the reference), i18n.ts the lookup
-  styles/           only what is global: tokens.css (every token and its default: the default theme),
+  styles/           only what is global: tokens.css (every token and its default: the base theme),
                     utilities.css (the utility classes a deck writes, each documented: arao layouts
                     lists them), base.css (page, viewport, steps); every component brings its own
                     CSS in its .vue file
-themes/             the built-in themes, one CSS file each, named as the theme (meridian.css, the one a deck that lists none wears; default.css names the defaults): the library's theme source (both always load; arao({ builtinThemes }) says which others do)
+themes/             the built-in themes, one CSS file each, named as the theme (meridian.css, the one a deck that lists none wears; base.css names the defaults): the library's theme source (both always load; arao({ builtinThemes }) says which others do)
 layouts/            the slide layouts, one CSS file each, named as the layout (cover, section, split, grid, quote, statement, overlay, caption, image-left, image-right): Slide has no code for any of them; a project's src/layouts adds or replaces some
 vite/               the Vite plugin (araojs/vite; icons.js resolves the icons; layout-docs.js and
                     class-docs.js read the layouts' and the utility classes' doc comments)
@@ -126,11 +126,11 @@ theme from outside `src/themes`, declared in its own `<style>`. Then it:
    through its refs change nothing, `setTheme` of a name the deck has not gives one `[arao]`
    warning, and in the presenter view's preview no function acts; and the themes, on the third
    deck: it wears `meridian` and lists it, the project's themes and then the other built-in ones
-   (`default` among them), `t` and
+   (`base` among them), `t` and
    `?theme=` wear the project's first, `?theme=` wears each built-in theme (a background of its
    own), the
    defaults reach the presenter view (outside every theme), and a `:root` rule of the project's
-   wins over a default (`default`'s swatch shows it, and `--ar-controls-accent` reaches the
+   wins over a default in `base` (its swatch shows it, and `--ar-controls-accent` reaches the
    docked controls) while a theme wins over that rule; the fifth deck wears its theme from outside
    `src/themes` with no warning;
 5. checks `Background` with steps on the playground's slide "A background", under the dev server:

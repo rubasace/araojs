@@ -15,7 +15,7 @@ this: [the docs](index.md) are their manual, [the Arao skill](../skills/arao/) t
 | `addons/` | drawn over every slide | `ProgressBar`, `SlideNumber` |
 | `i18n/` | the UI's words | the engine's own text, one catalogue per language (`en.ts`, `es.ts`, `de.ts`, `fr.ts`, `it.ts`, `pl.ts`, `ja.ts`, `zh-Hans.ts`), and `i18n.ts`, the lookup: `t(key, ...values)` and `lang` ([Interface language](#interface-language)) |
 | `env.d.ts` | types | the shapes of the virtual modules the Vite plugin gives the engine (`virtual:arao/decks`, `…/images`, `…/themes`…) |
-| `styles/` | CSS | only what is global: `tokens.css` (every token and its default: the `default` theme), `utilities.css` (the utility classes a deck writes, [CSS](#css)), `base.css` (the page, the viewport, the steps). Everything else comes with its component ([CSS](#css)); the themes are not here but in the package's `themes/` folder, a theme source ([Themes](#themes)), and the slide layouts in its `layouts/` folder ([Layouts](#layouts)) |
+| `styles/` | CSS | only what is global: `tokens.css` (every token and its default: the `base` theme), `utilities.css` (the utility classes a deck writes, [CSS](#css)), `base.css` (the page, the viewport, the steps). Everything else comes with its component ([CSS](#css)); the themes are not here but in the package's `themes/` folder, a theme source ([Themes](#themes)), and the slide layouts in its `layouts/` folder ([Layouts](#layouts)) |
 
 The rule: `components/` is what an author names or imports (registered by `plugin.ts` or exported
 by `index.ts`, explicitly, never by folder); `components/internal/` is the engine's components that
@@ -277,17 +277,17 @@ document order.
 
 Every theme is a CSS file directly in the folder of a theme source: the library's own `themes/`
 folder, at the package's root, one file per theme named as it (`meridian`, the theme a deck that
-lists none wears, and `default`, whose rule is empty, the defaults in `tokens.css` being its look,
+lists none wears, and `base`, whose rule is empty, the defaults in `tokens.css` being its look,
 both always loaded; the plugin stops if either file is missing; and the other built-in themes,
 those the `builtinThemes` option names, all by default), and the plugin's `themes` option, the
 project's (folders and installed packages, in order; default `src/themes`). `meridian` is a
 theme like the others, over the defaults: what makes it the default is only its place, first in
-`virtual:arao/themes`. `default` sets no token on purpose: the defaults sit at the root with zero
-specificity so that a project's own `:root` rule wins over them, which a theme's rule, applied
-on the element that wears it, would not let it do. The Vite plugin turns the sources into two virtual
+`virtual:arao/themes`; no theme is named `default`. `base` sets no token on purpose: the
+defaults sit at the root with zero specificity so that a project's own `:root` rule wins over
+them, which a theme's rule, applied on the element that wears it, would not let it do. The Vite plugin turns the sources into two virtual
 modules: `virtual:arao/theme-styles` imports them all, source after source (an eager glob per
 folder: Vite follows files added or removed; for the library's folder, a glob of the built-in files
-to load, `{default,folio,meridian}.css`), and `virtual:arao/themes` exports the names their
+to load, `{base,folio,meridian}.css`), and `virtual:arao/themes` exports the names their
 `[data-theme="<name>"]` selectors give, sorted (the plugin reads the files and the local partials
 they `@import`, skips selectors inside `:not(…)`, resolves CSS escapes and warns about names with
 white space; when an edit changes those names in the dev server, it reloads the module and the
