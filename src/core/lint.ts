@@ -20,8 +20,10 @@
 //     width when that is more: it fits, but by so little that another font, another engine
 //     (WebKit draws most text a little wider or narrower than Chromium) or one more letter puts a
 //     word on a new line. Not checked: text that cannot wrap (white-space nowrap or pre), text in
-//     what crops by design (a Snippet, an Img), and one line that fills its box to within
-//     SIZED_PX, which is a box sized to its text (inline-block, a flex item, a table cell), not
+//     what crops by design (a Snippet, an Img), a table's cells (the table shares its width out
+//     among its columns by what they hold: a cell sized to its text is how tables are laid out,
+//     and another engine shares it out again), and one line that fills its box to within
+//     SIZED_PX, which is a box sized to its text (an inline-block, a flex item), not
 //     a box that text nearly fills;
 //   - row: the children of a grid, or of a flex row, that the layout stretches to one height
 //     (align-items normal or stretch, and the child's own align-self too) and that paint their box
@@ -133,7 +135,7 @@ function checkLines(el: Element, w: Walk) {
 }
 
 function checkTight(el: Element, cs: CSSStyleDeclaration, w: Walk) {
-  if (!blockish(cs) || /^(nowrap|pre)$/.test(cs.whiteSpace) || cs.getPropertyValue('text-wrap-mode') === 'nowrap' || !ownText(el)) return
+  if (!blockish(cs) || cs.display === 'table-cell' || /^(nowrap|pre)$/.test(cs.whiteSpace) || cs.getPropertyValue('text-wrap-mode') === 'nowrap' || !ownText(el)) return
   const lines = linesOf(el)
   if (!lines.length) return
   const box = contentBox(el, cs, w.k)
