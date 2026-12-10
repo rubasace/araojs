@@ -117,6 +117,53 @@
 .ar-slide :is(.ar-body, .ar-zone, .stack) > :is(.top, .middle, .bottom, .center) { flex: 1 1 auto; min-height: 0; }
 
 /**
+ * Elevation: a table raised above the slide.
+ * `elevated` lifts it: a shadow under it (`--ar-elevated-shadow`). It changes nothing else: the
+ * element keeps the colour it has without it (`table.elevated` its bands) and its corners. In a
+ * layout that changes the slide's colours (a section's accent, an overlay's picture) it keeps the
+ * theme's own (`--ar-bg`, `--ar-fg`, `--ar-muted`), on a sheet of the theme's background
+ * (`--ar-elevated-surface`), legible there. What is inside an elevated element is not raised
+ * again unless it says. `--ar-elevation: off` (a theme, the project's `:root`, a slide, a block
+ * around it) turns it off inside: each element as without it. It is read on the element's parent,
+ * so written on the elevated element itself it does nothing: drop the class there instead.
+ * @example
+ * table.elevated
+ *   thead
+ *     tr
+ *       th Plan
+ *       th Price
+ *   tbody
+ *     tr
+ *       td Starter
+ *       td €9
+ * @class elevated  on a table: lifted, a shadow under it (`--ar-elevated-shadow`), its look and
+ *                  its colour as without it; off where `--ar-elevation: off`
+ */
+/* what it gives the element, which draws it (its background over --_ar-sheet, its box-shadow
+   --_ar-lift: the table's, Tables below): not inherited, so an element inside is not raised with
+   it. The sheet is of the theme's own colours (--_ar-theme-*, tokens.css: its background, its
+   text and muted text, as the theme sets them on the deck), legible wherever it lies (on a
+   section's accent, over an overlay's picture, which change them around it); its tokens set in
+   its own style still win */
+@property --_ar-sheet { syntax: '*'; inherits: false; }
+@property --_ar-lift { syntax: '*'; inherits: false; }
+.ar-slide .elevated {
+  --ar-bg: var(--_ar-theme-bg); --ar-fg: var(--_ar-theme-fg); --ar-muted: var(--_ar-theme-muted);
+  --_ar-sheet: var(--_ar-elevated-surface);
+  --_ar-lift: var(--ar-elevated-shadow);
+  color: var(--ar-fg) !important;
+}
+/* --ar-elevation: off where it is (tokens.css), read on the element's parent (a style query: the
+   token is inherited): what .elevated gives goes, its colours back to the ones around it (the
+   parent's, which it would have inherited), no sheet, no shadow. Later and as specific: it wins */
+@container style(--ar-elevation: off) {
+  .ar-slide .elevated {
+    --ar-bg: inherit; --ar-fg: inherit; --ar-muted: inherit;
+    --_ar-sheet: initial; --_ar-lift: initial;
+  }
+}
+
+/**
  * Spacing: the gap between the children of a block, from the theme's gap tokens.
  * On any block that lays its children out: the classes above, a side of split, a zone.
  * @example
@@ -181,24 +228,194 @@
 .ar-slide:is(.scale-90, .scale-80, .scale-70) > .ar-body { font-size: calc(var(--_ar-scale) * var(--_ar-fit, 1) * 1em) !important; }
 
 /**
- * Colour and marks: text in the accent or muted, a word marked, a label in capitals.
- * The colours are the theme's, so each theme restyles them.
+ * Colour and marks: accent or muted text, a word marked, a label in capitals, words only read.
+ * The colours are the theme's, so each theme restyles them. `visually-hidden` keeps the words a
+ * picture stands for (a table's mark, an `Icon` alone) for a screen reader, unseen: they take no
+ * room, and the PDF's text does not have them (it has only what is drawn).
  * @example
  * p Ship #[span.highlight on Fridays], with #[span.accent one] command.
  * p.muted.upper Since 2024
- * @class accent     text in the accent colour (`--ar-accent`); an `Icon` too
- * @class muted      secondary text (`--ar-muted`)
- * @class highlight  a marker behind inline text (`--ar-highlight`; default the accent, light)
- * @class upper      text in capitals
+ * @example
+ * td.yes: span.visually-hidden Yes
+ * @class accent           text in the accent colour (`--ar-accent`); an `Icon` too
+ * @class muted            secondary text (`--ar-muted`)
+ * @class highlight        a marker behind inline text (`--ar-highlight`; default the accent,
+ *                         light); on a table's row or cell, the table's tint (Tables, below)
+ * @class upper            text in capitals
+ * @class visually-hidden  its text unseen, out of the flow, still read by a screen reader: the
+ *                         words of a mark shown alone (`td.yes: span.visually-hidden Yes`)
  */
 .ar-slide .accent { color: var(--ar-accent) !important; }
 .ar-slide .muted { color: var(--ar-muted) !important; }
-.ar-slide .highlight {
+/* a row or a cell of a table is highlighted as the table's (Tables, below): its tint, its padding */
+.ar-slide .highlight:not(tr, th, td) {
   background: var(--_ar-highlight) !important;
-  padding: 0 .15em; border-radius: calc(var(--ar-radius) * .5);
+  padding: 0 .15em; border-radius: var(--_ar-radius-sm);
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 .ar-slide .upper { text-transform: uppercase !important; }
+/* read, not seen: clipped to nothing and out of the flow, so it takes no room and a slide's measure
+   (its overflow, fit) never counts it; the look, so !important, as the classes above */
+.ar-slide .visually-hidden {
+  position: absolute !important;
+  width: 1px !important; height: 1px !important;
+  margin: -1px !important; padding: 0 !important; border: 0 !important;
+  overflow: hidden !important; clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
+
+/**
+ * Tables: a `table` set already, two marks on it, and marks on its rows and cells.
+ * A plain `table` is set already: write it as HTML, its header row in `thead`, a total in `tfoot`
+ * (bold, under a strong rule), its source in a `caption` (a small line under it); a `th` in a body
+ * row is that row's header. Every other body row is on a band (`--ar-table-stripe`; counted in
+ * each `tbody`), its corners rounded (`--ar-table-radius`). On the table, `compact` tightens its cells, and `elevated`
+ * (Elevation, above) lifts it. `accent` and `muted` colour a row or a cell as any text. A mark
+ * (`yes`, `no`, `partial`) is drawn, not written: the cell's words, after it, are what a screen
+ * reader reads and what the PDF's text has (`td.yes Yes`); for the mark alone, put them in a
+ * `visually-hidden` (`td.yes: span.visually-hidden Yes`). Every look is a `--ar-table-*` token, so
+ * a theme restyles them.
+ * @example
+ * table.num.highlight-3
+ *   caption Source: finance, unaudited
+ *   thead
+ *     tr
+ *       th Region
+ *       th 2024
+ *       th 2025
+ *   tbody
+ *     tr
+ *       td EMEA
+ *       td 4.1
+ *       td 5.3
+ *     tr.highlight
+ *       td Americas
+ *       td 6.0
+ *       td 7.2
+ *   tfoot
+ *     tr
+ *       th Total
+ *       td 10.1
+ *       td 12.5
+ * @example
+ * table.compact.elevated
+ *   thead
+ *     tr
+ *       th Feature
+ *       th Free
+ *       th Pro
+ *   tbody
+ *     tr
+ *       th Single sign-on
+ *       td.no No
+ *       td.yes Yes
+ *     tr
+ *       th Audit log
+ *       td.partial 30 days
+ *       td.yes Yes
+ * @class compact      on a table: tighter cells (`--ar-table-compact-pad`), for more rows
+ * @class num          on a cell (`td.num`, `th.num`): a figure, right-aligned, its digits of one
+ *                     width so that a column of them lines up; on a table: every column but the
+ *                     first (its labels), the header too
+ * @class highlight    on a row (`tr.highlight`) or a cell: a tint behind it (`--ar-table-highlight`,
+ *                     default the accent, light)
+ * @class highlight-1  on a table: its first column highlighted, header and total included
+ * @class highlight-2  on a table: its second column highlighted
+ * @class highlight-3  on a table: its third column highlighted
+ * @class highlight-4  on a table: its fourth column highlighted
+ * @class highlight-5  on a table: its fifth column highlighted
+ * @class highlight-6  on a table: its sixth column highlighted
+ * @class yes          on a cell: a check mark (`--ar-table-yes`, the accent), before its words
+ *                     (`td.yes Yes`)
+ * @class no           on a cell: a cross (`--ar-table-no`, muted), before its words (`td.no No`)
+ * @class partial      on a cell: a half-filled circle (`--ar-table-partial`, the accent), before
+ *                     its words: in part, or with a limit, which they say (`td.partial 30 days`)
+ */
+/* its corners (Slide.vue draws it in the separate model, which rounds them): nothing clips the
+   table (Chromium clips its caption with it, the corners cutting into its first letter: the
+   caption, a line of text under it, is no part of the rounded surface). Its corner cells are
+   rounded instead, so that what they paint (the header's background, a band, a highlight, an
+   elevated table's sheet under them) keeps to its corners: the first row is the thead's (with
+   none, the first tbody's), the last the tfoot's (with none, the last tbody's). Its corners
+   (--_ar-table-corner, worked out on the table, in its line height, and inherited as a length by
+   its cells) are the large step (--_ar-table-radius), or the corners left inside the surface it
+   is in where those are smaller (--_ar-radius-in: tokens.css), and never more than a line of its
+   text (1lh): CSS cuts a box's radius to its height, so a corner cell lower than the radius would
+   round less than the table, and a sheet or a band would show past it (a compact table's header
+   row, its lowest, is a little more than a line). Zero specificity: a rule of the deck's wins */
+@property --_ar-table-corner { syntax: '<length>'; inherits: true; initial-value: 0px; }
+:where(.ar-slide table) {
+  --_ar-table-corner: min(var(--_ar-table-radius), var(--_ar-radius-in, var(--_ar-table-radius)), 1lh);
+  border-radius: var(--_ar-table-corner);
+}
+:where(
+  .ar-slide table > thead:first-of-type > tr:first-child,
+  .ar-slide table:not(:has(> thead)) > tbody:first-of-type > tr:first-child
+) > :where(:first-child) { border-start-start-radius: var(--_ar-table-corner); }
+:where(
+  .ar-slide table > thead:first-of-type > tr:first-child,
+  .ar-slide table:not(:has(> thead)) > tbody:first-of-type > tr:first-child
+) > :where(:last-child) { border-start-end-radius: var(--_ar-table-corner); }
+:where(
+  .ar-slide table > tfoot:first-of-type > tr:last-child,
+  .ar-slide table:not(:has(> tfoot)) > tbody:last-of-type > tr:last-child
+) > :where(:first-child) { border-end-start-radius: var(--_ar-table-corner); }
+:where(
+  .ar-slide table > tfoot:first-of-type > tr:last-child,
+  .ar-slide table:not(:has(> tfoot)) > tbody:last-of-type > tr:last-child
+) > :where(:last-child) { border-end-end-radius: var(--_ar-table-corner); }
+/* raised (Elevation: .elevated gives it --_ar-sheet and --_ar-lift): its sheet and its shadow
+   under its bands and its rules; its corners are its own, raised or not */
+:where(.ar-slide table.elevated) { background: var(--_ar-sheet); box-shadow: var(--_ar-lift); }
+:where(.ar-slide table.compact) { --_ar-table-pad: var(--ar-table-compact-pad); }
+/* figures: right-aligned, in a cell or in every column but the first, and of one width (tabular,
+   lining), so that they line up; only there: some fonts' tabular figures widen a hyphen too */
+:where(.ar-slide table.num :is(td, th):not(:first-child)) {
+  text-align: end; font-variant-numeric: tabular-nums lining-nums;
+}
+.ar-slide :is(td, th).num { text-align: end; font-variant-numeric: tabular-nums lining-nums; }
+/* highlighted: a row's cells, a cell, a column's cells; the look, so !important, as .highlight's
+   marker (above) */
+.ar-slide :is(tr.highlight > *, td.highlight, th.highlight),
+.ar-slide :is(
+  table.highlight-1 tr > :nth-child(1), table.highlight-2 tr > :nth-child(2),
+  table.highlight-3 tr > :nth-child(3), table.highlight-4 tr > :nth-child(4),
+  table.highlight-5 tr > :nth-child(5), table.highlight-6 tr > :nth-child(6)
+) { background: var(--_ar-table-highlight) !important; }
+/* a highlighted column's header in the accent (--ar-table-highlight-color; not !important: accent
+   and muted still win) */
+.ar-slide :is(
+  thead th.highlight,
+  table.highlight-1 thead tr > :nth-child(1), table.highlight-2 thead tr > :nth-child(2),
+  table.highlight-3 thead tr > :nth-child(3), table.highlight-4 thead tr > :nth-child(4),
+  table.highlight-5 thead tr > :nth-child(5), table.highlight-6 thead tr > :nth-child(6)
+) { color: var(--_ar-table-highlight-color); }
+/* the marks: a glyph drawn in the mark's colour through its shape (an SVG mask, its stroke the
+   mask's alpha), an em of the cell's text, before its words. It is a picture, not text (nothing
+   to read, to copy, or in a PDF): the cell's words say it, shown, or in a .visually-hidden for a
+   cell that shows the mark alone, which then needs no gap after it */
+.ar-slide :is(td, th):is(.yes, .no, .partial)::before {
+  content: "";
+  display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.2em;
+  background: var(--_ar-table-mark);
+  -webkit-mask: var(--_ar-table-glyph) center / contain no-repeat;
+  mask: var(--_ar-table-glyph) center / contain no-repeat;
+}
+.ar-slide :is(td, th):is(.yes, .no, .partial):not(:empty, :has(> .visually-hidden:only-child))::before {
+  margin-inline-end: .35em;
+}
+.ar-slide :is(td, th).yes {
+  --_ar-table-mark: var(--_ar-table-yes);
+  --_ar-table-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+.ar-slide :is(td, th).no {
+  --_ar-table-mark: var(--_ar-table-no);
+  --_ar-table-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+}
+.ar-slide :is(td, th).partial {
+  --_ar-table-mark: var(--_ar-table-partial);
+  --_ar-table-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 3.5a8.5 8.5 0 0 0 0 17z' fill='currentColor' stroke='none'/%3E%3C/svg%3E");
+}
 
 /**
  * On a Slide: where its body sits, and its footer, whatever the theme and the layout say.

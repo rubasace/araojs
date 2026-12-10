@@ -113,7 +113,7 @@ sits in a paper window, highlighted on a pale ochre, like a marker pen.
 
 ## terminal
 
-A phosphor screen: green on near-black, monospace throughout, square corners, dashed table rules, a
+A phosphor screen: green on near-black, monospace throughout, square corners, a
 faint glow in the middle of the screen; sections on a darker screen with the heading glowing; code
 windows outlined in green, in Everforest's muted, greenish colours.
 

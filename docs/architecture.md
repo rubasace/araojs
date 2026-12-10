@@ -201,22 +201,29 @@ outside every theme (the presenter view, its notes, the deck list) and any rule 
 wins over them; an element that shows a theme apart from the one around it (a swatch of the theme
 picker) carries `data-ar-theme-root` and takes the slide's colours as the root has them (the
 defaults with the project's `:root` rules: private `--_ar-root-…` copies, resolved at the root),
-not the theme it sits in. A token whose default is
+not the theme it sits in. Their counterpart, `--_ar-theme-…`, resolved on the element that wears
+the theme (`:where(:root, [data-theme])`), holds the slide's colours as the theme has them, which
+no layout or slide inside changes: an elevated table reads them to be a sheet of the theme's own
+colours on a section's accent or over an overlay's picture. A token whose default is
 another token cannot sit at the root (var() is resolved where it is declared: the root's
 `--ar-muted` would stick to `--ar-footer-color` whatever the theme), so its default is resolved on
 every element (`:where(*)`) into a private `--_ar-…` that the components read: the footer colour,
-the table's border and head colour, the code highlight, the controls' accent (with a block of
+a table's head colour, rule, bands, corners, highlight and marks, the code highlight, the controls' accent (with a block of
 its own for the docked controls, whose default is their text colour), the slide title's size,
-colour and gap (one each for an `h1` and an `h2` title, and for the gap under a header band). `base.css` holds the page (`html`, `body`, `#app`), the viewport the audience and
+colour and gap (one each for an `h1` and an `h2` title, and for the gap under a header band),
+the elevated sheet, and the radius steps every rounded thing reads (`--_ar-radius-sm`, `-md`,
+`-lg`, made of `--ar-radius`). `base.css` holds the page (`html`, `body`, `#app`), the viewport the audience and
 export views share, and the classes `v-step` sets.
 
 The library build concatenates it all into `dist/arao.css` in import order, and order decides
 between two rules of the same specificity on the same element. `plugin.ts` imports in that order
 and its header says why: `tokens.css`; the views (through `Deck`); `Snippet`, `Img` (with
 `Background`), `Slide`, `Icon`, `Notes`, `Agenda`, then `utilities.css`: `Img` before the utility
-classes (the children of their columns clip `overflow-x`); `base.css` last (its step fade wins
-over Snippet's own transitions); the library build fails if `dist/arao.css` loses two of them (the
-`overflow-x` of an `Img` in a column of the utility classes, the step fade): `vite.config.js`,
+classes (the children of their columns clip `overflow-x`), `Slide` before them too (a plain table's
+look, which the table classes vary at the same zero specificity); `base.css` last (its step fade wins
+over Snippet's own transitions); the library build fails if `dist/arao.css` loses three of them (the
+`overflow-x` of an `Img` in a column of the utility classes, the table classes over a plain
+table, the step fade): `vite.config.js`,
 `CSS_ORDER`. `index.ts` then
 adds the addons, `app.ts` the deck selector, then the layouts (`virtual:arao/layout-styles`) and
 last the themes (`virtual:arao/theme-styles`), after all of the engine's CSS, so that a layout's

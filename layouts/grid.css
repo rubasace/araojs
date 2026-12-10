@@ -66,8 +66,8 @@
    A block is padded (--_ar-grid-pad: .6em, less with many blocks) and the body pulled out by as
    much on every side (a negative margin), so that its content lines up with the title's edge,
    card or not; a card is that padding and its background (--ar-layout-grid-cards, rounded as
-   --ar-radius). Both are in the body's em: a block keeps the body's font-size (its text's size
-   is its h3's and its p's own).
+   the middle radius step, --ar-radius-md). Both are in the body's em: a block keeps the body's
+   font-size (its text's size is its h3's and its p's own).
    Slide.fit and the scales shrink a grid whole (styles/utilities.css): its sizes in em with the
    text, its default gap with --ar-gap-sm, and a size given as a parameter (icon-size, gap,
    text-size) by their factor, --_ar-zoom: worked out here, on the slide, at full size
@@ -164,7 +164,7 @@
   align-items: var(--_ar-grid-align); text-align: var(--_ar-grid-align);
   padding: var(--_ar-grid-pad);
   background: var(--_ar-grid-cards);
-  border-radius: var(--ar-radius);
+  border-radius: var(--_ar-radius-md);
 }
 /* its leading picture or icon, at one size (an Icon's size attribute gives way to it): the
    first thing in the block, or in the first thing of it, two wrappers deep (a link, a component

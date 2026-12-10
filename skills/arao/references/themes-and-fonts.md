@@ -42,9 +42,12 @@ A theme is a `[data-theme="<name>"] { --ar-…: …; }` block in a CSS file of `
 - **A dark theme sets the code tokens too**: the code window's defaults are light
   (`--ar-code-theme: github-light`, a white `--ar-code-bg`), so a dark page with them shows a
   white window. `--ar-code-theme` is a Shiki theme name (`github-dark-default`,
-  `material-theme-darker`…). Tables follow `--ar-fg` (their lines are the text colour at 15 %),
-  so they need nothing unless you want a header background (`--ar-table-head-bg`) or stripes
-  (`--ar-table-stripe`).
+  `material-theme-darker`…). Tables follow the theme's colours (their bands are the text colour
+  at 5 %, the header's rule the header's colour, a highlight and the marks the accent), so they
+  need nothing; a header background is `--ar-table-head-bg`, the bands `--ar-table-stripe`, a line
+  between rows `--ar-table-border`, a header without capitals `--ar-table-head-case: none` with
+  `--ar-table-head-tracking: 0`. Corners: set `--ar-radius` alone; every component reads a step
+  made of it (`--ar-radius-sm`, `-md`, `-lg`, `--ar-radius-pill`).
 
 - Nothing to import: the plugin loads every CSS file there and takes the theme's name from the
   selector, not the file name. One file may hold several themes.

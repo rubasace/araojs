@@ -1,9 +1,9 @@
 /**
  * A divider between the parts of a talk.
  * Its content centred both ways, on the accent; its title larger; the deck's footer hidden. Its
- * title, its subtitle, its footer and an `Agenda` in it take its text colour, and its muted text
- * (`.muted`) that colour dimmed. Its title is an `h1` (an `h2` looks the same), a subtitle after
- * it an `h2` or a plain `p`.
+ * title, its subtitle, its footer, an `Agenda` and what a table draws in the accent (its marks, a
+ * highlight) take its text colour, and its muted text (`.muted`) that colour dimmed. Its title
+ * is an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
  * @example
  * Slide(layout="section")
  *   h1 Why a framework?
@@ -19,7 +19,7 @@
    is resolved on the slide: cover.css).
    Its title, its subtitle, its footer and an Agenda in it take its text colour, and its muted
    text that colour dimmed (--ar-title-color, --ar-subtitle-color, --ar-footer-color, --ar-muted
-   and the --ar-agenda-* below, set for .layout-section in a theme, still win). Its
+   and the --ar-agenda-* and --ar-table-* below, set for .layout-section in a theme, still win). Its
    title (.ar-title, Slide.vue: an h1 or an h2, alike) is its own size, with its own leading, and
    the gap under it is in its size too (--ar-title-gap still wins). The theme's default
    background (--ar-slide-bg-image) is drawn over --ar-layout-section-bg, as on any slide: a
@@ -41,6 +41,20 @@
   --ar-agenda-current-color: currentColor;
   --ar-agenda-done-color: color-mix(in srgb, currentColor 80%, transparent);
   --ar-agenda-done-number-color: currentColor;
+  /* a table on it the same: what a table draws in the accent (the marks of yes and partial, a
+     highlight, a highlighted column's header) in its text colour, its header in that colour
+     dimmed as its muted text is (a theme may give the header the text's or the accent's colour,
+     made for --ar-bg), and its bands, made from the page's text colour elsewhere, a tint of its
+     own. All of them from currentColor, resolved where they are drawn: an elevated table lies on
+     a sheet of the theme's background in the theme's text colour (--ar-elevated-surface: none on
+     a slide in the theme's colours), and they follow it there */
+  --ar-table-head-color: color-mix(in srgb, currentColor 85%, transparent);
+  --ar-table-yes: currentColor;
+  --ar-table-partial: currentColor;
+  --ar-table-highlight: color-mix(in srgb, currentColor 16%, transparent);
+  --ar-table-highlight-color: currentColor;
+  --ar-table-stripe: color-mix(in srgb, currentColor 8%, transparent);
+  --ar-elevated-surface: var(--_ar-theme-bg);
   /* its muted text (.muted, and whatever reads --ar-muted in it: a table's head) is its text
      colour dimmed, as overlay's is: the theme's --ar-muted is a grey made for --ar-bg, illegible
      on the accent. At 85 % it keeps 4.5:1 on every built-in theme whose own text on its section

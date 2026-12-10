@@ -1472,18 +1472,19 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
 
   // The slides of the deck, on the playground's. A slide of the project's own (WrappedSlide,
   // src/slides/WrappedSlide.vue: a component that renders a Slide, the deck's content passed on
-  // through its slot) is a slide like the others: in its place (right after "A table", right
-  // before "Icons"), its heading the title of its header and its name in the jump list, at its
-  // number; its two steps walked (#/n/1, #/n/2, then the next slide); a page per step in the
-  // export's book. And Agenda (on the playground's two slides of the default layout that hold
-  // one: before the first section, after the second) lists the titles of the deck's section
-  // slides, in order, each item marked as seen from its slide (done, current with aria-current,
-  // upcoming: the current one the last section at or before the slide, none before the first),
-  // in the audience view, the presenter view (its slide and the preview's copy) and the export's
-  // book; and wears its own look there, with no layout for it (big rows, numbered, the current one
-  // bold), as does a hand-written ol.agenda (the sixth deck's). On the sixth deck, every Agenda's
-  // states (OUTLINE_STATES): on the opening slide, on its sections, after one, forced by current
-  // (a title, a place written as a string) and with no state (:highlight="false").
+  // through its slot) is a slide like the others: in its place (right after the last table slide,
+  // "Pipeline by stage", right before "Icons"), its heading the title of its header and its name in
+  // the jump list, at its number; its two steps walked (#/n/1, #/n/2, then the next slide); a page
+  // per step in the export's book. And Agenda (on the playground's two slides of the default layout
+  // that hold one: before the first section, after the second) lists the titles of the deck's
+  // section slides, in order, each item marked as seen from its slide (done, current with
+  // aria-current, upcoming: the current one the last section at or before the slide, none before
+  // the first), in the audience view, the presenter view (its slide and the preview's copy) and the
+  // export's book; and wears its own look there, with no layout for it (big rows, numbered, the
+  // current one bold), as does a hand-written ol.agenda (the sixth deck's). On the sixth deck,
+  // every Agenda's states (OUTLINE_STATES): on the opening slide, on its sections, after one,
+  // forced by current (a title, a place written as a string) and with no state
+  // (:highlight="false").
   async function deckSlides(base, mode) {
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
     const complaints = []
@@ -1548,7 +1549,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       }, TITLE)
       const n = got.at + 1
       if (got.at < 0) complaints.push(`no slide whose header's title is "${TITLE}" (WrappedSlide's content)`)
-      else if (got.before !== 'A table' || got.after !== 'Icons') complaints.push(`"${TITLE}" is slide ${n}, between "${got.before}" and "${got.after}", not between "A table" and "Icons"`)
+      else if (got.before !== 'Pipeline by stage' || got.after !== 'Icons') complaints.push(`"${TITLE}" is slide ${n}, between "${got.before}" and "${got.after}", not between "Pipeline by stage" and "Icons"`)
       else {
         // its name in the jump list, at its number
         await page.keyboard.press('g')

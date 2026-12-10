@@ -444,24 +444,73 @@ watch([deck.theme, () => props.layout], readTokens, { flush: 'post' })
 /* lists: --ar-list-gap between items (default 0). Zero specificity: a deck's li rule wins. */
 :where(.ar-slide li + li) { margin-top: var(--ar-list-gap); }
 
-/* tables: a plain default, full width, all of it from tokens (zero specificity: a deck's table rules win)
-     --ar-table-pad         cell padding (default .4em .8em)
-     --ar-table-border      the line under every row (default 2px, the text colour at 15 %)
-     --ar-table-head-bg     header cells' background (default none)
-     --ar-table-head-color  header cells' text (default --ar-muted)
-     --ar-table-stripe      background of every other body row (default none) */
-:where(.ar-slide table) { width: 100%; border-collapse: collapse; }
-:where(.ar-slide :is(th, td)) {
-  padding: var(--ar-table-pad);
-  text-align: start;
-  border-bottom: var(--_ar-table-border);
+/* tables: a plain table is set, all of it from tokens: full width, every other body row on a
+   band, the header (the th of its thead) small, in capitals, over a strong rule, a tfoot (a total)
+   bold under the same rule, a th elsewhere (a row's own header) in the text, bold, every cell
+   centred top to bottom, a caption under it as a source line; its corners rounded
+   (utilities.css, Tables: the corner cells, and .elevated). Zero specificity: any rule of the
+   deck's wins.
+     --ar-table-pad          cell padding (default .5em .8em); on a row group, a row or a cell,
+                             theirs, in their own em
+     --ar-table-stripe       the band of every other body row (default the text colour at 5 %)
+     --ar-table-border       a line between body rows (default none)
+     --ar-table-head-bg      the header cells' background (default none)
+     --ar-table-head-color   their text (default --ar-muted)
+     --ar-table-head-size, --ar-table-head-case, --ar-table-head-tracking
+                             their size, text-transform, letter-spacing (.72em, uppercase, .06em)
+     --ar-table-head-rule    the line under the header and over a tfoot (default 2px, the
+                             header's colour)
+   The classes that vary it are utilities.css's (Tables): compact sets on the table what the
+   rules here read, private and inherited:
+     --_ar-table-pad    the cells' padding: --ar-table-pad, or table.compact's. Registered, so it
+                        is worked out on the table (its em are the table's text): a header cell,
+                        whose text is smaller, has a body cell's padding, and the columns' text
+                        lines up. The table consumes --ar-table-pad: inside it, the token is only
+                        what is set there (on a row group, a row, a cell), which a cell takes over
+                        the table's, in its own em
+   The table is drawn in the separate model, which rounds corners (the collapsed one does not).
+   A band is painted on the row's cells, not on the row, so that the corner cells' radius
+   (utilities.css, Tables) clips it. Bands count the rows of each tbody, as nth-child does. The
+   last body row has no line under it: over a tfoot, the tfoot's rule is the line (two would
+   double it); with none, the table ends there, and a line along its rounded corners would bend.
+   The header's rule is under its last row (a cell spanning down from a row above keeps it), the
+   tfoot's over its first. */
+@property --_ar-table-pad { syntax: '<length-percentage>+'; inherits: true; initial-value: 0px; }
+:where(.ar-slide table) {
+  width: 100%; border-collapse: separate; border-spacing: 0;
+  --_ar-table-pad: var(--ar-table-pad);
 }
-:where(.ar-slide th) {
+:where(.ar-slide table > *) { --ar-table-pad: initial; }
+:where(.ar-slide :is(th, td)) {
+  padding: var(--ar-table-pad, var(--_ar-table-pad));
+  text-align: start; vertical-align: middle;
+  border-bottom: var(--ar-table-border);
+}
+:where(.ar-slide tbody > tr:nth-child(even) > :is(th, td)) { background: var(--_ar-table-stripe); }
+:where(.ar-slide table > tbody:last-of-type > tr:last-child > *) { border-bottom: 0; }
+:where(.ar-slide th) { font-weight: 600; }
+:where(.ar-slide thead th) {
   background: var(--ar-table-head-bg);
   color: var(--_ar-table-head-color);
-  font-weight: 600;
+  font-size: var(--ar-table-head-size);
+  text-transform: var(--ar-table-head-case);
+  letter-spacing: var(--ar-table-head-tracking);
+  font-weight: 700;
+  vertical-align: bottom;
+  border-bottom: var(--_ar-table-head-rule);
 }
-:where(.ar-slide tbody tr:nth-child(even)) { background: var(--ar-table-stripe); }
+:where(.ar-slide thead > tr:not(:last-child) > th:not([rowspan])) { border-bottom: 0; }
+:where(.ar-slide tfoot :is(th, td)) {
+  font-weight: 700;
+  border-top: var(--_ar-table-head-rule);
+  border-bottom: 0;
+}
+:where(.ar-slide tfoot > tr:not(:first-child) > :is(th, td)) { border-top: 0; }
+:where(.ar-slide caption) {
+  caption-side: bottom; text-align: start;
+  padding-top: .7em;
+  font-size: var(--ar-text-small); color: var(--ar-muted);
+}
 
 /* the footer's own paragraphs, if any, sit on its line */
 .ar-footer p { margin: 0; }

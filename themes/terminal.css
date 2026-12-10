@@ -1,5 +1,5 @@
 /* terminal: a phosphor screen. Green on near-black, monospace throughout (Space Mono for
-   headings, JetBrains Mono for text and code), square corners, dashed table rules, a faint glow
+   headings, JetBrains Mono for text and code), square corners, a faint glow
    in the middle of the screen, section slides on a darker screen, code windows outlined in green
    with muted, greenish colours (Everforest). */
 [data-theme="terminal"] {
@@ -16,13 +16,14 @@
   --ar-title: 88px;
   --ar-pad-y: 104px;
   --ar-pad-x: 120px;
-  --ar-radius: 0px;
+  --ar-radius: 0px;                  /* square corners: every step made of it is 0 too */
+  --ar-radius-pill: 0px;             /* and what is round elsewhere square, as everything else on
+                                        the screen */
   --ar-list-gap: .3em;
 
   --ar-slide-bg-image: radial-gradient(70% 70% at 50% 45%, rgb(78 240 138 / .07), transparent 75%);
 
   --ar-table-head-color: var(--ar-accent);
-  --ar-table-border: 2px dashed rgb(78 240 138 / .3);
 
   --ar-code-theme: everforest-dark;
   --ar-code-size: 38px;

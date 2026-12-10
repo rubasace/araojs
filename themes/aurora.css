@@ -24,7 +24,6 @@
 
   --ar-table-head-bg: rgb(255 255 255 / .06);
   --ar-table-head-color: var(--ar-accent);
-  --ar-table-border: 2px solid rgb(245 242 255 / .1);
   --ar-table-stripe: rgb(255 255 255 / .03);
 
   --ar-code-theme: catppuccin-mocha;

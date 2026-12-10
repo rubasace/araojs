@@ -88,9 +88,11 @@ Deck
 |---|---|
 | Placement | `cols` (one column per child; uneven: `style="--ar-cols: 2fr 1fr"`), `cols-2`, `cols-3`, `cols-4` (filled row by row), `rows` (`--ar-rows`), `stack`, `row` |
 | Alignment | `top`, `middle`, `bottom`, `center` (both ways, its text too) |
+| Elevation | `elevated` on a table: raised, a shadow under it, its look as it is (`--ar-elevation: off` turns it off) |
 | Spacing | `gap-sm`, `gap`, `gap-lg` |
 | Size | `grow`, `text-sm`, `text-lg`, `text-xl` |
-| Colour and marks | `accent`, `muted`, `highlight`, `upper` |
+| Colour and marks | `accent`, `muted`, `highlight`, `upper`, `visually-hidden` (read by a screen reader, not seen) |
+| Tables | on a `table`: `compact`, `elevated`, `num`, `highlight-1` … `highlight-6`; on a row or a cell: `highlight`, `num`, `yes`, `no`, `partial` ([Tables](slides-and-layouts.md#tables)) |
 
 Each one, and the classes of a `Slide` itself (`top`, `middle`, `center`, `bottom`,
 `no-footer`, `with-footer`): [Utility classes](../reference/components.md#utility-classes).

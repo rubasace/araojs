@@ -67,7 +67,11 @@
   --ar-text-xlarge: 1.6em;           /* .text-xl */
   --ar-title: 96px;                  /* the type scale: h1; h2 .6x; the slide title .6x, its subtitle
                                         .45x (the cover's and the section's title: layouts/) */
-  --ar-radius: 4px;                  /* Img rounded, the missing-picture box */
+  --ar-radius: 4px;                  /* the theme's corner radius: the steps every component reads
+                                        are made of it (--ar-radius-sm, -md, -lg: below) */
+  --ar-radius-pill: 999px;           /* the step of what is always round, whatever its size (a
+                                        theme may square it: terminal) */
+  /* --ar-radius-sm, --ar-radius-md, --ar-radius-lg: below (their defaults are --ar-radius's) */
   --ar-placeholder: currentColor;    /* the missing picture or icon box (the text colour where drawn) */
 
   /* ---- the slide: spacing ---- */
@@ -102,11 +106,18 @@
   /* --ar-footer-color: below */
   --ar-list-gap: 0;                  /* between list items */
 
-  /* ---- tables (Slide.vue) ---- */
-  --ar-table-pad: .4em .8em;
-  --ar-table-head-bg: none;
-  --ar-table-stripe: none;           /* background of every other body row */
-  /* --ar-table-border, --ar-table-head-color: below */
+  /* ---- tables (Slide.vue: a plain table; utilities.css: the classes that vary it) ---- */
+  --ar-table-pad: .5em .8em;         /* cell padding */
+  --ar-table-compact-pad: .22em .6em;  /* cell padding of table.compact */
+  --ar-table-head-bg: none;          /* the header cells' background (thead th) */
+  --ar-table-head-size: .72em;       /* their size (em: of the table's text) */
+  --ar-table-head-case: uppercase;   /* their text-transform: uppercase | none | capitalize */
+  --ar-table-head-tracking: .06em;   /* their letter-spacing */
+  --ar-table-border: none;           /* a line between body rows, a CSS border (none: the bands
+                                        alone tell the rows apart) */
+  /* --ar-table-head-color, --ar-table-head-rule, --ar-table-stripe, --ar-table-radius,
+     --ar-table-highlight, --ar-table-highlight-color, --ar-table-yes, --ar-table-no,
+     --ar-table-partial: below (their defaults are other tokens) */
 
   /* ---- code windows (Snippet.vue) ---- */
   --ar-code-theme: github-light;     /* the Shiki theme (read by script) */
@@ -131,6 +142,18 @@
   --ar-code-light-3: #28c840;
   --ar-code-duration: .3s;           /* lines and words dimming and lighting up */
   /* --ar-code-hl, --ar-code-hl-bg: below */
+
+  /* ---- elevation (utilities.css: .elevated) ---- */
+  --ar-elevation: on;                /* off: .elevated raises nothing inside where it is set (a
+                                        theme, the project's :root, a slide, a block around it; read
+                                        on the element's parent, so not on the element itself): no
+                                        sheet, no shadow, each element as it is without it */
+  --ar-elevated-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 16px 22px -16px rgba(0, 0, 0, .4);
+                                     /* .elevated's shadow: below it, hardly to its sides (a blur
+                                        little more than the spread it is pulled in by), so that a
+                                        box around it that clips its sides (a column, a side of
+                                        split) cuts nothing that shows */
+  /* --ar-elevated-surface: below */
 
   /* ---- addons ---- */
   --ar-progress-height: 8px;         /* ProgressBar */
@@ -242,20 +265,71 @@
   --ar-accent-fg: var(--_ar-root-accent-fg);
 }
 
+/* the slide's colours as the theme has them, for what shows them inside a layout that changes
+   them (an elevated table, utilities.css: a sheet of the theme's own colours on a section's accent
+   or over an overlay's picture). Declared on the element that wears the theme (the audience's
+   viewport, each Stage, the export's book, a thumbnail), they are resolved there, with the
+   theme's rules and the project's :root ones over the defaults, and nothing inside it changes
+   them (a layout's --ar-muted, a slide's style); at the root too, for what sits in no theme.
+   Unlike --_ar-root-* above, which skip the theme */
+:where(:root, [data-theme]) {
+  --_ar-theme-bg: var(--ar-bg);
+  --_ar-theme-fg: var(--ar-fg);
+  --_ar-theme-muted: var(--ar-muted);
+}
+
 /* Defaults that are other tokens, resolved on every element (see above). Each line: the private
    token the components read, the public one it follows, and the default.
      --ar-title-size, --ar-title-color, --ar-title-gap: the slide's title (Slide.vue), whatever its
        tag; the gap, under the header, counts in the title's size
      --ar-subtitle-size, --ar-subtitle-color: its subtitle
-     --ar-highlight: the marker behind .highlight text (utilities.css), a CSS background */
+     --ar-highlight: the marker behind .highlight text (utilities.css), a CSS background
+     --ar-table-*: a table's (Slide.vue, and its classes in utilities.css):
+       head-color    the header cells' text: --ar-muted
+       head-rule     the strong line under the header and over a tfoot, a CSS border: 2px of the
+                     header's colour
+       stripe        the band of every other body row: the text colour at 5 %
+       radius        its corners: the large radius step (never more than a line of its text:
+                     utilities.css, Tables)
+       highlight     a highlighted row, column or cell (.highlight, table.highlight-<n>): the
+                     accent at 13 %
+       highlight-color   a highlighted column's header: --ar-accent
+       yes, no, partial   the marks of td.yes (--ar-accent), td.no (--ar-muted), td.partial
+                     (--ar-accent) */
 :where(*) {
   --_ar-footer-color: var(--ar-footer-color, var(--ar-muted));
-  --_ar-table-border: var(--ar-table-border, 2px solid color-mix(in srgb, var(--ar-fg) 15%, transparent));
   --_ar-table-head-color: var(--ar-table-head-color, var(--ar-muted));
+  --_ar-table-head-rule: var(--ar-table-head-rule, 2px solid var(--_ar-table-head-color));
+  --_ar-table-stripe: var(--ar-table-stripe, color-mix(in srgb, var(--ar-fg) 5%, transparent));
+  --_ar-table-radius: var(--ar-table-radius, var(--_ar-radius-lg));
+  --_ar-table-highlight: var(--ar-table-highlight, color-mix(in srgb, var(--ar-accent) 13%, transparent));
+  --_ar-table-highlight-color: var(--ar-table-highlight-color, var(--ar-accent));
+  --_ar-table-yes: var(--ar-table-yes, var(--ar-accent));
+  --_ar-table-no: var(--ar-table-no, var(--ar-muted));
+  --_ar-table-partial: var(--ar-table-partial, var(--ar-accent));
   --_ar-code-hl: var(--ar-code-hl, var(--ar-accent));
   --_ar-code-hl-line: var(--ar-code-hl-bg, color-mix(in srgb, var(--_ar-code-hl) 14%, transparent));
   --_ar-code-hl-word: var(--ar-code-hl-bg, color-mix(in srgb, var(--_ar-code-hl) 22%, transparent));
   --_ar-controls-accent: var(--ar-controls-accent, var(--ar-accent));
+  /* the radius steps, made of the theme's --ar-radius: every component reads one, never a
+     multiple of its own (a theme sets --ar-radius, and a step where its look asks):
+       --ar-radius-sm   half of it: the marker behind .highlight text
+       --ar-radius-md   --ar-radius itself: Img rounded, the missing picture, grid's cards
+       --ar-radius-lg   twice it: a table
+     (--ar-radius-pill, what is always round, is at the root: its default is no other token.)
+     Corners inside corners: a surface that holds others gives its children the corners left
+     inside it as --_ar-radius-in (not declared here: declared on every element, it would reach
+     no further than the children); what is rounded inside it (a table) takes the smaller of its
+     own corners and those, so that the two run alike, the inner a padding inside the outer */
+  --_ar-radius-sm: var(--ar-radius-sm, calc(var(--ar-radius) * .5));
+  --_ar-radius-md: var(--ar-radius-md, var(--ar-radius));
+  --_ar-radius-lg: var(--ar-radius-lg, calc(var(--ar-radius) * 2));
+  /* elevation (utilities.css): --ar-elevated-surface, .elevated's sheet, under the element's own
+     look: none on a slide in the theme's colours, so that what is raised keeps the colour it has
+     without it (a table its bands over the slide, a gradient or a picture as they show through
+     it); the theme's background (--_ar-theme-bg) on a section and over an overlay's picture
+     (their layouts set it), which change the colours around it, the element keeping the theme's */
+  --_ar-elevated-surface: var(--ar-elevated-surface, transparent);
   --_ar-title-size: var(--ar-title-size, calc(var(--ar-title) * .6));
   --_ar-title-color: var(--ar-title-color, var(--ar-accent));
   --_ar-title-gap: var(--ar-title-gap, calc(var(--_ar-title-size) * .6));

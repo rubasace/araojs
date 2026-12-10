@@ -16,7 +16,7 @@ mental model in SKILL.md). Every prop and slot: `docs/reference/components.md`; 
 - Speaker notes
 - Body placement
 - Footer with slide number
-- Table
+- Table: figures, a total, a feature matrix, variants
 - A layout of your own
 
 ## Skeleton
@@ -196,7 +196,8 @@ Slide(layout="split")
 `.row` (side by side, centred on the line), `.stack` (one under another), `.cols` (a column per
 child; uneven with `--ar-cols`), `.cols-2` / `-3` / `-4` (filled row by row), `.rows`; `.top`,
 `.middle`, `.bottom`, `.center`; `.gap-sm`, `.gap`, `.gap-lg`; `.grow`; `.text-sm`, `.text-lg`,
-`.text-xl`; `.scale-90`, `.scale-80`, `.scale-70`; `.accent`, `.muted`, `.highlight`, `.upper`.
+`.text-xl`; `.scale-90`, `.scale-80`, `.scale-70`; `.accent`, `.muted`, `.highlight`, `.upper`;
+`.visually-hidden` (words only a screen reader reads: a mark's, an icon's).
 Each is as tall as its content: a `Snippet` inside needs `.grow` on the columns. `npx arao
 layouts` describes every one.
 
@@ -307,20 +308,65 @@ Each layout decides whether it shows (covers and sections hide it, by a token:
 one slide. A theme moves and colours it with tokens: `--ar-footer-align: flex-end`,
 `--ar-footer-color`, `--ar-footer-size`, `--ar-footer-height`.
 
-## Table (styled by the theme's `--ar-table-*` tokens)
+## Table (plain HTML; the theme's `--ar-table-*` tokens style it, a class varies it)
+Figures: `table.num` right-aligns every column but the first (labels) with digits of one width;
+a total in `tfoot` (bold, under a strong rule); the source in `caption` (a small line under it);
+`table.highlight-<n>` (1 to 6) and `tr.highlight` mark the column and the row the slide is about.
 ```pug
 Slide
-  h2 Pace
-  table
+  h2 Revenue by region
+  table.num.highlight-5
+    caption Source: finance close, unaudited. € millions.
     thead
       tr
-        th Period
-        th Merged
+        th Region
+        th Q1
+        th Q2
+        th Q3
+        th Q4
     tbody
-      tr(v-for="(r, i) in rows" :key="r.period" v-step="i + 1")
-        td {{ r.period }}
-        td {{ r.merged }}
+      tr(v-for="r in rows" :key="r.region" :class="{ highlight: r.region === 'Americas' }")
+        th {{ r.region }}
+        td(v-for="(q, i) in r.quarters" :key="i") {{ q }}
+    tfoot
+      tr
+        th Total
+        td(v-for="(t, i) in totals" :key="i") {{ t }}
 ```
+A feature matrix: `td.yes`, `td.no`, `td.partial` draw a check, a cross, a half circle in the
+theme's colours, before the cell's words. The mark is a picture: write the words (`td.yes Yes`),
+which a screen reader and the PDF's text get; for the mark alone, `td.yes: span.visually-hidden Yes`
+(read, not seen; not in the PDF's text). A `th` first in a body row is the row's header.
+```pug
+Slide
+  h2 Plans compared
+  table.elevated.highlight-3
+    thead
+      tr
+        th Feature
+        th Starter
+        th Team
+        th Enterprise
+    tbody
+      tr
+        th Single sign-on
+        td.no No
+        td.yes Yes
+        td.yes Yes
+      tr
+        th Audit log
+        td.no No
+        td.partial 30 days
+        td.yes Yes
+```
+- A plain table has bands on every other body row and rounded corners. On the table, `compact`
+  for more rows and `elevated` to raise it (a shadow under it), alone or together.
+- `td.num` right-aligns one cell; `td.muted`, `tr.accent` colour a cell or a row as any text;
+  `td.highlight` tints one cell (also for a column past the sixth, or rows with `colspan`).
+- Rows revealed one by one: `tr(v-for="(r, i) in rows" v-step="i + 1")`.
+- Too many rows: `table.compact`, then `Slide.fit`; past that, two slides.
+- A line between rows instead of the bands: `--ar-table-border` (a CSS border) and
+  `--ar-table-stripe: none`, on the table or the deck.
 
 ## A layout of your own (one CSS file, nothing to import)
 `src/layouts/epigraph.css` styles `Slide(layout="epigraph")`: the plugin loads every file there, after

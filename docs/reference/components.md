@@ -150,7 +150,7 @@ file of the same name replaces it.
 |---|---|---|
 | `default` | the header, then the body filling the rest, inside the slide's padding; the body from the top (`--ar-body-align`); the footer shown | default, `#title` |
 | `cover` | the header and the body as one group, centred vertically, left-aligned; its title (an `h1`) at 1.25x `--ar-title`, in the text colour; a `.bar` element draws a short bar in the accent; no footer | default, `#title` |
-| `section` | everything centred both ways, on `--ar-accent` in `--ar-accent-fg` (the title, its subtitle, the footer and an [`Agenda`](#agenda) too; `.muted` text that colour at 85 %); its title (an `h1`) at 1.4x `--ar-title`; no footer | default, `#title` |
+| `section` | everything centred both ways, on `--ar-accent` in `--ar-accent-fg` (the title, its subtitle, the footer, an [`Agenda`](#agenda) and a table's marks and highlight too; `.muted` text that colour at 85 %); its title (an `h1`) at 1.4x `--ar-title`; no footer | default, `#title` |
 | `split` | the header across the top, then the body's two children side by side, its two sides, filling the rest; a side may start with an `h3`, its heading (`columns="2fr 1fr"`, `gap`, `divider="2px solid …"`; default `1fr 1fr`, no divider) | default, `#title` |
 | `grid` | each child of the body a block (a leading `Icon`/`Img`/`img`/`svg` at one size, an `h3`, a muted `p`), in rows balanced by their count (1-3 in a row, 4: 2+2, 5: 3+2, 6: 3+3, 7: 4+3, 8: 4+4, 9: 3+3+3, 10: 5+5, 11: 4+4+3, 12: 4x3, 13 and more at `max-columns`), the last one centred; the more blocks, the smaller their pictures, padding, gap and text (from 9, 11, 12 and 16 blocks), so that up to 20 fit, each a title and a one-line description; a block's parts found at any depth in it (`columns`, `rows`, `max-columns`, `gap`, `align`, `cards`, `icon-size`, `text-size`) | default, `#title` |
 | `quote` | a `blockquote` opened by a big mark, and its `cite` (small, muted), in the middle; also two `p` (`size`, `mark`, `mark-color`, `align`); the footer shown | default, `#title` |
@@ -230,6 +230,12 @@ default); in a `.stack`, its children.
 | `.bottom` | at the bottom |
 | `.center` | centred both ways: top to bottom, and across (its text centred) |
 
+**Elevation**: something raised above the slide, a shadow under it:
+
+| Class | Effect |
+|---|---|
+| `.elevated` | on a table: lifted, a shadow under it (`--ar-elevated-shadow`), nothing else: it keeps the colour it has without it (its bands) and its corners. On a `section` and an `overlay`, which change the colours around it, it keeps the theme's own (`--ar-bg`, `--ar-fg`, `--ar-muted` as the theme sets them on the deck), on a sheet of the theme's background (`--ar-elevated-surface`: none on a slide in the theme's colours), legible there. `--ar-elevation: off` (a theme, the project's `:root`, a slide, a block around it) turns it off inside |
+
 **Spacing**, **size** and **colour**:
 
 | Class | Effect |
@@ -239,8 +245,30 @@ default); in a `.stack`, its children.
 | `.text-sm`, `.text-lg`, `.text-xl` | smaller, larger, much larger text: `--ar-text-small` (`.75em`), `--ar-text-large` (`1.25em`), `--ar-text-xlarge` (`1.6em`) |
 | `.scale-90`, `.scale-80`, `.scale-70` | everything in it at 90, 80, 70%: its text of the size it inherits, what is in em with it, and what the theme sizes in px (the headings from `--ar-title`, the gaps, an `Agenda`, a layout's own sizes, an `Icon` given a size): on a block (a side of `split`, a block of `grid`, a card), that block; on a `Slide`, its body. With a `.text-*` on the same element, both: `p.text-sm.scale-80` is 80% of a small text. A size in px written by hand does not follow ([When it does not fit](../guide/composition.md#when-it-does-not-fit)) |
 | `.accent`, `.muted` | text (an `Icon` too) in `--ar-accent`, in `--ar-muted` |
-| `.highlight` | a marker behind inline text: `--ar-highlight` (default the accent, light) |
+| `.highlight` | a marker behind inline text: `--ar-highlight` (default the accent, light); on a table's row or cell, the table's tint (below) |
 | `.upper` | text in capitals |
+| `.visually-hidden` | its text unseen and taking no room, still read by a screen reader: the words of a picture shown alone (a table's mark: `td.yes: span.visually-hidden Yes`, an `Icon`). Not drawn, so not in the PDF's text either |
+
+**Tables**: a plain `table` (its header row in `thead`, a total in `tfoot`, its source in a
+`caption`) is set already: every other body row on a band (`--ar-table-stripe`), its corners
+rounded (`--ar-table-radius`, the large radius step, never more than a line of its text), its
+caption plain text under it ([Tables](../guide/slides-and-layouts.md#tables)). Two classes on the
+`table`, alone or together:
+
+| Class | Effect |
+|---|---|
+| `.compact` | tighter cells (`--ar-table-compact-pad`) |
+| `.elevated` | raised above the slide (Elevation, above), its bands and its corners as without it |
+
+On its rows and cells, and two more on the `table`:
+
+| Class | Effect |
+|---|---|
+| `.num` | on a cell: a figure, right-aligned, its digits of one width; on a table: every column but the first, the header too |
+| `.highlight` | on a row (`tr.highlight`) or a cell: a tint behind it, `--ar-table-highlight` (default the accent at 13 %) |
+| `.highlight-1` … `.highlight-6` | on a table: that column highlighted, its header (in the accent) and its total included |
+| `.yes`, `.no`, `.partial` | on a cell: a check mark (`--ar-table-yes`), a cross (`--ar-table-no`), a half-filled circle (`--ar-table-partial`), before its words (`td.yes Yes`); drawn, not text, so the words are what a screen reader and the PDF's text get (in a `.visually-hidden` for the mark alone) |
+| `.accent`, `.muted` | on a row or a cell, its text, as anywhere |
 
 **On a `Slide`** itself:
 
@@ -306,7 +334,7 @@ A picture from the images folder (`src/images` by default) or any URL.
 | `position` | String | `center` | CSS `object-position`: what stays in view when cropped |
 | `opacity` | Number or String | `1` | `0`..`1` |
 | `blur` | Number or String | `0` | px |
-| `rounded` | Boolean, String or Number | `false` | `rounded` = the theme's `--ar-radius`; `rounded="full"` = circle; `rounded="24"` = px; or a CSS length |
+| `rounded` | Boolean, String or Number | `false` | `rounded` = the theme's middle radius step (`--ar-radius-md`, its `--ar-radius`); `rounded="full"` = circle; `rounded="24"` = px; or a CSS length |
 
 How it sizes itself, missing files, picture sizes: [Images and backgrounds](../guide/images-and-backgrounds.md#pictures-img).
 

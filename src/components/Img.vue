@@ -11,7 +11,7 @@
      one of them and the other auto to follow the picture's shape (.icon { height: 1em; width: auto }).
      A file and its src take the first that is given: file, then src.
      position: what stays in view when cropped, as CSS object-position ("center 30%", "left top")
-     opacity: 0..1 · blur: px · rounded: the theme's radius; rounded="full" a circle; rounded="24" px
+     opacity: 0..1 · blur: px · rounded: the theme's middle radius step (--ar-radius-md, its --ar-radius); rounded="full" a circle; rounded="24" px
      alt: describe the picture when it says something; without alt it is decorative (alt="")
      src="/logo.svg" (root-relative: a file in public/) is served under Vite's base ("/talk/logo.svg").
      A file that is not in the folder (or a URL that does not load) shows a dashed box with its
@@ -95,7 +95,7 @@ function loaded(e: Event) {
 }
 
 const radius = (r: boolean | string | number) => {
-  if (r === true || r === '') return 'var(--ar-radius)'
+  if (r === true || r === '') return 'var(--_ar-radius-md)'
   if (r === 'full') return '50%'
   if (typeof r === 'number' || (typeof r === 'string' && /^\d*\.?\d+$/.test(r))) return `${Number(r)}px`
   return typeof r === 'string' ? r || undefined : undefined // a CSS length: "1em", "12px"
@@ -125,11 +125,12 @@ const picture = computed(() => ({
   position: absolute; top: 0; left: 0; width: 100%; height: 100%;
   display: block; object-fit: contain;
 }
-/* missing file: a dashed box (colour from --ar-placeholder, default the text colour) with its name */
+/* missing file: a dashed box (colour from --ar-placeholder, default the text colour; its corners the
+   middle radius step) with its name */
 .ar-img-missing {
   display: flex; align-items: center; justify-content: center;
   border: 3px dashed color-mix(in srgb, var(--ar-placeholder) 40%, transparent);
-  border-radius: var(--ar-radius);
+  border-radius: var(--_ar-radius-md);
   background: color-mix(in srgb, var(--ar-placeholder) 5%, transparent);
 }
 .ar-img-name {
