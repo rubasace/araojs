@@ -121,6 +121,7 @@ if (import.meta.env.DEV) watchEffect(() => {
      --ar-stat-size         the figure's size (2.6em)
      --ar-stat-value-color  its colour (currentColor: the text's)
      --ar-stat-label-color  the label's (currentColor)
+     --ar-stat-delta-size   the delta's size (.72em); beside the figure a part of it (below)
      --ar-stat-good         a change for the better (--ar-success)
      --ar-stat-bad          a change for the worse (--ar-danger)
      --ar-stat-neutral      neither: flat, no trend, good="none" (--ar-muted)
@@ -179,7 +180,7 @@ if (import.meta.env.DEV) watchEffect(() => {
    than words ("−42 ms": nearer a thin space) */
 .ar-slide .ar-stat-delta {
   margin-top: .5em;
-  font-size: .72em;
+  font-size: var(--ar-stat-delta-size);
   font-weight: 600;
   font-variant-numeric: tabular-nums lining-nums;
   word-spacing: -.06em;
@@ -234,12 +235,12 @@ if (import.meta.env.DEV) watchEffect(() => {
 .ar-slide :is(.ar-stat:is(.delta-inline, .delta-sup, .delta-pill), :is(.delta-inline, .delta-sup, .delta-pill) > .ar-stat) > .ar-stat-figure > .ar-stat-delta {
   display: inline-block;
   margin: .35em 0 0;
-  font-size: .68em;
+  font-size: calc(var(--ar-stat-delta-size) * 17 / 18);
   line-height: 1.2;
   white-space: nowrap;
 }
 .ar-slide :is(.ar-stat.delta-sup, .delta-sup > .ar-stat) > .ar-stat-figure > .ar-stat-delta {
-  font-size: .62em;
+  font-size: calc(var(--ar-stat-delta-size) * 31 / 36);
   vertical-align: top;
   translate: 0 .3em;
 }
@@ -251,7 +252,7 @@ if (import.meta.env.DEV) watchEffect(() => {
   padding: .4em .46em;
   border-radius: var(--ar-radius-pill);
   background: color-mix(in srgb, currentColor 14%, transparent);
-  font-size: .6em;
+  font-size: calc(var(--ar-stat-delta-size) * 5 / 6);
   line-height: .7; line-height: 1cap;
   vertical-align: .8em;
 }
