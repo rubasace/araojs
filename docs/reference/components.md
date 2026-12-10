@@ -248,20 +248,20 @@ any:
 
 | Class | Effect |
 |---|---|
-| `.card` | padded (`--ar-card-pad`), rounded (`--ar-card-radius`), its content a column; `flat` unless a variant says |
+| `.card` | padded (`--ar-card-pad`), rounded (`--ar-card-radius`: the large radius step; inside another card, a `Callout` or a compare panel, the corners left inside it), its content a column; `flat` unless a variant says |
 | `.flat` | on a card: a faint fill of its text colour (`--ar-card-bg`), no edge: the look of a card with no variant, kept whatever the default becomes; with `.elevated`, that fill over the sheet |
 | `.outlined` | on a card: an edge (`--ar-card-border`), no fill |
 | `.elevated` | on a card: on a sheet, a shadow under it ([Elevation and rules](#elevation-and-rules)); alone, the sheet is its only fill |
 | `.accent` | on a card: the one that stands out: an edge (`--ar-card-accent-border`) and its heading in the card's accent (`--ar-card-accent`), and on a flat card a fill of it (`--ar-card-accent-bg`); its text keeps its colour |
 
-**Badges**: a small label on a pill, in a heading, in text, in a table's cell, or straight in a
+**Badges**: a small label, in a heading, in text, in a table's cell, or straight in a
 card (there as wide as its words, at the start). Text set smaller than the text around it
 (`--ar-badge-size`: of a heading's size in a heading) and bold; read as written, by a screen reader
 and in the PDF's text, and part of the heading it is in.
 
 | Class | Effect |
 |---|---|
-| `.badge` | a pill (`--ar-badge-pad`, `--ar-badge-radius`); `.muted` makes it quieter, `.upper` sets it in capitals, `--ar-badge-shadow` gives it depth |
+| `.badge` | a small label (`--ar-badge-pad`; its corners `--ar-badge-radius`, the small radius step); `.muted` makes it quieter, `.upper` sets it in capitals, `--ar-badge-shadow` gives it depth |
 
 A badge has a tone and a style, one of each. Its tone is its colour, its text's and its tint's:
 
@@ -323,8 +323,8 @@ variant on the `table`, one of them, and `.compact` with any:
 |---|---|
 | `.lined` | a hairline under every row, the header's rule stronger: the look of a table with no class |
 | `.striped` | every other body row on a band (`--ar-table-stripe`), instead of the hairlines |
-| `.boxed` | the table on a card (`--ar-table-surface`, rounded as a surface), its hairlines inside |
-| `.elevated` | with any of the others: the table on a sheet, a shadow under it ([Elevation and rules](#elevation-and-rules)), rounded as a surface |
+| `.boxed` | the table on a card (`--ar-table-surface`, rounded as `--ar-table-radius`, the large radius step, never more than a line of its text), its hairlines inside |
+| `.elevated` | with any of the others: the table on a sheet, a shadow under it ([Elevation and rules](#elevation-and-rules)), rounded as `.boxed` |
 | `.minimal` | no rules but the header's (and the one over a `tfoot`) |
 | `.compact` | tighter cells (`--ar-table-compact-pad`) |
 
@@ -427,7 +427,7 @@ pill's tint and its line follow its text's colour); its tokens are `--ar-kicker-
 | Class | Effect |
 |---|---|
 | `.kicker` | a short line above a title: small (`--ar-kicker-size`, `.7em`), bold, spaced out, in capitals and in the accent; on a `section` or an `overlay`, the slide's text colour. Any element but a heading: `p.kicker` |
-| `.kicker.pill` | on a pill tinted with its text's colour (`--ar-kicker-pill-bg`), that text a shade toward the text around it (`--ar-kicker-pill-color`), as wide as its words, placed as the title's text is: in the middle on a `section` and a `Slide.center`, on the side an `overlay` puts its text |
+| `.kicker.pill` | on a tint of its text's colour (`--ar-kicker-pill-bg`; its corners `--ar-kicker-radius`, the small radius step), that text a shade toward the text around it (`--ar-kicker-pill-color`), as wide as its words, placed as the title's text is: in the middle on a `section` and a `Slide.center`, on the side an `overlay` puts its text |
 | `.kicker.line` | a short rule before its words, in its text's colour (`--ar-kicker-line-width`, `--ar-kicker-line-color`) |
 
 **On a `Slide`** itself:
@@ -498,7 +498,7 @@ A picture from the images folder (`src/images` by default) or any URL.
 | `position` | String | `center` | CSS `object-position`: what stays in view when cropped |
 | `opacity` | Number or String | `1` | `0`..`1` |
 | `blur` | Number or String | `0` | px |
-| `rounded` | Boolean, String or Number | `false` | `rounded` = the theme's `--ar-radius`; `rounded="full"` = circle; `rounded="24"` = px; or a CSS length |
+| `rounded` | Boolean, String or Number | `false` | `rounded` = the theme's middle radius step, `--ar-radius-md` (its `--ar-radius`); `rounded="full"` = circle; `rounded="24"` = px; or a CSS length |
 
 How it sizes itself, missing files, picture sizes: [Images and backgrounds](../guide/images-and-backgrounds.md#pictures-img).
 

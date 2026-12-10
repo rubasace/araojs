@@ -217,7 +217,13 @@ a table's lines, head colour, bands, card, highlight and marks, the code highlig
 its own for the docked controls, whose default is their text colour), the slide title's size,
 colour and gap (one each for an `h1` and an `h2` title, and for the gap under a header band), a
 card's corners, its elevated sheet and its accent, a badge's accent and its text on it, the accent
-and the muted colour of a timeline and of a process, a process's numbers and its cards' corners.
+and the muted colour of a timeline and of a process, a process's numbers and its cards' corners,
+and the radius steps every rounded thing reads (`--_ar-radius-sm`, `-md`, `-lg`, made of
+`--ar-radius`). The corners a surface leaves inside it are not there: declared on every element,
+they would reach no further than its children. A card, a `Callout` and compare's panel work them
+out on themselves (their corners less their padding, registered so that their `em` are theirs)
+and set them on their children as `--_ar-radius-in`, which what is inside inherits and takes
+where it is smaller than its own step.
 `base.css` holds the page (`html`, `body`, `#app`), the viewport the audience and
 export views share, and the classes `v-step` sets.
 

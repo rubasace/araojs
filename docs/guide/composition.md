@@ -93,6 +93,8 @@ Deck
 - It is sized in `em`, as one piece: `Slide.fit` and the scales shrink it with the rest, and a
   `.text-*` class on it, or on the columns around several, makes it smaller or larger. Four cards
   in a row: `.cols-4.text-sm`.
+- A `Stat.card`'s corners are the theme's middle radius step; inside a card or a `Callout`,
+  the corners left inside it, so that they run alike with the card's ([Corners](themes.md#corners)).
 - No count-up: a figure is there or not. `v-step` reveals one at a time.
 
 Every prop, its parts and their classes: [Stat](../reference/components.md#stat); its tokens:
@@ -226,7 +228,7 @@ icon. A heading further in (in columns inside the card, in a card inside it) kee
 | `.accent` | with any of them: the one that stands out (the recommended plan), an edge and its heading in the accent, and on a flat card a fill of it |
 | `.rule-top` (or another side) | with any of them: a rule along that side in the card's accent, inside its rounded corners |
 
-A **badge** is a label on a pill: a word or two (New, Beta, Recommended, a status) in
+A **badge** is a small label: a word or two (New, Beta, Recommended, a status) in
 `span.badge`, inline in a heading, in text or in a table's cell, or straight in a card, above its
 heading. It is set smaller than the text around it, and bold.
 
@@ -257,6 +259,11 @@ td: span.badge.success.dot Shipped
   text. A card's edge, corners and shadow are the theme's lengths (px, as a table's rules are), and
   stay as they are when the text shrinks. `flat` and `neutral` name the default look, so that a
   deck can ask for it whatever the default becomes.
+- Corners follow the theme's radius (`--ar-radius`): a card's are its large step, a badge's its
+  small one ([Corners](themes.md#corners)). What is rounded inside a card (a `Stat.card`, a
+  `Callout`, a boxed or elevated table, a badge, another card) takes the corners left inside it,
+  the card's less its padding, so that the inner corners run alike with the card's; a card inside
+  a `Callout` or a compare panel does the same. Nothing to write for it: nest them.
 - `.accent` on a card or a badge is not text in the accent, as it is on any other element: a card
   keeps its text's colour (its heading takes the accent), a badge's tone is the accent: its words in
   it on a tint of it, or, solid, on it in the colour that reads there (`--ar-badge-accent-color`).
@@ -336,6 +343,9 @@ Deck
   for a deck reads as a system; mixing them on one slide reads as noise.
 - It is sized in `em`, as one piece: `Slide.fit` and the scales shrink it, and a `.text-*` class
   on it, or on the columns around several, makes it smaller or larger.
+- Its corners are the theme's middle radius step. A badge or a card inside it takes the corners
+  left inside it, its corners less its padding; inside a card, it takes the card's
+  ([Corners](themes.md#corners)).
 - One per slide is a callout; three on every slide is a second body. A slide that is all warnings
   is a list.
 
@@ -490,7 +500,7 @@ Deck
 | Class | Look |
 |---|---|
 | `kicker` | small, bold, spaced out, in capitals and in the accent; on a `section` or an `overlay`, in the slide's text colour |
-| `kicker.pill` | on a pill tinted with its text's colour, that text a shade toward the text around it (darker on a light page, lighter on a dark one), as wide as its words, placed as the title's text is: in the middle on a `section` and a `Slide.center`, on the side an `overlay` puts its text, where a theme's `--ar-title-align` says in a header, at the start elsewhere |
+| `kicker.pill` | on a tint of its text's colour (its corners the small radius step), that text a shade toward the text around it (darker on a light page, lighter on a dark one), as wide as its words, placed as the title's text is: in the middle on a `section` and a `Slide.center`, on the side an `overlay` puts its text, where a theme's `--ar-title-align` says in a header, at the start elsewhere |
 | `kicker.line` | a short rule before its words, in its text's colour |
 
 - Its size is in `em`, of the text around it (`.7em`: the slide's text in the header), so it
@@ -501,7 +511,8 @@ Deck
   `.accent` and `.text-*` on it win, and its pill's tint and its line follow its text's colour
   (`p.kicker.pill.muted` is muted on a muted tint). A theme changes it through its tokens
   (`--ar-kicker-*`: [Theme tokens](../reference/theme-tokens.md#kicker)): muted instead of the
-  accent, its own case, a square pill (`terminal`'s).
+  accent, its own case. Its pill's corners are the theme's small radius step (square in
+  `terminal`, whose radius is `0px`).
 - Its contrast on the built-in themes: on its pill, at least 4.5:1 on every one (`default` 4.5:1,
   the others 6:1 and more). Plain or with its line it is the accent on the page: 5.4:1 and more,
   but 3.7:1 on `default`, which is enough only for large text. At its default size, 29 px and

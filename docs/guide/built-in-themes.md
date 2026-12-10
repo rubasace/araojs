@@ -101,7 +101,8 @@ light in the cover's corner), navy titles, a quiet teal for the details, tables 
 
 ## terminal
 
-A phosphor screen: green on near-black, monospace throughout, square corners, dashed table rules, a
+A phosphor screen: green on near-black, monospace throughout, square corners (its dots and circles
+too), dashed table rules, a
 faint glow in the middle of the screen; sections on a darker screen with the heading glowing; code
 windows outlined in green, in Everforest's muted, greenish colours.
 

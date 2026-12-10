@@ -51,9 +51,28 @@ layout at once.
 |---|---|---|
 | `--ar-pad-y` | `110px` | slide padding, the safe margin: top and bottom (and the text side of `image-*`); the bottom is always at least `--ar-footer-height`, so the content never sits under the footer |
 | `--ar-pad-x` | `140px` | slide padding, the safe margin: both sides (and the footer's sides) |
-| `--ar-radius` | `4px` | corner radius (`Img rounded`, placeholders); twice it, the corners of every surface (a card, a table, a Stat, a Callout, compare's panels, a process's cards) |
-| `--ar-radius-scale` | `1` | how round the components are: a factor on every surface's corners and on a pill's (a badge, a kicker's pill, `1em`): `0` square, `1` as the theme says, `2` twice as round (a pill stays a pill) |
+| `--ar-radius` | `4px` | the theme's corner radius: the steps below are made of it, and every component reads a step |
+| `--ar-radius-sm` | half `--ar-radius` | the small step: a badge, a kicker's pill, a badge's dot, the marker behind `.highlight` text, the label on a compare option's edge |
+| `--ar-radius-md` | `--ar-radius` | the middle step: a `Callout`, `Stat.card`, `Img rounded`, the missing-picture box, `grid`'s cards |
+| `--ar-radius-lg` | twice `--ar-radius` | the large step: a card, a boxed or elevated table, compare's panels, a connected process's cards |
+| `--ar-radius-pill` | `999px` | what is always round, whatever its size: a timeline's dots, a process's circles, compare's marker, a rule's ends (`terminal`: `0px`, square as the rest of its screen) |
 | `--ar-gap-sm` / `-md` / `-lg` | `24px` / `48px` / `80px` | `.gap-sm`, `.gap`, `.gap-lg`; `md` is the gap of `.cols`, `.rows`, `.stack` and `.row`; `lg` between `split`'s sides; `sm` between `grid`'s blocks and the footer's children |
+
+A theme sets `--ar-radius` and leaves the steps to follow it; it sets a step only where its look
+asks for one apart (`terminal`, whose radius is `0px`, squares the pill step too). No component
+takes a multiple of its own: each reads a step, and its own token (`--ar-card-radius`,
+`--ar-badge-radius`…) defaults to that step, for a theme that sets one component apart.
+
+Corners inside corners: a card, a `Callout` and compare's panels give what is inside them the
+corners left inside them, their own corners less their padding, never less than half the small
+step (a quarter of `--ar-radius`) nor more than their own. A card, a `Stat.card`, a `Callout`,
+a table, a badge, a kicker's pill or a connected process's card inside one takes the smaller of
+those and its own corners, so that the two run alike, a padding apart: nothing to write, a
+`Stat.card` in a card, a badge in a `Callout`, a card in a compare panel do it by themselves.
+Where the padding is as large as the corners (most themes at their own radius), what is inside is
+nearly square; with rounder corners (`aurora`, a larger `--ar-radius`) it rounds. A boxed or an
+elevated table's corners are also never more than a line of its text (`1lh`), so that its lowest
+corner row, a compact header, keeps to them.
 
 Inside what `Slide.fit` and the scales shrink (the body of a slide with `.fit` or a `.scale-*`, a
 block with a `.scale-*`), `--ar-title`, `--ar-gap-sm`, `-md`, `-lg` and `--ar-text-base` are
@@ -130,6 +149,7 @@ it.
 | `--ar-table-head-rule` | `2px solid` the header's colour | the strong line under the header and over a `tfoot` (a CSS `border`) |
 | `--ar-table-stripe` | the text colour at 5 % | the band of every other body row of `table.striped` (a table without the class has none; see below) |
 | `--ar-table-surface` | the text colour at 5 % over `--ar-bg` | the card of `table.boxed` (a CSS background) |
+| `--ar-table-radius` | `--ar-radius-lg`, the large step | the corners of `table.boxed` and `table.elevated`: never more than a line of its text, nor, inside a card, a `Callout` or a compare panel, than the corners left inside it |
 | `--ar-table-highlight` | `--ar-accent` at 13 % | behind a highlighted row, cell or column (`.highlight`, `table.highlight-<n>`) |
 | `--ar-table-highlight-color` | `--ar-accent` | the text of a highlighted column's header (its other cells keep theirs) |
 | `--ar-table-yes` | `--ar-accent` | the check mark of `td.yes` |
@@ -186,8 +206,8 @@ colour (`currentColor`), so a mark on it (`p.kicker.pill.muted`, `.accent`) reco
 On a `section`, whose background is the accent, the section sets its colour to its text colour
 (`currentColor`) and its pill to that colour at 14 %; on an `overlay`, its colour to the
 overlay's text colour (the accent may be faint on a picture): change them for `.layout-section`
-or `.layout-overlay`, as `--ar-title-color`. `terminal` squares the pill
-(`--ar-kicker-radius: 0px`).
+or `.layout-overlay`, as `--ar-title-color`. Its pill's corners are the small radius step
+(`terminal`, whose radius is `0px`, has it square).
 
 | Token | Default | Meaning |
 |---|---|---|
@@ -198,7 +218,7 @@ or `.layout-overlay`, as `--ar-title-color`. `terminal` squares the pill
 | `--ar-kicker-gap` | `.5em` (of its own size) | the space under it, above the title |
 | `--ar-kicker-pill-color` | its colour mixed 70 / 30 with the text around it (on a section and an overlay: their text colour, as it is) | `.pill`'s text: darker than the accent on a light page, lighter on a dark one, so that it reads on its tint |
 | `--ar-kicker-pill-bg` | its text's colour at 12 % (`color-mix(in srgb, currentColor 12%, transparent)`) | `.pill`'s fill (a CSS background) |
-| `--ar-kicker-radius` | `1em` (more than half its height: round), times `--ar-radius-scale` | `.pill`'s corners |
+| `--ar-kicker-radius` | `--ar-radius-sm`, the small step | `.pill`'s corners (inside a card or a `Callout`, never more than the corners left inside it: [Spacing and shape](#spacing-and-shape)) |
 | `--ar-kicker-line-width` | `1.6em` (of its size) | `.line`'s rule: its length |
 | `--ar-kicker-line-color` | its text's colour (`currentColor`) | `.line`'s rule: its colour |
 
@@ -241,7 +261,7 @@ draws with, are the tokens above or proportions of them, never literals
 | `--ar-layout-grid-cards` | `cards` | `none` | each block's background, making it a card (a colour, a gradient) |
 | `--ar-layout-grid-icon-size` | `icon-size` | `3em` (`2em` from 9 blocks, `1.75em` from 11, `1.5em` from 12, `1.2em` from 16) | the size of a block's leading picture or icon |
 | `--ar-layout-grid-text-size` | `text-size` | `--ar-text-small` (x .9 from 11 blocks, x .82 from 12, x .72 from 16, the `h3` too) | the size of a block's text, its `p`; `1em` keeps the slide's (columns of text); given, it stays as given |
-| `--ar-layout-compare-look` | `look` | `panels` | how the options are drawn: `panels`, each on a surface (the text colour at 6 %, corners 2x `--ar-radius`), or `columns`, plain columns with a line between them (any other value is `panels`) |
+| `--ar-layout-compare-look` | `look` | `panels` | how the options are drawn: `panels`, each on a surface (the text colour at 6 %, corners `--ar-radius-lg`), or `columns`, plain columns with a line between them (any other value is `panels`) |
 | `--ar-layout-compare-columns` | `columns` | one equal column per option | the options' widths, left to right, as CSS grid columns |
 | `--ar-layout-compare-gap` | `gap` | `--ar-gap-lg` (1.5 times it in `columns`, room for the marker on the line) | the space between them, a length (not a percentage: the marker and the line, placed from an option, would read it as a share of the option's width) |
 | `--ar-layout-compare-divider` | `divider` | `.05em solid` the text colour at 22 % | in `columns`, the line between them, as a CSS border; `none` for none |
@@ -313,9 +333,9 @@ change them for `.layout-section`, as `--ar-title-color`.
 | `--ar-stat-good` | `--ar-success` | a change for the better: dark on a light slide, light on a dark one |
 | `--ar-stat-bad` | `--ar-danger` | a change for the worse, mixed the same way |
 | `--ar-stat-neutral` | `--ar-muted` | a change that is neither: flat, no trend, `good="none"` |
-| `--ar-stat-card-pad` | `.75em .9em` | `Stat.card`'s padding |
+| `--ar-stat-card-pad` | `.75em` | `Stat.card`'s padding, one length: at its top and bottom; its sides .15em more |
 | `--ar-stat-card-bg` | the text colour at 6 % over transparent | its fill: it reads on any background, a section's too |
-| `--ar-stat-card-radius` | a surface's (2x `--ar-radius` x `--ar-radius-scale`) | its corners |
+| `--ar-stat-card-radius` | `--ar-radius-md`, the middle step | its corners (inside a card or a `Callout`, never more than the corners left inside it) |
 | `--ar-stat-rule-color` | `--ar-accent` (on a section, its text colour) | a rule's colour on it (`.rule-top`: [Elevation and rules](#elevation-and-rules)) |
 
 ```css
@@ -353,7 +373,7 @@ in a theme, at the project's `:root`, on one slide or on the list itself, in its
 | `--ar-process-size` | `1.6em` | the circles' size, the chevrons' height; a connected card's circle is 0.75x |
 | `--ar-process-gap` | `1em` | the space between steps |
 | `--ar-process-card-bg` | the text colour at 6 % over transparent | a connected card's fill |
-| `--ar-process-radius` | a surface's (2x `--ar-radius` x `--ar-radius-scale`) | a connected card's corners |
+| `--ar-process-radius` | `--ar-radius-lg`, the large step | a connected card's corners |
 | `--ar-process-upcoming-color` | `--ar-muted` | a step still to come: its text, its number and its hollow circle (a chevron's fill is this colour at 18 %) |
 
 ```css
@@ -406,8 +426,8 @@ colours back ([Elevation and rules](#elevation-and-rules)).
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-card-pad` | `.9em 1em` | a card's padding |
-| `--ar-card-radius` | a surface's (2x `--ar-radius` x `--ar-radius-scale`) | its corners |
+| `--ar-card-pad` | `.9em` | a card's padding, one length: at its top and bottom; its sides .1em more (one length, so that what is inside the card takes the corners left inside it) |
+| `--ar-card-radius` | `--ar-radius-lg`, the large step | its corners (inside another card, a `Callout` or a compare panel, never more than the corners left inside it) |
 | `--ar-card-bg` | the text colour at 6 % over transparent | a flat card's fill (a card with no variant, `.card.flat`) |
 | `--ar-card-border` | `2px solid` the text colour at 22 % | an outlined card's edge, a CSS `border`; every card keeps its room, unseen on a flat one, so that the content of every card sits alike |
 | `--ar-card-accent` | `--ar-accent` (a section's text colour on one) | a card's accent: the `Icon` first in it, an accent card's heading, and the two below |
@@ -415,7 +435,7 @@ colours back ([Elevation and rules](#elevation-and-rules)).
 | `--ar-card-accent-border` | `2px solid` `--ar-card-accent` | an accent card's edge, a CSS `border` |
 | `--ar-badge-size` | `.65em` | a badge's text, of the text around it (of a heading's in a heading) |
 | `--ar-badge-pad` | `.1em .6em` | its padding |
-| `--ar-badge-radius` | `1em` (more than half its height: a pill), times `--ar-radius-scale` | its corners (`terminal`: `0px`) |
+| `--ar-badge-radius` | `--ar-radius-sm`, the small step | its corners (inside a card or a `Callout`, never more than the corners left inside it) |
 | `--ar-badge-tint` | `14%` | how much of its tone fills a soft badge (the default style) |
 | `--ar-badge-shadow` | `none` | its depth, a CSS `box-shadow` (an inner highlight over an inner shade, in `em`, gives it some) |
 | `--ar-badge-accent` | `--ar-accent` (a section's text colour on one) | an accent badge's tone: its text and tint, a solid one's fill, an outlined one's edge |
@@ -433,7 +453,7 @@ A badge's other tones are the status colours (`--ar-success`, `--ar-warning`, `-
 
 ```pug
 //- one card a little tighter
-.card(style="--ar-card-pad: .6em .8em")
+.card(style="--ar-card-pad: .6em")
 ```
 
 ## Elevation and rules
@@ -456,8 +476,7 @@ type colour, a Stat's `--ar-stat-rule-color`, a card's accent) or `--ar-rule-col
 ## Callout
 
 [`Callout`](components.md#callout)'s look, in any slide. Set them in a theme, at the project's
-`:root`, on one slide or on one Callout, in its `style` (`Callout(style="--ar-callout-pad: .4em
-.6em")`). A type's colour is its rule, border or ring, its icon, its title and its tint (that colour over
+`:root`, on one slide or on one Callout, in its `style` (`Callout(style="--ar-callout-pad: .4em")`). A type's colour is its rule, border or ring, its icon, its title and its tint (that colour over
 transparent); its text keeps the text colour. Its sizes are in `em`, of its text, so `Slide.fit`,
 the scales and a `.text-*` class on it size it whole; a length in px stays as given. On a
 `section` slide, whose background is the accent, the section sets the five colours to its text
@@ -474,8 +493,8 @@ to one of the fixed hues changes that type's colour (`folio`, whose accent is a 
 | `--ar-callout-key` | `--ar-accent` at 70 % mixed with the text colour | a key point's (the accent alone is under 4.5:1 on some themes' backgrounds) |
 | `--ar-callout-warning` | `--ar-warning` | a warning's |
 | `--ar-callout-danger` | `--ar-danger` | a danger's |
-| `--ar-callout-pad` | `.55em .8em` | its padding |
-| `--ar-callout-radius` | a surface's (2x `--ar-radius` x `--ar-radius-scale`) | its corners |
+| `--ar-callout-pad` | `.55em` | its padding, one length: at its top and bottom; its sides .25em more |
+| `--ar-callout-radius` | `--ar-radius-md`, the middle step | its corners (inside a card or a compare panel, never more than the corners left inside it) |
 | `--ar-callout-tint` | `7%` | how much of its colour fills it, in its default look |
 | `--ar-callout-fill` | `12%` | how much fills `Callout.filled` |
 | `--ar-callout-border-width` | `.05em` | `Callout.outlined`'s border (transparent in the other looks, so all are one size), `Callout.ring`'s ring |

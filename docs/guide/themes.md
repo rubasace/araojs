@@ -208,6 +208,27 @@ In a slide, style through tokens (`color: var(--ar-accent)`,
 `background: color-mix(in srgb, var(--ar-fg) 8%, var(--ar-bg))`) rather than fixed colours or
 fonts: a venue-specific look is a new theme, not edits to slides.
 
+## Corners
+
+A theme sets one radius, `--ar-radius`, and every rounded thing Arao draws reads a step made of
+it: `--ar-radius-sm`, half of it (a badge, a kicker's pill); `--ar-radius-md`, itself (a
+`Callout`, a `Stat.card`, `Img rounded`); `--ar-radius-lg`, twice it (a card, a boxed table,
+compare's panels); and `--ar-radius-pill`, round whatever the size (a timeline's dots, a
+process's circles). So `--ar-radius: 12px` makes the whole deck rounder or sharper at once. Set a
+step only where the theme's look sets one thing apart:
+
+```css
+[data-theme="venue"] {
+  --ar-radius: 0px;          /* square corners, every step with them */
+  --ar-radius-pill: 0px;     /* the round things square too (terminal does this) */
+}
+```
+
+What is rounded inside a card, a `Callout` or a compare panel takes the corners left inside it
+(the outer corners less the padding between them), so the inner corners run alike with the outer
+ones; nothing to set for it. Each step and component is in
+[Spacing and shape](../reference/theme-tokens.md#spacing-and-shape).
+
 ## Fonts
 
 A theme names its fonts in its tokens, and the build fetches them:

@@ -1239,8 +1239,8 @@
  *   h1 Architecture
  * @class kicker  a short line above a title: small, bold, spaced out, in capitals and in the
  *                accent (`--ar-kicker-*`); right before the slide's title, part of its header
- * @class pill    on a `kicker`: on a pill tinted with its text's colour, as wide as its words
- *                (`--ar-kicker-pill-bg`, `--ar-kicker-pill-color`)
+ * @class pill    on a `kicker`: on a tint of its text's colour, as wide as its words, its
+ *                corners the small radius step (`--ar-kicker-pill-bg`, `--ar-kicker-pill-color`)
  * @class line    on a `kicker`: a short rule before its words, in its text's colour
  *                (`--ar-kicker-line-color`)
  */

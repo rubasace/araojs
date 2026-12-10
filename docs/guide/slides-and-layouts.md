@@ -888,7 +888,7 @@ A variant is a class on the `table`, one of them, and `compact` with any:
 |---|---|
 | `lined` | a hairline under every row, the header's rule stronger: the look of a table with no class (the class keeps it, whatever the default) |
 | `striped` | every other body row on a band (`--ar-table-stripe`), instead of the hairlines |
-| `boxed` | the table on a card (`--ar-table-surface`, rounded as `--ar-radius`), its hairlines inside |
+| `boxed` | the table on a card (`--ar-table-surface`, rounded as the large radius step, `--ar-table-radius`), its hairlines inside |
 | `minimal` | no rules but the header's (and the one over a `tfoot`) |
 | `compact` | tighter cells (`--ar-table-compact-pad`), for more rows on a slide |
 
