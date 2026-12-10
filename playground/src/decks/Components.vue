@@ -6,7 +6,7 @@
      on the spot (one flag: each pair is `Slide(v-if="plain")` and `Slide(v-else)`, so the slide
      keeps its place) and picks each open choice; the choices are classes and attributes bound
      below (tableClass, cardClass, v.badge, statCardClass, deltaClass), and the
-     ones that are a token for every slide (rule look, badge depth,
+     ones that are a token for every slide (badge depth,
      callout icon) are written on <html> by the board and read by the <style> at the end. The
      lab slides (every badge, what a kicker brings, corners inside corners) are the same in A and B. The choices are kept
      in this browser (../board/variants.js). -->
@@ -210,7 +210,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     .cols-3
       StatCard(v-for="k in kpis" :key="k.label" :class="statCardClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
     Notes
-      p B: StatCard.rule-top(value unit label delta good), its caption the slot: a .card with a Stat in it, the card's classes on it (.elevated, .rule-top). A Stat never draws a box.
+      p B: StatCard.rule-left(value unit label delta good), its caption the slot: a .card with a Stat in it, the card's classes on it (.elevated, .rule-left: the rule's band, the default look). A Stat never draws a box.
 
   Slide(v-if="plain")
     h2 Platform reliability
@@ -244,7 +244,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     h2 Where the delta goes
     .cols-4
       div(v-for="d in deltaPlacements" :key="d.cls")
-        StatCard(:class="[cardClass, 'rule-top', d.cls]" value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") June
+        StatCard(:class="[cardClass, 'rule-left', d.cls]" value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") June
         p.muted.text-sm(style="margin-top: .8em")
           code {{ d.code }}
     p.muted.text-sm(style="margin-top: 1.2em") The same Stat, its delta in each place: below takes a line of its own; inline, sup and pill sit beside the figure. The board's choice is on every other Stat.
@@ -643,7 +643,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       .cols-4
         Callout(v-for="s in sides" :key="'k' + s" type="key" title="Takeaway" :class="[calloutLook, 'rule-' + s]") .rule-{{ s }}
     Notes
-      p Lab slide, the same in A and B: .rule-top, -right, -bottom and -left on a card, a StatCard and a Callout, side by side; the board's Rule look (capsule, band, short) draws them all.
+      p Lab slide, the same in A and B: .rule-top, -right, -bottom and -left on a card, a StatCard and a Callout, side by side, in the rule's default look, band (--ar-rule-look: capsule or short draws the others).
 
   Slide.middle(layout="compare" look="panels" marker="'→'")
     h2 Cards inside panels
@@ -685,13 +685,12 @@ const decisions = [
       { value: 'b', letter: 'B', label: 'with components', hotkey: 'b' },
     ],
   },
-  { key: 'rule', title: 'Rule', hint: 'how .rule-* is drawn (--ar-rule-look)', root: true, recommended: 'capsule', options: ['capsule', 'band', 'short'] },
   { key: 'table', title: 'Table', hint: 'striped and elevated: decided; compact tightens it', options: [], toggles: [{ key: 'compact', label: 'compact' }] },
   { key: 'statDelta', title: 'Stat delta', hint: 'where the delta goes: its own line, or beside the figure (no line of its own)', recommended: 'pill', options: [{ value: 'below', label: 'below' }, { value: 'inline', label: 'inline' }, { value: 'sup', label: 'sup' }, { value: 'pill', label: 'pill' }] },
   {
     key: 'pattern', explore: true, title: 'Background pattern', default: 'off',
     hint: 'the BackgroundPattern addon: shapes on the edges of every slide, its own on each, from a seed (A and B)',
-    options: ['off', 'shapes', 'outline', 'confetti', 'corner', 'mixed', 'dots'],
+    options: ['off', 'shapes', 'outline', 'confetti', 'mixed', 'gears', 'polygons', 'spiral', 'rosette', 'cubes', 'corner', 'dots'],
     sliders: [
       { key: 'patternOpacity', label: 'opacity', min: 0.05, max: 0.6, step: 0.01, default: 0.3 },
       { key: 'patternDensity', label: 'density', min: 0.5, max: 2.5, step: 0.1, default: 1 },
@@ -715,7 +714,7 @@ const decisions = [
   },
   { key: 'chevronGrad', title: 'Chevron gradient', explore: true, root: true, default: 'none', hint: 'process.chevrons (decided): A lighter at the top · B darker to lighter along the flow · C A with an inner top highlight and a faint bottom shade (--ar-process-chevron-shade)', options: ['none', 'A', 'B', 'C'] },
   { key: 'badgeGrad', title: 'Badge gradient', explore: true, rootClass: 'lab-badge-grad-', default: 'c', recommended: 'c', hint: 'a class on <html>, lab-badge-grad-<choice>, read by the badges', options: ['none', 'a', 'b', 'c'] },
-  { key: 'ruleSide', title: 'Rule side', explore: true, hint: 'the side of the StatCards’ .rule-*: as decided (top), or another', default: 'decided', options: [{ value: 'decided', label: 'as decided' }, 'top', 'right', 'bottom', 'left'] },
+  { key: 'ruleSide', title: 'Rule side', explore: true, hint: 'the side of the StatCards’ .rule-*: as decided (left), or another', default: 'decided', options: [{ value: 'decided', label: 'as decided' }, 'top', 'right', 'bottom', 'left'] },
 ]
 const board = useVariants('arao-board:components', decisions)
 const v = board.state
@@ -727,10 +726,10 @@ const tableClass = computed(() => ['striped', 'elevated', { compact: v.compact }
 const cardClass = computed(() => ['flat', 'elevated'])
 // where a Stat's delta goes (a class on every Stat: below is the default, no class)
 const deltaClass = computed(() => (v.statDelta === 'below' ? '' : `delta-${v.statDelta}`))
-// the side of a rule (Explore: as decided, StatCards on top and Callouts on the left, or one side)
+// the side of a rule (Explore: as decided, StatCards on the left, or one side)
 const ruleOn = (decided) => `rule-${v.ruleSide === 'decided' ? decided : v.ruleSide}`
 // a StatCard: the card's look, elevated, with a rule; its Stat's delta where the board says
-const statCardClass = computed(() => [cardClass.value, ruleOn('top'), deltaClass.value])
+const statCardClass = computed(() => [cardClass.value, ruleOn('left'), deltaClass.value])
 // the pinned badge (Explore): a class on the badge, or the tokens by hand in the card's style (so
 // that the card keeps its room where the badge is)
 const pinned = computed(() => v.pin !== 'off')
@@ -752,11 +751,10 @@ const uses = {
   'Choose a plan': ['card', 'badge', 'pin'],
   'Platform initiatives this half': ['card', 'badge'],
   'Every badge': ['badge'],
-  'Q3 at a glance': ['statDelta', 'rule', 'ruleSide'],
+  'Q3 at a glance': ['statDelta', 'ruleSide'],
   'Platform reliability': ['statDelta', 'ruleSide'],
   'Two numbers for the board': ['statDelta'],
   'Where the delta goes': ['statDelta'],
-    'Before you move to API v2': ['rule'],
   'How a change ships': ['chevronGrad'],
   'Onboarding in three steps': ['chevronGrad'],
   'How a hotfix ships': ['chevronGrad'],
@@ -766,10 +764,10 @@ const uses = {
   'Q3 against Q4': ['table'],
   'Northwind cut checkout time by 40%': ['statDelta'],
   'Three bets for next year': ['card'],
-  'What a kicker brings': ['badge', 'rule'],
+  'What a kicker brings': ['badge'],
   'Corners inside corners': ['card'],
   'Cards inside panels': ['card'],
-  'Every rule side': ['rule', 'card'],
+  'Every rule side': ['card'],
 }
 
 // ---- lab slides
@@ -912,8 +910,6 @@ const bets = [
 <style>
 /* the board's choices that are a token for every slide (VariantPanel writes data-vb-<key> on
    <html>): over the defaults (tokens.css, at :where(:root)), under any theme that sets them */
-:root[data-vb-rule="band"] { --ar-rule-look: band; }
-:root[data-vb-rule="short"] { --ar-rule-look: short; }
 /* a Callout's icon, decided: centred beside its text */
 .ar-slide { --ar-callout-icon-align: center; }
 /* the chevrons' gradient (Explore): over each chevron's fill, white or black at a few percent */
