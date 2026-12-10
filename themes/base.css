@@ -1,0 +1,10 @@
+/* base: the engine's defaults as they are (src/styles/tokens.css), with nothing over them: a warm
+   light page, Gelasio (Georgia's metrics, fetched by the build; Georgia where it cannot be), a
+   blue accent, a light code window. Every deck wore this look before meridian became the theme a
+   deck wears when it lists none; a deck lists base (Deck(:themes="['base']")) to keep it. It
+   changes no token, on purpose: the defaults are declared once, at the root with zero
+   specificity, so a project's own :root rule still wins over them while a deck wears base. This
+   file makes the defaults a theme like any other: given by a theme source (the library's own),
+   and always loaded, whatever builtinThemes says. (Not src/styles/base.css, the engine's page
+   styles, which every theme sits on.) */
+[data-theme="base"] {}

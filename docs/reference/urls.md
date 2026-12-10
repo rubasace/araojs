@@ -6,7 +6,7 @@ A deck is a path; how it shows is the query; where it stands is the hash:
 | Part | Example | Effect |
 |---|---|---|
 | path | `/framework` | the deck file in the decks folder (`src/decks/Framework.vue`; case-insensitive), the first path segment after the app's base. `/` (the base) → the list of decks, or the project's only deck (`createDeckApp`'s `deckList`); a name that is no deck → the list, with a notice and a console warning. The list's links keep the page's query (`theme`, `presenter`, `export`…) |
-| `theme` | `?theme=acme` | the theme; also keeps this window's theme when it joins other windows |
+| `theme` | `?theme=acme` | the theme; also keeps this window's theme when it joins other windows. A name that is no theme there is warns once (`[arao]`) and the deck wears the first of its themes (in the export, `&theme=` must be one of the deck's themes, else an error) |
 | `presenter` | `?presenter` | the presenter view |
 | `export` | `?export` | export mode (wins over `presenter`); `export=0\|false\|no\|off` = off |
 | `per-slide` | `?export&per-slide` | export: one page per slide, each at its last step (default: one per step) |

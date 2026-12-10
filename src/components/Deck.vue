@@ -62,7 +62,7 @@ const props = defineProps({
   width: { type: Number, default: 1920 },
   height: { type: Number, default: 1080 },
   // the themes it can wear, the first by default: names of the themes the theme sources give;
-  // without it, all of them: 'default', the project's, then the built-in ones (state/theme.ts)
+  // without it, all of them: 'meridian', the project's, then the built-in ones (state/theme.ts)
   themes: Array as PropType<readonly string[]>,
   // hide the mouse cursor after this many ms without moving it (0 = never)
   hideCursorAfter: { type: Number, default: 5000 },

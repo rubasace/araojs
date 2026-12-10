@@ -12,7 +12,7 @@
      Its own dark look, as the presenter view's and the controls', whatever the decks' themes (its
      --ar-selector-* tokens, styles/tokens.css: it sits in no theme, so a :root rule restyles it):
      each cover wears its deck's first theme (the first of its list that is a theme, else
-     'default'), in the card's frame (a deck of another shape than the frame shows the frame
+     'meridian'), in the card's frame (a deck of another shape than the frame shows the frame
      around it, not its theme's letterbox). Until a cover is drawn, a soft sheen goes by in its
      frame (a still tint when the reader asks for reduced motion).
      Its text is in the reader's language, like the rest of the engine's own UI (i18n/i18n.ts),

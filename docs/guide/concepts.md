@@ -67,7 +67,7 @@ component with no content may close itself. A split slide, in HTML:
 
 ```vue
 <template>
-  <Deck :themes="['default']">
+  <Deck :themes="['base']">
     <Slide layout="split">
       <h2>Before and after</h2>
       <div>
@@ -84,5 +84,5 @@ component with no content may close itself. A split slide, in HTML:
 ```
 
 A plain attribute is a string (`gap="sm"`); a `:`-bound one is a JavaScript expression
-(`:themes="['default']"`, `:size="36"`, `:line-numbers="false"`). Object props are written as
+(`:themes="['base']"`, `:size="36"`, `:line-numbers="false"`). Object props are written as
 JSON in single quotes: `:highlights='{ "2-3": 2 }'`. The same rule holds in Pug and in HTML.

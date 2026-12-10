@@ -43,11 +43,11 @@ src/
   directives/       v-step and v-step-from (step.ts)
   addons/           ProgressBar, SlideNumber: things drawn over every slide
   i18n/             the engine's UI text: one catalogue per language (en.ts the reference), i18n.ts the lookup
-  styles/           only what is global: tokens.css (every token and its default: the default theme),
+  styles/           only what is global: tokens.css (every token and its default: the base theme),
                     utilities.css (the utility classes a deck writes, each documented: arao layouts
                     lists them), base.css (page, viewport, steps); every component brings its own
                     CSS in its .vue file
-themes/             the built-in themes, one CSS file each, named as the theme (default.css names the defaults): the library's theme source (arao({ builtinThemes }) says which load)
+themes/             the built-in themes, one CSS file each, named as the theme (meridian.css, the one a deck that lists none wears; base.css names the defaults): the library's theme source (both always load; arao({ builtinThemes }) says which others do)
 layouts/            the slide layouts, one CSS file each, named as the layout (cover, section, split, grid, quote, statement, overlay, caption, image-left, image-right): Slide has no code for any of them; a project's src/layouts adds or replaces some
 vite/               the Vite plugin (araojs/vite; icons.js resolves the icons; layout-docs.js and
                     class-docs.js read the layouts' and the utility classes' doc comments)
@@ -84,8 +84,8 @@ The pictures come from real decks, so code and picture never drift:
   for [Built-in themes](docs/guide/built-in-themes.md)): `scripts/theme-sheets/Tour.vue` in each
   theme, eleven slides and the presenter view; `-- <name>` for one theme.
 - `npm run shots` (and `npm run hero-gif`, `npm run theme-sheets`) run on demand, not in CI: after
-  changing an example, an engine change that shows on them, a built-in theme, or the default theme,
-  run them and commit the result.
+  changing an example, an engine change that shows on them, a built-in theme, or the default theme
+  (meridian, which the examples wear: they list no theme), run them and commit the result.
   They drive Chromium through `playwright-core` like the smoke test (below), and `hero-gif` needs
   `ffmpeg` on the `PATH` (or `FFMPEG=/path/to/ffmpeg`).
 
@@ -125,11 +125,12 @@ theme from outside `src/themes`, declared in its own `<style>`. Then it:
 4. checks `useDeck()` on the second deck, under the dev server: the object is frozen, writes
    through its refs change nothing, `setTheme` of a name the deck has not gives one `[arao]`
    warning, and in the presenter view's preview no function acts; and the themes, on the third
-   deck: it lists `default`, the project's themes and then the other built-in ones, `t` and
+   deck: it wears `meridian` and lists it, the project's themes and then the other built-in ones
+   (`base` among them), `t` and
    `?theme=` wear the project's first, `?theme=` wears each built-in theme (a background of its
    own), the
    defaults reach the presenter view (outside every theme), and a `:root` rule of the project's
-   wins over a default (`default`'s swatch shows it, and `--ar-controls-accent` reaches the
+   wins over a default in `base` (its swatch shows it, and `--ar-controls-accent` reaches the
    docked controls) while a theme wins over that rule; the fifth deck wears its theme from outside
    `src/themes` with no warning;
 5. checks `Background` with steps on the playground's slide "A background", under the dev server:
@@ -158,7 +159,7 @@ theme from outside `src/themes`, declared in its own `<style>`. Then it:
    its cover; `createDeckApp({ deckList: 'sometimes' })` opens it, with one `[arao]` warning. On a
    decks folder holding a deck that lists a theme there is not before the project's, and one that
    lists no theme there is: `/` lists them with no warning, their covers in the project's theme
-   and in `default`, and each opens in that theme with one `[arao]` warning. On a decks folder
+   and in `meridian`, and each opens in that theme with one `[arao]` warning. On a decks folder
    of 14 decks, at 390x844: the covers far
    below the screen are not drawn until scrolled to, a deck that throws as it is drawn shows "Sin
    vista previa" (one `[arao]` warning), and `/café` is shown as such;

@@ -1,5 +1,5 @@
 <template lang="pug">
-Deck(:themes="['ocean', 'sage', 'midnight', 'default']")
+Deck(:themes="['ocean', 'sage', 'midnight', 'base']")
   template(#footer="{ number, total }")
     span ACME · DevConf 2026
     span {{ number }} / {{ total }}

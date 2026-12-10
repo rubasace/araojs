@@ -1,9 +1,10 @@
 /* Tokens: every custom property the engine reads, each with its default, declared here and nowhere
-   else. Together the defaults are the `default` theme (themes/default.css, at the package's root,
+   else. Together the defaults are the `base` theme (themes/base.css, at the package's root,
    names it and sets nothing: its look is this file's): a theme ([data-theme="x"] { --ar-…: …; },
    in a CSS file of a theme source, the library's themes/ folder or the project's src/themes, which
    the Vite plugin loads) declares only what it changes, over them; slides and components only read
-   them.
+   them. A deck that lists no theme wears `meridian` (themes/meridian.css), a theme like the others,
+   over these defaults; `base` is the one to list for them alone.
 
    Where they apply:
    - At the root, with zero specificity (:where(:root)): they reach everything Arao draws, inside a
@@ -11,7 +12,8 @@
      project's own wins over them, :root { --ar-accent: … } included. A theme's rule, on the
      element that wears it (the audience's viewport, each Stage, the export's book), wins over
      both (that element's own declaration beats what it inherits from the root): a project's
-     :root rule reaches `default` and the tokens a theme leaves alone; :root, [data-theme] { … }
+     :root rule reaches `base` and the tokens a theme (meridian, worn by a deck that lists
+     none, included) leaves alone; :root, [data-theme] { … }
      (in the project's CSS, loaded after the engine's) every theme. A token set on any element
      inside (a layout, a slide, a table) wins over all of them: one a theme sets inside a layout
      ([data-theme="x"] .layout-section { … }) is overridden for every theme by
@@ -19,8 +21,8 @@
    - An element that shows a theme apart from the one around it (a theme's swatch in the
      controls) carries data-ar-theme-root: it takes the slide's colours (--ar-bg, --ar-fg,
      --ar-muted, --ar-accent, --ar-accent-fg) as the root has them, the defaults with the
-     project's :root rules over them, not from the theme it sits in. So the swatch of `default`
-     shows what `default` wears, and a theme's swatch what that theme changes over it.
+     project's :root rules over them, not from the theme it sits in. So the swatch of `base`
+     shows what `base` wears, and a theme's swatch what that theme changes over it.
    - A token whose default is another token (--ar-footer-color is --ar-muted unless set) cannot be
      declared at the root: var() is resolved where it is declared, so the root's --ar-muted would
      stick and a theme's would never reach it. Its default is in the :where(*) block, resolved on
