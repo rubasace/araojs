@@ -21,8 +21,9 @@
      currency sign, is drawn as a minus sign (−42 %, −€3); before a word (-n/a) it stays a hyphen,
      and is no sign.
      Its look is a class on it: none (or plain) a figure and its label on the slide; card on a
-     surface; rule under a line in the accent; card and rule together, both (not "bar": a cover's
-     .bar is its accent pill, layouts/cover.css). In development it warns about a trend or a good
+     surface. With either, the shared modifiers (utilities.css): rule-top (or another side) a bar
+     in the accent (on a plain Stat, a line along that side); elevated on a sheet with a shadow (a
+     plain one becomes a surface). In development it warns about a trend or a good
      it does not know, and about a delta whose sign does not say its trend: none (the mark alone
      would show it, in no text) or another one (+ or − with trend="flat" too). -->
 <template>
@@ -131,24 +132,24 @@ if (import.meta.env.DEV) watchEffect(() => {
      --ar-stat-size         the figure's size (2.6em)
      --ar-stat-value-color  its colour (currentColor: the text's)
      --ar-stat-label-color  the label's (currentColor)
-     --ar-stat-good         a change for the better (a green mixed with the text colour)
-     --ar-stat-bad          a change for the worse (a red mixed with the text colour)
+     --ar-stat-good         a change for the better (--ar-success)
+     --ar-stat-bad          a change for the worse (--ar-danger)
      --ar-stat-neutral      neither: flat, no trend, good="none" (--ar-muted)
      --ar-stat-card-pad     Stat.card's padding (.75em .9em)
      --ar-stat-card-bg      its fill (the text colour at 6 %)
-     --ar-stat-card-radius  its corners (2 x --ar-radius)
-     --ar-stat-rule-width   Stat.rule's line: its thickness (.12em)
-     --ar-stat-rule-color   its colour (--ar-accent)
+     --ar-stat-card-radius  its corners (a surface's: 2 x --ar-radius x --ar-radius-scale)
+     --ar-stat-rule-color   a rule's colour on it (--ar-accent)
    The colours that are other tokens are read through a private --_ar-stat-… (tokens.css). On a
    section, whose background is the accent, the section sets good, bad and the rule to its text
    colour (layouts/section.css): the delta's sign and its mark still say which way it went.
    The parts are divs, never a p or a heading: a layout's rule for the paragraphs of its blocks
    (grid's) does not reach them, and a Stat never names the slide (its first heading does).
    (0,2,0) under .ar-slide: a theme's or a deck's rule as specific, loaded after this file, wins.
-   The surface of card and the line of rule are the look (!important): they win over a layout's
-   rule for its own blocks (a Stat that is a block of grid: its padding, its cards). */
+   The surface of card is the look (!important): it wins over a layout's rule for its own blocks
+   (a Stat that is a block of grid: its padding, its cards). */
 :where(.ar-slide .ar-stat) { margin: 0 0 .6em; }
 .ar-slide .ar-stat {
+  position: relative;
   display: flex; flex-direction: column;
   box-sizing: border-box; min-width: 0;
   line-height: 1.25;
@@ -179,8 +180,8 @@ if (import.meta.env.DEV) watchEffect(() => {
   font-weight: 600;
   font-variant-numeric: tabular-nums lining-nums;
 }
-.ar-slide .ar-stat-good { color: var(--ar-stat-good); }
-.ar-slide .ar-stat-bad { color: var(--ar-stat-bad); }
+.ar-slide .ar-stat-good { color: var(--_ar-stat-good); }
+.ar-slide .ar-stat-bad { color: var(--_ar-stat-bad); }
 .ar-slide .ar-stat-neutral { color: var(--_ar-stat-neutral); }
 /* the mark, in the delta's colour, standing on its baseline (as tall as its capitals, nearly):
    a triangle up or down, a bar for flat. Decorative: the delta's text says it */
@@ -201,24 +202,38 @@ if (import.meta.env.DEV) watchEffect(() => {
 }
 .ar-slide .ar-stat-caption > :last-child { margin-bottom: 0; }
 
-/* the looks: none (plain, the default) is the figure on the slide; card a surface; rule a line in
-   the accent over it, the room under the line its own unless a card pads it */
-.ar-slide .ar-stat.card {
+/* the looks: none (plain, the default) is the figure on the slide; card a surface, its fill
+   (--_ar-stat-fill) over the sheet .elevated gives it, under its shadow (--_ar-sheet, --_ar-lift:
+   utilities.css, Elevation); elevated, the sheet alone, a surface even on a plain Stat. The
+   utility class .card (utilities.css: a card's box, !important too, and later in the CSS) matches
+   Stat.card as well: this is more specific, so a Stat's surface is its own, with no edge (a flat
+   card's transparent border would pad it by its width) */
+.ar-slide .ar-stat:is(.card, .elevated) {
+  --_ar-stat-fill: var(--ar-stat-card-bg);
   padding: var(--ar-stat-card-pad) !important;
-  background: var(--ar-stat-card-bg) !important;
+  border: 0 !important;
   border-radius: var(--_ar-stat-card-radius) !important;
+  background: linear-gradient(var(--_ar-stat-fill), var(--_ar-stat-fill)) var(--_ar-sheet, transparent) !important;
+  box-shadow: var(--_ar-lift, none) !important;
 }
-.ar-slide .ar-stat.rule { border-top: var(--ar-stat-rule-width) solid var(--_ar-stat-rule-color) !important; }
-.ar-slide .ar-stat.rule:not(.card) { padding-top: .5em !important; }
-/* the utility class .card (utilities.css: a card's box, !important too, and later in the CSS)
-   matches Stat.card as well: its edge, a transparent border round every flat card, would pad the
-   Stat by its width and hide Stat.card.rule's line. A Stat's card has no edge (more specific than
-   .card's box), and the rule's line on it wins (more specific than .card's transparent edge) */
-.ar-slide .ar-stat.card { border: 0 !important; }
-.ar-slide .ar-stat.card.rule { border-top: var(--ar-stat-rule-width) solid var(--_ar-stat-rule-color) !important; }
-/* in columns or rows (utilities.css), a Stat.card is as tall as its row, as a .card beside it is:
-   the gap parts them, its margin under it goes */
-.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4, .rows) > .ar-stat.card { margin-bottom: 0; }
+.ar-slide .ar-stat.elevated { --_ar-stat-fill: transparent; }
+/* what a rule on it reads (utilities.css, Rules): its colour, no edge, its corners, its padding;
+   (0,2,1), over .card's own (a Stat.card is a .card too). On a plain Stat, which has no corners,
+   a line along that side (the band), the room beside it its own */
+.ar-slide div.ar-stat {
+  --_ar-rule: var(--_ar-stat-rule-color);
+  --_ar-rule-edge: 0px;
+  --_ar-rule-radius: var(--_ar-stat-card-radius);
+  --_ar-rule-from: .75em; --_ar-rule-start: .9em;
+}
+.ar-slide .ar-stat:not(.card, .elevated) { --ar-rule-look: band; --_ar-rule-radius: 0px; }
+.ar-slide .ar-stat.rule-top:not(.card, .elevated) { padding-top: calc(var(--ar-rule-width) + .4em) !important; }
+.ar-slide .ar-stat.rule-bottom:not(.card, .elevated) { padding-bottom: calc(var(--ar-rule-width) + .4em) !important; }
+.ar-slide .ar-stat.rule-left:not(.card, .elevated) { padding-left: calc(var(--ar-rule-width) + .6em) !important; }
+.ar-slide .ar-stat.rule-right:not(.card, .elevated) { padding-right: calc(var(--ar-rule-width) + .6em) !important; }
+/* in columns or rows (utilities.css), a Stat with a surface is as tall as its row, as a .card
+   beside it is: the gap parts them, its margin under it goes */
+.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4, .rows) > .ar-stat:is(.card, .elevated) { margin-bottom: 0; }
 
 /* straight in a centred slide's body (Slide.center), as wide as its content, in the middle: a
    card's surface or a rule's line is the figure's, not the slide's width */

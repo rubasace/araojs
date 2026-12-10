@@ -3,9 +3,13 @@
      with a dot. Put it inside Deck, as an addon:
        VariantPanel(:board="board" :decisions="decisions" :uses="uses")
      board      useVariants() (./variants.js): the choices, read and written here
-     decisions  what to show, in order: { key, title, options, recommended?, toggle? }; the one
-                with `primary: true` is the switch at the top (its options may carry `letter`,
-                `hint` and `hotkey`, a key that picks it)
+     decisions  what to show, in order: { key, title, options, recommended?, toggles?, hint?,
+                root? }; the one with `primary: true` is the switch at the top (its options may
+                carry `letter`, `hint` and `hotkey`, a key that picks it). toggles: on/off
+                add-ons ({ key, label?, default?, root? }); hint: a line under the card's title;
+                root: the choice is also written on <html> as data-vb-<key>="<value>", for a
+                deck's CSS to read (a token set for every slide: :root[data-vb-radius="round"]),
+                in every drawing of the deck but a thumbnail
      uses       slide title → the decision keys that slide shows: those cards are marked on it,
                 and each card lists the slides that show it, to jump to them
      Where it shows: the audience window only. Not in ?export (the PDF), not in the presenter
@@ -84,6 +88,7 @@
               >{{ i + 1 }}</button>
             </span>
           </div>
+          <p v-if="d.hint" class="vb-card-hint">{{ d.hint }}</p>
           <div class="vb-options" role="group" :aria-label="d.title">
             <button
               v-for="o in d.options"
@@ -97,14 +102,16 @@
               @click="board.state[d.key] = valueOf(o)"
             >{{ labelOf(o) }}</button>
             <button
-              v-if="d.toggle"
+              v-for="t in togglesOf(d)"
+              :key="t.key"
               type="button"
               class="vb-option vb-toggle"
-              :class="{ on: board.state[d.toggle.key] }"
-              :aria-pressed="board.state[d.toggle.key]"
+              :class="{ on: board.state[t.key], rec: t.recommended }"
+              :aria-pressed="board.state[t.key]"
+              :title="t.recommended ? 'The PR’s recommendation: on' : undefined"
               @mousedown.prevent
-              @click="board.state[d.toggle.key] = !board.state[d.toggle.key]"
-            >+ {{ d.toggle.label ?? d.toggle.key }}</button>
+              @click="board.state[t.key] = !board.state[t.key]"
+            >+ {{ t.label ?? t.key }}</button>
           </div>
         </section>
       </div>
@@ -118,9 +125,9 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch, watchEffect } from 'vue'
 import { useDeck } from 'araojs'
-import { optionValue } from './variants.js'
+import { optionValue, togglesOf } from './variants.js'
 
 const props = defineProps({
   board: { type: Object, required: true },
@@ -152,6 +159,18 @@ function slidesOf(key) {
   const out = []
   titles.value.forEach((t, i) => { if (props.uses[t]?.includes(key)) out.push(i) })
   return out
+}
+
+// the choices written on <html> (root: true), for the deck's CSS: in every drawing of the deck
+// but a thumbnail (the deck list's, whose page shows other decks too)
+const rootKeys = computed(() => props.decisions.flatMap((d) => [
+  ...(d.root ? [d.key] : []),
+  ...togglesOf(d).filter((t) => t.root).map((t) => t.key),
+]))
+if (deck.role !== 'thumbnail') {
+  const html = document.documentElement
+  watchEffect(() => { for (const k of rootKeys.value) html.setAttribute(`data-vb-${k.toLowerCase()}`, String(props.board.state[k])) })
+  onBeforeUnmount(() => { for (const k of rootKeys.value) html.removeAttribute(`data-vb-${k.toLowerCase()}`) })
 }
 
 // open or closed, kept in this browser; open, the deck's viewport makes room for it
@@ -290,6 +309,7 @@ if (deck.role === 'audience' || deck.role === 'presenter') {
 .vb-cards.quiet .vb-card:hover { opacity: 1; }
 .vb-card-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 .vb-card-title { flex: 1; font-weight: 600; }
+.vb-card-hint { margin: -3px 0 6px; color: var(--vb-muted); font-size: 11.5px; }
 .vb-card.here .vb-card-title { color: var(--vb-accent); }
 .vb-where { display: flex; gap: 3px; }
 .vb-goto {

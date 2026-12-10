@@ -4,9 +4,12 @@
      with what Arao had before them (layouts, lists, a bare table, text), and B, with the
      components. The variant board (../board/VariantPanel.vue, beside the deck) switches A and B
      on the spot (one flag: each pair is `Slide(v-if="plain")` and `Slide(v-else)`, so the slide
-     keeps its place) and picks each component's look where its PR left the default open; the
-     choices are classes and attributes bound below (v.table, v.card, v.badge, v.stat, v.callout,
-     v.process, v.compare, v.kicker). They are kept in this browser (../board/variants.js). -->
+     keeps its place) and picks each open choice; the choices are classes and attributes bound
+     below (tableClass, cardClass, v.badge, statClass, calloutClass, v.process, v.compare,
+     v.kicker), and the ones that are a token for every slide (radius, rule look, badge depth,
+     callout icon) are written on <html> by the board and read by the <style> at the end. The
+     lab slides (every badge, what a kicker brings) are the same in A and B. The choices are kept
+     in this browser (../board/variants.js). -->
 <template lang="pug">
 Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   ProgressBar
@@ -66,7 +69,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       p A: a bare table, the total as a last row, the source as a muted line.
   Slide(v-else)
     h2 Revenue by region
-    table.num.highlight-5(:class="[v.table, { compact: v.compact }]")
+    table.num.highlight-5(:class="tableClass")
       caption Finance, audited close · € millions
       thead
         tr
@@ -84,7 +87,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
           td(v-for="(x, i) in totals" :key="i") {{ x.toFixed(1) }}
           td {{ totalYoy }}
     Notes
-      p B: table.num right-aligns every figure column, .highlight-5 marks Q4, tfoot sets the total, caption the source. Look: lined, striped, boxed or minimal, and .compact.
+      p B: table.num.striped right-aligns every figure column, .highlight-5 marks Q4, tfoot sets the total, caption the source. .elevated raises it on a sheet; .compact tightens it.
 
   Slide(v-if="plain")
     h2 Which vendor fits
@@ -101,13 +104,13 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       p A: the same matrix in words: Yes, No, Partly.
   Slide(v-else)
     h2 Which vendor fits
-    table.highlight-2(:class="[v.table, { compact: v.compact }]")
+    table.highlight-2(:class="tableClass")
       thead
         tr
           th Requirement
           th(v-for="(name, i) in vendors" :key="name")
             | {{ name }}{{ i === 0 ? " " : "" }}
-            span.badge.accent(v-if="i === 0") Our pick
+            span.badge.accent(v-if="i === 0" :class="v.badge") Our pick
       tbody
         tr(v-for="f in matrix" :key="f.name")
           td {{ f.name }}
@@ -139,8 +142,8 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   Slide.middle(v-else)
     h2 Choose a plan
     .cols-3
-      .card(v-for="p in plans" :key="p.name" :class="[v.card, { accent: p.recommended }]")
-        span.badge.accent(v-if="p.recommended") Recommended
+      .card(v-for="p in plans" :key="p.name" :class="[cardClass, { accent: p.recommended }]")
+        span.badge.accent(v-if="p.recommended" :class="v.badge") Recommended
         span.badge(v-else :class="v.badge") {{ p.tag }}
         h3 {{ p.name }}
         .stack.gap-sm
@@ -149,7 +152,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
         ul
           li(v-for="f in p.features" :key="f") {{ f }}
     Notes
-      p B: a .card per plan in .cols-3; .card.accent is the one that stands out, a span.badge.accent over its heading says why, the others a plain span.badge. Card look: flat, outlined, elevated.
+      p B: a .card per plan in .cols-3; .card.accent is the one that stands out, a span.badge.accent over its heading says why, the others a neutral span.badge. Card look: flat or outlined; .elevated raises any of them.
 
   Slide(v-if="plain" layout="grid")
     h2 Platform initiatives this half
@@ -162,15 +165,29 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   Slide.middle(v-else)
     h2 Platform initiatives this half
     .cols-3
-      .card(v-for="i in initiatives" :key="i.name" :class="v.card")
+      .card(v-for="i in initiatives" :key="i.name" :class="cardClass")
         .row
           Icon.accent(:name="i.icon" size="64")
           .grow
-          span.badge(:class="v.badge") {{ i.status }}
+          span.badge(:class="[v.badge, i.tone, { dot: v.badgeDot }]") {{ i.status }}
         h3 {{ i.name }}
         p.muted {{ i.what }}
     Notes
-      p B: cards with an icon and a status span.badge. Badge look: neutral, accent or outlined.
+      p B: cards with an icon and a status badge: its tone says what it means (success, accent, neutral), .dot marks it as a status.
+
+  Slide
+    h2 Every badge
+    .stack.gap-sm.text-lg
+      .cols.middle(:style="badgeGrid")
+        span
+        span.muted.text-sm(v-for="t in tones" :key="t.tone") {{ t.tone }}
+      .cols.middle(v-for="s in badgeStyles" :key="s" :style="badgeGrid")
+        span.muted.text-sm {{ s }}
+        span(v-for="t in tones" :key="t.tone")
+          span.badge(:class="[s, t.tone, { dot: v.badgeDot }]") {{ t.word }}
+    p.muted.text-sm Tone: what it means. Style: how loud it is. Depth and the dot follow the board.
+    Notes
+      p Lab slide, the same in A and B: every tone (neutral, accent, success, warning, danger) in every style (soft, solid, outlined). .dot and the depth token follow the board.
 
   //- ---------------------------------------------------------------- key figures
   Slide(layout="section")
@@ -190,9 +207,12 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   Slide.middle(v-else)
     h2 Q3 at a glance
     .cols-3
-      Stat(v-for="k in kpis" :key="k.label" :class="v.stat" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
+      template(v-for="k in kpis" :key="k.label")
+        .card(v-if="statInCard" :class="statWrapClass")
+          Stat(:value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
+        Stat(v-else :class="statClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
     Notes
-      p B: Stat(value unit label delta good), its caption the slot. The delta's sign gives the trend, good="down" makes a fall green. Look: plain, card, rule.
+      p B: Stat(value unit label delta good), its caption the slot. Stat.card.rule-top: its own surface and a rule; or a plain Stat inside a .card.rule-top, the card the surface.
 
   Slide(v-if="plain")
     h2 Platform reliability
@@ -204,10 +224,29 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   Slide.middle(v-else)
     h2 Platform reliability
     h3 Last 30 days, against the 30 before
-    .cols-4(:class="{ 'text-sm': v.stat.includes('card') }")
-      Stat(v-for="k in reliability" :key="k.label" :class="v.stat" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good")
+    .cols-4(:class="{ 'text-sm': statSurface }")
+      template(v-for="k in reliability" :key="k.label")
+        .card(v-if="statInCard" :class="statWrapClass")
+          Stat(:value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good")
+        Stat(v-else :class="statClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good")
     Notes
-      p B: four Stats in .cols-4; latency and time to restore have good="down". Four cards take .text-sm.
+      p B: four Stats in .cols-4; latency and time to restore have good="down". Four surfaces take .text-sm.
+
+  Slide(v-if="plain")
+    h2 Two numbers for the board
+    ul
+      li(v-for="k in pair" :key="k.label") {{ k.label }}: {{ k.value }}{{ k.unit ?? '' }} ({{ k.delta }} {{ k.caption }})
+    Notes
+      p A: a list.
+  Slide.middle(v-else)
+    h2 Two numbers for the board
+    .cols-2
+      template(v-for="k in pair" :key="k.label")
+        .card(v-if="statInCard" :class="statWrapClass")
+          Stat(:value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
+        Stat(v-else :class="statClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" :good="k.good") {{ k.caption }}
+    Notes
+      p B: two Stats in .cols-2: each takes half the row, as any block in columns.
 
   //- ---------------------------------------------------------------- callouts
   Slide(layout="section")
@@ -230,9 +269,9 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     h2 Checkout outage, 14 March
     ul
       li(v-for="f in outage" :key="f") {{ f }}
-    Callout(type="key" title="Takeaway" :class="v.callout" v-step="2") Config changes ship through the same pipeline as code.
+    Callout(type="key" title="Takeaway" :class="calloutClass" v-step="2") Config changes ship through the same pipeline as code.
     Notes
-      p B: Callout(type="key" title="Takeaway"), revealed at step 2. Look: rule, filled, outlined.
+      p B: Callout(type="key" title="Takeaway"), revealed at step 2. Look: a tint, a ring or an outline; .rule-left and .elevated with any.
 
   Slide.middle(v-if="plain")
     h2 Before you move to API v2
@@ -247,8 +286,8 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   Slide.middle(v-else)
     h2 Before you move to API v2
     .cols-2.text-lg
-      Callout(type="warning" title="Breaking change" :class="v.callout") v1 tokens stop working on 1&nbsp;March.
-      Callout(type="tip" title="Start here" :class="v.callout") Run the checker: it lists every call to change.
+      Callout(type="warning" title="Breaking change" :class="calloutClass") v1 tokens stop working on 1&nbsp;March.
+      Callout(type="tip" title="Start here" :class="calloutClass") Run the checker: it lists every call to change.
     Notes
       p B: a warning and a tip side by side in .cols-2, one height. The icon and a hidden word say the type.
 
@@ -259,7 +298,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       p A: one large line.
   Slide.center(v-else)
     h2 The decision
-    Callout.text-xl(type="key" title="Decision" :class="v.callout") Billing moves to Postgres in Q3.
+    Callout.text-xl(type="key" title="Decision" :class="calloutClass") Billing moves to Postgres in Q3.
     Notes
       p B: one Callout alone in Slide.center, as wide as its text.
 
@@ -289,6 +328,23 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       p B: ol.timeline.horizontal; li.done and li.current mark where we are, the rest looks upcoming.
 
   Slide(v-if="plain")
+    h2 From pilot to everyone
+    ul
+      li(v-for="m in rollout" :key="m.when")
+        strong {{ m.when }}
+        |  {{ m.what }}{{ m.state === 'done' ? ' (done)' : m.state === 'current' ? ' (now)' : '' }}
+    Notes
+      p A: a list.
+  Slide.middle(v-else)
+    h2 From pilot to everyone
+    ol.timeline.horizontal.text-lg
+      li(v-for="m in rollout" :key="m.when" :class="m.state" :aria-current="m.state === 'current' ? 'step' : undefined")
+        strong {{ m.when }}
+        | {{ m.what }}
+    Notes
+      p B: a horizontal timeline of three items, to see how few items sit in the row.
+
+  Slide(v-if="plain")
     h2 How a change ships
     ol
       li(v-for="s in pipeline" :key="s.name")
@@ -303,7 +359,41 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
         strong {{ s.name }}
         | {{ s.what }}
     Notes
-      p B: ol.process, a column per step, numbered by the list. Look: circles, chevrons, connected.
+      p B: ol.process, a column per step, numbered by the list. Look: circles or chevrons.
+
+  Slide(v-if="plain")
+    h2 Onboarding in three steps
+    ol
+      li(v-for="s in onboarding" :key="s.name")
+        strong {{ s.name }}:
+        |  {{ s.what }}
+    Notes
+      p A: a numbered list.
+  Slide.middle(v-else)
+    h2 Onboarding in three steps
+    ol.process.text-lg(:class="v.process")
+      li(v-for="s in onboarding" :key="s.name")
+        strong {{ s.name }}
+        | {{ s.what }}
+    Notes
+      p B: a process of three steps, to see how few steps sit in the row.
+
+  Slide(v-if="plain")
+    h2 How a hotfix ships
+    ol
+      li(v-for="s in hotfix" :key="s.name")
+        strong {{ s.name }}:
+        |  {{ s.what }}
+    Notes
+      p A: a numbered list.
+  Slide.middle(v-else)
+    h2 How a hotfix ships
+    ol.process.text-lg(:class="v.process")
+      li(v-for="s in hotfix" :key="s.name")
+        strong {{ s.name }}
+        | {{ s.what }}
+    Notes
+      p B: a process of two steps.
 
   Slide(v-if="plain")
     h2 The outage, minute by minute
@@ -346,21 +436,21 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       p A: split, plus and minus typed in the text.
   Slide.middle(v-else layout="compare" marker="'vs'" :look="v.compare")
     h2 Build or buy
-    div
+    .card(:class="cardClass")
       h3 Build
       ul.pros(aria-label="Pros")
         li(v-for="x in build.pros" :key="x") {{ x }}
       ul.cons(aria-label="Cons")
         li(v-for="x in build.cons" :key="x") {{ x }}
-    div.recommended(v-step="2")
-      small Recommended
+    .card.accent(:class="cardClass" v-step="2")
+      span.badge.accent(:class="v.badge") Recommended
       h3 Buy
       ul.pros(aria-label="Pros")
         li(v-for="x in buy.pros" :key="x") {{ x }}
       ul.cons(aria-label="Cons")
         li(v-for="x in buy.cons" :key="x") {{ x }}
     Notes
-      p B: Slide(layout="compare" marker="'vs'"), an option per div, .recommended with a small label; ul.pros and ul.cons. Look: panels or columns.
+      p B: compare lays out two cards; the recommended one is a .card.accent with a badge that says it, not a look of compare's. ul.pros and ul.cons.
 
   Slide(v-if="plain" layout="split")
     h2 From one monolith to six services
@@ -377,17 +467,84 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   Slide.middle(v-else layout="compare" marker="'→'" :look="v.compare")
     h2 From one monolith to six services
     div
-      small Today
+      p.kicker Today
       h3 One monolith
       ul.cons(aria-label="Drawbacks")
         li(v-for="x in today" :key="x") {{ x }}
-    div.recommended
-      small Target
+    div
+      p.kicker Target
       h3 Six services
       ul.pros(aria-label="Gains")
         li(v-for="x in target" :key="x") {{ x }}
     Notes
-      p B: compare with marker="'→'", a before and an after; the after is .recommended.
+      p B: compare with marker="'→'", a before and an after, each named by a kicker over its name.
+
+  Slide(v-if="plain" layout="split")
+    h2 Checkout, before and after
+    div
+      h3 Before: 4.1 s
+      p Checkout time, p50 · March
+    div
+      h3 After: 2.5 s
+      p Checkout time, p50 · June (−40%)
+    Notes
+      p A: split, the figures as headings.
+  Slide.middle(v-else layout="compare" marker="'→'" :look="v.compare")
+    h2 Checkout, before and after
+    div(v-for="k in checkout" :key="k.caption")
+      .card(v-if="statInCard" :class="statWrapClass")
+        Stat.text-lg(:value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" good="down") {{ k.caption }}
+      Stat.text-lg(v-else :class="statClass" :value="k.value" :unit="k.unit" :label="k.label" :delta="k.delta" good="down") {{ k.caption }}
+    Notes
+      p B: compare holds two Stats, each in its option; the Stats bring their own look.
+
+  Slide.top(v-if="plain" layout="grid" align="start" text-size="1em")
+    h2 Business or Enterprise
+    div(v-for="p in plans.slice(1)" :key="p.name")
+      h3 {{ p.name }}
+      p
+        strong {{ p.price }}
+        |  {{ p.per }}
+    Notes
+      p A: two columns of text.
+  Slide.middle(v-else layout="compare" marker="'vs'" :look="v.compare")
+    h2 Business or Enterprise
+    .card(v-for="p in plans.slice(1)" :key="p.name" :class="[cardClass, { accent: p.recommended }]")
+      span.badge.accent(v-if="p.recommended" :class="v.badge") Recommended
+      h3 {{ p.name }}
+      p.text-xl: strong {{ p.price }}
+      p.muted.text-sm {{ p.per }}
+      ul
+        li(v-for="f in p.features" :key="f") {{ f }}
+    Notes
+      p B: compare holds two cards; the one that stands out is a .card.accent with its badge.
+
+  Slide(v-if="plain" layout="split")
+    h2 Q3 against Q4
+    div(v-for="q in halfTables" :key="q.name")
+      h3 {{ q.name }}
+      table
+        tbody
+          tr(v-for="r in q.rows" :key="r[0]")
+            td {{ r[0] }}
+            td {{ r[1] }}
+    Notes
+      p A: split, two bare tables.
+  Slide.middle(v-else layout="compare" marker="'→'" :look="v.compare")
+    h2 Q3 against Q4
+    div(v-for="q in halfTables" :key="q.name")
+      h3 {{ q.name }}
+      table.num(:class="tableClass")
+        thead
+          tr
+            th Region
+            th € M
+        tbody
+          tr(v-for="r in q.rows" :key="r[0]")
+            td {{ r[0] }}
+            td {{ r[1] }}
+    Notes
+      p B: compare holds two tables, each under its name; the tables keep their look.
 
   //- ---------------------------------------------------------------- kickers
   Slide(layout="section")
@@ -411,7 +568,9 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     .cols.middle.grow(style="--ar-cols: 3fr 2fr")
       ul
         li(v-for="x in caseStudy" :key="x") {{ x }}
-      Stat.text-lg(:class="v.stat" value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") was 4.1 s
+      .card(v-if="statInCard" :class="statWrapClass")
+        Stat.text-lg(value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") was 4.1 s
+      Stat.text-lg(v-else :class="statClass" value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") was 4.1 s
     Notes
       p B: p.kicker right before the h2 joins the header; the h2 still names the slide. Look: plain, pill, line.
 
@@ -425,12 +584,26 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
   Slide.middle(v-else)
     h2 Three bets for next year
     .cols-3
-      .card(v-for="(b, i) in bets" :key="b.name" :class="v.card")
+      .card(v-for="(b, i) in bets" :key="b.name" :class="cardClass")
         p.kicker(:class="v.kicker") Bet {{ i + 1 }}
         h3 {{ b.name }}
         p.muted {{ b.what }}
     Notes
       p B: a kicker over each card's heading, anywhere it looks the same.
+
+  Slide
+    h2 What a kicker brings
+    .cols-3.top
+      div(v-for="h in heads" :key="h.code")
+        p.kicker(v-if="h.kicker !== undefined" :class="h.kicker") Case study
+        span.badge.accent(v-else-if="h.badge" :class="v.badge") Case study
+        div(v-if="h.rule" class="rule-top" style="--ar-rule-look: short; padding-top: .7em")
+          h3 A faster checkout
+        h3(v-else) A faster checkout
+        p.muted.text-sm
+          code {{ h.code }}
+    Notes
+      p Lab slide, the same in A and B. A kicker, written right before a slide's title, joins the header: it stays out of the slide's name (the jump menu, the presenter view, the notes pages), the title still names the slide. Its looks are text, a pill, a line. A badge or a rule above the title look alike, but in the body: the badge is part of what it is in (in a heading, of the slide's name).
 
   //- ---------------------------------------------------------------- closing
   Slide(layout="cover")
@@ -439,7 +612,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     h1 Choose the defaults
     p.muted Every look on these slides is one class away
     Notes
-      p Closing: each open decision is on the board beside the deck; its dot is the PR's recommendation.
+      p Closing: each open choice is on the board beside the deck; its dot is the recommendation.
 </template>
 
 <script setup>
@@ -448,7 +621,7 @@ import { ProgressBar } from 'araojs'
 import VariantPanel from '../board/VariantPanel.vue'
 import { useVariants } from '../board/variants.js'
 
-// ---- the board: the open decisions, as their PRs left them (the default is the recommendation)
+// ---- the board: the open choices (the default is the recommendation, the dot)
 const decisions = [
   {
     key: 'ab', title: 'Version', primary: true, default: 'b',
@@ -457,39 +630,82 @@ const decisions = [
       { value: 'b', letter: 'B', label: 'with components', hotkey: 'b' },
     ],
   },
-  { key: 'table', title: 'Table', recommended: 'lined', options: ['lined', 'striped', 'boxed', 'minimal'], toggle: { key: 'compact', label: 'compact' } },
-  { key: 'card', title: 'Card', recommended: 'flat', options: ['flat', 'outlined', 'elevated'] },
-  { key: 'badge', title: 'Badge', recommended: 'neutral', options: ['neutral', 'accent', 'outlined'] },
-  { key: 'stat', title: 'Stat', recommended: 'plain', options: ['plain', 'card', 'rule', { value: 'card rule', label: 'card + rule' }] },
-  { key: 'callout', title: 'Callout', recommended: 'rule', options: ['rule', 'filled', 'outlined'] },
-  { key: 'process', title: 'Process', recommended: 'circles', options: ['circles', 'chevrons', 'connected'] },
-  { key: 'compare', title: 'Compare', recommended: 'panels', options: ['panels', 'columns'] },
-  { key: 'kicker', title: 'Kicker', recommended: '', options: [{ value: '', label: 'plain' }, 'pill', 'line'] },
+  { key: 'elevation', title: 'Elevation', hint: '.elevated on tables, cards, Stats, Callouts', recommended: 'on', options: ['off', 'on'] },
+  { key: 'radius', title: 'Radius', hint: '--ar-radius-scale: .35 · the theme’s · 1.8', root: true, recommended: 'theme', options: ['sharp', { value: 'theme', label: 'theme' }, 'round'] },
+  { key: 'rule', title: 'Rule', hint: 'how .rule-* is drawn (--ar-rule-look)', root: true, recommended: 'capsule', options: ['capsule', 'band', 'short'] },
+  { key: 'table', title: 'Table', hint: 'striped: decided', recommended: 'striped', options: ['striped'], toggles: [{ key: 'compact', label: 'compact' }] },
+  { key: 'card', title: 'Card', hint: 'elevated: none = the sheet alone, flat = its fill on it', recommended: 'flat', options: ['flat', { value: '', label: 'none' }, 'outlined'] },
+  { key: 'badge', title: 'Badge style', hint: 'the tone is per use: neutral, accent, success…', recommended: 'soft', options: ['soft', 'solid', 'outlined'], toggles: [{ key: 'badgeDot', label: 'dot', default: true, recommended: true }, { key: 'badgeDepth', label: 'depth', root: true }] },
+  { key: 'stat', title: 'Stat', recommended: 'card rule-top', options: ['plain', 'card', { value: 'card rule-top', label: 'card + rule' }, { value: 'in-card', label: 'inside .card' }] },
+  { key: 'callout', title: 'Callout', hint: 'ring: the Sidevoice alert', recommended: 'tint', options: ['tint', 'ring', 'outlined'], toggles: [{ key: 'calloutRule', label: 'rule', default: true, recommended: true }] },
+  { key: 'calloutIcon', title: 'Callout icon', root: true, recommended: 'centred', options: ['top', 'centred'] },
+  { key: 'process', title: 'Process', recommended: 'circles', options: ['circles', 'chevrons'] },
+  { key: 'compare', title: 'Compare', recommended: 'columns', options: ['columns', 'panels'] },
+  { key: 'kicker', title: 'Kicker', options: [{ value: '', label: 'plain' }, 'pill', 'line'] },
 ]
 const board = useVariants('arao-board:components', decisions)
 const v = board.state
 const plain = computed(() => v.ab === 'a')
 
-// which decisions each slide shows (by its title): the board marks them there and jumps to them
+// the classes the choices make
+const elevated = computed(() => v.elevation === 'on')
+const tableClass = computed(() => [v.table, { compact: v.compact, elevated: elevated.value }])
+const cardClass = computed(() => [v.card, { elevated: elevated.value }])
+const statInCard = computed(() => v.stat === 'in-card')
+const statClass = computed(() => [v.stat === 'plain' ? '' : v.stat, { elevated: elevated.value }])
+// a plain Stat inside a .card: the card is the surface, and has the rule
+const statWrapClass = computed(() => [cardClass.value, 'rule-top'])
+const statSurface = computed(() => v.stat !== 'plain' || elevated.value)
+const calloutClass = computed(() => [v.callout === 'tint' ? '' : v.callout, { 'rule-left': v.calloutRule, elevated: elevated.value }])
+
+// which choices each slide shows (by its title): the board marks them there and jumps to them
 const uses = {
   'Slides that look finished': ['kicker'],
-  'Revenue by region': ['table'],
-  'Which vendor fits': ['table'],
-  'Choose a plan': ['card', 'badge'],
-  'Platform initiatives this half': ['card', 'badge'],
-  'Q3 at a glance': ['stat'],
-  'Platform reliability': ['stat'],
-  'Checkout outage, 14 March': ['callout'],
-  'Before you move to API v2': ['callout'],
-  'The decision': ['callout'],
+  'Revenue by region': ['table', 'elevation', 'radius'],
+  'Which vendor fits': ['table', 'elevation', 'badge'],
+  'Choose a plan': ['card', 'badge', 'elevation', 'radius'],
+  'Platform initiatives this half': ['card', 'badge', 'elevation'],
+  'Every badge': ['badge', 'radius'],
+  'Q3 at a glance': ['stat', 'elevation', 'rule', 'radius'],
+  'Platform reliability': ['stat', 'elevation', 'rule'],
+  'Two numbers for the board': ['stat', 'rule'],
+  'Checkout outage, 14 March': ['callout', 'calloutIcon', 'rule', 'elevation'],
+  'Before you move to API v2': ['callout', 'calloutIcon', 'rule', 'elevation', 'radius'],
+  'The decision': ['callout', 'calloutIcon', 'rule'],
+  'From pilot to everyone': ['process'],
   'How a change ships': ['process'],
-  'Build or buy': ['compare'],
+  'Onboarding in three steps': ['process'],
+  'How a hotfix ships': ['process'],
+  'Build or buy': ['compare', 'card', 'badge'],
   'From one monolith to six services': ['compare'],
+  'Checkout, before and after': ['compare', 'stat'],
+  'Business or Enterprise': ['compare', 'card'],
+  'Q3 against Q4': ['compare', 'table'],
   'Kickers': ['kicker'],
   'Northwind cut checkout time by 40%': ['kicker', 'stat'],
   'Three bets for next year': ['kicker', 'card'],
+  'What a kicker brings': ['kicker', 'badge', 'rule'],
   'Choose the defaults': ['kicker'],
 }
+
+// ---- lab slides
+const tones = [
+  { tone: 'neutral', word: 'Draft' },
+  { tone: 'accent', word: 'New' },
+  { tone: 'success', word: 'Shipped' },
+  { tone: 'warning', word: 'At risk' },
+  { tone: 'danger', word: 'Blocked' },
+]
+const badgeStyles = ['soft', 'solid', 'outlined']
+const badgeGrid = '--ar-cols: 5em repeat(5, minmax(0, 1fr))'
+const heads = [
+  { code: 'p.kicker', kicker: '' },
+  { code: 'p.kicker.pill', kicker: 'pill' },
+  { code: 'p.kicker.line', kicker: 'line' },
+  { code: 'span.badge.accent', badge: true },
+  { code: '.rule-top (short)', rule: true },
+  { code: 'h3 alone' },
+]
 
 // ---- the content, the same in A and B
 const quarters = ['Q1', 'Q2', 'Q3', 'Q4']
@@ -520,9 +736,9 @@ const plans = [
 
 // icon names written out here, so the Vite plugin finds and builds them in
 const initiatives = [
-  { icon: 'lucide:key-round', name: 'Single sign-on', what: 'Every internal tool behind one login', status: 'Shipped' },
-  { icon: 'lucide:gauge', name: 'Faster builds', what: 'From 14 to 4 minutes a pipeline', status: 'In progress' },
-  { icon: 'lucide:shield-check', name: 'SOC 2 Type II', what: 'The audit window opens in March', status: 'Planned' },
+  { icon: 'lucide:key-round', name: 'Single sign-on', what: 'Every internal tool behind one login', status: 'Shipped', tone: 'success' },
+  { icon: 'lucide:gauge', name: 'Faster builds', what: 'From 14 to 4 minutes a pipeline', status: 'In progress', tone: 'accent' },
+  { icon: 'lucide:shield-check', name: 'SOC 2 Type II', what: 'The audit window opens in March', status: 'Planned', tone: 'neutral' },
 ]
 
 const kpis = [
@@ -536,6 +752,14 @@ const reliability = [
   { value: '48', label: 'Deploys a day', delta: '+31' },
   { value: '18', unit: 'min', label: 'Time to restore', delta: '−9 min', good: 'down' },
 ]
+const pair = [
+  { value: '€2.1M', label: 'Saved this year', delta: '+€0.6M', caption: 'vs plan' },
+  { value: '4.6', unit: '/5', label: 'Customer satisfaction', delta: '+0.3', caption: 'vs last year' },
+]
+const checkout = [
+  { value: '4.1', unit: 's', label: 'Checkout time, p50', caption: 'March' },
+  { value: '2.5', unit: 's', label: 'Checkout time, p50', delta: '−40%', caption: 'June' },
+]
 
 const outage = [
   'A config flag turned off card payments in two regions',
@@ -548,6 +772,20 @@ const roadmap = [
   { when: 'Q2', what: 'Write to both stores', state: 'done' },
   { when: 'Q3', what: 'Move reads over', state: 'current' },
   { when: 'Q4', what: 'Switch the old store off' },
+]
+const rollout = [
+  { when: 'Q1', what: 'Pilot with one team', state: 'done' },
+  { when: 'Q2', what: 'Every product team', state: 'current' },
+  { when: 'Q3', what: 'The whole company' },
+]
+const onboarding = [
+  { name: 'Sign', what: 'The contract, in a day' },
+  { name: 'Set up', what: 'Accounts and laptop, in two' },
+  { name: 'Ship', what: 'A first change, in week one' },
+]
+const hotfix = [
+  { name: 'Patch', what: 'One reviewer, tests green' },
+  { name: 'Release', what: 'Straight out, behind a flag' },
 ]
 const pipeline = [
   { name: 'Plan', what: 'Scoped in one ticket' },
@@ -565,6 +803,10 @@ const minutes = [
 
 const build = { pros: ['Fits our process exactly', 'No licence to renew'], cons: ['Six months to a first release', 'Two engineers to run it'] }
 const buy = { pros: ['Live next quarter', 'Support and SLA included'], cons: ['€40k a year in licences', 'Their roadmap, not ours'] }
+const halfTables = [
+  { name: 'Q3', rows: [['Americas', '6.9'], ['EMEA', '5.1'], ['APAC', '2.3']] },
+  { name: 'Q4', rows: [['Americas', '7.7'], ['EMEA', '5.8'], ['APAC', '2.9']] },
+]
 const today = ['A release every two weeks', 'One failure stops everything', 'Scale all of it, or nothing']
 const target = ['Each team ships when ready', 'A failure stays in its service', 'Scale only what is busy']
 
@@ -575,3 +817,16 @@ const bets = [
   { name: 'Faster onboarding', what: 'Productive in a week, not a month' },
 ]
 </script>
+
+<style>
+/* the board's choices that are a token for every slide (VariantPanel writes data-vb-<key> on
+   <html>): over the defaults (tokens.css, at :where(:root)), under any theme that sets them */
+:root[data-vb-radius="sharp"] { --ar-radius-scale: .35; }
+:root[data-vb-radius="round"] { --ar-radius-scale: 1.8; }
+:root[data-vb-rule="band"] { --ar-rule-look: band; }
+:root[data-vb-rule="short"] { --ar-rule-look: short; }
+:root[data-vb-badgedepth="true"] {
+  --ar-badge-shadow: inset 0 .08em 0 rgb(255 255 255 / .3), inset 0 -.08em 0 rgb(0 0 0 / .12), 0 .06em .16em rgb(0 0 0 / .2);
+}
+:root[data-vb-callouticon="centred"] { --ar-callout-icon-align: center; }
+</style>

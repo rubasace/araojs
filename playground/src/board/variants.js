@@ -2,13 +2,14 @@
 // as one reactive object a deck binds into its classes and attributes.
 //   const board = useVariants('arao-board:components', [
 //     { key: 'ab', options: ['a', 'b'], default: 'b' },
-//     { key: 'table', options: ['lined', 'striped'], toggle: { key: 'compact' } },
+//     { key: 'table', options: ['lined', 'striped'], toggles: [{ key: 'compact' }] },
 //   ])
 //   const v = board.state      →  table(:class="[v.table, { compact: v.compact }]")
 // It returns { state, defaults, reset }: the reactive choices, their defaults, and a function
 // that puts every one back to its default.
 // Each decision's value is one of its options (a string, or { value, label }); its default is
-// `default`, else `recommended`, else its first option; a toggle is a boolean, false by default.
+// `default`, else `recommended`, else its first option; a toggle (`toggles`, or one `toggle`) is a
+// boolean, its `default` or false.
 // Saved to localStorage on every change and read back on load, so a reload, the presenter window
 // and a PDF printed from this browser (?export) wear the same choices; another window of the same
 // browser that changes them is followed (the storage event). A saved value that is no longer one
@@ -17,12 +18,14 @@ import { getCurrentScope, onScopeDispose, reactive, watch } from 'vue'
 
 export const optionValue = (o) => (typeof o === 'object' ? o.value : o)
 
+export const togglesOf = (d) => d.toggles ?? (d.toggle ? [d.toggle] : [])
+
 export function defaultsOf(decisions) {
   const out = {}
   for (const d of decisions) {
     const values = d.options.map(optionValue)
     out[d.key] = d.default ?? d.recommended ?? values[0]
-    if (d.toggle) out[d.toggle.key] = false
+    for (const t of togglesOf(d)) out[t.key] = t.default ?? false
   }
   return out
 }
@@ -32,7 +35,7 @@ export function useVariants(storageKey, decisions) {
   const valid = (key, value) => {
     const d = decisions.find((x) => x.key === key)
     if (d) return d.options.map(optionValue).includes(value)
-    return decisions.some((x) => x.toggle?.key === key) && typeof value === 'boolean'
+    return decisions.some((x) => togglesOf(x).some((t) => t.key === key)) && typeof value === 'boolean'
   }
   const read = () => {
     let saved = {}

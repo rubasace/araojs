@@ -40,9 +40,10 @@
  *                   between them
  * @param columns    the options' widths, left to right, as CSS grid columns (default one equal
  *                   column each)
- * @param gap        the space between them, a length (default `--ar-gap-md`; `--ar-gap-lg` in
- *                   `columns`); not a percentage: the marker and the line, placed from an
- *                   option, would read it as a share of the option's width, not of the body's
+ * @param gap        the space between them, a length (default `--ar-gap-lg`; 1.5 times it in
+ *                   `columns`, room for the marker on the line); not a percentage: the
+ *                   marker and the line, placed from an option, would read it as a share of
+ *                   the option's width, not of the body's
  * @param divider    in `columns`, the line between them, as a CSS border (default a hairline in
  *                   the text colour, faint; `none` for none)
  * @param marker     a sign between two options, in a disc: a CSS string, quotes written
@@ -95,8 +96,8 @@
 @property --_ar-compare-em { syntax: '<length>'; inherits: true; initial-value: 0; }
 :where(.layout-compare) {
   --_ar-compare-columns: var(--ar-layout-compare-columns, none);
-  --_ar-compare-gap-panels: var(--ar-layout-compare-gap, var(--ar-gap-md));
-  --_ar-compare-gap-columns: var(--ar-layout-compare-gap, var(--ar-gap-lg));
+  --_ar-compare-gap-panels: var(--ar-layout-compare-gap, var(--ar-gap-lg));
+  --_ar-compare-gap-columns: var(--ar-layout-compare-gap, calc(var(--ar-gap-lg) * 1.5));
   --_ar-compare-divider: var(--ar-layout-compare-divider, .05em solid color-mix(in srgb, currentColor 22%, transparent));
   --_ar-compare-marker: var(--ar-layout-compare-marker, none);
   --_ar-compare-accent: var(--ar-layout-compare-accent, var(--ar-accent));
@@ -114,7 +115,7 @@
 .layout-compare > .ar-body {
   --_ar-compare-gap: calc(var(--_ar-compare-gap-panels) * var(--_ar-zoom, 1));
   --_ar-compare-fill: color-mix(in srgb, currentColor 6%, transparent);
-  --_ar-compare-radius: calc(var(--ar-radius) * 2);
+  --_ar-compare-radius: var(--_ar-radius-surface);
   --_ar-compare-pad-x: .9;
   --_ar-compare-pad-y: .85;
   --_ar-compare-edge: .08;
@@ -175,8 +176,9 @@
    option's name starts at the same height, label or not. Outlined on the backdrop (the slide's
    background) on any option, on the accent on the recommended one. A .badge it starts with
    (utilities.css) is placed the same, in its own fill, size and colour (the badge's, !important):
-   span.badge.accent on the recommended one is its accent label */
-.layout-compare > .ar-body > :not([hidden]) > :is(small, .badge):first-child {
+   span.badge.accent on the recommended one is its accent label. Not in an option that is a card
+   (utilities.css: .card): a card draws its own box, and its badge stays its own, in its flow */
+.layout-compare > .ar-body > :not([hidden], .card) > :is(small, .badge):first-child {
   position: absolute; z-index: 1;
   top: calc(var(--_ar-compare-em) * var(--_ar-compare-band) / -2);
   left: calc(var(--_ar-compare-em) * var(--_ar-compare-pad-x));
@@ -242,6 +244,8 @@
     --_ar-compare-edge: 0;
   }
   .layout-compare > .ar-body > :not([hidden]) { padding-bottom: 0; }
+  /* no band across a column: the recommended one is its name in the accent and its label */
+  .layout-compare > .ar-body > .recommended:not([hidden]) { border-color: transparent; }
   .layout-compare > .ar-body > :nth-child(n + 2 of :not([hidden], .ar-step-collapsed))::after {
     content: "";
     position: absolute;

@@ -28,10 +28,12 @@
        ar-callout-inner                its icon beside its content
        ar-callout-icon                 the icon, in its colour
        ar-callout-content              its title (ar-callout-title) and the default slot
-     Its look is a class on it: none (or rule) a rule down its side, faintly tinted; filled a
-     stronger tint, no rule; outlined a border, no tint. With rule, filled and outlined keep their
-     tint or their border and add the rule on its side. In development it warns about a type it
-     does not know (and draws a note), once per page. -->
+     Its look is a class on it: none a faint tint of its colour; filled a stronger tint; outlined a
+     border, no tint; ring a tint and a hairline ring in its colour, its title in the text colour.
+     With any of them, the shared modifiers (utilities.css): elevated, on a sheet with a shadow;
+     rule-left (or another side), a bar in its colour, inside its rounded corners. Its icon sits on
+     its first line, or in the middle of its height (--ar-callout-icon-align). In development it
+     warns about a type it does not know (and draws a note), once per page. -->
 <template>
   <div :class="['ar-callout', `ar-callout-${kind}`]">
     <span class="ar-callout-kind" :lang="lang" v-if="!titleSaysIt">{{ word }}</span>
@@ -115,16 +117,16 @@ if (import.meta.env.DEV) watchEffect(() => {
    what they are on (its icon is 1.1em wide and a line tall, no px). Tokens (tokens.css), each
    with its default (a theme sets them, the project's :root, a slide or one Callout in its style):
      --ar-callout-note          a note's colour (--ar-muted)
-     --ar-callout-tip           a tip's (a green mixed with the text colour)
+     --ar-callout-tip           a tip's (--ar-success)
      --ar-callout-key           a key's (--ar-accent mixed with the text colour)
-     --ar-callout-warning       a warning's (an amber mixed with the text colour)
-     --ar-callout-danger        a danger's (a red mixed with the text colour)
+     --ar-callout-warning       a warning's (--ar-warning)
+     --ar-callout-danger        a danger's (--ar-danger)
      --ar-callout-pad           its padding (.55em .8em)
-     --ar-callout-radius        its corners (2 x --ar-radius; the rule's side square)
-     --ar-callout-tint          how much of its colour fills it, with the rule (7%)
+     --ar-callout-radius        its corners (a surface's: 2 x --ar-radius x --ar-radius-scale)
+     --ar-callout-tint          how much of its colour fills it (7%)
      --ar-callout-fill          … in Callout.filled (12%)
-     --ar-callout-rule-width    the rule down its side (.14em)
-     --ar-callout-border-width  Callout.outlined's border (.05em)
+     --ar-callout-border-width  Callout.outlined's border, Callout.ring's ring (.05em)
+     --ar-callout-icon-align    its icon on its first line (start) or in its middle (center)
    A type's colour is its rule or border, its icon, its title, and its tint (that colour over
    transparent, so it reads on any background); its text keeps the text colour around it. The
    colours that are other tokens are read through a private --_ar-callout-… (tokens.css), and the
@@ -144,31 +146,36 @@ if (import.meta.env.DEV) watchEffect(() => {
    so the box may be laid out as a layout lays out its blocks (a flex column) and still look the
    same; and its display is not !important, so v-step.collapse still hides it. */
 .ar-slide .ar-callout-note { --_ar-callout: var(--_ar-callout-note); }
-.ar-slide .ar-callout-tip { --_ar-callout: var(--ar-callout-tip); }
+.ar-slide .ar-callout-tip { --_ar-callout: var(--_ar-callout-tip); }
 .ar-slide .ar-callout-key { --_ar-callout: var(--_ar-callout-key); }
-.ar-slide .ar-callout-warning { --_ar-callout: var(--ar-callout-warning); }
-.ar-slide .ar-callout-danger { --_ar-callout: var(--ar-callout-danger); }
+.ar-slide .ar-callout-warning { --_ar-callout: var(--_ar-callout-warning); }
+.ar-slide .ar-callout-danger { --_ar-callout: var(--_ar-callout-danger); }
 
+/* its box: its tint (--_ar-callout-tinted) over the sheet .elevated gives it, its ring (Callout.ring)
+   and the shadow .elevated gives it (--_ar-sheet, --_ar-lift: utilities.css, Elevation). What a
+   rule on it reads (utilities.css, Rules): its colour, its edge, its corners, its padding */
 :where(.ar-slide .ar-callout) { margin: 0 0 .6em; }
 .ar-slide .ar-callout {
+  --_ar-callout-tinted: color-mix(in srgb, var(--_ar-callout) var(--ar-callout-tint), transparent);
+  --_ar-rule: var(--_ar-callout);
+  --_ar-rule-edge: var(--ar-callout-border-width);
+  --_ar-rule-radius: var(--_ar-callout-radius);
+  --_ar-rule-from: .55em; --_ar-rule-start: .8em;
   position: relative;
   box-sizing: border-box; min-width: 0;
   line-height: 1.35;
   padding: var(--ar-callout-pad) !important;
   border: var(--ar-callout-border-width) solid transparent !important;
   border-radius: var(--_ar-callout-radius) !important;
-  background: color-mix(in srgb, var(--_ar-callout) var(--ar-callout-tint), transparent) !important;
+  background: linear-gradient(var(--_ar-callout-tinted), var(--_ar-callout-tinted)) var(--_ar-sheet, transparent) !important;
+  box-shadow: var(--_ar-callout-ring, 0 0 #0000), var(--_ar-lift, 0 0 #0000) !important;
 }
-/* the looks: the rule down its side (none of the others, or rule), its corners there square;
-   filled, a stronger tint; outlined, a border and no tint; outlined with rule, both */
-.ar-slide .ar-callout:not(.filled, .outlined), .ar-slide .ar-callout.rule {
-  border-inline-start: var(--ar-callout-rule-width) solid var(--_ar-callout) !important;
-  border-start-start-radius: 0 !important;
-  border-end-start-radius: 0 !important;
-}
-.ar-slide .ar-callout.filled { background: color-mix(in srgb, var(--_ar-callout) var(--ar-callout-fill), transparent) !important; }
-.ar-slide .ar-callout.outlined { border-color: var(--_ar-callout) !important; background: none !important; }
-.ar-slide .ar-callout.outlined.rule { border-inline-start: var(--ar-callout-rule-width) solid var(--_ar-callout) !important; }
+/* the looks: filled, a stronger tint; outlined, a border and no tint; ring, the tint and a
+   hairline ring of its colour, its title in the text colour */
+.ar-slide .ar-callout.filled { --_ar-callout-tinted: color-mix(in srgb, var(--_ar-callout) var(--ar-callout-fill), transparent); }
+.ar-slide .ar-callout.outlined { --_ar-callout-tinted: transparent; border-color: var(--_ar-callout) !important; }
+.ar-slide .ar-callout.ring { --_ar-callout-ring: inset 0 0 0 var(--ar-callout-border-width) color-mix(in srgb, var(--_ar-callout) 35%, transparent); }
+.ar-slide .ar-callout.ring .ar-callout-title { color: inherit; }
 
 /* its type's word: there for a screen reader and the PDF's text, not to see */
 .ar-slide .ar-callout-kind {
@@ -177,15 +184,15 @@ if (import.meta.env.DEV) watchEffect(() => {
   overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 
-/* its icon beside its content, its text from the start whatever the block's alignment (a centred
-   slide, a block of grid) */
+/* its icon beside its content, on its first line or in its middle (--ar-callout-icon-align), its
+   text from the start whatever the block's alignment (a centred slide, a block of grid) */
 .ar-slide .ar-callout-inner {
-  display: flex; align-items: flex-start; gap: .5em;
+  display: flex; align-items: var(--ar-callout-icon-align); gap: .5em;
   align-self: stretch;
   text-align: start;
 }
-/* the icon, in its colour, as tall as a line and centred on the first one (the title's, or the
-   text's) */
+/* the icon, in its colour, as tall as a line: centred on the first one (the title's, or the
+   text's), or on the middle of the content */
 .ar-slide .ar-callout-icon {
   flex: none;
   width: 1.1em; height: 1lh;

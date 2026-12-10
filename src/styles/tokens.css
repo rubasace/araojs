@@ -65,7 +65,24 @@
   --ar-text-xlarge: 1.6em;           /* .text-xl */
   --ar-title: 96px;                  /* the type scale: h1; h2 .6x; the slide title .6x, its subtitle
                                         .45x (the cover's and the section's title: layouts/) */
-  --ar-radius: 4px;                  /* Img rounded, the missing-picture box */
+  --ar-radius: 4px;                  /* Img rounded, the missing-picture box; twice it, the corners
+                                        of every surface (below: --_ar-radius-surface) */
+  --ar-radius-scale: 1;              /* how round the components are, a factor on the radii they
+                                        take from --ar-radius (a card, a table, a Stat, a Callout,
+                                        compare's panels, a process's cards: 2x) and on a pill's
+                                        (a badge, a kicker's pill: 1em): 0 square, 1 as the theme
+                                        says, 2 twice as round (a pill stays a pill) */
+  --ar-success: color-mix(in oklab, #1f7a4d 68%, currentColor);
+                                     /* good news (a tip, a change for the better, a success
+                                        badge): a green mixed with the text colour, so it is dark on
+                                        a light slide and light on a dark one (a section sets the
+                                        components' to its text colour: layouts/section.css) */
+  --ar-warning: color-mix(in oklab, #b86e00 68%, currentColor);
+                                     /* a caution (a warning, a warning badge): an amber, mixed the
+                                        same way */
+  --ar-danger: color-mix(in oklab, #c0282d 68%, currentColor);
+                                     /* bad news (a danger, a change for the worse, a danger
+                                        badge): a red, mixed the same way */
   --ar-placeholder: currentColor;    /* the missing picture or icon box (the text colour where drawn) */
 
   /* ---- the slide: spacing ---- */
@@ -99,11 +116,10 @@
   --ar-kicker-case: uppercase;       /* its text-transform: uppercase | none | capitalize */
   --ar-kicker-tracking: .12em;       /* its letter-spacing */
   --ar-kicker-gap: .5em;             /* under it, above the title (em: its own size) */
-  --ar-kicker-radius: 1em;           /* .pill's corners: more than half its height, round */
   --ar-kicker-line-width: 1.6em;     /* .line's rule: its length (em: the kicker's size) */
   --ar-kicker-pill-bg: color-mix(in srgb, currentColor 12%, transparent); /* .pill's fill: its text's colour, light */
   --ar-kicker-line-color: currentColor; /* .line's rule: its text's colour */
-  /* --ar-kicker-color, --ar-kicker-pill-color: below */
+  /* --ar-kicker-color, --ar-kicker-pill-color, --ar-kicker-radius: below */
   --ar-footer-height: 88px;
   --ar-footer-size: 24px;
   --ar-footer-align: space-between;
@@ -176,18 +192,12 @@
                                         on it, Slide.fit and the scales size it with the rest) */
   --ar-stat-value-color: currentColor;   /* the figure's colour */
   --ar-stat-label-color: currentColor;   /* the label's, under it */
-  --ar-stat-good: color-mix(in oklab, #1a7f37 70%, currentColor);
-                                     /* a change for the better: a green mixed with the text
-                                        colour, so it is dark on a light slide and light on a dark
-                                        one (a section sets the text colour: layouts/section.css) */
-  --ar-stat-bad: color-mix(in oklab, #cf222e 70%, currentColor);
-                                     /* a change for the worse: a red, mixed the same way */
   --ar-stat-card-pad: .75em .9em;    /* Stat.card's padding (em: of its text) */
   --ar-stat-card-bg: color-mix(in srgb, currentColor 6%, transparent);
                                      /* Stat.card's fill: its text colour, faint, so it reads on
                                         any background, a section's too */
-  --ar-stat-rule-width: .12em;       /* Stat.rule's line, over it: its thickness (em: of its text) */
-  /* --ar-stat-neutral, --ar-stat-card-radius, --ar-stat-rule-color: below */
+  /* --ar-stat-good, --ar-stat-bad, --ar-stat-neutral, --ar-stat-card-radius,
+     --ar-stat-rule-color: below */
 
   /* ---- addons ---- */
   --ar-progress-height: 8px;         /* ProgressBar */
@@ -202,39 +212,38 @@
                                         so it reads on any background, a section's too */
   --ar-card-border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
                                      /* .card.outlined's edge, a CSS border */
-  --ar-card-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 16px 22px -16px rgba(0, 0, 0, .4);
-                                     /* .card.elevated's shadow: below it, hardly to its sides (a
-                                        blur little more than the spread it is pulled in by), so
-                                        that a box around it that clips its sides (a column, a side
-                                        of split) cuts nothing that shows */
-  /* --ar-card-radius, --ar-card-surface, --ar-card-accent, --ar-card-accent-bg,
-     --ar-card-accent-border: below */
+  /* --ar-card-radius, --ar-card-accent, --ar-card-accent-bg, --ar-card-accent-border: below */
   --ar-badge-size: .65em;            /* a badge's text (em: of the text around it, a heading's in
                                         a heading) */
   --ar-badge-pad: .1em .6em;         /* its padding (em: of its own text) */
-  --ar-badge-radius: 1em;            /* its corners: more than half its height, a pill */
-  --ar-badge-bg: color-mix(in srgb, currentColor 14%, transparent);
-                                     /* .badge's fill: its text colour, light */
-  /* --ar-badge-accent, --ar-badge-accent-color: below */
+  --ar-badge-tint: 14%;              /* how much of its tone fills a soft badge (the default style) */
+  --ar-badge-shadow: none;           /* its depth, a CSS box-shadow: none, flat (or an inner
+                                        highlight over an inner shade, in em of its text) */
+  /* --ar-badge-radius, --ar-badge-accent, --ar-badge-accent-color: below */
+
+  /* ---- elevation and rules, shared by cards, tables, Stats and Callouts (utilities.css:
+     .elevated, .rule-top, .rule-right, .rule-bottom, .rule-left) ---- */
+  --ar-elevated-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 16px 22px -16px rgba(0, 0, 0, .4);
+                                     /* .elevated's shadow: below it, hardly to its sides (a blur
+                                        little more than the spread it is pulled in by), so that a
+                                        box around it that clips its sides (a column, a side of
+                                        split) cuts nothing that shows */
+  --ar-rule-width: .22em;            /* a rule's thickness (em: of the text of what it is on) */
+  --ar-rule-look: capsule;           /* how a rule is drawn: capsule, a rounded bar inset from the
+                                        corners; band, the whole side, its ends cut by the rounded
+                                        corners; short, a short rounded bar at the side's start */
+  /* --ar-elevated-surface, --ar-rule-color: below */
 
   /* ---- callouts (Callout.vue): a boxed note, one colour per type ---- */
-  --ar-callout-tip: color-mix(in oklab, #1f7a4d 68%, currentColor);
-                                     /* a tip's colour (its rule or border, its icon, its title, its
-                                        tint): a green mixed with the text colour, so it is dark on
-                                        a light slide and light on a dark one (a section sets them
-                                        all to its text colour: layouts/section.css) */
-  --ar-callout-warning: color-mix(in oklab, #b86e00 68%, currentColor);
-                                     /* a warning's: an amber, mixed the same way */
-  --ar-callout-danger: color-mix(in oklab, #c0282d 68%, currentColor);
-                                     /* a danger's: a red, mixed the same way */
   --ar-callout-pad: .55em .8em;      /* its padding (em: of its text, so Slide.fit, the scales and a
                                         text-* class on it size it with the rest) */
-  --ar-callout-tint: 7%;             /* how much of its colour fills it, in its default look (the
-                                        rule down its side) */
+  --ar-callout-tint: 7%;             /* how much of its colour fills it, in its default look */
   --ar-callout-fill: 12%;            /* … in Callout.filled */
-  --ar-callout-rule-width: .14em;    /* the rule down its side (its default look, Callout.rule) */
-  --ar-callout-border-width: .05em;  /* Callout.outlined's border */
-  /* --ar-callout-note, --ar-callout-key, --ar-callout-radius: below */
+  --ar-callout-border-width: .05em;  /* Callout.outlined's border, Callout.ring's ring */
+  --ar-callout-icon-align: start;    /* its icon beside its content: start, on its first line;
+                                        center, in the middle of its height */
+  /* --ar-callout-note, --ar-callout-tip, --ar-callout-key, --ar-callout-warning,
+     --ar-callout-danger, --ar-callout-radius: below */
 
   /* ---- the deck's own interface, outside the canvas, in window px ---- */
   --ar-ui-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -371,12 +380,13 @@
                      header's colour
        stripe        every other body row of table.striped: the text colour at 5 %
        surface       the card of table.boxed: the text colour at 5 % over --ar-bg
+       radius        table.boxed's and table.elevated's corners: below
        highlight     a highlighted row, column or cell (.highlight, table.highlight-<n>): the
                      accent at 13 %
        highlight-color   a highlighted column's header: --ar-accent
        yes, no, partial   the marks of td.yes (--ar-accent), td.no (--ar-muted), td.partial
                      (--ar-accent)
-     --ar-callout-note, --ar-callout-key, --ar-callout-radius: a Callout's (Callout.vue) */
+     --ar-callout-*: a Callout's (Callout.vue): below */
 :where(*) {
   --_ar-footer-color: var(--ar-footer-color, var(--ar-muted));
   --_ar-table-border: var(--ar-table-border, 1px solid color-mix(in srgb, var(--ar-fg) 16%, transparent));
@@ -393,11 +403,15 @@
   --_ar-code-hl-line: var(--ar-code-hl-bg, color-mix(in srgb, var(--_ar-code-hl) 14%, transparent));
   --_ar-code-hl-word: var(--ar-code-hl-bg, color-mix(in srgb, var(--_ar-code-hl) 22%, transparent));
   --_ar-controls-accent: var(--ar-controls-accent, var(--ar-accent));
-  /* a Stat's (Stat.vue): a change that is neither better nor worse (flat, no trend, good="none"):
-     --ar-muted; Stat.card's corners: --ar-radius x 2; Stat.rule's line: --ar-accent (on a section,
-     its text colour: layouts/section.css) */
+  /* the corners of every surface: --ar-radius x 2, times --ar-radius-scale */
+  --_ar-radius-surface: calc(var(--ar-radius) * 2 * var(--ar-radius-scale));
+  /* a Stat's (Stat.vue): a change for the better, --ar-success; for the worse, --ar-danger; one
+     that is neither (flat, no trend, good="none"), --ar-muted; Stat.card's corners, a surface's;
+     its rule, --ar-accent (on a section, its text colour: layouts/section.css) */
+  --_ar-stat-good: var(--ar-stat-good, var(--ar-success));
+  --_ar-stat-bad: var(--ar-stat-bad, var(--ar-danger));
   --_ar-stat-neutral: var(--ar-stat-neutral, var(--ar-muted));
-  --_ar-stat-card-radius: var(--ar-stat-card-radius, calc(var(--ar-radius) * 2));
+  --_ar-stat-card-radius: var(--ar-stat-card-radius, var(--_ar-radius-surface));
   --_ar-stat-rule-color: var(--ar-stat-rule-color, var(--ar-accent));
   --_ar-title-size: var(--ar-title-size, calc(var(--ar-title) * .6));
   --_ar-title-color: var(--ar-title-color, var(--ar-accent));
@@ -416,13 +430,13 @@
                                     background)
        --ar-process-upcoming-color  the steps still to come: their text, number and hollow marker:
                                     --ar-muted
-       --ar-process-radius          process.connected's cards: their corners, --ar-radius x 2 */
+       --ar-process-radius          process.connected's cards: their corners, a surface's */
   --_ar-timeline-color: var(--ar-timeline-color, var(--ar-accent));
   --_ar-timeline-upcoming: var(--ar-timeline-upcoming-color, var(--ar-muted));
   --_ar-process-color: var(--ar-process-color, var(--ar-accent));
   --_ar-process-number: var(--ar-process-number-color, var(--ar-accent-fg));
   --_ar-process-upcoming: var(--ar-process-upcoming-color, var(--ar-muted));
-  --_ar-process-radius: var(--ar-process-radius, calc(var(--ar-radius) * 2));
+  --_ar-process-radius: var(--ar-process-radius, var(--_ar-radius-surface));
 
   /* the kicker (utilities.css): its colour, the accent (on a section and an overlay, the slide's
      text colour: their layouts); on its .pill, that colour a shade toward the text around it
@@ -431,12 +445,11 @@
      and an overlay, their text colour as it is */
   --_ar-kicker-color: var(--ar-kicker-color, var(--ar-accent));
   --_ar-kicker-pill-color: var(--ar-kicker-pill-color, color-mix(in srgb, var(--_ar-kicker-color) 70%, currentColor));
+  /* its pill's corners: 1em, more than half its height, round (times --ar-radius-scale) */
+  --_ar-kicker-radius: var(--ar-kicker-radius, calc(1em * var(--ar-radius-scale)));
   --_ar-highlight: var(--ar-highlight, color-mix(in srgb, var(--ar-accent) 25%, transparent));
   /* cards and badges (utilities.css):
-       --ar-card-radius         a card's corners: --ar-radius x 2
-       --ar-card-surface        .card.elevated's fill: --ar-bg a step lighter (its text is --ar-fg):
-                                oklch lightness + .05 (below), or where a browser cannot make a
-                                colour from another, --ar-bg with 8 % white
+       --ar-card-radius         a card's corners: a surface's
        --ar-card-accent         a card's accent: the Icon first in it, an accent card's heading,
                                 and the two below: --ar-accent (on a section, its text colour:
                                 layouts/section.css)
@@ -444,22 +457,39 @@
        --ar-card-accent-border  its edge, a CSS border: 2px of --ar-card-accent
        --ar-badge-accent        .badge.accent's fill, .badge.outlined.accent's edge and text:
                                 --ar-accent (on a section, its text colour)
-       --ar-badge-accent-color  .badge.accent's text, on --ar-badge-accent: --ar-accent-fg (on a
-                                section, its background) */
-  --_ar-card-radius: var(--ar-card-radius, calc(var(--ar-radius) * 2));
-  --_ar-card-surface: var(--ar-card-surface, color-mix(in oklab, var(--ar-bg), #fff 8%));
+       --ar-badge-accent-color  .badge.accent.solid's text, on --ar-badge-accent: --ar-accent-fg
+                                (on a section, its background)
+       --ar-badge-radius        a badge's corners: 1em, more than half its height, a pill (times
+                                --ar-radius-scale) */
+  --_ar-card-radius: var(--ar-card-radius, var(--_ar-radius-surface));
   --_ar-card-accent: var(--ar-card-accent, var(--ar-accent));
   --_ar-card-accent-bg: var(--ar-card-accent-bg, color-mix(in srgb, var(--_ar-card-accent) 12%, transparent));
   --_ar-card-accent-border: var(--ar-card-accent-border, 2px solid var(--_ar-card-accent));
   --_ar-badge-accent: var(--ar-badge-accent, var(--ar-accent));
   --_ar-badge-accent-color: var(--ar-badge-accent-color, var(--ar-accent-fg));
+  --_ar-badge-radius: var(--ar-badge-radius, calc(1em * var(--ar-radius-scale)));
+  /* elevation and rules (utilities.css):
+       --ar-elevated-surface  .elevated's sheet: --ar-bg a step lighter (its text is --ar-fg):
+                              oklch lightness + .05 (below), or where a browser cannot make a
+                              colour from another, --ar-bg with 8 % white
+       --ar-rule-color        a rule's colour: --ar-accent (a Callout's, its type's; a Stat's,
+                              --ar-stat-rule-color; a card's, its accent; on a section, its text
+                              colour) */
+  --_ar-elevated-surface: var(--ar-elevated-surface, color-mix(in oklab, var(--ar-bg), #fff 8%));
+  --_ar-rule-color: var(--ar-rule-color, var(--ar-accent));
+  /* a table's corners, table.boxed's and table.elevated's: a surface's */
+  --_ar-table-radius: var(--ar-table-radius, var(--_ar-radius-surface));
 
-  /* a Callout's (Callout.vue): a note's colour, --ar-muted; a key's, --ar-accent mixed with the
-     text colour (the accent alone is under 4.5:1 on some themes' backgrounds, for its title); its
-     corners, --ar-radius x 2. On a section, both are its text colour (layouts/section.css) */
+  /* a Callout's (Callout.vue): a note's colour, --ar-muted; a tip's, --ar-success; a key's,
+     --ar-accent mixed with the text colour (the accent alone is under 4.5:1 on some themes'
+     backgrounds, for its title); a warning's, --ar-warning; a danger's, --ar-danger; its corners,
+     a surface's. On a section, every type's is its text colour (layouts/section.css) */
   --_ar-callout-note: var(--ar-callout-note, color-mix(in oklab, var(--ar-muted) 80%, currentColor));
+  --_ar-callout-tip: var(--ar-callout-tip, var(--ar-success));
   --_ar-callout-key: var(--ar-callout-key, color-mix(in oklab, var(--ar-accent) 70%, currentColor));
-  --_ar-callout-radius: var(--ar-callout-radius, calc(var(--ar-radius) * 2));
+  --_ar-callout-warning: var(--ar-callout-warning, var(--ar-warning));
+  --_ar-callout-danger: var(--ar-callout-danger, var(--ar-danger));
+  --_ar-callout-radius: var(--ar-callout-radius, var(--_ar-radius-surface));
 }
 /* docked in the presenter view, the controls sit in no theme, so they have no accent to take:
    their accent defaults to their text colour. On them and inside them (each element resolves
@@ -468,9 +498,9 @@
 :where(.ar-controls.docked, .ar-controls.docked *) {
   --_ar-controls-accent: var(--ar-controls-accent, var(--ar-controls-fg));
 }
-/* --ar-card-surface's default where a browser makes a colour from another (relative colours):
+/* --ar-elevated-surface's default where a browser makes a colour from another (relative colours):
    the lightness of --ar-bg a step up in oklch, the same step on a light background and on a dark
    one (the mix with white above, for the browsers that cannot, steps a dark one up more) */
 @supports (color: oklch(from red l c h)) {
-  :where(*) { --_ar-card-surface: var(--ar-card-surface, oklch(from var(--ar-bg) calc(l + .05) c h)); }
+  :where(*) { --_ar-elevated-surface: var(--ar-elevated-surface, oklch(from var(--ar-bg) calc(l + .05) c h)); }
 }
