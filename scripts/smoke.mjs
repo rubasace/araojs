@@ -83,12 +83,14 @@
 //   4c. the slides of the deck, under both servers, on the playground's deck: a slide of the
 //      project's own (src/slides/WrappedSlide.vue, a component wrapping Slide) is a slide like the
 //      others: in its place, its heading its header's title and its name in the jump list, its
-//      two steps walked, a page per step in the export; and Agenda lists the deck's sections,
-//      each done, current (aria-current) or upcoming as seen from its slide (the current one the
-//      last section at or before it: none before the first section, the second after the
-//      second), in the audience view, the presenter view (its slide and the preview's copy) and
-//      the export's book, each with its own look on a slide of the default layout (its CSS, in
-//      the package's arao.css); on the sixth deck, an Agenda on its first slide, none current,
+//      two steps walked, a page per step in the export; a p.kicker right before a title is in the
+//      header with it, above it, and the title names the slide, not the kicker, while the cover,
+//      which starts with its .bar, has no header (its .bar in the body); and Agenda lists the
+//      deck's sections, each done, current (aria-current) or upcoming as seen from its slide (the
+//      current one the last section at or before it: none before the first section, the second
+//      after the second), in the audience view, the presenter view (its slide and the preview's
+//      copy) and the export's book, each with its own look on a slide of the default layout (its
+//      CSS, in the package's arao.css); on the sixth deck, an Agenda on its first slide, none current,
 //      in its window and in its thumbnail in the list, its Agendas on and after its sections, one
 //      forced by its current prop (a title, a place as a string) and one with :highlight="false"
 //      (no state class, no aria-current), and a hand-written ol.agenda with the same look
@@ -1560,6 +1562,27 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         const walkedTo = [`#/${n}/1`, `#/${n}/2`, `#/${n + 1}/1`]
         if (hashes.join(' ') !== walkedTo.join(' ')) complaints.push(`"${TITLE}" walked ${hashes.join(' → ')}, not ${walkedTo.join(' → ')}`)
       }
+      // a kicker: the p.kicker right before a title is the header's, above the title, and the title
+      // (not the kicker) names the slide in the jump list; the cover starts with its .bar, which is
+      // no kicker, so it has no header and its .bar is in the body, as before kickers existed
+      const KICKER = ['A kicker above the title', 'Part 2 · Building blocks']
+      const kicked = await page.evaluate(([title, line]) => {
+        const slides = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')]
+        const at = slides.findIndex((s) => s.querySelector(':scope > .ar-header > .ar-title')?.textContent.trim() === title)
+        const head = slides[at]?.querySelector(':scope > .ar-header')
+        const parts = head ? [...head.children].map((c) => c.localName + ['kicker', 'ar-title', 'ar-subtitle'].filter((k) => c.classList.contains(k)).map((k) => '.' + k).join('')).join(' ') : null
+        const kicker = head?.querySelector(':scope > .kicker')?.textContent.trim() ?? null
+        const cover = slides[0].querySelector(':scope > .ar-header') ? 'a header' : slides[0].querySelector(':scope > .ar-body > .bar') ? 'its .bar in the body' : 'no .bar in its body'
+        return { at, parts, kicker, line, cover }
+      }, KICKER)
+      await page.keyboard.press('g')
+      await page.waitForSelector('.ar-slides .ar-item', { timeout: 5_000 }).catch(() => {})
+      const names = await page.evaluate(() => [...document.querySelectorAll('.ar-slides .ar-item .t')].map((t) => t.textContent.trim()))
+      await page.keyboard.press('Escape')
+      if (kicked.at < 0) complaints.push(`no slide whose header's title is "${KICKER[0]}"`)
+      else if (kicked.parts !== 'p.kicker h2.ar-title h3.ar-subtitle' || kicked.kicker !== kicked.line) complaints.push(`"${KICKER[0]}": its header holds ${kicked.parts} (kicker "${kicked.kicker}"), not p.kicker ("${kicked.line}"), its h2 title and its h3 subtitle`)
+      else if (names[kicked.at] !== KICKER[0] || names.includes(KICKER[1])) complaints.push(`the jump list names slide ${kicked.at + 1} "${names[kicked.at]}", not its title "${KICKER[0]}"${names.includes(KICKER[1]) ? ', and lists its kicker' : ''}`)
+      if (kicked.cover !== 'its .bar in the body') complaints.push(`the cover (a .bar before its h1) has ${kicked.cover}, not its .bar in the body and no header`)
       checkAgendas('audience', (await agendas('.ar-viewport > .ar-stage'))[0] ?? [])
       checkLooks('audience', await looks('.ar-viewport > .ar-stage'), STATES.length)
       await open('playground?presenter#/1/1')
@@ -1594,7 +1617,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       listed = await items(card)
       if (listed !== OUTLINE_ITEMS) complaints.push(`the list: /${outline}'s thumbnail shows an Agenda of ${listed || 'nothing'}, not ${OUTLINE_ITEMS}`)
       checkLooks(`the list: /${outline}'s thumbnail`, await looks(card), 1)
-      console.log(`  ${mode} slides of the deck: ${complaints.length ? 'problems below' : `"${TITLE}" (a component wrapping Slide) is slide ${n}, titled, in the jump list, two steps, two pages; Agenda's sections, states and look in audience, presenter (both copies) and export, and on a first slide, in its window and its thumbnail; its states before, on and after a section, forced by current and with no highlight; an ol.agenda's look`}`)
+      console.log(`  ${mode} slides of the deck: ${complaints.length ? 'problems below' : `"${TITLE}" (a component wrapping Slide) is slide ${n}, titled, in the jump list, two steps, two pages; a kicker in its title's header, the title naming the slide; the cover's .bar in its body; Agenda's sections, states and look in audience, presenter (both copies) and export, and on a first slide, in its window and its thumbnail; its states before, on and after a section, forced by current and with no highlight; an ol.agenda's look`}`)
     } finally {
       await page.context().close()
     }

@@ -193,8 +193,9 @@
 
 - **The slide's name (jump menu, presenter, notes pages) is its first heading**, never one inside a
   `Background` or the footer. A slide with no heading has no name: give it one.
-- A content slide with something before its heading (a kicker line) has no header: use
-  `template(#title)`.
+- A content slide with something before its heading has no header: a line above the title is a
+  `p.kicker` (one, right before the heading, and no heading itself: an `h3.kicker` stays body);
+  anything more, `template(#title)`.
 - **The list of decks (`/`) draws each deck's cover.** Its card is titled by the file name in
   words (`my-talk.vue` → "My talk"), with the cover's `h1` under it. A deck's code that runs when
   it mounts runs there too: anything that plays or fetches checks `useDeck().role`

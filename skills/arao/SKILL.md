@@ -52,11 +52,12 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
 - **Steps are absolute numbers per slide.** `v-step="3"` means "from step 3 of this slide", not
   "after the previous element". Step 1 is what shows when the slide arrives. A slide counts its
   own steps (the largest `v-step` or Snippet highlight step): never declare a count.
-- **A content slide has three zones**: the header (the `h1`/`h2` it starts with, its title, and
-  an `h3` right after it, its subtitle), the body (everything else, from the top, right under the
-  header) and the deck's footer (`Deck`'s `#footer`). The title looks the same whatever its tag.
-  Convention: `h1` on a cover or a section, `h2` a slide's title, `h3` a subtitle or a heading
-  inside (a side of `split`, a block of `grid`).
+- **A content slide has three zones**: the header (the `h1`/`h2` it starts with, its title, an
+  `h3` right after it, its subtitle, and a `p.kicker` right before it, a line above it), the
+  body (everything else, from the top, right under the header) and the deck's footer (`Deck`'s
+  `#footer`). The title looks the same whatever its tag. Convention: `h1` on a cover or a
+  section, `h2` a slide's title, `h3` a subtitle or a heading inside (a side of `split`, a
+  block of `grid`).
 - **A layout is a CSS file.** `Slide(layout="x")` gives the slide the class `layout-x`; the
   library's layouts (`npx arao layouts` lists them) and the project's `src/layouts/<name>.css`
   style it. `layout` is `Slide`'s only prop; the layout's tokens
@@ -144,8 +145,12 @@ Do:
   `.outlined`; one look per deck. Two or three side by side: `.cols-2` / `.cols-3`; one as the
   whole slide: `Slide.center` and `Callout.filled`. One per slide, not a second body.
 - Start every slide with its heading (`h2`): the first heading names the slide in the jump
-  menu, presenter view and notes pages, and there is no other way to name it. Something before it
-  (a kicker line) makes it body: use `template(#title)` for a richer header.
+  menu, presenter view and notes pages, and there is no other way to name it. A kicker (a short
+  line above the title: a part, a category, a step) is a `p.kicker` right before it, in the
+  header with it, the title still naming the slide (`p.kicker.pill` on a tint, `p.kicker.line`
+  after a short rule); write its words in normal case, the capitals are its style. Anything else
+  before the heading (a plain `p`, two kickers) makes it all body: use `template(#title)` for a
+  richer header.
 - Let the body start at the top (the default, the same height on every slide) or place it with a
   class on the slide: `Slide.center` (both ways, text centred), `Slide.middle` (top to bottom
   only), `Slide.bottom`. The same classes on a block place its content inside it.

@@ -33,9 +33,12 @@
      goes into the header, with the headings right after it: those of its tag are titles too (one
      title per step with v-step.only), any other is its subtitle (h2 then h3, the convention: h1 on
      a cover or a section, h2 a slide's title, h3 a subtitle or a heading inside). Notes and
-     Background before it do not count. A #title slot, when given, is the header instead (complex
-     headers) and the whole default slot is the body. With neither, the body takes the whole
-     slide. The title carries .ar-title and looks the same whatever its tag (h1 or h2): the
+     Background before it do not count. One element right before that heading goes with it, above
+     the title, when it has the class kicker and is no heading (p.kicker Part 2: a kicker, styled
+     in styles/utilities.css); anything else before the heading, a second kicker included, makes
+     the whole slot the body, as it always has. A #title slot, when given, is the header instead
+     (complex headers) and the whole default slot is the body. With neither, the body takes the
+     whole slide. The title carries .ar-title and looks the same whatever its tag (h1 or h2): the
      --ar-title-* tokens (below), which a layout may set for its slides; a subtitle .ar-subtitle,
      its own --ar-subtitle-* tokens. --ar-header-height makes the header a band (read from the
      slide's computed style).
@@ -160,9 +163,9 @@ type SlideZoneSlots<L extends keyof SlideLayouts> =
   (L extends keyof SlideLayouts ? (zones: { [Z in keyof SlideLayoutZones[L]]?: SlideSlot }) => void : never) extends (zones: infer Z) => void ? Z : never
 /** Its slots for a layout: the default and #title, every slide's, and the layout's zones. */
 type SlideSlots<L extends keyof SlideLayouts> = {
-  /** The slide's content: its title (the h1 or h2 it starts with) and its subtitle (the headings right after it) in the header, then the body. */
+  /** The slide's content: its title (the h1 or h2 it starts with, a `.kicker` right before it with it) and its subtitle (the headings right after it) in the header, then the body. */
   default?: SlideSlot
-  /** The slide's header instead of the heading its content starts with (a kicker line, a logo): the whole content is then the body. */
+  /** The slide's header instead of the heading its content starts with (a logo, more than a kicker and a heading): the whole content is then the body. */
   title?: SlideSlot
 } & SlideZoneSlots<L>
 /**
@@ -177,7 +180,7 @@ export type SlideComponent = new <L extends keyof SlideLayouts = 'default'>(prop
 </script>
 
 <script setup lang="ts">
-import { Comment, Fragment, Text, camelize, cloneVNode, h, onMounted, onUpdated, ref, shallowRef, useAttrs, useSlots, watch, type FunctionalComponent, type PropType, type StyleValue, type VNode } from 'vue'
+import { Comment, Fragment, Text, camelize, cloneVNode, h, normalizeClass, onMounted, onUpdated, ref, shallowRef, useAttrs, useSlots, watch, type FunctionalComponent, type PropType, type StyleValue, type VNode } from 'vue'
 import { layoutTokens } from 'virtual:arao/layout-tokens'
 import { checkLayoutParam } from '../core/layout-values'
 import { useDeck, useDeckName } from '../state/deck'
@@ -240,36 +243,47 @@ VNodes.props = ['nodes']
 // The title: the heading(s) a slot's content starts with: an h1 or an h2, then any heading right
 // after it. Those of its tag are titles (one title, or one per step: h2(v-step.only.collapse="1"),
 // h2(…="2")…), any other its subtitle (h2 then h3). Comments (v-if), blank text, Notes and
-// Background (they draw nothing where they are) do not count. In a #title slot, which is all
-// header, the headings may come after something else (a kicker line).
-// → [first, end): the title is nodes[first] up to nodes[end - 1]; first = -1 when there is none.
+// Background (they draw nothing where they are) do not count. Its kicker comes with it: one
+// element right before its first heading, the first thing the content shows, of the class kicker
+// and no heading (p.kicker, a line above the title: utilities.css). Only that one, so that what
+// was body before kickers existed (a p, a .bar, two kickers) still is. In a #title slot, which is
+// all header, the headings may come after anything.
+// → [first, title, end): the header's run is nodes[first] up to nodes[end - 1], its title starting
+// at nodes[title] (first < title with a kicker); all -1 when there is none. A Notes or a Background
+// between the kicker and the title goes into the header with them: harmless, neither draws there.
 const blank = (n: VNode) => n.type === Comment || n.type === Notes || n.type === Background || (n.type === Text && !String(n.children).trim())
 const opens = (n: VNode) => n.type === 'h1' || n.type === 'h2'
 const heading = (n: VNode) => typeof n.type === 'string' && /^h[1-6]$/.test(n.type)
+const kicker = (n: VNode) => typeof n.type === 'string' && !heading(n) && normalizeClass(n.props?.class).split(/\s+/).includes('kicker')
 // A slot's nodes, its fragments opened: a component wrapping Slide passes its own slot on as one
 // fragment (Slide: slot), a v-for at the top is one, and what they hold is the slide's content
 // all the same (its title first). The DOM is the same either way.
 const flat = (nodes: VNode[]): VNode[] => nodes.flatMap((n) => (n.type === Fragment && Array.isArray(n.children) ? flat(n.children as VNode[]) : [n]))
-function titleRun(nodes: VNode[], anywhere = false): [number, number] {
+function titleRun(nodes: VNode[], anywhere = false): [number, number, number] {
   let i = 0
   while (i < nodes.length && (blank(nodes[i]) || (anywhere && !opens(nodes[i])))) i++
-  if (i === nodes.length || !opens(nodes[i])) return [-1, -1]
+  const first = i
+  if (!anywhere && i < nodes.length && kicker(nodes[i])) {
+    i++
+    while (i < nodes.length && blank(nodes[i])) i++
+  }
+  if (i === nodes.length || !opens(nodes[i])) return [-1, -1, -1]
   let end = i + 1
   for (let j = end; j < nodes.length && (blank(nodes[j]) || heading(nodes[j])); j++) if (heading(nodes[j])) end = j + 1
-  return [i, end]
+  return [first, i, end]
 }
-// a title's run (it starts with its first heading), its headings marked: .ar-title, or
-// .ar-subtitle for a tag other than the first one's
+// a title's run (its kicker if any, then its first heading and the headings after it), its
+// headings marked: .ar-title, or .ar-subtitle for a tag other than the first one's
 function marked(nodes: VNode[]) {
-  const tag = nodes[0].type
+  const tag = nodes.find(heading)?.type
   return nodes.map((n) => (heading(n) ? cloneVNode(n, { class: n.type === tag ? 'ar-title' : 'ar-subtitle' }) : n))
 }
 // the nodes with their title marked, in place; { nodes, tag } (its first heading's tag)
 type Marked = { nodes: VNode[]; tag: VNode['type'] | null }
 function mark(nodes: VNode[], anywhere?: boolean): Marked {
-  const [first, end] = titleRun(nodes, anywhere)
+  const [first, title, end] = titleRun(nodes, anywhere)
   if (first < 0) return { nodes, tag: null }
-  return { nodes: [...nodes.slice(0, first), ...marked(nodes.slice(first, end)), ...nodes.slice(end)], tag: nodes[first].type }
+  return { nodes: [...nodes.slice(0, first), ...marked(nodes.slice(first, end)), ...nodes.slice(end)], tag: nodes[title].type }
 }
 // the header (#title, else the title the default slot starts with) and the body (the rest)
 function zoned() {
@@ -280,9 +294,9 @@ function zoned() {
   if (slots.title) {
     head = mark(flat(slots.title(scope)), true)
   } else {
-    const [first, end] = titleRun(content)
+    const [first, title, end] = titleRun(content)
     if (first >= 0) {
-      head = { nodes: marked(content.slice(first, end)), tag: content[first].type }
+      head = { nodes: marked(content.slice(first, end)), tag: content[title].type }
       body = [...content.slice(0, first), ...content.slice(end)]
     }
   }
@@ -298,13 +312,14 @@ function zoned() {
   else zones.push(...body)
   return zones
 }
-// A slide whose content is not drawn (a thumbnail's, but its cover): its title alone, hidden, for
-// the deck's list of slides (state/slide.ts reads it); nothing else of it mounts.
+// A slide whose content is not drawn (a thumbnail's, but its cover): its title alone (not its
+// kicker), hidden, for the deck's list of slides (state/slide.ts reads it); nothing else of it
+// mounts.
 function titleOnly() {
   const scope = { step: step.value }
   const nodes = flat((slots.title ?? slots.default)?.(scope) ?? [])
-  const [first, end] = titleRun(nodes, !!slots.title)
-  return first < 0 ? [] : [h('div', { class: 'ar-header', style: { display: 'none' } }, marked(nodes.slice(first, end)))]
+  const [, title, end] = titleRun(nodes, !!slots.title)
+  return title < 0 ? [] : [h('div', { class: 'ar-header', style: { display: 'none' } }, marked(nodes.slice(title, end)))]
 }
 // the named slots that are zones: all but the default slot and #title (the header's), and only
 // slots: after a hot reload Vue's own flag (_) is among the keys of the slots object

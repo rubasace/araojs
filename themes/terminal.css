@@ -17,6 +17,7 @@
   --ar-pad-y: 104px;
   --ar-pad-x: 120px;
   --ar-radius: 0px;
+  --ar-kicker-radius: 0px;           /* a kicker's pill square, as everything else on the screen */
   --ar-list-gap: .3em;
 
   --ar-slide-bg-image: radial-gradient(70% 70% at 50% 45%, rgb(78 240 138 / .07), transparent 75%);

@@ -143,6 +143,7 @@ Deck
 | Colour and marks | `accent`, `muted`, `highlight`, `upper`, `visually-hidden` (read by a screen reader, not seen) |
 | Tables | on a `table`: `lined`, `striped`, `boxed`, `minimal`, `compact`, `num`, `highlight-1` … `highlight-6`; on a row or a cell: `highlight`, `num`, `yes`, `no`, `partial` ([Tables](slides-and-layouts.md#tables)) |
 | Pros and cons | `pros`, `cons` (on a `ul`: a check, a cross before each item; a heading or an `aria-label` says which) |
+| Kicker | `kicker`, and on it `pill` or `line` ([below](#a-kicker-above-the-title)) |
 
 Each one, and the classes of a `Slide` itself (`top`, `middle`, `center`, `bottom`,
 `no-footer`, `with-footer`): [Utility classes](../reference/components.md#utility-classes).
@@ -444,6 +445,67 @@ ol.process.connected
   browser supports alternative text for generated content). The dots, the lines, the chevrons and the
   arrows are drawn: nothing to read. A state is drawn too, not said: say it in the words
   (`Q2 · now`), or add `aria-current="step"` to the current item, which a screen reader announces.
+
+### A kicker above the title
+
+A kicker is a short line above a title that says where the talk is: a part, a category, a step.
+Written right before the slide's title, a `p.kicker` is part of the header, and the title still
+names the slide ([Kicker](slides-and-layouts.md#kicker)); anywhere else, above a block's or a side's
+`h3`, it looks the same (a side of `split` still takes the `h3` after it as its heading).
+
+<!-- example:kicker -->
+
+```vue
+<template lang="pug">
+Deck
+  Slide(layout="grid" align="start")
+    p.kicker Part 2 · Architecture
+    h2 Say where the talk is
+    div
+      p.kicker Plain
+      h3 p.kicker
+      p Small, in capitals, in the accent
+    div
+      p.kicker.pill Pill
+      h3 p.kicker.pill
+      p On a tint, as wide as its words
+    div
+      p.kicker.line Line
+      h3 p.kicker.line
+      p A short rule before its words
+</template>
+```
+
+<!-- /example -->
+
+![The kicker example: one in the header, and the three looks in the blocks](../assets/shots/kicker.png)
+
+| Class | Look |
+|---|---|
+| `kicker` | small, bold, spaced out, in capitals and in the accent; on a `section` or an `overlay`, in the slide's text colour |
+| `kicker.pill` | on a pill tinted with its text's colour, that text a shade toward the text around it (darker on a light page, lighter on a dark one), as wide as its words, placed as the title's text is: in the middle on a `section` and a `Slide.center`, on the side an `overlay` puts its text, where a theme's `--ar-title-align` says in a header, at the start elsewhere |
+| `kicker.line` | a short rule before its words, in its text's colour |
+
+- Its size is in `em`, of the text around it (`.7em`: the slide's text in the header), so it
+  shrinks with the body under `Slide.fit` and the scales, and stays whole in the header.
+- In the header, its words are aligned as the title's: as the slide's text, or where a theme's
+  `--ar-title-align` puts the titles (a `statement` places it as its statement).
+- Its look is `!important`, as the other marks', but weighs less than them: `p.kicker.muted`,
+  `.accent` and `.text-*` on it win, and its pill's tint and its line follow its text's colour
+  (`p.kicker.pill.muted` is muted on a muted tint). A theme changes it through its tokens
+  (`--ar-kicker-*`: [Theme tokens](../reference/theme-tokens.md#kicker)): muted instead of the
+  accent, its own case, a square pill (`terminal`'s).
+- Its contrast on the built-in themes: on its pill, at least 4.5:1 on every one (`default` 4.5:1,
+  the others 6:1 and more). Plain or with its line it is the accent on the page: 5.4:1 and more,
+  but 3.7:1 on `default`, which is enough only for large text. At its default size, 29 px and
+  bold with the slide's text around it (the header, a body at full size), it is large text;
+  smaller (`Slide.fit`, the scales, a smaller text around it) it is not: there, use the pill,
+  `.muted` (4.9:1) or a darker `--ar-kicker-color`. On a `section` it is the section's text
+  colour on the accent: on `default` 4.1:1, as the title, and 3.3:1 on its pill, large text at
+  its default size only.
+- Write its words in their normal case: the capitals are its style's, and a screen reader reads
+  the words. The pill and the line are drawn and say nothing.
+- In a `.stack` or a `.row`, their gap stands instead of the kicker's own.
 
 ## When it does not fit
 

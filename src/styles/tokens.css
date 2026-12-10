@@ -94,6 +94,16 @@
   /* --ar-title-size, --ar-title-color, --ar-title-gap: below (their defaults are other tokens) */
   --ar-subtitle-gap: .2em;           /* above the subtitle, under the title (em: its own size) */
   /* --ar-subtitle-size, --ar-subtitle-color: below */
+  /* the kicker, a line above the title (.kicker: utilities.css; in the header: Slide.vue) */
+  --ar-kicker-size: .7em;            /* its size (em: of the text around it, the slide's in the header) */
+  --ar-kicker-case: uppercase;       /* its text-transform: uppercase | none | capitalize */
+  --ar-kicker-tracking: .12em;       /* its letter-spacing */
+  --ar-kicker-gap: .5em;             /* under it, above the title (em: its own size) */
+  --ar-kicker-radius: 1em;           /* .pill's corners: more than half its height, round */
+  --ar-kicker-line-width: 1.6em;     /* .line's rule: its length (em: the kicker's size) */
+  --ar-kicker-pill-bg: color-mix(in srgb, currentColor 12%, transparent); /* .pill's fill: its text's colour, light */
+  --ar-kicker-line-color: currentColor; /* .line's rule: its text's colour */
+  /* --ar-kicker-color, --ar-kicker-pill-color: below */
   --ar-footer-height: 88px;
   --ar-footer-size: 24px;
   --ar-footer-align: space-between;
@@ -352,6 +362,7 @@
      --ar-title-size, --ar-title-color, --ar-title-gap: the slide's title (Slide.vue), whatever its
        tag; the gap, under the header, counts in the title's size
      --ar-subtitle-size, --ar-subtitle-color: its subtitle
+     --ar-kicker-color, --ar-kicker-pill-color: a kicker's colour, and its text's on its pill
      --ar-highlight: the marker behind .highlight text (utilities.css), a CSS background
      --ar-table-*: a table's (Slide.vue, and its classes in utilities.css):
        border        the hairline under every row, a CSS border: the text colour at 16 %
@@ -412,6 +423,14 @@
   --_ar-process-number: var(--ar-process-number-color, var(--ar-accent-fg));
   --_ar-process-upcoming: var(--ar-process-upcoming-color, var(--ar-muted));
   --_ar-process-radius: var(--ar-process-radius, calc(var(--ar-radius) * 2));
+
+  /* the kicker (utilities.css): its colour, the accent (on a section and an overlay, the slide's
+     text colour: their layouts); on its .pill, that colour a shade toward the text around it
+     (currentColor, read where it is drawn: in color, the kicker's parent's), so that it reads on
+     the tint of itself it sits on: darker on a light page, lighter on a dark one; on a section
+     and an overlay, their text colour as it is */
+  --_ar-kicker-color: var(--ar-kicker-color, var(--ar-accent));
+  --_ar-kicker-pill-color: var(--ar-kicker-pill-color, color-mix(in srgb, var(--_ar-kicker-color) 70%, currentColor));
   --_ar-highlight: var(--ar-highlight, color-mix(in srgb, var(--ar-accent) 25%, transparent));
   /* cards and badges (utilities.css):
        --ar-card-radius         a card's corners: --ar-radius x 2

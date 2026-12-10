@@ -7,7 +7,7 @@ mental model in SKILL.md). Every prop and slot: `docs/reference/components.md`; 
 ## Contents
 
 - Skeleton (Pug and HTML)
-- Title slide, section divider
+- Title slide, section divider, a kicker above a title
 - Key figures (Stat): a row of KPIs, one hero figure
 - Bullet reveal, step variants, reusable steps
 - Code walkthrough, inline code
@@ -73,6 +73,22 @@ Slide(layout="cover")
 Slide(layout="section")
   h1 Why a framework?
 ```
+
+## A kicker above a title (a part, a category, a step)
+```pug
+Slide
+  p.kicker Part 2 · Architecture   //- right before the title: in the header, above it
+  h2 Three pillars                  //- still the slide's name
+  ul
+    li …
+
+Slide(layout="section")
+  p.kicker.pill Part 2              //- on a tinted pill; p.kicker.line: after a short rule
+  h1 Architecture
+```
+One `p.kicker`, right before the heading; words in normal case (the capitals are its style). On a
+section or an overlay it takes the slide's text colour. Muted or in its own case: the theme's
+`--ar-kicker-*` tokens, or `p.kicker.muted` on one.
 
 ## Bullet reveal (4 steps)
 ```pug
