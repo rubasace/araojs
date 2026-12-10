@@ -27,6 +27,9 @@
   --ar-table-border: 2px solid rgb(245 242 255 / .1);
   --ar-table-stripe: rgb(255 255 255 / .03);
 
+  --ar-process-number-color: var(--ar-bg);   /* the night on the pink circles: white on them is
+                                                too faint */
+
   --ar-code-theme: catppuccin-mocha;
   --ar-code-bg: #1a1730;
   --ar-code-bar: #241f40;
@@ -47,6 +50,8 @@
     radial-gradient(40% 55% at 55% 55%, rgb(34 211 238 / .14), transparent 70%);
 }
 [data-theme="aurora"] .layout-section {
+  --ar-process-number-color: var(--ar-bg);   /* the night on its white circles: their pink
+                                                background is under the gradient */
   --ar-slide-bg-image: linear-gradient(125deg, #4c1d95 0%, #86198f 50%, #b4331a 100%);
   --ar-badge-accent-color: var(--ar-bg);   /* the night on a white badge: its pink background is
                                               under the gradient, and faint on white */

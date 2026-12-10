@@ -265,6 +265,42 @@ change them for `.layout-section`, as `--ar-title-color`.
 }
 ```
 
+## Timelines and processes
+
+The look of the [utility classes](components.md#utility-classes) `.timeline` and `.process`
+([Timelines and processes](../guide/composition.md#timelines-and-processes)). Their sizes are in
+`em` of the list's text (resolved on the list, so the items, their text a size down, share them):
+`Slide.fit`, the scales and a `.text-*` class on the list shrink or grow them with it. Their lines,
+a connected card's fill and the muted text of what is still to come are tints of the text colour
+(`currentColor`, `--ar-muted`), so they read on any background. On a `section` slide, whose
+background is the accent, the section sets the accent of both to its text colour
+(`--ar-timeline-color`, `--ar-process-color`) and the numbers to its background
+(`--ar-process-number-color`): change them for `.layout-section`, as `--ar-title-color`. Set them
+in a theme, at the project's `:root`, on one slide or on the list itself, in its `style`.
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-timeline-color` | `--ar-accent` (a section's text colour on one) | a timeline's dots, its line up to the current or last done item, the current item's label and the ring around its dot |
+| `--ar-timeline-line` | the text colour at 25 % over transparent | the line from dot to dot (a CSS colour) |
+| `--ar-timeline-dot-size` | `.55em` | the dots' size |
+| `--ar-timeline-gap` | `.8em` | the space between items: down a vertical timeline, across a horizontal one |
+| `--ar-timeline-upcoming-color` | `--ar-muted` | an item still to come (`.upcoming`, or unmarked after the last done or current one): its text and its hollow dot |
+| `--ar-process-color` | `--ar-accent` (a section's text colour on one) | a process's circles and chevrons, its line (or arrows) up to the current or last done step, the current step's title, ring, edge and pointer (a chevron's) |
+| `--ar-process-number-color` | `--ar-accent-fg` (a section's background on one) | the numbers on them (`aurora`: its `--ar-bg`, which reads on its pink and, on a section, on the white circles) |
+| `--ar-process-line` | the text colour at 25 % over transparent | the line from circle to circle (`.circles`), the arrow from card to card (`.connected`) |
+| `--ar-process-size` | `1.6em` | the circles' size, the chevrons' height; a connected card's circle is 0.75x |
+| `--ar-process-gap` | `1em` | the space between steps |
+| `--ar-process-card-bg` | the text colour at 6 % over transparent | a connected card's fill |
+| `--ar-process-radius` | 2x `--ar-radius` | a connected card's corners |
+| `--ar-process-upcoming-color` | `--ar-muted` | a step still to come: its text, its number and its hollow circle (a chevron's fill is this colour at 18 %) |
+
+```css
+[data-theme="venue"] {
+  --ar-timeline-dot-size: .7em;
+  --ar-process-line: color-mix(in srgb, currentColor 40%, transparent);
+}
+```
+
 ## Agenda
 
 [`Agenda`](components.md#agenda)'s look, in any slide (and a hand-written `ol.agenda`'s: its rows

@@ -90,6 +90,15 @@
   --ar-badge-accent-color: var(--_ar-section-bg);
   /* no header band on a section: its title is part of the centred group */
   --ar-header-height: auto;
+  /* a timeline or a process on it (utilities.css) is drawn in its text colour where it would be in
+     the accent, which is its background: a timeline's dots, its line up to the current item and
+     that item's label, a process's circles and chevrons (their numbers in its background, on
+     them) and its current step's title. Their lines, a connected card's fill and the muted text of
+     what is still to come are tints of its text colour already. A theme still sets them for
+     .layout-section */
+  --ar-timeline-color: var(--_ar-section-fg);
+  --ar-process-color: var(--_ar-section-fg);
+  --ar-process-number-color: var(--_ar-section-bg);
 }
 
 /* the header and the body as tall and as wide as their content, the two of them centred both

@@ -100,6 +100,23 @@
   /* --ar-footer-color: below */
   --ar-list-gap: 0;                  /* between list items */
 
+  /* ---- timelines and processes (utilities.css: ol.timeline, ol.process) ---- */
+  --ar-timeline-dot-size: .55em;     /* a timeline's dots (em: of the list's text, as every size
+                                        below, so Slide.fit and the scales shrink them with it) */
+  --ar-timeline-gap: .8em;           /* between its items: down a vertical one, across a
+                                        horizontal one */
+  --ar-timeline-line: color-mix(in srgb, currentColor 25%, transparent);
+                                     /* the line from dot to dot: its text colour, faint, so it
+                                        reads on any background, a section's too */
+  --ar-process-size: 1.6em;          /* a process's numbered circles, and its chevrons' height */
+  --ar-process-gap: 1em;             /* between its steps */
+  --ar-process-line: color-mix(in srgb, currentColor 25%, transparent);
+                                     /* the line from circle to circle, the arrow from card to card */
+  --ar-process-card-bg: color-mix(in srgb, currentColor 6%, transparent);
+                                     /* process.connected's cards: their fill, its text colour faint */
+  /* --ar-timeline-color, --ar-timeline-upcoming-color, --ar-process-color,
+     --ar-process-number-color, --ar-process-upcoming-color, --ar-process-radius: below */
+
   /* ---- tables (Slide.vue: a plain table; utilities.css: the classes that vary it) ---- */
   --ar-table-pad: .5em .8em;         /* cell padding */
   --ar-table-compact-pad: .22em .6em;  /* cell padding of table.compact */
@@ -367,6 +384,25 @@
   --_ar-title-gap: var(--ar-title-gap, calc(var(--_ar-title-size) * .6));
   --_ar-subtitle-size: var(--ar-subtitle-size, calc(var(--ar-title) * .45));
   --_ar-subtitle-color: var(--ar-subtitle-color, var(--ar-muted));
+  /* timelines and processes (utilities.css):
+       --ar-timeline-color          a timeline's dots, its line up to the current item, and that
+                                    item's label: --ar-accent (on a section, its text colour:
+                                    layouts/section.css)
+       --ar-timeline-upcoming-color the items still to come: their text, their hollow dot: --ar-muted
+       --ar-process-color           a process's circles and chevrons, its line up to the current
+                                    step, that step's title: --ar-accent (on a section, its text
+                                    colour)
+       --ar-process-number-color    the numbers on them: --ar-accent-fg (on a section, its
+                                    background)
+       --ar-process-upcoming-color  the steps still to come: their text, number and hollow marker:
+                                    --ar-muted
+       --ar-process-radius          process.connected's cards: their corners, --ar-radius x 2 */
+  --_ar-timeline-color: var(--ar-timeline-color, var(--ar-accent));
+  --_ar-timeline-upcoming: var(--ar-timeline-upcoming-color, var(--ar-muted));
+  --_ar-process-color: var(--ar-process-color, var(--ar-accent));
+  --_ar-process-number: var(--ar-process-number-color, var(--ar-accent-fg));
+  --_ar-process-upcoming: var(--ar-process-upcoming-color, var(--ar-muted));
+  --_ar-process-radius: var(--ar-process-radius, calc(var(--ar-radius) * 2));
   --_ar-highlight: var(--ar-highlight, color-mix(in srgb, var(--ar-accent) 25%, transparent));
   /* cards and badges (utilities.css):
        --ar-card-radius         a card's corners: --ar-radius x 2

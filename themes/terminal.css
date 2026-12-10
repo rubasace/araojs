@@ -44,8 +44,8 @@
   --ar-badge-radius: 0px;            /* square, as everything else on the screen */
 }
 /* the section slides: a darker screen, its heading glowing in the accent. The section's own text
-   and background colours, not --ar-accent-fg (text on the accent, as an accent badge's is): what
-   reads them there (a badge on it, its muted text) gets the screen's */
+   and background colours, not --ar-accent-fg (text on the accent): what is drawn in them there
+   (its muted text, a badge, a component in its colours) gets the screen's */
 [data-theme="terminal"] .layout-section {
   --ar-layout-section-bg: #060b07;
   --ar-layout-section-fg: var(--ar-accent);

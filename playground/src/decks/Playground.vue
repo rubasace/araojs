@@ -424,6 +424,57 @@ Deck
         Callout(type="tip") Run it with #[code java Hello.java]: no build step since Java 11.
         Callout(type="warning" title="Watch out" v-step="2") The class name must match the file's.
 
+  //- timelines and processes: classes on a plain ol, an item per step (utilities.css)
+  Slide
+    h2 Product roadmap
+    ol.timeline
+      li.done
+        strong Q1 · Discovery
+        p Twelve customer interviews, one problem worth solving
+      li.done(v-step="2")
+        strong Q2 · Private beta
+        p Three design partners, weekly releases
+      li.current(v-step="3" aria-current="step")
+        strong Q3 · Public beta
+        p Self-serve sign-up, usage-based pricing
+      li(v-step="4")
+        strong Q4 · General availability
+        p SLA, SSO and audit logs
+      li(v-step="5")
+        strong 2027 · Platform
+        p A public API and a marketplace
+
+  Slide
+    h2 How we got here
+    ol.timeline.horizontal
+      li #[strong 2014] A script on one laptop
+      li #[strong 2016] The first paying team
+      li #[strong 2018] Open-sourced
+      li #[strong 2020] Series A, forty people
+      li #[strong 2023] Four offices
+      li #[strong 2026] One million decks
+
+  Slide
+    h2 Our method: circles
+    ol.process
+      li(v-for="(s, i) in method" :key="s.name" v-step="i + 1")
+        strong {{ s.name }}
+        p {{ s.what }}
+
+  Slide
+    h2 Our method: chevrons
+    ol.process.chevrons
+      li(v-for="(s, i) in method" :key="s.name" :class="{ current: i === 1 }")
+        strong {{ s.name }}
+        p {{ s.what }}
+
+  Slide
+    h2 Our method: connected
+    ol.process.connected
+      li(v-for="(s, i) in method" :key="s.name" v-step="i + 1")
+        strong {{ s.name }}
+        p {{ s.what }}
+
   Slide.with-footer(layout="section")
     h1 The end
 </template>
@@ -462,6 +513,13 @@ const callouts = [
   { type: 'key', title: 'Key point' },
   { type: 'warning', title: 'Warning' },
   { type: 'danger', title: 'Danger' },
+]
+
+const method = [
+  { name: 'Discover', what: 'Interview the people who will use it' },
+  { name: 'Define', what: 'One problem, one measure of success' },
+  { name: 'Build', what: 'The smallest thing that answers it' },
+  { name: 'Measure', what: 'Ship it to a few, then decide' },
 ]
 
 const zones = [
