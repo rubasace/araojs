@@ -175,22 +175,27 @@ if (import.meta.env.DEV) watchEffect(() => {
   color: var(--ar-stat-label-color);
   text-wrap: balance;
 }
-/* the delta: its tone is its colour, its mark before it */
+/* the delta: its tone is its colour, its mark before it; a figure and its unit a little closer
+   than words ("−42 ms": nearer a thin space) */
 .ar-slide .ar-stat-delta {
   margin-top: .5em;
   font-size: .72em;
   font-weight: 600;
   font-variant-numeric: tabular-nums lining-nums;
+  word-spacing: -.06em;
 }
 .ar-slide .ar-stat-good { color: var(--_ar-stat-good); }
 .ar-slide .ar-stat-bad { color: var(--_ar-stat-bad); }
 .ar-slide .ar-stat-neutral { color: var(--_ar-stat-neutral); }
-/* the mark, in the delta's colour, standing on its baseline (as tall as its capitals, nearly):
-   a triangle up or down, a bar for flat. Decorative: the delta's text says it */
+/* the mark, in the delta's colour, standing on its baseline and as tall as its capitals (the cap
+   unit: the font's own, whatever the theme's), so it runs from the baseline to the top of its
+   figures, as they do; close before them: a triangle up or down, a bar for flat. A browser
+   without the cap unit gets .68em, near it. Decorative: the delta's text says it */
 .ar-slide .ar-stat-mark {
   display: inline-block;
-  width: .7em; height: .62em;
-  margin-right: .32em;
+  width: .72em; height: .68em;
+  width: calc(1cap * 1.06); height: 1cap;
+  margin-right: .18em;
   background: currentColor;
 }
 .ar-slide .ar-stat-up > .ar-stat-mark { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
@@ -211,36 +216,49 @@ if (import.meta.env.DEV) watchEffect(() => {
      delta-sup     after the figure, smaller, at the top of its line, as an exponent
      delta-pill    after the figure, in a pill of its colour, on the figure's middle
    The figure is then one line of text (a block in the first row: its value and its delta inline,
-   a space apart), so it follows the text's alignment (centred in a centred slide or option) and
-   the delta sits on the figure's baseline as text does; a figure too wide for both puts the delta
-   on the next line. The value keeps its line height, the delta its colour and its mark */
+   a little apart), so it follows the text's alignment (centred in a centred slide or option) and
+   the delta sits on the figure's baseline as text does. The delta is one piece (it never breaks
+   inside), close to the value: it goes to the next line only when the two do not fit side by
+   side, and then it starts where the value does (the room between them is the value's, at its
+   end, so it is not carried to the new line), a little under it. The value keeps its line
+   height, the delta its colour and its mark */
 .ar-slide :is(.ar-stat:is(.delta-inline, .delta-sup, .delta-pill), :is(.delta-inline, .delta-sup, .delta-pill) > .ar-stat) > .ar-stat-figure {
   display: block; grid-row: 1;
   line-height: 1.05;
 }
 .ar-slide :is(.ar-stat:is(.delta-inline, .delta-sup, .delta-pill), :is(.delta-inline, .delta-sup, .delta-pill) > .ar-stat) > .ar-stat-figure > .ar-stat-value { display: inline-block; vertical-align: baseline; }
+/* the room between them, in the value's em (its size, --ar-stat-size): about .28em of the Stat's
+   text beside a delta as text, .18em beside a pill or an exponent */
+.ar-slide :is(.ar-stat.delta-inline, .delta-inline > .ar-stat) > .ar-stat-figure > .ar-stat-value:has(+ .ar-stat-delta) { margin-right: .11em; }
+.ar-slide :is(.ar-stat:is(.delta-sup, .delta-pill), :is(.delta-sup, .delta-pill) > .ar-stat) > .ar-stat-figure > .ar-stat-value:has(+ .ar-stat-delta) { margin-right: .07em; }
 .ar-slide :is(.ar-stat:is(.delta-inline, .delta-sup, .delta-pill), :is(.delta-inline, .delta-sup, .delta-pill) > .ar-stat) > .ar-stat-figure > .ar-stat-delta {
   display: inline-block;
-  margin: 0 0 0 .5em;
+  margin: .35em 0 0;
+  font-size: .68em;
   line-height: 1.2;
   white-space: nowrap;
 }
 .ar-slide :is(.ar-stat.delta-sup, .delta-sup > .ar-stat) > .ar-stat-figure > .ar-stat-delta {
-  margin-left: .35em;
   font-size: .62em;
   vertical-align: top;
   translate: 0 .3em;
 }
+/* the pill: its line trimmed to its capitals (text-box, as a badge's: utilities.css), so its
+   words and its mark, which are as tall as them, sit in its middle whatever the font, the same
+   padding above and below; a browser without text-box gets a line of 1cap. Raised to the
+   figure's middle */
 .ar-slide :is(.ar-stat.delta-pill, .delta-pill > .ar-stat) > .ar-stat-figure > .ar-stat-delta {
-  margin-left: .55em;
-  padding: .2em .6em .22em;
+  padding: .4em .46em;
   border-radius: var(--ar-radius-pill);
   background: color-mix(in srgb, currentColor 14%, transparent);
-  font-size: .66em;
-  line-height: 1.1;
-  vertical-align: .55em;
+  font-size: .6em;
+  line-height: .7; line-height: 1cap;
+  vertical-align: .8em;
 }
-.ar-slide :is(.ar-stat.delta-pill, .delta-pill > .ar-stat) > .ar-stat-figure > .ar-stat-delta > .ar-stat-mark { margin-right: .28em; }
+@supports (text-box: trim-both cap alphabetic) {
+  .ar-slide :is(.ar-stat.delta-pill, .delta-pill > .ar-stat) > .ar-stat-figure > .ar-stat-delta { line-height: 1; text-box: trim-both cap alphabetic; }
+}
+.ar-slide :is(.ar-stat.delta-pill, .delta-pill > .ar-stat) > .ar-stat-figure > .ar-stat-delta > .ar-stat-mark { margin-right: .18em; }
 
 /* Stats side by side share their rows: in columns (.cols, .cols-2, -3, -4) that hold a Stat, or
    a block that holds one alone (a .card with a Stat in it), every child spans four rows of the

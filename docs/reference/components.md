@@ -704,7 +704,10 @@ Stat warns in development and points to `StatCard`):
 
 With a `delta-*` class the delta takes no line of its own (its row stays empty): the figure and
 the delta are one line of text, which follows the text's alignment (centred in a centred slide or
-option); a figure too wide for both puts the delta on the next line.
+option). The delta is one piece, close to the figure: it goes to the next line only when the two
+do not fit side by side, and then starts where the figure does. Its trend mark is as tall as the
+delta's capitals, from the baseline up, as its figures are; in `delta-pill` the pill is trimmed to
+those capitals, so its words and mark sit in its middle whatever the theme's font.
 
 ```pug
 Slide.middle
