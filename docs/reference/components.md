@@ -246,14 +246,16 @@ default); in a `.stack`, its children.
 **Kicker**: a short line above a title (a part, a category, a step). Right before the slide's
 title, it is part of the header, above the title, and the title still names the slide
 ([Kicker](../guide/slides-and-layouts.md#kicker)); anywhere else it looks the same. Its look is
-`!important` and weighs less than the marks', so `.muted`, `.accent` and `.text-*` on it win;
-its tokens are `--ar-kicker-*` ([Theme tokens](theme-tokens.md#kicker)).
+`!important` and weighs less than the marks', so `.muted`, `.accent` and `.text-*` on it win (its
+pill's tint and its line follow its text's colour); its tokens are `--ar-kicker-*`
+([Theme tokens](theme-tokens.md#kicker)). In the header its words are aligned as the title's
+(`--ar-title-align`).
 
 | Class | Effect |
 |---|---|
 | `.kicker` | a short line above a title: small (`--ar-kicker-size`, `.7em`), bold, spaced out, in capitals and in the accent; on a `section` or an `overlay`, the slide's text colour. Any element but a heading: `p.kicker` |
-| `.kicker.pill` | on a tinted pill (`--ar-kicker-pill-bg`), as wide as its words, placed as the title's text is: in the middle on a `section` and a `Slide.center`, on the side an `overlay` puts its text |
-| `.kicker.line` | a short rule before its words (`--ar-kicker-line-width`, `--ar-kicker-line-color`) |
+| `.kicker.pill` | on a pill tinted with its text's colour (`--ar-kicker-pill-bg`), that text a shade toward the text around it (`--ar-kicker-pill-color`), as wide as its words, placed as the title's text is: in the middle on a `section` and a `Slide.center`, on the side an `overlay` puts its text |
+| `.kicker.line` | a short rule before its words, in its text's colour (`--ar-kicker-line-width`, `--ar-kicker-line-color`) |
 
 **On a `Slide`** itself:
 

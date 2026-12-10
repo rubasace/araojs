@@ -132,11 +132,13 @@ table.dense(style="--ar-table-pad: 12px 20px")
 ## Kicker
 
 The `.kicker` line above a title, and its `.pill` and `.line`
-([Kicker](../guide/slides-and-layouts.md#kicker)). On a `section`, whose background is the accent,
-the section sets its colour and its line's to its text colour (`currentColor`) and its pill to
-that colour at 14 %; on an `overlay`, its colour to the overlay's text colour (the accent may be
-faint on a picture): change them for `.layout-section` or `.layout-overlay`, as
-`--ar-title-color`. `terminal` squares the pill (`--ar-kicker-radius: 0px`).
+([Kicker](../guide/slides-and-layouts.md#kicker)). Its pill's fill and its line follow its text's
+colour (`currentColor`), so a mark on it (`p.kicker.pill.muted`, `.accent`) recolours them too.
+On a `section`, whose background is the accent, the section sets its colour to its text colour
+(`currentColor`) and its pill to that colour at 14 %; on an `overlay`, its colour to the
+overlay's text colour (the accent may be faint on a picture): change them for `.layout-section`
+or `.layout-overlay`, as `--ar-title-color`. `terminal` squares the pill
+(`--ar-kicker-radius: 0px`).
 
 | Token | Default | Meaning |
 |---|---|---|
@@ -145,10 +147,11 @@ faint on a picture): change them for `.layout-section` or `.layout-overlay`, as
 | `--ar-kicker-case` | `uppercase` | its `text-transform`: `uppercase`, `none`, `capitalize` |
 | `--ar-kicker-tracking` | `.12em` | its `letter-spacing` (a smaller one, `0`, reads better with `--ar-kicker-case: none`) |
 | `--ar-kicker-gap` | `.5em` (of its own size) | the space under it, above the title |
-| `--ar-kicker-pill-bg` | its colour at 12 % | `.pill`'s fill (a CSS background) |
+| `--ar-kicker-pill-color` | its colour mixed 70 / 30 with the text around it (on a section and an overlay: their text colour, as it is) | `.pill`'s text: darker than the accent on a light page, lighter on a dark one, so that it reads on its tint |
+| `--ar-kicker-pill-bg` | its text's colour at 12 % (`color-mix(in srgb, currentColor 12%, transparent)`) | `.pill`'s fill (a CSS background) |
 | `--ar-kicker-radius` | `1em` (more than half its height: round) | `.pill`'s corners |
 | `--ar-kicker-line-width` | `1.6em` (of its size) | `.line`'s rule: its length |
-| `--ar-kicker-line-color` | its colour | `.line`'s rule: its colour |
+| `--ar-kicker-line-color` | its text's colour (`currentColor`) | `.line`'s rule: its colour |
 
 Its font is the heading font (`--ar-font-heading`, else the slide's), and its weight 600.
 

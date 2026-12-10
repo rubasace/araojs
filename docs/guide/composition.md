@@ -157,19 +157,28 @@ Deck
 | Class | Look |
 |---|---|
 | `kicker` | small, bold, spaced out, in capitals and in the accent; on a `section` or an `overlay`, in the slide's text colour |
-| `kicker.pill` | on a tinted pill of its colour, as wide as its words, placed as the title's text is: in the middle on a `section` and a `Slide.center`, on the side an `overlay` puts its text, where a theme's `--ar-title-align` says in a header, at the start elsewhere |
-| `kicker.line` | a short rule before its words, in its colour |
+| `kicker.pill` | on a pill tinted with its text's colour, that text a shade toward the text around it (darker on a light page, lighter on a dark one), as wide as its words, placed as the title's text is: in the middle on a `section` and a `Slide.center`, on the side an `overlay` puts its text, where a theme's `--ar-title-align` says in a header, at the start elsewhere |
+| `kicker.line` | a short rule before its words, in its text's colour |
 
 - Its size is in `em`, of the text around it (`.7em`: the slide's text in the header), so it
   shrinks with the body under `Slide.fit` and the scales, and stays whole in the header.
+- In the header, its words are aligned as the title's: as the slide's text, or where a theme's
+  `--ar-title-align` puts the titles (a `statement` places it as its statement).
 - Its look is `!important`, as the other marks', but weighs less than them: `p.kicker.muted`,
-  `.accent` and `.text-*` on it win. A theme changes it through its tokens (`--ar-kicker-*`:
-  [Theme tokens](../reference/theme-tokens.md#kicker)): muted instead of the accent, its own
-  case, a square pill (`terminal`'s).
-- Its text on its pill keeps at least 3:1 on every built-in theme (`default`'s, the lowest, 3.2:1,
-  where the kicker is large text: 29 px), 4.5:1 or close on the others. Write its words in
-  their normal case: the capitals are its style's, and a screen reader reads the words. The pill
-  and the line are drawn and say nothing.
+  `.accent` and `.text-*` on it win, and its pill's tint and its line follow its text's colour
+  (`p.kicker.pill.muted` is muted on a muted tint). A theme changes it through its tokens
+  (`--ar-kicker-*`: [Theme tokens](../reference/theme-tokens.md#kicker)): muted instead of the
+  accent, its own case, a square pill (`terminal`'s).
+- Its contrast on the built-in themes: on its pill, at least 4.5:1 on every one (`default` 4.5:1,
+  the others 6:1 and more). Plain or with its line it is the accent on the page: 5.4:1 and more,
+  but 3.7:1 on `default`, which is enough only for large text. At its default size, 29 px and
+  bold with the slide's text around it (the header, a body at full size), it is large text;
+  smaller (`Slide.fit`, the scales, a smaller text around it) it is not: there, use the pill,
+  `.muted` (4.9:1) or a darker `--ar-kicker-color`. On a `section` it is the section's text
+  colour on the accent: on `default` 4.1:1, as the title, and 3.3:1 on its pill, large text at
+  its default size only.
+- Write its words in their normal case: the capitals are its style's, and a screen reader reads
+  the words. The pill and the line are drawn and say nothing.
 - In a `.stack` or a `.row`, their gap stands instead of the kicker's own.
 
 ## When it does not fit

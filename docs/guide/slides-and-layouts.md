@@ -345,7 +345,8 @@ Slide
   than a kicker and a heading is a `#title` slot.
 - It counts in the header's height: the title is that much lower, and the body that much shorter,
   on a slide with one; a header band (`--ar-header-height`) centres the kicker and the title in
-  it together.
+  it together. Its words are aligned as the title's: as the slide's text, or where a theme's
+  `--ar-title-align` puts the titles.
 - Its look: small, bold, spaced out, in capitals and in the accent; on a `section` and an
   `overlay`, in the slide's text colour. Two variants: `p.kicker.pill` on a tinted pill, as wide
   as its words (placed as the title's text is: in the middle on a section and a `Slide.center`,
