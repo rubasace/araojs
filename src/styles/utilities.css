@@ -265,7 +265,16 @@
  * written, in the PDF's text too, and part of the heading it is in (so of the slide's name, in the
  * jump menu); its tone and its dot are colour, so its words say what it is. Straight in a block
  * that stacks its children (a card, a side of split) it keeps its width, at the start. `upper`
- * sets it in capitals. It is round, a pill (`--ar-radius-pill`), wherever it is.
+ * sets it in capitals. It is round, a pill (`--ar-radius-pill`), wherever it is. Its words sit in
+ * the middle of the pill whatever the theme's font: the pill is as tall as their capitals, from
+ * the top of a capital to the baseline, with as much padding above as below (`--ar-badge-pad`);
+ * a descender (p, g, y) hangs into the padding below, as on a printed label. It has a little
+ * depth, lit from above: a gradient over its fill (`--ar-badge-shade`, lighter at its top, a
+ * shade deeper at its bottom), a line of light along its top edge and a hairline lift
+ * (`--ar-badge-shadow`), inside a fine edge in its tone (`--ar-badge-edge`); `none`, `none` and
+ * `transparent` lay it flat. They are white or black at a few percent, or its tone, over whatever
+ * its fill is, so every tone and both filled styles take them; an outlined badge has no fill and
+ * stays flat, an edge.
  * `pin` on a badge first in a `.card` pins it on the card's edge, raised a little (a shadow,
  * `--ar-badge-pin-shadow`), out of the card's flow: the classic "Most popular" tab. Where on the
  * edge is the theme's (`--ar-badge-pin-x`, from 0 at the card's content start to 1 at its end;
@@ -311,20 +320,33 @@
    currentColor, --ar-success: dark on a light slide, light on a dark one), so its tint, its edge
    and its dot are currentColor. A solid one keeps that colour, its fill, and paints its words in
    another (-webkit-text-fill-color, every browser has it): its colour changed, its tone would be
-   worked out against itself. An edge of one width on every badge, transparent but on an outlined
-   one, so that all are of one size; as wide as its words, also where a column would stretch it
-   (a card, a side of split); its depth is --ar-badge-shadow (none: flat); its corners round,
-   the pill step, inside a surface too (a capsule stays one: Cards, above) */
+   worked out against itself. An edge of one width on every badge, so that all are of one size: a
+   filled one's --ar-badge-edge (its tone, faint, over its fill), an outlined one's its tone; as
+   wide as its words, also where a column would stretch it (a card, a side of split); its corners
+   round, the pill step, inside a surface too (a capsule stays one: Cards, above). Its depth:
+   --ar-badge-shade over its fill, from its outer edge (border-box: the edge's band is shaded too,
+   and a gradient does not start again under it), and --ar-badge-shadow; an outlined one has
+   neither (--_ar-badge-shade, --_ar-badge-depth).
+   Its words in the middle whatever the font: its line trimmed (text-box) to its capitals' height,
+   from their top to the baseline, so the padding, the same above and below, is all there is around
+   them; the font's own room above its capitals and under its baseline, which differs from font to
+   font, is gone. A browser without text-box gets a line as tall as its capitals (the cap unit):
+   the pill of the same size, its words where the font puts them in that line */
 .ar-slide .badge {
   display: inline-block; width: fit-content; box-sizing: border-box;
   padding: var(--ar-badge-pad);
-  border: .08em solid transparent; border-radius: var(--_ar-badge-radius);
+  border: .08em solid var(--ar-badge-edge); border-radius: var(--_ar-badge-radius);
   --_ar-badge-fill: color-mix(in srgb, currentColor var(--ar-badge-tint), transparent);
-  background: var(--_ar-badge-fill) !important;
-  box-shadow: var(--ar-badge-shadow);
+  --_ar-badge-shade: var(--ar-badge-shade);
+  --_ar-badge-depth: var(--ar-badge-shadow);
+  background: var(--_ar-badge-shade) border-box, var(--_ar-badge-fill) !important;
+  box-shadow: var(--_ar-badge-depth);
   font-family: var(--ar-font-sans); font-size: var(--ar-badge-size) !important; font-weight: 600;
-  font-style: normal; line-height: 1.25; letter-spacing: .02em;
+  font-style: normal; line-height: .7; line-height: 1cap; letter-spacing: .02em;
   text-indent: 0; white-space: nowrap; vertical-align: .12em;
+}
+@supports (text-box: trim-both cap alphabetic) {
+  .ar-slide .badge { line-height: 1; text-box: trim-both cap alphabetic; }
 }
 /* the defaults, named, so that a deck can ask for them whatever the default becomes: the tone of
    the text around it (.muted, !important, still makes it quieter), and the tint */
@@ -335,14 +357,14 @@
 .ar-slide .badge.warning { color: var(--ar-warning) !important; }
 .ar-slide .badge.danger { color: var(--ar-danger) !important; }
 .ar-slide .badge.solid { --_ar-badge-fill: currentColor; -webkit-text-fill-color: var(--_ar-badge-on, var(--ar-bg)); }
-.ar-slide .badge.outlined { --_ar-badge-fill: transparent; border-color: currentColor; }
-/* the dot: a disc in its tone (the pill step), on the middle of its lowercase letters, before
-   its words (on a solid one, in its words' colour). Drawn, it says nothing: the words say the
-   status */
+.ar-slide .badge.outlined { --_ar-badge-fill: transparent; --_ar-badge-shade: none; --_ar-badge-depth: none; border-color: currentColor; }
+/* the dot: a disc in its tone (the pill step), in the middle of the pill (its middle half its
+   capitals' height over the baseline, as the pill's: above), before its words (on a solid one, in
+   its words' colour). Drawn, it says nothing: the words say the status */
 .ar-slide .badge.dot::before {
   content: "";
   display: inline-block; width: .5em; height: .5em; margin-inline-end: .4em;
-  border-radius: var(--ar-radius-pill); vertical-align: .08em;
+  border-radius: var(--ar-radius-pill); vertical-align: .08em; vertical-align: calc(.5cap - .25em);
   background: currentColor;
 }
 .ar-slide .badge.solid.dot::before { background: var(--_ar-badge-on, var(--ar-bg)); }
@@ -356,7 +378,7 @@
    box moved back by as much of its width (0: its start at the content's start; 1: its end at the
    content's end); down, its middle at --ar-badge-pin-y of the card's height (0: on the top edge;
    1: on the bottom one), then nudged by --ar-badge-pin-dx and -dy. Its fill over the slide's
-   background, so the edge does not show through a tint; its own depth (--ar-badge-shadow), and
+   background, so the edge does not show through a tint, its shade over both; its own depth, and
    under it its lift, --ar-badge-pin-shadow, drawn by a box of its size behind it (::after: one
    box-shadow list cannot hold the two tokens, either of which may be none). No style query: CSS
    maths, fractions. The classes set the tokens on the card (through :has); a style on the card
@@ -375,7 +397,7 @@
   translate: calc(-100% * var(--ar-badge-pin-x) + var(--ar-badge-pin-dx)) calc(-50% + var(--ar-badge-pin-dy));
   max-width: calc(100% - 2 * var(--_ar-pin-inset));
   margin: 0;
-  background: linear-gradient(var(--_ar-badge-fill), var(--_ar-badge-fill)), var(--ar-bg) !important;
+  background: var(--_ar-badge-shade) border-box, linear-gradient(var(--_ar-badge-fill), var(--_ar-badge-fill)), var(--ar-bg) !important;
 }
 .ar-slide .card > .badge.pin:first-child::after {
   content: "";
@@ -383,6 +405,32 @@
   border-radius: inherit;
   box-shadow: var(--ar-badge-pin-shadow);
   pointer-events: none;
+}
+/* LAB (temporary, the playground board's Badge gradient switch; goes once one is picked): a class
+   on <html> sets the three depth tokens. none: flat. a: lighter at the top, nothing else. b: the
+   Squizy design system's own recipe, as it is there: a soft badge its tint and a fine edge of its
+   tone (14%), a solid one its fill deepened towards the bottom (transparent to black 10%), a line
+   of light on its top edge (white 20%) and the control's two-step lift. c: b's edge on both filled
+   styles, a lighter top over the shade, the line of light, a faint shade on the bottom edge and a
+   lift: the most depth, the defaults (tokens.css). No class: the defaults */
+:root.lab-badge-grad-none { --ar-badge-shade: none; --ar-badge-shadow: none; --ar-badge-edge: transparent; }
+:root.lab-badge-grad-a {
+  --ar-badge-shade: linear-gradient(rgb(255 255 255 / .26), rgb(255 255 255 / 0) 85%);
+  --ar-badge-shadow: none; --ar-badge-edge: transparent;
+}
+:root.lab-badge-grad-b {
+  --ar-badge-shade: none; --ar-badge-shadow: none;
+  --ar-badge-edge: color-mix(in oklab, currentColor 14%, transparent);
+}
+:root.lab-badge-grad-b .ar-slide .badge.solid {
+  --ar-badge-shade: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / .1));
+  --ar-badge-shadow: inset 0 .07em 0 rgb(255 255 255 / .2), 0 .07em .07em rgb(0 0 0 / .05), 0 .14em .28em -.14em rgb(0 0 0 / .09);
+}
+:root.lab-badge-grad-c {
+  --ar-badge-shade: linear-gradient(rgb(255 255 255 / .16), rgb(255 255 255 / 0) 50%, rgb(0 0 0 / .08));
+  --ar-badge-shadow: inset 0 .07em 0 rgb(255 255 255 / .24), inset 0 -.07em 0 rgb(0 0 0 / .06),
+    0 .05em .1em -.02em rgb(0 0 0 / .16);
+  --ar-badge-edge: color-mix(in oklab, currentColor 14%, transparent);
 }
 
 /**
