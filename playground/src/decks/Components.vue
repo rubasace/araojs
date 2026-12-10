@@ -749,7 +749,6 @@ const decisions = [
     css: (state) => pinCss(state),
   },
   { key: 'ruleSide', title: 'Rule side', explore: true, hint: 'the side of the StatCards’ .rule-*: as decided (left), or another', default: 'decided', options: [{ value: 'decided', label: 'as decided' }, 'top', 'right', 'bottom', 'left'] },
-  { key: 'chevronGap', title: 'Chevron gap', explore: true, root: true, default: '.12', hint: 'the gap between two chevrons, in em (--ar-process-chevron-gap)', options: ['.12', '.2', '.3', '.45'] },
 ]
 const board = useVariants('arao-board:components', decisions)
 const v = board.state
@@ -1088,7 +1087,4 @@ const bets = [
 
 /* end: figure, label, delta and caption flush right */
 .ar-slide :is(.ar-stat.end, .end > .ar-stat) { justify-items: end; text-align: end; --_lab-justify: end; }
-:root[data-vb-chevrongap=".2"] { --ar-process-chevron-gap: .2; }
-:root[data-vb-chevrongap=".3"] { --ar-process-chevron-gap: .3; }
-:root[data-vb-chevrongap=".45"] { --ar-process-chevron-gap: .45; }
 </style>
