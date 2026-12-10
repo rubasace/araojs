@@ -56,6 +56,12 @@
   --ar-subtitle-color: color-mix(in srgb, currentColor 80%, transparent);
   --ar-footer-color: color-mix(in srgb, currentColor 80%, transparent);
   --ar-muted: color-mix(in srgb, var(--_ar-overlay-color) 80%, transparent);
+  /* a ul.pros or a ul.cons on it (utilities.css): its green checks and red crosses, mixed with
+     the text colour, are lighter than the text and may not read over the picture where the text
+     does, so they are its text colour, the two shapes telling them apart (as on a section; a
+     theme still sets them for .layout-overlay) */
+  --ar-pros-color: currentColor;
+  --ar-cons-color: currentColor;
   --ar-header-height: auto;
 }
 
