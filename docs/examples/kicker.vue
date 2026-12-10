@@ -8,9 +8,9 @@ Deck
       h3 p.kicker
       p Small, in capitals, in the accent
     div
-      p.kicker.pill Pill
-      h3 p.kicker.pill
-      p On a tint, as wide as its words
+      p.kicker: span.badge Badge
+      h3 p.kicker: span.badge
+      p A pill: a badge in the kicker
     div
       p.kicker.line Line
       h3 p.kicker.line

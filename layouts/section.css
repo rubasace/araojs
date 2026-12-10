@@ -97,11 +97,9 @@
   --ar-elevated-surface: var(--_ar-theme-bg);
   --ar-badge-accent: var(--_ar-section-fg);
   --ar-badge-accent-color: var(--_ar-section-bg);
-  /* a kicker on it (utilities.css) takes its text colour (its pill's text and its line follow
-     it), its pill a slightly stronger fill of that colour: the accent it is drawn in elsewhere is
-     the section's background */
+  /* a kicker on it (utilities.css) takes its text colour (its line follows it): the accent it is
+     drawn in elsewhere is the section's background */
   --ar-kicker-color: currentColor;
-  --ar-kicker-pill-bg: color-mix(in srgb, currentColor 14%, transparent);
   /* no header band on a section: its title is part of the centred group */
   --ar-header-height: auto;
   /* a timeline or a process on it (utilities.css) is drawn in its text colour where it would be in
@@ -130,6 +128,4 @@
 .layout-section > .ar-body { flex: none; }
 .layout-section > .ar-header { margin-bottom: var(--_ar-section-gap); }
 .layout-section > .ar-header > .ar-title { font-size: var(--_ar-section-title); line-height: 1.05; }
-/* a kicker's pill, as wide as its words, in the middle too */
-.layout-section .kicker.pill { margin-inline: auto; }
 .layout-section > .ar-footer { display: var(--_ar-section-footer); }

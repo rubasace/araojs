@@ -164,10 +164,6 @@
 .layout-overlay > .ar-header { grid-row: 1 var(--_ar-overlay-y); }
 .layout-overlay > .ar-body { grid-row: 2 var(--_ar-overlay-y); }
 .layout-overlay > .ar-header > .ar-title { max-width: 18em; }
-/* a kicker's pill (utilities.css), as wide as its words: at the place's side too (the header's
-   --_ar-overlay-x, read by a style query on it: the pill's parent) */
-@container style(--_ar-overlay-x: center) { .layout-overlay > .ar-header > .kicker.pill { margin-inline: auto; } }
-@container style(--_ar-overlay-x: right) { .layout-overlay > .ar-header > .kicker.pill { margin-left: auto; } }
 .layout-overlay > .ar-body > p { max-width: 36em; }
 /* the scrim, over the picture and under the text: above every Background (each stacked by a
    z-index of its order among them, Background.vue) */

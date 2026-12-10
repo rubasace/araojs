@@ -197,7 +197,7 @@
    worked out on it, in its em (registered: a length, inherited as one), and set on its children
    as --_ar-radius-in, which their content inherits: a card (StatCard's), a Callout, a table or a
    process's card inside takes the smaller of its own corners and those (what is round, a badge,
-   a kicker's pill, stays round). Its corners as they are, so a third level follows the second
+   stays round). Its corners as they are, so a third level follows the second
    (a StatCard in a card in compare's panel). A card straight in a card would read its own (its
    children's --_ar-radius-in is its own --_ar-card-inner, which it declares too) and loop: it
    takes the one around it from --_ar-card-inner-up, which it inherits instead of declaring */
@@ -1293,20 +1293,22 @@
  * side's `h3`, a card's) it looks the same. Small, bold, spaced out and in capitals, in the accent
  * (`--ar-kicker-*`: a theme may make it muted, or keep its case); on a section and an overlay, in
  * the slide's text colour. Write its words in their normal case: the capitals are its style's,
- * and a screen reader reads the words. The pill and the line are drawn, and say nothing: the
- * words alone say what it is.
+ * and a screen reader reads the words. `line` draws a short rule before them, and says nothing:
+ * the words alone say what it is. A pill above a title is a badge in the kicker
+ * (`p.kicker: span.badge Case study`), at the kicker's size.
  * @example
  * Slide
  *   p.kicker Part 2 · Architecture
  *   h2 Three pillars
  * @example
  * Slide(layout="section")
- *   p.kicker.pill Part 2
+ *   p.kicker.line Part 2
  *   h1 Architecture
+ * @example
+ * p.kicker: span.badge.accent Case study
+ * h2 Northwind cut checkout time by 40%
  * @class kicker  a short line above a title: small, bold, spaced out, in capitals and in the
  *                accent (`--ar-kicker-*`); right before the slide's title, part of its header
- * @class pill    on a `kicker`: on a pill tinted with its text's colour, as wide as its words
- *                (`--ar-kicker-pill-bg`, `--ar-kicker-pill-color`)
  * @class line    on a `kicker`: a short rule before its words, in its text's colour
  *                (`--ar-kicker-line-color`)
  */
@@ -1328,19 +1330,8 @@
 /* in the header, its text aligned as the title's is (--ar-title-align: start, center, end; its
    default, match-parent, as the slide's text, as the title) */
 .ar-slide > .ar-header > .kicker { text-align: var(--ar-title-align); }
-/* the pill: as wide as its words (never wider than its box), padded in its own size, its corners
-   round (--ar-kicker-radius, the pill step), inside a surface too. The space the letter-spacing leaves after
-   the last letter is matched before the first (text-indent), so that the words sit in its middle.
-   Its text a shade toward the text around it (--ar-kicker-pill-color: tokens.css), its fill a tint
-   of that text (--ar-kicker-pill-bg: currentColor, so p.kicker.pill.muted is muted on a muted
-   tint) */
-.ar-slide .kicker.pill { width: fit-content; max-width: 100%; box-sizing: border-box; padding: .3em .8em; text-indent: var(--ar-kicker-tracking); }
-.ar-slide :where(.kicker.pill) { color: var(--_ar-kicker-pill-color) !important; background: var(--ar-kicker-pill-bg) !important; border-radius: var(--_ar-kicker-radius); }
-/* as wide as its words, it is placed across as the title's text is: in the header, as a theme's
-   --ar-title-align says (start, center, end; its default, match-parent, is no place: at the
-   start), and in the middle on a centred slide (a section's and an overlay's: their layouts) */
-.ar-slide > .ar-header > .kicker.pill { align-self: var(--ar-title-align); }
-.ar-slide.center .kicker.pill { margin-inline: auto; }
+/* a badge in it (a pill above a title): at its size, not a size smaller as in other text */
+.ar-slide .kicker > .badge { font-size: 1em !important; }
 /* the line: a rule before its first word, --ar-kicker-line-width long, on the middle of its
    capitals; a line box's piece of text, it follows the text's alignment. In its text's colour
    (--ar-kicker-line-color: currentColor, read on the rule, whose colour is the kicker's), so that

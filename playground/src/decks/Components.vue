@@ -596,13 +596,14 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       div(v-for="h in heads" :key="h.code")
         .stack.gap-sm
           p.kicker(v-if="h.kicker !== undefined" :class="h.kicker") Case study
+          p.kicker(v-else-if="h.kickerBadge"): span.badge(:class="v.badge") Case study
           span.badge.accent(v-else-if="h.badge" :class="v.badge") Case study
           h3.rule-top(v-if="h.rule" style="--ar-rule-look: short; padding-top: .6em") A faster checkout
           h3(v-else) A faster checkout
         p.muted.text-sm(style="margin-top: .6em")
           code {{ h.code }}
     Notes
-      p Lab slide, the same in A and B. A kicker, written right before a slide's title, joins the header: it stays out of the slide's name (the jump menu, the presenter view, the notes pages), the title still names the slide. Its looks are text, a pill, a line. A badge or a rule above the title look alike, but in the body: the badge is part of what it is in (in a heading, of the slide's name).
+      p Lab slide, the same in A and B. A kicker, written right before a slide's title, joins the header: it stays out of the slide's name (the jump menu, the presenter view, the notes pages), the title still names the slide. Its looks: text, or a line before it; a pill above a title is a badge in the kicker (p.kicker: span.badge). A badge or a rule above the title look alike, but in the body: the badge is part of what it is in (in a heading, of the slide's name).
 
   //- ---------------------------------------------------------------- corners
   Slide.middle
@@ -792,7 +793,7 @@ const badgeStyles = ['soft', 'solid', 'outlined']
 const badgeGrid = '--ar-cols: 5em repeat(5, minmax(0, 1fr))'
 const heads = [
   { code: 'p.kicker', kicker: '' },
-  { code: 'p.kicker.pill', kicker: 'pill' },
+  { code: 'p.kicker: span.badge', kickerBadge: true },
   { code: 'p.kicker.line', kicker: 'line' },
   { code: 'span.badge.accent', badge: true },
   { code: '.rule-top (short)', rule: true },

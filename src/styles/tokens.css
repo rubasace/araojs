@@ -68,8 +68,7 @@
   --ar-radius: 4px;                  /* the theme's corner radius: the steps every component reads
                                         are made of it (--ar-radius-sm, -md, -lg: below) */
   --ar-radius-pill: 999px;           /* the step of what is always round, whatever its size: a
-                                        badge, a kicker's pill, a badge's dot, compare's labels
-                                        and marker, a timeline's dots, a process's circles, a
+                                        badge, a badge's dot, compare's marker, a timeline's dots, a process's circles, a
                                         rule's ends (a theme may square them: terminal) */
   /* --ar-radius-sm, --ar-radius-md, --ar-radius-lg: below (their defaults are --ar-radius's) */
   --ar-success: color-mix(in oklab, #1f7a4d 68%, currentColor);
@@ -117,9 +116,8 @@
   --ar-kicker-tracking: .12em;       /* its letter-spacing */
   --ar-kicker-gap: .5em;             /* under it, above the title (em: its own size) */
   --ar-kicker-line-width: 1.6em;     /* .line's rule: its length (em: the kicker's size) */
-  --ar-kicker-pill-bg: color-mix(in srgb, currentColor 12%, transparent); /* .pill's fill: its text's colour, light */
   --ar-kicker-line-color: currentColor; /* .line's rule: its text's colour */
-  /* --ar-kicker-color, --ar-kicker-pill-color, --ar-kicker-radius: below */
+  /* --ar-kicker-color: below */
   --ar-footer-height: 88px;
   --ar-footer-size: 24px;
   --ar-footer-align: space-between;
@@ -390,7 +388,7 @@
      --ar-title-size, --ar-title-color, --ar-title-gap: the slide's title (Slide.vue), whatever its
        tag; the gap, under the header, counts in the title's size
      --ar-subtitle-size, --ar-subtitle-color: its subtitle
-     --ar-kicker-color, --ar-kicker-pill-color: a kicker's colour, and its text's on its pill
+     --ar-kicker-color: a kicker's colour
      --ar-highlight: the marker behind .highlight text (utilities.css), a CSS background
      --ar-table-*: a table's (Slide.vue, and its classes in utilities.css):
        border        the hairline under every row, a CSS border: the text colour at 16 %
@@ -429,7 +427,7 @@
                         picture, grid's cards
        --ar-radius-lg   twice it: a card, a table (boxed, elevated), compare's panels, a
                         connected process's cards
-     (--ar-radius-pill, what is always round, a badge and a kicker's pill too, is at the root:
+     (--ar-radius-pill, what is always round, a badge too, is at the root:
      its default is no other token.)
      Corners inside corners: a surface (a card, a Callout, compare's panel) gives what is inside
      it the corners left inside it: its corners less its padding, never less than
@@ -438,8 +436,8 @@
      Callout.vue, layouts/compare.css). Not declared here: declared on every element, it would
      reach no further than the children. What is rounded inside a surface (a card, Stat.card, a
      Callout, a table, a process's cards) takes the smaller of its own corners and those, so that
-     the two run alike, the inner a padding inside the outer. Not what is round (a badge, a
-     kicker's pill, the pill step): a capsule stays a capsule wherever it is */
+     the two run alike, the inner a padding inside the outer. Not what is round (a badge, the
+     pill step): a capsule stays a capsule wherever it is */
   --_ar-radius-sm: var(--ar-radius-sm, calc(var(--ar-radius) * .5));
   --_ar-radius-md: var(--ar-radius-md, var(--ar-radius));
   --_ar-radius-lg: var(--ar-radius-lg, calc(var(--ar-radius) * 2));
@@ -477,14 +475,8 @@
   --_ar-process-radius: var(--ar-process-radius, var(--_ar-radius-lg));
 
   /* the kicker (utilities.css): its colour, the accent (on a section and an overlay, the slide's
-     text colour: their layouts); on its .pill, that colour a shade toward the text around it
-     (currentColor, read where it is drawn: in color, the kicker's parent's), so that it reads on
-     the tint of itself it sits on: darker on a light page, lighter on a dark one; on a section
-     and an overlay, their text colour as it is */
+     text colour: their layouts) */
   --_ar-kicker-color: var(--ar-kicker-color, var(--ar-accent));
-  --_ar-kicker-pill-color: var(--ar-kicker-pill-color, color-mix(in srgb, var(--_ar-kicker-color) 70%, currentColor));
-  /* its pill's corners: round, the pill step */
-  --_ar-kicker-radius: var(--ar-kicker-radius, var(--ar-radius-pill));
   --_ar-highlight: var(--ar-highlight, color-mix(in srgb, var(--ar-accent) 25%, transparent));
   /* cards and badges (utilities.css):
        --ar-card-radius         a card's corners: the large step

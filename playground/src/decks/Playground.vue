@@ -30,7 +30,7 @@ Deck
 
   //- a kicker right before the title is the header's (utilities.css): the title still names the slide
   Slide(layout="section")
-    p.kicker.pill Part 1
+    p.kicker.line Part 1
     h1 Layouts
 
   Slide.center
@@ -102,16 +102,16 @@ Deck
     p.muted Anything else before the title makes the whole slide its body, as it always has.
 
   Slide(layout="grid" align="start")
-    p.kicker.pill Variants
+    p.kicker: span.badge Variants
     h2 Three kickers
     div
       p.kicker Plain
       h3 In capitals
       p Small, spaced out, in the accent
     div
-      p.kicker.pill Pill
-      h3 On a tint
-      p As wide as its words
+      p.kicker: span.badge Badge
+      h3 On a pill
+      p A badge in the kicker
     div
       p.kicker.line Line
       h3 A rule before it
