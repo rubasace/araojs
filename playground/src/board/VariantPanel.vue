@@ -269,7 +269,10 @@ if (deck.role === 'audience' || deck.role === 'presenter') {
   color: var(--vb-fg);
   -webkit-font-smoothing: antialiased;
 }
-.vb button, .vb-tab { font: inherit; color: inherit; cursor: pointer; }
+/* a button in the panel takes the panel's font and colour; the tab, a button straight in body, keeps
+   its own (above: inherited, it would be the page's, a serif at 16px) */
+.vb button { font: inherit; color: inherit; cursor: pointer; }
+.vb-tab { cursor: pointer; }
 .vb button:focus-visible, .vb-tab:focus-visible { outline: 2px solid var(--vb-accent); outline-offset: 2px; }
 
 /* closed: a tab in the corner, quiet until hovered */
