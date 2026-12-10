@@ -962,7 +962,8 @@ const bets = [
 /* the grid: the second column; every part across both, the delta at the start (or where the
    text is aligned: .end, compare's centre) unless its place says otherwise. Its size: of the
    Stat's text whatever is around it (--_lab-em, the Stat's em: the figure's line below has the
-   figure's), .72 of it as text, .6 in a pill (--_lab-size) */
+   figure's), .72 of it as text, .6 in a pill (--_lab-size). At the top of its row, never
+   stretched to it: a plain Stat beside cards has their padding in its first and last rows */
 @property --_lab-em { syntax: '<length>'; inherits: true; initial-value: 16px; }
 @property --_lab-figcap { syntax: '<length>'; inherits: true; initial-value: 0px; }
 .ar-slide :is(.ar-stat[class*="delta-at-"], [class*="delta-at-"] > .ar-stat) { grid-template-columns: minmax(0, 1fr) auto; --_lab-em: 1em; }
@@ -970,6 +971,7 @@ const bets = [
 .ar-slide :is(.ar-stat[class*="delta-at-"], [class*="delta-at-"] > .ar-stat) > .ar-stat-figure > * { grid-column: 1 / -1; }
 .ar-slide :is(.ar-stat[class*="delta-at-"], [class*="delta-at-"] > .ar-stat) > .ar-stat-figure > .ar-stat-delta {
   justify-self: var(--_lab-justify, start);
+  align-self: start;
   font-size: calc(var(--_lab-em) * var(--_lab-size, .72));
 }
 .layout-compare > .ar-body > * { --_lab-justify: var(--_ar-compare-align, center); }
@@ -1038,7 +1040,7 @@ const bets = [
 /* the lift moves the drawing only: under the figure, the gap above it is the lift larger and the
    room under it the lift smaller, so it is as far under the figure as below's from the label */
 .ar-slide :is(.ar-stat:is(.delta-at-beside, .delta-at-figure-right), :is(.delta-at-beside, .delta-at-figure-right) > .ar-stat) > .ar-stat-figure > .ar-stat-delta {
-  flex: none; margin: 0 0 calc(-1 * var(--_lab-lift)); white-space: nowrap;
+  flex: none; align-self: baseline; margin: 0 0 calc(-1 * var(--_lab-lift)); white-space: nowrap;
   font-family: var(--ar-font-sans); font-weight: 600;
   translate: 0 calc(-1 * var(--_lab-lift));
 }
