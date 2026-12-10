@@ -61,8 +61,9 @@
 .layout-split > .ar-body > .ar-snippet:nth-child(2n of :not([hidden])) {
   padding-left: calc(var(--_ar-split-gap) / 2 + var(--ar-code-shadow-room));
 }
-/* a side's heading: an h3 its content starts with */
-.layout-split > .ar-body > :not([hidden]) > h3:first-child {
+/* a side's heading: an h3 its content starts with, or that comes right after a kicker it starts
+   with (utilities.css; :where, so that the rule weighs what it always has) */
+.layout-split > .ar-body > :not([hidden]) > :is(h3:first-child, :where(.kicker:first-child) + h3) {
   margin: 0 0 .5em;
   font-size: calc(var(--ar-title) * .45);
   line-height: 1.2;

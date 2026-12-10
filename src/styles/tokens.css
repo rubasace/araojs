@@ -94,6 +94,14 @@
   /* --ar-title-size, --ar-title-color, --ar-title-gap: below (their defaults are other tokens) */
   --ar-subtitle-gap: .2em;           /* above the subtitle, under the title (em: its own size) */
   /* --ar-subtitle-size, --ar-subtitle-color: below */
+  /* the kicker, a line above the title (.kicker: utilities.css; in the header: Slide.vue) */
+  --ar-kicker-size: .7em;            /* its size (em: of the text around it, the slide's in the header) */
+  --ar-kicker-case: uppercase;       /* its text-transform: uppercase | none | capitalize */
+  --ar-kicker-tracking: .12em;       /* its letter-spacing */
+  --ar-kicker-gap: .5em;             /* under it, above the title (em: its own size) */
+  --ar-kicker-radius: 1em;           /* .pill's corners: more than half its height, round */
+  --ar-kicker-line-width: 1.6em;     /* .line's rule: its length (em: the kicker's size) */
+  /* --ar-kicker-color, --ar-kicker-pill-bg, --ar-kicker-line-color: below */
   --ar-footer-height: 88px;
   --ar-footer-size: 24px;
   --ar-footer-align: space-between;
@@ -259,6 +267,11 @@
   --_ar-title-gap: var(--ar-title-gap, calc(var(--_ar-title-size) * .6));
   --_ar-subtitle-size: var(--ar-subtitle-size, calc(var(--ar-title) * .45));
   --_ar-subtitle-color: var(--ar-subtitle-color, var(--ar-muted));
+  /* the kicker (utilities.css): its colour, the accent; .pill's fill, that colour light; .line's
+     rule, that colour. On a section and an overlay, the slide's text colour (their layouts) */
+  --_ar-kicker-color: var(--ar-kicker-color, var(--ar-accent));
+  --_ar-kicker-pill-bg: var(--ar-kicker-pill-bg, color-mix(in srgb, var(--_ar-kicker-color) 12%, transparent));
+  --_ar-kicker-line-color: var(--ar-kicker-line-color, var(--_ar-kicker-color));
   --_ar-highlight: var(--ar-highlight, color-mix(in srgb, var(--ar-accent) 25%, transparent));
 }
 /* docked in the presenter view, the controls sit in no theme, so they have no accent to take:
