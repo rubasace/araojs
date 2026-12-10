@@ -11,7 +11,7 @@ mental model in SKILL.md). Every prop and slot: `docs/reference/components.md`; 
 - Bullet reveal, step variants, reusable steps
 - Code walkthrough, inline code
 - Image + text, background image, plain colour
-- Two columns, three columns, grids; inside a block: utility classes; a crowded slide that must fit
+- Two columns, options to compare, pros and cons, three columns, grids; inside a block: utility classes; a crowded slide that must fit
 - Icons
 - Speaker notes
 - Body placement
@@ -121,6 +121,53 @@ Slide(layout="split")
 ```
 The body's two children are the sides. Uneven: `columns="2fr 1fr"`; `gap="96px"`; a line
 between them: `divider="2px solid currentColor"`.
+
+## Options to choose between, pros and cons (compare)
+```pug
+Slide(layout="compare" marker="'vs'")
+  h2 Build or buy
+  div
+    h3 Build
+    ul.pros(aria-label="Pros")
+      li Fits our process exactly
+    ul.cons(aria-label="Cons")
+      li Six months to a first release
+  div.recommended(v-step="2")
+    small Recommended
+    h3 Buy
+    ul.pros(aria-label="Pros")
+      li Live next quarter
+    ul.cons(aria-label="Cons")
+      li A licence per seat
+
+Slide(layout="compare" look="columns" marker="'→'")
+  h2 The migration
+  div
+    small Today
+    h3 One monolith
+    p One deploy a week
+  div.recommended(v-step="2")
+    small Next year
+    h3 Twelve services
+    p Each team ships on its own
+
+Slide(layout="split")
+  h2 Kubernetes, honestly
+  div
+    h3 Pros
+    ul.pros
+      li Scales by itself
+  div
+    h3 Cons
+    ul.cons
+      li A platform team to run it
+```
+Each child of the body is an option (2 or 3), its first `h3` its name. `.recommended` marks one
+(edge, band, name in the accent); the words are a `small` before its name, written by you in the
+talk's language (the layout writes none). `marker` is a CSS string, quotes written: `'vs'`, `'→'`
+for a before and an after (no other layout needed). `look="columns"`: plain columns with a line
+between them instead of panels. `ul.pros` / `ul.cons`: a check / a cross before each item; the
+mark is drawn, so a heading before the list (`h3 Pros`) or its `aria-label` says which.
 
 ## Features, a quote, a figure, an agenda
 The other library layouts read plain HTML; `npx arao layouts` shows each one's form and

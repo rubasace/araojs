@@ -81,10 +81,11 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
 ## Rules
 
 Do:
-- Arrange the slide with a `layout` (the library's: `cover`, `section`, `split`, `grid`, `quote`,
-  `statement`, `overlay`, `caption`, `image-left`, `image-right`; each's HTML and
-  parameters: `npx arao layouts`): two sides are `split`, blocks in rows (features, pillars,
-  logos, cards) are `grid`, columns of text `Slide.top(layout="grid" align="start"
+- Arrange the slide with a `layout` (the library's: `cover`, `section`, `split`, `grid`, `compare`,
+  `quote`, `statement`, `overlay`, `caption`, `image-left`, `image-right`; each's HTML and
+  parameters: `npx arao layouts`): two sides are `split`, options to choose between (build or
+  buy, A, B or C; a before and an after: `marker="'→'"`) are `compare`, blocks in rows
+  (features, pillars, logos, cards) are `grid`, columns of text `Slide.top(layout="grid" align="start"
   text-size="1em")`. Tune a layout on one slide with its parameters, attributes named after
   its tokens: `Slide(layout="image-right" columns="3fr 2fr")`, `Slide(layout="split" columns="2fr 1fr")`,
   `Slide(layout="grid" columns="4" cards="…")`, `Slide(layout="cover" bar="gold")` (each layout's:
@@ -96,6 +97,11 @@ Do:
   a gap, `.top` / `.middle` / `.bottom` / `.center` to place content, `.gap-sm` / `.gap-lg`,
   `.text-sm` / `.text-lg` / `.text-xl`, `.accent`, `.muted`, `.highlight`. A `Snippet` (or an `Img`
   that should fill) inside columns needs `.grow` on them: they are as tall as their content.
+- Pros and cons are `ul.pros` / `ul.cons` (a check / a cross before each item, in the theme's
+  colours); the mark is drawn, so a heading before the list (`h3 Pros`) or its `aria-label` says
+  which. In `compare`, mark the option to pick with `.recommended` and say it in words, a `small`
+  before its name (`small Recommended`, in the talk's language); `marker="'vs'"` or `'→'` between
+  options, `look="columns"` for plain columns.
 - Give a slide only its layout's zones as named templates (`template(#image)` on `image-*`;
   `#title` on any): another name is not placed, and fails `vue-tsc`. The other layouts read the
   body's children: `split`'s two sides, `grid`'s blocks, each a `div`.

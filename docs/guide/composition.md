@@ -43,7 +43,8 @@ const pillars = [
 
 | The slide is | Its layout |
 |---|---|
-| two sides, side by side (before and after, text and code) | `split`; uneven: `columns="2fr 1fr"` |
+| two sides, side by side (text and code, pros and cons) | `split`; uneven: `columns="2fr 1fr"` |
+| options to choose between, side by side (build or buy, A, B or C), one recommended; a before and an after | `compare`; `.recommended` on an option, `marker="'vs'"` (`'→'` for before and after), `look="columns"` |
 | blocks in rows: features, pillars, a team, logos, cards | `grid`; `columns`, `rows`, `cards`, `icon-size`, `align`, `text-size` |
 | columns of text | `Slide.top(layout="grid" align="start" text-size="1em")` |
 | a picture beside the text | `image-left`, `image-right` |
@@ -91,6 +92,7 @@ Deck
 | Spacing | `gap-sm`, `gap`, `gap-lg` |
 | Size | `grow`, `text-sm`, `text-lg`, `text-xl` |
 | Colour and marks | `accent`, `muted`, `highlight`, `upper` |
+| Pros and cons | `pros`, `cons` (on a `ul`: a check, a cross before each item; a heading or an `aria-label` says which) |
 
 Each one, and the classes of a `Slide` itself (`top`, `middle`, `center`, `bottom`,
 `no-footer`, `with-footer`): [Utility classes](../reference/components.md#utility-classes).

@@ -27,7 +27,7 @@ arao({ dts: 42 })
 
 // the layouts a Slide can name: the library's, and the project's (src/arao-layouts.d.ts, which the
 // plugin wrote from src/layouts/callout.css before this check)
-const layouts: (keyof SlideLayouts)[] = ['default', 'cover', 'section', 'split', 'image-left', 'image-right', 'grid', 'quote', 'statement', 'overlay', 'caption', 'callout']
+const layouts: (keyof SlideLayouts)[] = ['default', 'cover', 'section', 'split', 'image-left', 'image-right', 'grid', 'quote', 'statement', 'overlay', 'caption', 'compare', 'callout']
 void layouts
 // @ts-expect-error no layout of that name
 const unknownLayout: keyof SlideLayouts = 'nope'
@@ -47,7 +47,8 @@ const quote: SlideLayouts['quote'] = { size: '80px', mark: "'«'", markColor: 'r
 const statement: SlideLayouts['statement'] = { size: '200px', color: 'red', align: 'center' }
 const overlay: SlideLayouts['overlay'] = { position: 'top-right', scrim: '.4', color: '#fff' }
 const caption: SlideLayouts['caption'] = { captionSize: '24px', captionAlign: 'start' }
-void [own, cover, callout, section, grid, split, quote, statement, overlay, caption]
+const compare: SlideLayouts['compare'] = { look: 'columns', columns: '2fr 1fr', gap: '96px', divider: 'none', marker: "'vs'", accent: 'red', accentFg: 'white' }
+void [own, cover, callout, section, grid, split, quote, statement, overlay, caption, compare]
 // @ts-expect-error title is an HTML attribute: no parameter
 const titled: SlideLayouts['callout'] = { title: 'x' }
 // @ts-expect-error the project's section has none of the library's parameters
@@ -64,9 +65,11 @@ const aligned: SlideLayouts['callout'] = { align: 'end' }
 const veiled: SlideLayouts['overlay'][] = [{ scrim: '0' }, { scrim: '.75' }, { scrim: 'none' }]
 // @ts-expect-error scrim is a number from 0 to 1, or none
 const unveiled: SlideLayouts['overlay'] = { scrim: 'lots' }
+// @ts-expect-error compare's look is panels or columns
+const boxed: SlideLayouts['compare'] = { look: 'cards' }
 // a {string} in a doc block (a JSDoc type) lists no values: callout's size takes any string
 const anySize: SlideLayouts['callout'] = { size: '2em' }
-void [titled, libSection, sized, placed, aligned, veiled, unveiled, anySize]
+void [titled, libSection, sized, placed, aligned, veiled, unveiled, boxed, anySize]
 
 // the zones each layout places: the library's (generated from its doc blocks and CSS), the
 // project's (src/arao-layouts.d.ts: callout's @zone author and the source its CSS styles), a

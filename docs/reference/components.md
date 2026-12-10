@@ -153,6 +153,7 @@ file of the same name replaces it.
 | `section` | everything centred both ways, on `--ar-accent` in `--ar-accent-fg` (the title, its subtitle, the footer and an [`Agenda`](#agenda) too; `.muted` text that colour at 85 %); its title (an `h1`) at 1.4x `--ar-title`; no footer | default, `#title` |
 | `split` | the header across the top, then the body's two children side by side, its two sides, filling the rest; a side may start with an `h3`, its heading (`columns="2fr 1fr"`, `gap`, `divider="2px solid …"`; default `1fr 1fr`, no divider) | default, `#title` |
 | `grid` | each child of the body a block (a leading `Icon`/`Img`/`img`/`svg` at one size, an `h3`, a muted `p`), in rows balanced by their count (1-3 in a row, 4: 2+2, 5: 3+2, 6: 3+3, 7: 4+3, 8: 4+4, 9: 3+3+3, 10: 5+5, 11: 4+4+3, 12: 4x3, 13 and more at `max-columns`), the last one centred; the more blocks, the smaller their pictures, padding, gap and text (from 9, 11, 12 and 16 blocks), so that up to 20 fit, each a title and a one-line description; a block's parts found at any depth in it (`columns`, `rows`, `max-columns`, `gap`, `align`, `cards`, `icon-size`, `text-size`) | default, `#title` |
+| `compare` | each child of the body an option, its first `h3` its name, side by side in a column each, as tall as the tallest, from the top (with three or more, their text a step smaller); `.recommended` on one draws its edge, a band along its top and its name in the accent, and a `small` an option starts with is its label, on its top edge (the accent's on the recommended one, outlined on another); an `h4` in an option a small heading (`look`: `panels`, each on a surface, by default, or `columns`, plain with a line between them; `marker`, a sign in a disc between two options, a CSS string: `'vs'`, `'→'`; `columns`, `gap`, `divider`, `accent`, `accent-fg`) | default, `#title` |
 | `quote` | a `blockquote` opened by a big mark, and its `cite` (small, muted), in the middle; also two `p` (`size`, `mark`, `mark-color`, `align`); the footer shown | default, `#title` |
 | `statement` | its title (an `h2`) huge in the accent, the rest small under it, in the middle; also a `p` first (`size`, `color`, `align`) | default, `#title` |
 | `overlay` | for a slide with a `Background`: the title and the text, in `--ar-on-image` (white by default), in one of nine places (`position`: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left` by default, `bottom`, `bottom-right`), their lines aligned to that side, over a scrim (`--ar-scrim`, black by default) that darkens the picture from there (`scrim`: `0` to `1`, default `.6`; `color`); on Firefox < 151 and Safari < 18 every position falls back to the bottom left | default, `#title` |
@@ -242,6 +243,38 @@ default); in a `.stack`, its children.
 | `.highlight` | a marker behind inline text: `--ar-highlight` (default the accent, light) |
 | `.upper` | text in capitals |
 
+**Pros and cons**: on a list (a `ul`, an `ol` too), its browser's bullets replaced by a mark before
+each item, an em of its text, beside the item's first line.
+
+| Class | Effect |
+|---|---|
+| `.pros` | a check before each item, in `--ar-pros-color` (a sober green mixed with the text colour) |
+| `.cons` | a cross before each item, in `--ar-cons-color` (a sober red mixed with the text colour) |
+
+- The mark is drawn, not written: a screen reader and the PDF's text have the items' words only,
+  so the list says what it is in words, in a heading before it (`h3 Pros`, a side of `split`'s
+  heading) or, where nothing on the slide says it, in its `aria-label`
+  (`ul.pros(aria-label="Pros")`: an option of `compare` holding both lists). Each item's words
+  carry its meaning.
+- Mixed with the text colour, the marks read on a light slide and on a dark one (at least 5:1 on
+  every built-in theme); on a `section` slide they are its text colour, whose background is the
+  accent: the two shapes still tell them apart. A theme sets the two tokens
+  ([Theme tokens](theme-tokens.md#pros-and-cons)); one set on a list, or on an item, counts there.
+- Only the list's own items are marked: a list inside an item keeps its bullets.
+
+```pug
+Slide(layout="split")
+  h2 Kubernetes, honestly
+  div
+    h3 Pros
+    ul.pros
+      li Scales by itself
+  div
+    h3 Cons
+    ul.cons
+      li A platform team to run it
+```
+
 **On a `Slide`** itself:
 
 | Class | Effect |
@@ -252,7 +285,8 @@ default); in a `.stack`, its children.
 | `.fit` | its body shrunk just enough to fit, when it overflows, down to 60% of its size: its text, and everything inside by the same factor (what is in em, the headings, the gaps, an `Agenda`, a layout's own sizes, an `Icon` given a size); a warning when even that does not fit ([When it does not fit](../guide/composition.md#when-it-does-not-fit)) |
 | `.scale-90`, `.scale-80`, `.scale-70` | its body at 90, 80, 70%, everything in it as `.fit` shrinks it (the title stays) |
 
-`.bar` inside a `cover` slide draws the accent bar (the cover's own class).
+`.bar` inside a `cover` slide draws the accent bar, and `.recommended` on an option of a `compare`
+slide marks it (their layouts' own classes).
 
 ```pug
 Slide(layout="split")

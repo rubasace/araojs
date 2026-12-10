@@ -129,6 +129,26 @@ Tokens may be set per layout, or on any element, like every token:
 table.dense(style="--ar-table-pad: 12px 20px")
 ```
 
+## Pros and cons
+
+The marks of the [utility classes](components.md#utility-classes) `.pros` and `.cons`. Each is a
+colour mixed with the text colour (`currentColor`, where the mark is drawn), so the same green or
+red is darker on a light slide and lighter on a dark one; on a `section` slide, whose background
+is the accent, the section sets both to its text colour (change them for `.layout-section`, as
+`--ar-title-color`). Set them in a theme, at the project's `:root`, on one slide, or on the list.
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-pros-color` | `#1a7f37` at 70 % over the text colour, in oklab (a section's text colour on one) | a pro's check |
+| `--ar-cons-color` | `#cf222e` at 70 % over the text colour, in oklab (a section's text colour on one) | a con's cross |
+
+```css
+[data-theme="venue"] {
+  --ar-pros-color: var(--ar-accent);
+  --ar-cons-color: var(--ar-muted);
+}
+```
+
 ## Layouts
 
 Each layout's CSS file (the library's `layouts/`, the project's `src/layouts`) reads tokens of its
@@ -161,6 +181,13 @@ draws with, are the tokens above or proportions of them, never literals
 | `--ar-layout-grid-cards` | `cards` | `none` | each block's background, making it a card (a colour, a gradient) |
 | `--ar-layout-grid-icon-size` | `icon-size` | `3em` (`2em` from 9 blocks, `1.75em` from 11, `1.5em` from 12, `1.2em` from 16) | the size of a block's leading picture or icon |
 | `--ar-layout-grid-text-size` | `text-size` | `--ar-text-small` (x .9 from 11 blocks, x .82 from 12, x .72 from 16, the `h3` too) | the size of a block's text, its `p`; `1em` keeps the slide's (columns of text); given, it stays as given |
+| `--ar-layout-compare-look` | `look` | `panels` | how the options are drawn: `panels`, each on a surface (the text colour at 6 %, corners 2x `--ar-radius`), or `columns`, plain columns with a line between them (any other value is `panels`) |
+| `--ar-layout-compare-columns` | `columns` | one equal column per option | the options' widths, left to right, as CSS grid columns |
+| `--ar-layout-compare-gap` | `gap` | `--ar-gap-md` (`--ar-gap-lg` in `columns`) | the space between them |
+| `--ar-layout-compare-divider` | `divider` | `.05em solid` the text colour at 22 % | in `columns`, the line between them, as a CSS border; `none` for none |
+| `--ar-layout-compare-marker` | `marker` | `none` | a sign in a disc between two options, a CSS string, quotes written (`'vs'`, `'→'`) |
+| `--ar-layout-compare-accent` | `accent` | `--ar-accent` | the recommended option's edge, band, name and label, and the marker's disc |
+| `--ar-layout-compare-accent-fg` | `accent-fg` | `--ar-accent-fg` (`aurora`: its `--ar-bg`) | the text on it: the recommended option's label, the marker |
 | `--ar-layout-quote-size` | `size` | 0.8x `--ar-title` | the quote's size |
 | `--ar-layout-quote-mark` | `mark` | `'“'` | the decorative mark, a CSS string (quotes written: `mark="'«'"`) |
 | `--ar-layout-quote-mark-color` | `mark-color` | `--ar-accent` | its colour |
