@@ -133,7 +133,7 @@
               >
               <output class="vb-slider-value">{{ board.state[s.key] }}{{ s.unit ?? '' }}</output>
             </label>
-            <div v-if="d.css" class="vb-css">
+            <div v-if="d.css && d.css(board.state)" class="vb-css">
               <code>{{ d.css(board.state) }}</code>
               <button type="button" class="vb-text" title="Copy the line" @mousedown.prevent @click="copy(d)">{{ copied === d.key ? 'Copied' : 'Copy' }}</button>
             </div>

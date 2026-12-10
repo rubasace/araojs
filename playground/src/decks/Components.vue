@@ -362,7 +362,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
         strong {{ s.name }}
         | {{ s.what }}
     Notes
-      p B: ol.process, a column per step, numbered by the list, each revealed at its step (v-step="i + 1"). Look: circles or chevrons.
+      p B: ol.process, a column per step, numbered by the list, each revealed at its step (v-step="i + 1"). Look: chevrons (decided); Explore: their gradient.
 
   Slide(v-if="plain")
     h2 Onboarding in three steps
