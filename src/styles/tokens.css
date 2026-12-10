@@ -100,6 +100,14 @@
   /* --ar-footer-color: below */
   --ar-list-gap: 0;                  /* between list items */
 
+  /* ---- pros and cons (utilities.css: ul.pros, ul.cons) ---- */
+  --ar-pros-color: color-mix(in oklab, #1a7f37 70%, currentColor);
+                                     /* a pro's check: a green mixed with the text colour, so it
+                                        is dark on a light slide and light on a dark one (a
+                                        section sets the text colour: layouts/section.css) */
+  --ar-cons-color: color-mix(in oklab, #cf222e 70%, currentColor);
+                                     /* a con's cross: a red, mixed the same way */
+
   /* ---- tables (Slide.vue) ---- */
   --ar-table-pad: .4em .8em;
   --ar-table-head-bg: none;

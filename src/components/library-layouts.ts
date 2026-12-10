@@ -107,6 +107,155 @@ export interface LibraryLayouts {
     captionSize?: string
   }
   /**
+   * Options side by side, to choose between: two or three, each headed by its name.
+   *
+   * Each child of the body is an option: its first `h3` its name, then what it is (a `p`, a list;
+   * `ul.pros` and `ul.cons` for what speaks for it and against it, an `h4` before a list a small
+   * heading of its own). One column each, as tall as the tallest, under the title (`Slide.middle`
+   * centres them in the space left); with three or more, their text is a step smaller. `.recommended` on one marks it: its
+   * edge, a band along its top and its name in the accent. Say it in words too: a `small` it starts
+   * with, before its name (`small Recommended`), is its label, drawn on its top edge (on the
+   * accent on the recommended one, outlined on another: `small Today`); the words are yours, in
+   * the talk's language. Between two options, `marker` draws a sign in a disc: `marker="'vs'"` for
+   * options, `marker="'→'"` for a before and an after (two options, the arrow: no other slide
+   * needed), on every pair with three. Two looks: `panels`, each option on a surface (the default),
+   * or `columns`, plain columns with a line between them. Write each option as an element (a `div`,
+   * a `section`); `v-step` on one reveals it, its marker with it.
+   *
+   * Parameters (attributes):
+   * - `accent`: the colour of the recommended option's edge, band, name and label, and of the
+   *   marker's disc (default `--ar-accent`)
+   * - `accent-fg`: the text on it: the recommended option's label, the marker (default
+   *   `--ar-accent-fg`)
+   * - `columns`: the options' widths, left to right, as CSS grid columns (default one equal
+   *   column each)
+   * - `divider`: in `columns`, the line between them, as a CSS border (default a hairline in the
+   *   text colour, faint; `none` for none)
+   * - `gap`: the space between them (default `--ar-gap-md`; `--ar-gap-lg` in `columns`)
+   * - `look`: one of `panels`, `columns`: how the options are drawn: `panels`, each on a surface
+   *   (default; any other value too), or `columns`, plain columns with a line between them
+   * - `marker`: a sign between two options, in a disc: a CSS string, quotes written
+   *   (`marker="'vs'"`, `marker="'→'"`; default `none`)
+   *
+   * @example
+   * ```pug
+   * Slide(layout="compare" marker="'vs'")
+   *   h2 Build or buy
+   *   div
+   *     h3 Build
+   *     ul.pros(aria-label="Pros")
+   *       li Fits our process
+   *     ul.cons(aria-label="Cons")
+   *       li Six months to a first release
+   *   div.recommended(v-step="2")
+   *     small Recommended
+   *     h3 Buy
+   *     ul.pros(aria-label="Pros")
+   *       li Live next quarter
+   *     ul.cons(aria-label="Cons")
+   *       li A licence per seat
+   * ```
+   */
+  'compare': {
+    /**
+     * Options side by side, to choose between: two or three, each headed by its name.
+     *
+     * Each child of the body is an option: its first `h3` its name, then what it is (a `p`, a list;
+     * `ul.pros` and `ul.cons` for what speaks for it and against it, an `h4` before a list a small
+     * heading of its own). One column each, as tall as the tallest, under the title (`Slide.middle`
+     * centres them in the space left); with three or more, their text is a step smaller. `.recommended` on one marks it: its
+     * edge, a band along its top and its name in the accent. Say it in words too: a `small` it starts
+     * with, before its name (`small Recommended`), is its label, drawn on its top edge (on the
+     * accent on the recommended one, outlined on another: `small Today`); the words are yours, in
+     * the talk's language. Between two options, `marker` draws a sign in a disc: `marker="'vs'"` for
+     * options, `marker="'→'"` for a before and an after (two options, the arrow: no other slide
+     * needed), on every pair with three. Two looks: `panels`, each option on a surface (the default),
+     * or `columns`, plain columns with a line between them. Write each option as an element (a `div`,
+     * a `section`); `v-step` on one reveals it, its marker with it.
+     *
+     * Parameters (attributes):
+     * - `accent`: the colour of the recommended option's edge, band, name and label, and of the
+     *   marker's disc (default `--ar-accent`)
+     * - `accent-fg`: the text on it: the recommended option's label, the marker (default
+     *   `--ar-accent-fg`)
+     * - `columns`: the options' widths, left to right, as CSS grid columns (default one equal
+     *   column each)
+     * - `divider`: in `columns`, the line between them, as a CSS border (default a hairline in the
+     *   text colour, faint; `none` for none)
+     * - `gap`: the space between them (default `--ar-gap-md`; `--ar-gap-lg` in `columns`)
+     * - `look`: one of `panels`, `columns`: how the options are drawn: `panels`, each on a surface
+     *   (default; any other value too), or `columns`, plain columns with a line between them
+     * - `marker`: a sign between two options, in a disc: a CSS string, quotes written
+     *   (`marker="'vs'"`, `marker="'→'"`; default `none`)
+     *
+     * @example
+     * ```pug
+     * Slide(layout="compare" marker="'vs'")
+     *   h2 Build or buy
+     *   div
+     *     h3 Build
+     *     ul.pros(aria-label="Pros")
+     *       li Fits our process
+     *     ul.cons(aria-label="Cons")
+     *       li Six months to a first release
+     *   div.recommended(v-step="2")
+     *     small Recommended
+     *     h3 Buy
+     *     ul.pros(aria-label="Pros")
+     *       li Live next quarter
+     *     ul.cons(aria-label="Cons")
+     *       li A licence per seat
+     * ```
+     */
+    layout?: 'compare'
+    /**
+     * the colour of the recommended option's edge, band, name and label, and of the marker's disc
+     * (default `--ar-accent`)
+     *
+     * `--ar-layout-compare-accent`
+     */
+    accent?: string
+    /**
+     * the text on it: the recommended option's label, the marker (default `--ar-accent-fg`)
+     *
+     * `--ar-layout-compare-accent-fg`
+     */
+    accentFg?: string
+    /**
+     * the options' widths, left to right, as CSS grid columns (default one equal column each)
+     *
+     * `--ar-layout-compare-columns`
+     */
+    columns?: string
+    /**
+     * in `columns`, the line between them, as a CSS border (default a hairline in the text colour,
+     * faint; `none` for none)
+     *
+     * `--ar-layout-compare-divider`
+     */
+    divider?: string
+    /**
+     * the space between them (default `--ar-gap-md`; `--ar-gap-lg` in `columns`)
+     *
+     * `--ar-layout-compare-gap`
+     */
+    gap?: string
+    /**
+     * one of `panels`, `columns`: how the options are drawn: `panels`, each on a surface (default;
+     * any other value too), or `columns`, plain columns with a line between them
+     *
+     * `--ar-layout-compare-look`
+     */
+    look?: 'panels' | 'columns'
+    /**
+     * a sign between two options, in a disc: a CSS string, quotes written (`marker="'vs'"`,
+     * `marker="'→'"`; default `none`)
+     *
+     * `--ar-layout-compare-marker`
+     */
+    marker?: string
+  }
+  /**
    * The deck's opening slide (and its closing one).
    *
    * Its content, title and all, is one group centred vertically, left-aligned like any slide; its
@@ -889,6 +1038,7 @@ export interface LibraryLayouts {
 export interface LibraryLayoutZones {
   'default': {}
   'caption': {}
+  'compare': {}
   'cover': {}
   'grid': {}
   'image-left': {
