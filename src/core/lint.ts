@@ -11,8 +11,8 @@
 // What is checked, on what shows (as for overflow: not hidden, not a step still to come, not
 // visibility hidden; the background layer and the footer are no zone), in the slide's zones:
 //   - lines: an element marked data-ar-nowrap (one line) or data-ar-lines="N" (N lines at most)
-//     drawn on more lines than that. Components mark their own parts that must not wrap;
-//     a deck marks its own the same way;
+//     drawn on more lines than that. Components mark their own parts that must not wrap (a
+//     part that is only a class joins NOWRAP); a deck marks its own the same way;
 //   - title: the slide's title (its .ar-title, an h1 or h2) on more lines than TITLE_LINES (2),
 //     or than its own data-ar-lines, or than the data-ar-title-lines of an element around it (the
 //     slide, a wrapper, the deck: data-ar-title-lines="3");
@@ -49,6 +49,10 @@ export const TIGHT_SHARE = 0.01
 const SIZED_PX = 0.5
 // side by side, boxes whose edges differ by more than this do not line up
 export const ROW_PX = 2
+// what must stay on one line: what a deck or a component marks data-ar-nowrap. A part of the
+// library that is a class, with no markup of its own to carry the attribute (a utility class of
+// utilities.css), joins this selector instead, so that every deck's use of it is checked
+export const NOWRAP = '[data-ar-nowrap]'
 
 export type LintKind = 'lines' | 'title' | 'tight' | 'row'
 export interface Lint {
@@ -124,13 +128,14 @@ interface Walk { k: number; zoneName: string; found: Lint[]; titleLines: number 
 const what = (el: Element, w: Walk) => (el.classList.contains('ar-title') ? 'the title' : `a ${named(el)} in ${w.zoneName}`)
 
 function checkLines(el: Element, w: Walk) {
-  const marked = el.hasAttribute('data-ar-nowrap') ? 1 : count(el.getAttribute('data-ar-lines'))
+  const nowrap = el.matches(NOWRAP)
+  const marked = nowrap ? 1 : count(el.getAttribute('data-ar-lines'))
   const title = el.classList.contains('ar-title')
   const max = marked ?? (title ? count(el.closest('[data-ar-title-lines]')?.getAttribute('data-ar-title-lines')) ?? w.titleLines : null)
   if (max == null) return
   const n = linesOf(el).length
   if (n <= max) return
-  const why = marked != null ? (el.hasAttribute('data-ar-nowrap') ? 'data-ar-nowrap' : `data-ar-lines="${max}"`) : 'a title; data-ar-title-lines changes it'
+  const why = marked != null ? (nowrap ? (el.hasAttribute('data-ar-nowrap') ? 'data-ar-nowrap' : 'the library keeps it on one line') : `data-ar-lines="${max}"`) : 'a title; data-ar-title-lines changes it'
   w.found.push({ kind: marked == null && title ? 'title' : 'lines', box: what(el, w), text: `wraps onto ${n} lines (${max} allowed: ${why})` })
 }
 
