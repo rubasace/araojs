@@ -136,9 +136,11 @@ quote (project, src/layouts/quote.css)
     size    the quote's size (default .8 x `--ar-title`)
 ```
 
-After the layouts, a block per group of utility classes (GROUPS-TBD): what they do, an example, and
-each class described. They are the library's, read from the doc comments of its stylesheet
-(`src/styles/utilities.css` in the package); a project adds none.
+After the layouts, a block per group of utility classes (`Placement`, `Alignment`, `Cards`,
+`Badges`, `Spacing`, `Timelines`, `Processes`, `Size`, `Colour and marks`, `Tables`, `Pros and
+cons`, `On a Slide`, `Kicker`): what they do, an example, and each class described. They are the
+library's, read from the doc comments of its stylesheet (`src/styles/utilities.css` in the
+package); a project adds none.
 
 `--json` prints one object, `{ "version": "…", "layouts": [ … ], "classGroups": [ … ] }`:
 `version` is the araojs that printed it; `classGroups` a member per group, in the order above,
