@@ -128,7 +128,15 @@ Do:
   (`calc(var(--ar-title) * .45)`, `em`, `%`, `fr`), no `px` but `0`, no `#fff` or `rgb()`; then
   `npx arao layouts` shows it with no problems
   ([recipes.md](references/recipes.md), `docs/guide/slides-and-layouts.md#its-doc-block`).
-- Write tables as plain `table` / `thead` / `tbody`: the theme styles them.
+- Write tables as plain `table` / `thead` / `tbody` (a total in `tfoot`, the source in
+  `caption`; a `th` first in a body row is its header): the theme styles them, no CSS. Vary one
+  with a class (group Tables of `npx arao layouts`): `table.striped`, `.boxed`, `.minimal`
+  (`lined` is the look with none), `.compact` for more rows; `table.num` right-aligns every
+  column but the first (figures; `td.num` one cell); `tr.highlight` and `table.highlight-3` mark
+  a row and a column (what the slide is about); `td.yes` / `td.no` / `td.partial` are a feature
+  matrix's marks, drawn before the cell's words, which are what is read: write them
+  (`td.yes Yes`, `td.partial 30 days`), or `td.yes: span.visually-hidden Yes` for the mark alone;
+  `td.muted` a cell that matters less.
 - One idea per slide. Reveal with steps instead of cramming.
 - Make every slide fit. Arao measures what each slide shows: `npm run export` lists, at the end
   of its run, every slide whose content does not fit (cut off at the bottom, under the footer,

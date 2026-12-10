@@ -8,11 +8,12 @@
 //   tokens.css first (the defaults, zero specificity);
 //   the views (through Deck), then Snippet, Img (and Background, which uses it), Slide, Icon,
 //   Notes, Agenda, then utilities.css: Img before the utility classes (the children of their
-//   columns clip overflow-x); base.css last (its step fade wins over Snippet's own transitions).
+//   columns clip overflow-x), Slide before them (the table classes vary a plain table's look at
+//   its zero specificity); base.css last (its step fade wins over Snippet's own transitions).
 //   The layouts (the library's layouts/ and the project's) and then the themes come after all of
 //   the engine's CSS: index.ts imports them last (the build checks it).
-// The library build checks two of them in dist/arao.css (vite.config.js, CSS_ORDER): the
-// overflow-x of an Img in a column of the utility classes, the step fade.
+// The library build checks three of them in dist/arao.css (vite.config.js, CSS_ORDER): the
+// overflow-x of an Img in a column of the utility classes, the table classes, the step fade.
 import './styles/tokens.css'
 import Deck from './components/Deck.vue'
 import Snippet from './components/Snippet.vue'

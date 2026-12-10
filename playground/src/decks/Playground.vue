@@ -135,6 +135,142 @@ Deck
           td {{ z.name }}
           td {{ z.what }}
 
+  //- tables: plain HTML, the classes of utilities.css (Tables). A feature matrix: marks, a
+  //- highlighted column, a caption as its source line
+  Slide
+    h2 Plans compared
+    table.highlight-3
+      caption Prices per seat and month, billed yearly.
+      thead
+        tr
+          th Feature
+          th Starter
+          th Team
+          th Enterprise
+      tbody
+        tr
+          th Price
+          td $0
+          td $12
+          td Custom
+        tr
+          th Single sign-on
+          td.no No
+          td.yes Yes
+          td.yes Yes
+        tr
+          th Audit log
+          td.no No
+          td.partial 30 days
+          td.yes Yes
+        tr
+          th Uptime SLA
+          td.no None
+          td 99.9%
+          td 99.99%
+        tr
+          th EU data residency
+          td.no No
+          td.no No
+          td.yes Yes
+
+  //- the marks alone: their words kept for a screen reader in a span.visually-hidden (unseen; the
+  //- PDF's text has only what is drawn, so the words above are the ones to write when it matters)
+  Slide
+    h2 Plans compared, marks alone
+    table.boxed.highlight-3
+      thead
+        tr
+          th Feature
+          th Starter
+          th Team
+          th Enterprise
+      tbody
+        tr
+          th Single sign-on
+          td.no: span.visually-hidden No
+          td.yes: span.visually-hidden Yes
+          td.yes: span.visually-hidden Yes
+        tr
+          th Audit log
+          td.no: span.visually-hidden No
+          td.partial: span.visually-hidden Partial
+          td.yes: span.visually-hidden Yes
+        tr
+          th Custom roles
+          td.no: span.visually-hidden No
+          td.partial: span.visually-hidden Partial
+          td.yes: span.visually-hidden Yes
+        tr
+          th EU data residency
+          td.no: span.visually-hidden No
+          td.no: span.visually-hidden No
+          td.yes: span.visually-hidden Yes
+
+  //- figures: right-aligned and tabular, a total in tfoot, the current quarter highlighted
+  Slide
+    h2 Revenue by region
+    table.num.highlight-5
+      caption Source: finance close, unaudited. € millions.
+      thead
+        tr
+          th Region
+          th Q1
+          th Q2
+          th Q3
+          th Q4
+          th vs 2024
+      tbody
+        tr(v-for="r in revenue" :key="r.region")
+          th {{ r.region }}
+          td(v-for="(q, i) in r.quarters" :key="i") {{ q.toFixed(1) }}
+          td {{ r.yoy }}
+      tfoot
+        tr
+          th Total
+          td(v-for="(q, i) in totals" :key="i") {{ q.toFixed(1) }}
+          td +17%
+
+  //- the variants, one slide each: a class on the table (lined is the look with no class)
+  Slide(v-for="v in tableVariants" :key="v")
+    h2 Pipeline by stage
+    h3 table.{{ v.split(' ').join('.') }}
+    table.num(:class="v")
+      caption Source: CRM, open and closed deals this quarter.
+      thead
+        tr
+          th Stage
+          th Deals
+          th Value
+          th Win rate
+      tbody
+        tr
+          th Qualified
+          td 48
+          td €3.2M
+          td 18%
+        tr
+          th Proposal
+          td 21
+          td €2.4M
+          td 34%
+        tr.highlight
+          th Negotiation
+          td 9
+          td €1.6M
+          td 61%
+        tr
+          th Closed won
+          td 14
+          td €1.1M
+          td.muted n/a
+      tfoot
+        tr
+          th Total
+          td 92
+          td €8.3M
+          td.muted n/a
+
   //- a slide of the project's own: a component that wraps Slide (src/slides/WrappedSlide.vue)
   WrappedSlide
     h2 A slide in a component
@@ -174,6 +310,15 @@ const features = [
   { icon: 'lucide:palette', name: 'Themes', what: 'Tokens, not stylesheets' },
   { icon: 'lucide:presentation', name: 'Presenter view', what: 'Notes, timer, next step' },
 ]
+
+const revenue = [
+  { region: 'EMEA', quarters: [4.2, 4.6, 5.1, 5.8], yoy: '+14%' },
+  { region: 'Americas', quarters: [6.1, 6.4, 6.9, 7.7], yoy: '+12%' },
+  { region: 'APAC', quarters: [1.8, 2.0, 2.3, 2.9], yoy: '+31%' },
+]
+const totals = [0, 1, 2, 3].map((i) => revenue.reduce((sum, r) => sum + r.quarters[i], 0))
+
+const tableVariants = ['lined', 'striped', 'boxed', 'minimal', 'boxed compact']
 
 const zones = [
   { name: 'Header', what: 'The heading the slide starts with, and its subtitle' },
