@@ -489,7 +489,7 @@ its rounded corners kept; its colour is the element's (a Callout's type colour, 
 | `--ar-elevated-surface` | none on a slide in the theme's colours; on a `section` and an `overlay`, the theme's background (their layouts set it) | the sheet, under the element's own look; its text is `--ar-fg` |
 | `--ar-elevated-shadow` | a hairline shadow and a soft one under it | its `box-shadow`; keep its blur not much more than the spread it is pulled in by, so it falls under the element and a box that clips its sides (a column, a side of `split`) cuts none of it |
 | `--ar-rule-width` | `.22em` | a rule's thickness, of the element's text |
-| `--ar-rule-look` | `capsule` | how a rule is drawn: `capsule`, a rounded bar inset from the corners; `band`, the whole side, its ends cut by the rounded corners; `short`, a short rounded bar at the side's start (a Stat, with no corners, always draws a line) |
+| `--ar-rule-look` | `band` | how a rule is drawn: `band`, the whole side, its ends cut by the rounded corners; `capsule`, a rounded bar inset from the corners; `short`, a short rounded bar at the side's start (a Stat, with no corners, always draws a line) |
 | `--ar-rule-color` | `--ar-accent` | a rule's colour where the element has none of its own |
 
 ## Callout

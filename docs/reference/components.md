@@ -316,7 +316,7 @@ its own look ([Theme tokens](theme-tokens.md#elevation-and-rules)).
 | Class | Effect |
 |---|---|
 | `.elevated` | on a card, a table or a Callout: lifted, a shadow under it (`--ar-elevated-shadow`), nothing else: it keeps the colour it has without it (a card's fill, a striped table's bands, a Callout's tint) and its corners. On a `section` and an `overlay`, which change the colours around it, it keeps the theme's own (`--ar-bg`, `--ar-fg`, `--ar-muted` and the card and badge accents as the theme sets them on the deck), on a sheet of the theme's background (`--ar-elevated-surface`: none on a slide in the theme's colours), legible there. A Stat has no box to raise (`StatCard.elevated` raises its card). `--ar-elevation: off` (a theme, the project's `:root`, a slide) turns it off wherever it is written |
-| `.rule-top`, `.rule-right`, `.rule-bottom`, `.rule-left` | a rule along that side, inside the element's box, its rounded corners kept (`--ar-rule-width`, `--ar-rule-look`: `capsule`, `band` or `short`), in the element's colour (a Callout's type, a Stat's rule colour, a card's accent) or `--ar-rule-color` |
+| `.rule-top`, `.rule-right`, `.rule-bottom`, `.rule-left` | a rule along that side, inside the element's box, its rounded corners kept (`--ar-rule-width`, `--ar-rule-look`: `band`, the default, `capsule` or `short`), in the element's colour (a Callout's type, a Stat's rule colour, a card's accent) or `--ar-rule-color` |
 
 **Spacing**, **size** and **colour**:
 
@@ -786,7 +786,7 @@ Slide
   h2 Cost
   .cols-3
     StatCard(value="€84k" label="Cloud, a month" delta="−9%" good="down")
-    StatCard.elevated.rule-top(value="64" unit="%" label="Gross margin" delta="+3 pt")
+    StatCard.elevated.rule-left(value="64" unit="%" label="Gross margin" delta="+3 pt")
     StatCard.outlined.delta-pill(value="31" label="Services moved" delta="+12") Since March
 ```
 

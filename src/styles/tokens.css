@@ -263,8 +263,8 @@
                                         box around it that clips its sides (a column, a side of
                                         split) cuts nothing that shows */
   --ar-rule-width: .22em;            /* a rule's thickness (em: of the text of what it is on) */
-  --ar-rule-look: capsule;           /* how a rule is drawn: capsule, a rounded bar inset from the
-                                        corners; band, the whole side, its ends cut by the rounded
+  --ar-rule-look: band;              /* how a rule is drawn: band, the whole side, its ends cut by
+                                        the rounded corners; capsule, a rounded bar inset from the
                                         corners; short, a short rounded bar at the side's start */
   /* --ar-elevated-surface, --ar-rule-color: below */
 

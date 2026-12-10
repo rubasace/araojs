@@ -82,7 +82,7 @@ Deck
 | one figure or phrase, and a line under it | `statement`: the figure is the slide's title (`h2 90 %`), the line a `p` after it |
 | one figure, with its label, its change or its source | `Slide.center` and one `Stat`; larger: `.text-lg` on it, and `--ar-stat-size` in its `style` for the figure alone |
 | two to four figures side by side | a `Stat` each, in `.cols` or `.cols-3`: they share their rows, the figures on one line, the labels on another, then the deltas and the captions; `Slide.middle` when they are all the slide says |
-| figures on cards | a `StatCard` each, in `.cols-3`: a `.card` with a `Stat` in it, its classes the card's (`StatCard.elevated.rule-top`) |
+| figures on cards | a `StatCard` each, in `.cols-3`: a `.card` with a `Stat` in it, its classes the card's (`StatCard.elevated.rule-left`) |
 | figures beside the text that explains them | `split`, a `.stack` of `Stat`s as one side |
 | figures as blocks, each with its icon | `grid`, a `div` per figure: its `Icon`, then its `Stat` |
 

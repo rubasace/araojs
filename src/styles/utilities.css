@@ -490,12 +490,13 @@
  * `rule-top`, `rule-right`, `rule-bottom` or `rule-left` draws a bar on that side, in the accent
  * (`--ar-rule-color`; a Callout's in its type's colour, a Stat's `--ar-stat-rule-color`, a card's
  * in its accent), `--ar-rule-width` thick, inside its box: it takes no room, and its rounded
- * corners stay round (`--ar-rule-look`: a capsule inset from the corners, a band whose ends the
- * corners cut, a short bar at the side's start; on a plain Stat, which has no corners, a line).
+ * corners stay round (`--ar-rule-look`: by default a band, the whole side, whose ends the corners
+ * cut; a capsule inset from the corners; a short bar at the side's start; on a plain Stat, which
+ * has no corners, a line).
  * On another block it draws the same, the room beside it the block's own (its padding).
  * It is drawn, and says nothing: the element's words say what it is.
  * @example
- * StatCard.rule-top(value="€14.3M" label="Revenue" delta="+18%")
+ * StatCard.rule-left(value="€14.3M" label="Revenue" delta="+18%")
  * @example
  * Callout.rule-left(type="key" title="Takeaway") Config ships through the pipeline.
  * .card.rule-left
@@ -510,23 +511,38 @@
    card, Stat.vue and Callout.vue are already), which says how: --_ar-rule its colour (default --ar-rule-color), --_ar-rule-edge the width of
    its border (the bar starts at its outer edge), --_ar-rule-radius its corners, --_ar-rule-from
    and --_ar-rule-start its padding at the top and at the start (where a short bar starts). The look is read with a container style
-   query (overlay.css says how): the bar asks the element. capsule, the default: inset from the
-   side by a little, from its ends by its corners' radius (at least 15 % of the side), its ends
-   round (the pill step, --ar-radius-pill) */
+   query (overlay.css says how): the bar asks the element. band, the default (and what a browser
+   without style queries draws): the whole side, at its outer edge: the bar is a layer as large as
+   the element's box, its corners the element's, painted on that side only, so that the corners
+   cut its ends */
 :where(.ar-slide :is(.rule-top, .rule-right, .rule-bottom, .rule-left)) { position: relative; }
 .ar-slide :is(.rule-top, .rule-right, .rule-bottom, .rule-left)::before {
   --_ar-rule-w: var(--ar-rule-width);
-  --_ar-rule-gap: calc(var(--_ar-rule-w) * 1.2);
-  --_ar-rule-end: max(var(--_ar-rule-radius, 0px), 15%);
   content: "";
   position: absolute; z-index: 1; pointer-events: none;
-  border-radius: var(--ar-radius-pill);
-  background: var(--_ar-rule, var(--_ar-rule-color));
+  inset: calc(-1 * var(--_ar-rule-edge, 0px));
+  border-radius: inherit;
 }
-.ar-slide .rule-left::before { left: var(--_ar-rule-gap); top: var(--_ar-rule-end); bottom: var(--_ar-rule-end); width: var(--_ar-rule-w); }
-.ar-slide .rule-right::before { right: var(--_ar-rule-gap); top: var(--_ar-rule-end); bottom: var(--_ar-rule-end); width: var(--_ar-rule-w); }
-.ar-slide .rule-top::before { top: var(--_ar-rule-gap); left: var(--_ar-rule-end); right: var(--_ar-rule-end); height: var(--_ar-rule-w); }
-.ar-slide .rule-bottom::before { bottom: var(--_ar-rule-gap); left: var(--_ar-rule-end); right: var(--_ar-rule-end); height: var(--_ar-rule-w); }
+.ar-slide .rule-left::before { background: linear-gradient(to right, var(--_ar-rule, var(--_ar-rule-color)) var(--_ar-rule-w), transparent 0); }
+.ar-slide .rule-right::before { background: linear-gradient(to left, var(--_ar-rule, var(--_ar-rule-color)) var(--_ar-rule-w), transparent 0); }
+.ar-slide .rule-top::before { background: linear-gradient(to bottom, var(--_ar-rule, var(--_ar-rule-color)) var(--_ar-rule-w), transparent 0); }
+.ar-slide .rule-bottom::before { background: linear-gradient(to top, var(--_ar-rule, var(--_ar-rule-color)) var(--_ar-rule-w), transparent 0); }
+/* capsule (and short, below, which starts from it): a bar inset from the side by a little, from
+   its ends by its corners' radius (at least 15 % of the side), its ends round (the pill step,
+   --ar-radius-pill) */
+@container style(--ar-rule-look: capsule) or style(--ar-rule-look: short) {
+  .ar-slide :is(.rule-top, .rule-right, .rule-bottom, .rule-left)::before {
+    --_ar-rule-gap: calc(var(--_ar-rule-w) * 1.2);
+    --_ar-rule-end: max(var(--_ar-rule-radius, 0px), 15%);
+    inset: auto;
+    border-radius: var(--ar-radius-pill);
+    background: var(--_ar-rule, var(--_ar-rule-color));
+  }
+  .ar-slide .rule-left::before { left: var(--_ar-rule-gap); top: var(--_ar-rule-end); bottom: var(--_ar-rule-end); width: var(--_ar-rule-w); }
+  .ar-slide .rule-right::before { right: var(--_ar-rule-gap); top: var(--_ar-rule-end); bottom: var(--_ar-rule-end); width: var(--_ar-rule-w); }
+  .ar-slide .rule-top::before { top: var(--_ar-rule-gap); left: var(--_ar-rule-end); right: var(--_ar-rule-end); height: var(--_ar-rule-w); }
+  .ar-slide .rule-bottom::before { bottom: var(--_ar-rule-gap); left: var(--_ar-rule-end); right: var(--_ar-rule-end); height: var(--_ar-rule-w); }
+}
 /* short: a capsule at the side's start: beside the first line (left, right: from the element's
    top padding, --_ar-rule-from), or over where the content starts across (top, bottom: its
    inline padding, --_ar-rule-start) */
@@ -534,19 +550,6 @@
   .ar-slide :is(.rule-top, .rule-right, .rule-bottom, .rule-left)::before { --_ar-rule-end: auto; }
   .ar-slide :is(.rule-left, .rule-right)::before { top: var(--_ar-rule-from, 0px); height: 1.3em; }
   .ar-slide :is(.rule-top, .rule-bottom)::before { left: var(--_ar-rule-start, 0px); width: 1.8em; }
-}
-/* band: the whole side, at its outer edge: the bar is a layer as large as the element's box,
-   its corners the element's, painted on that side only, so that the corners cut its ends */
-@container style(--ar-rule-look: band) {
-  .ar-slide :is(.rule-top, .rule-right, .rule-bottom, .rule-left)::before {
-    inset: calc(-1 * var(--_ar-rule-edge, 0px));
-    width: auto; height: auto;
-    border-radius: inherit;
-  }
-  .ar-slide .rule-left::before { background: linear-gradient(to right, var(--_ar-rule, var(--_ar-rule-color)) var(--_ar-rule-w), transparent 0); }
-  .ar-slide .rule-right::before { background: linear-gradient(to left, var(--_ar-rule, var(--_ar-rule-color)) var(--_ar-rule-w), transparent 0); }
-  .ar-slide .rule-top::before { background: linear-gradient(to bottom, var(--_ar-rule, var(--_ar-rule-color)) var(--_ar-rule-w), transparent 0); }
-  .ar-slide .rule-bottom::before { background: linear-gradient(to top, var(--_ar-rule, var(--_ar-rule-color)) var(--_ar-rule-w), transparent 0); }
 }
 
 /**
