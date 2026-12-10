@@ -688,7 +688,7 @@ const decisions = [
   { key: 'rule', title: 'Rule', hint: 'how .rule-* is drawn (--ar-rule-look)', root: true, recommended: 'capsule', options: ['capsule', 'band', 'short'] },
   { key: 'table', title: 'Table', hint: 'striped and elevated: decided; compact tightens it', options: [], toggles: [{ key: 'compact', label: 'compact' }] },
   { key: 'card', title: 'Card', hint: 'elevated: decided', recommended: 'flat', options: ['flat', 'outlined'] },
-  { key: 'badge', title: 'Badge style', hint: 'the tone is per use: neutral, accent, success…', recommended: 'soft', options: ['soft', 'solid', 'outlined'], toggles: [{ key: 'badgeDot', label: 'dot', default: true, recommended: true }, { key: 'badgeDepth', label: 'depth', root: true }] },
+  { key: 'badge', title: 'Badge style', hint: 'the tone is per use: neutral, accent, success…', recommended: 'soft', options: ['soft', 'solid', 'outlined'], toggles: [{ key: 'badgeDot', label: 'dot', default: true, recommended: true }] },
   { key: 'statDelta', title: 'Stat delta', hint: 'where the delta goes: its own line, or beside the figure (no line of its own)', recommended: 'pill', options: [{ value: 'below', label: 'below' }, { value: 'inline', label: 'inline' }, { value: 'sup', label: 'sup' }, { value: 'pill', label: 'pill' }] },
   {
     key: 'pattern', explore: true, title: 'Background pattern', default: 'off',
@@ -716,7 +716,7 @@ const decisions = [
     css: (state) => pinCss(state),
   },
   { key: 'chevronGrad', title: 'Chevron gradient', explore: true, root: true, default: 'none', hint: 'process.chevrons (decided): A lighter at the top · B darker to lighter along the flow · C A with an inner top highlight and a faint bottom shade (--ar-process-chevron-shade)', options: ['none', 'A', 'B', 'C'] },
-  { key: 'badgeGrad', title: 'Badge gradient', explore: true, rootClass: 'lab-badge-grad-', default: 'none', hint: 'a class on <html>, lab-badge-grad-<choice>, read by the badges', options: ['none', 'a', 'b', 'c'] },
+  { key: 'badgeGrad', title: 'Badge gradient', explore: true, rootClass: 'lab-badge-grad-', default: 'c', recommended: 'c', hint: 'a class on <html>, lab-badge-grad-<choice>, read by the badges', options: ['none', 'a', 'b', 'c'] },
   { key: 'ruleSide', title: 'Rule side', explore: true, hint: 'the side of the StatCards’ .rule-*: as decided (top), or another', default: 'decided', options: [{ value: 'decided', label: 'as decided' }, 'top', 'right', 'bottom', 'left'] },
 ]
 const board = useVariants('arao-board:components', decisions)
@@ -916,9 +916,6 @@ const bets = [
    <html>): over the defaults (tokens.css, at :where(:root)), under any theme that sets them */
 :root[data-vb-rule="band"] { --ar-rule-look: band; }
 :root[data-vb-rule="short"] { --ar-rule-look: short; }
-:root[data-vb-badgedepth="true"] {
-  --ar-badge-shadow: inset 0 .08em 0 rgb(255 255 255 / .3), inset 0 -.08em 0 rgb(0 0 0 / .12), 0 .06em .16em rgb(0 0 0 / .2);
-}
 /* a Callout's icon, decided: centred beside its text */
 .ar-slide { --ar-callout-icon-align: center; }
 /* the chevrons' gradient (Explore): over each chevron's fill, white or black at a few percent */
