@@ -190,7 +190,10 @@ marker) is `!important`, so that it wins over a layout's or a theme's rule on th
 Each group of classes is a `/** … */` doc comment in the file, `@class <name> <description>` per
 class: `vite/class-docs.js` reads them for `arao layouts` (which prints and lists them after the
 layouts: the package ships the file for it), and the library build fails if a class a rule names
-is not documented, or a documented one is in no rule (`vite.config.js`, `utilityDocs`).
+is not documented, or a documented one is in no rule (`vite.config.js`, `utilityDocs`). One
+class is also read by `Slide`: `.kicker`, on the element right before the title, which goes into
+the header with it (`titleRun`, `Slide.vue`); the class alone, so that nothing else written before
+a title changes what it was.
 
 `styles/` keeps what no component owns: `tokens.css`, `utilities.css` and `base.css`. `tokens.css` declares every
 token the engine reads, with its default, and nowhere else is a default written: no component

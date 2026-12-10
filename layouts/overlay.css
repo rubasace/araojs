@@ -31,7 +31,8 @@
    Background and the theme's own background, darkest where the text is. The colour is the
    text's, its title's, its subtitle's and its footer's (--ar-title-color, --ar-subtitle-color and
    --ar-footer-color, set for .layout-overlay in a theme, still win), and the muted text's a
-   lighter shade of it (--ar-muted). No header band: the title is part of the group. */
+   lighter shade of it (--ar-muted); a kicker's is the text's too (--ar-kicker-color). No header
+   band: the title is part of the group. */
 :where(.layout-overlay) {
   --_ar-overlay-scrim: clamp(0, var(--ar-layout-overlay-scrim, .6), 1);
   --_ar-overlay-color: var(--ar-layout-overlay-color, var(--ar-on-image));

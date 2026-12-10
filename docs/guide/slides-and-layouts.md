@@ -249,9 +249,11 @@ Slide
   and goes into the header; headings right after it go there too: one of the same tag is a title
   too (one title per step: `h2(v-step.only.collapse="1") …`, `h2(v-step.only.collapse="2") …`),
   any other is its subtitle. Comments, `v-if`s that render nothing, `Notes` and `Background`
-  before it do not count. A `#title` slot, when given, is the header instead, for headers with
-  more than a heading (a kicker line, a logo); its first `h1`/`h2` is the title. A slide that
-  starts with anything else has no header: the body takes the slide. The title carries the class
+  before it do not count. A **kicker** right before it goes into the header too, above the
+  title: one element with the class `kicker` that is no heading (`p.kicker Part 2`:
+  [Kicker](#kicker)). A `#title` slot, when given, is the header instead, for headers with more
+  than that (a logo beside the title); its first `h1`/`h2` is the title. A slide that starts
+  with anything else (a plain `p`, two kickers) has no header: the body takes the slide. The title carries the class
   `ar-title`, a subtitle `ar-subtitle` ([Titles](#titles)); with `--ar-header-height` the header
   is a band of that height with the title centred in it
   ([Theme tokens](../reference/theme-tokens.md#slide-zones-and-content)). The slide's first
@@ -316,6 +318,43 @@ muted and smaller, even when the slide's later `h3` are headings of the body. A 
 its body with a heading (`h2 Pillars`, then `h3 Logging`, `p …`, `h3 Metrics`) needs something
 before that first `h3` (a `p`) or its header in `template(#title)`, else "Logging" is the
 subtitle. The skill's `check-deck` script warns about such a slide.
+
+### Kicker
+
+A kicker is a short line above the title that says where the talk is: a part, a category, a step
+("Part 2 · Architecture", "Case study", "Q3 results"). Write it as a `p.kicker` right before the
+title: it is part of the header, above the title, on any layout (a cover, a section, `split`,
+`grid`, a header band, `Slide.center`, `Slide.fit`, whose body shrinks and leaves the header
+whole).
+
+```pug
+Slide
+  p.kicker Part 2 · Architecture   //- the kicker: in the header, above the title
+  h2 Three pillars                  //- the title: it names the slide
+  ul …
+```
+
+- The title still names the slide (the jump menu, the presenter view, the notes pages, an
+  `Agenda`'s sections), never the kicker: it is a `p`, not a heading. Any element with the class
+  works (a `div.kicker` around an icon and a word), but a heading: an `h3.kicker` before the title
+  is a heading of the body, as before.
+- Only that one element, the first thing the slide shows (`Notes`, `Background` and a `v-if`
+  that renders nothing aside), goes into the header. Anything else before the title still makes
+  the whole slot the body, as it always has: a plain `p`, a cover's `.bar` (`.bar`, then a kicker,
+  then the `h1`: the cover styles its title in the body, the kicker with it), two kickers. More
+  than a kicker and a heading is a `#title` slot.
+- It counts in the header's height: the title is that much lower, and the body that much shorter,
+  on a slide with one; a header band (`--ar-header-height`) centres the kicker and the title in
+  it together.
+- Its look: small, bold, spaced out, in capitals and in the accent; on a `section` and an
+  `overlay`, in the slide's text colour. Two variants: `p.kicker.pill` on a tinted pill, as wide as
+  its words (in the middle on a section, a `Slide.center` and an overlay placed in the middle or on
+  the right), and `p.kicker.line` with a short rule before it. Its tokens (`--ar-kicker-*`: [Theme
+  tokens](../reference/theme-tokens.md#kicker)) make it muted or keep its case, and a mark on it
+  wins (`p.kicker.muted`). The class and its variants:
+  [Composition](composition.md#a-kicker-above-the-title).
+- Write its words in their normal case (`Part 2`, not `PART 2`): the capitals are its style's, and
+  a screen reader reads the words. The pill and the line are drawn and say nothing.
 
 ### Placing the body
 

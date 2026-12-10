@@ -1,11 +1,12 @@
 /**
  * A divider between the parts of a talk.
  * Its content centred both ways, on the accent; its title larger; the deck's footer hidden. Its
- * title, its subtitle, its footer and an `Agenda` in it take its text colour, and its muted text
- * (`.muted`) that colour dimmed. Its title is an `h1` (an `h2` looks the same), a subtitle after
- * it an `h2` or a plain `p`.
+ * title, its subtitle, its footer, a `.kicker` and an `Agenda` in it take its text colour, and
+ * its muted text (`.muted`) that colour dimmed. Its title is an `h1` (an `h2` looks the same),
+ * a subtitle after it an `h2` or a plain `p`.
  * @example
  * Slide(layout="section")
+ *   p.kicker Part 1
  *   h1 Why a framework?
  * @param bg          the slide's background (default `--ar-accent`); the theme's default
  *                    background (`--ar-slide-bg-image`) is drawn over it
@@ -17,9 +18,10 @@
 /* Its tokens, --ar-layout-section-<thing>, each a @param above (a theme, the project's :root or
    one slide sets them, a slide also as attributes: Slide(layout="section" bg="#0b3d2e"); why each
    is resolved on the slide: cover.css).
-   Its title, its subtitle, its footer and an Agenda in it take its text colour, and its muted
-   text that colour dimmed (--ar-title-color, --ar-subtitle-color, --ar-footer-color, --ar-muted
-   and the --ar-agenda-* below, set for .layout-section in a theme, still win). Its
+   Its title, its subtitle, its footer, a kicker and an Agenda in it take its text colour, and its
+   muted text that colour dimmed (--ar-title-color, --ar-subtitle-color, --ar-footer-color,
+   --ar-muted and the --ar-agenda-* and --ar-kicker-* below, set for .layout-section in a theme,
+   still win). Its
    title (.ar-title, Slide.vue: an h1 or an h2, alike) is its own size, with its own leading, and
    the gap under it is in its size too (--ar-title-gap still wins). The theme's default
    background (--ar-slide-bg-image) is drawn over --ar-layout-section-bg, as on any slide: a

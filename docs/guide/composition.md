@@ -91,6 +91,7 @@ Deck
 | Spacing | `gap-sm`, `gap`, `gap-lg` |
 | Size | `grow`, `text-sm`, `text-lg`, `text-xl` |
 | Colour and marks | `accent`, `muted`, `highlight`, `upper` |
+| Kicker | `kicker`, and on it `pill` or `line` ([below](#a-kicker-above-the-title)) |
 
 Each one, and the classes of a `Slide` itself (`top`, `middle`, `center`, `bottom`,
 `no-footer`, `with-footer`): [Utility classes](../reference/components.md#utility-classes).
@@ -118,6 +119,58 @@ Each one, and the classes of a `Slide` itself (`top`, `middle`, `center`, `botto
   Pygments' `.highlight` around code pasted as HTML) gets their style there too. An accepted
   trade-off, for names an author can type and an agent can guess; outside the slides (the
   presenter view, the list of decks) nothing is touched.
+
+### A kicker above the title
+
+A kicker is a short line above a title that says where the talk is: a part, a category, a step.
+Written right before the slide's title, a `p.kicker` is part of the header, and the title still
+names the slide ([Kicker](slides-and-layouts.md#kicker)); anywhere else, above a block's or a side's
+`h3`, it looks the same (a side of `split` still takes the `h3` after it as its heading).
+
+<!-- example:kicker -->
+
+```vue
+<template lang="pug">
+Deck
+  Slide(layout="grid" align="start")
+    p.kicker Part 2 · Architecture
+    h2 Say where the talk is
+    div
+      p.kicker Plain
+      h3 p.kicker
+      p Small capitals, in the accent
+    div
+      p.kicker.pill Pill
+      h3 p.kicker.pill
+      p On a tint, as wide as its words
+    div
+      p.kicker.line Line
+      h3 p.kicker.line
+      p A short rule before its words
+</template>
+```
+
+<!-- /example -->
+
+![The kicker example: one in the header, and the three looks in the blocks](../assets/shots/kicker.png)
+
+| Class | Look |
+|---|---|
+| `kicker` | small, bold, spaced out, in capitals and in the accent; on a `section` or an `overlay`, in the slide's text colour |
+| `kicker.pill` | on a tinted pill of its colour, as wide as its words; in the middle on a `section`, a `Slide.center` and an `overlay` placed in the middle or on the right, and where a theme's `--ar-title-align` says in a header |
+| `kicker.line` | a short rule before its words, in its colour |
+
+- Its size is in `em`, of the text around it (`.7em`: the slide's text in the header), so it
+  shrinks with the body under `Slide.fit` and the scales, and stays whole in the header.
+- Its look is `!important`, as the other marks', but weighs less than them: `p.kicker.muted`,
+  `.accent` and `.text-*` on it win. A theme changes it through its tokens (`--ar-kicker-*`:
+  [Theme tokens](../reference/theme-tokens.md#kicker)): muted instead of the accent, its own
+  case, a square pill (`terminal`'s).
+- Its text on its pill keeps at least 3:1 on every built-in theme (`default`'s, the lowest, 3.2:1:
+  the kicker is large text, bold and 29 px there), 4.5:1 or close on the others. Write its words in
+  their normal case: the capitals are its style's, and a screen reader reads the words. The pill
+  and the line are drawn and say nothing.
+- One kicker per title: in a block, a `.stack` or a `.row`, their gap stands instead of its own.
 
 ## When it does not fit
 

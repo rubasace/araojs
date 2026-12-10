@@ -96,10 +96,11 @@ slide takes its layout's, no other's ([Layout parameters](../guide/slides-and-la
 
 Slots, all with `{ step }` (the slide's current step) as slot props:
 - default: the header (the `h1`/`h2` it starts with, the title, and the headings right after it:
-  its subtitle, or more titles of the same tag, one per step) and the body (the rest). The title
-  looks the same whatever its tag ([Titles](../guide/slides-and-layouts.md#titles)).
-- `#title`: the header instead, for a header with more than a heading (a kicker line, a logo);
-  the whole default slot is then the body.
+  its subtitle, or more titles of the same tag, one per step; and a `.kicker` right before the
+  title, above it: [Kicker](../guide/slides-and-layouts.md#kicker)) and the body (the rest). The
+  title looks the same whatever its tag ([Titles](../guide/slides-and-layouts.md#titles)).
+- `#title`: the header instead, for a header with more than a kicker and a heading (a logo beside
+  the title); the whole default slot is then the body.
 - the layout's zones (`#image` on `image-*`, a project layout's own): each a column with the
   class `ar-zone-<name>`, which the layout's CSS places. Which zones a layout has, it says (its
   `@zone` tags and the `.ar-zone-<name>` its CSS styles: `npx arao layouts`); in a type-checked
@@ -241,6 +242,18 @@ default); in a `.stack`, its children.
 | `.accent`, `.muted` | text (an `Icon` too) in `--ar-accent`, in `--ar-muted` |
 | `.highlight` | a marker behind inline text: `--ar-highlight` (default the accent, light) |
 | `.upper` | text in capitals |
+
+**Kicker**: a short line above a title (a part, a category, a step). Right before the slide's
+title, it is part of the header, above the title, and the title still names the slide
+([Kicker](../guide/slides-and-layouts.md#kicker)); anywhere else it looks the same. Its look is
+`!important` and weighs less than the marks', so `.muted`, `.accent` and `.text-*` on it win;
+its tokens are `--ar-kicker-*` ([Theme tokens](theme-tokens.md#kicker)).
+
+| Class | Effect |
+|---|---|
+| `.kicker` | a short line above a title: small (`--ar-kicker-size`, `.7em`), bold, spaced out, in capitals and in the accent; on a `section` or an `overlay`, the slide's text colour. Any element but a heading: `p.kicker` |
+| `.kicker.pill` | on a tinted pill (`--ar-kicker-pill-bg`), as wide as its words: in the middle on a `section`, a `Slide.center` and an `overlay` placed in the middle or on the right |
+| `.kicker.line` | a short rule before its words (`--ar-kicker-line-width`, `--ar-kicker-line-color`) |
 
 **On a `Slide`** itself:
 
