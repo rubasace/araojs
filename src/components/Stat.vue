@@ -28,11 +28,11 @@
      would show it, in no text) or another one (+ or − with trend="flat" too). -->
 <template>
   <div class="ar-stat">
-    <div class="ar-stat-value">{{ minus(text(value)) }}<span class="ar-stat-unit" v-if="unit">{{ unit }}</span></div>
-    <div class="ar-stat-label" v-if="label">{{ label }}</div>
-    <div v-if="hasDelta" :class="['ar-stat-delta', `ar-stat-${tone}`, direction && `ar-stat-${direction}`]">
-      <span class="ar-stat-mark" v-if="direction" aria-hidden="true"></span>{{ change }}
+    <div class="ar-stat-figure">
+      <div class="ar-stat-value">{{ minus(text(value)) }}<span class="ar-stat-unit" v-if="unit">{{ unit }}</span></div>
+      <div v-if="hasDelta" :class="['ar-stat-delta', `ar-stat-${tone}`, direction && `ar-stat-${direction}`]"><span class="ar-stat-mark" v-if="direction" aria-hidden="true"></span>{{ change }}</div>
     </div>
+    <div class="ar-stat-label" v-if="label">{{ label }}</div>
     <div class="ar-stat-caption" v-if="$slots.default"><slot /></div>
   </div>
 </template>
@@ -150,12 +150,28 @@ if (import.meta.env.DEV) watchEffect(() => {
    The surface of card is the look (!important): it wins over a layout's rule for its own blocks
    (a Stat that is a block of grid: its padding, its cards). */
 :where(.ar-slide .ar-stat) { margin: 0 0 .6em; }
+/* a grid of four rows, one per part, each in its own whether the others are there or not: the
+   figure, the label, the delta, the caption (a part it has not leaves its row empty, of no
+   height). So Stats side by side can share their rows (below: in columns; compare's options,
+   layouts/compare.css): each row as tall as its tallest part across them. Its content from its
+   top: a Stat as tall as its row (a card's) has the room under it */
 .ar-slide .ar-stat {
   position: relative;
-  display: flex; flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(4, auto);
+  align-content: start;
   box-sizing: border-box; min-width: 0;
   line-height: 1.25;
 }
+/* the figure and the delta: the value, and the delta its first part in the page (read after the
+   value, before the label); laid out as the grid's own items (display: contents), the delta in
+   its row under the label, unless a placement puts it beside the value (below) */
+.ar-slide .ar-stat-figure { display: contents; }
+.ar-slide .ar-stat-value { grid-row: 1; }
+.ar-slide .ar-stat-label { grid-row: 2; }
+.ar-slide .ar-stat-delta { grid-row: 3; }
+.ar-slide .ar-stat-caption { grid-row: 4; }
 /* the figure, one line: big, bold, its digits of one width (a row of figures lines up) */
 .ar-slide .ar-stat-value {
   font-family: var(--ar-font-heading, inherit);
@@ -203,6 +219,77 @@ if (import.meta.env.DEV) watchEffect(() => {
   color: var(--ar-muted);
 }
 .ar-slide .ar-stat-caption > :last-child { margin-bottom: 0; }
+
+/* where the delta goes, a class on the Stat: under the label (none, delta-below: the default),
+   or beside the figure, on its line, so it takes no line of its own (its row stays empty):
+     delta-inline  after the figure, on its baseline, at its own size
+     delta-sup     after the figure, smaller, at the top of its line, as an exponent
+     delta-pill    after the figure, in a pill of its colour, on the figure's middle
+   The figure is then one line of text (a block in the first row: its value and its delta inline,
+   a space apart), so it follows the text's alignment (centred in a centred slide or option) and
+   the delta sits on the figure's baseline as text does; a figure too wide for both puts the delta
+   on the next line. The value keeps its line height, the delta its colour and its mark */
+.ar-slide .ar-stat:is(.delta-inline, .delta-sup, .delta-pill) > .ar-stat-figure {
+  display: block; grid-row: 1;
+  line-height: 1.05;
+}
+.ar-slide .ar-stat:is(.delta-inline, .delta-sup, .delta-pill) > .ar-stat-figure > .ar-stat-value { display: inline-block; vertical-align: baseline; }
+.ar-slide .ar-stat:is(.delta-inline, .delta-sup, .delta-pill) > .ar-stat-figure > .ar-stat-delta {
+  display: inline-block;
+  margin: 0 0 0 .5em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.ar-slide .ar-stat.delta-sup > .ar-stat-figure > .ar-stat-delta {
+  margin-left: .35em;
+  font-size: .62em;
+  vertical-align: top;
+  translate: 0 .3em;
+}
+.ar-slide .ar-stat.delta-pill > .ar-stat-figure > .ar-stat-delta {
+  margin-left: .55em;
+  padding: .2em .6em .22em;
+  border-radius: var(--ar-radius-pill);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: .66em;
+  line-height: 1.1;
+  vertical-align: .55em;
+}
+.ar-slide .ar-stat.delta-pill > .ar-stat-figure > .ar-stat-delta > .ar-stat-mark { margin-right: .28em; }
+
+/* Stats side by side share their rows: in columns (.cols, .cols-2, -3, -4) that hold a Stat, or
+   a block that holds one alone (a .card with a Stat in it), every child spans four rows of the
+   columns, and a Stat, or the block that holds it, takes them as its own (grid-template-rows:
+   subgrid): its figure on the columns' first row, its label on the second, its delta and its
+   caption on the third and fourth. Each row is as tall as the tallest part in it across the row
+   of Stats: one with a delta or a caption the others have not leaves theirs level, and every
+   surface (a card's, Stat.card's) as tall as its neighbours'. Its own padding is room at the
+   edges of the rows it spans (a subgrid's). The columns' rows are then their content's
+   (grid-auto-rows auto, not cols-N's equal rows, which would make every part's row as tall as
+   the tallest), with no gap between them (a gap would open between a Stat's parts, and wider
+   where a row is empty): a row of Stats after the first is the gap apart by its own top margin
+   (--ar-gap-md, or the gap-sm, gap or gap-lg class's). In compare, options that are Stats do
+   the same (layouts/compare.css) */
+.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4):has(> .ar-stat, > * > .ar-stat:only-child) {
+  --_ar-stat-rows-gap: var(--ar-gap-md);
+  grid-auto-rows: auto; row-gap: 0;
+}
+.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4).gap-sm:has(> .ar-stat, > * > .ar-stat:only-child) { --_ar-stat-rows-gap: var(--ar-gap-sm); }
+.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4).gap-lg:has(> .ar-stat, > * > .ar-stat:only-child) { --_ar-stat-rows-gap: var(--ar-gap-lg); }
+.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4):has(> .ar-stat, > * > .ar-stat:only-child) > * { grid-row: span 4; }
+.ar-slide .cols-2:has(> .ar-stat, > * > .ar-stat:only-child) > :nth-child(n + 3),
+.ar-slide .cols-3:has(> .ar-stat, > * > .ar-stat:only-child) > :nth-child(n + 4),
+.ar-slide .cols-4:has(> .ar-stat, > * > .ar-stat:only-child) > :nth-child(n + 5) { margin-top: var(--_ar-stat-rows-gap); }
+.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4) > :has(> .ar-stat:only-child) {
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; row-gap: 0;
+}
+.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4) > .ar-stat,
+.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4) > * > .ar-stat:only-child,
+.layout-compare > .ar-body > .ar-stat,
+.layout-compare > .ar-body > * > .ar-stat:only-child,
+.layout-compare > .ar-body > * > :only-child > .ar-stat:only-child {
+  grid-template-rows: subgrid; grid-row: span 4; row-gap: 0;
+}
 
 /* the looks: none (plain, the default) is the figure on the slide; card a surface, its fill
    (--_ar-stat-fill) over the sheet .elevated gives it, under its shadow (--_ar-sheet, --_ar-lift:
