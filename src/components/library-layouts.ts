@@ -114,17 +114,23 @@ export interface LibraryLayouts {
    * against it, an `h4` before a list a small heading of its own). One column each, as tall as the
    * tallest, under the title (`Slide.middle` centres them in the space left); with three or more,
    * their text is a step smaller (every option written counts, revealed or not: the size stays the
-   * same from step to step). `.recommended` on one marks it: its edge, a band along its top and its
+   * same from step to step). An option's content runs from its top, centred across (`align="start"`
+   * puts it at its start): its text centred, a list a block in the middle with its items at their
+   * start, a table and a card as wide as the option, each in its own alignment. `.recommended` on one marks it: its edge, a band along its top and its
    * name in the accent. Say it in words too: a `small` it starts with, before its name
    * (`small Recommended`), is its label, drawn on its top edge (on the accent on the recommended
    * one, outlined on another: `small Today`); a `.badge` it starts with is its label too, on that
    * edge in the badge's own fill (`span.badge.accent Recommended`); the words are yours, in the
    * talk's language. A `.kicker` before its name is a line over it. Between
-   * two options, `marker` draws a sign in a disc: a CSS string, its quotes inside the attribute's
-   * (`marker="'vs'"`; `marker="vs"` is no string, and draws nothing), `'→'` for a before and an
-   * after (two options, the arrow: no other slide needed), on every pair with three. Two looks:
+   * two options, `marker` draws a sign in a disc of one size, centred on the gap and on the row of
+   * options, whatever their heights: a CSS string, its quotes inside the attribute's
+   * (`marker="'vs'"`; `marker="vs"` is no string, and draws nothing), short (two or three letters);
+   * `'→'` draws an arrow, for a before and an after (two options, the arrow: no other slide needed),
+   * on every pair with three. Two looks:
    * `panels`, each option on a surface (the default), or `columns`, plain columns with a line
-   * between them. Write each option as an element (a `div`, a `section`); `v-step` on one reveals
+   * between them. Options that are `Stat`s (or hold one alone, in a card or not) share their rows:
+   * their figures on one line, their labels on the next, then their deltas and captions, so that a
+   * line one has and another has not leaves the rest level. Write each option as an element (a `div`, a `section`); `v-step` on one reveals
    * it, the marker before it with it: the marker and the line between two options show while both
    * do (one with `v-step.collapse` takes no column until it shows). Drawn left to right, as
    * `split`'s divider is: the label at an option's left, the marker and the line on its left edge.
@@ -134,6 +140,8 @@ export interface LibraryLayouts {
    *   marker's disc (default `--ar-accent`)
    * - `accent-fg`: the text on it: the recommended option's label, the marker (default
    *   `--ar-accent-fg`)
+   * - `align`: one of `center`, `start`: an option's content across: `center` (default) or
+   *   `start`; its own in an option's `style` (`style="--ar-layout-compare-align: start"`)
    * - `backdrop`: the fill of the label of an option that is not the recommended one, and of the
    *   ring that parts the marker from the panels (default `--ar-bg`, the slide's background;
    *   over a `Background` picture, a colour of it, or `transparent`)
@@ -147,7 +155,7 @@ export interface LibraryLayouts {
    * - `look`: one of `panels`, `columns`: how the options are drawn: `panels`, each on a surface
    *   (default; any other value too), or `columns`, plain columns with a line between them
    * - `marker`: a sign between two options, in a disc: a CSS string, quotes written
-   *   (`marker="'vs'"`, `marker="'→'"`; default `none`)
+   *   (`marker="'vs'"`; `marker="'→'"` an arrow; default `none`)
    *
    * @example
    * ```pug
@@ -177,17 +185,23 @@ export interface LibraryLayouts {
      * against it, an `h4` before a list a small heading of its own). One column each, as tall as the
      * tallest, under the title (`Slide.middle` centres them in the space left); with three or more,
      * their text is a step smaller (every option written counts, revealed or not: the size stays the
-     * same from step to step). `.recommended` on one marks it: its edge, a band along its top and its
+     * same from step to step). An option's content runs from its top, centred across (`align="start"`
+     * puts it at its start): its text centred, a list a block in the middle with its items at their
+     * start, a table and a card as wide as the option, each in its own alignment. `.recommended` on one marks it: its edge, a band along its top and its
      * name in the accent. Say it in words too: a `small` it starts with, before its name
      * (`small Recommended`), is its label, drawn on its top edge (on the accent on the recommended
      * one, outlined on another: `small Today`); a `.badge` it starts with is its label too, on that
      * edge in the badge's own fill (`span.badge.accent Recommended`); the words are yours, in the
      * talk's language. A `.kicker` before its name is a line over it. Between
-     * two options, `marker` draws a sign in a disc: a CSS string, its quotes inside the attribute's
-     * (`marker="'vs'"`; `marker="vs"` is no string, and draws nothing), `'→'` for a before and an
-     * after (two options, the arrow: no other slide needed), on every pair with three. Two looks:
+     * two options, `marker` draws a sign in a disc of one size, centred on the gap and on the row of
+     * options, whatever their heights: a CSS string, its quotes inside the attribute's
+     * (`marker="'vs'"`; `marker="vs"` is no string, and draws nothing), short (two or three letters);
+     * `'→'` draws an arrow, for a before and an after (two options, the arrow: no other slide needed),
+     * on every pair with three. Two looks:
      * `panels`, each option on a surface (the default), or `columns`, plain columns with a line
-     * between them. Write each option as an element (a `div`, a `section`); `v-step` on one reveals
+     * between them. Options that are `Stat`s (or hold one alone, in a card or not) share their rows:
+     * their figures on one line, their labels on the next, then their deltas and captions, so that a
+     * line one has and another has not leaves the rest level. Write each option as an element (a `div`, a `section`); `v-step` on one reveals
      * it, the marker before it with it: the marker and the line between two options show while both
      * do (one with `v-step.collapse` takes no column until it shows). Drawn left to right, as
      * `split`'s divider is: the label at an option's left, the marker and the line on its left edge.
@@ -197,6 +211,8 @@ export interface LibraryLayouts {
      *   marker's disc (default `--ar-accent`)
      * - `accent-fg`: the text on it: the recommended option's label, the marker (default
      *   `--ar-accent-fg`)
+     * - `align`: one of `center`, `start`: an option's content across: `center` (default) or
+     *   `start`; its own in an option's `style` (`style="--ar-layout-compare-align: start"`)
      * - `backdrop`: the fill of the label of an option that is not the recommended one, and of the
      *   ring that parts the marker from the panels (default `--ar-bg`, the slide's background;
      *   over a `Background` picture, a colour of it, or `transparent`)
@@ -210,7 +226,7 @@ export interface LibraryLayouts {
      * - `look`: one of `panels`, `columns`: how the options are drawn: `panels`, each on a surface
      *   (default; any other value too), or `columns`, plain columns with a line between them
      * - `marker`: a sign between two options, in a disc: a CSS string, quotes written
-     *   (`marker="'vs'"`, `marker="'→'"`; default `none`)
+     *   (`marker="'vs'"`; `marker="'→'"` an arrow; default `none`)
      *
      * @example
      * ```pug
@@ -245,6 +261,13 @@ export interface LibraryLayouts {
      * `--ar-layout-compare-accent-fg`
      */
     accentFg?: string
+    /**
+     * one of `center`, `start`: an option's content across: `center` (default) or `start`; its own
+     * in an option's `style` (`style="--ar-layout-compare-align: start"`)
+     *
+     * `--ar-layout-compare-align`
+     */
+    align?: 'center' | 'start'
     /**
      * the fill of the label of an option that is not the recommended one, and of the ring that
      * parts the marker from the panels (default `--ar-bg`, the slide's background; over a
@@ -282,8 +305,8 @@ export interface LibraryLayouts {
      */
     look?: 'panels' | 'columns'
     /**
-     * a sign between two options, in a disc: a CSS string, quotes written (`marker="'vs'"`,
-     * `marker="'→'"`; default `none`)
+     * a sign between two options, in a disc: a CSS string, quotes written (`marker="'vs'"`;
+     * `marker="'→'"` an arrow; default `none`)
      *
      * `--ar-layout-compare-marker`
      */
