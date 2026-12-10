@@ -139,7 +139,7 @@ Deck
     h2 Plans #[span.badge Billed yearly]
     .cols-3
       .card(v-for="(p, i) in plans" :key="p.name" :class="p.look" v-step="i + 1")
-        span.badge.accent(v-if="p.look === 'accent'") Recommended
+        span.badge.accent.solid.pin(v-if="p.look === 'accent'") Recommended
         h3 {{ p.name }}
         p #[span.text-xl {{ p.price }}] #[br] #[span.text-sm.muted {{ p.per }}]
         ul.text-sm
@@ -168,65 +168,88 @@ card's own: bold, a size up from its text, in its text colour, whatever its tag.
 in it is in the accent (give it a `size`); an icon beside its text is a `.row` inside it, or the
 card itself is one, `.card.row`, and then the card's heading is the first in the text beside the
 icon. A heading further in (in columns inside the card, in a card inside it) keeps its own look.
+A card is raised above the slide: a shadow under it, nothing else (its fill, its edge and its
+corners as they are).
 
 | On a card | Its look |
 |---|---|
 | (none), `.flat` | a faint fill of its text colour, no edge: the default |
 | `.outlined` | an edge, no fill |
-| `.elevated` | a sheet a step lighter than the slide, a shadow under it, in the theme's own colours (its text, its muted text, its accents) wherever it is |
-| `.accent` | with any of the three: the one that stands out (the recommended plan), an edge and its heading in the accent, and on a flat card a fill of it |
+| `.accent` | with either: the one that stands out (the recommended plan), an edge and its heading in the accent, and on a flat card a fill of it |
+| `.rule` (its side from `--ar-rule-side`, the left), `.rule-top` (or another side) | with any of them: a rule along that side in the card's accent, inside its rounded corners |
 
 A **badge** is a label on a pill: a word or two (New, Beta, Recommended, a status) in
 `span.badge`, inline in a heading, in text or in a table's cell, or straight in a card, above its
-heading. It is set smaller than the text around it, and bold.
+heading. It is set smaller than the text around it, bold and flat, its words in its middle
+whatever the theme's font. It has a tone, what it means, and a style, how loud it is: one of
+each. First in a card, `.pin` sets it on the card's edge, raised and opaque, the "Most popular"
+tab: it takes no room in the card, whose text stays where it is without it.
 
 | On a badge | Its look |
 |---|---|
-| (none), `.neutral` | a fill of its text colour: the default (with `.muted`, a quieter one) |
-| `.accent` | on the accent |
-| `.outlined` | an edge in its text colour, no fill; `.outlined.accent`, in the accent |
+| (none), `.neutral` | its tone, its text colour: the default (with `.muted`, a quieter one) |
+| `.accent`, `.success`, `.warning`, `.danger` | its tone: the accent, a status colour |
+| (none), `.soft` | its style, soft: its words in its tone on a tint of it |
+| `.solid` | on its tone, its words the slide's background |
+| `.outlined` | an edge and its words in its tone, no fill |
+| `.dot` | a status dot before its words |
+| `.pin` | first in a card: on its edge, where the theme says (the middle of its top edge by default) |
+| `.pin-start`, `.pin-center`, `.pin-end`, `.pin-top`, `.pin-bottom` | on a pinned badge: at the start of the edge, its middle, its end; on the top edge, the bottom one |
 
 ```pug
 //- a person: an icon beside the text, the card a row
-.card.elevated.row
+.card.row
   Icon.accent(name="lucide:users" size="96")
   .grow
     h3 Ana Ruiz #[span.badge.outlined.accent Lead]
     p.muted Platform lead
 
 //- a status in a table's cell
-td: span.badge.accent Shipped
+td: span.badge.success.dot Shipped
+
+//- the plan to pick, its badge on the card's top edge
+.card.accent
+  span.badge.accent.solid.pin Most popular
+  h3 Team
 ```
 
 - Every look is a token, `--ar-card-*` and `--ar-badge-*`
   ([Theme tokens](../reference/theme-tokens.md#cards-and-badges)), so each theme restyles them. A
   card's padding and a badge's sizes are in `em`: `Slide.fit` and the scales shrink them with the
   text. A card's edge, corners and shadow are the theme's lengths (px, as a table's rules are), and
-  stay as they are when the text shrinks. `flat` and `neutral` name the default look, so that a
-  deck can ask for it whatever the default becomes.
+  stay as they are when the text shrinks. `flat`, `neutral` and `soft` name the default look, so
+  that a deck can ask for it whatever the default becomes.
+- Corners follow the theme's radius (`--ar-radius`): a card's are its large step, and a badge is
+  round ([Corners](themes.md#corners)). What is rounded inside a card (a table, another card) takes
+  the corners left inside it, the card's less its padding, never less than half the card's, so
+  that the inner corners run alike with the card's; a badge stays round anywhere. Nothing to write
+  for it: nest them.
 - `.accent` on a card or a badge is not text in the accent, as it is on any other element: a card
-  keeps its text's colour (its heading takes the accent), a badge's text is the colour that reads on
-  the accent (`--ar-badge-accent-color`).
+  keeps its text's colour (its heading takes the accent), a badge's tone is the accent: its words in
+  it on a tint of it, or, solid, on it in the colour that reads there (`--ar-badge-accent-color`).
+- A badge's tone and its dot are colour: its words say what it is (Shipped, At risk).
 - A card keeps its own box wherever it is: as a block of `grid`, its padding and its background are
   the card's, not grid's (whose `cards` parameter gives plain blocks a background); as a side of
   `split`, the `divider` gives way to it. Its heading there is still the layout's (a side's
   heading; in `grid`, the text too, which gets smaller as blocks grow in number). Its box wins
   (`!important`, as the classes' look does), so change it through its tokens:
-  `.card(style="--ar-card-pad: .6em")`. An elevated card's shadow falls under it, so a box that
-  clips its sides (a column, a side of `split`) cuts nothing of it.
+  `.card(style="--ar-card-pad: .6em")`. Its shadow falls under it, so a box that clips its sides
+  (a column, a side of `split`) cuts nothing of it.
 - Reveal cards one at a time with `v-step` on each.
 - On a `section` slide, whose background is the accent, what a card or a badge draws in the accent
   is drawn in the section's text colour instead: an accent card's heading, edge and fill, the
-  `Icon` first in a card, an accent badge (its text then the section's background) and an outlined
-  accent one. So the accent card still stands out there, by its edge
-  (`--ar-card-accent`, `--ar-badge-accent`, `--ar-badge-accent-color`, which `section` sets; a
-  theme tunes them for `.layout-section`).
-- A flat or an outlined card is a tint of the slide's text colour, so it reads on a section and
-  over an `overlay`'s picture too. An elevated card is a sheet of the theme's own colours
-  (`--ar-bg`, `--ar-fg`, `--ar-muted`, its accents for cards and badges, as the theme sets them
-  on the deck), whatever the layout or the slide changes around it: on a section its text, its
-  muted text and its badges are the theme's, as on any slide. Set a token in its style to change
-  one: `.card.elevated(style="--ar-muted: …")`.
+  `Icon` first in a card, an accent badge (a solid one's text then the section's background) and
+  an outlined accent one (`--ar-card-accent`, `--ar-badge-accent`, `--ar-badge-accent-color`,
+  which `section` sets; a theme tunes them for `.layout-section`).
+- A raised card keeps the theme's own colours (`--ar-bg`, `--ar-fg`, `--ar-muted`, its accents for
+  cards and badges, as the theme sets them on the deck), whatever the layout or the slide changes
+  around it: on a section or over an overlay's picture it lies on a sheet of the theme's
+  background, its text, its muted text and its badges the theme's, as on any slide. Set a token in
+  its style to change one: `.card(style="--ar-muted: …")`.
+- `--ar-elevation: off` (a theme, the project's `:root`, a slide, a block around the cards) lays
+  them flat: no shadow, no sheet, a card a tint of the colours around it (on a section, its
+  text colour), a pinned badge flat on its edge. It is read on a card's parent, so write it on the
+  row or the column the card is in, not on the card: `.cols-3(style="--ar-elevation: off")`.
 - Both are text and boxes, nothing drawn: a screen reader reads a badge as written, the PDF's text
   has it, and in a heading it is part of the heading (so of the slide's name in the jump menu,
   `Release 2.0 New`).

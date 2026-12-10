@@ -47,6 +47,6 @@
 }
 [data-theme="aurora"] .layout-section {
   --ar-slide-bg-image: linear-gradient(125deg, #4c1d95 0%, #86198f 50%, #b4331a 100%);
-  --ar-badge-accent-color: var(--ar-bg);   /* the night on a white badge: its pink background is
+  --ar-badge-accent-color: #110d2b;        /* the night on a white badge: its pink background is
                                               under the gradient, and faint on white */
 }

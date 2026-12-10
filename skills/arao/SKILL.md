@@ -100,10 +100,15 @@ Do:
   that should fill) inside columns needs `.grow` on them: they are as tall as their content.
 - Put one block's content on a surface with `.card` (a feature, a plan, a person): straight in
   `.cols-3` (cards of a row equally tall), as a side of `split` or a block of `grid` (a `div.card`
-  each), its first heading the card's; `.outlined`, `.elevated` (default flat), and `.accent` for
-  the one that stands out (the recommended plan). A label on a pill is `span.badge` (`.accent`,
-  `.outlined`), in a heading, in text, in a cell, or straight in a card above its heading:
-  `span.badge.accent Recommended`. Their look is the theme's; no CSS.
+  each), its first heading the card's. A card is raised (a shadow) by default: don't add
+  `.elevated` to it (that class is for a table); `style="--ar-elevation: off"` on the row around
+  cards lays them flat. Looks: flat (none) or `.outlined`; `.accent` for the one that stands out
+  (the recommended plan); `.rule` / `.rule-top`… a bar on one side. A label on a pill is
+  `span.badge`: a tone (`.accent`, `.success`, `.warning`, `.danger`; neutral by default) and a
+  style (`.solid`, `.outlined`; soft by default), `.dot` for a status; in a heading, in text, in
+  a cell, or straight in a card above its heading. `span.badge.accent.solid.pin` first in a card
+  sits on its top edge (`.pin-end`, `.pin-bottom`… move it) and takes no room. Its words say the
+  status (colour alone does not). Their look is the theme's; no CSS.
 - Give a slide only its layout's zones as named templates (`template(#image)` on `image-*`;
   `#title` on any): another name is not placed, and fails `vue-tsc`. The other layouts read the
   body's children: `split`'s two sides, `grid`'s blocks, each a `div`.

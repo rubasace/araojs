@@ -4,7 +4,7 @@ Deck
     h2 Plans #[span.badge Billed yearly]
     .cols-3
       .card(v-for="(p, i) in plans" :key="p.name" :class="p.look" v-step="i + 1")
-        span.badge.accent(v-if="p.look === 'accent'") Recommended
+        span.badge.accent.solid.pin(v-if="p.look === 'accent'") Recommended
         h3 {{ p.name }}
         p #[span.text-xl {{ p.price }}] #[br] #[span.text-sm.muted {{ p.per }}]
         ul.text-sm

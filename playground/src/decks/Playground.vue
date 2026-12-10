@@ -123,7 +123,8 @@ Deck
           li Code beside a list
           li.muted Each centred in its column
 
-  //- cards (utilities.css, Cards): a surface for one block, straight in columns, each look a step
+  //- cards (utilities.css, Cards): a surface for one block, raised above the slide, straight in
+  //- columns, each look a step
   Slide
     h2 Cards
     .cols-4
@@ -132,12 +133,13 @@ Deck
         h3 {{ c.name }}
         p.text-sm {{ c.what }}
 
-  //- three plans, the one recommended an accent card, a badge on top of it
+  //- three plans, the one recommended an accent card, a badge pinned on its edge (out of its
+  //- flow: its text where the others' is)
   Slide
     h2 Plans
     .cols-3
       .card(v-for="p in plans" :key="p.name" :class="{ accent: p.recommended }")
-        span.badge.accent(v-if="p.recommended") Recommended
+        span.badge.accent.solid.pin(v-if="p.recommended") Recommended
         h3 {{ p.name }}
         p
           span.text-xl {{ p.price }}
@@ -146,10 +148,10 @@ Deck
         ul.text-sm
           li(v-for="f in p.features" :key="f") {{ f }}
 
-  //- cards as the blocks of grid (its rows, its icons), elevated; a badge in a heading
+  //- cards as the blocks of grid (its rows, its icons); a badge in a heading
   Slide(layout="grid")
     h2 The team
-    .card.elevated(v-for="m in team" :key="m.name")
+    .card(v-for="m in team" :key="m.name")
       Icon(:name="m.icon")
       h3 {{ m.name }} #[span.badge.accent(v-if="m.badge") {{ m.badge }}]
       p {{ m.role }}
@@ -182,9 +184,9 @@ Deck
           Icon.accent(name="lucide:palette" size="56")
           p.grow Its look, the theme's
 
-  //- badges (utilities.css, Badges): in the title, in text, in a table's cells
+  //- badges (utilities.css, Badges): in the title, in text, in a table's cells, a status dot
   Slide
-    h2 Release 2.0 #[span.badge.accent New]
+    h2 Release 2.0 #[span.badge.accent.solid New]
     p The exporter #[span.badge Beta] writes a page per step; the presenter view #[span.badge.outlined Preview] shows the next one.
     table
       thead
@@ -195,6 +197,33 @@ Deck
         tr(v-for="s in statuses" :key="s.name")
           td {{ s.name }}
           td: span.badge(:class="s.look") {{ s.status }}
+
+  //- every badge: its tone down, its style across (soft, the default; solid; outlined), a dot
+  Slide
+    h2 Badges
+    table
+      thead
+        tr
+          th Tone
+          th Soft
+          th Solid
+          th Outlined
+          th With a dot
+      tbody
+        tr(v-for="t in badgeTones" :key="t")
+          td {{ t }}
+          td: span.badge(:class="t") {{ t }}
+          td: span.badge.solid(:class="t") {{ t }}
+          td: span.badge.outlined(:class="t") {{ t }}
+          td: span.badge.dot(:class="t") {{ t }}
+
+  //- a rule on a card: rule (its side from --ar-rule-side, the left), and each side by class
+  Slide
+    h2 Rules
+    .cols-4
+      .card(v-for="r in ruleSides" :key="r" :class="r")
+        h3 {{ r }}
+        p.text-sm A bar along one side, inside the card
 
   Slide
     h2 A table
@@ -400,8 +429,8 @@ const zones = [
 const cardLooks = [
   { look: '', icon: 'lucide:square', name: 'Flat', what: 'The default: a faint fill of the text colour' },
   { look: 'outlined', icon: 'lucide:square-dashed', name: 'Outlined', what: 'An edge, no fill' },
-  { look: 'elevated', icon: 'lucide:layers', name: 'Elevated', what: 'A lighter sheet with a shadow' },
   { look: 'accent', icon: 'lucide:star', name: 'Accent', what: 'The one that stands out' },
+  { look: 'rule', icon: 'lucide:panel-left', name: 'A rule', what: 'A bar on one side, in its accent' },
 ]
 
 const plans = [
@@ -417,12 +446,15 @@ const team = [
 ]
 
 const statuses = [
-  { name: 'PDF export', status: 'Shipped', look: 'accent' },
-  { name: 'Presenter view', status: 'Beta', look: '' },
-  { name: 'Themes from packages', status: 'Preview', look: 'outlined accent' },
+  { name: 'PDF export', status: 'Shipped', look: 'success dot' },
+  { name: 'Presenter view', status: 'Beta', look: 'accent' },
+  { name: 'Themes from packages', status: 'At risk', look: 'warning dot' },
   { name: 'Live polls', status: 'Planned', look: 'outlined' },
-  { name: 'Slide sorter', status: 'Dropped', look: 'muted' },
+  { name: 'Slide sorter', status: 'Dropped', look: 'danger' },
 ]
+
+const badgeTones = ['neutral', 'accent', 'success', 'warning', 'danger']
+const ruleSides = ['rule', 'rule-top', 'rule-right', 'rule-bottom']
 </script>
 
 <style scoped>

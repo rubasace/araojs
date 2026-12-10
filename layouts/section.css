@@ -66,12 +66,17 @@
   /* cards and badges on it (utilities.css) are drawn in its text colour where they would be in the
      accent, which is its background (an accent card's heading, edge and fill, the Icon first in a
      card, an accent badge's fill, an outlined accent badge's edge and text), and an accent badge's
-     text, on that colour, is its background. A card (raised by default) or an elevated table keeps
-     the theme's colours, on a sheet of the theme's background (--ar-elevated-surface, above). A theme still sets them for .layout-section: one whose sections show a
-     picture or a gradient over their background sets the badge's text (aurora) */
+     text, on that colour, is its background. A card (raised by default) or an elevated table
+     keeps the theme's colours, on a sheet of the theme's background (--ar-elevated-surface,
+     above). A theme still sets them for .layout-section: one whose sections show a picture or a
+     gradient over their background sets the badge's text (aurora) */
   --ar-card-accent: var(--_ar-section-fg);
   --ar-badge-accent: var(--_ar-section-fg);
   --ar-badge-accent-color: var(--_ar-section-bg);
+  /* its background is the slide's here: what is drawn on the slide's background (a solid badge's
+     words, a pinned badge's backing, on a card laid flat by --ar-elevation: off) is drawn on its
+     own, legible on it; a raised card takes the theme's again (utilities.css, Elevation) */
+  --ar-bg: var(--_ar-section-bg);
   /* no header band on a section: its title is part of the centred group */
   --ar-header-height: auto;
 }

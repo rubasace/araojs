@@ -186,7 +186,7 @@ Slide
       h3 Starter
       p #[span.text-xl $0] #[br] #[span.text-sm.muted forever]
     .card.accent(v-step="2")
-      span.badge.accent Recommended
+      span.badge.accent.solid.pin Recommended
       h3 Team
       p #[span.text-xl $12] #[br] #[span.text-sm.muted a seat, a month]
     .card.outlined(v-step="3")
@@ -195,10 +195,15 @@ Slide
 ```
 A `.card` goes straight in `.cols-3` (the cards of a row as tall as each other), or is a side of
 `split` or a block of `grid` (`div.card` each): its first heading is the card's, an `Icon` first in
-it is in the accent; an icon beside the text is `.card.row`. Looks: flat (none), `.outlined`,
-`.elevated`, and `.accent` with any of them for the one that stands out. `span.badge` is a label
-(`.accent`, `.outlined`, `.muted`), in a heading, in text (`p The exporter #[span.badge Beta]`), in a
-cell (`td: span.badge.accent Shipped`) or straight in a card above its heading.
+it is in the accent; an icon beside the text is `.card.row`. Every card is raised (a shadow, its
+colours as they are; `--ar-elevation: off` on the row around them lays them flat). Looks: flat
+(none), `.outlined`, and `.accent` with either for the one that stands out; `.rule` (left, or the
+side `--ar-rule-side` says) or `.rule-top`… draws a bar on one side. `span.badge` is a label: its
+tone `.accent`, `.success`, `.warning`, `.danger` (neutral by default), its style `.solid` or
+`.outlined` (soft by default), `.dot` for a status, `.muted` quieter; in a heading, in text
+(`p The exporter #[span.badge Beta]`), in a cell (`td: span.badge.success.dot Shipped`) or straight
+in a card above its heading. `.pin` on a badge first in a card puts it on the card's top edge, out
+of its flow (`.pin-start`, `.pin-end`, `.pin-bottom` move it).
 
 ## Inside a block: utility classes
 ```pug

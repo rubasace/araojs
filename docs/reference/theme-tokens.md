@@ -31,6 +31,9 @@ layout at once.
 | `--ar-muted` | `#5b6b7b` | secondary text (`.muted`, slide number, footer); on a `section`, its text colour at 85 %, on an `overlay` at 80 % (each layout sets it: their backgrounds are not `--ar-bg`) |
 | `--ar-accent` | `#2a7de1` | `h2`, cover bar, section background (their layouts' defaults), progress, highlights |
 | `--ar-accent-fg` | `#fff` | text on accent (section slides) |
+| `--ar-success` | a green (`#1f7a4d`) at 68 % mixed with the text colour | good news: a `success` badge; dark on a light slide, light on a dark one |
+| `--ar-warning` | an amber (`#b86e00`) at 68 % mixed with the text colour | a caution: a `warning` badge |
+| `--ar-danger` | a red (`#c0282d`) at 68 % mixed with the text colour | bad news: a `danger` badge |
 | `--ar-on-image` | `#fff` | text over a picture: an `overlay` slide's text, its title and its footer (its layout's `color` default) |
 | `--ar-scrim` | `#000` | the shade laid over a picture to keep the text on it legible: the colour of `overlay`'s scrim, which the layout's `scrim` makes stronger or weaker |
 | `--ar-letterbox` | `#1b2a3a` | around the canvas when the window shape differs |
@@ -54,8 +57,8 @@ layout at once.
 | `--ar-radius` | `4px` | the theme's corner radius: the three steps below are made of it ([Corners](../guide/themes.md#corners)) |
 | `--ar-radius-sm` | half `--ar-radius` | the small step: the marker behind `.highlight` text |
 | `--ar-radius-md` | `--ar-radius` | the middle step: `Img rounded`, the missing-picture box, `grid`'s cards |
-| `--ar-radius-lg` | twice `--ar-radius` | the large step: a table (`--ar-table-radius`) |
-| `--ar-radius-pill` | `999px` | the step of what is always round, whatever its size (terminal squares it: `0px`) |
+| `--ar-radius-lg` | twice `--ar-radius` | the large step: a card (`--ar-card-radius`), a table (`--ar-table-radius`) |
+| `--ar-radius-pill` | `999px` | the step of what is always round, whatever its size: a badge (`--ar-badge-radius`), a badge's dot, a rule's ends (terminal squares them: `0px`) |
 | `--ar-gap-sm` / `-md` / `-lg` | `24px` / `48px` / `80px` | `.gap-sm`, `.gap`, `.gap-lg`; `md` is the gap of `.cols`, `.rows`, `.stack` and `.row`; `lg` between `split`'s sides; `sm` between `grid`'s blocks and the footer's children |
 
 Inside what `Slide.fit` and the scales shrink (the body of a slide with `.fit` or a `.scale-*`, a
@@ -162,19 +165,29 @@ table.dense(style="--ar-table-pad: 12px 20px")
 tr(style="--ar-table-pad: .2em .8em")
 ```
 
-## Elevation
+## Elevation and rules
 
-`.elevated` on a table ([utility classes](components.md#utility-classes)). An elevated element is
-lifted, a shadow under it, and nothing else: it keeps the colour and the corners it has without
-it. It keeps the theme's own colours, as the theme sets them on the deck (`--ar-bg`, `--ar-fg`,
-`--ar-muted`), so on a section's accent and over an overlay's picture, which change them around
-it, it lies on a sheet of the theme's background and reads there.
+A card is raised above the slide by default, and `.elevated` raises a table; `.rule` and
+`.rule-top` / `-right` / `-bottom` / `-left` draw a bar along one side of a card
+([utility classes](components.md#utility-classes)). A raised element is lifted, a shadow under it,
+and nothing else: it keeps the colour and the corners it has without it. It keeps the theme's own
+colours, as the theme sets them on the deck (`--ar-bg`, `--ar-fg`, `--ar-muted`, the card's and
+the badge's accents), so on a section's accent and over an overlay's picture, which change them
+around it, it lies on a sheet of the theme's background and reads there. A rule is drawn inside the
+element's box, its rounded corners kept; its colour is a card's accent or `--ar-rule-color`.
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-elevation` | `on` | `off` turns `.elevated` off inside where it is set (a theme, the project's `:root`, a slide, a block around it): no sheet, no shadow, each element as it is without it. Read on the element's parent: on the elevated element itself it does nothing |
+| `--ar-elevation` | `on` | `off` lays flat what is raised inside where it is set (a theme, the project's `:root`, a slide, a block around it): no sheet, no shadow, each element as it is without it (a card in the colours around it); a pinned badge lies flat too. Read on the element's parent: on a card it lays flat what is in the card, not the card |
 | `--ar-elevated-surface` | none on a slide in the theme's colours; on a `section` and an `overlay`, the theme's background (their layouts set it) | the sheet, under the element's own look; its text is `--ar-fg` |
 | `--ar-elevated-shadow` | a hairline shadow and a soft one under it | its `box-shadow`; keep its blur not much more than the spread it is pulled in by, so it falls under the element and a box that clips its sides (a column, a side of `split`) cuts none of it |
+| `--ar-rule-width` | `.22em` | a rule's thickness, of the element's text |
+| `--ar-rule-look` | `band` | how a rule is drawn: `band`, the whole side, its ends cut by the rounded corners; `capsule`, a rounded bar inset from the corners; `short`, a short rounded bar at the side's start |
+| `--ar-rule-side` | `left` | the side of a `.rule` that names none: `top`, `right`, `bottom` or `left` (a `rule-*` class on it wins); read on the element, so a theme, a slide or the element's `style` sets it |
+| `--ar-rule-color` | `--ar-accent` | a rule's colour where the element has none of its own (a card's is its accent) |
+
+`--ar-rule-look` and `--ar-rule-side` are read with a container style query; a browser without
+them draws a band, and a plain `.rule` on the left.
 
 ## Layouts
 
@@ -292,27 +305,37 @@ fills and edges are tints of the text colour (`currentColor`) where they are not
 they read on any background, a section's or a picture's too. On a `section` slide, whose
 background is the accent, the section sets their accent to its text colour (`--ar-card-accent`,
 `--ar-badge-accent`) and an accent badge's text to its background (`--ar-badge-accent-color`):
-change them for `.layout-section`, as `--ar-title-color`. An elevated card takes the theme's own
-colours back, as the theme sets them on the deck: `--ar-bg`, `--ar-fg`, `--ar-muted` and these
-three.
+change them for `.layout-section`, as `--ar-title-color`. A card, raised, keeps the theme's own
+colours there ([Elevation and rules](#elevation-and-rules)); its shadow is `--ar-elevated-shadow`.
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-card-pad` | `.9em 1em` | a card's padding |
-| `--ar-card-radius` | 2x `--ar-radius` | its corners |
+| `--ar-card-pad` | `.9em` | a card's padding, one length: at its top and bottom; its sides .1em more (one length, so that what is inside the card takes the corners left inside it) |
+| `--ar-card-radius` | `--ar-radius-lg`, the large step | its corners (inside another card, never more than the corners left inside it) |
 | `--ar-card-bg` | the text colour at 6 % over transparent | a flat card's fill (a card with no variant, `.card.flat`) |
-| `--ar-card-border` | `2px solid` the text colour at 22 % | an outlined card's edge, a CSS `border`; every card keeps its room, unseen on a flat or an elevated one, so that the content of every card sits alike |
-| `--ar-card-surface` | `--ar-bg` a step lighter (oklch lightness + .05; where a browser cannot make a colour from another, `--ar-bg` mixed with 8 % white) | an elevated card's fill; its text is `--ar-fg` |
-| `--ar-card-shadow` | a hairline shadow and a soft one under it | an elevated card's `box-shadow`; keep its blur not much more than the spread it is pulled in by, so it falls under the card and a box that clips the card's sides (a column, a side of `split`) cuts none of it |
-| `--ar-card-accent` | `--ar-accent` (a section's text colour on one) | a card's accent: the `Icon` first in it, an accent card's heading, and the two below |
-| `--ar-card-accent-bg` | `--ar-card-accent` at 12 % over transparent | an accent card's fill (a flat one: an outlined one has none, an elevated one its sheet) |
+| `--ar-card-border` | `2px solid` the text colour at 22 % | an outlined card's edge, a CSS `border`; every card keeps its room, unseen on a flat one, so that the content of every card sits alike |
+| `--ar-card-accent` | `--ar-accent` (a section's text colour on one) | a card's accent: the `Icon` first in it, an accent card's heading, its rule, and the two below |
+| `--ar-card-accent-bg` | `--ar-card-accent` at 12 % over transparent | an accent card's fill (a flat one: an outlined one has none) |
 | `--ar-card-accent-border` | `2px solid` `--ar-card-accent` | an accent card's edge, a CSS `border` |
 | `--ar-badge-size` | `.65em` | a badge's text, of the text around it (of a heading's in a heading) |
-| `--ar-badge-pad` | `.1em .6em` | its padding |
-| `--ar-badge-radius` | `1em` (more than half its height: a pill) | its corners (`terminal`: `0px`) |
-| `--ar-badge-bg` | the text colour at 14 % over transparent | a neutral badge's fill |
-| `--ar-badge-accent` | `--ar-accent` (a section's text colour on one) | an accent badge's fill, an outlined accent badge's edge and text |
-| `--ar-badge-accent-color` | `--ar-accent-fg` (a section's background on one) | an accent badge's text, on `--ar-badge-accent` (`aurora`: its `--ar-bg`, which reads on its pink and, on a section, on the white badge) |
+| `--ar-badge-pad` | `.4em .7em` | its padding, around its words from the top of their capitals to their baseline (its line is trimmed to them): the same above and below keeps them in the middle, whatever the font |
+| `--ar-badge-radius` | `--ar-radius-pill`, round | its corners (`terminal`: square, its pill step `0px`) |
+| `--ar-badge-tint` | `14%` | how much of its tone fills a soft badge (the default style) |
+| `--ar-badge-pin-x` | `.5` | a pinned badge (`.badge.pin`, first in a card) across the card's edge, a fraction: `0` at the start of the card's content, `.5` in the middle, `1` at its end |
+| `--ar-badge-pin-y` | `0` | and down: `0` on the card's top edge, `1` on its bottom one; between them inside the card, past them outside it |
+| `--ar-badge-pin-dx` / `--ar-badge-pin-dy` | `0em` | a nudge across and down, a length (in `em`, of the badge) |
+| `--ar-badge-pin-shadow` | a hairline shadow and a soft one under it | its lift above the card, a CSS `box-shadow` (`none`: flat; `--ar-elevation: off` lays it flat too) |
+| `--ar-badge-accent` | `--ar-accent` (a section's text colour on one) | an accent badge's tone: its text and tint, a solid one's fill, an outlined one's edge |
+| `--ar-badge-accent-color` | `--ar-accent-fg` (a section's background on one) | a solid accent badge's text, on `--ar-badge-accent` (`aurora`: its night, which reads on its pink and, on a section, on the white badge) |
+
+A badge's other tones are the status colours (`--ar-success`, `--ar-warning`, `--ar-danger`:
+[Colours and type](#colours-and-type)); a solid one's text is the slide's background (`--ar-bg`;
+on a section, the section's).
+
+The pin's place is plain CSS maths: `--ar-badge-pin-x` and `--ar-badge-pin-y` are fractions, not
+percentages. The `.pin-start`, `.pin-center`, `.pin-end`, `.pin-top` and `.pin-bottom` classes set
+them for one badge; a value of your own goes in the card's `style`
+(`.card(style="--ar-badge-pin-x: .2")`). The pinned badge takes no room in the card, wherever it is.
 
 ```css
 [data-theme="venue"] {
@@ -323,7 +346,7 @@ three.
 
 ```pug
 //- one card a little tighter
-.card(style="--ar-card-pad: .6em .8em")
+.card(style="--ar-card-pad: .6em")
 ```
 
 ## Interface
