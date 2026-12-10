@@ -379,9 +379,12 @@
    under it its lift, --ar-badge-pin-shadow, drawn by a box of its size behind it (::after: one
    box-shadow list cannot hold the two tokens, either of which may be none). No style query: CSS
    maths, fractions. The classes set the tokens on the card (through :has); a style on the card
-   too */
+   too. The card does not clip: half of the badge lies outside it, and a track's child (a column of
+   cols, a side of split) clips across only (overflow-x: clip, the y axis visible), which WebKit
+   (Safari) turns into a clip on both axes on a box with rounded corners, a card's: the badge cut
+   by the card's edge. Its content no wider than the card in every case but an unbreakable one */
 @property --_ar-pin-inset { syntax: '<length>'; inherits: true; initial-value: 0px; }
-.ar-slide .card:has(> .badge.pin:first-child) { --_ar-pin-inset: calc(var(--ar-card-pad) + .1em); }
+.ar-slide .card:has(> .badge.pin:first-child) { --_ar-pin-inset: calc(var(--ar-card-pad) + .1em); overflow: visible; }
 .ar-slide .card:has(> .badge.pin.pin-start:first-child) { --ar-badge-pin-x: 0; }
 .ar-slide .card:has(> .badge.pin.pin-center:first-child) { --ar-badge-pin-x: .5; }
 .ar-slide .card:has(> .badge.pin.pin-end:first-child) { --ar-badge-pin-x: 1; }
