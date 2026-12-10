@@ -83,7 +83,7 @@ const shapes = computed(() => box.value
 .ar-pattern .c1 { color: var(--_ar-pattern-1); }
 .ar-pattern .c2 { color: var(--_ar-pattern-2); }
 .ar-pattern .c3 { color: var(--_ar-pattern-3); }
-.ar-pattern .fill { fill: currentColor; stroke: none; }
+.ar-pattern .fill { fill: currentColor; stroke: none; fill-rule: evenodd; } /* a gear's hole stays a hole */
 .ar-pattern .stroke {
   fill: none; stroke: currentColor; stroke-width: var(--ar-pattern-stroke);
   stroke-linecap: round; stroke-linejoin: round;

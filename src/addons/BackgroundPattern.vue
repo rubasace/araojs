@@ -2,8 +2,8 @@
      from a seed, behind the content, in the theme's colours:
        Deck
          BackgroundPattern(type="confetti" seed="q3-review" opacity=".25")
-     type: shapes (default), outline, confetti, corner, mixed or dots (pattern.ts says what each
-           draws)
+     type: shapes (default), outline, confetti, corner, mixed, gears, polygons, spiral, rosette,
+           cubes or dots (pattern.ts says what each draws)
      seed: any word or number; the same seed draws the same shapes, another seed others. Each slide
            draws from the seed and its place in the deck: every slide its own corners and shapes,
            the same ones on every reload, in the presenter view, in a thumbnail and in the PDF (a
