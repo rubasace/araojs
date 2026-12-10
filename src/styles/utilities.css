@@ -206,7 +206,9 @@
      --_ar-seq-line    the line (an arrow) to the next item
      --_ar-seq-fill    the marker's fill; --_ar-seq-ring its ring (an upcoming one is hollow)
      --_ar-seq-tint    a chevron's fill (an upcoming one is faint)
-     --_ar-seq-number  a number's colour, on the fill */
+     --_ar-seq-number  a number's colour, on the fill
+     --_ar-seq-glow    the ring around a current marker; --_ar-seq-edge a current card's edge
+     --_ar-seq-upcoming  the colour of an item still to come */
 .ar-slide :is(ol, ul):is(.timeline, .process) > li {
   --_ar-seq-mid: calc(var(--_ar-seq-em) * .52);
   --_ar-seq-fill: var(--_ar-seq-color);
