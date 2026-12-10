@@ -96,6 +96,13 @@ Do:
   a gap, `.top` / `.middle` / `.bottom` / `.center` to place content, `.gap-sm` / `.gap-lg`,
   `.text-sm` / `.text-lg` / `.text-xl`, `.accent`, `.muted`, `.highlight`. A `Snippet` (or an `Img`
   that should fill) inside columns needs `.grow` on them: they are as tall as their content.
+- A sequence is a plain list with a class, an item per `li`, its label or title its first element
+  (`strong`, `time`, a heading), its text after it: `ol.timeline` for milestones down the block (a
+  roadmap, a history), `ol.timeline.horizontal` across it, `ol.process` for the numbered steps of a
+  method (`.chevrons`, `.connected`; default circles). `li.current` marks where the story is (those
+  before it look done, those after upcoming; `.done`, `.upcoming` by hand); `v-step` on each `li`
+  reveals one per step. 3 to 6 items across the slide; in a side of `split`, a vertical timeline.
+  Their look is the theme's; no CSS.
 - Give a slide only its layout's zones as named templates (`template(#image)` on `image-*`;
   `#title` on any): another name is not placed, and fails `vue-tsc`. The other layouts read the
   body's children: `split`'s two sides, `grid`'s blocks, each a `div`.

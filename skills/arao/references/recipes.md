@@ -12,6 +12,7 @@ mental model in SKILL.md). Every prop and slot: `docs/reference/components.md`; 
 - Code walkthrough, inline code
 - Image + text, background image, plain colour
 - Two columns, three columns, grids; inside a block: utility classes; a crowded slide that must fit
+- A timeline, a process
 - Icons
 - Speaker notes
 - Body placement
@@ -153,6 +154,42 @@ Slide                           //- the section slides' titles, done / current /
 //- Agenda(:current="false") keeps the seen ones marked, no current highlighted;
 //- Agenda(:highlight="false") marks no state
 ```
+
+## A timeline, a process (a roadmap, a history, a method)
+```pug
+Slide
+  h2 Roadmap
+  //- down the block: a dot per item, a line from dot to dot; an item's first element (strong,
+  //- time, a heading) is its label, the rest its text, a size down
+  ol.timeline
+    li.done
+      strong Q1 · Discovery
+      p Twelve interviews
+    li.current(v-step="2" aria-current="step")
+      strong Q2 · Private beta
+      p Three design partners
+    //- after the current one: upcoming (a hollow dot, muted)
+    li(v-step="3")
+      strong Q3 · General availability
+Slide
+  h2 How we got here
+  //- across the block: 3 to 6 items
+  ol.timeline.horizontal
+    li #[strong 2014] A script on one laptop
+    li #[strong 2018] Open-sourced
+    li #[strong 2024] Four offices
+Slide
+  h2 Our method
+  //- numbered circles; .chevrons, .connected (cards and arrows)
+  ol.process
+    li(v-for="(s, i) in steps" :key="s.name" v-step="i + 1")
+      strong {{ s.name }}
+      p {{ s.what }}
+```
+`li.current` makes the items before it done and those after it upcoming; `.done` and `.upcoming`
+mark one by hand. A state is drawn, not read: say it in the words or add `aria-current="step"`. In a
+side of `split`, a vertical timeline (or a process of 3 or 4 short steps). `.text-sm` on the list
+makes all of it smaller; `Slide.fit` shrinks it with the rest.
 
 ## Three columns: the grid layout
 When columns are the whole slide, that is a layout: `split` for two sides, `grid` for blocks.

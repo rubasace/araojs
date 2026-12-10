@@ -242,6 +242,46 @@ default); in a `.stack`, its children.
 | `.highlight` | a marker behind inline text: `--ar-highlight` (default the accent, light) |
 | `.upper` | text in capitals |
 
+**Timelines** and **processes**: a plain list drawn as a sequence
+([Timelines and processes](../guide/composition.md#timelines-and-processes)). Each `li` is an item;
+its first element, if a `strong`, a `b`, a `time` or a heading, is its label (a process's title),
+bold on a line of its own at the list's size, and the rest its text, at 0.8x. What is drawn (dots,
+lines, numbers, chevrons, arrows) is the items' own `::before` and `::after`: the list keeps its
+semantics, and a process's numbers are the list's own count (`start`, `reversed` and `value`
+count). Sizes in `em` of the list's text, so `.text-*` on the list, `Slide.fit` and the scales
+size it whole; the look is `--ar-timeline-*` and `--ar-process-*`
+([Theme tokens](theme-tokens.md#timelines-and-processes)); on a `section`, what is in the accent
+is in its text colour. How they lay out their items is their own, also as a side of `split`
+(whose margin and padding for its divider still apply).
+
+| Class | Effect |
+|---|---|
+| `.timeline` | on a list: milestones down the block, a dot beside each label (`--ar-timeline-dot-size`), a line from dot to dot (`--ar-timeline-line`), its text from the start; in a centred block (`Slide.center`, `.center`), the list centred |
+| `.horizontal` | on a timeline: across the block, a column per item, of equal width, the dots on one line, each label and text centred under its dot; 3 to 6 items across the slide, 7 short ones at most |
+| `.process` | on an `ol`: the steps of a process across the block, a column per step, each numbered, its title and text under its number; `circles` unless a variant says; 3 to 6 steps across the slide, 7 short ones at most |
+| `.circles` | on a process: a numbered circle per step (`--ar-process-size`, `--ar-process-color`, `--ar-process-number-color`) on a line (`--ar-process-line`): the look of a process with no variant, kept whatever the default becomes |
+| `.chevrons` | on a process: a band of arrows, the step's number in each (`01`), its title and text under it |
+| `.connected` | on a process: a card per step (`--ar-process-card-bg`, `--ar-process-radius`), its number in a circle, its title and text from the start, an arrow (`--ar-process-line`) from each card to the next |
+| `.current` | on an item of either: the one the story is at, its marker ringed (a connected card, its edge), its label in the accent (`--ar-timeline-color`, `--ar-process-color`); the items before it look done, those after it upcoming |
+| `.done` | on an item: done, its marker and the line up to it in the accent; the look of an item before the current one |
+| `.upcoming` | on an item: still to come, its marker hollow (a chevron, faint), its text muted (`--ar-timeline-upcoming-color`, `--ar-process-upcoming-color`); the look of an item after the current one, or after the last done one when none is current |
+
+```pug
+ol.timeline
+  li.done #[strong Q1] Discovery
+  li.current(aria-current="step") #[strong Q2] Private beta
+  li #[strong Q3] General availability
+ol.process.chevrons
+  li #[strong Plan] Scope and budget
+  li #[strong Build] Two-week sprints
+  li #[strong Run] On call, measured
+```
+
+- A state is drawn, not said: a screen reader reads each item's words as written. Say it in the
+  words, or add `aria-current="step"` to the current item.
+- Reveal one item per step with `v-step` on each: the line or the arrow of the last item shown
+  waits for the next one to show.
+
 **On a `Slide`** itself:
 
 | Class | Effect |
