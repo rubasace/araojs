@@ -220,6 +220,16 @@
   --ar-badge-tint: 14%;              /* how much of its tone fills a soft badge (the default style) */
   --ar-badge-shadow: none;           /* its depth, a CSS box-shadow: none, flat (or an inner
                                         highlight over an inner shade, in em of its text) */
+  --ar-badge-pin-x: .5;              /* a pinned badge (.badge.pin, first in a card) across the
+                                        card's edge: 0 at its content's start, .5 in the middle, 1
+                                        at its end (a fraction) */
+  --ar-badge-pin-y: 0;               /* and down: 0 on its top edge, 1 on its bottom one (past
+                                        them, outside or inside it) */
+  --ar-badge-pin-dx: 0em;            /* a nudge across and down, a length (em: of the badge) */
+  --ar-badge-pin-dy: 0em;
+  --ar-badge-pin-shadow: 0 1px 2px rgba(0, 0, 0, .14), 0 4px 10px -4px rgba(0, 0, 0, .35);
+                                     /* its lift above the card, a CSS box-shadow (none: flat;
+                                        --ar-elevation: off lays it flat too) */
   /* --ar-badge-radius, --ar-badge-accent, --ar-badge-accent-color: below */
 
   /* ---- elevation and rules, shared by cards, tables, Stats and Callouts (utilities.css:
