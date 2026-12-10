@@ -104,7 +104,8 @@
   --ar-pros-color: color-mix(in oklab, #1a7f37 70%, currentColor);
                                      /* a pro's check: a green mixed with the text colour, so it
                                         is dark on a light slide and light on a dark one (a
-                                        section sets the text colour: layouts/section.css) */
+                                        section and an overlay set the text colour:
+                                        layouts/section.css, overlay.css) */
   --ar-cons-color: color-mix(in oklab, #cf222e 70%, currentColor);
                                      /* a con's cross: a red, mixed the same way */
 

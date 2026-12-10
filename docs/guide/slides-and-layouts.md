@@ -123,15 +123,16 @@ Deck
 ![The grid example](../assets/shots/features.png)
 
 Options to choose between, side by side: in a `compare` slide each child of the body is an option,
-its first `h3` its name, then what it is (a `p`, a list: `ul.pros` and `ul.cons`, a check or a
-cross before each item, [Pros and cons](../reference/components.md#utility-classes)). Two or
-three, one column each, as tall as the tallest, from the top under the title; with three or more
-their text is a step smaller. `.recommended` on one marks it: its edge, a band along its top and
-its name in the accent. Say it in words too: a `small` the option starts with, before its name, is
-its label, drawn on its top edge (`small Recommended`, `small Our pick`; on another option, outlined:
-`small Today`). The words are the deck's, in the talk's language: the layout writes none.
-`marker` draws a sign between two options, in a disc: a CSS string, quotes written
-(`marker="'vs'"`; default `none`); with three options, between each two.
+the `h3` it starts with its name, then what it is (a `p`, a list: `ul.pros` and `ul.cons`, a
+check or a cross before each item, [Pros and cons](../reference/components.md#utility-classes)).
+Two or three, one column each, as tall as the tallest, from the top under the title; with three or
+more their text is a step smaller. `.recommended` on one marks it: its edge, a band along its top
+and its name in the accent. Say it in words too: a `small` the option starts with, before its
+name, is its label, drawn on its top edge (`small Recommended`, `small Our pick`; on another
+option, outlined: `small Today`). The words are the deck's, in the talk's language: the layout
+writes none. `marker` draws a sign between two options, in a disc: a CSS string, its quotes inside
+the attribute's (`marker="'vs'"`; default `none`); with three options, between each two.
+`marker="vs"`, without them, is no CSS string, and draws nothing.
 
 <!-- example:compare -->
 
@@ -167,8 +168,13 @@ Deck
 A before and an after is two options and an arrow, `marker="'→'"`: no other layout. `look`
 draws the options `panels`, each on a surface (the default), or `columns`, plain columns with a
 line between them (`divider`, a CSS border, changes it; `none` for none). `columns` sets their
-widths (`2fr 1fr`), `gap` the space between them, `accent` the colour of the recommended option
-and of the marker (default `--ar-accent`), `accent-fg` the text on it.
+widths (`2fr 1fr`), `gap` the space between them (a length: `96px`, `3em`, not a percentage,
+which the marker and the line, placed from an option, would read as a share of its width),
+`accent` the colour of the recommended option and of the marker (default `--ar-accent`),
+`accent-fg` the text on it. `backdrop` fills the label of an option that is not the
+recommended one and the ring that parts the marker from the panels: the slide's background,
+`--ar-bg`, by default; over a `Background` picture it would be a patch of that colour, so give
+it a colour of the picture, or `transparent`.
 
 ```pug
 Slide(layout="compare" look="columns" marker="'→'")
@@ -187,15 +193,24 @@ Slide(layout="compare" look="columns" marker="'→'")
       li Five minutes to build
 ```
 
-- An option is any element (a `div`, a `section`); `v-step` on it reveals it, the marker before it
-  with it. An `h4` in it is a small heading of its own (`h4 Pros` before its `ul.pros`), and a
-  block with `.bottom` in it sits at its bottom (a price under the text, level with the others').
+- An option is any element (a `div`, a `section`). Its name is the `h3` it starts with, after
+  its label: an `h3` after a `p` is a heading of its text. An `h4` in it is a small heading of
+  its own (`h4 Pros` before its `ul.pros`), and a block with `.bottom` in it sits at its bottom
+  (a price under the text, level with the others').
+- `v-step` on an option reveals it, the marker before it with it. The marker, and the line in
+  `columns`, stand between two options shown: while the option before one waits for its step,
+  they wait too, so revealing out of order (the third before the second) shows no sign beside an
+  empty column. An option with `v-step.collapse` takes no column until it shows, and the first
+  option shown draws none. How many options make the text smaller counts every option written,
+  shown or not: the size stays the same from step to step.
 - `.recommended` is drawn, the label said: a screen reader and the PDF's text read the label's
   words, not the band; a screen reader reads the marker's sign too, before the option it stands
   beside ("vs", "right arrow"). Its text and the marker's are `accent-fg` on `accent`: a theme whose
   `--ar-accent-fg` is faint on its accent sets `--ar-layout-compare-accent-fg` (`aurora` does).
 - `Slide.fit` and the scales shrink it whole, the gap, the label and the marker with the text.
   `Slide.middle` centres the options in the space under the title.
+- It is drawn left to right, as `split`'s divider is: the label at an option's left, the marker and
+  the line on its left edge.
 
 A quotation (two `p`, the quote then its author, work too) and a statement, a phrase or a figure
 that is the slide (a `p` first works too, without a name in the jump menu):
@@ -752,7 +767,7 @@ declare module 'araojs' {
 
 - Lists: `--ar-list-gap` is the space between items (default `0`).
 - Pros and cons: `ul.pros` puts a check before each item, `ul.cons` a cross, in a sober green and
-  red (`--ar-pros-color`, `--ar-cons-color`; on a section slide its text colour). The mark is
+  red (`--ar-pros-color`, `--ar-cons-color`; on a section or an overlay slide its text colour). The mark is
   drawn, the words carry the meaning: put a heading before the list that says what it is
   ("Pros", "Cons"), or an `aria-label` on it (`ul.pros(aria-label="Pros")`) where nothing on the
   slide says it ([Utility classes](../reference/components.md#utility-classes)).

@@ -205,8 +205,8 @@
  * what speaks against it.
  * On a plain `ul`: `pros` puts a check before each item, `cons` a cross, in the theme's colours
  * for a gain and a cost (`--ar-pros-color`, `--ar-cons-color`: a sober green and red, mixed with
- * the text colour so that they read on a light slide and on a dark one; on a section slide its
- * text colour, the marks' shapes telling them apart). The item's words carry the meaning; the
+ * the text colour so that they read on a light slide and on a dark one; on a section or an
+ * overlay slide its text colour, the marks' shapes telling them apart). The item's words carry the meaning; the
  * mark is drawn, not said (a screen reader and the PDF's text have the words only), so the list
  * says what it is in words: a heading before it ("Pros", "Cons", "What we gain"), or an
  * `aria-label` when nothing on the slide says it (an option of `compare` holding both). Its text

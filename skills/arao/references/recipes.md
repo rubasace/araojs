@@ -162,12 +162,13 @@ Slide(layout="split")
     ul.cons
       li A platform team to run it
 ```
-Each child of the body is an option (2 or 3), its first `h3` its name. `.recommended` marks one
-(edge, band, name in the accent); the words are a `small` before its name, written by you in the
-talk's language (the layout writes none). `marker` is a CSS string, quotes written: `'vs'`, `'→'`
-for a before and an after (no other layout needed). `look="columns"`: plain columns with a line
-between them instead of panels. `ul.pros` / `ul.cons`: a check / a cross before each item; the
-mark is drawn, so a heading before the list (`h3 Pros`) or its `aria-label` says which.
+Each child of the body is an option (2 or 3), the `h3` it starts with (after its label) its
+name. `.recommended` marks one (edge, band, name in the accent); the words are a `small` before
+its name, written by you in the talk's language (the layout writes none). `marker` is a CSS
+string, quotes written: `'vs'`, `'→'` for a before and an after (no other layout needed);
+`marker="vs"` draws nothing. `look="columns"`: plain columns with a line between them instead of
+panels. `gap` is a length, not a percentage. `ul.pros` / `ul.cons`: a check / a cross before each
+item; the mark is drawn, so a heading before the list (`h3 Pros`) or its `aria-label` says which.
 
 ## Features, a quote, a figure, an agenda
 The other library layouts read plain HTML; `npx arao layouts` shows each one's form and
