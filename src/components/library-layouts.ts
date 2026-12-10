@@ -677,8 +677,9 @@ export interface LibraryLayouts {
    *
    * Its content centred both ways, on the accent; its title larger; the deck's footer hidden. Its
    * title, its subtitle, its footer, an `Agenda` and what a table draws in the accent (its marks, a
-   * highlight) take its text colour, and its muted text (`.muted`) that colour dimmed. Its title
-   * is an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
+   * highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
+   * badges on it are drawn in its text colour where they would be in the accent. Its title is an
+   * `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
    *
    * Parameters (attributes):
    * - `bg`: the slide's background (default `--ar-accent`); the theme's default background
@@ -699,8 +700,9 @@ export interface LibraryLayouts {
      *
      * Its content centred both ways, on the accent; its title larger; the deck's footer hidden. Its
      * title, its subtitle, its footer, an `Agenda` and what a table draws in the accent (its marks, a
-     * highlight) take its text colour, and its muted text (`.muted`) that colour dimmed. Its title
-     * is an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
+     * highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
+     * badges on it are drawn in its text colour where they would be in the accent. Its title is an
+     * `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
      *
      * Parameters (attributes):
      * - `bg`: the slide's background (default `--ar-accent`); the theme's default background
@@ -746,9 +748,10 @@ export interface LibraryLayouts {
    * Two sides side by side, under the slide's title.
    *
    * The body's two first children are the two sides, left and right, filling the rest of the slide
-   * under the header; each may start with an `h3`, its own heading. A side keeps its width: what is
-   * wider is clipped at its edge. Write each side as an element (a `div`, a `section`) holding its
-   * content; a third child and more are laid out in the same two columns, row after row.
+   * under the header; each may start with an `h3` (after a badge or two), its own heading. A side
+   * keeps its width: what is wider is clipped at its edge. Write each side as an element (a `div`, a
+   * `section`) holding its content; a third child and more are laid out in the same two columns, row
+   * after row.
    *
    * Parameters (attributes):
    * - `columns`: the two sides' widths, left to right, as CSS grid columns (default `1fr 1fr`)
@@ -772,9 +775,10 @@ export interface LibraryLayouts {
      * Two sides side by side, under the slide's title.
      *
      * The body's two first children are the two sides, left and right, filling the rest of the slide
-     * under the header; each may start with an `h3`, its own heading. A side keeps its width: what is
-     * wider is clipped at its edge. Write each side as an element (a `div`, a `section`) holding its
-     * content; a third child and more are laid out in the same two columns, row after row.
+     * under the header; each may start with an `h3` (after a badge or two), its own heading. A side
+     * keeps its width: what is wider is clipped at its edge. Write each side as an element (a `div`, a
+     * `section`) holding its content; a third child and more are laid out in the same two columns, row
+     * after row.
      *
      * Parameters (attributes):
      * - `columns`: the two sides' widths, left to right, as CSS grid columns (default `1fr 1fr`)

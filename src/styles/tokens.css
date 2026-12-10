@@ -140,6 +140,29 @@
   --ar-progress-duration: .35s;
   --ar-slide-number-size: 24px;      /* SlideNumber */
 
+  /* ---- cards and badges (utilities.css: .card, .badge) ---- */
+  --ar-card-pad: .9em 1em;           /* a card's padding (em: of its text, so fit and the scales
+                                        shrink it with the rest) */
+  --ar-card-bg: color-mix(in srgb, currentColor 6%, transparent);
+                                     /* a card's fill (.card, .card.flat): its text colour, faint,
+                                        so it reads on any background, a section's too */
+  --ar-card-border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
+                                     /* .card.outlined's edge, a CSS border */
+  --ar-card-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 16px 22px -16px rgba(0, 0, 0, .4);
+                                     /* .card.elevated's shadow: below it, hardly to its sides (a
+                                        blur little more than the spread it is pulled in by), so
+                                        that a box around it that clips its sides (a column, a side
+                                        of split) cuts nothing that shows */
+  /* --ar-card-radius, --ar-card-surface, --ar-card-accent, --ar-card-accent-bg,
+     --ar-card-accent-border: below */
+  --ar-badge-size: .65em;            /* a badge's text (em: of the text around it, a heading's in
+                                        a heading) */
+  --ar-badge-pad: .1em .6em;         /* its padding (em: of its own text) */
+  --ar-badge-radius: 1em;            /* its corners: more than half its height, a pill */
+  --ar-badge-bg: color-mix(in srgb, currentColor 14%, transparent);
+                                     /* .badge's fill: its text colour, light */
+  /* --ar-badge-accent, --ar-badge-accent-color: below */
+
   /* ---- the deck's own interface, outside the canvas, in window px ---- */
   --ar-ui-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --ar-ui-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -245,6 +268,22 @@
   --ar-accent-fg: var(--_ar-root-accent-fg);
 }
 
+/* the slide's colours as the theme has them, for what shows them inside a layout that changes
+   them (an elevated card, utilities.css: a sheet of the theme's own colours on a section's accent
+   or over an overlay's picture). Declared on the element that wears the theme (the audience's
+   viewport, each Stage, the export's book, a thumbnail), they are resolved there, with the
+   theme's rules and the project's :root ones over the defaults, and nothing inside it changes
+   them (a layout's --ar-muted, a section's accents for cards and badges, a slide's style); at
+   the root too, for what sits in no theme. Unlike --_ar-root-* above, which skip the theme */
+:where(:root, [data-theme]) {
+  --_ar-theme-bg: var(--ar-bg);
+  --_ar-theme-fg: var(--ar-fg);
+  --_ar-theme-muted: var(--ar-muted);
+  --_ar-theme-card-accent: var(--ar-card-accent, var(--ar-accent));
+  --_ar-theme-badge-accent: var(--ar-badge-accent, var(--ar-accent));
+  --_ar-theme-badge-accent-color: var(--ar-badge-accent-color, var(--ar-accent-fg));
+}
+
 /* Defaults that are other tokens, resolved on every element (see above). Each line: the private
    token the components read, the public one it follows, and the default.
      --ar-title-size, --ar-title-color, --ar-title-gap: the slide's title (Slide.vue), whatever its
@@ -285,6 +324,27 @@
   --_ar-subtitle-size: var(--ar-subtitle-size, calc(var(--ar-title) * .45));
   --_ar-subtitle-color: var(--ar-subtitle-color, var(--ar-muted));
   --_ar-highlight: var(--ar-highlight, color-mix(in srgb, var(--ar-accent) 25%, transparent));
+  /* cards and badges (utilities.css):
+       --ar-card-radius         a card's corners: --ar-radius x 2
+       --ar-card-surface        .card.elevated's fill: --ar-bg a step lighter (its text is --ar-fg):
+                                oklch lightness + .05 (below), or where a browser cannot make a
+                                colour from another, --ar-bg with 8 % white
+       --ar-card-accent         a card's accent: the Icon first in it, an accent card's heading,
+                                and the two below: --ar-accent (on a section, its text colour:
+                                layouts/section.css)
+       --ar-card-accent-bg      .card.accent's fill: --ar-card-accent, faint
+       --ar-card-accent-border  its edge, a CSS border: 2px of --ar-card-accent
+       --ar-badge-accent        .badge.accent's fill, .badge.outlined.accent's edge and text:
+                                --ar-accent (on a section, its text colour)
+       --ar-badge-accent-color  .badge.accent's text, on --ar-badge-accent: --ar-accent-fg (on a
+                                section, its background) */
+  --_ar-card-radius: var(--ar-card-radius, calc(var(--ar-radius) * 2));
+  --_ar-card-surface: var(--ar-card-surface, color-mix(in oklab, var(--ar-bg), #fff 8%));
+  --_ar-card-accent: var(--ar-card-accent, var(--ar-accent));
+  --_ar-card-accent-bg: var(--ar-card-accent-bg, color-mix(in srgb, var(--_ar-card-accent) 12%, transparent));
+  --_ar-card-accent-border: var(--ar-card-accent-border, 2px solid var(--_ar-card-accent));
+  --_ar-badge-accent: var(--ar-badge-accent, var(--ar-accent));
+  --_ar-badge-accent-color: var(--ar-badge-accent-color, var(--ar-accent-fg));
 }
 /* docked in the presenter view, the controls sit in no theme, so they have no accent to take:
    their accent defaults to their text colour. On them and inside them (each element resolves
@@ -292,4 +352,10 @@
    anywhere above them (:root included) still wins. */
 :where(.ar-controls.docked, .ar-controls.docked *) {
   --_ar-controls-accent: var(--ar-controls-accent, var(--ar-controls-fg));
+}
+/* --ar-card-surface's default where a browser makes a colour from another (relative colours):
+   the lightness of --ar-bg a step up in oklch, the same step on a light background and on a dark
+   one (the mix with white above, for the browsers that cannot, steps a dark one up more) */
+@supports (color: oklch(from red l c h)) {
+  :where(*) { --_ar-card-surface: var(--ar-card-surface, oklch(from var(--ar-bg) calc(l + .05) c h)); }
 }

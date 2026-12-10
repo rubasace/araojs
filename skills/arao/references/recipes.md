@@ -11,7 +11,8 @@ mental model in SKILL.md). Every prop and slot: `docs/reference/components.md`; 
 - Bullet reveal, step variants, reusable steps
 - Code walkthrough, inline code
 - Image + text, background image, plain colour
-- Two columns, three columns, grids; inside a block: utility classes; a crowded slide that must fit
+- Two columns, three columns, grids; cards and badges; inside a block: utility classes; a crowded
+  slide that must fit
 - Icons
 - Speaker notes
 - Body placement
@@ -175,6 +176,29 @@ otherwise). `grid` balances its rows by the number of blocks (5 → 3 + 2, the l
 `columns="4"` fixes the count, `cards="color-mix(in srgb, var(--ar-fg) 6%, var(--ar-bg))"` gives
 each block a background, `icon-size="96px"` sizes a block's leading icon. Two uneven sides:
 `Slide(layout="split" columns="2fr 1fr")`.
+
+## Cards and badges (plans, features, people; labels)
+```pug
+Slide
+  h2 Plans #[span.badge Billed yearly]
+  .cols-3
+    .card
+      h3 Starter
+      p #[span.text-xl $0] #[br] #[span.text-sm.muted forever]
+    .card.accent(v-step="2")
+      span.badge.accent Recommended
+      h3 Team
+      p #[span.text-xl $12] #[br] #[span.text-sm.muted a seat, a month]
+    .card.outlined(v-step="3")
+      h3 Enterprise
+      p #[span.text-xl Custom]
+```
+A `.card` goes straight in `.cols-3` (the cards of a row as tall as each other), or is a side of
+`split` or a block of `grid` (`div.card` each): its first heading is the card's, an `Icon` first in
+it is in the accent; an icon beside the text is `.card.row`. Looks: flat (none), `.outlined`,
+`.elevated`, and `.accent` with any of them for the one that stands out. `span.badge` is a label
+(`.accent`, `.outlined`, `.muted`), in a heading, in text (`p The exporter #[span.badge Beta]`), in a
+cell (`td: span.badge.accent Shipped`) or straight in a card above its heading.
 
 ## Inside a block: utility classes
 ```pug
