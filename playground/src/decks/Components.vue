@@ -170,7 +170,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
         .row
           Icon.accent(:name="i.icon" size="64")
           .grow
-          span.badge(:class="[v.badge, i.tone, { dot: v.badgeDot }]") {{ i.status }}
+          span.badge(:class="[v.badge, i.tone, 'dot']") {{ i.status }}
         h3 {{ i.name }}
         p.muted {{ i.what }}
     Notes
@@ -185,7 +185,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       .cols.middle(v-for="s in badgeStyles" :key="s" :style="badgeGrid")
         span.muted.text-sm {{ s }}
         span(v-for="t in tones" :key="t.tone")
-          span.badge(:class="[s, t.tone, { dot: v.badgeDot }]") {{ t.word }}
+          span.badge(:class="[s, t.tone, 'dot']") {{ t.word }}
     p.muted.text-sm Tone: what it means. Style: how loud it is. Depth and the dot follow the board.
     Notes
       p Lab slide, the same in A and B: every tone (neutral, accent, success, warning, danger) in every style (soft, solid, outlined). .dot and the depth token follow the board.
@@ -688,7 +688,6 @@ const decisions = [
   { key: 'rule', title: 'Rule', hint: 'how .rule-* is drawn (--ar-rule-look)', root: true, recommended: 'capsule', options: ['capsule', 'band', 'short'] },
   { key: 'table', title: 'Table', hint: 'striped and elevated: decided; compact tightens it', options: [], toggles: [{ key: 'compact', label: 'compact' }] },
   { key: 'card', title: 'Card', hint: 'elevated: decided', recommended: 'flat', options: ['flat', 'outlined'] },
-  { key: 'badge', title: 'Badge style', hint: 'the tone is per use: neutral, accent, success…', recommended: 'soft', options: ['soft', 'solid', 'outlined'], toggles: [{ key: 'badgeDot', label: 'dot', default: true, recommended: true }] },
   { key: 'statDelta', title: 'Stat delta', hint: 'where the delta goes: its own line, or beside the figure (no line of its own)', recommended: 'pill', options: [{ value: 'below', label: 'below' }, { value: 'inline', label: 'inline' }, { value: 'sup', label: 'sup' }, { value: 'pill', label: 'pill' }] },
   {
     key: 'pattern', explore: true, title: 'Background pattern', default: 'off',
