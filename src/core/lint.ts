@@ -152,7 +152,9 @@ function checkLines(el: Element, w: Walk) {
 // it: it, or a box around it up to its zone, is an inline-block, a float, positioned, a table's
 // part, a flex item of a row that does not grow, an item of a flex column or of a grid that is not
 // stretched across (align-self, justify-self). One line of text in such a box fills it whatever
-// its length: no tight fit, the box would grow with it.
+// its length: no tight fit, the box would grow with it. Computed styles do not tell a width given
+// by hand from one worked out (a flex item or a positioned box of a fixed width counts as sized by
+// its content): a tight line there goes unsaid, rather than every badge and label being said.
 function sizedByContent(el: Element, stop: Element): boolean {
   for (let e: Element | null = el; e && e !== stop; e = e.parentElement) {
     const cs = getComputedStyle(e)
@@ -161,12 +163,12 @@ function sizedByContent(el: Element, stop: Element): boolean {
     if (!parent) return false
     const pcs = getComputedStyle(parent)
     if (/flex$/.test(pcs.display)) {
-      if (/^row/.test(pcs.flexDirection)) return !(parseFloat(cs.flexGrow) > 0)
+      if (/^row/.test(pcs.flexDirection) && !(parseFloat(cs.flexGrow) > 0)) return true
       const align = cs.alignSelf === 'auto' ? pcs.alignItems : cs.alignSelf
       if (!/^(normal|stretch)$/.test(align)) return true
     } else if (/grid$/.test(pcs.display)) {
       const justify = cs.justifySelf === 'auto' ? pcs.justifyItems : cs.justifySelf
-      return !/^(normal|stretch|legacy|auto)$/.test(justify)
+      if (!/^(normal|stretch|legacy|auto)$/.test(justify)) return true
     }
   }
   return false
@@ -266,6 +268,7 @@ export function lintSlide(slide: HTMLElement): Lint[] {
     if (!shown(zcs) || zone.hasAttribute('data-ar-wrap-ok')) continue
     const w: Walk = { k, zone, zoneName: zoneName(zone), found, titleLines: TITLE_LINES }
     checkLines(zone, w)
+    checkTight(zone, zcs, w)
     checkRow(zone, zcs, w)
     walk(zone, w)
   }
