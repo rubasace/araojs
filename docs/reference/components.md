@@ -6,7 +6,7 @@ slots and directives work in an HTML template ([Pug or HTML](../guide/concepts.m
 
 Globally registered: `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`,
 `Stat`, `Callout`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
-by hand from `'araojs'`: the [addons](#addons) (`ProgressBar`, `SlideNumber`) and the
+by hand from `'araojs'`: the [addons](#addons) (`ProgressBar`, `SlideNumber`, `BackgroundPattern`) and the
 [composables](composables.md) (`useDeck`, `useSlide`).
 
 **In TypeScript.** The package's types declare these global components and directives for Vue
@@ -842,8 +842,9 @@ Slide
 ## Addons
 
 Components placed inside `Deck` but outside any `Slide`, drawn over every slide in canvas space
-(absolute positioning, `z-index: 10`). They are copied onto every export page. They are imported
-by the deck (`import { ProgressBar, SlideNumber } from 'araojs'`):
+(absolute positioning, `z-index: 10`), but `BackgroundPattern`, which each slide draws behind its
+content ([below](#backgroundpattern)). They are copied onto every export page. They are imported
+by the deck (`import { ProgressBar, SlideNumber, BackgroundPattern } from 'araojs'`):
 
 ```pug
 Deck
@@ -855,5 +856,56 @@ Deck
 |---|---|---|
 | `ProgressBar` | `position`: `"bottom"` (default) or `"top"` | a full-width bar, `--ar-progress-height` tall (8 px), filled with `--ar-accent` by `progress` |
 | `SlideNumber` | none | `n / total`, bottom right, 24 px, `--ar-muted`; on the line of the footer band, outside its content (with a footer, `{{ number }} / {{ total }}` in `#footer` puts the number inside it) |
+| `BackgroundPattern` | `type`, `seed`, `density`, `opacity`, `skip` ([below](#backgroundpattern)) | shapes in the theme's colours on the edges of every slide, each slide its own, behind the content |
+
+### BackgroundPattern
+
+Decorates the edges of every slide with shapes drawn from a seed, in the theme's colours, behind
+the content. Each slide draws its own from the seed and its place in the deck: the slides look
+different from one another, and each looks the same on every reload, in the presenter view, in a
+thumbnail and in the PDF.
+
+```pug
+Deck
+  BackgroundPattern(type="confetti" seed="q3-review" opacity=".25")
+```
+
+| Prop | Default | What it does |
+|---|---|---|
+| `type` | `"shapes"` | what it draws, below |
+| `seed` | `"arao"` | any word or number: the same seed draws the same shapes, another seed others |
+| `density` | `1` | how much it draws: `.5` about half, `2` about twice (`0.25`–`3`) |
+| `opacity` | the theme's `--ar-pattern-opacity` (`.3`) | the strength of all of it, `0`–`1` |
+| `skip` | none | layouts whose slides it leaves plain: `"cover section"`, or an array of names |
+
+| `type` | What it draws |
+|---|---|
+| `shapes` | quarter rings round a corner (or a disc in a ring), and a few shapes along its edges, smaller and further apart away from it, filled and outlined |
+| `outline` | outlined shapes only, alike in size, evenly along the edges from a corner |
+| `confetti` | small shapes, about ten a corner, thicker near it |
+| `corner` | one composition in each corner and nothing along the edges: quarter rings, a disc in a ring, or a shape and its outline |
+| `mixed` | a large shape in a corner, then medium and small ones along its edges |
+| `dots` | a halftone: dots on a grid, large at a corner and smaller along its edges |
+
+- **Where.** Only in the slide's padding (`--ar-pad-x`, `--ar-pad-y`, and the footer's band at
+  the bottom), never over the content's box: one or two corners a slide (which ones is drawn from
+  the seed too; the top left one rarely, where the title starts) and along their edges. With the
+  footer showing, a bottom corner keeps to the side: the footer's text runs along the bottom. A
+  layout without padding gets none. Nothing it draws is measured for overflow.
+- **Plain slides.** A slide with the class `no-pattern` has none, nor does a slide with a
+  `Background` of its own (it takes the place of the deck's look, as it takes the theme's default
+  background's), nor the slides of a layout in `skip`.
+- **Its place.** A slide's shapes follow its place in the deck: a slide inserted before it gives
+  it other shapes. A seed is a deck's look: change it to draw another.
+- **How.** Each slide draws its shapes in its background layer, as an SVG of paths (no ids, no
+  script at print time): they fade with the slide, print, and show in the presenter view and in
+  thumbnails. The shapes are a fixed set (a circle, a square, a triangle, a diamond, a hexagon, a
+  half disc, a capsule, a cross).
+- **Colours.** `--ar-pattern-color-1` (default `--ar-accent`): most of the shapes, the outlines,
+  the rings, the halftone; `--ar-pattern-color-2` (`--ar-muted`): what sits behind them, a disc in
+  a ring, the large filled shapes; `--ar-pattern-color-3` (the accent mixed with the text colour):
+  the accents among them. On a section, all three are its text colour. Its outlines are
+  `--ar-pattern-stroke` wide (`3px`) at any size. It is decoration only: hidden from assistive
+  technology (the background layer is `aria-hidden`).
 
 Writing one of your own: [Extending](../guide/extending.md#writing-an-addon).

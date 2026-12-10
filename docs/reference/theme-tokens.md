@@ -103,6 +103,11 @@ Sizes in `em` there are worked out on the slide, in the slide's text, before the
 | `--ar-progress-height` | `8px` | `ProgressBar` height |
 | `--ar-progress-duration` | `.35s` | `ProgressBar`'s move to the new position |
 | `--ar-slide-number-size` | `24px` | `SlideNumber`'s text size |
+| `--ar-pattern-opacity` | `.3` | `BackgroundPattern`: the strength of all of its shapes (its `opacity` prop wins) |
+| `--ar-pattern-stroke` | `3px` | `BackgroundPattern`: the width of its outlines, at any size |
+| `--ar-pattern-color-1` | `--ar-accent` | `BackgroundPattern`: most of its shapes (on a section, its text colour, as the two below) |
+| `--ar-pattern-color-2` | `--ar-muted` | … what sits behind them |
+| `--ar-pattern-color-3` | `--ar-accent` mixed with `--ar-fg` | … the accents among them |
 
 A theme can leave a layout without its default background, and a slide can too:
 `[data-theme="x"] .layout-section { --ar-slide-bg-image: none; }`, `Slide(style="--ar-slide-bg-image: none")`.

@@ -45,8 +45,8 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
   Translate tag by tag: `Slide(layout="cover")` → `<Slide layout="cover">…</Slide>`,
   `p.muted Text` → `<p class="muted">Text</p>`, `Slide.center` → `<Slide class="center">`,
   `template(#image)` → `<template #image>`.
-- Structure: `Deck` → `Slide` → content. Addons (`ProgressBar`, `SlideNumber`) sit inside `Deck`,
-  outside slides. Slide order = template order.
+- Structure: `Deck` → `Slide` → content. Addons (`ProgressBar`, `SlideNumber`, `BackgroundPattern`)
+  sit inside `Deck`, outside slides. Slide order = template order.
 - **Fixed canvas**, 1920x1080 px by default (`Deck(:width :height)`), scaled as a whole. Every
   size you write is canvas px; it renders the same on any screen and in the PDF.
 - **Steps are absolute numbers per slide.** `v-step="3"` means "from step 3 of this slide", not
@@ -76,7 +76,7 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
   being `Agenda`'s: `ol.agenda`, a hand-written agenda in `Agenda`'s big numbered rows, with
   no state.
 - Global in templates: `Deck Slide Background Img Icon Snippet Notes Agenda Stat Callout`, `v-step`,
-  `v-step-from`. Addons (`ProgressBar`, `SlideNumber`) and composables (`useDeck`, `useSlide`)
+  `v-step-from`. Addons (`ProgressBar`, `SlideNumber`, `BackgroundPattern`) and composables (`useDeck`, `useSlide`)
   are imported from `'araojs'` in `<script setup>`.
 
 ## Rules
