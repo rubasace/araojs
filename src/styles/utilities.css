@@ -172,8 +172,8 @@
  *                    upcoming
  * @class done        on an item: done, as one before the current item: its marker, and the line
  *                    up to it, in the accent
- * @class upcoming    on an item: still to come, as one after the current item (or after the last
- *                    done one): its marker hollow, its text muted
+ * @class upcoming    on an item: still to come, as an unmarked one after the last done or current
+ *                    item: its marker hollow, its text muted
  */
 /* The list: no marker of the browser's (a zero-width one, not none: WebKit drops the list role of
    a list with none, and VoiceOver would not read it as a list), no indent; what is drawn is drawn
@@ -208,13 +208,15 @@
      --_ar-seq-tint    a chevron's fill (an upcoming one is faint)
      --_ar-seq-number  a number's colour, on the fill
      --_ar-seq-glow    the ring around a current marker; --_ar-seq-edge a current card's edge
-     --_ar-seq-upcoming  the colour of an item still to come */
+     --_ar-seq-upcoming  the colour of an item still to come
+   each set on every item, so that a list inside a current item has none of its ring or its edge */
 .ar-slide :is(ol, ul):is(.timeline, .process) > li {
   --_ar-seq-mid: calc(var(--_ar-seq-em) * .52);
   --_ar-seq-fill: var(--_ar-seq-color);
   --_ar-seq-tint: var(--_ar-seq-color);
   --_ar-seq-ring: transparent;
   --_ar-seq-glow: transparent;
+  --_ar-seq-edge: transparent;
   position: relative;
   margin: 0;
   font-size: .8em; line-height: 1.3;
@@ -348,8 +350,9 @@
  *                   under it
  * @class connected  on a process: a card per step (its number, title and text), an arrow from each
  *                   card to the next
- * @class current    on a step: the one the story is at, its marker ringed (a card, its edge) and
- *                   its title in the accent; those before it are done, those after it upcoming
+ * @class current    on a step: the one the story is at, its marker ringed (a card, its edge; a
+ *                   chevron, a notch under it) and its title in the accent; those before it are
+ *                   done, those after it upcoming
  * @class done       on a step: done, as one before the current step
  * @class upcoming   on a step: still to come: its marker hollow (a chevron, faint), its text muted
  */
@@ -372,15 +375,20 @@
 /* chevrons: a band of arrows at the top, one per step, its number centred over the step's column,
    the gap between two arrows (--_ar-seq-notch) the same all along their edge: each reaches past
    its column on both sides by --_ar-seq-reach (half the gap, plus half the point's depth, less
-   half that gap), the first with a straight edge at its start, the last ending at its column */
+   half that gap), the first with a straight edge at its start, the last ending at its column.
+   First and last of the steps laid out: a step collapsed by v-step.collapse (or hidden) takes no
+   column, so the one before it can be the last; one hidden by a plain v-step keeps its column,
+   and the arrow before it its point. Its number reads as the list's count ("01" is read "1") */
 .ar-slide :is(ol, ul).process.chevrons {
   --_ar-seq-depth: calc(var(--_ar-seq-mark) * .4);
   --_ar-seq-notch: calc(var(--_ar-seq-em) * .12);
   --_ar-seq-reach: calc((var(--_ar-seq-gap) + var(--_ar-seq-depth) - var(--_ar-seq-notch)) / 2);
+  --_ar-seq-pointer: calc(var(--_ar-seq-em) * .3);
 }
 .ar-slide :is(ol, ul).process.chevrons > li { padding-top: calc(var(--_ar-seq-mark) + var(--_ar-seq-em) * .4); }
 .ar-slide :is(ol, ul).process.chevrons > li::before {
   content: counter(list-item, decimal-leading-zero);
+  content: counter(list-item, decimal-leading-zero) / counter(list-item);
   top: 0; left: calc(-1 * var(--_ar-seq-reach)); right: calc(-1 * var(--_ar-seq-reach));
   height: var(--_ar-seq-mark);
   padding-inline: var(--_ar-seq-reach);
@@ -391,12 +399,29 @@
   font-variant-numeric: lining-nums tabular-nums; letter-spacing: .04em;
   color: var(--_ar-seq-number);
 }
-.ar-slide :is(ol, ul).process.chevrons > li:first-child::before {
+.ar-slide :is(ol, ul).process.chevrons > li:not(li:not(.ar-step-collapsed, [hidden]) ~ *)::before {
   left: 0; padding-left: 0;
   clip-path: polygon(0 0, calc(100% - var(--_ar-seq-depth)) 0, 100% 50%, calc(100% - var(--_ar-seq-depth)) 100%, 0 100%);
 }
-.ar-slide :is(ol, ul).process.chevrons > li:last-child::before { right: 0; padding-right: 0; }
-.ar-slide :is(ol, ul).process.chevrons > li:not(:last-child)::after { content: none; }
+.ar-slide :is(ol, ul).process.chevrons > li:not(:has(~ li:not(.ar-step-collapsed, [hidden])))::before {
+  right: 0; padding-right: 0;
+}
+/* no line: the arrows meet. The current step's arrow has a pointer under it, at its title (the
+   ring of a marker, which an arrow clipped to its shape has no room for): in a list with a current
+   step, the text of every step starts that much lower */
+.ar-slide :is(ol, ul).process.chevrons > li::after { content: none; }
+.ar-slide :is(ol, ul).process.chevrons:has(> li.current) > li {
+  padding-top: calc(var(--_ar-seq-mark) + var(--_ar-seq-pointer) + var(--_ar-seq-em) * .4);
+}
+.ar-slide :is(ol, ul).process.chevrons > li.current::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--_ar-seq-mark) - var(--_ar-seq-notch) / 4);
+  left: calc(50% - var(--_ar-seq-pointer) * 1.3);
+  width: calc(var(--_ar-seq-pointer) * 2.6); height: calc(var(--_ar-seq-pointer) + var(--_ar-seq-notch) / 4);
+  background: var(--_ar-seq-tint);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
 
 /* connected: a card per step, as tall as the row, its text from the start, its number in a circle
    at its top, an arrow to the next card in the middle of the gap */
@@ -417,12 +442,14 @@
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
-/* the states. An item still to come: marked so, or after a done or the current one with none
-   current after it: muted, its marker hollow (a chevron faint); the current one: its marker
-   ringed (a connected card, its edge), its label in the accent; the line up to the last done or
-   current item in the accent. Done is the look of an item with no state */
+/* the states. An item still to come: marked so, or unmarked after the last done or current one:
+   muted, its marker hollow (a chevron faint); the current one: its marker ringed (a connected
+   card, its edge; a chevron, a notch under it), its label in the accent; the line up to the last
+   done or current item in the accent. Done is the look of an item with no state, so an unmarked
+   one before a done or a current one is done; with two current ones, each is current, and those
+   between them are done */
 .ar-slide :is(ol, ul):is(.timeline, .process) > li.upcoming,
-.ar-slide :is(ol, ul):is(.timeline, .process) > li:is(.done, .current) ~ li:not(.done, .current, .upcoming):not(:has(~ li.current)) {
+.ar-slide :is(ol, ul):is(.timeline, .process) > li:is(.done, .current) ~ li:not(.done, .current, .upcoming):not(:has(~ li:is(.done, .current))) {
   --_ar-seq-fill: transparent;
   --_ar-seq-ring: var(--_ar-seq-upcoming);
   --_ar-seq-tint: color-mix(in srgb, var(--_ar-seq-upcoming) 18%, transparent);
@@ -439,8 +466,16 @@
 .ar-slide :is(ol, ul):is(.timeline, .process) > li:has(~ li:is(.done, .current))::after {
   background: var(--_ar-seq-color);
 }
-/* revealed by steps: the line (the arrow) of the last item shown goes, until one after it shows */
-.ar-slide :is(ol, ul):is(.timeline, .process) > li:not(:has(~ li:not(.ar-step-hidden, .ar-step-collapsed, [hidden])))::after {
+/* revealed by steps, a line (an arrow) only to an item shown: that of the last item shown goes,
+   until one after it shows, and so does one to an item still hidden (steps out of order: 1 and 3
+   shown, 2 not yet). To the next item laid out: one collapsed by v-step.collapse (or hidden)
+   takes no place, and the line goes past it to the one after (past two at most, to one hidden) */
+.ar-slide :is(ol, ul):is(.timeline, .process):not(.chevrons) > li:is(
+  :not(:has(~ li:not(.ar-step-hidden, .ar-step-collapsed, [hidden]))),
+  :has(+ .ar-step-hidden),
+  :has(+ :is(.ar-step-collapsed, [hidden]) + .ar-step-hidden),
+  :has(+ :is(.ar-step-collapsed, [hidden]) + :is(.ar-step-collapsed, [hidden]) + .ar-step-hidden)
+)::after {
   opacity: 0;
 }
 
