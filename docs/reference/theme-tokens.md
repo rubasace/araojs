@@ -376,6 +376,7 @@ in a theme, at the project's `:root`, on one slide or on the list itself, in its
 | `--ar-process-size` | `1.6em` | the circles' size, the chevrons' height; a connected card's circle is 0.75x |
 | `--ar-process-gap` | `1em` | the space between steps |
 | `--ar-process-card-bg` | the text colour at 6 % over transparent | a connected card's fill |
+| `--ar-process-chevron-gap` | `.12` | the gap between two chevrons, in em of the list's text (a number: `.3` is .3em) |
 | `--ar-process-chevron-shade` | `linear-gradient(to right, rgb(0 0 0 / .08), rgb(255 255 255 / .08))`: a little darker at its start, lighter at its point, along the flow | a CSS image laid over each chevron's fill (`none`: flat), a gradient of white or black at a few percent, so that it shades whatever the fill is: the accent, the current step, a faint upcoming one; the current step's pointer keeps the plain fill |
 | `--ar-process-radius` | `--ar-radius-lg`, the large step | a connected card's corners |
 | `--ar-process-upcoming-color` | `--ar-muted` | a step still to come: its text, its number and its hollow circle (a chevron's fill is this colour at 18 %) |

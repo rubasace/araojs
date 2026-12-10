@@ -138,6 +138,7 @@
                                      /* the line from circle to circle, the arrow from card to card */
   --ar-process-card-bg: color-mix(in srgb, currentColor 6%, transparent);
                                      /* process.connected's cards: their fill, its text colour faint */
+  --ar-process-chevron-gap: .12;     /* process.chevrons: the gap between two arrows, in em of the list's text (a number) */
   --ar-process-chevron-shade: linear-gradient(to right, rgb(0 0 0 / .08), rgb(255 255 255 / .08));
                                      /* process.chevrons: a CSS image laid over each chevron's fill
                                         (none: flat): by default a little darker at its start and

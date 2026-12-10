@@ -795,7 +795,7 @@
    and the arrow before it its point. Its number reads as the list's count ("01" is read "1") */
 .ar-slide :is(ol, ul).process.chevrons {
   --_ar-seq-depth: calc(var(--_ar-seq-mark) * .4);
-  --_ar-seq-notch: calc(var(--_ar-seq-em) * .12);
+  --_ar-seq-notch: calc(var(--_ar-seq-em) * var(--ar-process-chevron-gap));
   --_ar-seq-reach: calc((var(--_ar-seq-gap) + var(--_ar-seq-depth) - var(--_ar-seq-notch)) / 2);
   --_ar-seq-pointer: calc(var(--_ar-seq-em) * .3);
 }
