@@ -230,6 +230,12 @@ default); in a `.stack`, its children.
 | `.bottom` | at the bottom |
 | `.center` | centred both ways: top to bottom, and across (its text centred) |
 
+**Elevation**: something raised above the slide, a shadow under it:
+
+| Class | Effect |
+|---|---|
+| `.elevated` | on a table: lifted, a shadow under it (`--ar-elevated-shadow`), nothing else: it keeps the colour it has without it (its bands) and its corners. On a `section` and an `overlay`, which change the colours around it, it keeps the theme's own (`--ar-bg`, `--ar-fg`, `--ar-muted` as the theme sets them on the deck), on a sheet of the theme's background (`--ar-elevated-surface`: none on a slide in the theme's colours), legible there. `--ar-elevation: off` (a theme, the project's `:root`, a slide) turns it off wherever it is written |
+
 **Spacing**, **size** and **colour**:
 
 | Class | Effect |
@@ -244,16 +250,15 @@ default); in a `.stack`, its children.
 | `.visually-hidden` | its text unseen and taking no room, still read by a screen reader: the words of a picture shown alone (a table's mark: `td.yes: span.visually-hidden Yes`, an `Icon`). Not drawn, so not in the PDF's text either |
 
 **Tables**: a plain `table` (its header row in `thead`, a total in `tfoot`, its source in a
-`caption`) is set already; these vary it ([Tables](../guide/slides-and-layouts.md#tables)). A
-variant on the `table`, one of them, and `.compact` with any:
+`caption`) is set already: every other body row on a band (`--ar-table-stripe`), its corners
+rounded (`--ar-table-radius`, the large radius step, never more than a line of its text), its
+caption plain text under it ([Tables](../guide/slides-and-layouts.md#tables)). Two classes on the
+`table`, alone or together:
 
 | Class | Effect |
 |---|---|
-| `.lined` | a hairline under every row, the header's rule stronger: the look of a table with no class |
-| `.striped` | every other body row on a band (`--ar-table-stripe`), instead of the hairlines |
-| `.boxed` | the table on a card (`--ar-table-surface`, rounded as `--ar-radius`), its hairlines inside |
-| `.minimal` | no rules but the header's (and the one over a `tfoot`) |
 | `.compact` | tighter cells (`--ar-table-compact-pad`) |
+| `.elevated` | raised above the slide (Elevation, above), its bands and its corners as without it |
 
 On its rows and cells, and two more on the `table`:
 
@@ -329,7 +334,7 @@ A picture from the images folder (`src/images` by default) or any URL.
 | `position` | String | `center` | CSS `object-position`: what stays in view when cropped |
 | `opacity` | Number or String | `1` | `0`..`1` |
 | `blur` | Number or String | `0` | px |
-| `rounded` | Boolean, String or Number | `false` | `rounded` = the theme's `--ar-radius`; `rounded="full"` = circle; `rounded="24"` = px; or a CSS length |
+| `rounded` | Boolean, String or Number | `false` | `rounded` = the theme's middle radius step (`--ar-radius-md`, its `--ar-radius`); `rounded="full"` = circle; `rounded="24"` = px; or a CSS length |
 
 How it sizes itself, missing files, picture sizes: [Images and backgrounds](../guide/images-and-backgrounds.md#pictures-img).
 

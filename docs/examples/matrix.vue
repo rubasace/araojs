@@ -2,7 +2,7 @@
 Deck
   Slide
     h2 Plans compared
-    table.boxed.highlight-3
+    table.elevated.highlight-3
       thead
         tr
           th Feature

@@ -340,7 +340,7 @@ which a screen reader and the PDF's text get; for the mark alone, `td.yes: span.
 ```pug
 Slide
   h2 Plans compared
-  table.boxed.highlight-3
+  table.elevated.highlight-3
     thead
       tr
         th Feature
@@ -359,15 +359,14 @@ Slide
         td.partial 30 days
         td.yes Yes
 ```
-- Variants, one class on the table: `lined` (the look with no class: a hairline under every row),
-  `striped` (bands instead), `boxed` (on a card), `minimal` (only the header's rule); `compact`
-  with any of them for more rows. `table.lined.striped` has both lines and bands.
+- A plain table has bands on every other body row and rounded corners. On the table, `compact`
+  for more rows and `elevated` to raise it (a shadow under it), alone or together.
 - `td.num` right-aligns one cell; `td.muted`, `tr.accent` colour a cell or a row as any text;
   `td.highlight` tints one cell (also for a column past the sixth, or rows with `colspan`).
 - Rows revealed one by one: `tr(v-for="(r, i) in rows" v-step="i + 1")`.
 - Too many rows: `table.compact`, then `Slide.fit`; past that, two slides.
-- `--ar-table-stripe` bands only `table.striped`: a deck that relied on it banding every table
-  adds `.striped` to them.
+- A line under every row instead of the bands: `--ar-table-border` (a CSS border) and
+  `--ar-table-stripe: none`, on the table or the deck.
 
 ## A layout of your own (one CSS file, nothing to import)
 `src/layouts/epigraph.css` styles `Slide(layout="epigraph")`: the plugin loads every file there, after

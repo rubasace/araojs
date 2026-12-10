@@ -51,7 +51,11 @@ layout at once.
 |---|---|---|
 | `--ar-pad-y` | `110px` | slide padding, the safe margin: top and bottom (and the text side of `image-*`); the bottom is always at least `--ar-footer-height`, so the content never sits under the footer |
 | `--ar-pad-x` | `140px` | slide padding, the safe margin: both sides (and the footer's sides) |
-| `--ar-radius` | `4px` | corner radius (`Img rounded`, placeholders) |
+| `--ar-radius` | `4px` | the theme's corner radius: the three steps below are made of it ([Corners](../guide/themes.md#corners)) |
+| `--ar-radius-sm` | half `--ar-radius` | the small step: the marker behind `.highlight` text |
+| `--ar-radius-md` | `--ar-radius` | the middle step: `Img rounded`, the missing-picture box, `grid`'s cards |
+| `--ar-radius-lg` | twice `--ar-radius` | the large step: a table (`--ar-table-radius`) |
+| `--ar-radius-pill` | `999px` | the step of what is always round, whatever its size (terminal squares it: `0px`) |
 | `--ar-gap-sm` / `-md` / `-lg` | `24px` / `48px` / `80px` | `.gap-sm`, `.gap`, `.gap-lg`; `md` is the gap of `.cols`, `.rows`, `.stack` and `.row`; `lg` between `split`'s sides; `sm` between `grid`'s blocks and the footer's children |
 
 Inside what `Slide.fit` and the scales shrink (the body of a slide with `.fit` or a `.scale-*`, a
@@ -120,29 +124,30 @@ it.
 |---|---|---|
 | `--ar-table-pad` | `.5em .8em` | cell padding; set on the table or around it, its `em` are the table's text, the header's cells included (their smaller text keeps it); set on a row group, a row or a cell, it pads those cells, in their own `em` |
 | `--ar-table-compact-pad` | `.22em .6em` | cell padding of `table.compact` |
-| `--ar-table-border` | `1px solid` the text colour at 16 % | the hairline under every row (a CSS `border`); none in `striped` and `minimal` |
+| `--ar-table-stripe` | the text colour at 5 % | the band of every other body row (`none`: no bands) |
+| `--ar-table-border` | `none` | a line under every body row (a CSS `border`), with the bands or instead of them |
+| `--ar-table-radius` | `--ar-radius-lg` | its corners; never more than a line of its text, and inside a surface that leaves less room in its corners, that |
 | `--ar-table-head-bg` | `none` | the header cells' background (the `th` of a `thead`) |
 | `--ar-table-head-color` | `--ar-muted` | their text colour |
 | `--ar-table-head-size` | `.72em` | their size, of the table's text |
 | `--ar-table-head-case` | `uppercase` | their `text-transform`: `uppercase`, `none`, `capitalize` |
 | `--ar-table-head-tracking` | `.06em` | their `letter-spacing` (a theme that drops the capitals sets it to `0`) |
 | `--ar-table-head-rule` | `2px solid` the header's colour | the strong line under the header and over a `tfoot` (a CSS `border`) |
-| `--ar-table-stripe` | the text colour at 5 % | the band of every other body row of `table.striped` (a table without the class has none; see below) |
-| `--ar-table-surface` | the text colour at 5 % over `--ar-bg` | the card of `table.boxed` (a CSS background) |
 | `--ar-table-highlight` | `--ar-accent` at 13 % | behind a highlighted row, cell or column (`.highlight`, `table.highlight-<n>`) |
 | `--ar-table-highlight-color` | `--ar-accent` | the text of a highlighted column's header (its other cells keep theirs) |
 | `--ar-table-yes` | `--ar-accent` | the check mark of `td.yes` |
 | `--ar-table-no` | `--ar-muted` | the cross of `td.no` |
 | `--ar-table-partial` | `--ar-accent` | the half-filled circle of `td.partial` |
 
-`--ar-table-stripe` bands only `table.striped`. Up to 0.5, a theme or a deck that set it banded
-every table: to keep that look, add `.striped` to those tables. A theme cannot do it for them; the
-built-in ones that set it (meridian, aurora, carbon) band only `table.striped` now.
+Up to 0.5, a plain table had a line under every row (`--ar-table-border`, 2px) and no bands unless
+a theme set `--ar-table-stripe`. Now it has the bands and no line: a theme or a deck that set
+`--ar-table-border` still gets its line, with the bands (`--ar-table-stripe: none` drops them).
+The built-in themes no longer set it.
 
 On a `section` slide, whose background is the accent, the section draws what a table draws in the
 accent (the marks of `yes` and `partial`, a highlight, a highlighted column's header) in its text
-colour, the header in its muted text (`--ar-muted`, its text colour dimmed), and `boxed`'s card as
-a tint of it: change them for `.layout-section`, as `--ar-title-color`.
+colour, the header in its muted text (`--ar-muted`, its text colour dimmed), and its bands as a
+tint of it: change them for `.layout-section`, as `--ar-title-color`.
 
 Tokens may be set per layout, or on any element, like every token:
 
@@ -156,6 +161,20 @@ table.dense(style="--ar-table-pad: 12px 20px")
 //- one row of a table tighter, in its own em
 tr(style="--ar-table-pad: .2em .8em")
 ```
+
+## Elevation
+
+`.elevated` on a table ([utility classes](components.md#utility-classes)). An elevated element is
+lifted, a shadow under it, and nothing else: it keeps the colour and the corners it has without
+it. It keeps the theme's own colours, as the theme sets them on the deck (`--ar-bg`, `--ar-fg`,
+`--ar-muted`), so on a section's accent and over an overlay's picture, which change them around
+it, it lies on a sheet of the theme's background and reads there.
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-elevation` | `on` | `off` turns `.elevated` off wherever it is set (a theme, the project's `:root`, a slide): no sheet, no shadow, each element as it is without it |
+| `--ar-elevated-surface` | none on a slide in the theme's colours; on a `section` and an `overlay`, the theme's background (their layouts set it) | the sheet, under the element's own look; its text is `--ar-fg` |
+| `--ar-elevated-shadow` | a hairline shadow and a soft one under it | its `box-shadow`; keep its blur not much more than the spread it is pulled in by, so it falls under the element and a box that clips its sides (a column, a side of `split`) cuts none of it |
 
 ## Layouts
 

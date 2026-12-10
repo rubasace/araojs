@@ -733,31 +733,28 @@ Deck
 
 A table with no class:
 
-- is as wide as its block, a hairline (`--ar-table-border`) under every row, its cells padded
-  `--ar-table-pad` and centred top to bottom (the token set on a row or a cell pads that one);
+- is as wide as its block, every other body row on a band (`--ar-table-stripe`: the text colour
+  at 5 %), its cells padded `--ar-table-pad` and centred top to bottom (the token set on a row or a
+  cell pads that one);
+- has its corners rounded (`--ar-table-radius`: the large [radius step](themes.md#corners), never
+  more than a line of its text), so that its header's background and its bands keep to them;
 - its header, each `th` of its `thead`, is small (`--ar-table-head-size`), in capitals
   (`--ar-table-head-case`), spaced (`--ar-table-head-tracking`), bold, in `--ar-table-head-color`
   on `--ar-table-head-bg`, over a strong rule (`--ar-table-head-rule`: 2px of the header's colour);
 - a `th` in a body row is that row's header: in the text colour, bold, as written;
 - a `tfoot` (a total, a summary) is bold, under the same strong rule;
-- a `caption` is a line under it, small and muted: its source, a footnote.
+- a `caption` is a line under it, small and muted: its source, a footnote. It is plain text, off
+  the table's rounded surface.
 
-A variant is a class on the `table`, one of them, and `compact` with any:
+Two classes on the `table`, alone or together:
 
 | Class | Look |
 |---|---|
-| `lined` | a hairline under every row, the header's rule stronger: the look of a table with no class (the class keeps it, whatever the default) |
-| `striped` | every other body row on a band (`--ar-table-stripe`), instead of the hairlines |
-| `boxed` | the table on a card (`--ar-table-surface`, rounded as `--ar-radius`), its hairlines inside |
-| `minimal` | no rules but the header's (and the one over a `tfoot`) |
 | `compact` | tighter cells (`--ar-table-compact-pad`), for more rows on a slide |
+| `elevated` | raised above the slide: a shadow under it (`--ar-elevated-shadow`), its bands and its corners as they are; `--ar-elevation: off` turns it off ([Utility classes](../reference/components.md#utility-classes), Elevation) |
 
-Two of them together add up: `table.lined.striped` has the hairlines over the bands,
-`table.boxed.striped` the bands on the card.
-
-`--ar-table-stripe` is the band of `table.striped` only. Up to 0.5, a theme or a deck that set it
-banded every table: to keep that look, add `.striped` to those tables (a theme cannot add it for
-them).
+A line under every body row is a token, `--ar-table-border` (none by default): set it, and
+`--ar-table-stripe: none` to drop the bands, for a ruled table instead.
 
 The marks, on a row, a cell, or the table:
 
@@ -777,7 +774,7 @@ The marks, on a row, a cell, or the table:
 Deck
   Slide
     h2 Plans compared
-    table.boxed.highlight-3
+    table.elevated.highlight-3
       thead
         tr
           th Feature
@@ -810,7 +807,7 @@ Deck
 
 <!-- /example -->
 
-![The matrix example: a feature matrix on a card, its marks, the Team column highlighted](../assets/shots/matrix.png)
+![The matrix example: a raised feature matrix, its marks, the Team column highlighted](../assets/shots/matrix.png)
 
 - A column is found by counting the cells of each row: in a row where a cell before it spans
   columns (`colspan`), or one from a row above spans into it (`rowspan`), the count is off. Mark
@@ -826,9 +823,9 @@ Deck
 - Every cell is aligned as its column: a mark, a word or a figure at the start, unless `num` puts
   it at the end, or `.center` (a utility class) centres it.
 - A theme restyles all of it through the `--ar-table-*` tokens ([Theme tokens](../reference/theme-tokens.md#slide-zones-and-content));
-  the classes are listed by `npx arao layouts` (group Tables). The plain look and the variants
-  have zero specificity: any rule of the deck (`.my-table td { … }`) wins. The highlight is the
-  look of its row or cell, `!important`, as the utility classes' look is.
+  the classes are listed by `npx arao layouts` (group Tables). The plain look, `compact` and
+  `elevated`'s shadow have zero specificity: any rule of the deck (`.my-table td { … }`) wins.
+  The highlight is the look of its row or cell, `!important`, as the utility classes' look is.
 - On a slide with `fit` or a `.scale-*`, a table shrinks with the text: its padding and its
   header's size are in `em`.
 
