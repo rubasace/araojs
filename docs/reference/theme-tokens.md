@@ -441,9 +441,9 @@ colours there ([Elevation and rules](#elevation-and-rules)).
 | `--ar-badge-pad` | `.4em .7em` | its padding, around its words from the top of their capitals to their baseline (its line is trimmed to them): the same above and below keeps them in the middle, whatever the font |
 | `--ar-badge-radius` | `--ar-radius-pill`, round | its corners (`terminal`: square, its pill step `0px`) |
 | `--ar-badge-tint` | `14%` | how much of its tone fills a soft badge (the default style) |
-| `--ar-badge-shade` | a white top fading out over a black bottom, a few percent each | its depth, lit from above: a CSS image laid over a soft or solid badge's fill (`none`: flat); white or black at a few percent, so it lifts or shades every tone |
-| `--ar-badge-shadow` | a line of light along the top edge, a faint shade along the bottom one, a hairline lift | and its edges, a CSS `box-shadow` in `em` of its text (`none`: flat) |
-| `--ar-badge-edge` | its tone at 14% | a soft or solid badge's edge, a colour (`transparent`: none), so a tint holds its shape on any background; an outlined badge's edge is its tone |
+| `--ar-badge-shade` | `none`, flat | a CSS image laid over a soft or solid badge's fill, e.g. a gradient of white or black at a few percent (`linear-gradient(rgb(255 255 255 / .2), transparent)`: lighter at its top), so it lifts or shades every tone |
+| `--ar-badge-shadow` | `none`, flat | and its edges, a CSS `box-shadow` in `em` of its text, e.g. a line of light along its top edge and a hairline lift |
+| `--ar-badge-edge` | `transparent`, none | a soft or solid badge's edge, a colour, e.g. its tone faint (`color-mix(in oklab, currentColor 14%, transparent)`) so a tint holds its shape on any background; an outlined badge's edge is its tone |
 | `--ar-badge-pin-x` | `.5` | a pinned badge (`.badge.pin`, first in a card) across the card's edge, a fraction: `0` at the start of the card's content, `.5` in the middle, `1` at its end |
 | `--ar-badge-pin-y` | `0` | and down: `0` on the card's top edge, `1` on its bottom one; between them inside the card, past them outside it |
 | `--ar-badge-pin-dx` / `--ar-badge-pin-dy` | `0em` | a nudge across and down, a length (in `em`, of the badge) |

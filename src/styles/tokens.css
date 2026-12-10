@@ -228,20 +228,17 @@
                                         capitals to their baseline: the same above and below
                                         keeps them in the middle (em: of its own text) */
   --ar-badge-tint: 14%;              /* how much of its tone fills a soft badge (the default style) */
-  --ar-badge-shade: linear-gradient(rgb(255 255 255 / .16), rgb(255 255 255 / 0) 50%, rgb(0 0 0 / .08));
-                                     /* its depth, lit from above: a CSS image laid over a soft or
-                                        solid badge's fill (none: flat), white or black at a few
-                                        percent, so it lifts or shades whatever the fill is: a
-                                        lighter top, a shade deeper at the bottom */
-  --ar-badge-shadow: inset 0 .07em 0 rgb(255 255 255 / .24), inset 0 -.07em 0 rgb(0 0 0 / .06),
-    0 .05em .1em -.02em rgb(0 0 0 / .16);
-                                     /* and its edges, a CSS box-shadow (none: flat), in em of its
-                                        text: a line of light along its top edge, a faint shade
-                                        along its bottom one, a lift a hair off the slide */
-  --ar-badge-edge: color-mix(in oklab, currentColor 14%, transparent);
-                                     /* a soft or solid badge's edge, a colour (transparent: none):
-                                        its tone (currentColor), faint, so a tint holds its shape on
-                                        any background; an outlined badge's edge is its tone */
+  --ar-badge-shade: none;            /* a CSS image laid over a soft or solid badge's fill (none:
+                                        flat, the default), e.g. a gradient of white or black at a
+                                        few percent, lighter at its top, which lifts or shades
+                                        whatever the fill is */
+  --ar-badge-shadow: none;           /* and its edges, a CSS box-shadow in em of its text (none:
+                                        flat, the default), e.g. a line of light along its top edge
+                                        and a lift a hair off the slide */
+  --ar-badge-edge: transparent;      /* a soft or solid badge's edge, a colour (transparent: none,
+                                        the default), e.g. its tone faint (color-mix(in oklab,
+                                        currentColor 14%, transparent)), so a tint holds its shape
+                                        on any background; an outlined badge's edge is its tone */
   --ar-badge-pin-x: .5;              /* a pinned badge (.badge.pin, first in a card) across the
                                         card's edge: 0 at its content's start, .5 in the middle, 1
                                         at its end (a fraction) */

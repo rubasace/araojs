@@ -261,7 +261,7 @@ and in the PDF's text, and part of the heading it is in.
 
 | Class | Effect |
 |---|---|
-| `.badge` | a pill (`--ar-badge-pad`, `--ar-badge-radius`: the pill radius step, round wherever it is), its words in its middle whatever the font (its line trimmed to their capitals, from their top to the baseline; a descender hangs into the padding); a little depth, lit from above (`--ar-badge-shade` over its fill, `--ar-badge-shadow`, `--ar-badge-edge`; `none` and `transparent` lay it flat; an outlined badge stays flat); `.muted` makes it quieter, `.upper` sets it in capitals |
+| `.badge` | a pill (`--ar-badge-pad`, `--ar-badge-radius`: the pill radius step, round wherever it is), its words in its middle whatever the font (its line trimmed to their capitals, from their top to the baseline; a descender hangs into the padding); flat, unless a theme gives it depth (`--ar-badge-shade` over its fill, `--ar-badge-shadow`, `--ar-badge-edge`; an outlined badge stays flat); `.muted` makes it quieter, `.upper` sets it in capitals |
 
 A badge has a tone and a style, one of each. Its tone is its colour, its text's and its tint's:
 

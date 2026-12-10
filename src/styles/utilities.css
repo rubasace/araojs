@@ -268,13 +268,10 @@
  * sets it in capitals. It is round, a pill (`--ar-radius-pill`), wherever it is. Its words sit in
  * the middle of the pill whatever the theme's font: the pill is as tall as their capitals, from
  * the top of a capital to the baseline, with as much padding above as below (`--ar-badge-pad`);
- * a descender (p, g, y) hangs into the padding below, as on a printed label. It has a little
- * depth, lit from above: a gradient over its fill (`--ar-badge-shade`, lighter at its top, a
- * shade deeper at its bottom), a line of light along its top edge and a hairline lift
- * (`--ar-badge-shadow`), inside a fine edge in its tone (`--ar-badge-edge`); `none`, `none` and
- * `transparent` lay it flat. They are white or black at a few percent, or its tone, over whatever
- * its fill is, so every tone and both filled styles take them; an outlined badge has no fill and
- * stays flat, an edge.
+ * a descender (p, g, y) hangs into the padding below, as on a printed label. It is flat: a
+ * theme may give a soft or solid one depth, an image over its fill (`--ar-badge-shade`), a
+ * shadow (`--ar-badge-shadow`) and a fine edge (`--ar-badge-edge`), white or black at a few
+ * percent or its tone, so every tone takes them; an outlined badge has no fill and stays an edge.
  * `pin` on a badge first in a `.card` pins it on the card's edge, raised a little (a shadow,
  * `--ar-badge-pin-shadow`), out of the card's flow: the classic "Most popular" tab. Where on the
  * edge is the theme's (`--ar-badge-pin-x`, from 0 at the card's content start to 1 at its end;
@@ -321,12 +318,12 @@
    and its dot are currentColor. A solid one keeps that colour, its fill, and paints its words in
    another (-webkit-text-fill-color, every browser has it): its colour changed, its tone would be
    worked out against itself. An edge of one width on every badge, so that all are of one size: a
-   filled one's --ar-badge-edge (its tone, faint, over its fill), an outlined one's its tone; as
+   filled one's --ar-badge-edge (transparent by default), an outlined one's its tone; as
    wide as its words, also where a column would stretch it (a card, a side of split); its corners
-   round, the pill step, inside a surface too (a capsule stays one: Cards, above). Its depth:
-   --ar-badge-shade over its fill, from its outer edge (border-box: the edge's band is shaded too,
-   and a gradient does not start again under it), and --ar-badge-shadow; an outlined one has
-   neither (--_ar-badge-shade, --_ar-badge-depth).
+   round, the pill step, inside a surface too (a capsule stays one: Cards, above). Its depth, none
+   by default: --ar-badge-shade over its fill, from its outer edge (border-box: the edge's band is
+   shaded too, and a gradient does not start again under it), and --ar-badge-shadow; an outlined
+   one has neither (--_ar-badge-shade, --_ar-badge-depth).
    Its words in the middle whatever the font: its line trimmed (text-box) to its capitals' height,
    from their top to the baseline, so the padding, the same above and below, is all there is around
    them; the font's own room above its capitals and under its baseline, which differs from font to
@@ -406,33 +403,6 @@
   box-shadow: var(--ar-badge-pin-shadow);
   pointer-events: none;
 }
-/* LAB (temporary, the playground board's Badge gradient switch; goes once one is picked): a class
-   on <html> sets the three depth tokens. none: flat. a: lighter at the top, nothing else. b: the
-   Squizy design system's own recipe, as it is there: a soft badge its tint and a fine edge of its
-   tone (14%), a solid one its fill deepened towards the bottom (transparent to black 10%), a line
-   of light on its top edge (white 20%) and the control's two-step lift. c: b's edge on both filled
-   styles, a lighter top over the shade, the line of light, a faint shade on the bottom edge and a
-   lift: the most depth, the defaults (tokens.css). No class: the defaults */
-:root.lab-badge-grad-none { --ar-badge-shade: none; --ar-badge-shadow: none; --ar-badge-edge: transparent; }
-:root.lab-badge-grad-a {
-  --ar-badge-shade: linear-gradient(rgb(255 255 255 / .26), rgb(255 255 255 / 0) 85%);
-  --ar-badge-shadow: none; --ar-badge-edge: transparent;
-}
-:root.lab-badge-grad-b {
-  --ar-badge-shade: none; --ar-badge-shadow: none;
-  --ar-badge-edge: color-mix(in oklab, currentColor 14%, transparent);
-}
-:root.lab-badge-grad-b .ar-slide .badge.solid {
-  --ar-badge-shade: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / .1));
-  --ar-badge-shadow: inset 0 .07em 0 rgb(255 255 255 / .2), 0 .07em .07em rgb(0 0 0 / .05), 0 .14em .28em -.14em rgb(0 0 0 / .09);
-}
-:root.lab-badge-grad-c {
-  --ar-badge-shade: linear-gradient(rgb(255 255 255 / .16), rgb(255 255 255 / 0) 50%, rgb(0 0 0 / .08));
-  --ar-badge-shadow: inset 0 .07em 0 rgb(255 255 255 / .24), inset 0 -.07em 0 rgb(0 0 0 / .06),
-    0 .05em .1em -.02em rgb(0 0 0 / .16);
-  --ar-badge-edge: color-mix(in oklab, currentColor 14%, transparent);
-}
-
 /**
  * Elevation: a card, a table or a Callout raised above the slide.
  * `elevated` on any of them lifts it: a shadow under it (`--ar-elevated-shadow`). It changes
