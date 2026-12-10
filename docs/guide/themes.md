@@ -214,7 +214,7 @@ A theme sets one radius, `--ar-radius`, and every rounded thing Arao draws reads
 it: `--ar-radius-sm`, half of it (the `.highlight` marker); `--ar-radius-md`, itself (a
 `Callout`, `Img rounded`); `--ar-radius-lg`, twice it (a card, a `StatCard`, a boxed table,
 compare's panels); and `--ar-radius-pill`, round whatever the size (a badge, a Stat's
-`delta-pill`, compare's marker, a timeline's dots, a process's circles). So `--ar-radius: 12px` makes the whole deck rounder or sharper at once. Set a
+delta, compare's marker, a timeline's dots, a process's circles). So `--ar-radius: 12px` makes the whole deck rounder or sharper at once. Set a
 step only where the theme's look sets one thing apart:
 
 ```css

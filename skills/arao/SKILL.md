@@ -146,9 +146,8 @@ Do:
   in `Slide.center` (larger: `.text-lg`, and `style="--ar-stat-size: 4.4em"` for the figure). A
   `Stat` never draws a box: on a card it is a `StatCard` (same props and caption; its classes the
   card's: `StatCard.elevated.rule-top(value="64" unit="%" label="Gross margin")`). On a
-  `Stat`, `.rule-top` is a line; on either, `.delta-inline`, `.delta-sup` or `.delta-pill` (which
-  `npx arao layouts` does not print) puts the delta beside the figure (default: under the
-  label). A figure and one line as the whole slide stays `statement` (never a `Stat` in it).
+  `Stat`, `.rule-top` is a line. The delta is a pill under the label (no class places it
+  elsewhere). A figure and one line as the whole slide stays `statement` (never a `Stat` in it).
 - The one message a slide lands, set apart (a takeaway, a warning, a decision) is a `Callout`:
   `Callout(type="key" title="Takeaway") One starter, one way to ship.` after the list, `v-step` to
   reveal it. `type`: `note` (default), `tip`, `key`, `warning`, `danger` (its colour, its icon, and

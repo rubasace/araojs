@@ -686,7 +686,7 @@ reader, the delta comes right after the value, before the label:
 |---|---|---|
 | the figure | `ar-stat-value` | `--ar-stat-size`, in the figure's colour; its unit `ar-stat-unit` |
 | the label | `ar-stat-label` | in the text colour (`--ar-stat-label-color`) |
-| the delta | `ar-stat-delta` | smaller, semibold; a mark before it, `ar-stat-mark`, drawn in CSS: a triangle up or down, a bar for flat. One of `ar-stat-up`, `ar-stat-down`, `ar-stat-flat` (none without a trend), and one of `ar-stat-good`, `ar-stat-bad`, `ar-stat-neutral`, its colour |
+| the delta | `ar-stat-delta` | a pill of its colour, tinted, at the label's size (`--ar-stat-delta-size`), semibold, in a row of its own (`ar-stat-delta-row`); a mark before its words, `ar-stat-mark`, drawn in CSS: a triangle up or down, a bar for flat. One of `ar-stat-up`, `ar-stat-down`, `ar-stat-flat` (none without a trend), and one of `ar-stat-good`, `ar-stat-bad`, `ar-stat-neutral`, its colour |
 | the caption | `ar-stat-caption` | the default slot, small, in `--ar-muted` |
 
 The colour says better or worse, not up or down: a trend the way `good` says is good
@@ -701,16 +701,11 @@ Stat warns in development and points to `StatCard`):
 |---|---|
 | none | the figure and its label on the slide, nothing around them, the delta under the label |
 | `rule-top` (or another side) | a line along that side, in `--ar-stat-rule-color` (the band look: a Stat has no corners), the Stat padded from it. Not `bar`: in a `cover` slide, `.bar` is the cover's accent pill |
-| `delta-inline` | the delta beside the figure, on its baseline, at its own size |
-| `delta-sup` | the delta beside the figure, smaller, at the top of its line, as an exponent |
-| `delta-pill` | the delta beside the figure, in a pill of its colour, on the figure's middle |
 
-With a `delta-*` class the delta takes no line of its own (its row stays empty): the figure and
-the delta are one line of text, which follows the text's alignment (centred in a centred slide or
-option). The delta is one piece, close to the figure: it goes to the next line only when the two
-do not fit side by side, and then starts where the figure does. Its trend mark is as tall as the
-delta's capitals, from the baseline up, as its figures are; in `delta-pill` the pill is trimmed to
-those capitals, so its words and mark sit in its middle whatever the theme's font.
+The delta is one piece (it never breaks inside), under the label, where the text is aligned: at
+the start, centred in a centred slide or a `compare` option, at the end in text aligned there. Its
+pill is trimmed to its capitals, and its trend mark is as tall as them, from the baseline up, as
+its figures are: its words and mark sit in the pill's middle whatever the theme's font.
 
 ```pug
 Slide.middle
@@ -727,7 +722,7 @@ Slide.center
 Slide
   h2 Cost
   .cols-3
-    Stat.delta-pill(value="€84k" label="Cloud, a month" delta="−9%" good="down")
+    Stat(value="€84k" label="Cloud, a month" delta="−9%" good="down")
     Stat.rule-top(value="€1.2M" label="Saved this year" delta="+€300k vs plan")
     Stat.rule-top(value="31" label="Services moved" delta="+12")
 ```
@@ -779,8 +774,7 @@ the two (`.card: Stat(…)`). It takes a Stat's props (`value`, `unit`, `label`,
 
 Its root is the card (`.card.ar-stat-card`), so the classes written on it are the card's, as on
 any card ([Cards](#utility-classes)): `outlined`, `accent`, `elevated`, `rule-top` (or another
-side); and `delta-inline`, `delta-sup` or `delta-pill` place its Stat's delta. Its look is the
-card's alone; its padding is `--ar-stat-card-pad` (`.75em`, narrower than a card's: a figure in a
+side). Its look is the card's alone; its padding is `--ar-stat-card-pad` (`.75em`, narrower than a card's: a figure in a
 third of the row fits), and `style="--ar-card-pad: 1em"` on it still sets its own. Its corners are
 a card's (inside another card, a `Callout` or a compare panel, the corners left inside it).
 
@@ -790,7 +784,7 @@ Slide
   .cols-3
     StatCard(value="€84k" label="Cloud, a month" delta="−9%" good="down")
     StatCard.elevated.rule-left(value="64" unit="%" label="Gross margin" delta="+3 pt")
-    StatCard.outlined.delta-pill(value="31" label="Services moved" delta="+12") Since March
+    StatCard.outlined(value="31" label="Services moved" delta="+12") Since March
 ```
 
 - Side by side, in columns or in `compare`, its Stat shares its rows with its neighbours' (above),

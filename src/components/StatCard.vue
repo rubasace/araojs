@@ -1,8 +1,7 @@
 <!-- A key figure on a card: a .card with a Stat in it, in one tag. It takes a Stat's props (value,
      unit, label, delta, trend, good) and its default slot (the caption), and passes them to the
      Stat; its classes are the card's (the root is the .card), so every look and modifier of a
-     card is written on it as on any card: outlined, accent, elevated, rule-top (or another side),
-     and a delta placement (delta-inline, delta-sup, delta-pill: Stat.vue) for the Stat in it.
+     card is written on it as on any card: outlined, accent, elevated, rule-top (or another side).
        StatCard(value="€1.2M" label="Saved this year" delta="+18%") Finance, Q3 report
        StatCard.elevated.rule-left(value="64" unit="%" label="Gross margin")
      It is the same as writing the two (.card: Stat(…)): its look is the card's alone (utilities.css,

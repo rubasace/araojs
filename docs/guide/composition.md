@@ -91,9 +91,7 @@ Deck
   `good="none"` for neither. A flat change is `trend="flat"`, in the muted colour.
 - A Stat never draws a box: the figure on the slide, `.rule-top` (or another side) a line along
   that side in the accent; on a card, a `StatCard` (`outlined`, `accent`, `elevated`, `rule-top`
-  on it are the card's). Where the delta goes is a class too: under the label by default,
-  `delta-inline`, `delta-sup` or `delta-pill` beside the figure, on its line. One look for every
-  figure of a slide.
+  on it are the card's). The delta is a pill of its colour under the label, at the label's size.
 - It is sized in `em`, as one piece: `Slide.fit` and the scales shrink it with the rest, and a
   `.text-*` class on it, or on the columns around several, makes it smaller or larger. Four
   `StatCard`s in a row: `.cols-4.text-sm`.

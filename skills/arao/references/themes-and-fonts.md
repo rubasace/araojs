@@ -57,7 +57,7 @@ A theme is a `[data-theme="<name>"] { --ar-…: …; }` block in a CSS file of `
 - Corners: one token, `--ar-radius`. Every rounded thing reads a step made of it
   (`--ar-radius-sm` half: the `.highlight` marker; `-md` itself: `Callout`, `Img rounded`;
   `-lg` twice: cards and `StatCard`s, boxed and striped tables, compare's panels;
-  `--ar-radius-pill`, round: badges, a Stat's `delta-pill`, compare's marker, dots and circles). A rounder or sharper theme changes `--ar-radius`
+  `--ar-radius-pill`, round: badges, a Stat's delta, compare's marker, dots and circles). A rounder or sharper theme changes `--ar-radius`
   alone; set a step only to set one thing apart (`--ar-radius-pill: 0px` squares badges and dots,
   as `terminal` does).
 - Where the body sits on every slide: `--ar-body-align` (`start`, the default: right under the

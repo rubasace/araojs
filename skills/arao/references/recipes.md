@@ -251,9 +251,8 @@ Slide
 The delta's sign is its trend (`+` up, `−` down; its mark is decorative); `good="down"` makes a
 fall green, `good="none"` neither. A `Stat` never draws a box: `.rule-top` (or another side) a
 line on it; on a card, `StatCard` (a `.card` with the `Stat` in it, its classes the card's:
-`outlined`, `accent`, `elevated`, `rule-top`). The delta goes under the label, or beside the
-figure with `.delta-inline`, `.delta-sup` or `.delta-pill` (on either). A figure and a line as
-the whole slide: the `statement` layout.
+`outlined`, `accent`, `elevated`, `rule-top`). The delta is a pill of its colour under the
+label, at the label's size. A figure and a line as the whole slide: the `statement` layout.
 
 ## A timeline, a process (a roadmap, a history, a method)
 ```pug

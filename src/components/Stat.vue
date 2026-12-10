@@ -9,11 +9,12 @@
        ar-stat-value     the figure (value), in the heading font, bold, with tabular figures; its
                          unit after it, smaller (ar-stat-unit)
        ar-stat-label     what it is (label)
-       ar-stat-delta     how it changed (delta): its text as written (the sign is what a screen
-                         reader and the PDF's text say), after a mark drawn in CSS (ar-stat-mark,
-                         aria-hidden: decorative) for its trend, ar-stat-up, ar-stat-down or
-                         ar-stat-flat on it; and its tone, ar-stat-good, ar-stat-bad or
-                         ar-stat-neutral, which is its colour
+       ar-stat-delta     how it changed (delta), a pill of its colour under the label, in a row
+                         of its own (ar-stat-delta-row): its text as written (the sign is what a
+                         screen reader and the PDF's text say), after a mark drawn in CSS
+                         (ar-stat-mark, aria-hidden: decorative) for its trend, ar-stat-up,
+                         ar-stat-down or ar-stat-flat on it; and its tone, ar-stat-good,
+                         ar-stat-bad or ar-stat-neutral, which is its colour
        ar-stat-caption   the default slot: a source, a period, a footnote (small, muted)
      The trend is the delta's sign unless trend says (+ up; −, - or – down; ± flat; no sign, none);
      a delta given as a number is written with its sign (:delta="12" is +12; 0 has none). The tone
@@ -22,15 +23,15 @@
      currency sign, is drawn as a minus sign (−42 %, −€3); before a word (-n/a) it stays a hyphen,
      and is no sign.
      A class on it: rule-top (or another side, utilities.css) a line along that side, in
-     --ar-stat-rule-color; delta-inline, delta-sup or delta-pill, where the delta goes (below). In
-     development it warns about a trend or a good it does not know, about a delta whose sign does
-     not say its trend: none (the mark alone would show it, in no text) or another one (+ or −
-     with trend="flat" too), and about .card or .elevated on it (a box: StatCard). -->
+     --ar-stat-rule-color. In development it warns about a trend or a good it does not know, about
+     a delta whose sign does not say its trend: none (the mark alone would show it, in no text) or
+     another one (+ or − with trend="flat" too), and about .card or .elevated on it (a box:
+     StatCard). -->
 <template>
   <div class="ar-stat">
     <div class="ar-stat-figure">
       <div class="ar-stat-value">{{ minus(text(value)) }}<span class="ar-stat-unit" v-if="unit">{{ unit }}</span></div>
-      <div v-if="hasDelta" :class="['ar-stat-delta', `ar-stat-${tone}`, direction && `ar-stat-${direction}`]"><span class="ar-stat-mark" v-if="direction" aria-hidden="true"></span>{{ change }}</div>
+      <div class="ar-stat-delta-row" v-if="hasDelta"><span :class="['ar-stat-delta', `ar-stat-${tone}`, direction && `ar-stat-${direction}`]"><span class="ar-stat-mark" v-if="direction" aria-hidden="true"></span>{{ change }}</span></div>
     </div>
     <div class="ar-stat-label" v-if="label">{{ label }}</div>
     <div class="ar-stat-caption" v-if="$slots.default"><slot /></div>
@@ -121,7 +122,7 @@ if (import.meta.env.DEV) watchEffect(() => {
      --ar-stat-size         the figure's size (2.6em)
      --ar-stat-value-color  its colour (currentColor: the text's)
      --ar-stat-label-color  the label's (currentColor)
-     --ar-stat-delta-size   the delta's size (.72em); beside the figure a part of it (below)
+     --ar-stat-delta-size   the delta's size (.8em: the label's)
      --ar-stat-good         a change for the better (--ar-success)
      --ar-stat-bad          a change for the worse (--ar-danger)
      --ar-stat-neutral      neither: flat, no trend, good="none" (--ar-muted)
@@ -151,11 +152,11 @@ if (import.meta.env.DEV) watchEffect(() => {
 }
 /* the figure and the delta: the value, and the delta its first part in the page (read after the
    value, before the label); laid out as the grid's own items (display: contents), the delta in
-   its row under the label, unless a placement puts it beside the value (below) */
+   its row under the label */
 .ar-slide .ar-stat-figure { display: contents; }
 .ar-slide .ar-stat-value { grid-row: 1; }
 .ar-slide .ar-stat-label { grid-row: 2; }
-.ar-slide .ar-stat-delta { grid-row: 3; }
+.ar-slide .ar-stat-delta-row { grid-row: 3; }
 .ar-slide .ar-stat-caption { grid-row: 4; }
 /* the figure, one line: big, bold, its digits of one width (a row of figures lines up) */
 .ar-slide .ar-stat-value {
@@ -176,14 +177,30 @@ if (import.meta.env.DEV) watchEffect(() => {
   color: var(--ar-stat-label-color);
   text-wrap: balance;
 }
-/* the delta: its tone is its colour, its mark before it; a figure and its unit a little closer
-   than words ("−42 ms": nearer a thin space) */
+/* the delta: a pill of its tone's colour, tinted, its mark before its words, one piece (it never
+   breaks inside). Its row is one line as tall as the pill, no room above or below it of its own,
+   so the pill sits where the text is aligned: at the start; centred in a centred slide or option;
+   at the end in text aligned to the end. Its line is trimmed to its capitals (text-box, as a
+   badge's: utilities.css), so its words and its mark, which are as tall as them, sit in its
+   middle whatever the font, the same padding above and below; a browser without text-box gets a
+   line of 1cap. A figure and its unit a little closer than words ("−42 ms": nearer a thin space) */
+.ar-slide .ar-stat-delta-row { line-height: 0; }
 .ar-slide .ar-stat-delta {
+  display: inline-block;
+  vertical-align: top;
   margin-top: .5em;
+  padding: .4em .46em;
+  border-radius: var(--ar-radius-pill);
+  background: color-mix(in srgb, currentColor 14%, transparent);
   font-size: var(--ar-stat-delta-size);
   font-weight: 600;
   font-variant-numeric: tabular-nums lining-nums;
   word-spacing: -.06em;
+  line-height: .7; line-height: 1cap;
+  white-space: nowrap;
+}
+@supports (text-box: trim-both cap alphabetic) {
+  .ar-slide .ar-stat-delta { line-height: 1; text-box: trim-both cap alphabetic; }
 }
 .ar-slide .ar-stat-good { color: var(--_ar-stat-good); }
 .ar-slide .ar-stat-bad { color: var(--_ar-stat-bad); }
@@ -209,57 +226,6 @@ if (import.meta.env.DEV) watchEffect(() => {
   color: var(--ar-muted);
 }
 .ar-slide .ar-stat-caption > :last-child { margin-bottom: 0; }
-
-/* where the delta goes, a class on the Stat (or on what holds it, StatCard): under the label
-   (none, delta-below: the default),
-   or beside the figure, on its line, so it takes no line of its own (its row stays empty):
-     delta-inline  after the figure, on its baseline, at its own size
-     delta-sup     after the figure, smaller, at the top of its line, as an exponent
-     delta-pill    after the figure, in a pill of its colour, on the figure's middle
-   The figure is then one line of text (a block in the first row: its value and its delta inline,
-   a little apart), so it follows the text's alignment (centred in a centred slide or option) and
-   the delta sits on the figure's baseline as text does. The delta is one piece (it never breaks
-   inside), close to the value: it goes to the next line only when the two do not fit side by
-   side, and then it starts where the value does (the room between them is the value's, at its
-   end, so it is not carried to the new line), a little under it. The value keeps its line
-   height, the delta its colour and its mark */
-.ar-slide :is(.ar-stat:is(.delta-inline, .delta-sup, .delta-pill), :is(.delta-inline, .delta-sup, .delta-pill) > .ar-stat) > .ar-stat-figure {
-  display: block; grid-row: 1;
-  line-height: 1.05;
-}
-.ar-slide :is(.ar-stat:is(.delta-inline, .delta-sup, .delta-pill), :is(.delta-inline, .delta-sup, .delta-pill) > .ar-stat) > .ar-stat-figure > .ar-stat-value { display: inline-block; vertical-align: baseline; }
-/* the room between them, in the value's em (its size, --ar-stat-size): about .28em of the Stat's
-   text beside a delta as text, .18em beside a pill or an exponent */
-.ar-slide :is(.ar-stat.delta-inline, .delta-inline > .ar-stat) > .ar-stat-figure > .ar-stat-value:has(+ .ar-stat-delta) { margin-right: .11em; }
-.ar-slide :is(.ar-stat:is(.delta-sup, .delta-pill), :is(.delta-sup, .delta-pill) > .ar-stat) > .ar-stat-figure > .ar-stat-value:has(+ .ar-stat-delta) { margin-right: .07em; }
-.ar-slide :is(.ar-stat:is(.delta-inline, .delta-sup, .delta-pill), :is(.delta-inline, .delta-sup, .delta-pill) > .ar-stat) > .ar-stat-figure > .ar-stat-delta {
-  display: inline-block;
-  margin: .35em 0 0;
-  font-size: calc(var(--ar-stat-delta-size) * 17 / 18);
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.ar-slide :is(.ar-stat.delta-sup, .delta-sup > .ar-stat) > .ar-stat-figure > .ar-stat-delta {
-  font-size: calc(var(--ar-stat-delta-size) * 31 / 36);
-  vertical-align: top;
-  translate: 0 .3em;
-}
-/* the pill: its line trimmed to its capitals (text-box, as a badge's: utilities.css), so its
-   words and its mark, which are as tall as them, sit in its middle whatever the font, the same
-   padding above and below; a browser without text-box gets a line of 1cap. Raised to the
-   figure's middle */
-.ar-slide :is(.ar-stat.delta-pill, .delta-pill > .ar-stat) > .ar-stat-figure > .ar-stat-delta {
-  padding: .4em .46em;
-  border-radius: var(--ar-radius-pill);
-  background: color-mix(in srgb, currentColor 14%, transparent);
-  font-size: calc(var(--ar-stat-delta-size) * 5 / 6);
-  line-height: .7; line-height: 1cap;
-  vertical-align: .8em;
-}
-@supports (text-box: trim-both cap alphabetic) {
-  .ar-slide :is(.ar-stat.delta-pill, .delta-pill > .ar-stat) > .ar-stat-figure > .ar-stat-delta { line-height: 1; text-box: trim-both cap alphabetic; }
-}
-.ar-slide :is(.ar-stat.delta-pill, .delta-pill > .ar-stat) > .ar-stat-figure > .ar-stat-delta > .ar-stat-mark { margin-right: .18em; }
 
 /* Stats side by side share their rows: in columns (.cols, .cols-2, -3, -4) that hold a Stat, or
    a block that holds one alone (a .card with a Stat in it), every child spans four rows of the

@@ -197,8 +197,7 @@
                                         on it, Slide.fit and the scales size it with the rest) */
   --ar-stat-value-color: currentColor;   /* the figure's colour */
   --ar-stat-label-color: currentColor;   /* the label's, under it */
-  --ar-stat-delta-size: .72em;       /* the delta's size (em: of the Stat's text); beside the figure
-                                        (delta-inline, -sup, -pill) a part of it */
+  --ar-stat-delta-size: .8em;        /* the delta's size (em: of the Stat's text), the label's */
   --ar-stat-card-pad: .75em;         /* StatCard's padding (its card's --ar-card-pad), narrower
                                         than a card's: a figure in a third of the row fits (em: of
                                         its text) */

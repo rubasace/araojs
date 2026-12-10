@@ -55,7 +55,7 @@ layout at once.
 | `--ar-radius-sm` | half `--ar-radius` | the small step: the marker behind `.highlight` text |
 | `--ar-radius-md` | `--ar-radius` | the middle step: a `Callout`, `Img rounded`, the missing-picture box, `grid`'s cards |
 | `--ar-radius-lg` | twice `--ar-radius` | the large step: a card (a `StatCard` too), a boxed, striped or elevated table, compare's panels, a connected process's cards |
-| `--ar-radius-pill` | `999px` | what is always round, whatever its size: a badge, a badge's dot, a Stat's `delta-pill`, compare's marker, a timeline's dots, a process's circles, a rule's ends (`terminal`: `0px`, square as the rest of its screen) |
+| `--ar-radius-pill` | `999px` | what is always round, whatever its size: a badge, a badge's dot, a Stat's delta, compare's marker, a timeline's dots, a process's circles, a rule's ends (`terminal`: `0px`, square as the rest of its screen) |
 | `--ar-gap-sm` / `-md` / `-lg` | `24px` / `48px` / `80px` | `.gap-sm`, `.gap`, `.gap-lg`; `md` is the gap of `.cols`, `.rows`, `.stack` and `.row`; `lg` between `split`'s sides; `sm` between `grid`'s blocks and the footer's children |
 
 A theme sets `--ar-radius` and leaves the steps to follow it; it sets a step only where its look
@@ -335,7 +335,7 @@ change them for `.layout-section`, as `--ar-title-color`.
 | `--ar-stat-size` | `2.6em` | the figure's size (its unit is half of it) |
 | `--ar-stat-value-color` | `currentColor` (the text's) | the figure's colour |
 | `--ar-stat-label-color` | `currentColor` | the label's |
-| `--ar-stat-delta-size` | `.72em` | the delta's size; beside the figure (`delta-inline`, `delta-sup`, `delta-pill`) a part of it, 17/18, 31/36 and 5/6 |
+| `--ar-stat-delta-size` | `.8em` | the delta's size, its pill's words: the label's |
 | `--ar-stat-good` | `--ar-success` | a change for the better: dark on a light slide, light on a dark one |
 | `--ar-stat-bad` | `--ar-danger` | a change for the worse, mixed the same way |
 | `--ar-stat-neutral` | `--ar-muted` | a change that is neither: flat, no trend, `good="none"` |
