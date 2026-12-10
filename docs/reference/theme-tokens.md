@@ -232,6 +232,39 @@ draws with, are the tokens above or proportions of them, never literals
 | `--ar-code-light-1` / `-2` / `-3` | `#ff5f57` / `#febc2e` / `#28c840` | the title bar's three lights, left to right |
 | `--ar-code-duration` | `.3s` | lines and words dimming and lighting up between steps |
 
+## Stat
+
+[`Stat`](components.md#stat)'s look, in any slide. Set them in a theme, at the project's `:root`,
+on one slide or on one Stat, in its `style` (`Stat(style="--ar-stat-size: 4em")`). Its sizes are
+in `em`, of the Stat's text, so a `.text-*` class on it, `Slide.fit` and the scales size it whole;
+a length in px stays as given. On a `section` slide, whose background is the accent, the section
+sets `--ar-stat-good`, `--ar-stat-bad` and `--ar-stat-rule-color` to its text colour (a green, a
+red or the accent would not read there; the delta's sign and mark still say which way it went):
+change them for `.layout-section`, as `--ar-title-color`.
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-stat-size` | `2.6em` | the figure's size (its unit is half of it) |
+| `--ar-stat-value-color` | `currentColor` (the text's) | the figure's colour |
+| `--ar-stat-label-color` | `currentColor` | the label's |
+| `--ar-stat-good` | a green (`#1a7f37`) at 70 % mixed with the text colour | a change for the better: dark on a light slide, light on a dark one, at least 6:1 on every built-in theme's background |
+| `--ar-stat-bad` | a red (`#cf222e`) at 70 % mixed with the text colour | a change for the worse, mixed the same way, at least 6:1 too |
+| `--ar-stat-neutral` | `--ar-muted` | a change that is neither: flat, no trend, `good="none"` |
+| `--ar-stat-card-pad` | `.75em .9em` | `Stat.card`'s padding |
+| `--ar-stat-card-bg` | the text colour at 6 % over transparent | its fill: it reads on any background, a section's too |
+| `--ar-stat-card-radius` | 2x `--ar-radius` | its corners |
+| `--ar-stat-rule-width` | `.12em` | `Stat.rule`'s line, along its top: its thickness |
+| `--ar-stat-rule-color` | `--ar-accent` (on a section, its text colour) | its colour |
+
+```css
+[data-theme="venue"] {
+  --ar-stat-value-color: var(--ar-accent);   /* the figures in the accent */
+  --ar-stat-label-color: var(--ar-muted);
+  --ar-stat-good: #0b7a4b;                   /* a brand's own green and red */
+  --ar-stat-bad: #b42318;
+}
+```
+
 ## Agenda
 
 [`Agenda`](components.md#agenda)'s look, in any slide (and a hand-written `ol.agenda`'s: its rows

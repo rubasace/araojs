@@ -1,12 +1,12 @@
 // The Vue plugin: app.use(Arao) registers what a deck uses without importing it.
-//   components   Deck, Slide, Background, Img, Icon, Notes, Snippet, Agenda
+//   components   Deck, Slide, Background, Img, Icon, Notes, Snippet, Agenda, Stat
 //   directives   v-step, v-step-from
 // The addons (ProgressBar, SlideNumber) are not global: a deck imports the ones it uses.
 // CSS: every component brings its own (its .vue file's <style>); styles/ holds what is global,
 // and the utility classes a deck writes (styles/utilities.css).
 // Import order is CSS order, and it matters where two rules of the same specificity meet:
 //   tokens.css first (the defaults, zero specificity);
-//   the views (through Deck), then Snippet, Img (and Background, which uses it), Slide, Icon,
+//   the views (through Deck), then Snippet, Img (and Background, which uses it), Slide, Icon, Stat,
 //   Notes, Agenda, then utilities.css: Img before the utility classes (the children of their
 //   columns clip overflow-x), Slide before them (the table classes vary a plain table's look at
 //   its zero specificity); base.css last (its step fade wins over Snippet's own transitions).
@@ -21,6 +21,7 @@ import Img from './components/Img.vue'
 import Background from './components/Background.vue'
 import Slide from './components/Slide.vue'
 import Icon from './components/Icon.vue'
+import Stat from './components/Stat.vue'
 import Notes from './components/Notes.vue'
 import Agenda from './components/Agenda.vue'
 import step, { stepFrom } from './directives/step'
@@ -38,6 +39,7 @@ const Arao: Plugin = {
     app.component('Notes', Notes)
     app.component('Snippet', Snippet)
     app.component('Agenda', Agenda)
+    app.component('Stat', Stat)
     app.directive('step', step)
     app.directive('step-from', stepFrom)
   },

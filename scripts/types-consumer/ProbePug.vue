@@ -21,6 +21,11 @@ Deck
     Agenda
     Agenda(current="2")
     Agenda(:current="2" :highlight="false")
+  Slide
+    h2 Key figures
+    .cols-3
+      Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down") vs Q2
+      Stat.card(:value="98.6" unit="%" delta="0.0 pt" trend="flat")
   Slide(layout="callout" size="80px")
     blockquote Make it work.
     template(#author) Kent Beck
