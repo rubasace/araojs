@@ -128,6 +128,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     h2 Choose a plan
     div(v-for="p in plans" :key="p.name")
       h3 {{ p.name }}{{ p.recommended ? ' (recommended)' : '' }}
+      p.muted(v-if="p.tag") {{ p.tag }}
       p
         strong {{ p.price }}
         |  {{ p.per }}
@@ -142,12 +143,13 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
         span.badge.accent(v-if="p.recommended") Recommended
         span.badge(v-else :class="v.badge") {{ p.tag }}
         h3 {{ p.name }}
-        p.text-xl: strong {{ p.price }}
-        p.muted.text-sm {{ p.per }}
+        .stack.gap-sm
+          p.text-xl: strong {{ p.price }}
+          p.muted.text-sm {{ p.per }}
         ul
           li(v-for="f in p.features" :key="f") {{ f }}
     Notes
-      p B: a .card per plan in .cols-3; .card.accent is the one that stands out, a span.badge.accent in its heading says why. Look: flat, outlined, elevated.
+      p B: a .card per plan in .cols-3; .card.accent is the one that stands out, a span.badge.accent over its heading says why, the others a plain span.badge. Card look: flat, outlined, elevated.
 
   Slide(v-if="plain" layout="grid")
     h2 Platform initiatives this half
@@ -236,7 +238,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     h2 Before you move to API v2
     p
       strong Breaking change:
-      |  v1 tokens stop working on 1 March.
+      |  v1 tokens stop working on 1&nbsp;March.
     p
       strong Start here:
       |  run the checker, it lists every call to change.
@@ -244,8 +246,8 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       p A: two paragraphs with bold lead-ins.
   Slide.middle(v-else)
     h2 Before you move to API v2
-    .cols-2
-      Callout(type="warning" title="Breaking change" :class="v.callout") v1 tokens stop working on 1 March.
+    .cols-2.text-lg
+      Callout(type="warning" title="Breaking change" :class="v.callout") v1 tokens stop working on 1&nbsp;March.
       Callout(type="tip" title="Start here" :class="v.callout") Run the checker: it lists every call to change.
     Notes
       p B: a warning and a tip side by side in .cols-2, one height. The icon and a hidden word say the type.
@@ -313,7 +315,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       p A: a list with bold times.
   Slide(v-else)
     h2 The outage, minute by minute
-    ol.timeline
+    ol.timeline.text-lg
       li(v-for="t in minutes" :key="t.at")
         time {{ t.at }}
         | {{ t.what }}
@@ -342,7 +344,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
         li(v-for="x in buy.cons" :key="x") − {{ x }}
     Notes
       p A: split, plus and minus typed in the text.
-  Slide(v-else layout="compare" marker="'vs'" :look="v.compare")
+  Slide.middle(v-else layout="compare" marker="'vs'" :look="v.compare")
     h2 Build or buy
     div
       h3 Build
@@ -372,7 +374,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
         li(v-for="x in target" :key="x") {{ x }}
     Notes
       p A: split, two headings, two lists.
-  Slide(v-else layout="compare" marker="'→'" :look="v.compare")
+  Slide.middle(v-else layout="compare" marker="'→'" :look="v.compare")
     h2 From one monolith to six services
     div
       small Today
@@ -409,7 +411,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     .cols.middle.grow(style="--ar-cols: 3fr 2fr")
       ul
         li(v-for="x in caseStudy" :key="x") {{ x }}
-      Stat(:class="v.stat" value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") was 4.1 s
+      Stat.text-lg(:class="v.stat" value="2.5" unit="s" label="Checkout time, p50" delta="−40%" good="down") was 4.1 s
     Notes
       p B: p.kicker right before the h2 joins the header; the h2 still names the slide. Look: plain, pill, line.
 
