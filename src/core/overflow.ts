@@ -22,8 +22,9 @@
 //     shows in them past their content box;
 //   - any element inside that clips (overflow other than visible: the columns of .cols, a side of
 //     split): what shows in it past its content box, which it cuts off.
-// What shows: text (the lines of an element's own text, and what of it sticks out of its box),
-// media and the library's components that crop by design (Img, Snippet, Icon, img, svg, video,
+// What shows: text (the lines of an element's own text, and what of it sticks out of its box; an
+// inline element's text, a strong or an em, by its lines too: each line as tall as its
+// line-height, not as its glyphs' box), media and the library's components that crop by design (Img, Snippet, Icon, img, svg, video,
 // canvas…: their own box, nothing inside), and the box of an element that paints itself (a
 // background, a border, a shadow: a card). An element that paints nothing is only what it holds:
 // a list as tall as the items still to come (a step not shown yet takes its room) shows only its
@@ -82,13 +83,30 @@ function past(content: Box, box: Box, k: number): Record<Side, number> {
   return { top: (box.t - content.t) / k, right: (content.r - box.r) / k, bottom: (content.b - box.b) / k, left: (box.l - content.l) / k }
 }
 
-// whether an element's own box shows: it paints something (a background, a border, a shadow) or
-// holds text of its own
+// whether an element paints its own box: a background, a border, a shadow
 function paints(el: Element, cs: CSSStyleDeclaration) {
   if (cs.backgroundImage !== 'none' || !clear(cs.backgroundColor) || cs.boxShadow !== 'none') return true
-  if (SIDES.some((s) => px(cs.getPropertyValue(`border-${s}-width`)) > 0 && !/none|hidden/.test(cs.getPropertyValue(`border-${s}-style`)) && !clear(cs.getPropertyValue(`border-${s}-color`)))) return true
+  return SIDES.some((s) => px(cs.getPropertyValue(`border-${s}-width`)) > 0 && !/none|hidden/.test(cs.getPropertyValue(`border-${s}-style`)) && !clear(cs.getPropertyValue(`border-${s}-color`)))
+}
+// whether an element holds text of its own
+function holdsText(el: Element) {
   for (const node of el.childNodes) if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) return true
   return false
+}
+
+// Lines of text as laid out (their client rects), each taken as tall as the line-height (line, in
+// the viewport's px; 0, a line-height of 'normal': the glyphs' box then), not as its glyphs' box:
+// a font whose ascent and descent add up to more than the line-height (most do at 1.2) draws
+// within its lines all the same.
+function lines(rects: DOMRectList, line: number): Box | null {
+  let out: Box | null = null
+  for (const r of rects) {
+    if (!r.width && !r.height) continue
+    const half = (line ? Math.min(line, r.height) : r.height) / 2
+    const mid = (r.top + r.bottom) / 2
+    out = union(out, { l: r.left, r: r.right, t: mid - half, b: mid + half })
+  }
+  return out
 }
 
 // an element for a message: its tag and its first class of its own (div.card), not the engine's
@@ -107,9 +125,8 @@ interface Walk {
 }
 
 // The text sticking out of an element: its own text nodes, when its content is wider (or taller)
-// than its box. Inline elements have none of their own (their box is their text's). Each line is
-// taken as tall as its line-height, not as its glyphs' box: a font whose ascent and descent add
-// up to more than the line-height (most do at 1.2) draws within its lines all the same.
+// than its box, by their lines. Inline elements have none of their own (their box is their
+// text's: content() takes their lines).
 function text(el: Element, cs: CSSStyleDeclaration, k: number): Box | null {
   if (cs.display === 'inline') return null
   const wide = el.scrollWidth > el.clientWidth + 1
@@ -121,12 +138,7 @@ function text(el: Element, cs: CSSStyleDeclaration, k: number): Box | null {
   for (const node of el.childNodes) {
     if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) continue
     range.selectNodeContents(node)
-    for (const r of range.getClientRects()) {
-      if (!r.width && !r.height) continue
-      const half = (line ? Math.min(line, r.height) : r.height) / 2
-      const mid = (r.top + r.bottom) / 2
-      out = union(out, { l: r.left, r: r.right, t: mid - half, b: mid + half })
-    }
+    out = union(out, lines(range.getClientRects(), line))
   }
   return out
 }
@@ -149,6 +161,14 @@ function content(el: Element, cs: CSSStyleDeclaration, w: Walk): Box | null {
     if (opaque || paints(child, ccs)) {
       const r = child.getBoundingClientRect()
       if (r.width || r.height) out = union(out, fromRect(r))
+    } else if (holdsText(child)) {
+      // its text: an inline element's by its lines (its box is its glyphs', taller than its lines
+      // in a font such as meridian's Source Sans 3), another's by its box
+      if (ccs.display === 'inline') out = union(out, lines(child.getClientRects(), px(ccs.lineHeight) * w.k))
+      else {
+        const r = child.getBoundingClientRect()
+        if (r.width || r.height) out = union(out, fromRect(r))
+      }
     }
     if (opaque) continue
     let inner = content(child, ccs, w)
