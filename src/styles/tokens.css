@@ -138,7 +138,7 @@
                                      /* the line from circle to circle, the arrow from card to card */
   --ar-process-card-bg: color-mix(in srgb, currentColor 6%, transparent);
                                      /* process.connected's cards: their fill, its text colour faint */
-  --ar-process-chevron-gap: .45;     /* process.chevrons: the gap between two arrows, in em of the list's text (a number) */
+  --ar-process-chevron-gap: .3;      /* process.chevrons: the gap between two arrows, in em of the list's text (a number) */
   --ar-process-chevron-shade: linear-gradient(to right, rgb(0 0 0 / .08), rgb(255 255 255 / .08));
                                      /* process.chevrons: a CSS image laid over each chevron's fill
                                         (none: flat): by default a little darker at its start and
@@ -197,6 +197,8 @@
                                         on it, Slide.fit and the scales size it with the rest) */
   --ar-stat-value-color: currentColor;   /* the figure's colour */
   --ar-stat-label-color: currentColor;   /* the label's, under it */
+  --ar-stat-delta-size: .72em;       /* the delta's size (em: of the Stat's text); beside the figure
+                                        (delta-inline, -sup, -pill) a part of it */
   --ar-stat-card-pad: .75em;         /* StatCard's padding (its card's --ar-card-pad), narrower
                                         than a card's: a figure in a third of the row fits (em: of
                                         its text) */
