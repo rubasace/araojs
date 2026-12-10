@@ -1,9 +1,10 @@
 <!-- A key figure: a number set big, what it is under it, and how it changed. One block, in any
      slide; a row of them in columns (.cols, .cols-3: the figures and the labels on one line), as
-     the blocks of a grid, on a side of split, alone in a centred slide.
+     the blocks of a grid, on a side of split, alone in a centred slide. It never draws a box: on
+     a card, StatCard (StatCard.vue: a .card with a Stat in it), or a Stat in a .card.
        Stat(value="98.6%" label="Uptime" delta="+0.4 pt")
        Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down")
-       Stat.card(value="€1.2M" label="Saved this year") Finance, Q3 report
+       StatCard(value="€1.2M" label="Saved this year") Finance, Q3 report
      Its parts, in this order, each a class of its own (hooks for a theme's or a deck's CSS):
        ar-stat-value     the figure (value), in the heading font, bold, with tabular figures; its
                          unit after it, smaller (ar-stat-unit)
@@ -20,12 +21,11 @@
      none, or good="none", neutral. A hyphen starting the value or the delta, before a figure or a
      currency sign, is drawn as a minus sign (−42 %, −€3); before a word (-n/a) it stays a hyphen,
      and is no sign.
-     Its look is a class on it: none (or plain) a figure and its label on the slide; card on a
-     surface. With either, the shared modifiers (utilities.css): rule-top (or another side) a bar
-     in the accent (on a plain Stat, a line along that side); elevated on a sheet with a shadow (a
-     plain one becomes a surface). In development it warns about a trend or a good
-     it does not know, and about a delta whose sign does not say its trend: none (the mark alone
-     would show it, in no text) or another one (+ or − with trend="flat" too). -->
+     A class on it: rule-top (or another side, utilities.css) a line along that side, in
+     --ar-stat-rule-color; delta-inline, delta-sup or delta-pill, where the delta goes (below). In
+     development it warns about a trend or a good it does not know, about a delta whose sign does
+     not say its trend: none (the mark alone would show it, in no text) or another one (+ or −
+     with trend="flat" too), and about .card or .elevated on it (a box: StatCard). -->
 <template>
   <div class="ar-stat">
     <div class="ar-stat-figure">
@@ -49,31 +49,16 @@ const warn = (message: string) => {
 </script>
 
 <script setup lang="ts">
-import { computed, watchEffect, type PropType } from 'vue'
+import { computed, normalizeClass, useAttrs, watchEffect } from 'vue'
+import { statProps, type Trend } from './stat-props'
 
 defineOptions({ name: 'Stat' })
 
-type Trend = 'up' | 'down' | 'flat' | 'none'
-type Good = 'up' | 'down' | 'none'
 const TRENDS: readonly string[] = ['up', 'down', 'flat', 'none']
 const GOODS: readonly string[] = ['up', 'down', 'none']
 
-const props = defineProps({
-  // the figure, as written ("98.6%", "€1.2M", "3×"; :value="n" for a number)
-  value: { type: [String, Number], required: true },
-  // a unit after it, drawn smaller ("%", "ms", "k")
-  unit: String,
-  // what it is
-  label: String,
-  // how it changed, as written: its sign is its trend ("+12%", "−42 ms"); a number is written
-  // with its sign (:delta="12" is +12; 0 has none)
-  delta: [String, Number],
-  // up, down, flat or none (no mark): what the delta's sign says, unless given
-  trend: String as PropType<Trend>,
-  // the way that is better: up (the default), down (a latency, a cost), none (neither: the delta
-  // in the neutral colour)
-  good: { type: String as PropType<Good>, default: 'up' },
-})
+const props = defineProps(statProps)
+const attrs = useAttrs()
 
 const text = (v: string | number | undefined) => (v == null ? '' : String(v))
 // a hyphen-minus starting it, before a figure (or a currency sign and a figure), is a minus sign,
@@ -110,6 +95,10 @@ if (import.meta.env.DEV) watchEffect(() => {
   if (props.trend != null && !TRENDS.includes(props.trend))
     warn(`${what}: trend="${props.trend}" is none of up, down, flat, none: the delta's sign says its trend`)
   if (!GOODS.includes(props.good)) warn(`${what}: good="${props.good}" is none of up, down, none: up is taken`)
+  // a box on a Stat: it never draws one (StatCard is a .card with the Stat in it)
+  const classes = normalizeClass(attrs.class).split(/\s+/)
+  if (classes.includes('card')) warn(`${what}: .card on a Stat: a Stat draws no box; StatCard is a card with the Stat in it (StatCard.rule-top, StatCard.elevated)`)
+  else if (classes.includes('elevated')) warn(`${what}: .elevated on a Stat raises nothing (it has no box): StatCard.elevated raises its card`)
   if (!hasDelta.value) return
   const t = trend.value
   const s = sign.value
@@ -135,20 +124,15 @@ if (import.meta.env.DEV) watchEffect(() => {
      --ar-stat-good         a change for the better (--ar-success)
      --ar-stat-bad          a change for the worse (--ar-danger)
      --ar-stat-neutral      neither: flat, no trend, good="none" (--ar-muted)
-     --ar-stat-card-pad     Stat.card's padding, a length: top and bottom; the sides .15em more
-                            (.75em)
-     --ar-stat-card-bg      its fill (the text colour at 6 %)
-     --ar-stat-card-radius  its corners (the middle step, --ar-radius-md; inside a card or a
-                            Callout, the corners left inside it where those are smaller)
      --ar-stat-rule-color   a rule's colour on it (--ar-accent)
+     --ar-stat-card-pad     StatCard's padding (StatCard.vue), the card's --ar-card-pad (.75em)
    The colours that are other tokens are read through a private --_ar-stat-… (tokens.css). On a
    section, whose background is the accent, the section sets good, bad and the rule to its text
    colour (layouts/section.css): the delta's sign and its mark still say which way it went.
    The parts are divs, never a p or a heading: a layout's rule for the paragraphs of its blocks
    (grid's) does not reach them, and a Stat never names the slide (its first heading does).
    (0,2,0) under .ar-slide: a theme's or a deck's rule as specific, loaded after this file, wins.
-   The surface of card is the look (!important): it wins over a layout's rule for its own blocks
-   (a Stat that is a block of grid: its padding, its cards). */
+   It draws no box (no fill, no edge, no corners, no shadow): a box is a card's (StatCard). */
 :where(.ar-slide .ar-stat) { margin: 0 0 .6em; }
 /* a grid of four rows, one per part, each in its own whether the others are there or not: the
    figure, the label, the delta, the caption (a part it has not leaves its row empty, of no
@@ -220,7 +204,8 @@ if (import.meta.env.DEV) watchEffect(() => {
 }
 .ar-slide .ar-stat-caption > :last-child { margin-bottom: 0; }
 
-/* where the delta goes, a class on the Stat: under the label (none, delta-below: the default),
+/* where the delta goes, a class on the Stat (or on what holds it, StatCard): under the label
+   (none, delta-below: the default),
    or beside the figure, on its line, so it takes no line of its own (its row stays empty):
      delta-inline  after the figure, on its baseline, at its own size
      delta-sup     after the figure, smaller, at the top of its line, as an exponent
@@ -229,24 +214,24 @@ if (import.meta.env.DEV) watchEffect(() => {
    a space apart), so it follows the text's alignment (centred in a centred slide or option) and
    the delta sits on the figure's baseline as text does; a figure too wide for both puts the delta
    on the next line. The value keeps its line height, the delta its colour and its mark */
-.ar-slide .ar-stat:is(.delta-inline, .delta-sup, .delta-pill) > .ar-stat-figure {
+.ar-slide :is(.ar-stat:is(.delta-inline, .delta-sup, .delta-pill), :is(.delta-inline, .delta-sup, .delta-pill) > .ar-stat) > .ar-stat-figure {
   display: block; grid-row: 1;
   line-height: 1.05;
 }
-.ar-slide .ar-stat:is(.delta-inline, .delta-sup, .delta-pill) > .ar-stat-figure > .ar-stat-value { display: inline-block; vertical-align: baseline; }
-.ar-slide .ar-stat:is(.delta-inline, .delta-sup, .delta-pill) > .ar-stat-figure > .ar-stat-delta {
+.ar-slide :is(.ar-stat:is(.delta-inline, .delta-sup, .delta-pill), :is(.delta-inline, .delta-sup, .delta-pill) > .ar-stat) > .ar-stat-figure > .ar-stat-value { display: inline-block; vertical-align: baseline; }
+.ar-slide :is(.ar-stat:is(.delta-inline, .delta-sup, .delta-pill), :is(.delta-inline, .delta-sup, .delta-pill) > .ar-stat) > .ar-stat-figure > .ar-stat-delta {
   display: inline-block;
   margin: 0 0 0 .5em;
   line-height: 1.2;
   white-space: nowrap;
 }
-.ar-slide .ar-stat.delta-sup > .ar-stat-figure > .ar-stat-delta {
+.ar-slide :is(.ar-stat.delta-sup, .delta-sup > .ar-stat) > .ar-stat-figure > .ar-stat-delta {
   margin-left: .35em;
   font-size: .62em;
   vertical-align: top;
   translate: 0 .3em;
 }
-.ar-slide .ar-stat.delta-pill > .ar-stat-figure > .ar-stat-delta {
+.ar-slide :is(.ar-stat.delta-pill, .delta-pill > .ar-stat) > .ar-stat-figure > .ar-stat-delta {
   margin-left: .55em;
   padding: .2em .6em .22em;
   border-radius: var(--ar-radius-pill);
@@ -255,7 +240,7 @@ if (import.meta.env.DEV) watchEffect(() => {
   line-height: 1.1;
   vertical-align: .55em;
 }
-.ar-slide .ar-stat.delta-pill > .ar-stat-figure > .ar-stat-delta > .ar-stat-mark { margin-right: .28em; }
+.ar-slide :is(.ar-stat.delta-pill, .delta-pill > .ar-stat) > .ar-stat-figure > .ar-stat-delta > .ar-stat-mark { margin-right: .28em; }
 
 /* Stats side by side share their rows: in columns (.cols, .cols-2, -3, -4) that hold a Stat, or
    a block that holds one alone (a .card with a Stat in it), every child spans four rows of the
@@ -263,7 +248,7 @@ if (import.meta.env.DEV) watchEffect(() => {
    subgrid): its figure on the columns' first row, its label on the second, its delta and its
    caption on the third and fourth. Each row is as tall as the tallest part in it across the row
    of Stats: one with a delta or a caption the others have not leaves theirs level, and every
-   surface (a card's, Stat.card's) as tall as its neighbours'. Its own padding is room at the
+   card (StatCard's) as tall as its neighbours'. Its own padding is room at the
    edges of the rows it spans (a subgrid's). The columns' rows are then their content's
    (grid-auto-rows auto, not cols-N's equal rows, which would make every part's row as tall as
    the tallest), with no gap between them (a gap would open between a Stat's parts, and wider
@@ -291,43 +276,21 @@ if (import.meta.env.DEV) watchEffect(() => {
   grid-template-rows: subgrid; grid-row: span 4; row-gap: 0;
 }
 
-/* the looks: none (plain, the default) is the figure on the slide; card a surface, its fill
-   (--_ar-stat-fill) over the sheet .elevated gives it, under its shadow (--_ar-sheet, --_ar-lift:
-   utilities.css, Elevation); elevated, the sheet alone, a surface even on a plain Stat. The
-   utility class .card (utilities.css: a card's box, !important too, and later in the CSS) matches
-   Stat.card as well: this is more specific, so a Stat's surface is its own, with no edge (a flat
-   card's transparent border would pad it by its width) */
-.ar-slide .ar-stat:is(.card, .elevated) {
-  --_ar-stat-fill: var(--ar-stat-card-bg);
-  padding: var(--ar-stat-card-pad) calc(var(--ar-stat-card-pad) + .15em) !important;
-  border: 0 !important;
-  border-radius: var(--_ar-stat-corner) !important;
-  background: linear-gradient(var(--_ar-stat-fill), var(--_ar-stat-fill)) var(--_ar-sheet, transparent) !important;
-  box-shadow: var(--_ar-lift, none) !important;
-}
-.ar-slide .ar-stat.elevated { --_ar-stat-fill: transparent; }
-/* its corners: its own (the middle step), or the corners left inside the surface it is in (a
-   card, a Callout: --_ar-radius-in, utilities.css, Cards) where those are smaller. What a rule on
-   it reads (utilities.css, Rules): its colour, no edge, its corners, its padding; (0,2,1), over
-   .card's own (a Stat.card is a .card too). On a plain Stat, which has no corners, a line along
-   that side (the band), the room beside it its own */
+/* a rule on it (utilities.css, Rules): a line along that side (the band: a Stat has no corners),
+   in its colour, no edge; the room beside it its own (!important: over a layout's padding for
+   its blocks, grid's) */
 .ar-slide div.ar-stat {
-  --_ar-stat-corner: min(var(--_ar-stat-card-radius), var(--_ar-radius-in, var(--_ar-stat-card-radius)));
   --_ar-rule: var(--_ar-stat-rule-color);
   --_ar-rule-edge: 0px;
-  --_ar-rule-radius: var(--_ar-stat-corner);
-  --_ar-rule-from: var(--ar-stat-card-pad); --_ar-rule-start: calc(var(--ar-stat-card-pad) + .15em);
+  --_ar-rule-radius: 0px;
+  --ar-rule-look: band;
 }
-.ar-slide .ar-stat:not(.card, .elevated) { --ar-rule-look: band; --_ar-rule-radius: 0px; }
-.ar-slide .ar-stat.rule-top:not(.card, .elevated) { padding-top: calc(var(--ar-rule-width) + .4em) !important; }
-.ar-slide .ar-stat.rule-bottom:not(.card, .elevated) { padding-bottom: calc(var(--ar-rule-width) + .4em) !important; }
-.ar-slide .ar-stat.rule-left:not(.card, .elevated) { padding-left: calc(var(--ar-rule-width) + .6em) !important; }
-.ar-slide .ar-stat.rule-right:not(.card, .elevated) { padding-right: calc(var(--ar-rule-width) + .6em) !important; }
-/* in columns or rows (utilities.css), a Stat with a surface is as tall as its row, as a .card
-   beside it is: the gap parts them, its margin under it goes */
-.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4, .rows) > .ar-stat:is(.card, .elevated) { margin-bottom: 0; }
+.ar-slide .ar-stat.rule-top { padding-top: calc(var(--ar-rule-width) + .4em) !important; }
+.ar-slide .ar-stat.rule-bottom { padding-bottom: calc(var(--ar-rule-width) + .4em) !important; }
+.ar-slide .ar-stat.rule-left { padding-left: calc(var(--ar-rule-width) + .6em) !important; }
+.ar-slide .ar-stat.rule-right { padding-right: calc(var(--ar-rule-width) + .6em) !important; }
 
 /* straight in a centred slide's body (Slide.center), as wide as its content, in the middle: a
-   card's surface or a rule's line is the figure's, not the slide's width */
+   rule's line is the figure's, not the slide's width */
 .ar-slide.center > .ar-body > .ar-stat { align-self: center; }
 </style>

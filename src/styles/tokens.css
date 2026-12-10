@@ -192,13 +192,10 @@
                                         on it, Slide.fit and the scales size it with the rest) */
   --ar-stat-value-color: currentColor;   /* the figure's colour */
   --ar-stat-label-color: currentColor;   /* the label's, under it */
-  --ar-stat-card-pad: .75em;         /* Stat.card's padding, a length: at its top and bottom; at
-                                        its sides .15em more (em: of its text) */
-  --ar-stat-card-bg: color-mix(in srgb, currentColor 6%, transparent);
-                                     /* Stat.card's fill: its text colour, faint, so it reads on
-                                        any background, a section's too */
-  /* --ar-stat-good, --ar-stat-bad, --ar-stat-neutral, --ar-stat-card-radius,
-     --ar-stat-rule-color: below */
+  --ar-stat-card-pad: .75em;         /* StatCard's padding (its card's --ar-card-pad), narrower
+                                        than a card's: a figure in a third of the row fits (em: of
+                                        its text) */
+  /* --ar-stat-good, --ar-stat-bad, --ar-stat-neutral, --ar-stat-rule-color: below */
 
   /* ---- addons ---- */
   --ar-progress-height: 8px;         /* ProgressBar */
@@ -434,13 +431,11 @@
   --_ar-radius-lg: var(--ar-radius-lg, calc(var(--ar-radius) * 2));
   --_ar-radius-min: calc(var(--_ar-radius-sm) * .5);
   /* a Stat's (Stat.vue): a change for the better, --ar-success; for the worse, --ar-danger; one
-     that is neither (flat, no trend, good="none"), --ar-muted; Stat.card's corners, the middle
-     step;
-     its rule, --ar-accent (on a section, its text colour: layouts/section.css) */
+     that is neither (flat, no trend, good="none"), --ar-muted; its rule, --ar-accent (on a
+     section, its text colour: layouts/section.css) */
   --_ar-stat-good: var(--ar-stat-good, var(--ar-success));
   --_ar-stat-bad: var(--ar-stat-bad, var(--ar-danger));
   --_ar-stat-neutral: var(--ar-stat-neutral, var(--ar-muted));
-  --_ar-stat-card-radius: var(--ar-stat-card-radius, var(--_ar-radius-md));
   --_ar-stat-rule-color: var(--ar-stat-rule-color, var(--ar-accent));
   --_ar-title-size: var(--ar-title-size, calc(var(--ar-title) * .6));
   --_ar-title-color: var(--ar-title-color, var(--ar-accent));

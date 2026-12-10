@@ -1,5 +1,5 @@
 // The Vue plugin: app.use(Arao) registers what a deck uses without importing it.
-//   components   Deck, Slide, Background, Img, Icon, Notes, Snippet, Agenda, Stat, Callout
+//   components   Deck, Slide, Background, Img, Icon, Notes, Snippet, Agenda, Stat, StatCard, Callout
 //   directives   v-step, v-step-from
 // The addons (ProgressBar, SlideNumber) are not global: a deck imports the ones it uses.
 // CSS: every component brings its own (its .vue file's <style>); styles/ holds what is global,
@@ -7,10 +7,10 @@
 // Import order is CSS order, and it matters where two rules of the same specificity meet:
 //   tokens.css first (the defaults, zero specificity);
 //   the views (through Deck), then Snippet, Img (and Background, which uses it), Slide, Icon, Stat,
-//   Notes, Agenda, Callout (after Icon, which it draws), then utilities.css: Img before the
-//   utility classes (the children of their columns clip overflow-x), Slide before them (the table
-//   classes vary a plain table's look at its zero specificity); base.css last (its step fade wins
-//   over Snippet's own transitions).
+//   StatCard (after Stat, which it holds), Notes, Agenda, Callout (after Icon, which it draws),
+//   then utilities.css: Img before the utility classes (the children of their columns clip
+//   overflow-x), Slide before them (the table classes vary a plain table's look at its zero
+//   specificity); base.css last (its step fade wins over Snippet's own transitions).
 //   The layouts (the library's layouts/ and the project's) and then the themes come after all of
 //   the engine's CSS: index.ts imports them last (the build checks it).
 // The library build checks three of them in dist/arao.css (vite.config.js, CSS_ORDER): the
@@ -23,6 +23,7 @@ import Background from './components/Background.vue'
 import Slide from './components/Slide.vue'
 import Icon from './components/Icon.vue'
 import Stat from './components/Stat.vue'
+import StatCard from './components/StatCard.vue'
 import Notes from './components/Notes.vue'
 import Agenda from './components/Agenda.vue'
 import Callout from './components/Callout.vue'
@@ -42,6 +43,7 @@ const Arao: Plugin = {
     app.component('Snippet', Snippet)
     app.component('Agenda', Agenda)
     app.component('Stat', Stat)
+    app.component('StatCard', StatCard)
     app.component('Callout', Callout)
     app.directive('step', step)
     app.directive('step-from', stepFrom)

@@ -20,7 +20,7 @@
     <Agenda :current="true" />
     <Agenda :current="false" />
     <!-- a key figure: its value a string or a number, its trend and good from their words -->
-    <Stat value="98.6%" label="Uptime" delta="+0.4 pt" class="card">Status page</Stat>
+    <StatCard value="98.6%" label="Uptime" delta="+0.4 pt" class="rule-top">Status page</StatCard>
     <Stat :value="120" unit="ms" delta="−42 ms" good="down" trend="down" v-step="2" />
     <Stat value="31" :delta="12" class="rule" />
     <!-- @vue-expect-error trend is up, down, flat or none -->
@@ -29,6 +29,8 @@
     <Stat value="1" good="higher" />
     <!-- @vue-expect-error value is required -->
     <Stat label="Uptime" />
+    <!-- @vue-expect-error a StatCard's props are a Stat's: good is up, down or none -->
+    <StatCard value="1" good="higher" />
     <!-- a callout: its type from its words, a title, an icon of its own or none; content in its slot -->
     <Callout>Every service logs to stdout.</Callout>
     <Callout type="warning" title="Watch the quota" class="filled" v-step="2">10k a day.</Callout>

@@ -130,7 +130,7 @@
  * plan). Every look is a `--ar-card-*` token, so a theme restyles it; its padding is in em, so `Slide.fit` and the
  * scales shrink it with the text (its edge, corners and shadow stay as the theme sets them). Its
  * corners are the theme's large step (`--ar-radius-lg`); what is rounded inside it (a card, a
- * `Stat.card`, a `Callout`, a table) takes the corners left inside it, the card's less
+ * `StatCard`, a `Callout`, a table) takes the corners left inside it, the card's less
  * its padding, so that the two run alike. On
  * a `section`, whose background is the accent, its accent is the section's text colour. It keeps
  * its own box wherever it is (set it through its tokens: `style="--ar-card-pad: .6em"`): a
@@ -195,20 +195,19 @@
 /* Corners inside corners: a card gives what is inside it the corners left inside it, its corners
    less its padding (never less than --_ar-radius-min, nor more than its corners: tokens.css),
    worked out on it, in its em (registered: a length, inherited as one), and set on its children
-   as --_ar-radius-in, which their content inherits: a card, Stat.card, a Callout, a table or a
+   as --_ar-radius-in, which their content inherits: a card (StatCard's), a Callout, a table or a
    process's card inside takes the smaller of its own corners and those (what is round, a badge,
    a kicker's pill, stays round). Its corners as they are, so a third level follows the second
-   (a Stat.card in a card in compare's panel). A card straight in a card would read its own (its children's
-   --_ar-radius-in is its own --_ar-card-inner, which it declares too) and loop: it takes the
-   one around it from --_ar-card-inner-up, which it inherits instead of declaring. Not a
-   Stat.card (a .card too): its figure and its label have no corners */
+   (a StatCard in a card in compare's panel). A card straight in a card would read its own (its
+   children's --_ar-radius-in is its own --_ar-card-inner, which it declares too) and loop: it
+   takes the one around it from --_ar-card-inner-up, which it inherits instead of declaring */
 @property --_ar-card-inner { syntax: '<length>'; inherits: true; initial-value: 0px; }
-.ar-slide .card:not(.ar-stat) {
+.ar-slide .card {
   --_ar-card-inner: max(var(--_ar-card-corner) - var(--ar-card-pad), min(var(--_ar-card-corner), var(--_ar-radius-min)));
   --_ar-card-inner-up: var(--_ar-card-inner);
 }
-.ar-slide .card:not(.ar-stat) > * { --_ar-radius-in: var(--_ar-card-inner); }
-.ar-slide .card:not(.ar-stat) > .card:not(.ar-stat) { --_ar-card-inner-up: inherit; --_ar-radius-in: var(--_ar-card-inner-up); }
+.ar-slide .card > * { --_ar-radius-in: var(--_ar-card-inner); }
+.ar-slide .card > .card { --_ar-card-inner-up: inherit; --_ar-radius-in: var(--_ar-card-inner-up); }
 .ar-slide .card:not(.outlined, .accent) { border-color: transparent !important; }
 /* its content: a column, as a side of split or a zone is; zero specificity, so a placement class
    on it (.row, .cols-2, .stack) or a layout's rule for its blocks says otherwise */
@@ -389,7 +388,7 @@
  * On another block it draws the same, the room beside it the block's own (its padding).
  * It is drawn, and says nothing: the element's words say what it is.
  * @example
- * Stat.card.rule-top(value="€14.3M" label="Revenue" delta="+18%")
+ * StatCard.rule-top(value="€14.3M" label="Revenue" delta="+18%")
  * @example
  * Callout.rule-left(type="key" title="Takeaway") Config ships through the pipeline.
  * .card.rule-left

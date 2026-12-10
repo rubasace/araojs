@@ -23,6 +23,7 @@ export { default as Snippet } from './components/Snippet.vue'
 export { default as Notes } from './components/Notes.vue'
 export { default as Agenda } from './components/Agenda.vue'
 export { default as Stat } from './components/Stat.vue'
+export { default as StatCard } from './components/StatCard.vue'
 export { default as Callout } from './components/Callout.vue'
 export { default as step, stepFrom } from './directives/step'
 export { useDeck } from './state/deck'
@@ -49,6 +50,7 @@ import type SnippetComponent from './components/Snippet.vue'
 import type NotesComponent from './components/Notes.vue'
 import type AgendaComponent from './components/Agenda.vue'
 import type StatComponent from './components/Stat.vue'
+import type StatCardComponent from './components/StatCard.vue'
 import type CalloutComponent from './components/Callout.vue'
 import type { default as StepDirective, stepFrom as StepFromDirective } from './directives/step'
 declare module 'vue' {
@@ -62,6 +64,7 @@ declare module 'vue' {
     Notes: typeof NotesComponent
     Agenda: typeof AgendaComponent
     Stat: typeof StatComponent
+    StatCard: typeof StatCardComponent
     Callout: typeof CalloutComponent
   }
   export interface GlobalDirectives {
