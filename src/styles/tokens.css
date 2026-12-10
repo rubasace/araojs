@@ -138,6 +138,10 @@
                                      /* the line from circle to circle, the arrow from card to card */
   --ar-process-card-bg: color-mix(in srgb, currentColor 6%, transparent);
                                      /* process.connected's cards: their fill, its text colour faint */
+  --ar-process-chevron-shade: none;  /* process.chevrons: a CSS image laid over each chevron's fill
+                                        (none: flat), e.g. a gradient of white or black at a few
+                                        percent, which lifts or shades whatever the fill is (the
+                                        accent, the current step, a faint upcoming one) */
   /* --ar-timeline-color, --ar-timeline-upcoming-color, --ar-process-color,
      --ar-process-number-color, --ar-process-upcoming-color, --ar-process-radius: below */
 

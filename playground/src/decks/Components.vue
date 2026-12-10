@@ -5,7 +5,7 @@
      components. The variant board (../board/VariantPanel.vue, beside the deck) switches A and B
      on the spot (one flag: each pair is `Slide(v-if="plain")` and `Slide(v-else)`, so the slide
      keeps its place) and picks each open choice; the choices are classes and attributes bound
-     below (tableClass, cardClass, v.badge, statCardClass, deltaClass, v.process), and the
+     below (tableClass, cardClass, v.badge, statCardClass, deltaClass), and the
      ones that are a token for every slide (rule look, badge depth,
      callout icon) are written on <html> by the board and read by the <style> at the end. The
      lab slides (every badge, what a kicker brings, corners inside corners) are the same in A and B. The choices are kept
@@ -357,7 +357,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       p A: a numbered list.
   Slide.middle(v-else)
     h2 How a change ships
-    ol.process.text-lg(:class="v.process")
+    ol.process.chevrons.text-lg
       li(v-for="(s, i) in pipeline" :key="s.name" v-step="i + 1")
         strong {{ s.name }}
         | {{ s.what }}
@@ -374,7 +374,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       p A: a numbered list.
   Slide.middle(v-else)
     h2 Onboarding in three steps
-    ol.process.text-lg(:class="v.process")
+    ol.process.chevrons.text-lg
       li(v-for="(s, i) in onboarding" :key="s.name" v-step="i + 1")
         strong {{ s.name }}
         | {{ s.what }}
@@ -391,7 +391,7 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
       p A: a numbered list.
   Slide.middle(v-else)
     h2 How a hotfix ships
-    ol.process.text-lg(:class="v.process")
+    ol.process.chevrons.text-lg
       li(v-for="s in hotfix" :key="s.name")
         strong {{ s.name }}
         | {{ s.what }}
@@ -690,7 +690,6 @@ const decisions = [
   { key: 'card', title: 'Card', hint: 'elevated: decided', recommended: 'flat', options: ['flat', 'outlined'] },
   { key: 'badge', title: 'Badge style', hint: 'the tone is per use: neutral, accent, success…', recommended: 'soft', options: ['soft', 'solid', 'outlined'], toggles: [{ key: 'badgeDot', label: 'dot', default: true, recommended: true }, { key: 'badgeDepth', label: 'depth', root: true }] },
   { key: 'statDelta', title: 'Stat delta', hint: 'where the delta goes: its own line, or beside the figure (no line of its own)', recommended: 'pill', options: [{ value: 'below', label: 'below' }, { value: 'inline', label: 'inline' }, { value: 'sup', label: 'sup' }, { value: 'pill', label: 'pill' }] },
-  { key: 'process', title: 'Process', recommended: 'circles', options: ['circles', 'chevrons'] },
   {
     key: 'pattern', explore: true, title: 'Background pattern', default: 'off',
     hint: 'the BackgroundPattern addon: shapes on the edges of every slide, its own on each, from a seed (A and B)',
@@ -716,6 +715,8 @@ const decisions = [
     ],
     css: (state) => pinCss(state),
   },
+  { key: 'chevronGrad', title: 'Chevron gradient', explore: true, root: true, default: 'none', hint: 'process.chevrons (decided): A lighter at the top · B darker to lighter along the flow · C A with an inner top highlight and a faint bottom shade (--ar-process-chevron-shade)', options: ['none', 'A', 'B', 'C'] },
+  { key: 'badgeGrad', title: 'Badge gradient', explore: true, rootClass: 'lab-badge-grad-', default: 'none', hint: 'a class on <html>, lab-badge-grad-<choice>, read by the badges', options: ['none', 'a', 'b', 'c'] },
   { key: 'ruleSide', title: 'Rule side', explore: true, hint: 'the side of the StatCards’ .rule-*: as decided (top), or another', default: 'decided', options: [{ value: 'decided', label: 'as decided' }, 'top', 'right', 'bottom', 'left'] },
 ]
 const board = useVariants('arao-board:components', decisions)
@@ -758,10 +759,9 @@ const uses = {
   'Two numbers for the board': ['statDelta'],
   'Where the delta goes': ['statDelta'],
     'Before you move to API v2': ['rule'],
-    'From pilot to everyone': ['process'],
-  'How a change ships': ['process'],
-  'Onboarding in three steps': ['process'],
-  'How a hotfix ships': ['process'],
+  'How a change ships': ['chevronGrad'],
+  'Onboarding in three steps': ['chevronGrad'],
+  'How a hotfix ships': ['chevronGrad'],
   'Build or buy': ['card', 'badge'],
   'Checkout, before and after': ['statDelta'],
   'Business or Enterprise': ['card'],
@@ -921,4 +921,10 @@ const bets = [
 }
 /* a Callout's icon, decided: centred beside its text */
 .ar-slide { --ar-callout-icon-align: center; }
+/* the chevrons' gradient (Explore): over each chevron's fill, white or black at a few percent */
+:root[data-vb-chevrongrad="A"] { --ar-process-chevron-shade: linear-gradient(rgb(255 255 255 / .1), rgb(255 255 255 / 0)); }
+:root[data-vb-chevrongrad="B"] { --ar-process-chevron-shade: linear-gradient(to right, rgb(0 0 0 / .08), rgb(255 255 255 / .08)); }
+:root[data-vb-chevrongrad="C"] {
+  --ar-process-chevron-shade: linear-gradient(rgb(255 255 255 / .2), rgb(255 255 255 / .1) 7%, rgb(255 255 255 / .04) 45%, rgb(0 0 0 / 0) 55%, rgb(0 0 0 / .05) 90%, rgb(0 0 0 / .14));
+}
 </style>

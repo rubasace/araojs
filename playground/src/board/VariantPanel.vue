@@ -14,7 +14,9 @@
                 in every drawing of the deck but a thumbnail; sliders: number knobs ({ key, label,
                 min, max, step, unit?, default? }), shown while the decision's value is
                 slidersWhen (always without it); css: (state) => a CSS line the card shows, to
-                copy (the values the sliders make, as a theme would write them)
+                copy (the values the sliders make, as a theme would write them); rootClass: a
+                prefix, the class <prefix><value> written on <html> (a lab's CSS reads it on an
+                ancestor), in the drawings root writes in
      uses       slide title → the decision keys that slide shows: those cards are marked on it,
                 and each card lists the slides that show it, to jump to them
      Where it shows: the audience window only. Not in ?export (the PDF), not in the presenter
@@ -207,6 +209,13 @@ if (deck.role !== 'thumbnail') {
   const html = document.documentElement
   watchEffect(() => { for (const k of rootKeys.value) html.setAttribute(`data-vb-${k.toLowerCase()}`, String(props.board.state[k])) })
   onBeforeUnmount(() => { for (const k of rootKeys.value) html.removeAttribute(`data-vb-${k.toLowerCase()}`) })
+  // a class per value (rootClass): the chosen one on, the others off
+  const classed = computed(() => props.decisions.filter((d) => d.rootClass))
+  const classesOf = (d) => d.options.map((o) => `${d.rootClass}${valueOf(o)}`)
+  watchEffect(() => {
+    for (const d of classed.value) for (const c of classesOf(d)) html.classList.toggle(c, c === `${d.rootClass}${props.board.state[d.key]}`)
+  })
+  onBeforeUnmount(() => { for (const d of classed.value) html.classList.remove(...classesOf(d)) })
 }
 
 // open or closed, kept in this browser; open, the deck's viewport makes room for it

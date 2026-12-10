@@ -782,7 +782,7 @@
   height: var(--_ar-seq-mark);
   padding-inline: var(--_ar-seq-reach);
   display: flex; align-items: center; justify-content: center;
-  background: var(--_ar-seq-tint);
+  background: var(--ar-process-chevron-shade), var(--_ar-seq-tint);
   clip-path: polygon(0 0, calc(100% - var(--_ar-seq-depth)) 0, 100% 50%, calc(100% - var(--_ar-seq-depth)) 100%, 0 100%, var(--_ar-seq-depth) 50%);
   font-size: calc(var(--_ar-seq-mark) * .42); font-weight: 700; line-height: 1;
   font-variant-numeric: lining-nums tabular-nums; letter-spacing: .04em;
