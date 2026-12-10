@@ -8,7 +8,7 @@
      below (tableClass, cardClass, v.badge, statClass, calloutClass, v.process, v.compare,
      v.kicker), and the ones that are a token for every slide (radius, rule look, badge depth,
      callout icon) are written on <html> by the board and read by the <style> at the end. The
-     lab slides (every badge, what a kicker brings) are the same in A and B. The choices are kept
+     lab slides (every badge, what a kicker brings, corners inside corners) are the same in A and B. The choices are kept
      in this browser (../board/variants.js). -->
 <template lang="pug">
 Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
@@ -605,6 +605,48 @@ Deck(:themes="['meridian', 'default', 'carbon', 'aurora', 'folio', 'terminal']")
     Notes
       p Lab slide, the same in A and B. A kicker, written right before a slide's title, joins the header: it stays out of the slide's name (the jump menu, the presenter view, the notes pages), the title still names the slide. Its looks are text, a pill, a line. A badge or a rule above the title look alike, but in the body: the badge is part of what it is in (in a heading, of the slide's name).
 
+  //- ---------------------------------------------------------------- corners
+  Slide.middle
+    h2 Corners inside corners
+    .cols-3
+      .card(:class="cardClass")
+        span.badge.accent(:class="v.badge") Q3
+        h3 Margin
+        Stat.card(value="64" unit="%" label="Gross margin" delta="+3 pt" :class="{ elevated }")
+      Callout(type="key" title="Takeaway" :class="calloutClass")
+        span.badge.accent(:class="v.badge") New
+        |  Config ships through the same pipeline as code.
+      .card(:class="cardClass")
+        h3 By region
+        table.num.compact(:class="[v.table, elevated ? 'elevated' : 'boxed']")
+          thead
+            tr
+              th Region
+              th € M
+          tbody
+            tr(v-for="r in halfTables[1].rows" :key="r[0]")
+              td {{ r[0] }}
+              td {{ r[1] }}
+    p.muted.text-sm(style="margin-top: 1.2em") A surface gives what is inside it the corners left inside it: its own, less its padding.
+    Notes
+      p Lab slide, the same in A and B: a Stat.card and a badge in a card, a badge in a Callout, a table in a card. Each inner corner is the outer one less the padding between them (never less than half the theme's small step), so the two run alike. Try it with the board's radius at round.
+
+  Slide.middle(layout="compare" look="panels" marker="'→'")
+    h2 Cards inside panels
+    div
+      h3 Today
+      .card(:class="cardClass")
+        span.badge(:class="v.badge") Monolith
+        p One release train for every team
+    div.recommended
+      small Proposed
+      h3 Next year
+      .card(:class="cardClass")
+        span.badge.accent(:class="v.badge") Services
+        p Each team ships when it is ready
+    Notes
+      p Lab slide, the same in A and B: compare's panels (look="panels" whatever the board says) with a card in each. The card takes the corners left inside the panel; in columns, which have no corners, it keeps its own.
+
   //- ---------------------------------------------------------------- closing
   Slide(layout="cover")
     p.kicker(v-if="!plain" :class="v.kicker") Next step
@@ -631,7 +673,7 @@ const decisions = [
     ],
   },
   { key: 'elevation', title: 'Elevation', hint: '.elevated on tables, cards, Stats, Callouts', recommended: 'on', options: ['off', 'on'] },
-  { key: 'radius', title: 'Radius', hint: '--ar-radius-scale: .35 · the theme’s · 1.8', root: true, recommended: 'theme', options: ['sharp', { value: 'theme', label: 'theme' }, 'round'] },
+  { key: 'radius', title: 'Radius', hint: 'the theme’s --ar-radius .35x · as it is · 1.8x: every step follows', root: true, recommended: 'theme', options: ['sharp', { value: 'theme', label: 'theme' }, 'round'] },
   { key: 'rule', title: 'Rule', hint: 'how .rule-* is drawn (--ar-rule-look)', root: true, recommended: 'capsule', options: ['capsule', 'band', 'short'] },
   { key: 'table', title: 'Table', hint: 'striped: decided', recommended: 'striped', options: ['striped'], toggles: [{ key: 'compact', label: 'compact' }] },
   { key: 'card', title: 'Card', hint: 'elevated: none = the sheet alone, flat = its fill on it', recommended: 'flat', options: ['flat', { value: '', label: 'none' }, 'outlined'] },
@@ -688,6 +730,8 @@ const uses = {
   'Northwind cut checkout time by 40%': ['kicker', 'stat'],
   'Three bets for next year': ['kicker', 'card'],
   'What a kicker brings': ['kicker', 'badge', 'rule'],
+  'Corners inside corners': ['radius', 'card', 'stat', 'callout', 'table', 'elevation'],
+  'Cards inside panels': ['radius', 'card', 'compare'],
   'Choose the defaults': ['kicker'],
 }
 
@@ -824,8 +868,12 @@ const bets = [
 <style>
 /* the board's choices that are a token for every slide (VariantPanel writes data-vb-<key> on
    <html>): over the defaults (tokens.css, at :where(:root)), under any theme that sets them */
-:root[data-vb-radius="sharp"] { --ar-radius-scale: .35; }
-:root[data-vb-radius="round"] { --ar-radius-scale: 1.8; }
+/* radius: the theme's own --ar-radius, times a factor, so that each theme keeps its character
+   (terminal stays square). Read where the theme sets it, on the element that wears it, and set
+   on the slides inside, from which every step is made (tokens.css) */
+[data-theme] { --vb-theme-radius: var(--ar-radius); }
+:root[data-vb-radius="sharp"] .ar-slide { --ar-radius: calc(var(--vb-theme-radius) * .35); }
+:root[data-vb-radius="round"] .ar-slide { --ar-radius: calc(var(--vb-theme-radius) * 1.8); }
 :root[data-vb-rule="band"] { --ar-rule-look: band; }
 :root[data-vb-rule="short"] { --ar-rule-look: short; }
 :root[data-vb-badgedepth="true"] {
