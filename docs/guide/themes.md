@@ -5,7 +5,7 @@ quiet teal accent, Manrope and Source Sans 3. It is one of the library's six
 [built-in themes](built-in-themes.md), each with a character of its own (light and corporate,
 dark, editorial, vivid, terminal, and the defaults as they are). Every deck can wear them
 (`arao({ builtinThemes })` turns them off, all or some), and `meridian` and `base` are always
-there. No theme is named `default`.
+there. No built-in theme is named `default`.
 
 Every token the engine reads has a default ([Theme tokens](../reference/theme-tokens.md), declared in
 `styles/tokens.css`), and the defaults alone are the `base` theme: a warm light page, Gelasio (a
@@ -141,8 +141,8 @@ without it, the deck offers every theme there is: `meridian`, the project's, the
 built-in ones, each source in alphabetical order, and opens in `meridian`. A name there that no
 source gives (above) is skipped, with one `[arao]` warning; a list left with no theme is
 `['meridian']`. `?theme=<name>` and `t` (or the controls' picker) change the theme while
-presenting; a `?theme=` that no source gives (`?theme=default`, say) warns once and the deck
-wears the first of its list. `useDeck().themes` is the deck's list.
+presenting; a `?theme=` that no source gives (`?theme=default`, say, unless a project theme
+has that name) warns once and the deck wears the first of its list. `useDeck().themes` is the deck's list.
 
 ## Overriding tokens
 

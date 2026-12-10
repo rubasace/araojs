@@ -66,9 +66,9 @@ deck wore it before `meridian`, under the name `default`: a deck lists it to kee
 (`Deck(:themes="['base']")`, or first in its list). Its file names it and sets nothing, so that
 a project's own `:root { --ar-accent: … }` still changes what `base` wears.
 
-There is no theme named `default` any more: a deck that lists it, or `?theme=default`, gets one
-`[arao]` warning, as for any name that is no theme, and the deck wears the first of its themes
-(`meridian`, for a deck that lists none).
+Arao ships no theme named `default` any more: unless a project theme takes that name, a deck that
+lists it, or `?theme=default`, gets one `[arao]` warning, as for any name that is no theme, and
+the deck wears the first of its themes (`meridian`, for a deck that lists none).
 
 | Headings | Text | Code | Background | Text | Accent |
 |---|---|---|---|---|---|

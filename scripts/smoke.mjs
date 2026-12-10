@@ -721,7 +721,7 @@ try {
     if (online && /\[fontless\]|\[arao\] fonts/.test(out + err)) fail(`vite build with system fonts only and builtinThemes: false: something said about fonts:\n${(out + err).split('\n').filter((l) => /\[fontless\]|\[arao\] fonts/.test(l)).join('\n')}`)
     // one built-in theme: no @font-face but for its families (the first of each of its --ar-font-*),
     // meridian's and the defaults'
-    const one = (await builtins())[1]
+    const one = (await builtins()).find((n) => n !== 'meridian' && n !== 'base')
     const families = [...quotedFamilies(await readFile(join(project, 'node_modules', PKG, 'themes', `${one}.css`), 'utf8')), ...always]
     await writeFile(join(project, 'vite.fonts.config.js'), config(`{ themes: 'src/themes-system', builtinThemes: [${JSON.stringify(one)}] }`))
     const subset = await exec(process.execPath, [viteBin, 'build', '--config', 'vite.fonts.config.js'], project)
@@ -768,7 +768,7 @@ try {
     await writeFile(join(project, 'src', 'dupes', 'room.css'), `[data-theme="${ROOM}"] { --ar-accent: rgb(1, 1, 1); }\n`)
     // a project theme named like a built-in one: it replaces it (the built-in file is not loaded),
     // and a message says so; a project's own base says nothing (the built-in one sets no token)
-    const over = (await builtins())[1]
+    const over = (await builtins()).find((n) => n !== 'meridian' && n !== 'base')
     await mkdir(join(project, 'src', 'over'), { recursive: true })
     await writeFile(join(project, 'src', 'over', 'mine.css'), `[data-theme="${over}"] { --ar-accent: rgb(2, 2, 2); }\n[data-theme="base"] { --ar-accent: rgb(3, 3, 3); }\n`)
     const cases = [

@@ -65,8 +65,8 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
   block saying all that, the HTML it reads (its semantic form, and the plain one it tolerates),
   which `npx arao layouts` prints: read it before using a layout.
 - Look comes from the theme (`--ar-*` tokens). Every token has a default; a theme changes some.
-  A deck that lists no theme wears `meridian`; `base` is the defaults alone (no theme is named
-  `default`).
+  A deck that lists no theme wears `meridian`; `base` is the defaults alone (no built-in theme
+  is named `default`).
   To override one in every theme from the project's CSS: `:root, [data-theme] { … }` (a plain
   `:root` reaches only `base`, not `meridian`: [themes-and-fonts.md](references/themes-and-fonts.md#overriding-tokens)).
 - **Two levels of layout, no CSS at either.** A slide's structure is its layout; inside one block

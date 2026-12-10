@@ -52,9 +52,9 @@ A theme is a `[data-theme="<name>"] { --ar-…: …; }` block in a CSS file of `
   ships it, and it sets nothing over the defaults). A theme, `meridian` included, changes some
   of them; a project theme starts from the defaults, not from `meridian`.
 - A deck that lists no theme wears `meridian` (always there too). For the defaults' look (a warm
-  light page, Gelasio, a blue accent), list `base`: `Deck(:themes="['base']")`. No theme is
-  named `default` (that look's name in araojs 0.5 and older): `'default'` in a list, or `?theme=default`,
-  warns and is no theme.
+  light page, Gelasio, a blue accent), list `base`: `Deck(:themes="['base']")`. No built-in
+  theme is named `default` (that look's name in araojs 0.5 and older): unless a project theme
+  takes the name, `'default'` in a list, or `?theme=default`, warns and is no theme.
 - Title colour, size and gap, list spacing, table look, footer position: tokens
   (`--ar-title-*`, `--ar-list-gap`, `--ar-table-*`, `--ar-footer-*`), set in the theme.
 - Where the body sits on every slide: `--ar-body-align` (`start`, the default: right under the
