@@ -940,14 +940,35 @@
 :where(.ar-slide table.striped) { --_ar-table-rows: 0; --_ar-table-band: var(--_ar-table-stripe); }
 :where(.ar-slide table.minimal) { --_ar-table-rows: 0; }
 /* a card, boxed or elevated (Elevation: .elevated gives it --_ar-sheet and --_ar-lift): the
-   separate model, which rounds corners (the collapsed one does not), the cells' backgrounds
-   clipped to it; the card's edge closes it, so its last body row has no hairline. Elevated, its
-   sheet and its shadow under any variant's rules and bands (table.striped.elevated) */
+   separate model, which rounds corners (the collapsed one does not); the card's edge closes it,
+   so its last body row has no hairline. Elevated, its sheet and its shadow under any variant's
+   rules and bands (table.striped.elevated). The card is its rows: its caption, a line of text
+   under it, is off the card, and nothing clips the table (Chromium clips the caption with it,
+   the card's corners cutting into its first letter). Its corner cells are rounded as the card
+   instead, so that what they paint (the header's background, a band, a highlight) keeps to its
+   corners (a corner row lower than the radius rounds a little less: CSS cuts a box's radius to
+   its height): the first row is the thead's (with none, the first tbody's), the last the
+   tfoot's (with none, the last tbody's) */
 :where(.ar-slide table:is(.boxed, .elevated)) {
   border-collapse: separate; border-spacing: 0;
   border-radius: var(--_ar-table-radius);
-  overflow: hidden;
 }
+:where(
+  .ar-slide table:is(.boxed, .elevated) > thead:first-of-type > tr:first-child,
+  .ar-slide table:is(.boxed, .elevated):not(:has(> thead)) > tbody:first-of-type > tr:first-child
+) > :where(:first-child) { border-start-start-radius: var(--_ar-table-radius); }
+:where(
+  .ar-slide table:is(.boxed, .elevated) > thead:first-of-type > tr:first-child,
+  .ar-slide table:is(.boxed, .elevated):not(:has(> thead)) > tbody:first-of-type > tr:first-child
+) > :where(:last-child) { border-start-end-radius: var(--_ar-table-radius); }
+:where(
+  .ar-slide table:is(.boxed, .elevated) > tfoot:first-of-type > tr:last-child,
+  .ar-slide table:is(.boxed, .elevated):not(:has(> tfoot)) > tbody:last-of-type > tr:last-child
+) > :where(:first-child) { border-end-start-radius: var(--_ar-table-radius); }
+:where(
+  .ar-slide table:is(.boxed, .elevated) > tfoot:first-of-type > tr:last-child,
+  .ar-slide table:is(.boxed, .elevated):not(:has(> tfoot)) > tbody:last-of-type > tr:last-child
+) > :where(:last-child) { border-end-end-radius: var(--_ar-table-radius); }
 :where(.ar-slide table.boxed) { background: var(--_ar-table-surface); }
 :where(.ar-slide table.elevated) { background: var(--_ar-sheet); box-shadow: var(--_ar-lift); }
 :where(.ar-slide table:is(.boxed, .elevated) > tbody:last-of-type > tr:last-child > *) { border-bottom: 0; }
