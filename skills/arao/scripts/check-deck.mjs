@@ -27,8 +27,11 @@
 // once, on the first walk.
 // It warns, without failing, about what may be gone or may be the deck's own: a center element
 // (the Center component, or HTML's old <center>), the class small (now text-sm, or a class of
-// the deck's) and layout="agenda" when a stylesheet styles .layout-agenda (a hook for a theme's
-// rules, or the removed layout). It also warns, without failing, about named templates that are no zone of their slide's layout
+// the deck's), the modifier classes that are gone (rule-left and rule-right, now rule-start and
+// rule-end; table.highlight-1 … highlight-6, now th.highlight on the column's header; card.flat;
+// kicker.line, now the kicker's default), each of which may be the deck's own, and
+// layout="agenda" when a stylesheet styles .layout-agenda (a hook for a theme's rules, or the
+// removed layout). It also warns, without failing, about named templates that are no zone of their slide's layout
 // (the project's layouts and their zones from `arao layouts --json`, run in the project; not
 // checked when that fails, as with an older araojs): the layout's CSS does not place them, but a
 // theme or the deck's own CSS may (.ar-zone-<name>), and then the type check needs them declared
@@ -248,10 +251,12 @@ const { removed, agendaHooks } = await page.evaluate((agendaGone) => {
 // components and classes that are gone (araojs 0.5): Cols, Rows, Grid and Center are no
 // components (Vue warns once and renders an element of that name, cols, rows, grid, center, that
 // lays nothing out), and the class small is text-sm. A slide's columns are its layout (split,
-// grid); inside a block, the utility classes (src/styles/utilities.css: npx arao layouts).
+// grid); inside a block, the utility classes (src/styles/utilities.css: npx arao layouts). Gone
+// later, the modifiers' classes rule-left, rule-right, table.highlight-1 … 6, card.flat and
+// kicker.line, each with what replaces it.
 // cols, rows and grid are no HTML elements: found, they are the removed components, and fail the
-// check. A center element may be HTML's own old <center>, and a class small the deck's own: those
-// two are warnings, which do not fail it
+// check. A center element may be HTML's own old <center>, and a class small (or one of the
+// modifiers') the deck's own: those are warnings, which do not fail it
 const { gone, maybeGone } = await page.evaluate(() => {
   const now = {
     cols: 'Cols (now: Slide(layout="split") for two sides, layout="grid" for blocks; inside a block, .cols, uneven with style="--ar-cols: 2fr 1fr")',
@@ -261,6 +266,10 @@ const { gone, maybeGone } = await page.evaluate(() => {
   const maybe = {
     center: 'a center element: the removed Center? (now: .center.grow; .stack.center.grow around a picture with a size; nothing around a Snippet)',
     '.small': 'the class small: the removed one? (now text-sm)',
+    ':is(.rule-left, .rule-right)': 'the class rule-left or rule-right: the removed ones? (now rule-start, rule-end; a rule is drawn on a surface: a card, a StatCard, a Callout, a table, a block .elevated)',
+    'table:is(.highlight-1, .highlight-2, .highlight-3, .highlight-4, .highlight-5, .highlight-6)': 'table.highlight-1 … highlight-6: the removed column highlight? (now th.highlight on the column\'s header, in the thead)',
+    '.card.flat': 'the class flat on a card: the removed one? (a card with no variant has that look)',
+    '.kicker.line': 'the class line on a kicker: the removed one? (a kicker is a line by default: p.kicker; kicker-pill and kicker-plain its other looks)',
   }
   const per = (table) => [...document.querySelectorAll('.ar-slide')].flatMap((slide, i) => {
     const found = Object.keys(table).filter((sel) => slide.querySelector(sel)).map((sel) => table[sel])
