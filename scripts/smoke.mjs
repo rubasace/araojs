@@ -520,8 +520,8 @@ const OVERFLOW_TITLE = 'Too long from step 2'
 // side, one 22px shorter (its own margin); its third, a line 2px short of its box (a box as wide as
 // its text and an empty span padded 2px after it, which the lint does not count: tight, in any
 // font, and no overflow); its fourth, a rule on what is no surface (a kicker and a pro, whose
-// ::before is a mark of their own, which the lint does not take for the rule), and one on a card,
-// which draws it; its fifth, all of that again, on a slide marked data-ar-wrap-ok: nothing said
+// ::before is a mark of their own, which the lint does not take for the rule), and one on a Card,
+// which draws it, and a Badge pinned in no surface (drawn where it is written); its fifth, all of that again, on a slide marked data-ar-wrap-ok: nothing said
 const LINT_TITLE = 'A title long enough to go on and on, line after line, well past the two lines a slide title is allowed by default here, in any theme, whatever the size its headings are drawn at, and then some more words again'
 const LINTING = ['Linting.vue', `<template lang="pug">
 Deck
@@ -545,8 +545,9 @@ Deck
     p.kicker.rule-top Part 2
     ul.pros
       li.rule Faster builds
-    .card.rule-start
+    Card.rule-start
       p A card draws it
+    p #[Badge(pin) Loose] pinned in no surface
   Slide(data-ar-wrap-ok)
     h2 ${LINT_TITLE}
     p
@@ -564,7 +565,7 @@ const LINT_SAID = [
   /the title wraps onto \d+ lines \(2 allowed: a title; data-ar-title-lines changes it\); a span in the body wraps onto \d+ lines \(1 allowed: data-ar-nowrap\)/,
   /a div\.cols-3 in the body stretches its children to one height, but child 2 \(div\) ends 22px above the row's bottom: their boxes do not line up/,
   /a p in the body fills its line to within 2\.0px of its box: another font or engine may wrap it \(fragile\)/,
-  /a p\.kicker in the body has rule-top, a rule, which is drawn on a surface only \([^)]*\): here nothing is drawn \([^)]*\); a li\.rule in the body has rule, a rule, which is drawn on a surface only \([^)]*\): here nothing is drawn \([^)]*\)/,
+  /a p\.kicker in the body has rule-top, a rule, which is drawn on a surface only \([^)]*\): here nothing is drawn \([^)]*\); a li\.rule in the body has rule, a rule, which is drawn on a surface only \([^)]*\): here nothing is drawn \([^)]*\); a span\.ar-badge in the body is pinned, but in no surface \([^)]*\): it is drawn where it is written \([^)]*\)/,
 ]
 const LINT_FIX = / Fix the slide \(shorter text, more room, a smaller size\), or, if it is meant, mark it data-ar-wrap-ok\./
 

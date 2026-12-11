@@ -34,6 +34,20 @@ Deck
         li One starter
   <!-- @vue-expect-error type is note, tip, important, warning or caution -->
   Callout(type="info")
+  Slide
+    h2 Cards
+    .cols-3
+      Card(tone="accent")
+        Badge(tone="accent" look="solid" pin) Recommended
+        h3 Team
+      Card.rule-start(look="outlined") Plain
+      Table(compact)
+        tr
+          td EMEA
+  <!-- @vue-expect-error a card's look is soft or outlined -->
+  Card(look="solid")
+  <!-- @vue-expect-error pin is a boolean or one of six places -->
+  Badge(pin="middle")
   Slide(layout="callout" size="80px")
     blockquote Make it work.
     template(#author) Kent Beck
@@ -42,7 +56,7 @@ Deck
   Slide(layout="compare" align="start" marker="'→'" backdrop="transparent")
     h2 Compare
     div
-      span.badge Today
+      Badge(tone="neutral") Today
       h3 Before
     div(v-step="2")
       h3 After
