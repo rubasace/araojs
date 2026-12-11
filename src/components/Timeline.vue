@@ -11,13 +11,16 @@
                   label, its text from the start; horizontal: across the block, a column per
                   item, of equal width, the dots on one line, each label and text centred under
                   its dot (3 to 6 items, 7 short ones at most), left to right
+       advance    every item shown, the current one a step further at each step of the slide:
+                  the first current at step 1, the second at step 2… (core/sequence.ts). It gives
+                  its slide a step per TimelineItem, numbered as a v-step's (from step 1 of the
+                  slide, or of a v-step-from around it), and wins over current (which warns)
        current    where the timeline stands (core/sequence.ts): the place of the current item,
-                  1-based (current="2", :current="step"); false, none current and what shows
+                  1-based (current="2", :current="step + 1"); false, none current and what shows
                   done. Without it, items that carry v-step make it automatic: the last one shown
                   is current, those shown before it done. Without either, no state: every dot in
                   the colour on a faint line. An item's own state wins (TimelineItem state="…").
-                  Bound to the slide's step, it adds no step to the slide: the slide's steps
-                  come from a v-step on something else
+                  Bound to the slide's step, it adds no step to the slide (advance does)
      Each item carries its state as data-ar-state (done, current, upcoming; none without one) and
      the current one aria-current="step" (components/sequence.ts reads it in each drawing of the
      deck: the audience's, the presenter's, the export's pages). Sizes in em of its text: a
@@ -43,6 +46,8 @@ const DIRECTIONS: readonly TimelineDirection[] = ['vertical', 'horizontal']
 const props = defineProps({
   // vertical (the default): down the block; horizontal: across it
   direction: { type: String as PropType<TimelineDirection>, default: 'vertical' },
+  // every item shown, the current one moving with the slide's steps, a step per TimelineItem
+  advance: Boolean,
   // the current item: its place, 1-based, or false (none current); unset, automatic with v-step
   current: { type: [Number, String, Boolean] as PropType<SequenceCurrent>, default: undefined },
 })
@@ -54,7 +59,7 @@ const layout = computed<TimelineDirection>(() => {
   warnOnce(`Timeline's direction="${props.direction}" is none of ${DIRECTIONS.join(', ')}: it is drawn vertical`)
   return 'vertical'
 })
-provideSequence('timeline', el, 'ar-timeline-item', () => props.current, 'Timeline')
+provideSequence('timeline', el, 'ar-timeline-item', () => props.current, () => props.advance, 'Timeline')
 </script>
 
 <style>

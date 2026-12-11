@@ -4,21 +4,29 @@
 //   current    the item the story is at
 //   upcoming   an item still to come
 // or none at all: a sequence that says nothing of where it stands.
-// What decides it, most specific first (sequenceState, below):
+// What decides it, most specific first (sequencePlace and sequenceState, below):
 //   1. an item's own state prop (state="done"), for that item alone
-//   2. the sequence's current prop: a number, the place of the current item, 1-based; those before
+//   2. the sequence's advance prop: every item shown, the current one a step further at each step
+//      of its slide (item 1 current at step 1). The place of the current item is the slide's step
+//      as useSlide() gives it (relative inside a v-step-from), and the sequence asks its slide for
+//      a step per item (components/sequence.ts), numbered as a v-step's: from step 1 of the slide,
+//      or of the v-step-from around it, among the slide's other steps. Before its first step none
+//      is current (all upcoming); past its last, all done. With current too, current is left out
+//      (the component warns)
+//   3. the sequence's current prop: a number, the place of the current item, 1-based; those before
 //      it done, those after it upcoming (0: none started, all upcoming; past the last: all done).
-//      Bound to the slide's step (Slide(v-slot="{ step }"): :current="step") it moves with it.
+//      Bound to the slide's step (Slide(v-slot="{ step }"): :current="step + 1") it moves with
+//      it, and asks for no step: the slide's steps are what else on it asks for.
 //      false: none is current, and the items shown are done (the rest upcoming)
-//   3. automatic, when the sequence's items carry v-step: the current item is the last one shown,
+//   4. automatic, when the sequence's items carry v-step: the current item is the last one shown,
 //      the items shown before it are done, and the rest upcoming (hidden by their v-step, so the
-//      upcoming look only shows with 1 or 2). Before any item shows, none is current
-//   4. otherwise none: no state
+//      upcoming look only shows with 1, 2 or 3). Before any item shows, none is current
+//   5. otherwise none: no state
 // "Shown" is read from the items as they are drawn (an item that has neither of v-step's classes,
 // ar-step-hidden and ar-step-collapsed, nor the hidden attribute), in each drawing of the deck
 // alone: the audience's, the presenter's current and next step, the export's pages each have
-// their own (components/sequence.ts reads it there). No browser here: scripts/sequence-test.mjs
-// checks these against a table of cases.
+// their own (components/sequence.ts reads it there), as each has its own step of the slide. No
+// browser here: scripts/sequence-test.mjs checks these against a table of cases.
 
 export type SequenceState = 'done' | 'current' | 'upcoming'
 export const SEQUENCE_STATES: readonly SequenceState[] = ['done', 'current', 'upcoming']
@@ -52,8 +60,18 @@ export function readCurrent(value: unknown): number | false | undefined | null {
 }
 
 /**
- * The state each item takes from its sequence (rules 2 to 4 above), in order; an item's own
- * state (rule 1) is applied by sequenceState, over this.
+ * Where the sequence stands, as its props say (rules 2 and 3 above): with advance, the slide's
+ * step (as useSlide() gives it: relative inside a v-step-from, 0 or less before it starts), the
+ * place of the current item; otherwise what current says (readCurrent). Outside a slide (step
+ * null) advance has no step to follow, and current decides.
+ */
+export function sequencePlace(advance: boolean, current: unknown, step: number | null): number | false | undefined | null {
+  return advance && step !== null ? step : readCurrent(current)
+}
+
+/**
+ * The state each item takes from its sequence (rules 2 to 5 above), in order, current the place
+ * sequencePlace gives; an item's own state (rule 1) is applied by sequenceState, over this.
  */
 export function sequenceStates(items: readonly SequenceItem[], current: number | false | undefined): (SequenceState | null)[] {
   if (typeof current === 'number') {

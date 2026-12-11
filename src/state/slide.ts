@@ -30,6 +30,8 @@ export interface SlideControls {
 //                                              Slide draws its content (not in a thumbnail, but for
 //                                              the cover)
 //   useSlide()                                 public: for components inside a Slide (below)
+//   useSlideSteps()                            Process and Timeline: useSlide(), or null outside
+//                                              a slide (components/sequence.ts)
 //   useSlideForNotes()                         Notes: the slide it is in (state/notes.ts)
 //   useSlideLayer()                            Background: the slide's background layer (below)
 //   useSlideIndex()                            Agenda: the place of the slide it is in (below)
@@ -108,8 +110,16 @@ export function createSlide({ el, layer, layout, kind }: { el: Readonly<Ref<HTML
 // Inside a v-step-from="n" scope both are relative (step 1 = step n of the slide), like v-step;
 // the offset is read from the DOM once the component is mounted.
 export function useSlide(): SlideControls {
+  const controls = useSlideSteps()
+  if (!controls) throw new Error('[arao] useSlide() must be used inside <Slide>')
+  return controls
+}
+
+// Process and Timeline (components/sequence.ts): useSlide() inside a Slide, null outside one,
+// where a component may still be drawn (it then has no step to follow), instead of throwing
+export function useSlideSteps(): SlideControls | null {
   const slide = inject(KEY, null)
-  if (!slide) throw new Error('[arao] useSlide() must be used inside <Slide>')
+  if (!slide) return null
   // inside Notes it reads the step but requires none: notes are drawn in the presenter view only,
   // and the audience must count the same steps (as v-step there, directives/step.ts)
   const inNotes = inject(IN_NOTES, false)
@@ -138,7 +148,9 @@ export function useSlide(): SlideControls {
         release()
         release = slide.registerStep(v)
       }, { immediate: true })
-      const dispose = () => { stop(); release() }
+      // released once, whether early, on unmount or both: a second release would take away a
+      // step that another v-step or component registered
+      const dispose = () => { stop(); release(); release = () => {} }
       releases.push(dispose)
       return dispose
     },
