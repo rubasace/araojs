@@ -83,10 +83,11 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
 ## Rules
 
 Do:
-- Arrange the slide with a `layout` (the library's: `cover`, `section`, `split`, `grid`, `quote`,
-  `statement`, `overlay`, `caption`, `image-left`, `image-right`; each's HTML and
-  parameters: `npx arao layouts`): two sides are `split`, blocks in rows (features, pillars,
-  logos, cards) are `grid`, columns of text `Slide.top(layout="grid" align="start"
+- Arrange the slide with a `layout` (the library's: `cover`, `section`, `split`, `grid`, `compare`,
+  `quote`, `statement`, `overlay`, `caption`, `image-left`, `image-right`; each's HTML and
+  parameters: `npx arao layouts`): two sides are `split`, options to choose between (build or
+  buy, A, B or C; a before and an after: `marker="'→'"`) are `compare`, blocks in rows (features,
+  pillars, logos, cards) are `grid`, columns of text `Slide.top(layout="grid" align="start"
   text-size="1em")`. Tune a layout on one slide with its parameters, attributes named after
   its tokens: `Slide(layout="image-right" columns="3fr 2fr")`, `Slide(layout="split" columns="2fr 1fr")`,
   `Slide(layout="grid" columns="4" cards="…")`, `Slide(layout="cover" bar="gold")` (each layout's:
@@ -154,6 +155,16 @@ Do:
   3 to 6 items across the slide; in a side of `split`, a vertical timeline. Their look is the
   theme's (`--ar-timeline-*`, `--ar-process-*`); no CSS. Nothing under it gets a margin from it:
   put it and the next block in a `.stack`.
+- Pros and cons are `ul.pros` / `ul.cons` (a check / a cross before each item, in the status green
+  and red); the mark is drawn, so a heading before the list (`h3 Pros`) or its `aria-label` says
+  which. `compare` draws plain columns with a line between them and no box and no mark of its
+  own: what is in an option keeps its look (a card, a `StatCard`, a `Callout`), and the option to
+  pick is said by what is in it, in the talk's language: a `.card.accent` as the option with a
+  `span.badge.accent.pin Recommended` on its edge, or a `span.badge.accent` over its name;
+  `marker="'vs'"` or `'→'` (an arrow) between options, `look="panels"` for a faint surface per
+  option, `align="start"` for lists and tables (content is centred by default). `StatCard`s as
+  options line up their figures, labels and deltas. A rule on the option itself takes the
+  marker's place: put the card in a `div`.
 - Start every slide with its heading (`h2`): the first heading names the slide in the jump
   menu, presenter view and notes pages, and there is no other way to name it. Something before it
   (a kicker line) makes it body: use `template(#title)` for a richer header.

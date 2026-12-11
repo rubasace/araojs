@@ -284,7 +284,8 @@ if (import.meta.env.DEV) watchEffect(() => {
    between a Stat's parts, and wider where a row is empty): a row of Stats after the first is the gap apart by its own top margin
    (--ar-gap-md, or the gap-sm, gap or gap-lg class's). No bottom margin there: a subgrid's margin
    is room in its last row, which WebKit leaves out of the columns' height (what is in that row
-   would stick out of them), and the columns' own margin is the room under them */
+   would stick out of them), and the columns' own margin is the room under them. In compare,
+   options that are Stats (a StatCard, a Stat in a block) do the same (layouts/compare.css) */
 .ar-slide :is(.cols, .cols-2, .cols-3, .cols-4):has(> .ar-stat, > * > .ar-stat:only-child) {
   --_ar-stat-rows-gap: var(--ar-gap-md);
   grid-auto-rows: auto auto auto 1fr; row-gap: 0;
@@ -299,7 +300,10 @@ if (import.meta.env.DEV) watchEffect(() => {
   display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; row-gap: 0;
 }
 .ar-slide :is(.cols, .cols-2, .cols-3, .cols-4) > .ar-stat,
-.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4) > * > .ar-stat:only-child {
+.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4) > * > .ar-stat:only-child,
+.layout-compare > .ar-body > .ar-stat,
+.layout-compare > .ar-body > * > .ar-stat:only-child,
+.layout-compare > .ar-body > * > :only-child > .ar-stat:only-child {
   grid-template-rows: subgrid; grid-row: span 4; row-gap: 0;
   margin-bottom: 0;
 }

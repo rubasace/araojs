@@ -43,7 +43,8 @@ const pillars = [
 
 | The slide is | Its layout |
 |---|---|
-| two sides, side by side (before and after, text and code) | `split`; uneven: `columns="2fr 1fr"` |
+| two sides, side by side (text and code, pros and cons) | `split`; uneven: `columns="2fr 1fr"` |
+| options to choose between, side by side (build or buy, A, B or C); a before and an after | `compare`; the pick said in it (a `.card.accent` option, a `span.badge.accent` over its name or pinned on the card), `marker="'vs'"` (`'→'` for before and after), `look="panels"`, `align="start"` |
 | blocks in rows: features, pillars, a team, logos, cards | `grid`; `columns`, `rows`, `cards`, `icon-size`, `align`, `text-size` |
 | columns of text | `Slide.top(layout="grid" align="start" text-size="1em")` |
 | a picture beside the text | `image-left`, `image-right` |
@@ -156,6 +157,7 @@ Deck
 | Size | `grow`, `text-sm`, `text-lg`, `text-xl` |
 | Colour and marks | `accent`, `muted`, `highlight`, `upper`, `visually-hidden` (read by a screen reader, not seen) |
 | Tables | on a `table`: `compact`, `elevated`, `num`, `highlight-1` … `highlight-6`; on a row or a cell: `highlight`, `num`, `yes`, `no`, `partial` ([Tables](slides-and-layouts.md#tables)) |
+| Pros and cons | `pros`, `cons` (on a `ul`: a check, a cross before each item; a heading or an `aria-label` says which) |
 
 Each one, and the classes of a `Slide` itself (`top`, `middle`, `center`, `bottom`,
 `no-footer`, `with-footer`): [Utility classes](../reference/components.md#utility-classes).

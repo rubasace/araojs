@@ -146,7 +146,7 @@ quote (project, src/layouts/quote.css)
 
 After the layouts, a block per group of utility classes (`Placement`, `Alignment`, `Cards`,
 `Badges`, `Elevation`, `Rules`, `Spacing`, `Timelines`, `Processes`, `Size`, `Colour and marks`,
-`Tables`, `On a Slide`): what they do, an example, and each class described. They are the
+`Tables`, `Pros and cons`, `On a Slide`): what they do, an example, and each class described. They are the
 library's, read from the doc comments of its stylesheet (`src/styles/utilities.css` in the
 package); a project adds none.
 

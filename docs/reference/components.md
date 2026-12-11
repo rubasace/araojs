@@ -157,6 +157,7 @@ file of the same name replaces it.
 | `section` | everything centred both ways, on `--ar-accent` in `--ar-accent-fg` (the title, its subtitle, the footer, an [`Agenda`](#agenda) and a table's marks and highlight too; `.muted` text that colour at 85 %; cards and badges in that colour where they would be in the accent); its title (an `h1`) at 1.4x `--ar-title`; no footer | default, `#title` |
 | `split` | the header across the top, then the body's two children side by side, its two sides, filling the rest; a side may start with an `h3` (after a badge or two), its heading (`columns="2fr 1fr"`, `gap`, `divider="2px solid …"`; default `1fr 1fr`, no divider) | default, `#title` |
 | `grid` | each child of the body a block (a leading `Icon`/`Img`/`img`/`svg` at one size, an `h3`, a muted `p`), in rows balanced by their count (1-3 in a row, 4: 2+2, 5: 3+2, 6: 3+3, 7: 4+3, 8: 4+4, 9: 3+3+3, 10: 5+5, 11: 4+4+3, 12: 4x3, 13 and more at `max-columns`), the last one centred; the more blocks, the smaller their pictures, padding, gap and text (from 9, 11, 12 and 16 blocks), so that up to 20 fit, each a title and a one-line description; a block's parts found at any depth in it (`columns`, `rows`, `max-columns`, `gap`, `align`, `cards`, `icon-size`, `text-size`) | default, `#title` |
+| `compare` | each child of the body an option, the `h3` it starts with (after a `.badge` or two, if any) its name, side by side in a column each, as tall as the tallest, from the top, a faint line between two (with three or more written, revealed or not, their text a step smaller); its content centred across (a list a block in the middle, its items at their start; a table or a card in its own alignment), `align="start"` at its start (one option: `style="--ar-layout-compare-align: start"`); compare draws no box and no mark of its own: what is in an option keeps its own look, and the one to pick is said by what is in it, as anywhere (a `.card.accent` as the option, a `span.badge.accent` over its name, or a `.badge.pin` on a card's edge); an `h4` in an option a small heading; options that are `Stat`s or `StatCard`s share their rows; drawn left to right (`look`: `columns`, plain with a line between them, by default, or `panels`, each on a faint surface; `marker`, a sign in a disc of one size, centred on the gap and on the row of options, between two options shown, a CSS string, quotes written: `'vs'`, `'→'` an arrow; `columns`, `gap` (a length), `divider`, `accent`, `accent-fg`, `backdrop`, the marker's disc, its sign and its ring) | default, `#title` |
 | `quote` | a `blockquote` opened by a big mark, and its `cite` (small, muted), in the middle; also two `p` (`size`, `mark`, `mark-color`, `align`); the footer shown | default, `#title` |
 | `statement` | its title (an `h2`) huge in the accent, the rest small under it, in the middle; also a `p` first (`size`, `color`, `align`) | default, `#title` |
 | `overlay` | for a slide with a `Background`: the title and the text, in `--ar-on-image` (white by default), in one of nine places (`position`: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left` by default, `bottom`, `bottom-right`), their lines aligned to that side, over a scrim (`--ar-scrim`, black by default) that darkens the picture from there (`scrim`: `0` to `1`, default `.6`; `color`); on Firefox < 151 and Safari < 18 every position falls back to the bottom left | default, `#title` |
@@ -257,7 +258,7 @@ and a rule (Rules, below) with either:
 | `.accent` | on a card: the one that stands out: an edge (`--ar-card-accent-border`) and its heading in the card's accent (`--ar-card-accent`), and on a flat card a fill of it (`--ar-card-accent-bg`); its text keeps its colour |
 
 What is rounded inside a card (a card, a `Callout`, a table) takes the corners left inside it, the card's less
-its padding (never less than half of them), so that the two run alike.
+its padding (inside a `Callout` or a panel of `compare`, the same) (never less than half of them), so that the two run alike.
 
 **Badges**: a small label on a pill, in a heading, in text, in a table's cell, or straight in a
 card (there as wide as its words, at the start). Text set smaller than the text around it
@@ -411,6 +412,40 @@ On its rows and cells, and two more on the `table`:
 | `.highlight-1` … `.highlight-6` | on a table: that column highlighted, its header (in the accent) and its total included |
 | `.yes`, `.no`, `.partial` | on a cell: a check mark (`--ar-table-yes`), a cross (`--ar-table-no`), a half-filled circle (`--ar-table-partial`), before its words (`td.yes Yes`); drawn, not text, so the words are what a screen reader and the PDF's text get (in a `.visually-hidden` for the mark alone) |
 | `.accent`, `.muted` | on a row or a cell, its text, as anywhere |
+
+**Pros and cons**: on a list (a `ul`, an `ol` too), its browser's bullets replaced by a mark before
+each item, an em of its text, beside the item's first line.
+
+| Class | Effect |
+|---|---|
+| `.pros` | a check before each item, in `--ar-pros-color` (default `--ar-success`, the green of a success badge and of a Stat's good delta) |
+| `.cons` | a cross before each item, in `--ar-cons-color` (default `--ar-danger`, the red of a danger badge and of a Stat's bad delta) |
+
+- The mark is drawn, not written: a screen reader and the PDF's text have the items' words only,
+  so the list says what it is in words, in a heading before it (`h3 Pros`, a side of `split`'s
+  heading) or, where nothing on the slide says it, in its `aria-label`
+  (`ul.pros(aria-label="Pros")`: an option of `compare` holding both lists). Each item's words
+  carry its meaning.
+- Mixed with the text colour, the marks read on a light slide and on a dark one; on a `section`
+  slide, whose background is the accent, and on an `overlay` one, over a picture, they are its
+  text colour: the two shapes still tell them apart. A theme sets the two tokens
+  ([Theme tokens](theme-tokens.md#pros-and-cons)); one set on a list, or on an item, counts there.
+- Only the list's own items are marked: a list inside an item keeps its bullets. The mark sits in
+  its item's indent, so a list that is itself a side of `split` or an option of `compare` keeps
+  it inside the padding the layout gives it.
+
+```pug
+Slide(layout="split")
+  h2 Kubernetes, honestly
+  div
+    h3 Pros
+    ul.pros
+      li Scales by itself
+  div
+    h3 Cons
+    ul.cons
+      li A platform team to run it
+```
 
 **On a `Slide`** itself:
 
@@ -711,7 +746,8 @@ Slide(style="--ar-stat-delta-place: top-end")
   delta alone (`1.2`: a fifth larger than the label). `Slide.fit` and the scales shrink it with
   the rest of what they are on.
 - Stats side by side share their rows (CSS subgrid): in `.cols`, `.cols-2`, `.cols-3` and
-  `.cols-4` (a Stat, or a block that holds a Stat alone, a `.card` or a `StatCard`), each row is
+  `.cols-4` (a Stat, or a block that holds a Stat alone, a `.card` or a `StatCard`), and in the
+  options of `compare` (an option that is a Stat or a `StatCard`, or holds one alone), each row is
   as tall as its tallest part across them, so a label on two lines, or a delta or a caption one
   has and another has not, leaves the others level (and every card as tall as its neighbours).
   There the columns' rows have no gap between them: a row of Stats after the first is the gap
@@ -773,8 +809,8 @@ Slide
     StatCard.outlined(value="31" label="Services moved" delta="+12") Since March
 ```
 
-- Side by side, in columns, its Stat shares its rows with its neighbours' (above), and every card
-  is as tall as its neighbours.
+- Side by side, in columns or in `compare`, its Stat shares its rows with its neighbours' (above),
+  and every card is as tall as its neighbours.
 - Straight in the body of a `Slide.center`, it is as wide as its content, in the middle.
 - Its tokens: `--ar-stat-card-pad` ([Stat](theme-tokens.md#stat)) and a card's
   ([Cards and badges](theme-tokens.md#cards-and-badges)).

@@ -4,8 +4,9 @@
  * title, its subtitle, its footer, an `Agenda` and what a table draws in the accent (its marks, a
  * highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
  * badges on it are drawn in its text colour where they would be in the accent, and so are a
- * `Stat`'s delta and rule, a `Callout`'s colours (with no tint), and a timeline's or a process's
- * marks (a process's numbers in its background). Its title is an `h1` (an `h2` looks the same), a
+ * `Stat`'s delta and rule, a `Callout`'s colours (with no tint), a timeline's or a process's
+ * marks (a process's numbers in its background), and the checks and crosses of `ul.pros` and
+ * `ul.cons`. Its title is an `h1` (an `h2` looks the same), a
  * subtitle after it an `h2` or a plain `p`.
  * @example
  * Slide(layout="section")
@@ -65,6 +66,11 @@
   --ar-timeline-color: var(--_ar-section-fg);
   --ar-process-color: var(--_ar-section-fg);
   --ar-process-number-color: var(--_ar-section-bg);
+  /* a ul.pros or a ul.cons on it (utilities.css): its green checks and red crosses would not read
+     on the accent, so they are its text colour, the two shapes telling them apart (a theme still
+     sets them for .layout-section) */
+  --ar-pros-color: currentColor;
+  --ar-cons-color: currentColor;
   /* an Agenda on it (one on each section shows that section as current) takes its text colour
      too: the accent it is drawn in elsewhere is the section's background. The current part bold,
      the parts already given that colour made lighter, their numbers with them (80 %: at least

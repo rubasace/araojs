@@ -48,7 +48,7 @@ src/
                     lists them), base.css (page, viewport, steps); every component brings its own
                     CSS in its .vue file
 themes/             the built-in themes, one CSS file each, named as the theme (meridian.css, the one a deck that lists none wears; base.css names the defaults): the library's theme source (both always load; arao({ builtinThemes }) says which others do)
-layouts/            the slide layouts, one CSS file each, named as the layout (cover, section, split, grid, quote, statement, overlay, caption, image-left, image-right): Slide has no code for any of them; a project's src/layouts adds or replaces some
+layouts/            the slide layouts, one CSS file each, named as the layout (cover, section, split, grid, compare, quote, statement, overlay, caption, image-left, image-right): Slide has no code for any of them; a project's src/layouts adds or replaces some
 vite/               the Vite plugin (araojs/vite; icons.js resolves the icons; callout-types.js
                     names a Callout's types and their icons, for Callout.vue and for the plugin,
                     which always builds those in; layout-docs.js and class-docs.js read the

@@ -31,9 +31,9 @@ layout at once.
 | `--ar-muted` | `#5b6b7b` | secondary text (`.muted`, slide number, footer); on a `section`, its text colour at 85 %, on an `overlay` at 80 % (each layout sets it: their backgrounds are not `--ar-bg`) |
 | `--ar-accent` | `#2a7de1` | `h2`, cover bar, section background (their layouts' defaults), progress, highlights |
 | `--ar-accent-fg` | `#fff` | text on accent (section slides) |
-| `--ar-success` | a green (`#1f7a4d`) at 68 % mixed with the text colour | good news: a `success` badge, a `tip` Callout; dark on a light slide, light on a dark one |
+| `--ar-success` | a green (`#1f7a4d`) at 68 % mixed with the text colour | good news: a `success` badge, a `tip` Callout, a Stat's good delta, a pro's check (`ul.pros`); dark on a light slide, light on a dark one |
 | `--ar-warning` | an amber (`#b86e00`) at 68 % mixed with the text colour | a caution: a `warning` badge, a `warning` Callout |
-| `--ar-danger` | a red (`#c0282d`) at 68 % mixed with the text colour | bad news: a `danger` badge, a `danger` Callout |
+| `--ar-danger` | a red (`#c0282d`) at 68 % mixed with the text colour | bad news: a `danger` badge, a `danger` Callout, a Stat's bad delta, a con's cross (`ul.cons`) |
 | `--ar-on-image` | `#fff` | text over a picture: an `overlay` slide's text, its title and its footer (its layout's `color` default) |
 | `--ar-scrim` | `#000` | the shade laid over a picture to keep the text on it legible: the colour of `overlay`'s scrim, which the layout's `scrim` makes stronger or weaker |
 | `--ar-letterbox` | `#1b2a3a` | around the canvas when the window shape differs |
@@ -57,8 +57,8 @@ layout at once.
 | `--ar-radius` | `4px` | the theme's corner radius: the three steps below are made of it ([Corners](../guide/themes.md#corners)) |
 | `--ar-radius-sm` | half `--ar-radius` | the small step: the marker behind `.highlight` text |
 | `--ar-radius-md` | `--ar-radius` | the middle step: a `Callout` (`--ar-callout-radius`), `Img rounded`, the missing-picture box, `grid`'s cards |
-| `--ar-radius-lg` | twice `--ar-radius` | the large step: a card (`--ar-card-radius`; a `StatCard` too), a table (`--ar-table-radius`) |
-| `--ar-radius-pill` | `999px` | the step of what is always round, whatever its size: a badge (`--ar-badge-radius`), a badge's dot, a timeline's dots, a rule's ends, a Stat's delta (terminal squares them: `0px`) |
+| `--ar-radius-lg` | twice `--ar-radius` | the large step: a card (`--ar-card-radius`; a `StatCard` too), a table (`--ar-table-radius`), `compare`'s panels (`look="panels"`) |
+| `--ar-radius-pill` | `999px` | the step of what is always round, whatever its size: a badge (`--ar-badge-radius`), a badge's dot, a timeline's dots, a rule's ends, a Stat's delta, `compare`'s marker (terminal squares them: `0px`) |
 | `--ar-gap-sm` / `-md` / `-lg` | `24px` / `48px` / `80px` | `.gap-sm`, `.gap`, `.gap-lg`; `md` is the gap of `.cols`, `.rows`, `.stack` and `.row`; `lg` between `split`'s sides; `sm` between `grid`'s blocks and the footer's children |
 
 Inside what `Slide.fit` and the scales shrink (the body of a slide with `.fit` or a `.scale-*`, a
@@ -222,6 +222,15 @@ draws with, are the tokens above or proportions of them, never literals
 | `--ar-layout-grid-cards` | `cards` | `none` | each block's background, making it a card (a colour, a gradient) |
 | `--ar-layout-grid-icon-size` | `icon-size` | `3em` (`2em` from 9 blocks, `1.75em` from 11, `1.5em` from 12, `1.2em` from 16) | the size of a block's leading picture or icon |
 | `--ar-layout-grid-text-size` | `text-size` | `--ar-text-small` (x .9 from 11 blocks, x .82 from 12, x .72 from 16, the `h3` too) | the size of a block's text, its `p`; `1em` keeps the slide's (columns of text); given, it stays as given |
+| `--ar-layout-compare-look` | `look` | `columns` | how the options are drawn: `columns`, plain columns with a line between them (any other value too), or `panels`, each on a faint surface (the text colour at 6 %, corners `--ar-radius-lg`) |
+| `--ar-layout-compare-columns` | `columns` | one equal column per option | the options' widths, left to right, as CSS grid columns |
+| `--ar-layout-compare-gap` | `gap` | 1.5 times `--ar-gap-lg`, room for the marker on the line (`--ar-gap-lg` in `panels`) | the space between them, a length (not a percentage: the marker and the line, placed from an option, would read it as a share of the option's width) |
+| `--ar-layout-compare-divider` | `divider` | `.05em solid` the text colour at 22 % | in `columns`, the line between them, as a CSS border; `none` for none |
+| `--ar-layout-compare-align` | `align` | `center` | an option's content across: `center` (a list a block in the middle, its items at their start; a table or a card in its own alignment) or `start`; one option's own in its `style` |
+| `--ar-layout-compare-marker` | `marker` | `none` | a sign in a disc of one size between two options, centred on the gap and on the row of options, a CSS string, quotes written (`marker="'vs'"`; `'→'` an arrow, drawn in CSS; `marker="vs"` is no string, and draws nothing); one line, never wrapped: two or three letters |
+| `--ar-layout-compare-accent` | `accent` | `--ar-accent` | the marker's disc |
+| `--ar-layout-compare-accent-fg` | `accent-fg` | `--ar-accent-fg` (`aurora`: its `--ar-bg`) | the marker's sign, on the disc |
+| `--ar-layout-compare-backdrop` | `backdrop` | `--ar-bg` | the ring that parts the marker from the line and the panels; over a `Background` picture, a colour of it, or `transparent` |
 | `--ar-layout-quote-size` | `size` | 0.8x `--ar-title` | the quote's size |
 | `--ar-layout-quote-mark` | `mark` | `'“'` | the decorative mark, a CSS string (quotes written: `mark="'«'"`) |
 | `--ar-layout-quote-mark-color` | `mark-color` | `--ar-accent` | its colour |
@@ -301,6 +310,29 @@ in a theme, at the project's `:root`, on one slide or on the list itself, in its
   --ar-timeline-dot-size: .7em;
   --ar-process-chevron-shade: none;    /* flat arrows */
   --ar-process-chevron-gap: .2;
+}
+```
+
+## Pros and cons
+
+The marks of the [utility classes](components.md#utility-classes) `.pros` and `.cons`. By default
+the status colours (`--ar-success`, `--ar-danger`: [Colours and type](#colours-and-type)), the
+same pair a success or danger badge and a `Stat`'s delta use: a colour mixed with the text colour
+(`currentColor`, where the mark is drawn), so the same green or red is darker on a light slide and
+lighter on a dark one. On a `section` slide, whose background is the accent, and on an `overlay`
+one, over a picture, the layout sets both to its text colour (change them for `.layout-section` or
+`.layout-overlay`, as `--ar-title-color`). Set them in a theme, at the project's `:root`, on one
+slide, or on the list.
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-pros-color` | `--ar-success` (the text colour on a section or an overlay) | a pro's check |
+| `--ar-cons-color` | `--ar-danger` (the text colour on a section or an overlay) | a con's cross |
+
+```css
+[data-theme="venue"] {
+  --ar-pros-color: var(--ar-accent);
+  --ar-cons-color: var(--ar-muted);
 }
 ```
 
