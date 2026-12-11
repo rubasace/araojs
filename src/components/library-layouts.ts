@@ -109,7 +109,7 @@ export interface LibraryLayouts {
   /**
    * Options side by side, to choose between: two to four, each headed by its name.
    *
-   * Each child of the body is an option: the `h3` it starts with its name (after a `.badge` or a
+   * Each child of the body is an option: the `h3` it starts with its name (after a `Badge` or a
    * `.kicker`, if it has one: a kicker is a line over the name), then what it is (a `p`, a list;
    * `ul.pros` and `ul.cons` for what speaks for it and against it, an `h4` before a list a small
    * heading of its own). One column each, as tall as the
@@ -117,16 +117,16 @@ export interface LibraryLayouts {
    * two; with three or more, their text is a step smaller (every option written counts, revealed or
    * not: the size stays the same from step to step). An option's content runs from its top, centred
    * across (`align="start"` puts it at its start): its text centred, a list a block in the middle
-   * with its items at their start, a table and a card as wide as the option, each in its own
+   * with its items at their start, a table and a `Card` as wide as the option, each in its own
    * alignment. Compare draws no box and no mark of its own: what is in an option keeps its own look
-   * (a card, a `StatCard`, a `Callout`, a table), and the one to pick is said by what is in it, as
-   * anywhere: a `.card.accent` as the option, a `span.badge.accent` over its name (on the card's
-   * edge: `.badge.pin`), in words of the talk's language. Between two options, `marker` draws a
+   * (a `Card`, a `StatCard`, a `Callout`, a table), and the one to pick is said by what is in it,
+   * as anywhere: a `Card(tone="accent")` as the option, a `Badge(tone="accent")` over its name (on
+   * the card's edge: `Badge(pin)`), in words of the talk's language. Between two options, `marker` draws a
    * sign in a disc of one size, centred on the gap and on the row of options, whatever their
    * heights and the theme's font: a CSS string, its quotes inside the attribute's (`marker="'vs'"`;
    * `marker="vs"` is no string, draws nothing, and warns in development), short (two or three
    * letters, on one line: it never wraps); `'→'` draws an arrow, for a before and an after, on every pair with three. An
-   * option that is itself a rule (`.card.rule-start`, `StatCard.rule-top`) has no marker before it:
+   * option that is itself a rule (`Card.rule-start`, `StatCard.rule-top`) has no marker before it:
    * the rule takes its place (a `div` around the card has both).
    * Options that are `Stat`s or `StatCard`s (or hold one alone) share their rows: their figures on
    * one line, their labels on the next, then their deltas and captions, so that a line one has and
@@ -167,8 +167,8 @@ export interface LibraryLayouts {
    *       li Fits our process
    *     ul.cons(aria-label="Cons")
    *       li Six months to a first release
-   *   .card.accent(v-step="2")
-   *     span.badge.accent.pin Recommended
+   *   Card(tone="accent" v-step="2")
+   *     Badge(tone="accent" pin) Recommended
    *     h3 Buy
    *     ul.pros(aria-label="Pros")
    *       li Live next quarter
@@ -180,7 +180,7 @@ export interface LibraryLayouts {
     /**
      * Options side by side, to choose between: two to four, each headed by its name.
      *
-     * Each child of the body is an option: the `h3` it starts with its name (after a `.badge` or a
+     * Each child of the body is an option: the `h3` it starts with its name (after a `Badge` or a
      * `.kicker`, if it has one: a kicker is a line over the name), then what it is (a `p`, a list;
      * `ul.pros` and `ul.cons` for what speaks for it and against it, an `h4` before a list a small
      * heading of its own). One column each, as tall as the
@@ -188,16 +188,16 @@ export interface LibraryLayouts {
      * two; with three or more, their text is a step smaller (every option written counts, revealed or
      * not: the size stays the same from step to step). An option's content runs from its top, centred
      * across (`align="start"` puts it at its start): its text centred, a list a block in the middle
-     * with its items at their start, a table and a card as wide as the option, each in its own
+     * with its items at their start, a table and a `Card` as wide as the option, each in its own
      * alignment. Compare draws no box and no mark of its own: what is in an option keeps its own look
-     * (a card, a `StatCard`, a `Callout`, a table), and the one to pick is said by what is in it, as
-     * anywhere: a `.card.accent` as the option, a `span.badge.accent` over its name (on the card's
-     * edge: `.badge.pin`), in words of the talk's language. Between two options, `marker` draws a
+     * (a `Card`, a `StatCard`, a `Callout`, a table), and the one to pick is said by what is in it,
+     * as anywhere: a `Card(tone="accent")` as the option, a `Badge(tone="accent")` over its name (on
+     * the card's edge: `Badge(pin)`), in words of the talk's language. Between two options, `marker` draws a
      * sign in a disc of one size, centred on the gap and on the row of options, whatever their
      * heights and the theme's font: a CSS string, its quotes inside the attribute's (`marker="'vs'"`;
      * `marker="vs"` is no string, draws nothing, and warns in development), short (two or three
      * letters, on one line: it never wraps); `'→'` draws an arrow, for a before and an after, on every pair with three. An
-     * option that is itself a rule (`.card.rule-start`, `StatCard.rule-top`) has no marker before it:
+     * option that is itself a rule (`Card.rule-start`, `StatCard.rule-top`) has no marker before it:
      * the rule takes its place (a `div` around the card has both).
      * Options that are `Stat`s or `StatCard`s (or hold one alone) share their rows: their figures on
      * one line, their labels on the next, then their deltas and captions, so that a line one has and
@@ -238,8 +238,8 @@ export interface LibraryLayouts {
      *       li Fits our process
      *     ul.cons(aria-label="Cons")
      *       li Six months to a first release
-     *   .card.accent(v-step="2")
-     *     span.badge.accent.pin Recommended
+     *   Card(tone="accent" v-step="2")
+     *     Badge(tone="accent" pin) Recommended
      *     h3 Buy
      *     ul.pros(aria-label="Pros")
      *       li Live next quarter

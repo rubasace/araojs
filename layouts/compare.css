@@ -1,6 +1,6 @@
 /**
  * Options side by side, to choose between: two to four, each headed by its name.
- * Each child of the body is an option: the `h3` it starts with its name (after a `.badge` or a
+ * Each child of the body is an option: the `h3` it starts with its name (after a `Badge` or a
  * `.kicker`, if it has one: a kicker is a line over the name), then what it is (a `p`, a list;
  * `ul.pros` and `ul.cons` for what speaks for it and against it, an `h4` before a list a small
  * heading of its own). One column each, as tall as the
@@ -8,16 +8,16 @@
  * two; with three or more, their text is a step smaller (every option written counts, revealed or
  * not: the size stays the same from step to step). An option's content runs from its top, centred
  * across (`align="start"` puts it at its start): its text centred, a list a block in the middle
- * with its items at their start, a table and a card as wide as the option, each in its own
+ * with its items at their start, a table and a `Card` as wide as the option, each in its own
  * alignment. Compare draws no box and no mark of its own: what is in an option keeps its own look
- * (a card, a `StatCard`, a `Callout`, a table), and the one to pick is said by what is in it, as
- * anywhere: a `.card.accent` as the option, a `span.badge.accent` over its name (on the card's
- * edge: `.badge.pin`), in words of the talk's language. Between two options, `marker` draws a
+ * (a `Card`, a `StatCard`, a `Callout`, a table), and the one to pick is said by what is in it,
+ * as anywhere: a `Card(tone="accent")` as the option, a `Badge(tone="accent")` over its name (on
+ * the card's edge: `Badge(pin)`), in words of the talk's language. Between two options, `marker` draws a
  * sign in a disc of one size, centred on the gap and on the row of options, whatever their
  * heights and the theme's font: a CSS string, its quotes inside the attribute's (`marker="'vs'"`;
  * `marker="vs"` is no string, draws nothing, and warns in development), short (two or three
  * letters, on one line: it never wraps); `'→'` draws an arrow, for a before and an after, on every pair with three. An
- * option that is itself a rule (`.card.rule-start`, `StatCard.rule-top`) has no marker before it:
+ * option that is itself a rule (`Card.rule-start`, `StatCard.rule-top`) has no marker before it:
  * the rule takes its place (a `div` around the card has both).
  * Options that are `Stat`s or `StatCard`s (or hold one alone) share their rows: their figures on
  * one line, their labels on the next, then their deltas and captions, so that a line one has and
@@ -35,8 +35,8 @@
  *       li Fits our process
  *     ul.cons(aria-label="Cons")
  *       li Six months to a first release
- *   .card.accent(v-step="2")
- *     span.badge.accent.pin Recommended
+ *   Card(tone="accent" v-step="2")
+ *     Badge(tone="accent" pin) Recommended
  *     h3 Buy
  *     ul.pros(aria-label="Pros")
  *       li Live next quarter
@@ -94,7 +94,7 @@
    make it shorter than the row) and no border (border-width 0, which its pseudo-elements inherit, rather than the
    initial medium a border-style of none leaves to inherit): its padding box (what the marker and
    the line are placed in) is then its whole box, the row's height and its left edge. An option
-   that brings a border of its own (a card's, !important: utilities.css, Cards) is measured from it by the marker and the line,
+   that brings a border of its own (a card's, !important: Card.vue) is measured from it by the marker and the line,
    which take its width as room of their own (inherit: below).
    Left to right, physical left, as split's divider. Slide.fit and the scales shrink it whole (styles/utilities.css): its sizes in em
    with the text, its name from --ar-title, and its gap worked out on the slide at full size, both
@@ -159,21 +159,21 @@
    its own alignment in its cells, as a card does in its box: an option that is a card is not
    aligned (its content at its start, as a card's is), and a card in one is put back at its start
    (of no specificity, so that a class on the card, .center, says otherwise) */
-.layout-compare > .ar-body > :not([hidden], .card) { text-align: var(--_ar-compare-align); }
-.layout-compare > .ar-body > :not([hidden], .card) > :is(ul, ol) { align-self: var(--_ar-compare-align); max-width: 100%; text-align: start; }
-.layout-compare > .ar-body > :not([hidden], .card) > table { text-align: start; }
-/* a badge straight in an option (over its name: span.badge.accent Recommended) where its content
-   is across, a little apart from what follows (in an option that is a card, the card's: Cards) */
-.layout-compare > .ar-body > :not([hidden], .card) > .badge { align-self: var(--_ar-compare-align); }
-:where(.layout-compare > .ar-body > :not([hidden], .card) > .badge:not(:last-child)) { margin-bottom: .6em; }
-:where(.layout-compare > .ar-body > :not([hidden]) > .card) { text-align: start; }
+.layout-compare > .ar-body > :not([hidden], .ar-card) { text-align: var(--_ar-compare-align); }
+.layout-compare > .ar-body > :not([hidden], .ar-card) > :is(ul, ol) { align-self: var(--_ar-compare-align); max-width: 100%; text-align: start; }
+.layout-compare > .ar-body > :not([hidden], .ar-card) > table { text-align: start; }
+/* a Badge straight in an option (over its name: Badge(tone="accent") Recommended) where its
+   content is across, a little apart from what follows (in an option that is a Card, the card's) */
+.layout-compare > .ar-body > :not([hidden], .ar-card) > .ar-badge { align-self: var(--_ar-compare-align); }
+:where(.layout-compare > .ar-body > :not([hidden], .ar-card) > .ar-badge:not(:last-child, .ar-badge-pin)) { margin-bottom: .6em; }
+:where(.layout-compare > .ar-body > :not([hidden]) > .ar-card) { text-align: start; }
 
-/* its name: the h3 it starts with, after a .badge or two and a .kicker (styles/modifiers/kicker.css) if it has
+/* its name: the h3 it starts with, after a Badge or two and a .kicker (styles/modifiers/kicker.css) if it has
    them (an h3 after a plain p is a heading of its text); an h4 a small
    heading inside it (Pros, Cons), a label (--ar-label-size, -case, -tracking, -weight and
    -color: tokens.css); its lists closer to the text than the slide's are; no margin before its
    first line or after its last */
-.layout-compare > .ar-body > :not([hidden]) > h3:nth-child(1 of :not(.badge, .kicker)) {
+.layout-compare > .ar-body > :not([hidden]) > h3:nth-child(1 of :not(.ar-badge, .kicker)) {
   margin: 0 0 .4em;
   font-size: calc(var(--ar-title) * .5);
   line-height: 1.15;
@@ -346,7 +346,7 @@
    Corners inside its corners: what is rounded inside a panel (a card, a StatCard, a Callout, a
    table) takes the corners left inside it, the panel's less its padding at the sides (never less
    than half its own: tokens.css), worked out on it, in its em (registered: a length), and set on
-   its children as --_ar-radius-in, which their content inherits (utilities.css, Cards). Not an
+   its children as --_ar-radius-in, which their content inherits (Card.vue). Not an
    option that is a card, which gives its own; nor in columns, which have no corners */
 @property --_ar-compare-inner { syntax: '<length>'; inherits: true; initial-value: 0; }
 @container style(--ar-layout-compare-look: panels) {
@@ -361,6 +361,6 @@
   .layout-compare > .ar-body > :not([hidden]) {
     --_ar-compare-inner: max(var(--_ar-compare-radius) - var(--_ar-compare-pad-x) * 1em, var(--_ar-compare-radius) * .5);
   }
-  .layout-compare > .ar-body > :not([hidden], .card) > * { --_ar-radius-in: var(--_ar-compare-inner); }
+  .layout-compare > .ar-body > :not([hidden], .ar-card) > * { --_ar-radius-in: var(--_ar-compare-inner); }
   .layout-compare > .ar-body > :nth-child(n + 2 of :not([hidden], .ar-step-collapsed))::after { content: none; }
 }

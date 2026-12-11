@@ -111,9 +111,10 @@ function lines(rects: DOMRectList, line: number, em: number): Box | null {
   return out
 }
 
-// an element for a message: its tag and its first class of its own (div.card), not the engine's
+// an element for a message: its tag and its first class of its own (div.cols-3), else the
+// engine's that names it (div.ar-card: a Card; span.ar-badge), never a step's state (ar-step-…)
 export function named(el: Element) {
-  const own = [...el.classList].find((c) => !c.startsWith('ar-'))
+  const own = [...el.classList].find((c) => !c.startsWith('ar-')) ?? [...el.classList].find((c) => !c.startsWith('ar-step'))
   return own ? `${el.localName}.${own}` : el.localName
 }
 

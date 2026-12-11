@@ -25,7 +25,7 @@
  * on the kicker's parent: a theme, the project's `:root`, a slide or a block around it); a class
  * on one kicker names its own, whatever the theme says (`kicker-line`, `kicker-pill`,
  * `kicker-plain`). The line and the pill are drawn, and say nothing: the words alone say what it
- * is. A badge in a kicker is drawn at the kicker's size (`p.kicker.kicker-plain: span.badge.success
+ * is. A badge in a kicker is drawn at the kicker's size (`p.kicker.kicker-plain: Badge(tone="success")
  * Shipped`, a pill of another tone). It is meant for one line: where one wraps, the layout lint
  * says so (it joins NOWRAP, src/core/lint.ts).
  * @example
@@ -68,7 +68,7 @@
    default, match-parent, as the slide's text, as the title) */
 .ar-slide > .ar-header > .kicker { text-align: var(--ar-title-align); }
 /* a badge in it: at its size, not a size smaller as in other text */
-.ar-slide .kicker > .badge { font-size: 1em !important; }
+.ar-slide .kicker > .ar-badge { font-size: 1em !important; }
 
 /* The looks. Which one: a class on the kicker (kicker-line, kicker-pill, kicker-plain), else
    --ar-kicker-look, a keyword read with a container style query (on the kicker's parent for the
@@ -98,7 +98,7 @@
    12 %, so that a muted kicker is on a muted pill, and one in a section's header on a tint of the
    section's text), round (the pill step), as wide as its words (a block as wide as its content,
    so that its gap under it still applies), never wider than its container. Its words in its
-   middle whatever the font, as a badge's (utilities.css, Badges): its line trimmed to its
+   middle whatever the font, as a badge's (Badge.vue): its line trimmed to its
    capitals' height (text-box), the padding the same above and below; a browser without text-box
    gets a line as tall as its capitals. Twice: for the class, and for the theme's look */
 .ar-slide .kicker.kicker-pill {

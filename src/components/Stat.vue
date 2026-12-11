@@ -1,7 +1,7 @@
 <!-- A key figure: a number set big, what it is under it, and how it changed. One block, in any
      slide; a row of them in columns (.cols, .cols-3: the figures and the labels on one line), as
      the blocks of a grid, on a side of split, alone in a centred slide. It never draws a box: on
-     a card, StatCard (StatCard.vue: a .card with a Stat in it), or a Stat in a .card.
+     a card, StatCard (StatCard.vue: a Card with a Stat in it), or a Stat in a Card.
        Stat(value="98.6%" label="Uptime" delta="+0.4 pt")
        Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down")
        StatCard(value="€1.2M" label="Saved this year") Finance, Q3 report
@@ -11,14 +11,18 @@
                          unit after it, smaller (ar-stat-unit). One line: data-ar-nowrap, so the
                          layout lint (core/lint.ts) says when it wraps
        ar-stat-label     what it is (label)
-       ar-stat-delta     how it changed (delta), a pill of its colour under the label (or where
-                         --ar-stat-delta-place, or the place prop, puts it), in a row of its own
-                         (ar-stat-delta-row): its text as written (the sign is what a
-                         screen reader and the PDF's text say), after a mark drawn in CSS
-                         (ar-stat-mark, aria-hidden: decorative) for its trend, ar-stat-up,
-                         ar-stat-down or ar-stat-flat on it; and its tone, ar-stat-good,
-                         ar-stat-bad or ar-stat-neutral, which is its colour
-       ar-stat-caption   the default slot: a source, a period, a footnote (small, muted)
+       ar-stat-delta     how it changed (delta): a Badge (Badge.vue), soft, under the label (or
+                         where --ar-stat-delta-place, or the place prop, puts it), in a row of its
+                         own (ar-stat-delta-row): its text as written (the sign is what a screen
+                         reader and the PDF's text say), after a mark drawn in CSS (ar-stat-mark,
+                         aria-hidden: decorative) for its trend, ar-stat-up, ar-stat-down or
+                         ar-stat-flat on it; and its tone, ar-stat-good, ar-stat-bad or
+                         ar-stat-neutral, the Badge's success, danger or neutral (in the Stat's
+                         own colours: --ar-stat-good, -bad, -neutral)
+       ar-stat-caption   the default slot: a source, a period, a footnote (small, muted). A
+                         pinned Badge in it pins to the surface around the Stat (its StatCard);
+                         a slot of pinned badges alone is no caption (no room, no margin): they
+                         are drawn straight in ar-stat-inner
      The trend is the delta's sign unless trend says (+ up; −, - or – down; ± flat; no sign, none);
      a delta given as a number is written with its sign (:delta="12" is +12; 0 has none). The tone
      follows from the trend and good: a trend the way good says is good, the other way bad; flat,
@@ -31,17 +35,18 @@
      layout lint says so: styles/modifiers/rule.css); a key figure on a surface is a StatCard
      (StatCard.rule-start). In development it warns about a trend, a good or a place it does not
      know, about a delta whose sign does not say its trend: none (the mark alone would show it, in
-     no text) or another one (+ or − with trend="flat" too), and about .card or .elevated on it (a
+     no text) or another one (+ or − with trend="flat" too), and about .elevated on it (it has no
      box: StatCard). -->
 <template>
   <div class="ar-stat" :style="place ? { '--ar-stat-delta-place': place } : undefined">
     <div class="ar-stat-inner">
       <div class="ar-stat-figure">
         <div class="ar-stat-value" data-ar-nowrap>{{ minus(text(value)) }}<span class="ar-stat-unit" v-if="unit">{{ unit }}</span></div>
-        <div class="ar-stat-delta-row" v-if="hasDelta"><span :class="['ar-stat-delta', `ar-stat-${tone}`, direction && `ar-stat-${direction}`]"><span class="ar-stat-mark" v-if="direction" aria-hidden="true"></span>{{ change }}</span></div>
+        <div class="ar-stat-delta-row" v-if="hasDelta"><Badge :tone="BADGE[tone]" :class="['ar-stat-delta', `ar-stat-${tone}`, direction && `ar-stat-${direction}`]"><span class="ar-stat-mark" v-if="direction" aria-hidden="true"></span>{{ change }}</Badge></div>
       </div>
       <div class="ar-stat-label" v-if="label">{{ label }}</div>
-      <div class="ar-stat-caption" v-if="$slots.default"><slot /></div>
+      <div class="ar-stat-caption" v-if="captioned()"><slot /></div>
+      <slot v-else />
     </div>
   </div>
 </template>
@@ -58,8 +63,10 @@ const warn = (message: string) => {
 </script>
 
 <script setup lang="ts">
-import { computed, normalizeClass, useAttrs, watchEffect } from 'vue'
+import { Comment, Fragment, Text, computed, normalizeClass, useAttrs, useSlots, watchEffect, type VNode } from 'vue'
+import Badge from './Badge.vue'
 import { statProps, type Trend } from './stat-props'
+import type { Tone } from './tone'
 
 defineOptions({ name: 'Stat' })
 
@@ -69,6 +76,21 @@ const PLACES: readonly string[] = ['below', 'top-end', 'bottom-end']
 
 const props = defineProps(statProps)
 const attrs = useAttrs()
+const slots = useSlots()
+
+// its tone, as the Badge's: good the success tone, bad danger, neutral neutral
+const BADGE: Record<'good' | 'bad' | 'neutral', Tone> = { good: 'success', bad: 'danger', neutral: 'neutral' }
+
+// whether its default slot has a caption: something but pinned Badges (which pin to the surface
+// around it, and take no room), comments (v-if) and blank text. Read in its render
+const pinOnly = (nodes: VNode[]): boolean => nodes.every((n) =>
+  n.type === Comment || (n.type === Text && !String(n.children ?? '').trim())
+  || (n.type === Fragment ? Array.isArray(n.children) && pinOnly(n.children as VNode[])
+    : n.type === Badge && n.props?.pin != null && n.props.pin !== false))
+const captioned = () => {
+  const nodes = slots.default?.()
+  return !!nodes && !pinOnly(nodes)
+}
 
 const text = (v: string | number | undefined) => (v == null ? '' : String(v))
 // a hyphen-minus starting it, before a figure (or a currency sign and a figure), is a minus sign,
@@ -107,10 +129,9 @@ if (import.meta.env.DEV) watchEffect(() => {
   if (!GOODS.includes(props.good)) warn(`${what}: good="${props.good}" is none of up, down, none: up is taken`)
   if (props.place != null && !PLACES.includes(props.place))
     warn(`${what}: place="${props.place}" is none of below, top-end, bottom-end: its delta is below`)
-  // a box on a Stat: it never draws one (StatCard is a .card with the Stat in it)
+  // a box on a Stat: it never draws one (StatCard is a Card with the Stat in it)
   const classes = normalizeClass(attrs.class).split(/\s+/)
-  if (classes.includes('card')) warn(`${what}: .card on a Stat: a Stat draws no box; StatCard is a card with the Stat in it (StatCard.rule-start, StatCard.outlined)`)
-  else if (classes.includes('elevated')) warn(`${what}: .elevated on a Stat raises nothing (it has no box): StatCard is a card, raised as every card is`)
+  if (classes.includes('elevated')) warn(`${what}: .elevated on a Stat raises nothing (it has no box): StatCard is a card, raised as every card is`)
   if (!hasDelta.value) return
   const t = trend.value
   const s = sign.value
@@ -204,39 +225,48 @@ if (import.meta.env.DEV) watchEffect(() => {
   color: var(--ar-stat-label-color);
   text-wrap: balance;
 }
-/* the delta: a pill of its tone's colour, tinted, its mark before its words, one piece (it never
-   breaks inside), at the label's size times --ar-stat-delta-size. Its row is one line as tall as
-   the pill, no room above or below it of its own, so the pill sits where the text is aligned: at
-   the start; centred in a centred slide; at the end in text aligned to the end. Its line is
-   trimmed to its capitals (text-box, as a badge's: utilities.css), so its words and its mark,
-   which are as tall as them, sit in its middle whatever the font, the same padding above and
-   below; a browser without text-box gets a line of 1cap. A figure and its unit a little closer
-   than words ("−42 ms": nearer a thin space) */
+/* the delta: a Badge (Badge.vue: its pill, its tint, its edge, its weight, its line trimmed to its
+   capitals, so that its words and its mark, which are as tall as them, sit in its middle whatever
+   the font), soft, in its tone (good success, bad danger, neutral neutral: the Stat's own colours,
+   below), its mark before its words, one piece (it never breaks inside). What a Stat sets over the
+   Badge's (more specific, and later: Stat comes after Badge, src/plugin.ts): its size, the label's
+   times --ar-stat-delta-size (not a label's size in the text around it), its padding, a little
+   narrower at its sides, its words as written (a theme's --ar-badge-case does not reach a delta's
+   unit), its figures of one width, a figure and its unit a little closer than words ("−42 ms":
+   nearer a thin space), its place. Its row is one line as tall as the pill, no room above or below
+   it of its own, so the pill sits where the text is aligned: at the start; centred in a centred
+   slide; at the end in text aligned to the end */
 .ar-slide .ar-stat-delta-row { line-height: 0; }
 /* the ratio registered as a number: a length written there (.8em, the old form) is no number,
    and is taken as its initial value, 1 (the label's size), not as an invalid font size */
 @property --ar-stat-delta-size { syntax: '<number>'; inherits: true; initial-value: 1; }
-.ar-slide .ar-stat-delta {
-  display: inline-block;
+.ar-slide .ar-badge.ar-stat-delta {
   vertical-align: top;
   margin-top: .5em;
   padding: .4em .46em;
-  border-radius: var(--ar-radius-pill);
-  background: color-mix(in srgb, currentColor 14%, transparent);
-  font-size: var(--_ar-stat-label);
-  font-size: calc(var(--_ar-stat-label) * var(--ar-stat-delta-size));
-  font-weight: 600;
+  font-size: var(--_ar-stat-label) !important;
+  font-size: calc(var(--_ar-stat-label) * var(--ar-stat-delta-size)) !important;
+  text-transform: none !important;
   font-variant-numeric: tabular-nums lining-nums;
   word-spacing: -.06em;
-  line-height: .7; line-height: 1cap;
   white-space: nowrap;
 }
-@supports (text-box: trim-both cap alphabetic) {
-  .ar-slide .ar-stat-delta { line-height: 1; text-box: trim-both cap alphabetic; }
+/* its tone in the Stat's own colours: --ar-stat-good, -bad, -neutral (tokens.css: each its tone's
+   colour unless set), and its tint, the tone's, or, where the Stat's colour is set, that colour at
+   12 %, so that the fill follows it (--_ar-stat-tint exists only there: its var() has no
+   fallback, so where the colour is unset it is invalid, and the fill falls back) */
+.ar-slide .ar-badge.ar-stat-good {
+  --_ar-stat-tint: color-mix(in srgb, var(--ar-stat-good) 12%, transparent);
+  --_ar-badge-tone: var(--_ar-stat-good); --_ar-badge-tone-tint: var(--_ar-stat-tint, var(--_ar-success-tint));
 }
-.ar-slide .ar-stat-good { color: var(--_ar-stat-good); }
-.ar-slide .ar-stat-bad { color: var(--_ar-stat-bad); }
-.ar-slide .ar-stat-neutral { color: var(--_ar-stat-neutral); }
+.ar-slide .ar-badge.ar-stat-bad {
+  --_ar-stat-tint: color-mix(in srgb, var(--ar-stat-bad) 12%, transparent);
+  --_ar-badge-tone: var(--_ar-stat-bad); --_ar-badge-tone-tint: var(--_ar-stat-tint, var(--_ar-danger-tint));
+}
+.ar-slide .ar-badge.ar-stat-neutral {
+  --_ar-stat-tint: color-mix(in srgb, var(--ar-stat-neutral) 12%, transparent);
+  --_ar-badge-tone: var(--_ar-stat-neutral); --_ar-badge-tone-tint: var(--_ar-stat-tint, var(--_ar-neutral-tint));
+}
 /* the mark, in the delta's colour, standing on its baseline and as tall as its capitals (the cap
    unit: the font's own, whatever the theme's), so it runs from the baseline to the top of its
    figures, as they do; close before them: a triangle up or down, a bar for flat. A browser
@@ -284,7 +314,7 @@ if (import.meta.env.DEV) watchEffect(() => {
 }
 
 /* Stats side by side share their rows: in columns (.cols, .cols-2, -3, -4) that hold a Stat, or
-   a block that holds one alone (a .card with a Stat in it), every child spans six rows of the
+   a block that holds one alone (a Card with a Stat in it), every child spans six rows of the
    columns, and a Stat, or the block that holds it, takes them as its own (grid-template-rows:
    subgrid): its parts each on its row of the columns. Each row is as tall as the tallest
    part in it across the row of Stats: one with a delta or a caption the others have not leaves

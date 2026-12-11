@@ -68,9 +68,9 @@
    divider (its edge is the line). Inside a div side, the divider is drawn as on any side */
 .layout-split > .ar-body > .ar-callout:nth-child(2n of :not([hidden])) { margin-left: 0; }
 /* a side's heading: an h3 its content starts with, after the badges and the kicker that may come
-   first (utilities.css: a card that is a side, span.badge.accent Recommended then its h3; a
-   p.kicker above it) */
-.layout-split > .ar-body > :not([hidden]) > h3:nth-child(1 of :not(.badge, .kicker)) {
+   first (a Card that is a side, Badge(tone="accent") Recommended then its h3; a p.kicker above
+   it) */
+.layout-split > .ar-body > :not([hidden]) > h3:nth-child(1 of :not(.ar-badge, .kicker)) {
   margin: 0 0 .5em;
   font-size: calc(var(--ar-title) * .45);
   line-height: 1.2;
