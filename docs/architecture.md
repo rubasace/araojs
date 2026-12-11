@@ -9,7 +9,7 @@ this: [the docs](index.md) are their manual, [the Arao skill](../skills/arao/) t
 |---|---|---|
 | `state/` | what there is | the deck, its stages, its slides, its theme and the talk's timer: reactive state, made by a `create…` and read by a `use…` (the pair shares a provide/inject key private to its file) |
 | `composables/` | effects | small internal composables, one per file, that tie the state to the browser: the URL, other windows, keys, touch, the mouse, fullscreen |
-| `core/` | the pure how | plain modules with no Vue component state: sync, exporter, flip, image, icons, overflow, lint, figures (a table's columns of figures, which `Slide` marks) |
+| `core/` | the pure how | plain modules with no Vue component state: sync, exporter, flip, image, icons, overflow, lint, figures (a table's columns of figures, which `Slide` marks), outline (the deck's slides grouped under its sections, from their kinds: what the jump list nests and the PDF's bookmarks follow) |
 | `views/` | full screens | what a window shows: the deck's `AudienceView`, `PresenterView` and `ExportView`, and `DeckSelectorView`, the list of decks `createDeckApp` shows at `/` |
 | `components/` | what deck authors write | `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`, `Stat`, `StatCard`, `Callout`; `internal/` holds the engine's own components, which no author names: `Stage` (the scaled canvas), `Controls`, `PresenterBar`, `Thumbnail` (a deck drawn as its cover) and `DeckCover` (a cover in the list); `directives/` holds `v-step` and `v-step-from` |
 | `addons/` | drawn over every slide | `ProgressBar`, `SlideNumber` |
@@ -68,6 +68,13 @@ Deck.vue ── createDeck(props) ── state/deck.ts: stage(s), fullscreen, UR
 `?export` wins over `?presenter`. Each `Stage` (components/internal/Stage.vue) draws the deck's default
 slot on the scaled canvas, so the presenter view mounts every slide twice. The presenter window
 listens to no mouse or touch of its own.
+
+The deck's sections are read from its slides' kinds in one place, `core/outline.ts`
+(`deckOutline(useDeck().slides)`): a slide of kind `section` and the slides of no kind after it,
+the others at the top. The controls' jump list nests by it, and the export reports it, each entry
+at its slide's first page, as `__araoReady.bookmarks`, which `arao export` writes into the PDF
+Chromium printed (`bin/pdf-outline.js`: an incremental update of the file, its document outline,
+the printed bytes untouched; a file it cannot read is written without one, with a warning).
 
 Thumbnail mode is not read from the URL: a `Deck` is a thumbnail when something above it called
 `provideThumbnail({ title })` (state/deck.ts). `DeckCover` does, once per card of the list, and

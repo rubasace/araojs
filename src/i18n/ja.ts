@@ -19,6 +19,8 @@ export default {
   untitled: '無題',
   noMatch: '該当なし',
   theme: 'テーマ',
+  kindCover: '表紙',
+  kindEnd: '終わり',
 
   presenterBlocked: 'ブラウザが発表者ウィンドウをブロックしました。',
   openItHere: 'ここで開く',

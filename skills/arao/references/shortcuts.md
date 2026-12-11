@@ -9,7 +9,7 @@ Full guide: `docs/guide/presenting.md`.
 | `→` `↓` `PageDown` `Space` `Enter` | next step, then next slide |
 | `←` `↑` `PageUp` `Backspace` | previous step |
 | `Home` / `End` | first slide / last step of the last slide |
-| `g` | toggle the jump menu (search slides by number or title) |
+| `g` | toggle the jump menu (the slides by section; search by number or title) |
 | `0`–`9`, then `Enter` | go to that slide, invisibly (reserved) |
 | `Esc` | close the open panel; clear a typed number (reserved) |
 | `t` | next theme |

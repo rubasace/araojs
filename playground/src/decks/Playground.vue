@@ -9,7 +9,8 @@ Deck
   template(#footer)
     span Arao · playground
 
-  //- what a slide is, its kind: cover, section, end (an Agenda lists the sections); each gives
+  //- what a slide is, its kind: cover, section, end (an Agenda lists the sections; the jump menu,
+  //- g, nests each section's slides under it, and so do the exported PDF's bookmarks); each gives
   //- it a layout (cover, section, cover), which layout= changes, the kind staying what it is
   Slide(kind="cover")
     .bar
@@ -526,6 +527,11 @@ Deck
     p The playground
     p Its doc block, its tokens and its parameters work as the library's do.
 
+  //- a third section: its slides, up to the end, are its own in the jump menu and the bookmarks
+  Slide(kind="section")
+    p.kicker Part 3
+    h1 Sequences and choices
+
   //- timelines and processes (Timeline, Process): where they stand, current, fixed, automatic
   //- from their items' v-step, or bound to the slide's step
   Slide
@@ -639,8 +645,9 @@ Deck
     h2 A body at 120%
     p Its text and its gaps a fifth larger; the title as it is.
 
-  //- the deck's end, drawn as a section (layout changes only the look: no Agenda lists it), and
-  //- the footer the section layout hides
+  //- the deck's end, drawn as a section (layout changes only the look: no Agenda lists it, and it
+  //- is in no section: the jump menu and the bookmarks list it at the top), and the footer the
+  //- section layout hides
   Slide(kind="end" layout="section" footer)
     h1 The end
 </template>

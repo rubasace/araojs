@@ -95,7 +95,10 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
 Do:
 - Say what a slide is with its `kind`: the opening slide `Slide(kind="cover")`, each section's
   divider `Slide(kind="section")`, the closing slide `Slide(kind="end")`; every other slide has
-  none. A `layout` changes only how it looks.
+  none. A `layout` changes only how it looks. The kinds are how the deck is navigated: the jump
+  menu (`g`) and the bookmarks of the PDF `arao export` writes nest each section's slides under
+  it (up to the next section, cover or end) and put the others at the top, so a talk in parts
+  should mark each part's first slide `kind="section"`.
 - Arrange the slide with a `layout` (the library's: `cover`, `section`, `split`, `grid`,
   `image-left`, `image-right`, `full`; each's HTML and parameters: `npx arao layouts`): two
   sides are `split`, blocks in rows (features, pillars, logos) are `grid`, columns of text

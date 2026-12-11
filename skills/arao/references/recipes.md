@@ -78,7 +78,10 @@ Slide(kind="section")                //- starts a section: what Agenda lists; dr
 ```
 Kind says what the slide is, layout how it looks: each kind draws with its layout unless the
 slide names another (`Slide(kind="section" layout="full")` still starts a section). A
-`Slide(layout="section")` with no kind is only the look: no `Agenda` lists it.
+`Slide(layout="section")` with no kind is only the look: no `Agenda` lists it. The slides after
+a section, up to the next section, cover or end, are its own: the jump menu (`g`) nests them
+under it, and so do the PDF's bookmarks (`arao export`); the others (before the first section,
+the cover, the end, after the end) are at the top.
 
 ## A kicker above a title (a part, a category, a step)
 ```pug

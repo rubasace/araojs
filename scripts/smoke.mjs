@@ -127,6 +127,14 @@
 //      section's text colour by the tokens the deck sets on it: a section recolours no component),
 //      and the p.muted (the section's own), at 3:1 at least against the section's background
 //      (not the --ar-bg the theme's --ar-muted is made for), measured on the pixels
+//   4h. the jump menu by sections, under both servers: on the sixth deck, its slides nested under
+//      their sections (OUTLINE_TREE: its first two slides, its end and the slide after the end at
+//      the top, a section with no slide, a slide that only looks like a section in the section
+//      before it), each section's list named by its title, the slide on screen the one marked
+//      current (aria-current="page"), its end tagged; filtered, a section that does not match is
+//      the heading of its slides that do and no item, ↓ goes past it to the next match and Enter
+//      goes there; on the playground's deck, its cover first and its end last, each tagged, its
+//      three sections with their slides, every slide once and in order
 //   5. useDeck()'s face, under the dev server, on the second deck: its slides, each with its
 //      layout and its kind (the cover's its kind's); frozen, its refs read-only all
 //      the way down, setTheme refuses a name the deck has not (one [arao] warning), and in the
@@ -203,9 +211,14 @@
 //                                      in the file itself) as many pages as its summary line says
 //                                      and as the walk counted steps (per step is the default), and
 //                                      a total line all the decks; the fifth deck's says IMPORTED;
-//                                      nothing said not to fit (DENSE's slides included)
+//                                      nothing said not to fit (DENSE's slides included); and its
+//                                      bookmarks (read from the file here): every slide once, in
+//                                      order, opening its first page (as the walk counted steps);
+//                                      the sixth deck's nested as OUTLINE_TREE says, the
+//                                      playground's top ones its cover, its first two slides, its
+//                                      three sections (each with slides under it) and its end
 //  11. <bin> export --deck <name> --per-slide   the one PDF (exports/<deck>-slides.pdf), with as
-//                                      many pages as slides
+//                                      many pages as slides, each slide's bookmark on its page
 //  12. <bin> export --url <a deck's URL>, against vite preview: a warning naming the base meant,
 //      then it fails on the deck printed (the page says which); --url <a URL under which the
 //      second deck opens>: fails on the deck printed, with no warning; both exit 1 and write
@@ -383,9 +396,12 @@ Deck(:themes="['${IMPORTED}', 'base']")
 // tokens, in their text colour, as the docs say (SECTION_AGENDA, in each one's style); after
 // them, an Agenda on a slide after the second section (done, current, upcoming), one whose current is forced by its title and one by its
 // place as Pug writes it (current="1", a string), one with :highlight="false" (no state); then
-// the third section; and last a slide that looks like a section (layout="section") and is none,
+// the third section; then a slide that looks like a section (layout="section") and is none,
 // with no kind: no Agenda lists it. A section is its kind, kind="section", whatever its look. Each
-// Agenda's states, in order, are OUTLINE_STATES. No theme listed: it offers every built-in one
+// Agenda's states, in order, are OUTLINE_STATES. And last its end (kind="end") and a backup slide
+// after it: the jump menu and the PDF's bookmarks have them at the top, in no section, as they
+// have its first two slides; its first section has no slide, its second four, its third the one
+// that only looks like a section (OUTLINE_TREE). No theme listed: it offers every built-in one
 const SECTION_AGENDA = '--ar-agenda-number-color: currentColor; --ar-agenda-current-color: currentColor; --ar-agenda-done-color: color-mix(in srgb, currentColor 80%, transparent); --ar-agenda-done-number-color: currentColor'
 const OUTLINE = ['Outline.vue', `<template lang="pug">
 Deck
@@ -421,8 +437,15 @@ Deck
     Agenda
   Slide(layout="section")
     h1 Questions?
+  Slide(kind="end")
+    h1 Thank you
+  Slide
+    h2 Backup numbers
 </template>
 `]
+// the outline's slides as the jump menu nests them, and the PDF's bookmarks too: each top entry by
+// its number and title, a section's slides in brackets (a section with none: [])
+const OUTLINE_TREE = '1 An outline first; 2 Written by hand; 3 Part one []; 4 Part two [5 Where we are, 6 Coming up, 7 Back to the start, 8 The plain list]; 9 Part three [10 Questions?]; 11 Thank you; 12 Backup numbers'
 const OUTLINE_ITEMS = 'Part one:upcoming, Part two:upcoming, Part three:upcoming'
 // the states of the outline's Agendas, in order ('-' for an item with none)
 const OUTLINE_STATES = [
@@ -1197,7 +1220,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
   }
 
   // opens a deck and walks it to its end; reports what it saw, and keeps its counts in walked
-  const walked = {} // deck → { slides, steps }, the last walk's
+  const walked = {} // deck → { slides, steps, each }, the last walk's (each: every slide's steps, in order)
   async function walk(base, deck, mode, query = '') {
     const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } })
     const page = await context.newPage()
@@ -1231,7 +1254,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       console.log(`  ${mode} /${deck}${query}: ${slides} slides, ended at ${at}; steps per slide ${per}`)
       if (slides && Object.keys(steps).length !== slides)
         complaints.push(`the walk visited ${Object.keys(steps).length} slides of ${slides}`)
-      if (!query) walked[deck] = { slides, steps: Object.values(steps).reduce((a, b) => a + b, 0) }
+      if (!query) walked[deck] = { slides, steps: Object.values(steps).reduce((a, b) => a + b, 0), each: Object.keys(steps).sort((a, b) => a - b).map((k) => steps[k]) }
     } finally {
       await context.close()
     }
@@ -1633,9 +1656,9 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`console ${m.type()}: ${m.text()}`))
     page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
     const TITLE = 'A slide in a component'
-    const SECTIONS = ['Layouts', 'Building blocks']
-    const STATES = ['upcoming upcoming', 'done current']
-    const KINDS = 'cover:layout-cover, section:layout-section, section:layout-section, end:layout-section'
+    const SECTIONS = ['Layouts', 'Building blocks', 'Sequences and choices']
+    const STATES = ['upcoming upcoming upcoming', 'done current upcoming']
+    const KINDS = 'cover:layout-cover, section:layout-section, section:layout-section, section:layout-section, end:layout-section'
     const open = async (path, ms = 500) => {
       await page.goto(new URL(path, base).href)
       await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
@@ -1777,6 +1800,90 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await page.context().close()
     }
     for (const c of complaints) fail(`${mode} slides of the deck: ${c}`)
+  }
+
+  // The jump menu by sections (Controls.vue, core/outline.ts), on the sixth deck at its slide 6:
+  // its slides nested under their sections as OUTLINE_TREE says (the first two and its end and
+  // backup slide at the top), each section's list named by the section's title (aria-labelledby),
+  // the slide on screen the one item marked current (aria-current="page"), its end tagged End and
+  // no other item tagged. Filtered ("back"): the slides that match, a section that does not match
+  // shown as their heading only (no item, no button), the first match selected; ↓ selects the next
+  // match, past the heading, and Enter goes to it. On the playground's deck: its cover tagged Cover
+  // first, its three sections, each with its slides, and its end tagged End last, every slide once
+  async function jumpMenu(base, mode) {
+    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
+    const complaints = []
+    page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`console ${m.type()}: ${m.text()}`))
+    page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    // the list as it stands: each top entry "n title" (its tag after a slash: "11 Thank you/End"),
+    // a section's slides in brackets; what is no item (a heading only) marked with a *; and what
+    // the list says of itself (its nested lists' names, its current items, its selected one)
+    const read = () => page.evaluate(() => {
+      const row = (el) => `${el.querySelector('.n')?.textContent.trim()} ${el.querySelector('.t')?.textContent.trim()}${el.querySelector('.ar-item-kind') ? `/${el.querySelector('.ar-item-kind').textContent.trim()}` : ''}${el.matches('button.ar-item') ? '' : '*'}`
+      const entries = [...document.querySelectorAll('.ar-slides .ar-outline > li')].map((li) => {
+        const head = row(li.querySelector(':scope > :is(.ar-item, .ar-group-label)'))
+        const kids = [...li.querySelectorAll(':scope > ul > li > .ar-item')].map(row)
+        return li.classList.contains('ar-group') ? `${head} [${kids.join(', ')}]` : head
+      })
+      const names = [...document.querySelectorAll('.ar-slides .ar-outline ul')].map((ul) => {
+        const title = ul.parentElement.querySelector(':scope > :is(.ar-item, .ar-group-label) .t')?.textContent.trim()
+        const named = document.getElementById(ul.getAttribute('aria-labelledby') ?? '')?.textContent.trim()
+        return named === title ? null : `the list of "${title}"'s slides is named "${named ?? ''}"`
+      }).filter(Boolean)
+      const current = [...document.querySelectorAll('.ar-slides [aria-current]')].map((el) => `${el.querySelector('.n')?.textContent.trim()}:${el.getAttribute('aria-current')}${el.classList.contains('current') ? '' : ' (not .current)'}`)
+      const marked = document.querySelectorAll('.ar-slides .ar-item.current').length
+      const sel = [...document.querySelectorAll('.ar-slides .ar-item.sel')].map((el) => el.querySelector('.n')?.textContent.trim())
+      const numbers = [...document.querySelectorAll('.ar-slides .ar-item .n')].map((n) => Number(n.textContent))
+      return { tree: entries.join('; '), names, current: current.join(' '), marked, sel: sel.join(' '), numbers }
+    })
+    const openList = async () => {
+      await page.keyboard.press('g')
+      await page.waitForSelector('.ar-slides .ar-item', { timeout: 5_000 }).catch(() => {})
+    }
+    try {
+      const outline = basename(OUTLINE[0], '.vue').toLowerCase()
+      await page.goto(new URL(`${outline}#/6/1`, base).href)
+      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+      await pause(500)
+      await openList()
+      let got = await read()
+      const tree = OUTLINE_TREE.replace('11 Thank you', '11 Thank you/End')
+      if (got.tree !== tree) complaints.push(`/${outline}: the jump menu lists ${got.tree || 'nothing'}, not ${tree}`)
+      complaints.push(...got.names.map((n) => `/${outline}: ${n}`))
+      if (got.current !== '6:page' || got.marked !== 1) complaints.push(`/${outline} at slide 6: the jump menu's current items are ${got.current || 'none'} (${got.marked} marked .current), not 6 alone (aria-current="page")`)
+      if (got.sel !== '6') complaints.push(`/${outline} at slide 6: the jump menu opens with ${got.sel || 'nothing'} selected, not 6`)
+      await page.keyboard.type('back')
+      await pause(200)
+      got = await read()
+      const filtered = '4 Part two* [7 Back to the start]; 12 Backup numbers'
+      if (got.tree !== filtered) complaints.push(`/${outline}: the jump menu filtered by "back" lists ${got.tree || 'nothing'}, not ${filtered} (* a heading, no item)`)
+      if (got.sel !== '7') complaints.push(`/${outline}: filtered by "back", ${got.sel || 'nothing'} is selected, not 7`)
+      await page.keyboard.press('ArrowDown')
+      got = await read()
+      if (got.sel !== '12') complaints.push(`/${outline}: filtered by "back", ↓ selects ${got.sel || 'nothing'}, not 12`)
+      await page.keyboard.press('Enter')
+      // the menu closes with its transition: gone once that has run
+      await page.waitForFunction(() => location.hash === '#/12/1' && !document.querySelector('.ar-slides'), null, { timeout: 3_000 }).catch(() => {})
+      const after = await page.evaluate(() => ({ hash: location.hash, open: !!document.querySelector('.ar-slides') }))
+      if (after.hash !== '#/12/1' || after.open) complaints.push(`/${outline}: Enter on 12 leaves the deck at ${after.hash}${after.open ? ', the jump menu open' : ''}, not at #/12/1 with the menu closed`)
+      // the playground's: its cover first, its end last, its three sections, every slide once
+      await page.goto(new URL('playground#/1/1', base).href)
+      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+      await pause(500)
+      const total = await page.locator('.ar-viewport > .ar-stage .ar-slide').count()
+      await openList()
+      got = await read()
+      const entries = got.tree.split('; ')
+      const top = entries.map((e) => e.replace(/^\d+ /, '').replace(/ \[.*\]$/, ''))
+      const TOP = ['Arao playground/Cover', 'Steps', 'Agenda', 'Layouts', 'Building blocks', 'Sequences and choices', 'The end/End']
+      if (top.join(', ') !== TOP.join(', ')) complaints.push(`the playground's jump menu has at its top ${top.join(', ')}, not ${TOP.join(', ')}`)
+      else if (entries.slice(3, 6).some((e) => !/\[\d+ .+\]$/.test(e))) complaints.push(`the playground's jump menu has a section with no slides under it: ${entries.slice(3, 6).join('; ')}`)
+      if (got.numbers.join() !== Array.from({ length: total }, (_, k) => k + 1).join()) complaints.push(`the playground's jump menu numbers its items ${got.numbers.join(' ')}, not 1 to ${total} in order`)
+      console.log(`  ${mode} jump menu: ${complaints.length ? 'problems below' : `/${outline} by its sections (${OUTLINE_TREE}), each section's list named, its end tagged, 6 current; filtered: a heading, the matches, ↓ and Enter; the playground's cover, three sections and end, ${total} slides in order`}`)
+    } finally {
+      await page.context().close()
+    }
+    for (const c of complaints) fail(`${mode} jump menu: ${c}`)
   }
 
   // the utility classes (src/styles/utilities.css, in the package's arao.css), on the playground's
@@ -2950,6 +3057,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await selector(base, mode)
       await layoutParams(base, mode)
       await deckSlides(base, mode)
+      await jumpMenu(base, mode)
       await utilities(base, mode)
       await placement(base, mode)
       await fits(base, mode, builtin)
@@ -3371,6 +3479,59 @@ Deck
     return bytes ? (bytes.toString('latin1').match(/\/Type\s*\/Page(?!s)/g) || []).length : 0
   }
 
+  // the bookmarks of a PDF, read from the file on their own (not with the CLI's own reader,
+  // bin/pdf-outline.js): every object as the file's last definition of it has it (an incremental
+  // update's over the printed one's), the catalog the last trailer's /Root names, its /Outlines
+  // walked item by item (/First, /Next), each item's title (a literal string or UTF-16) and the
+  // page its /Dest opens (1-based, in the page tree's order): [{ title, page, kids }]; null if the
+  // file has no outline (or there is no file)
+  const outlineIn = async (file) => {
+    const bytes = await readFile(join(project, file)).catch(() => null)
+    if (!bytes) return null
+    const s = bytes.toString('latin1')
+    const objects = {}
+    for (const [, n, body] of s.matchAll(/(\d+) \d+ obj\s*([\s\S]*?)\s*endobj/g)) objects[n] = body
+    const ref = (body, key) => new RegExp(`${key}\\s*(\\d+) \\d+ R`).exec(body ?? '')?.[1]
+    const root = [...s.matchAll(/trailer\s*<<([\s\S]*?)>>\s*startxref/g)].at(-1)?.[1]
+    const catalog = objects[ref(root, '/Root')]
+    const pages = []
+    const walkPages = (n, depth = 0) => {
+      const body = objects[n] ?? ''
+      if (depth > 32) return
+      if (/\/Type\s*\/Page(?![a-zA-Z])/.test(body)) return void pages.push(n)
+      for (const [, kid] of (/\/Kids\s*\[([^\]]*)\]/.exec(body)?.[1] ?? '').matchAll(/(\d+) \d+ R/g)) walkPages(kid, depth + 1)
+    }
+    walkPages(ref(catalog, '/Pages'))
+    const title = (body) => {
+      const lit = /\/Title\s*\(((?:\\.|[^\\)])*)\)/.exec(body)
+      if (lit) return lit[1].replace(/\\(.)/g, '$1')
+      const hex = /\/Title\s*<FEFF([0-9A-Fa-f]*)>/.exec(body)?.[1] ?? ''
+      return String.fromCharCode(...(hex.match(/.{4}/g) ?? []).map((h) => parseInt(h, 16)))
+    }
+    const items = (parent, depth = 0) => {
+      const out = []
+      for (let n = ref(objects[parent], '/First'); n != null && out.length < 1000; n = ref(objects[n], '/Next')) {
+        const dest = /\/Dest\s*\[(\d+) \d+ R/.exec(objects[n] ?? '')?.[1]
+        out.push({ title: title(objects[n] ?? ''), page: pages.indexOf(dest) + 1, kids: depth < 8 ? items(n, depth + 1) : [] })
+      }
+      return out
+    }
+    const outlines = ref(catalog, '/Outlines')
+    return outlines == null ? null : items(outlines)
+  }
+  // a tree of bookmarks as OUTLINE_TREE writes one: each top entry "page title", a section's (an
+  // entry with items under it, or a section with none: sections, by title) in brackets
+  const treeOf = (tree, sections = []) => tree.map((b) => `${b.page} ${b.title}${b.kids.length || sections.includes(b.title) ? ` [${b.kids.map((k) => `${k.page} ${k.title}`).join(', ')}]` : ''}`).join('; ')
+  // every slide of a deck in the bookmarks once, in order, each at its first page: the page after
+  // the steps of the slides before it (per step), or its number (per slide, each one page)
+  const flat = (tree) => tree.flatMap((b) => [b, ...b.kids])
+  const checkBookmarks = (what, tree, each) => {
+    if (!tree) return fail(`${what}: the PDF has no bookmarks`)
+    const pages = flat(tree).map((b) => b.page)
+    const want = each.map((_, k) => 1 + each.slice(0, k).reduce((a, b) => a + b, 0))
+    if (pages.join() !== want.join()) fail(`${what}: its bookmarks open the pages ${pages.join(' ')}, not ${want.join(' ')} (each slide's first page, in order)`)
+  }
+
   log(`${BIN} export (every deck, per step)`)
   let said = null
   try {
@@ -3391,7 +3552,17 @@ Deck
       else if (!got) fail(`export of every deck: no summary line for ${file}`)
       else if (!(pages > 0) || pages !== got.pages || pages !== got.steps) fail(`export of every deck: ${file} has ${pages} pages (its line says ${got.pages}) for ${got.steps} steps`)
       else if (walked[deck] && pages !== walked[deck].steps) fail(`export of every deck: ${file} has ${pages} pages, the walk counted ${walked[deck].steps} steps`)
+      // its bookmarks: every slide at its first page, nested by section (src/core/outline.ts)
+      if (walked[deck]) checkBookmarks(`export of every deck: ${file}`, await outlineIn(file), walked[deck].each)
     }
+    const outline = basename(OUTLINE[0], '.vue').toLowerCase()
+    const outlined = await outlineIn(`exports/${outline}.pdf`)
+    const tree = outlined && treeOf(outlined, ['Part one'])
+    if (outlined && tree !== OUTLINE_TREE) fail(`export of every deck: exports/${outline}.pdf's bookmarks are ${tree}, not ${OUTLINE_TREE}`)
+    const played = await outlineIn('exports/playground.pdf')
+    const TOP = 'Arao playground, Steps, Agenda, Layouts, Building blocks, Sequences and choices, The end'
+    if (played && played.map((b) => b.title).join(', ') !== TOP) fail(`export of every deck: exports/playground.pdf's top bookmarks are ${played.map((b) => b.title).join(', ')}, not ${TOP}`)
+    else if (played?.slice(3, 6).some((b) => !b.kids.length)) fail('export of every deck: exports/playground.pdf has a section bookmark with no slide under it')
     const line = said.split('\n').find((l) => l.startsWith(`exports/${venue}.pdf: `))
     if (line && !line.endsWith(`theme ${IMPORTED}`)) fail(`export of every deck: ${venue} is not printed in ${IMPORTED}, its first theme: ${line}`)
     if (!new RegExp(`^${decks.length} of ${decks.length} decks exported, \\d+ pages`, 'm').test(said))
@@ -3409,6 +3580,7 @@ Deck
     else if (!got) fail(`export --per-slide: no summary line for ${file}`)
     else if (!(pages > 0) || pages !== got.pages || pages !== got.slides) fail(`export --per-slide: ${file} has ${pages} pages (its line says ${got.pages}) for ${got.slides} slides`)
     else if (walked[one] && pages !== walked[one].slides) fail(`export --per-slide: ${file} has ${pages} pages, the walk counted ${walked[one].slides} slides`)
+    else checkBookmarks(`export --per-slide: ${file}`, await outlineIn(file), Array(pages).fill(1))
   } catch (e) {
     fail(`export --per-slide of ${one}: ${e.message}`)
   }
