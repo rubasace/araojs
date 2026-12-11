@@ -19,6 +19,8 @@ export default {
   untitled: '无标题',
   noMatch: '没有匹配项',
   theme: '主题',
+  kindCover: '封面',
+  kindEnd: '结尾',
 
   presenterBlocked: '浏览器拦截了演讲者窗口。',
   openItHere: '在此打开',

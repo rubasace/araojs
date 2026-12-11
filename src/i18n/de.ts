@@ -19,6 +19,8 @@ export default {
   untitled: 'Ohne Titel',
   noMatch: 'Keine Treffer',
   theme: 'Theme',
+  kindCover: 'Titelfolie',
+  kindEnd: 'Schluss',
 
   presenterBlocked: 'Der Browser hat das Fenster der Referentenansicht blockiert.',
   openItHere: 'Hier öffnen',

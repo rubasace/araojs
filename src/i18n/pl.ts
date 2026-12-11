@@ -27,6 +27,8 @@ export default {
   untitled: 'Bez tytułu',
   noMatch: 'Brak wyników',
   theme: 'Motyw',
+  kindCover: 'Okładka',
+  kindEnd: 'Zakończenie',
 
   presenterBlocked: 'Przeglądarka zablokowała okno prezentera.',
   openItHere: 'Otwórz je tutaj',
