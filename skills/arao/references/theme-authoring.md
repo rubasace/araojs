@@ -69,8 +69,9 @@ start from one, copy it into `src/themes/` under another name.
 
 **A theme changes how things look, never where they go or how much room they take.** Test for any
 token: *could changing it make a slide that fits overflow, or a line that fits wrap?* Then it is
-not the theme's, but for the type (families, scale) and the safe margins, which every theme
-chooses: set them with care and check every deck the theme is for.
+not the theme's, but for the type (families, scale), the safe margins and the small spacings
+below, which every theme chooses: set them within those bounds and check every deck the theme is
+for.
 
 - Allowed: colour; typography with care (families, case, tracking; `--ar-text-base` and
   `--ar-title` and the margins `--ar-pad-x` / `-y` change the room every slide has: the

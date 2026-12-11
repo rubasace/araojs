@@ -174,10 +174,10 @@ and for marks and icons.
 
 **A theme changes how things look, never where they go or how much room they take.** The test for
 any token: *could changing it make a slide that fits overflow, or a line that fits wrap?* If so, it
-is not the theme's. The one exception is the type itself (its families and its scale) and the
-safe margins, which every theme has to choose and which do change the room: those it sets with
-care, and checks on every deck it is for (below), since a slide that fits in one theme is not
-sure to fit in another.
+is not the theme's. The exceptions are the type itself (its families and its scale), the safe
+margins and a few small spacings, which every theme has to choose and which do change the room:
+those it sets with care, within the bounds below, and checks on every deck it is for, since a
+slide that fits in one theme is not sure to fit in another.
 
 A theme may set:
 

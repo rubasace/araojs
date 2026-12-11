@@ -201,7 +201,8 @@ Don't:
 ## Visual components
 
 One system: each does one job, has one look (the theme's), and holds the others without drawing
-over them. No CSS of your own in the deck to restyle them: another look is a theme
+over them. Their look is the theme's tokens (a part's `ar-stat-*` / `ar-callout-*` class takes
+a colour or type where no token reaches, never a size or a place): another look is a theme
 ([theme-authoring.md](references/theme-authoring.md)). Syntax, defaults and when to use which:
 [references/components.md](references/components.md); whole slides: [recipes.md](references/recipes.md).
 

@@ -1,9 +1,11 @@
 # Visual components
 
 The library's visual components are one system: each does one job, has one look (the theme's),
-and holds the others without drawing over them. Write the HTML and the classes below, and no CSS
-of your own in the deck to restyle them. A different look is a theme's
-([theme-authoring.md](theme-authoring.md)): its tokens, not a class.
+and holds the others without drawing over them. Write the HTML and the classes below. Their look is the theme's
+([theme-authoring.md](theme-authoring.md)): its tokens, set in a theme, on a slide or on one
+element. Where no token reaches, a `Stat`'s and a `Callout`'s parts are classes for a deck's or a
+theme's CSS (`ar-stat-value`, `ar-callout-title`…): their colour or type only, never their size,
+place or room.
 
 Where each is described in full (read those, not the library's source):
 `npx arao layouts` (every class, each described), `docs/reference/components.md` (`Stat`,
