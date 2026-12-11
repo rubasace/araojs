@@ -40,6 +40,7 @@ const guide = [
   ['Presenting', 'presenting'],
   ['Themes', 'themes'],
   ['Built-in themes', 'built-in-themes'],
+  ['Making a theme', 'making-a-theme'],
   ['Export to PDF', 'export'],
   ['Hosting', 'hosting'],
   ['Extending', 'extending'],

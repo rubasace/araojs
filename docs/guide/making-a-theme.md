@@ -1,0 +1,241 @@
+# Making a theme
+
+A theme is how a deck looks: a brand's colours and fonts, a venue's dark room, a conference's
+template. This page is how to make one from nothing, which tokens to set first, how to keep its
+text legible, what a theme must not change, and how to check it. Where themes are found and how
+they apply: [Themes](themes.md); every token with its default: [Theme tokens](../reference/theme-tokens.md).
+
+## What a theme is
+
+A theme is one CSS rule over the tokens, `[data-theme="<name>"] { --ar-…: …; }`, in a CSS file of a
+theme source (`src/themes/` in a slides project). It declares only the tokens it changes; every
+other one keeps its default, declared once in the engine's `styles/tokens.css`. Nothing in a slide
+changes: the same deck wears any theme.
+
+- **`base`** is `tokens.css` as it is: a theme that sets nothing, the defaults alone.
+- **`meridian`** is the theme a deck wears when it lists none. It is a theme like any other, over
+  the defaults: a project theme starts from the defaults too, not from `meridian`.
+- The six [built-in themes](built-in-themes.md) are written this way, one file each in the
+  package's `themes/` folder (`node_modules/araojs/themes/`): read them as worked examples.
+
+## From scratch
+
+1. **A file and a name.** `src/themes/acme.css`, holding `[data-theme="acme"] { }`. The plugin
+   loads it; the name is the selector's, not the file's.
+2. **Wear it.** `Deck(:themes="['acme']")`, or `?theme=acme` on any deck's URL while you work
+   (`t` goes through the themes a deck offers).
+3. **The page's colours**: `--ar-bg`, `--ar-fg`, `--ar-muted`, `--ar-accent`, `--ar-accent-fg`,
+   `--ar-letterbox`. Most of what the engine draws is made of these, so with them alone the theme
+   already reads as yours.
+4. **The fonts**: `--ar-font-heading`, `--ar-font-sans`, `--ar-font-mono` (the build fetches them:
+   [Fonts](themes.md#fonts)).
+5. **Corners and depth**: `--ar-radius`, then `--ar-elevated-shadow`.
+6. **The code window**, if the page is dark: its defaults are a light window (`--ar-code-*`).
+7. **The status colours and what is drawn in the accent** where your colours call for it:
+   `--ar-success`, `--ar-warning`, `--ar-danger`, then a component's own token where one needs
+   another colour.
+8. **Section and overlay slides**: check their colours, and set a layout's tokens if they need it.
+9. **Check it** in every slide shape it will meet ([Check a theme](#check-a-theme)).
+
+Or start from a built-in theme: copy its file into `src/themes/` under another name and change it
+([Your own on top](built-in-themes.md#your-own-on-top)).
+
+```css
+/* src/themes/acme.css: a light corporate theme, its own fonts, rounder corners */
+[data-theme="acme"] {
+  --ar-bg: #fbfaf7;
+  --ar-fg: #1d2433;
+  --ar-muted: #5a6475;
+  --ar-accent: #b4232f;
+  --ar-accent-fg: #ffffff;
+  --ar-letterbox: #12161f;
+  --ar-title-color: var(--ar-fg);
+
+  --ar-font-heading: "Manrope", system-ui, sans-serif;
+  --ar-font-sans: "Source Sans 3", system-ui, sans-serif;
+  --ar-font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --ar-radius: 8px;
+  --ar-elevated-shadow: 0 1px 2px rgb(29 36 51 / .12), 0 18px 24px -18px rgb(29 36 51 / .45);
+
+  --ar-table-head-bg: rgb(180 35 47 / .08);
+  --ar-table-head-color: var(--ar-fg);
+}
+```
+
+## The tokens that matter first
+
+In order of how much of a deck each one changes. A token whose default is another token follows
+it (`--ar-title-color` is `--ar-accent` unless set): set the base one, and the one that follows it
+only to set it apart.
+
+**Colours.** `--ar-bg` (the page), `--ar-fg` (the text), `--ar-muted` (secondary text, the
+footer), `--ar-accent` (titles by default, highlights, the components' accent, a section's
+background), `--ar-accent-fg` (text on the accent: a section's text, a solid accent badge's, a
+process's numbers), `--ar-letterbox` (around the canvas). `--ar-title-color` when the titles should
+not be in the accent (`meridian`, `aurora`, `carbon` and `folio` set it to the text colour).
+
+**Status colours.** `--ar-success`, `--ar-warning`, `--ar-danger`: a badge's tones, a `Stat`'s
+good and bad delta (`--ar-stat-good`, `--ar-stat-bad`, `--ar-stat-neutral` follow them, and
+`--ar-muted`), a `Callout`'s `tip`, `warning` and `danger`, the marks of `ul.pros` and `ul.cons`.
+Each default is a hue mixed with the text colour where it is drawn,
+`color-mix(in oklab, #1f7a4d 68%, currentColor)`, so the same green is darker on a light slide and
+lighter on a dark one or on a section. Keep that form for a brand's own hue (`folio` draws `danger`
+in `color-mix(in oklab, #8a1538 68%, currentColor)`): a plain colour stays the same on every
+background, and may not read on all of them.
+
+**Fonts.** `--ar-font-heading` (headings, a kicker, a `Stat`'s figure, a `Callout`'s title),
+`--ar-font-sans` (the text, a badge), `--ar-font-mono` (code). A family that Google Fonts, Bunny
+Fonts, Fontshare or Fontsource has, or an npm font package the project installed, is fetched by the
+build with fallbacks of matched metrics; any other needs its `@font-face` in the theme file; a
+system font needs nothing ([Fonts](themes.md#fonts)). Fonts differ in width: a title that fits in
+one may wrap in another, so check every deck in the theme.
+
+**Corners.** `--ar-radius`, one length: every rounded thing reads a step made of it
+(`--ar-radius-sm` half of it, `-md` itself, `-lg` twice it), and what is always round reads
+`--ar-radius-pill` (a badge, a timeline's dots, a rule's ends, a `Stat`'s delta, compare's marker).
+`--ar-radius: 0px` squares every step; `--ar-radius-pill: 0px` squares the round ones too, as
+`terminal` does ([Corners](themes.md#corners)). The code window has its own, `--ar-code-radius`.
+
+**Depth.** A card, a `StatCard` and a `Callout` are raised by default (a table with `.elevated`):
+`--ar-elevated-shadow` is that shadow, one for all of them. Keep its blur close to the spread it is
+pulled in by, so it falls under the element and a column that clips its sides cuts none of it.
+`--ar-elevation: off` lays flat everything that is raised, for a theme whose look is flat;
+`--ar-badge-pin-shadow` is a pinned badge's lift. The code window's shadow is `--ar-code-shadow`,
+with `--ar-code-shadow-room` as wide as it reaches sideways.
+
+**Backgrounds and textures.** `--ar-slide-bg-image` (a gradient, or `url(…)` relative to the theme
+file) over every slide but one with a `Background` of its own, or over one layout's (`[data-theme="acme"] .layout-cover { … }`, as
+`meridian`'s and `aurora`'s covers and sections); `--ar-process-chevron-shade`, the gradient over a
+process's arrows (`none`: flat ones).
+
+**The code window.** `--ar-code-theme` (a Shiki theme), `--ar-code-bg`, `--ar-code-bar`,
+`--ar-code-fg`, `--ar-code-muted`, `--ar-code-title`, `--ar-code-hl` and `--ar-code-hl-bg` (the
+highlight: keep every colour of the code theme legible on it), `--ar-code-light-1` / `-2` / `-3`. The
+defaults are a light window: a dark theme sets the theme, the window's colours and its title's;
+the highlight follows the accent (`--ar-code-hl`, and `--ar-code-hl-bg` from it) unless the code
+theme's colours need another.
+
+**Tables.** `--ar-table-head-bg`, `--ar-table-head-color`, `--ar-table-stripe` (the bands),
+`--ar-table-head-case` with `--ar-table-head-tracking` (a header without capitals: `none` and `0`),
+`--ar-table-border` (a line between rows), `--ar-table-highlight`.
+
+**The components' own.** Each component's colours follow the tokens above; set its own only where
+the theme calls for it:
+
+| Component | Tokens a theme sets |
+|---|---|
+| card | `--ar-card-bg`, `--ar-card-border`, `--ar-card-accent`, `--ar-card-accent-bg`, `--ar-card-accent-border` |
+| badge | `--ar-badge-tint`, `--ar-badge-accent`, `--ar-badge-accent-color` (a solid accent badge's text), where a pinned badge sits: `--ar-badge-pin-x`, `--ar-badge-pin-y` |
+| `Stat` | `--ar-stat-value-color`, `--ar-stat-label-color`, `--ar-stat-good`, `--ar-stat-bad`, `--ar-stat-neutral`, `--ar-stat-rule-color`; the delta's place, `--ar-stat-delta-place` (`below`, `top-end`, `bottom-end`), and size, `--ar-stat-delta-size` (a ratio of the label) |
+| `Callout` | one colour per type, `--ar-callout-note`, `-tip`, `-key`, `-warning`, `-danger`; `--ar-callout-tint` |
+| timeline, process | `--ar-timeline-color`, `--ar-timeline-line`, `--ar-process-color`, `--ar-process-number-color`, `--ar-process-chevron-shade`, `--ar-process-chevron-gap` |
+| rules | `--ar-rule-look` (`band`, `capsule`, `short`), `--ar-rule-side` (where a plain `.rule` goes), `--ar-rule-color`, `--ar-rule-width` |
+| kicker | `--ar-kicker-color`, `--ar-kicker-case`, `--ar-kicker-tracking`, `--ar-kicker-line-color` |
+| `compare` | its marker's colours, `--ar-layout-compare-accent`, `--ar-layout-compare-accent-fg` |
+
+**Sections and overlays.** A section's background is `--ar-layout-section-bg` (the accent by
+default), its text `--ar-layout-section-fg` (`--ar-accent-fg`); a theme gives sections a gradient
+with `--ar-slide-bg-image` on `.layout-section`. An overlay's text is `--ar-on-image` (white) over
+a scrim of `--ar-scrim` (black): a theme for dark text on pale pictures swaps them.
+
+## Contrast
+
+What the measured built-in themes keep, and a theme of yours should
+([Contrast](built-in-themes.md#contrast)): WCAG 2's 4.5:1 for text and 3:1 for large text (titles)
+and for marks and icons.
+
+- **The page**: `--ar-fg` and `--ar-muted` on `--ar-bg`, over whatever `--ar-slide-bg-image` draws
+  there (measure on the gradient's lightest or darkest part, not on `--ar-bg` alone).
+- **On the accent**: `--ar-accent-fg` on `--ar-accent`. It is a section's text, a solid accent
+  badge's (`--ar-badge-accent-color`), a process's numbers (`--ar-process-number-color`) and
+  compare's marker (`--ar-layout-compare-accent-fg`). A light accent wants dark text on it:
+  `aurora`'s pink takes its night colour on badges, numbers and the marker, white being too faint.
+- **The accent as text**: titles (`--ar-title-color`), a kicker, a highlighted column's header
+  are drawn in the accent on the page: a pale accent on a light page fails, and then the title
+  colour goes to `--ar-fg`. A `Callout`'s `key` is the accent mixed with the text colour for that
+  reason.
+- **On section slides** the engine draws in the section's text colour what it draws in the accent
+  elsewhere (a card's and a badge's accent, a `Stat`'s good and bad, a rule, the `Callout`s, a
+  timeline and a process, the marks of tables and of pros and cons, a kicker), and a raised
+  element keeps the theme's own colours on a sheet of the theme's background
+  (`--ar-elevated-surface`). So the section needs `--ar-layout-section-fg` on
+  `--ar-layout-section-bg` (and on its gradient) at 4.5:1, and nothing per component. A theme that
+  sets the section's colours apart from the accent (`terminal`: a dark screen, green text) sets
+  them on `.layout-section`, where its components follow them.
+- **Over overlays**: `--ar-on-image` over the picture, with the scrim. The kicker and the marks of
+  pros and cons take the overlay's text colour there; what is raised sits on a sheet of the theme's
+  background.
+- **Code**: every colour of the code theme on `--ar-code-bg` and on `--ar-code-hl-bg`; the line
+  numbers (`--ar-code-muted`) too.
+- **A `Callout`'s title** at 4.5:1 on its tint, its icon at 3:1: check a type's colour you change.
+
+## What a theme may not change
+
+**A theme changes how things look, never where they go or how much room they take.** The test for
+any token: *could changing it make a slide that fits overflow, or a line that fits wrap?* If so, it
+is not the theme's. The exceptions are the type itself (its families and its scale), the safe
+margins and a few small spacings, which every theme has to choose and which do change the room:
+those it sets with care, within the bounds below, and checks on every deck it is for, since a
+slide that fits in one theme is not sure to fit in another.
+
+A theme may set:
+
+- **colour**: every colour token, the status colours, a section's or an overlay's colours;
+- **typography, with care**: the families, a heading's case and tracking (`--ar-kicker-case`,
+  `--ar-table-head-case`). The type scale (`--ar-text-base`, `--ar-title`) and the safe margins
+  (`--ar-pad-x`, `--ar-pad-y`) change the room every slide has: the built-in themes keep the text
+  between 34 and 42 px and the title between 88 and 104 px (a wider font, a smaller size:
+  `terminal`), and a theme that moves them checks every deck it is meant for;
+- **corners**: `--ar-radius` and its steps;
+- **depth**: the shadows, `--ar-elevation`;
+- **textures and gradients**: `--ar-slide-bg-image`, `--ar-process-chevron-shade`;
+- **small spacing in `em`**, within what the built-in themes do: `--ar-list-gap` (`0` in `base`,
+  `.2em` to `.3em` in the others), `--ar-process-chevron-gap`;
+- **a closed set of fixed places**: where something goes, when every place is a slot the
+  component already reserves, the same room in each: a `Stat`'s delta (`--ar-stat-delta-place`:
+  `below`, `top-end`, `bottom-end`, each a row of its own), the side of a plain `.rule`
+  (`--ar-rule-side`, drawn inside the box), a pinned badge on its card's edge
+  (`--ar-badge-pin-x`, `--ar-badge-pin-y`: it takes no room).
+
+A theme does not set:
+
+- **composition**: how a layout lays out its blocks and aligns them: `compare`'s `look` and `align`,
+  `grid`'s `columns`, `rows` and `align`, the columns of `split` and of the image layouts,
+  `overlay`'s `position`. Those are the deck's choice for a slide, as attributes
+  ([Layout parameters](slides-and-layouts.md#layout-parameters));
+- **which variant a component has**: a theme does not make cards outlined by default, badges
+  solid, or a process another shape; there is one look per component, and the classes a deck
+  writes (`.outlined`, `.solid`) are the deck's;
+- **what tokens do not reach, past the same limit**: a theme's CSS may style a component's own
+  parts where no token covers it (a `Stat`'s and a `Callout`'s parts are classes for that,
+  `ar-stat-value`, `ar-callout-title`…), for its colour, type or depth only, never its size,
+  place or room. Tokens first: they are what every component and every deck reads.
+
+## Check a theme
+
+1. **Every deck it is for, in it.** [`check-deck.mjs`](../../skills/arao/scripts/check-deck.mjs)
+   (the `arao` skill's script, `node_modules/araojs/skills/arao/scripts/` in a slides project)
+   walks a deck in every theme it offers, a screenshot of every step, and lists what overflows
+   and what wraps or misaligns ([When it fits, but wraps or misaligns](composition.md#when-it-fits-but-wraps-or-misaligns)).
+   Run it with the dev server up:
+
+   ```bash
+   node node_modules/araojs/skills/arao/scripts/check-deck.mjs http://localhost:5173/mytalk deck-check --themes acme,meridian
+   ```
+
+   A slide that fits in `meridian` and not in yours points at the theme: its fonts, its sizes, its
+   spacing. `--themes all`, the default, walks every theme the deck offers.
+2. **A deck that shows every component.** A theme meets more than one talk: keep a deck with a
+   slide each for a table, cards with badges, `Stat`s and `StatCard`s, `Callout`s of every type, a
+   timeline and a process, `compare`, a kicker, a section and an overlay, and code (the examples
+   of [Composition](composition.md) and [Slides and layouts](slides-and-layouts.md) have them all),
+   and check it in your theme.
+3. **The built-in themes as reference.** Put yours next to them on the same deck (`t` goes through
+   them): six themes that pass the same checks, and whose contrast is measured
+   ([Contrast](built-in-themes.md#contrast)).
+4. **WebKit.** Safari's engine draws text a little wider or narrower than Chromium: `--webkit`
+   walks every theme in WebKit too and lists what one engine finds that the other does not. A
+   theme with a narrow margin, a tight font, shows it there first.
+5. **The PDF.** `npx arao export --theme acme` prints a deck in it, and lists at the end every
+   slide that does not fit and every layout warning.

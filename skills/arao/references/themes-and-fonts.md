@@ -2,6 +2,8 @@
 
 Slides say *what*; themes say *how it looks*. Change the look in a theme, never in the slides.
 Full guide: `docs/guide/themes.md`; every token with its default: `docs/reference/theme-tokens.md`.
+Making a theme (a brand, a venue) from scratch, its contrast, what it must not change, and
+checking it: [theme-authoring.md](theme-authoring.md).
 
 ## Contents
 

@@ -13,7 +13,9 @@ Arao way and how to check them.
 `src/shortcuts.ts`, `Background`, layouts as CSS files, `Slide` with `layout` as its only prop and
 its layout's tokens as attributes, self-documented layouts and `arao layouts`, utility classes
 instead of `Cols`, `Rows`, `Grid` and `Center`, overflow warnings in dev and in the export,
-`Slide.fit` and `.scale-*`).
+`Slide.fit` and `.scale-*`). The visual components (the table classes, cards, badges, `Stat`,
+`StatCard`, `Callout`, timelines and processes, the `compare` layout, the kicker), `meridian` as
+the default theme and the layout lint need an araojs newer than 0.5.0.
 With an older araojs in the project, upgrade it (`npm install araojs@latest`, then fix the deck:
 [troubleshooting.md](references/troubleshooting.md#decks-written-for-an-older-arao)) or check its
 own `node_modules/araojs/docs/`.
@@ -100,17 +102,9 @@ Do:
   a gap, `.top` / `.middle` / `.bottom` / `.center` to place content, `.gap-sm` / `.gap-lg`,
   `.text-sm` / `.text-lg` / `.text-xl`, `.accent`, `.muted`, `.highlight`. A `Snippet` (or an `Img`
   that should fill) inside columns needs `.grow` on them: they are as tall as their content.
-- Put one block's content on a surface with `.card` (a feature, a plan, a person): straight in
-  `.cols-3` (cards of a row equally tall), as a side of `split` or a block of `grid` (a `div.card`
-  each), its first heading the card's. A card is raised (a shadow) by default: don't add
-  `.elevated` to it (that class is for a table); `style="--ar-elevation: off"` on the row around
-  cards lays them flat. Looks: flat (none) or `.outlined`; `.accent` for the one that stands out
-  (the recommended plan); `.rule` / `.rule-top`… a bar on one side. A label on a pill is
-  `span.badge`: a tone (`.accent`, `.success`, `.warning`, `.danger`; neutral by default) and a
-  style (`.solid`, `.outlined`; soft by default), `.dot` for a status; in a heading, in text, in
-  a cell, or straight in a card above its heading. `span.badge.accent.solid.pin` first in a card
-  sits on its top edge (`.pin-end`, `.pin-bottom`… move it) and takes no room. Its words say the
-  status (colour alone does not). Their look is the theme's; no CSS.
+- Say figures, options, steps, labels and takeaways with the library's components (a `table`,
+  `.card`, `Stat`, `compare`, `ol.timeline` / `ol.process`, `Callout`, `.badge`, `p.kicker.line`:
+  [Visual components](#visual-components) below), never with boxes of your own.
 - Give a slide only its layout's zones as named templates (`template(#image)` on `image-*`;
   `#title` on any): another name is not placed, and fails `vue-tsc`. The other layouts read the
   body's children: `split`'s two sides, `grid`'s blocks, each a `div`.
@@ -121,51 +115,6 @@ Do:
   `--ar-agenda-*` tokens). `Agenda(:current="2")` or `Agenda(current="<title>")` forces the
   current one (announcing the next part); `Agenda(:current="false")` keeps the seen ones marked but highlights none as current; `Agenda(:highlight="false")` marks none (bound: Pug
   drops `highlight=false`). A hand-written one: `ol.agenda`, the same rows with no state.
-- A key figure ("98.6% uptime", "−42 ms p95", "€1.2M saved") is a `Stat`:
-  `Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down") vs Q2` (the text
-  after it is its caption, a source). Write the sign in `delta`: it is the trend (its mark is
-  decorative) and what the PDF's text says; `good="down"` when lower is better (latency, cost),
-  so the colour means better or worse; `trend="flat"` for no change. Two to four in `.cols` /
-  `.cols-3` (they share their rows: figures, labels, deltas and captions line up; four cards:
-  `.cols-4.text-sm`), a `.stack` of them as a side of `split`, one per block of `grid`, one alone
-  in `Slide.center` (larger: `.text-lg`, and `style="--ar-stat-size: 4.4em"` for the figure). A
-  `Stat` never draws a box: on a card it is a `StatCard` (same props and caption; its classes the
-  card's, raised as every card: `StatCard.rule-left(value="64" unit="%" label="Gross margin")`;
-  never `Stat.card` or `.elevated`). On a `Stat`, `.rule` / `.rule-top` is a line. The delta
-  is a pill under the label, in a row of its own; `--ar-stat-delta-place: top-end` (above the
-  figure, at its end) or `bottom-end` (at the foot, at its end) on the slide or the columns moves
-  every delta there (`place="top-end"` for one Stat; one place per row), and
-  `--ar-stat-delta-size: 1.2` makes it larger than the label (a ratio). A figure stays on one
-  line: an overflow or a layout warning on it means fewer columns, `.text-sm`, or a unit. A
-  figure and one line as the whole slide stays `statement` (never a `Stat` in it).
-- The one message a slide lands, set apart (a takeaway, a warning, a decision) is a `Callout`:
-  `Callout(type="key" title="Takeaway") One starter, one way to ship.` after the list, `v-step` to
-  reveal it. `type`: `note` (default), `tip`, `key`, `warning`, `danger` (its colour, its icon, and
-  the word a screen reader says: never colour alone). It writes no title of its own: give
-  `title="…"` in the deck's language. `icon="lucide:…"` another icon, `icon="none"` none. One look
-  (a faint tint, raised like a card, its icon centred): no class for another; a rule is opt-in
-  (`Callout.rule-left`). Two or three side by side: `.cols-2` / `.cols-3` (as tall as cards
-  beside them); one as the whole slide: `Slide.center`. In a card its corners follow the card's.
-  One per slide, not a second body.
-- A sequence is a plain list with a class, an item per `li`, its label or title its first element
-  (`strong`, `time`, a heading), its text after it: `ol.timeline` for milestones down the block (a
-  roadmap, a history), `ol.timeline.horizontal` across it, `ol.process` for the numbered steps of a
-  method (a band of arrows: one look, no class for another). `li.current` marks where the story
-  is (those before it look done, those after upcoming; `.done`, `.upcoming` by hand); `v-step` on
-  each `li` reveals one per step (`v-step.collapse`: the band only as long as the steps shown).
-  3 to 6 items across the slide; in a side of `split`, a vertical timeline. Their look is the
-  theme's (`--ar-timeline-*`, `--ar-process-*`); no CSS. Nothing under it gets a margin from it:
-  put it and the next block in a `.stack`.
-- Pros and cons are `ul.pros` / `ul.cons` (a check / a cross before each item, in the status green
-  and red); the mark is drawn, so a heading before the list (`h3 Pros`) or its `aria-label` says
-  which. `compare` draws plain columns with a line between them and no box and no mark of its
-  own: what is in an option keeps its look (a card, a `StatCard`, a `Callout`), and the option to
-  pick is said by what is in it, in the talk's language: a `.card.accent` as the option with a
-  `span.badge.accent.pin Recommended` on its edge, or a `span.badge.accent` over its name;
-  `marker="'vs'"` or `'→'` (an arrow) between options, `look="panels"` for a faint surface per
-  option, `align="start"` for lists and tables (content is centred by default). `StatCard`s as
-  options line up their figures, labels and deltas. A rule on the option itself takes the
-  marker's place: put the card in a `div`.
 - Start every slide with its heading (`h2`): the first heading names the slide in the jump
   menu, presenter view and notes pages, and there is no other way to name it. A kicker (a short
   line above the title: a part, a category, a step) is a `p.kicker.line` right before it, in the
@@ -192,16 +141,6 @@ Do:
   (`calc(var(--ar-title) * .45)`, `em`, `%`, `fr`), no `px` but `0`, no `#fff` or `rgb()`; then
   `npx arao layouts` shows it with no problems
   ([recipes.md](references/recipes.md), `docs/guide/slides-and-layouts.md#its-doc-block`).
-- Write tables as plain `table` / `thead` / `tbody` (a total in `tfoot`, the source in
-  `caption`; a `th` first in a body row is its header): the theme styles them (bands, rounded
-  corners), no CSS. On the table (group Tables of `npx arao layouts`): `.compact` for more rows,
-  `.elevated` to raise it above the slide (a shadow; `--ar-elevation: off` turns it off);
-  `table.num` right-aligns every
-  column but the first (figures; `td.num` one cell); `tr.highlight` and `table.highlight-3` mark
-  a row and a column (what the slide is about); `td.yes` / `td.no` / `td.partial` are a feature
-  matrix's marks, drawn before the cell's words, which are what is read: write them
-  (`td.yes Yes`, `td.partial 30 days`), or `td.yes: span.visually-hidden Yes` for the mark alone;
-  `td.muted` a cell that matters less.
 - One idea per slide. Reveal with steps instead of cramming.
 - Make every slide fit. Arao measures what each slide shows: `npm run export` lists, at the end
   of its run, every slide whose content does not fit (cut off at the bottom, under the footer,
@@ -217,12 +156,12 @@ Do:
 - Read the layout warnings too (`[arao] layout: …` in dev and in `check-deck.mjs`, "slides have
   layout warnings" at the end of the export): what fits but wraps or misaligns without being
   meant to. A title on 3+ lines; an element marked `data-ar-nowrap` (or `data-ar-lines="N"`) on
-  more lines; a line that fits by a few px ("fragile": another font or browser wraps it); cards
+  more lines (a `.badge`, a `.kicker` and a `Stat`'s figure are marked already); a line that fits by a few px ("fragile": another font or browser wraps it); cards
   stretched side by side that do not line up. They do not fail anything: **read each one and
   either fix the slide** (shorter text, more room, a smaller size, the same margin on every card)
   **or mark the wrap as meant** with `data-ar-wrap-ok` on the element (or the slide). Mark your
-  own must-not-wrap pieces (a tag, a label, a figure) `data-ar-nowrap`. Before calling a deck
-  done, run `check-deck.mjs` across its themes, and with `--webkit` where WebKit runs
+  own must-not-wrap pieces `data-ar-nowrap`. Before calling a deck done, run `check-deck.mjs`:
+  it walks every theme the deck offers (`--themes a,b` for some), and WebKit too with `--webkit`
   ([verify.md](references/verify.md)).
 - Name files, never import them: `Snippet(file="App.java")` from `src/snippets/`,
   `Img(file="team.jpg")` / `Background(src="team.jpg")` from `src/images/` (subfolders ok,
@@ -259,6 +198,36 @@ Don't:
   adds none.
 - Don't edit `node_modules/araojs` to make one deck look right.
 
+## Visual components
+
+One system: each does one job, has one look (the theme's), and holds the others without drawing
+over them. Their look is the theme's tokens (a part's `ar-stat-*` / `ar-callout-*` class takes
+a colour or type where no token reaches, never a size or a place): another look is a theme
+([theme-authoring.md](references/theme-authoring.md)). Syntax, defaults and when to use which:
+[references/components.md](references/components.md); whole slides: [recipes.md](references/recipes.md).
+
+| The slide has | Use |
+|---|---|
+| figures across rows and columns | `table` (plain HTML; on it `.compact`, `.elevated`, `.num`, `.highlight-3`; cells `td.yes Yes`) |
+| a few blocks of words: plans, features, people | `.card` in `.cols-3` (`.outlined`, `.accent` for the pick, `.rule`) |
+| one to four key figures | `Stat(value="120" unit="ms" label="p95" delta="−42 ms" good="down")` in `.cols-3`; on a card `StatCard` |
+| options to choose between; a before and an after | `Slide(layout="compare" marker="'vs'")`, an option per child (`marker="'→'"` for before and after) |
+| milestones; the steps of a method | `ol.timeline` (`.horizontal`); `ol.process` (chevrons); `li.current` |
+| the one message the slide lands | `Callout(type="key" title="Takeaway")`: `note`, `tip`, `key`, `warning`, `danger` |
+| for and against | `ul.pros`, `ul.cons` |
+| a label on a thing | `span.badge`: tone `.accent` / `.success` / `.warning` / `.danger`, style `.solid` / `.outlined`, `.dot`, `.pin` on a card's edge |
+| where the talk is, above the title | `p.kicker.line Part 2` right before the `h2` |
+
+- Cards, `StatCard`s and `Callout`s are raised (a shadow) by default; a table only with
+  `.elevated` (that class is for tables). `style="--ar-elevation: off"` on a block around them
+  lays them flat.
+- Badge (soft, neutral by default) labels a thing; kicker labels the slide. A `Stat` never draws
+  a box (`StatCard` does); its delta is a pill under the label: write its sign. A `Callout` has
+  no rule unless `.rule-left`. `compare` draws plain columns and no "recommended": say the pick
+  with a `.card.accent` and a `span.badge.accent.pin Recommended`.
+- Status is never colour alone: the badge's words, the delta's sign, the Callout's type, `td.yes
+  Yes`, a heading before `ul.pros`.
+
 ## Gotchas that bite most
 
 - **A plain attribute is a string; a `:`-bound one is JavaScript.** Numbers, booleans, arrays and
@@ -279,8 +248,10 @@ More, with the fix for each: [references/troubleshooting.md](references/troubles
 | File | Read it when |
 |---|---|
 | [project-setup.md](references/project-setup.md) | creating a slides project, its folders and files |
+| [components.md](references/components.md) | choosing and writing a table, cards, badges, `Stat`, `Callout`, a timeline or process, `compare`, a kicker |
 | [recipes.md](references/recipes.md) | writing slides: skeleton, covers, steps, code, columns, images, backgrounds, icons, notes, footer, tables, a layout of your own |
 | [themes-and-fonts.md](references/themes-and-fonts.md) | changing the look: a theme, theme sources and packages, web fonts, layout tokens |
+| [theme-authoring.md](references/theme-authoring.md) | making a theme (a brand, a venue): which tokens first, contrast, what a theme may not change, checking it |
 | [shortcuts.md](references/shortcuts.md) | keys while presenting, or a clicker/headset that needs its own key |
 | [verify.md](references/verify.md) | checking a deck before calling it done |
 | [troubleshooting.md](references/troubleshooting.md) | a warning, a blank or odd slide, layout surprises, a deck written for an older Arao |
@@ -294,6 +265,7 @@ More, with the fix for each: [references/troubleshooting.md](references/troubles
   files and `createDeckApp`: `guide/project.md`.
 - Guides: `guide/concepts.md`, `guide/slides-and-layouts.md`, `guide/steps.md`, `guide/code.md`,
   `guide/composition.md`, `guide/images-and-backgrounds.md`, `guide/icons.md`, `guide/themes.md`,
+  `guide/making-a-theme.md`,
   `guide/presenting.md`, `guide/export.md`, `guide/hosting.md`, `guide/extending.md`.
 - Working examples: `examples/` (small one-slide decks), the project's own decks, and
   `playground/` in the Arao repository.

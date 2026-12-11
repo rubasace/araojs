@@ -1,0 +1,179 @@
+# Visual components
+
+The library's visual components are one system: each does one job, has one look (the theme's),
+and holds the others without drawing over them. Write the HTML and the classes below. Their look is the theme's
+([theme-authoring.md](theme-authoring.md)): its tokens, set in a theme, on a slide or on one
+element. Where no token reaches, a `Stat`'s and a `Callout`'s parts are classes for a deck's or a
+theme's CSS (`ar-stat-value`, `ar-callout-title`…): their colour or type only, never their size,
+place or room.
+
+Where each is described in full (read those, not the library's source):
+`npx arao layouts` (every class, each described), `docs/reference/components.md` (`Stat`,
+`StatCard`, `Callout`: every prop), `docs/guide/composition.md` (the guide, with pictures),
+`docs/reference/theme-tokens.md` (every token, with its default). Whole slides to copy:
+[recipes.md](recipes.md).
+
+## Contents
+
+- Which one
+- What they share
+- Each one: syntax and defaults (table, cards, badges, Stat and StatCard, Callout, timeline and
+  process, compare and pros/cons, kicker)
+- The layout warnings they raise
+
+## Which one
+
+| The slide has | Use | Not |
+|---|---|---|
+| figures across rows and columns: regions by quarter, plans by feature | a plain `table` | a card per row |
+| a few blocks of words, each its own thing: plans, features, people | `.card`s in `.cols-3` (or a `div.card` per block of `grid`) | a table of one row |
+| one to four figures the slide is about: "98.6 % uptime" | `Stat` in `.cols-3` (on a card: `StatCard`) | a table, a card with a big `p` |
+| one figure and a line as the whole slide | the `statement` layout | a `Stat` in it |
+| two to four options to choose between; a before and an after | `Slide(layout="compare")`, each option holding its own cards, `StatCard`s, lists or tables | `split` with hand-made "vs" |
+| milestones in time: a roadmap, a history | `ol.timeline` (`.horizontal` across) | a process |
+| the numbered steps of a method | `ol.process` | a timeline |
+| the one message the slide lands: a takeaway, a warning, a decision | one `Callout` | a card, bold text |
+| what speaks for and against something | `ul.pros`, `ul.cons` | ✓ and ✗ typed in the text |
+| a word or two labelling a thing: a status, "Beta", "Recommended" | `span.badge` | a kicker |
+| a line above the slide's title saying where the talk is: a part, a category | `p.kicker.line` | a badge, a plain `p` |
+
+- **Table, cards or Stat.** The same attributes for every row (figures you read across and down):
+  a table. A few things, each said in its own words: cards. One number each, the slide's point:
+  `Stat`s. A number per cell across two dimensions is a table, however few.
+- **Badge or kicker.** A badge labels a thing (in a heading, in text, in a cell, on a card); a
+  kicker labels the slide, in its header, above the title. A pill above a title is a badge in a
+  kicker: `p.kicker: span.badge Case study`.
+- **Compare or split.** Options to choose between, or a before and an after: `compare` (it lines
+  them up, with a marker between). Two sides that are not alternatives (text and code, a picture
+  and its points): `split`.
+- **Timeline or process.** Time (dates, quarters, versions): a timeline. Steps you follow in
+  order (a method, a pipeline): a process.
+
+## What they share
+
+- **One look each, from the theme.** No class or prop picks another look but those listed below.
+  A deck that wants another look for one talk wants a theme.
+- **Raised by default**: a `.card`, a `StatCard` (it is a card) and a `Callout` sit above the
+  slide, a shadow under them, their colours and corners as they are. A table is flat unless
+  `table.elevated`. `.elevated` is for a table only: on a card it changes nothing, on a `Stat` it
+  warns. `--ar-elevation: off` on a block around them (a row, a slide, a theme) lays flat what is
+  inside it; it is read on the parent, so on a card it lays flat what is in the card, not the card.
+- **Rules**: `.rule` (a bar on the side `--ar-rule-side` names, the left by default) or
+  `.rule-top`, `.rule-right`, `.rule-bottom`, `.rule-left`, on a card, a `StatCard`, a `Stat` or a
+  `Callout`. Drawn inside the box: it takes no room, the rounded corners stay. A `Callout` has none
+  unless you add it.
+- **Corners** come from the theme's `--ar-radius` and its steps (`-sm`, `-md`, `-lg`, `-pill`);
+  what is rounded inside a card (a table, a `Callout`, a card) takes the corners left inside it.
+- **Colour never says it alone.** A status is in the words: a badge's words, a delta's sign, a
+  `Callout`'s type (a word a screen reader says), `td.yes Yes`, a heading (`h3 Pros`) or an
+  `aria-label` before `ul.pros`. A state (`li.current`) is drawn: say it in the words, or
+  `aria-current="step"`.
+- **They compose, they do not overlap.** `compare` lays out options and draws no box or mark of
+  its own; what is in an option keeps its own look. The option to pick is said by what is in it:
+  a `.card.accent` with `span.badge.accent.pin Recommended` on its edge, or a `span.badge.accent`
+  over its name, in the talk's language.
+- **On a section or an overlay slide** what a component draws in the accent takes the slide's
+  text colour, and what is raised lies on a sheet of the theme's background: no class to add.
+- **They shrink with the slide.** Their sizes are in `em`: `Slide.fit`, `.scale-*` and `.text-sm`
+  on them or around them size them whole.
+
+## Each one: syntax and defaults
+
+### Table
+
+Plain `table` / `thead` / `tbody` (a total in `tfoot`, the source in `caption`, under it; a `th`
+first in a body row is its header). Default: full width, every other body row on a band, rounded
+corners, a small-capitals header over a strong rule. On the table: `compact` (more rows),
+`elevated` (raised), `num` (every column but the first right-aligned, digits of one width),
+`highlight-1` … `highlight-6` (a column). On a row or a cell: `highlight`, `num`, `accent`,
+`muted`; the marks `yes`, `no`, `partial`, drawn before the cell's words, which are what is read
+(`td.yes Yes`; the mark alone: `td.yes: span.visually-hidden Yes`). Too many rows:
+`table.compact`, then `Slide.fit`, then two slides.
+
+### Cards
+
+`.card` straight in `.cols-3` (a row of cards as tall as each other), as a side of `split`, or a
+`div.card` per block of `grid`. Its first heading is the card's; an `Icon` first in it is in the
+accent; `.card.row` for an icon beside the text. Default: flat (a faint fill), raised.
+`.outlined`: an edge, no fill. `.accent` (with either): the one that stands out. `.flat` names
+the default look. `.rule`, `.rule-top`…: a bar on a side.
+
+### Badges
+
+`span.badge Beta`: in a heading, in text, in a cell, or straight in a card above its heading. Two
+choices, apart. Its tone, what it means: neutral by default, `.accent`, `.success`, `.warning`,
+`.danger`. Its style, how loud: soft by default (a tint), `.solid`, `.outlined`. `.dot` before
+the words for a status (`td: span.badge.success.dot Shipped`). `.pin` on a badge first in a card
+puts it on the card's top edge, out of its flow (it takes no room; `.pin-start`, `.pin-center`,
+`.pin-end`, `.pin-top`, `.pin-bottom` move it). One line, a word or two.
+
+### Stat and StatCard
+
+`Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down") vs Q2`: the figure
+big, the label under it, the delta under the label as a pill at the label's size, the text after
+it a caption (its source). Props: `value` (required), `unit`, `label`, `delta` (write its sign:
+it is the trend), `trend` (`up`, `down`, `flat`, `none`: only to say what the sign does not),
+`good` (`up` by default; `down` where lower is better, `none` for neither), `place` (`below`,
+`top-end`, `bottom-end`: one Stat's delta; it sets `--ar-stat-delta-place` on it, and without it
+the Stat follows that token, `below` unless the theme, the slide or the columns set another). Larger delta: `--ar-stat-delta-size: 1.2`
+(a ratio of the label). Two to four in `.cols` / `.cols-3` share their rows (figures, labels,
+deltas, captions level); four cards: `.cols-4.text-sm`; one alone: `Slide.center`, `.text-lg`,
+`style="--ar-stat-size: 4.4em"`. A `Stat` never draws a box: on a card it is a `StatCard`, same
+props and caption, a real `.card` (raised; its classes the card's: `StatCard.rule-top`,
+`.outlined`, `.accent`). Not `Stat.card`, not `.elevated` (both warn).
+
+### Callout
+
+`Callout(type="key" title="Takeaway") One starter, one way to ship.` Types: `note` (default),
+`tip`, `key`, `warning`, `danger` (its colour, its icon and the word a screen reader says). No
+title unless `title="…"`, in the deck's language. `icon="lucide:…"` another icon, `icon="none"`
+none. One look: a faint tint of its type's colour, no border, its icon centred beside the
+content, raised. A rule is opt-in: `Callout.rule-left`. One per slide, after the list it
+concludes (`v-step` to reveal it); two or three side by side in `.cols-2` / `.cols-3`, as tall as
+cards beside them; one alone, `Slide.center`.
+
+### Timeline and process
+
+A plain list, an item per `li`, its first element (`strong`, `time`, a heading) its label, the rest
+its text. `ol.timeline` down the block, `ol.timeline.horizontal` across (3 to 6 items).
+`ol.process`: the numbered steps of a method, a band of chevrons (the number in each, from the
+list's own count), one look. `li.current` marks where the story is (before it done, after it
+upcoming); `.done`, `.upcoming` by hand. `v-step` on each `li` reveals one per step
+(`v-step.collapse`: the band only as long as the steps shown). In a side of `split`: a vertical
+timeline, or a process of 3 or 4 short steps. Nothing under it gets a margin from it: put it and
+the next block in a `.stack`.
+
+### Compare, pros and cons
+
+`Slide(layout="compare")`: each child of the body an option (2 to 4), its first `h3` (after a
+badge or a kicker) its name. Default: plain columns, a faint line between them, content centred.
+Its parameters (attributes): `marker="'vs'"` or `marker="'→'"` (a CSS string, quotes written; the
+arrow for a before and an after), `look="panels"` (a faint surface per option), `align="start"` (lists and
+tables), `columns`, `gap` (a length), `divider` (`none`), `accent`, `accent-fg`, `backdrop` (the
+marker's disc, its sign, its ring); `npx arao layouts` describes each. An option that is itself
+a rule (`StatCard.rule-top`) has no marker before it: wrap it in a `div`. `ul.pros` / `ul.cons`:
+a check / a cross before each item, in the status green and red; anywhere, not only in compare.
+
+### Kicker
+
+`p.kicker.line Part 2 · Architecture` right before the slide's `h1`/`h2`: in the header, above the
+title, which still names the slide. Small tracked capitals in the accent, a short rule before
+them (`.line`, the look to write). One line, its words in normal case (the capitals are its
+style). One kicker, and nothing else before the title (else it all becomes body:
+`template(#title)` for a richer header). Above an `h3` (a side, a card, a compare option) it looks
+the same and the `h3` stays the heading.
+
+## The layout warnings they raise
+
+The layout lint (`[arao] layout: …`, in dev, in `check-deck.mjs`, at the end of the export) knows
+these components:
+
+- a `.badge` or a `.kicker` that wraps: the library keeps them on one line ("1 allowed: the
+  library keeps it on one line"). Shorten the words, or give it room;
+- a `Stat`'s figure (marked `data-ar-nowrap`) that wraps: fewer columns, `.text-sm`, or a unit
+  (`€1.2M`, not `€1,200,000`);
+- cards, `StatCard`s or `Callout`s side by side that do not end level: a margin on one of them.
+  Give them all the same, or none.
+
+Mark your own pieces the same way (`data-ar-nowrap`, `data-ar-lines="2"`) and a wrap you mean
+`data-ar-wrap-ok`; how to read every warning: [verify.md](verify.md#layout-warnings).

@@ -62,7 +62,9 @@ Deck(:themes="['ocean', 'sage', 'midnight', 'base']")
 
 ![The theme example: the same components in the ocean theme](../assets/shots/theme.png)
 
-Every token, with its default: [Theme tokens](../reference/theme-tokens.md).
+Every token, with its default: [Theme tokens](../reference/theme-tokens.md). A theme of your own,
+step by step (the tokens to set first, contrast, what a theme must not change, how to check it):
+[Making a theme](making-a-theme.md).
 
 ## Where themes are found
 
@@ -217,7 +219,8 @@ so its tokens are set at `:root`.
 
 In a slide, style through tokens (`color: var(--ar-accent)`,
 `background: color-mix(in srgb, var(--ar-fg) 8%, var(--ar-bg))`) rather than fixed colours or
-fonts: a venue-specific look is a new theme, not edits to slides.
+fonts: a venue-specific look is a new theme, not edits to slides. How to make one, from scratch to
+checked: [Making a theme](making-a-theme.md).
 
 ## Corners
 

@@ -193,14 +193,8 @@ Slide(style="--ar-stat-delta-place: top-end")   //- every delta above its figure
     StatCard(value="4" label="Teams")           //- no delta: its row stays, empty
     StatCard.rule-top(value="€1.2M" label="Saved" delta="+€300k vs plan")
 ```
-The delta's sign is its trend (`+` up, `−` down; its mark is decorative); `good="down"` makes a
-fall green, `good="none"` neither. A `Stat` never draws a box: `.rule` or `.rule-top` (or
-another side) a line on it; on a card, `StatCard` (a `.card` with the `Stat` in it, raised as
-every card, its classes the card's: `outlined`, `accent`, `rule-top`). The delta is a pill of
-its colour under the label, at the label's size (`--ar-stat-delta-size`, a ratio of it);
-`--ar-stat-delta-place`: `below` (default), `top-end`, `bottom-end`, on the slide or the
-columns (`place="bottom-end"` on one Stat). A figure and a line as the whole slide: the
-`statement` layout.
+The delta's sign is its trend; `good="down"` makes a fall green. A `Stat` never draws a box: on
+a card, `StatCard`. Every prop, the delta's places and sizes: [components.md](components.md#stat-and-statcard).
 
 ## Three columns: the grid layout
 When columns are the whole slide, that is a layout: `split` for two sides, `grid` for blocks.
@@ -240,17 +234,8 @@ Slide
       h3 Enterprise
       p #[span.text-xl Custom]
 ```
-A `.card` goes straight in `.cols-3` (the cards of a row as tall as each other), or is a side of
-`split` or a block of `grid` (`div.card` each): its first heading is the card's, an `Icon` first in
-it is in the accent; an icon beside the text is `.card.row`. Every card is raised (a shadow, its
-colours as they are; `--ar-elevation: off` on the row around them lays them flat). Looks: flat
-(none), `.outlined`, and `.accent` with either for the one that stands out; `.rule` (left, or the
-side `--ar-rule-side` says) or `.rule-top`… draws a bar on one side. `span.badge` is a label: its
-tone `.accent`, `.success`, `.warning`, `.danger` (neutral by default), its style `.solid` or
-`.outlined` (soft by default), `.dot` for a status, `.muted` quieter; in a heading, in text
-(`p The exporter #[span.badge Beta]`), in a cell (`td: span.badge.success.dot Shipped`) or straight
-in a card above its heading. `.pin` on a badge first in a card puts it on the card's top edge, out
-of its flow (`.pin-start`, `.pin-end`, `.pin-bottom` move it).
+Cards go straight in `.cols-3` (as tall as each other), raised by default; `.accent` for the
+pick, its badge pinned on its edge. Every look, tone and style: [components.md](components.md#cards).
 
 ## Callouts: a takeaway after a list, a warning beside code (Callout)
 ```pug
@@ -281,11 +266,8 @@ Slide.center
   h2 The decision
   Callout(type="key" title="Decision") We move to Postgres in Q3.
 ```
-Types: `note` (default), `tip`, `key`, `warning`, `danger`. No title unless given (the deck's
-words). One look: a faint tint, raised like a card, its icon centred (no class for another look;
-`--ar-elevation: off` on a block around it lays it flat). A rule is opt-in: `Callout.rule-left`.
-In a block of `grid`, a `p` in it is the block's small caption: write its text without `p`, or use
-`.cols-3`.
+In a block of `grid`, a `p` in a Callout is the block's small caption: write its text without `p`,
+or use `.cols-3`. Types, props and its one look: [components.md](components.md#callout).
 
 ## A timeline, a process (a roadmap, a history, a method)
 ```pug
@@ -318,13 +300,9 @@ Slide
       strong {{ s.name }}
       p {{ s.what }}
 ```
-`li.current` makes the items before it done and those after it upcoming (on a process: a pointer
-under its arrow, the arrows after it faint); `.done` and `.upcoming` mark one by hand. A state is
-drawn, not read: say it in the words or add `aria-current="step"`. A process has one look (no
-`.circles`, `.chevrons` or `.connected`: those are not classes). In a side of `split`, a vertical
-timeline (or a process of 3 or 4 short steps). `.text-sm` on the list makes all of it smaller;
-`Slide.fit` shrinks it with the rest. In a card it works as anywhere; on a section it takes the
-section's text colour.
+`li.current` makes the items before it done and those after it upcoming; a state is drawn, not
+read: say it in the words or add `aria-current="step"`. `.text-sm` on the list makes all of it
+smaller; on a section it takes the section's text colour. More: [components.md](components.md#timeline-and-process).
 
 ## Options to choose between, pros and cons (compare)
 ```pug
@@ -371,19 +349,11 @@ Slide(layout="split")
     ul.cons
       li A platform team to run it
 ```
-Each child of the body is an option (2 to 4), the `h3` it starts with (after a badge or two
-and a `.kicker`) its name; plain columns with a faint line between them (`look="panels"`: a faint surface each).
-Compare draws no box and no mark: what is in an option keeps its own look, and the option to pick
-is said by what is in it, in words you write in the talk's language: a `.card.accent` as the
-option, a `.badge.pin` on that card's edge, a `span.badge.accent` over its name. Content is
-centred across; `align="start"` for lists and tables (one option:
-`style="--ar-layout-compare-align: start"`). `marker` is a CSS string, quotes written: `'vs'`,
-`'→'` (an arrow, drawn) for a before and an after (no other layout needed); `marker="vs"` draws
-nothing; two or three letters, never wrapped. `gap` is a length, not a percentage. Options that
-are `Stat`s (or `StatCard`s) share their rows. An option that is itself a rule
-(`StatCard.rule-top`) has no marker before it: wrap it in a `div`. `ul.pros` / `ul.cons`: a
-check / a cross before each item; the mark is drawn, so a heading before the list (`h3 Pros`) or
-its `aria-label` says which.
+Each child of the body is an option (2 to 4), its `h3` its name. Compare draws no box and no mark:
+the pick is said by what is in it (`.card.accent`, a `.badge.pin` on its edge), in the talk's
+language. `marker` is a CSS string, quotes written (`marker="vs"` draws nothing). An option that
+is itself a rule (`StatCard.rule-top`) has no marker before it: wrap it in a `div`. Every
+parameter: [components.md](components.md#compare-pros-and-cons) and `npx arao layouts`.
 
 ## Inside a block: utility classes
 ```pug
