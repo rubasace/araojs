@@ -1,0 +1,141 @@
+/* The kicker modifier: a short line above a title (p.kicker), in one of three looks (line, pill,
+   plain). One of the modifiers (styles/modifiers/, one file each: rule, elevation, highlight,
+   kicker), documented and checked as the utility classes are (utilities.css's header; the library
+   build checks this file with them, vite.config.js). Imported after utilities.css (src/plugin.ts). */
+
+/**
+ * Kicker: a short line above a title, saying where the talk is: a part, a category, a step.
+ * Written right before the slide's title, a `p.kicker` is part of its header, above the title;
+ * the title still names the slide (the jump menu, the presenter view, the notes pages), never the
+ * kicker. Only that element, the one right before the title, goes into the header: anything else
+ * before the title makes the whole content the body, as it always has. Anywhere else (above a
+ * side's `h3`, a card's, an option's name in compare) it looks the same. A label: small, bold,
+ * spaced out and in capitals (`--ar-kicker-*`, which default to `--ar-label-*`: a theme may keep
+ * its case), in the accent (`--ar-kicker-color`: a theme may make it muted); in the header of a
+ * section and of an overlay, in the slide's text colour, as the title (one further in, a card's,
+ * is in the accent, as on any slide). Write its words in their normal case:
+ * the capitals are its style's, and a screen reader reads the words.
+ * Its look is one of three: `line`, a short rule before its words (`--ar-kicker-line-width`,
+ * `--ar-kicker-line-color`, its text's colour), the default; `pill`, its words on a soft pill of
+ * its colour (`--ar-kicker-pill-tint`, its colour's tint; `--ar-kicker-pill-pad`,
+ * `--ar-kicker-pill-radius`), as wide as its words (at the start of its line; in the middle where
+ * its header's text is centred, a `section`, a `Slide.center`, `--ar-title-align: center`, or in
+ * a `center` block; at the end with `--ar-title-align: end`); `plain`, its words alone. The
+ * theme picks the look of a kicker that names none (`--ar-kicker-look: line | pill | plain`, read
+ * on the kicker's parent: a theme, the project's `:root`, a slide or a block around it); a class
+ * on one kicker names its own, whatever the theme says (`kicker-line`, `kicker-pill`,
+ * `kicker-plain`). The line and the pill are drawn, and say nothing: the words alone say what it
+ * is. A badge in a kicker is drawn at the kicker's size (`p.kicker.kicker-plain: span.badge.success
+ * Shipped`, a pill of another tone). It is meant for one line: where one wraps, the layout lint
+ * says so (it joins NOWRAP, src/core/lint.ts).
+ * @example
+ * Slide
+ *   p.kicker Part 2 · Architecture
+ *   h2 Three pillars
+ * @example
+ * Slide(layout="section")
+ *   p.kicker.kicker-pill Part 2
+ *   h1 Architecture
+ * @class kicker        a short line above a title: a label, small, bold, spaced out, in capitals
+ *                      (`--ar-kicker-*`, the label's), in the accent, a short rule before its
+ *                      words unless the theme or a class says another look; right before the
+ *                      slide's title, part of its header
+ * @class kicker-line   on a `kicker`: the line look, a short rule before its words, in its text's
+ *                      colour (`--ar-kicker-line-color`), whatever `--ar-kicker-look` says
+ * @class kicker-pill   on a `kicker`: the pill look, its words on a soft pill of its colour
+ *                      (`--ar-kicker-pill-tint`), as wide as its words
+ * @class kicker-plain  on a `kicker`: its words alone, no line and no pill
+ */
+/* its gap to the title under it (in a stack or a row, theirs instead), and its look: !important
+   as the other marks', of no more weight than the slide's (:where), so that a class of the
+   marks' or the sizes' on it wins (p.kicker.muted, p.kicker.text-lg). Its size is in em, of the
+   text around it: the slide's in the header (a cover's, a section's alike), the body's with
+   Slide.fit and the scales */
+/* a block of its own, whatever its element (a span.kicker too), so that its gap and its alignment
+   apply; of no weight, so that a layout class on it (div.kicker.row) still lays it out */
+:where(.ar-slide .kicker) { display: block; }
+.ar-slide .kicker { margin: 0 0 var(--ar-kicker-gap); line-height: 1.2; }
+.ar-slide :is(.stack, .row) > .kicker { margin-block: 0; }
+.ar-slide :where(.kicker) {
+  font-family: var(--ar-font-heading, inherit) !important;
+  font-size: var(--_ar-kicker-size) !important;
+  font-weight: var(--_ar-kicker-weight) !important;
+  letter-spacing: var(--_ar-kicker-tracking) !important;
+  text-transform: var(--_ar-kicker-case) !important;
+  color: var(--_ar-kicker-color) !important;
+}
+/* in the header, its text aligned as the title's is (--ar-title-align: start, center, end; its
+   default, match-parent, as the slide's text, as the title) */
+.ar-slide > .ar-header > .kicker { text-align: var(--ar-title-align); }
+/* a badge in it: at its size, not a size smaller as in other text */
+.ar-slide .kicker > .badge { font-size: 1em !important; }
+
+/* The looks. Which one: a class on the kicker (kicker-line, kicker-pill, kicker-plain), else
+   --ar-kicker-look, a keyword read with a container style query (on the kicker's parent for the
+   pill's box, on the kicker for its ::before: the token is inherited, so both see what a theme, a
+   slide or a block around it sets; set on the kicker itself, only its ::before would: one kicker
+   names its look by its class), else line (and what a browser without style queries draws).
+   line: a rule before its first word, --ar-kicker-line-width long, on the middle of its capitals;
+   a line box's piece of text, it follows the text's alignment. In its text's colour
+   (--ar-kicker-line-color: currentColor, read on the rule, whose colour is the kicker's), so that
+   p.kicker.muted is muted, rule and all */
+.ar-slide .kicker::before {
+  content: "";
+  display: inline-block; vertical-align: .3em;
+  width: var(--ar-kicker-line-width); height: .12em;
+  margin-inline-end: .6em;
+  background: var(--ar-kicker-line-color);
+}
+/* plain, and pill: no rule (as specific as the line's and one class more: they win) */
+.ar-slide .kicker:is(.kicker-plain, .kicker-pill)::before { content: none; }
+@container style(--ar-kicker-look: plain) {
+  .ar-slide .kicker:not(.kicker-line, .kicker-pill)::before { content: none; }
+}
+@container style(--ar-kicker-look: pill) {
+  .ar-slide .kicker:not(.kicker-line, .kicker-plain)::before { content: none; }
+}
+/* pill: its words on a pill of its colour's tint (--_ar-kicker-pill-tint: the kicker's colour at
+   12 %, so that a muted kicker is on a muted pill, and one in a section's header on a tint of the
+   section's text), round (the pill step), as wide as its words (a block as wide as its content,
+   so that its gap under it still applies), never wider than its container. Its words in its
+   middle whatever the font, as a badge's (utilities.css, Badges): its line trimmed to its
+   capitals' height (text-box), the padding the same above and below; a browser without text-box
+   gets a line as tall as its capitals. Twice: for the class, and for the theme's look */
+.ar-slide .kicker.kicker-pill {
+  width: fit-content; max-width: 100%; box-sizing: border-box;
+  padding: var(--ar-kicker-pill-pad);
+  border-radius: var(--_ar-kicker-pill-radius);
+  background: var(--_ar-kicker-pill-tint);
+  line-height: .7; line-height: 1cap;
+}
+@container style(--ar-kicker-look: pill) {
+  .ar-slide .kicker:not(.kicker-line, .kicker-plain) {
+    width: fit-content; max-width: 100%; box-sizing: border-box;
+    padding: var(--ar-kicker-pill-pad);
+    border-radius: var(--_ar-kicker-pill-radius);
+    background: var(--_ar-kicker-pill-tint);
+    line-height: .7; line-height: 1cap;
+  }
+}
+@supports (text-box: trim-both cap alphabetic) {
+  .ar-slide .kicker.kicker-pill { line-height: 1; text-box: trim-both cap alphabetic; }
+  @container style(--ar-kicker-look: pill) {
+    .ar-slide .kicker:not(.kicker-line, .kicker-plain) { line-height: 1; text-box: trim-both cap alphabetic; }
+  }
+}
+/* where its words would be: a box as wide as its words sits at the start of its line, so the
+   pill is put where the text around it is aligned. Auto margins: a kicker of another look, as
+   wide as its line, is where it is (they are 0 on a block as wide as its container; in a flex
+   column, the header or a card, the line look would be as wide as its words too, in the same
+   place). In the header, as its title (--ar-title-align, read on the header: center, end; its
+   default, the slide's own text: a centred slide; a section centres its header itself,
+   layouts/section.css); in the body of a centred slide, or in a block .center centres (a block
+   whose children it centres across, a flex column, centres it anyway) */
+.ar-slide.center > :is(.ar-header, .ar-body) > .kicker,
+.ar-slide .center > .kicker { margin-inline: auto; }
+@container style(--ar-title-align: center) {
+  .ar-slide > .ar-header > .kicker { margin-inline: auto; }
+}
+@container style(--ar-title-align: end) {
+  .ar-slide > .ar-header > .kicker { margin-inline-start: auto; }
+}

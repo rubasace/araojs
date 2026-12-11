@@ -31,11 +31,12 @@
        ar-callout-inner                its icon beside its content
        ar-callout-icon                 the icon, in its colour
        ar-callout-content              its title (ar-callout-title) and the default slot
-     It has one look: its tone's tint, raised above the slide as a card is (a shadow:
-     utilities.css, Elevation; --ar-elevation: off on a block around it lays it flat), the same on
-     any slide (a section's, an overlay's: its tint is translucent, over what is under it). A
-     rule is opt-in, the shared modifier (utilities.css, Rules): rule-left (or rule, or another
-     side), a bar in its colour (in --ar-rule-color where that is set), inside its rounded corners. Its icon is centred beside its
+     It has one look: its tone's tint, the same on any slide (a section's, an overlay's: its tint is
+     translucent, over what is under it). It is a surface: raised above the slide as a card is (a
+     shadow, --ar-callout-elevation, else --ar-elevation; none on it or around it lays it flat:
+     styles/modifiers/elevation.css), and it takes a rule, opt-in (styles/modifiers/rule.css):
+     rule-start (or rule, or another side), a bar in its colour (--ar-callout-rule-color, else
+     --ar-rule-color, where set), inside its rounded corners. Its icon is centred beside its
      content, or on its first line (--ar-callout-icon-align: start). In development it warns about
      a type it does not know (and draws a note), once per page. -->
 <template>
@@ -136,8 +137,10 @@ if (import.meta.env.DEV) watchEffect(() => {
                                    the corners left inside it where those are smaller)
      --ar-callout-icon-align       its icon in the middle of its content (center, the default) or
                                    on its first line (start)
-   A type's colour is its icon, its title and a rule on it (--ar-rule-color, where it is set, wins
-   there); its fill is its tone's tint (its own colour's, where that is set), translucent, so it
+     --ar-callout-elevation        its shadow (--ar-elevation; none: flat)
+     --ar-callout-rule-color       a rule's colour on it (--ar-rule-color, else its type's colour)
+   A type's colour is its icon, its title and a rule on it (--ar-callout-rule-color or
+   --ar-rule-color, where set, win there); its fill is its tone's tint (its own colour's, where that is set), translucent, so it
    reads on any background; its text
    keeps the text colour around it. The colours that are other tokens are read through a private
    --_ar-callout-… (tokens.css), and the type's own through --_ar-callout (its colour) and
@@ -185,20 +188,21 @@ if (import.meta.env.DEV) watchEffect(() => {
   --_ar-callout-fill: var(--ar-callout-tint, var(--_ar-callout-own-fill, var(--_ar-danger-tint)));
 }
 
-/* its box: its tint (--_ar-callout-fill), and the shadow elevation gives it (--_ar-lift:
-   utilities.css, Elevation, which raises every Callout as it raises every card; none where
-   --ar-elevation: off). Its corners (--_ar-callout-corner): its own
-   (the middle step), or the corners left inside the surface it is in (a card: --_ar-radius-in,
-   utilities.css, Cards) where those are smaller. No border: what a rule on it reads (utilities.css,
-   Rules) is its colour, its corners, its padding (one length, at its top and bottom; .25em more
-   at its sides), the rule drawn from its outer edge */
+/* its box: its tint (--_ar-callout-fill), and its shadow, its elevation (--ar-callout-elevation,
+   else the system's --ar-elevation; none: flat), read on it, so that one set in its style or
+   around it counts (styles/modifiers/elevation.css: .elevated over it). Its corners
+   (--_ar-callout-corner): its own (the middle step), or the corners left inside the surface it is
+   in (a card: --_ar-radius-in, utilities.css, Cards) where those are smaller. No border: what a
+   rule on it reads (styles/modifiers/rule.css) is its colour (--ar-callout-rule-color, else
+   --ar-rule-color, else its type's), its corners, its padding (one length, at its top and bottom;
+   .25em more at its sides), the rule drawn from its outer edge */
 :where(.ar-slide .ar-callout) { margin: 0 0 .6em; }
 /* in columns or a row it is a cell: the gap spaces it, and a margin would leave it shorter than
    the cells beside it (cols stretch every cell to its row) */
 :where(.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4, .rows, .row) > .ar-callout) { margin: 0; }
 .ar-slide .ar-callout {
   --_ar-callout-corner: min(var(--_ar-callout-radius), var(--_ar-radius-in, var(--_ar-callout-radius)));
-  --_ar-rule: var(--ar-rule-color, var(--_ar-callout));
+  --_ar-rule-color: var(--ar-callout-rule-color, var(--ar-rule-color, var(--_ar-callout)));
   --_ar-rule-edge: 0px;
   --_ar-rule-radius: var(--_ar-callout-corner);
   --_ar-rule-from: var(--ar-callout-pad); --_ar-rule-start: calc(var(--ar-callout-pad) + .25em);
@@ -209,7 +213,7 @@ if (import.meta.env.DEV) watchEffect(() => {
   border: none !important;
   border-radius: var(--_ar-callout-corner) !important;
   background: var(--_ar-callout-fill) !important;
-  box-shadow: var(--_ar-lift, none) !important;
+  box-shadow: var(--_ar-callout-elevation) !important;
 }
 
 /* corners inside its corners: what is rounded inside it (a card, a StatCard, a table)

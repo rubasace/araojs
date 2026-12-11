@@ -6,7 +6,7 @@
        Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down")
        StatCard(value="€1.2M" label="Saved this year") Finance, Q3 report
      Its parts, in this order, each a class of its own (hooks for a theme's or a deck's CSS), in
-     ar-stat-inner (the room beside a rule is its padding: below):
+     ar-stat-inner:
        ar-stat-value     the figure (value), in the heading font, bold, with tabular figures; its
                          unit after it, smaller (ar-stat-unit). One line: data-ar-nowrap, so the
                          layout lint (core/lint.ts) says when it wraps
@@ -27,9 +27,9 @@
      and is no sign.
      place="below|top-end|bottom-end" sets --ar-stat-delta-place on it, nothing else (the same as
      style="--ar-stat-delta-place: top-end").
-     A class on it: rule, rule-top (or another side, utilities.css, Rules) a line along that side,
-     in --ar-stat-rule-color (else --ar-rule-color, else the accent), drawn as --ar-rule-look says;
-     a plain rule's side is --ar-rule-side's, set on the Stat or around it. In development it warns about a trend, a good or a place it does not
+     It is no surface: no box, so no shadow and no rule (a rule class on it draws nothing, and the
+     layout lint says so: styles/modifiers/rule.css); a key figure on a surface is a StatCard
+     (StatCard.rule-start). In development it warns about a trend, a good or a place it does not
      know, about a delta whose sign does not say its trend: none (the mark alone would show it, in
      no text) or another one (+ or − with trend="flat" too), and about .card or .elevated on it (a
      box: StatCard). -->
@@ -109,7 +109,7 @@ if (import.meta.env.DEV) watchEffect(() => {
     warn(`${what}: place="${props.place}" is none of below, top-end, bottom-end: its delta is below`)
   // a box on a Stat: it never draws one (StatCard is a .card with the Stat in it)
   const classes = normalizeClass(attrs.class).split(/\s+/)
-  if (classes.includes('card')) warn(`${what}: .card on a Stat: a Stat draws no box; StatCard is a card with the Stat in it (StatCard.rule-left, StatCard.outlined)`)
+  if (classes.includes('card')) warn(`${what}: .card on a Stat: a Stat draws no box; StatCard is a card with the Stat in it (StatCard.rule-start, StatCard.outlined)`)
   else if (classes.includes('elevated')) warn(`${what}: .elevated on a Stat raises nothing (it has no box): StatCard is a card, raised as every card is`)
   if (!hasDelta.value) return
   const t = trend.value
@@ -139,7 +139,6 @@ if (import.meta.env.DEV) watchEffect(() => {
      --ar-stat-bad          a change for the worse (the danger tone, --ar-danger-color)
      --ar-stat-neutral      neither: flat, no trend, good="none" (the neutral tone,
                             --ar-neutral-color)
-     --ar-stat-rule-color   a rule's colour on it (--ar-accent)
      --ar-stat-card-pad     StatCard's padding (StatCard.vue), the card's --ar-card-pad (.75em)
    The colours that are other tokens are read through a private --_ar-stat-… (tokens.css). It is
    drawn the same on any slide: a section or an overlay sets none of them.
@@ -159,7 +158,6 @@ if (import.meta.env.DEV) watchEffect(() => {
    length, worked out where it is used, on a part of the Stat, in the Stat's em) */
 .ar-slide .ar-stat {
   --_ar-stat-label: .8em;
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: repeat(6, auto);
@@ -168,11 +166,9 @@ if (import.meta.env.DEV) watchEffect(() => {
   line-height: 1.25;
 }
 /* its parts in ar-stat-inner, which takes the Stat's six rows as its own (subgrid), so that each
-   part sits on the Stat's row, and the columns' (below), as if it were the Stat's own child. It is
-   there for its padding, the room beside a rule (below), which asks the Stat (a style query reads
-   the parent): the side written on the Stat itself is the side its room is on. A Stat that is not
-   a grid (a layout that makes its blocks flex columns, grid's) leaves it a grid of its own, its
-   rows as many as its parts ask */
+   part sits on the Stat's row, and the columns' (below), as if it were the Stat's own child. A
+   Stat that is not a grid (a layout that makes its blocks flex columns, grid's) leaves it a grid
+   of its own, its rows as many as its parts ask */
 .ar-slide .ar-stat-inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -264,7 +260,7 @@ if (import.meta.env.DEV) watchEffect(() => {
 .ar-slide .ar-stat-caption > :last-child { margin-bottom: 0; }
 
 /* where the delta is: --ar-stat-delta-place (the place prop sets it on the Stat), a keyword read
-   with a container style query, as --ar-rule-side is (utilities.css, Rules). The query asks the
+   with a container style query, as --ar-rule-side is (styles/modifiers/rule.css). The query asks the
    delta row's parent (its figure: display: contents, but a container of styles all the same),
    which inherits the token from the Stat. below, the default (and what any other word, or a
    browser without style queries, draws): the rules before these, its row the fourth. Each place
@@ -325,35 +321,6 @@ if (import.meta.env.DEV) watchEffect(() => {
   margin-bottom: 0;
 }
 
-/* a rule on it (utilities.css, Rules): a line along that side, in its colour (--_ar-stat-rule-
-   color: its own token, else --ar-rule-color, else the accent: tokens.css), no edge, no corners
-   (a Stat has none), drawn as --ar-rule-look says (a band by default: the whole side). The room
-   beside it is ar-stat-inner's padding, on the side the bar is on: a side class's, or a plain
-   .rule's --ar-rule-side, which the bar reads on the Stat (its ::before asks it) and the room too
-   (ar-stat-inner asks its parent, the Stat), so the side may be set on the Stat itself or around
-   it (a theme, a slide, the block it is in). The Stat's own padding, a layout's for its blocks
-   (grid's), stays: the room is inside it */
-.ar-slide div.ar-stat {
-  --_ar-rule: var(--_ar-stat-rule-color);
-  --_ar-rule-edge: 0px;
-  --_ar-rule-radius: 0px;
-}
-.ar-slide .ar-stat.rule:not(.rule-top, .rule-right, .rule-bottom, .rule-left) > .ar-stat-inner { padding-left: calc(var(--ar-rule-width) + .6em); }
-@container style(--ar-rule-side: top) {
-  .ar-slide .ar-stat.rule:not(.rule-top, .rule-right, .rule-bottom, .rule-left) > .ar-stat-inner { padding-left: 0; padding-top: calc(var(--ar-rule-width) + .4em); }
-}
-@container style(--ar-rule-side: right) {
-  .ar-slide .ar-stat.rule:not(.rule-top, .rule-right, .rule-bottom, .rule-left) > .ar-stat-inner { padding-left: 0; padding-right: calc(var(--ar-rule-width) + .6em); }
-}
-@container style(--ar-rule-side: bottom) {
-  .ar-slide .ar-stat.rule:not(.rule-top, .rule-right, .rule-bottom, .rule-left) > .ar-stat-inner { padding-left: 0; padding-bottom: calc(var(--ar-rule-width) + .4em); }
-}
-.ar-slide .ar-stat.rule-top > .ar-stat-inner { padding-top: calc(var(--ar-rule-width) + .4em); }
-.ar-slide .ar-stat.rule-bottom > .ar-stat-inner { padding-bottom: calc(var(--ar-rule-width) + .4em); }
-.ar-slide .ar-stat.rule-left > .ar-stat-inner { padding-left: calc(var(--ar-rule-width) + .6em); }
-.ar-slide .ar-stat.rule-right > .ar-stat-inner { padding-right: calc(var(--ar-rule-width) + .6em); }
-
-/* straight in a centred slide's body (Slide.center), as wide as its content, in the middle: a
-   rule's line is the figure's, not the slide's width */
+/* straight in a centred slide's body (Slide.center), as wide as its content, in the middle */
 .ar-slide.center > .ar-body > .ar-stat { align-self: center; }
 </style>

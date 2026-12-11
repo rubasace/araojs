@@ -3,14 +3,19 @@
 //   directives   v-step, v-step-from
 // The addons (ProgressBar, SlideNumber) are not global: a deck imports the ones it uses.
 // CSS: every component brings its own (its .vue file's <style>); styles/ holds what is global,
-// and the utility classes a deck writes (styles/utilities.css).
+// the utility classes a deck writes (styles/utilities.css) and the modifiers, one file each
+// (styles/modifiers/: elevation, highlight, kicker, rule; the build checks that each is imported
+// here, vite.config.js).
 // Import order is CSS order, and it matters where two rules of the same specificity meet:
 //   tokens.css first (the defaults, zero specificity);
 //   the views (through Deck), then Snippet, Img (and Background, which uses it), Slide, Icon, Stat,
 //   StatCard (after Stat, which it holds), Notes, Agenda, Callout (after Icon, which it draws),
 //   then utilities.css: Img before the utility classes (the children of their columns clip
 //   overflow-x), Slide before them (the table classes vary a plain table's look at its zero
-//   specificity); base.css last (its step fade wins over Snippet's own transitions).
+//   specificity); then the modifiers, after the utility classes and the components they draw on
+//   (.elevated wins over a table's own elevation at the same zero specificity; a rule reads what
+//   a card or a Callout sets on itself); base.css last (its step fade wins over Snippet's own
+//   transitions).
 //   The layouts (the library's layouts/ and the project's) and then the themes come after all of
 //   the engine's CSS: index.ts imports them last (the build checks it).
 // The library build checks three of them in dist/arao.css (vite.config.js, CSS_ORDER): the
@@ -30,6 +35,10 @@ import Callout from './components/Callout.vue'
 import step, { stepFrom } from './directives/step'
 import type { App, Plugin } from 'vue'
 import './styles/utilities.css'
+import './styles/modifiers/elevation.css'
+import './styles/modifiers/highlight.css'
+import './styles/modifiers/kicker.css'
+import './styles/modifiers/rule.css'
 import './styles/base.css'
 
 const Arao: Plugin = {

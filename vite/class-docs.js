@@ -1,10 +1,11 @@
-// The utility classes, as their stylesheet says them (src/styles/utilities.css): the classes a
+// The utility classes and the modifiers, as their stylesheets say them: src/styles/utilities.css,
+// then one file per modifier in src/styles/modifiers/ (rule.css, elevation.css…): the classes a
 // deck writes on an element of a slide, grouped, each with what it does. `arao layouts` prints
 // them after the layouts (and lists them in its --json), so that an agent learns them where it
-// learns the layouts; the library build checks the stylesheet against its own docs
-// (vite.config.js).
+// learns the layouts; the library build checks the stylesheets against their own docs
+// (vite.config.js). readClassSheets reads the stylesheets, describeSheets describes them.
 //
-// Every /** … */ comment of the file documents a group of classes (/*** … and /**/ are ordinary
+// Every /** … */ comment of a file documents a group of classes (/*** … and /**/ are ordinary
 // comments, as are /* … */ ones), each line written after a * as in JSDoc:
 //   /**
 //    * Placement: arrange a block's children.
@@ -23,9 +24,13 @@
 //     @example or @class, not indented: a Pug line starting with @ is the example's;
 //   - @class <name> <description>: a class of the group; its description goes on until the next
 //     tag. A class may be in two groups (center: on a block, and on a Slide).
-// The classes are the stylesheet's own: every class a rule of it names (in its selectors; but the
-// engine's, ar-…) is documented in a group, and every documented one is named by a rule; what does
-// not match is a problem, and so is what a group gets wrong (no summary, an unknown tag…).
+// The classes are the stylesheets' own, taken together: every class a rule of one names (in its
+// selectors; but the engine's, ar-…) is documented in a group of one of them (a modifier names the
+// card it draws on, which utilities.css documents), and every documented one is named by a rule of
+// one; what does not match is a problem, and so is what a group gets wrong (no summary, an unknown
+// tag…).
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { scanCss, cssCode } from './layout-params.js'
 import { dedent } from './layout-docs.js'
 
@@ -111,31 +116,76 @@ function ruleClasses(css) {
 }
 
 /**
- * The utility classes a stylesheet documents, by group, in the order written, and what is wrong:
- * a group's problems, a class a rule names that no group documents, and one documented that no
- * rule names.
+ * The groups one stylesheet documents, in the order written, and what is wrong with them.
  * @param {string} css
+ * @param {string} name the stylesheet's name, which starts each problem ('' for none)
  * @returns {{ groups: ClassGroup[], problems: string[] }}
  */
-export function describeClasses(css) {
+function readGroups(css, name) {
   /** @type {ClassGroup[]} */
   const groups = []
   /** @type {string[]} */
   const problems = []
+  const at = name ? `${name}: ` : ''
   for (const { start, end } of scanCss(css).comments) {
     const text = css.slice(start, end)
     if (!DOC_COMMENT.test(text)) continue
     if (!text.endsWith('*/')) {
-      problems.push(`the /** comment at line ${css.slice(0, start).split('\n').length} is not closed`)
+      problems.push(`${at}the /** comment at line ${css.slice(0, start).split('\n').length} is not closed`)
       continue
     }
     const read = readGroup(text.slice(3, -2))
     groups.push(read.group)
+    problems.push(...read.problems.map((p) => at + p))
+  }
+  return { groups, problems }
+}
+
+/**
+ * The classes some stylesheets document, taken together: by group, in the order written (sheet
+ * by sheet), and what is wrong: a group's problems, a class a rule of one names that no group of
+ * any documents, and one documented that no rule of any names.
+ * @param {{ name: string, css: string }[]} sheets each named as its problems say it ('' for none)
+ * @returns {{ groups: ClassGroup[], problems: string[] }}
+ */
+export function describeSheets(sheets) {
+  /** @type {ClassGroup[]} */
+  const groups = []
+  /** @type {string[]} */
+  const problems = []
+  /** @type {Set<string>} */
+  const ruled = new Set()
+  for (const { name, css } of sheets) {
+    const read = readGroups(css, name)
+    groups.push(...read.groups)
     problems.push(...read.problems)
+    for (const c of ruleClasses(css)) ruled.add(c)
   }
   const documented = new Set(groups.flatMap((g) => g.classes.map((c) => c.name)))
-  const ruled = ruleClasses(css)
   for (const name of ruled) if (!documented.has(name)) problems.push(`.${name} is in a rule, and in no group's @class`)
   for (const name of documented) if (!ruled.has(name)) problems.push(`@class ${name} is in no rule`)
   return { groups, problems }
+}
+
+/**
+ * The classes one stylesheet documents: describeSheets, of it alone.
+ * @param {string} css
+ * @returns {{ groups: ClassGroup[], problems: string[] }}
+ */
+export const describeClasses = (css) => describeSheets([{ name: '', css }])
+
+// the folder of the modifiers, in the stylesheets' folder: one file per modifier
+export const MODIFIERS = 'modifiers'
+
+/**
+ * The library's stylesheets of classes, read from its folder of stylesheets (src/styles in the
+ * package): utilities.css, then every .css file of modifiers/, by name; each named by its path
+ * from that folder (utilities.css, modifiers/rule.css), as its problems say it.
+ * @param {string} styles the folder's path
+ * @returns {{ name: string, css: string }[]}
+ */
+export function readClassSheets(styles) {
+  const modifiers = readdirSync(join(styles, MODIFIERS)).filter((f) => f.endsWith('.css')).sort()
+  return ['utilities.css', ...modifiers.map((f) => `${MODIFIERS}/${f}`)]
+    .map((name) => ({ name, css: readFileSync(join(styles, name), 'utf8') }))
 }

@@ -35,7 +35,7 @@
      a cover or a section, h2 a slide's title, h3 a subtitle or a heading inside). Notes and
      Background before it do not count. One element right before that heading goes with it, above
      the title, when it has the class kicker and is no heading (p.kicker Part 2: a kicker, styled
-     in styles/utilities.css); anything else before the heading, a second kicker included, makes
+     in styles/modifiers/kicker.css); anything else before the heading, a second kicker included, makes
      the whole slot the body, as it always has. A #title slot, when given, is the header instead
      (complex headers) and the whole default slot is the body. With neither, the body takes the
      whole slide. The title carries .ar-title and looks the same whatever its tag (h1 or h2): the
@@ -183,7 +183,7 @@ export type SlideComponent = new <L extends keyof SlideLayouts = 'default'>(prop
 import { Comment, Fragment, Text, camelize, cloneVNode, h, normalizeClass, onMounted, onUpdated, ref, shallowRef, useAttrs, useSlots, watch, type FunctionalComponent, type PropType, type StyleValue, type VNode } from 'vue'
 import { layoutTokens } from 'virtual:arao/layout-tokens'
 import { checkLayoutParam } from '../core/layout-values'
-import { markFigures } from '../core/figures'
+import { markColumns } from '../core/figures'
 import { useDeck, useDeckName } from '../state/deck'
 import { createSlide } from '../state/slide'
 import { useOverflow } from '../composables/useOverflow'
@@ -230,15 +230,16 @@ const layer = shallowRef<HTMLElement | null>(null)
 // a thumbnail, no transition; drawn: whether its content is (state/slide.ts)
 const { id, index, active, drawn, step, steps, still, role, total, footer: footerSlot } = createSlide({ el, layer, layout: () => props.layout })
 
-// ---- tables: their columns of figures ----------------------------------------------------------
+// ---- tables: their columns of figures, and their highlighted columns ---------------------------
 // Every table's columns of figures (amounts, counts, percentages) marked, each of their cells
 // data-ar-num, which utilities.css aligns at the end (core/figures.ts: what a figure is, and what
-// a class says instead): once mounted and after every render, before the browser paints, and
-// before the slide is measured (these hooks are registered before useOverflow's). Reads text only,
-// no layout.
-const figures = () => { if (el.value) markFigures(el.value) }
-onMounted(figures)
-onUpdated(figures)
+// a class says instead), and its highlighted columns (a thead th.highlight over them), each of
+// their cells data-ar-highlight, which styles/modifiers/highlight.css tints: once mounted and after
+// every render, before the browser paints, and before the slide is measured (these hooks are
+// registered before useOverflow's). Reads text and classes only, no layout.
+const columns = () => { if (el.value) markColumns(el.value) }
+onMounted(columns)
+onUpdated(columns)
 
 // ---- what does not fit ---------------------------------------------------------------------------
 // Slide.fit (the class fit: its body shrunk until it fits) and, in development, a warning
@@ -256,7 +257,7 @@ VNodes.props = ['nodes']
 // h2(…="2")…), any other its subtitle (h2 then h3). Comments (v-if), blank text, Notes and
 // Background (they draw nothing where they are) do not count. Its kicker comes with it: one
 // element right before its first heading, the first thing the content shows, of the class kicker
-// and no heading (p.kicker, a line above the title: utilities.css). Only that one, so that what
+// and no heading (p.kicker, a line above the title: styles/modifiers/kicker.css). Only that one, so that what
 // was body before kickers existed (a p, a .bar, two kickers) still is. In a #title slot, which is
 // all header, the headings may come after anything.
 // → [first, title, end): the header's run is nodes[first] up to nodes[end - 1], its title starting
@@ -473,8 +474,8 @@ watch([deck.theme, () => props.layout], readTokens, { flush: 'post' })
 /* tables: a plain table is set, all of it from tokens: full width, every other body row on a
    band, the header (the th of its thead) small, in capitals, over a strong rule, a tfoot (a total)
    bold under the same rule, a th elsewhere (a row's own header) in the text, bold, every cell
-   centred top to bottom, a caption under it as a source line; its corners rounded
-   (utilities.css, Tables: the corner cells, and .elevated); a column of figures at the end, its
+   centred top to bottom, a caption under it as a source line; its corners rounded and its
+   shadow (a surface: utilities.css, Tables); a column of figures at the end, its
    digits of one width (the script above marks its cells data-ar-num, core/figures.ts; their
    look is utilities.css's, Tables, with .num and .text). Zero specificity: any rule of the
    deck's wins.
