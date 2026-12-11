@@ -38,6 +38,7 @@
   --ar-code-shadow-room: 90px;       /* the glow reaches 90px sideways */
 
   --ar-badge-accent-color: var(--ar-bg);   /* the night on the pink: white on it is too faint */
+  --ar-process-number-color: var(--ar-bg); /* the night on the pink arrows, for the same reason */
 }
 [data-theme="aurora"] .layout-cover {
   --ar-slide-bg-image:
@@ -49,4 +50,5 @@
   --ar-slide-bg-image: linear-gradient(125deg, #4c1d95 0%, #86198f 50%, #b4331a 100%);
   --ar-badge-accent-color: #110d2b;        /* the night on a white badge: its pink background is
                                               under the gradient, and faint on white */
+  --ar-process-number-color: #110d2b;      /* and on a process's white arrows */
 }

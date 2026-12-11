@@ -70,8 +70,8 @@
   --ar-radius: 4px;                  /* the theme's corner radius: the steps every component reads
                                         are made of it (--ar-radius-sm, -md, -lg: below) */
   --ar-radius-pill: 999px;           /* the step of what is always round, whatever its size: a
-                                        badge, a badge's dot, a rule's ends, a Stat's delta (a
-                                        theme may square them: terminal) */
+                                        badge, a badge's dot, a timeline's dots, a rule's ends,
+                                        a Stat's delta (a theme may square them: terminal) */
   /* --ar-radius-sm, --ar-radius-md, --ar-radius-lg: below (their defaults are --ar-radius's) */
   --ar-success: color-mix(in oklab, #1f7a4d 68%, currentColor);
                                      /* good news (a success badge): a green mixed with the text
@@ -114,6 +114,27 @@
   --ar-footer-align: space-between;
   /* --ar-footer-color: below */
   --ar-list-gap: 0;                  /* between list items */
+
+  /* ---- timelines and processes (utilities.css: ol.timeline, ol.process) ---- */
+  --ar-timeline-dot-size: .55em;     /* a timeline's dots (em: of the list's text, as every size
+                                        below, so Slide.fit and the scales shrink them with it) */
+  --ar-timeline-gap: .8em;           /* between its items: down a vertical one, across a
+                                        horizontal one */
+  --ar-timeline-line: color-mix(in srgb, currentColor 25%, transparent);
+                                     /* the line from dot to dot: its text colour, faint, so it
+                                        reads on any background, a section's too */
+  --ar-process-size: 1.6em;          /* the height of a process's arrows */
+  --ar-process-gap: 1em;             /* between its steps' columns */
+  --ar-process-chevron-gap: .3;      /* the gap between two arrows, in em of the list's text (a
+                                        number) */
+  --ar-process-chevron-shade: linear-gradient(to right, rgb(0 0 0 / .08), rgb(255 255 255 / .08));
+                                     /* a CSS image laid over each arrow's fill (none: flat): by
+                                        default a little darker at its start and lighter at its
+                                        point, along the flow; white or black at a few percent, so
+                                        it shades whatever the fill is (the accent, a faint
+                                        upcoming one) */
+  /* --ar-timeline-color, --ar-timeline-upcoming-color, --ar-process-color,
+     --ar-process-number-color, --ar-process-upcoming-color: below */
 
   /* ---- tables (Slide.vue: a plain table; utilities.css: the classes that vary it) ---- */
   --ar-table-pad: .5em .8em;         /* cell padding */
@@ -425,6 +446,22 @@
   --_ar-callout-warning: var(--ar-callout-warning, var(--ar-warning));
   --_ar-callout-danger: var(--ar-callout-danger, var(--ar-danger));
   --_ar-callout-radius: var(--ar-callout-radius, var(--_ar-radius-md));
+  /* timelines and processes (utilities.css):
+       --ar-timeline-color          a timeline's dots, its line up to the current item, and that
+                                    item's label: --ar-accent (on a section, its text colour:
+                                    layouts/section.css)
+       --ar-timeline-upcoming-color the items still to come: their text, their hollow dot: --ar-muted
+       --ar-process-color           a process's arrows, the pointer under its current step, that
+                                    step's title: --ar-accent (on a section, its text colour)
+       --ar-process-number-color    the numbers in the arrows: --ar-accent-fg (on a section, its
+                                    background)
+       --ar-process-upcoming-color  the steps still to come: their text, their number, their faint
+                                    arrow: --ar-muted */
+  --_ar-timeline-color: var(--ar-timeline-color, var(--ar-accent));
+  --_ar-timeline-upcoming: var(--ar-timeline-upcoming-color, var(--ar-muted));
+  --_ar-process-color: var(--ar-process-color, var(--ar-accent));
+  --_ar-process-number: var(--ar-process-number-color, var(--ar-accent-fg));
+  --_ar-process-upcoming: var(--ar-process-upcoming-color, var(--ar-muted));
   /* elevation and rules (utilities.css):
        --ar-elevated-surface  the sheet of a card and of .elevated, under the element's own look:
                               none on a slide in the theme's colours, so that what is raised keeps

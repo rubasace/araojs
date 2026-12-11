@@ -349,6 +349,48 @@ words say what it is.
 | `.upper` | text in capitals |
 | `.visually-hidden` | its text unseen and taking no room, still read by a screen reader: the words of a picture shown alone (a table's mark: `td.yes: span.visually-hidden Yes`, an `Icon`). Not drawn, so not in the PDF's text either |
 
+**Timelines** and **processes**: a plain list drawn as a sequence
+([Timelines and processes](../guide/composition.md#timelines-and-processes)). Each `li` is an item;
+its first element, if a `strong`, a `b`, a `time` or a heading, is its label (a process's title),
+bold on a line of its own at the list's size, and the rest its text, at 0.8x. What is drawn (a
+timeline's dots and line, a process's arrows, their numbers and the pointer under the current
+one) is the items' own `::before` and `::after`: the list keeps its semantics, and a process's
+numbers are the list's own count (`start`, `reversed` and `value` count). Sizes in `em` of the
+list's text, so `.text-*` on the list, `Slide.fit` and the scales size it whole; the look is
+`--ar-timeline-*` and `--ar-process-*` ([Theme tokens](theme-tokens.md#timelines-and-processes));
+on a `section`, what is in the accent is in its text colour. How they lay out their items is
+their own, also as a side of `split` (whose margin and padding for its divider still apply).
+
+| Class | Effect |
+|---|---|
+| `.timeline` | on a list: milestones down the block, a dot beside each label (`--ar-timeline-dot-size`, round: the pill step), a line from dot to dot (`--ar-timeline-line`), its text from the start; in a centred block (`Slide.center`, `.center`), the list centred |
+| `.horizontal` | on a timeline: across the block, a column per item, of equal width, the dots on one line, each label and text centred under its dot; 3 to 6 items across the slide, 7 short ones at most |
+| `.process` | on an `ol`: the steps of a process across the block, a column per step under a band of arrows (`--ar-process-size` high, `--ar-process-color`), the step's number centred in its arrow (`01`, read as 1; `--ar-process-number-color`), each arrow shaded along the flow (`--ar-process-chevron-shade`), a narrow gap between two (`--ar-process-chevron-gap`), its title and text under it; one look, no variant; 3 to 6 steps across the slide, 7 short ones at most |
+| `.current` | on an item of either: the one the story is at, a timeline's dot ringed, a pointer under a process's arrow, its label in the accent (`--ar-timeline-color`, `--ar-process-color`); the items before it look done, those after it upcoming; with two current items, each looks current and those between them done |
+| `.done` | on an item: done, its marker (and a timeline's line up to it) in the accent; the look of an item before the current one |
+| `.upcoming` | on an item: still to come, a timeline's dot hollow, a process's arrow faint, its text muted (`--ar-timeline-upcoming-color`, `--ar-process-upcoming-color`); the look of an unmarked item after the last done or current one (one before a done item looks done) |
+
+```pug
+ol.timeline
+  li.done #[strong Q1] Discovery
+  li.current(aria-current="step") #[strong Q2] Private beta
+  li #[strong Q3] General availability
+ol.process
+  li #[strong Plan] Scope and budget
+  li.current #[strong Build] Two-week sprints
+  li #[strong Run] On call, measured
+```
+
+- A state is drawn, not said: a screen reader reads each item's words as written. Say it in the
+  words, or add `aria-current="step"` to the current item.
+- Reveal one item per step with `v-step` on each: a timeline's line to the last item shown waits
+  for the next one to show, and one to an item still hidden (revealed out of order) waits for
+  it; with `v-step.collapse`, the line goes to the next item shown. A process's arrow shows with
+  its step: with a plain `v-step` the hidden steps keep their columns, with `v-step.collapse` they
+  take none and the last arrow shown ends at its column.
+- A horizontal timeline and a process run left to right, their columns, lines and arrows,
+  whatever the page's `dir`.
+
 **Tables**: a plain `table` (its header row in `thead`, a total in `tfoot`, its source in a
 `caption`) is set already: every other body row on a band (`--ar-table-stripe`), its corners
 rounded (`--ar-table-radius`, the large radius step, never more than a line of its text), its

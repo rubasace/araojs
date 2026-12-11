@@ -145,6 +145,15 @@ Do:
   (`Callout.rule-left`). Two or three side by side: `.cols-2` / `.cols-3` (as tall as cards
   beside them); one as the whole slide: `Slide.center`. In a card its corners follow the card's.
   One per slide, not a second body.
+- A sequence is a plain list with a class, an item per `li`, its label or title its first element
+  (`strong`, `time`, a heading), its text after it: `ol.timeline` for milestones down the block (a
+  roadmap, a history), `ol.timeline.horizontal` across it, `ol.process` for the numbered steps of a
+  method (a band of arrows: one look, no class for another). `li.current` marks where the story
+  is (those before it look done, those after upcoming; `.done`, `.upcoming` by hand); `v-step` on
+  each `li` reveals one per step (`v-step.collapse`: the band only as long as the steps shown).
+  3 to 6 items across the slide; in a side of `split`, a vertical timeline. Their look is the
+  theme's (`--ar-timeline-*`, `--ar-process-*`); no CSS. Nothing under it gets a margin from it:
+  put it and the next block in a `.stack`.
 - Start every slide with its heading (`h2`): the first heading names the slide in the jump
   menu, presenter view and notes pages, and there is no other way to name it. Something before it
   (a kicker line) makes it body: use `template(#title)` for a richer header.

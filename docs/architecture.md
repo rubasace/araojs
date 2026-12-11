@@ -215,7 +215,8 @@ its own for the docked controls, whose default is their text colour), the slide 
 colour and gap (one each for an `h1` and an `h2` title, and for the gap under a header band),
 the elevated sheet, the radius steps every rounded thing reads (`--_ar-radius-sm`, `-md`,
 `-lg`, made of `--ar-radius`), a card's corners and its accent, a badge's accent and its text on
-it, a rule's colour. `base.css` holds the page (`html`, `body`, `#app`), the viewport the audience and
+it, a rule's colour, the accent and the muted colour of a timeline and of a process, and a
+process's numbers. `base.css` holds the page (`html`, `body`, `#app`), the viewport the audience and
 export views share, and the classes `v-step` sets.
 
 The library build concatenates it all into `dist/arao.css` in import order, and order decides
