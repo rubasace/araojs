@@ -87,12 +87,10 @@
     <Slide layout="callout" />
     <!-- @vue-expect-error layout is a layout's name, the library's or the project's -->
     <Slide layout="nope" />
-    <!-- @vue-expect-error overlay is no layout any more: any layout and a Background -->
-    <Slide layout="overlay" />
-    <!-- @vue-expect-error compare is no layout any more: the Compare component -->
-    <Slide layout="compare" />
-    <!-- @vue-expect-error agenda is no layout any more: a Slide with an Agenda in it -->
-    <Slide layout="agenda" />
+    <!-- @vue-expect-error a layout's name is case-sensitive: Cover is none -->
+    <Slide layout="Cover" />
+    <!-- @vue-expect-error the start of a layout's name is none: image is neither image-left nor image-right -->
+    <Slide layout="image" />
     <!-- its props, whatever its layout: align at one of nine points, footer shown or hidden, fit,
          and scale as any percentage, a number or one written -->
     <Slide align="bottom-start" :footer="false" fit scale="80" />
@@ -126,8 +124,8 @@
     <Slide layout="split" layout-divider="2px solid red" layout-gap="96px" />
     <!-- @vue-expect-error a parameter is written with its prefix: columns alone is no attribute -->
     <Slide layout="split" columns="2fr 1fr" />
-    <!-- @vue-expect-error grid has no cards any more: a .card per block -->
-    <Slide layout="grid" layout-cards="none" />
+    <!-- @vue-expect-error a parameter grid does not have -->
+    <Slide layout="grid" layout-nope="none" />
     <!-- @vue-expect-error icon-size is grid's parameter, not split's -->
     <Slide layout="split" layout-icon-size="64px" />
     <Slide layout="section" layout-tone="navy" />

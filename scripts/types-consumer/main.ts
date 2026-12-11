@@ -31,13 +31,11 @@ const layouts: (keyof SlideLayouts)[] = ['default', 'cover', 'section', 'split',
 void layouts
 // @ts-expect-error no layout of that name
 const unknownLayout: keyof SlideLayouts = 'nope'
-// @ts-expect-error agenda is no layout any more: a Slide with an Agenda in it
-const agendaLayout: keyof SlideLayouts = 'agenda'
-// @ts-expect-error overlay is no layout any more: any layout and a Background
-const overlayLayout: keyof SlideLayouts = 'overlay'
-// @ts-expect-error compare is no layout any more: the Compare component
-const compareLayout: keyof SlideLayouts = 'compare'
-void [unknownLayout, agendaLayout, overlayLayout, compareLayout]
+// @ts-expect-error a layout's name is case-sensitive
+const casedLayout: keyof SlideLayouts = 'Cover'
+// @ts-expect-error the start of a layout's name is none
+const partLayout: keyof SlideLayouts = 'image'
+void [unknownLayout, casedLayout, partLayout]
 // and the parameters each takes, as attributes prefixed layout- (layoutThing in camelCase): the
 // library's (from its layouts/), the project's (from its CSS: a token not in kebab-case,
 // callout.css's --ar-layout-callout-titleSize, is none), a project layout replacing the library's
@@ -55,8 +53,8 @@ void [own, cover, callout, section, grid, split, imageRight, full]
 const titled: SlideLayouts['callout'] = { layoutTitleSize: 'x' }
 // @ts-expect-error a parameter is its attribute, prefixed: columns alone is none
 const bare: SlideLayouts['split'] = { columns: '2fr 1fr' }
-// @ts-expect-error grid has no cards any more: a .card per block
-const carded: SlideLayouts['grid'] = { layoutCards: 'none' }
+// @ts-expect-error a parameter grid does not have
+const unknownParam: SlideLayouts['grid'] = { layoutNope: 'none' }
 // @ts-expect-error full takes no parameter
 const fullColumns: SlideLayouts['full'] = { layoutColumns: '2fr 1fr' }
 // @ts-expect-error the project's section has none of the library's parameters
@@ -76,7 +74,7 @@ const marked: SlideLayouts['callout'][] = [{ layoutMark: "'«'" }, { layoutMark:
 const unmarked: SlideLayouts['callout'] = { layoutMark: '«' }
 // a {string} in a doc block (a JSDoc type) lists no values: callout's size takes any string
 const anySize: SlideLayouts['callout'] = { layoutSize: '2em' }
-void [titled, bare, carded, fullColumns, libSection, sized, aligned, weighted, unweighted, marked, unmarked, anySize]
+void [titled, bare, unknownParam, fullColumns, libSection, sized, aligned, weighted, unweighted, marked, unmarked, anySize]
 
 // what a slide is, its role, and where its content sits: their values, and no other
 const roles: SlideRole[] = ['cover', 'section', 'end']

@@ -81,8 +81,8 @@ Deck
   Slide(align="left")
   <!-- @vue-expect-error a parameter is written with its prefix: columns alone is no attribute -->
   Slide(layout="image-right" columns="2fr 1fr")
-  <!-- @vue-expect-error quote is no layout any more: Quote in a Slide(align="center") -->
-  Slide(layout="quote")
+  <!-- @vue-expect-error layout is a layout's name, the library's or the project's -->
+  Slide(layout="nope")
   <!-- @vue-expect-error columns is image-right's parameter, not cover's -->
   Slide(role="cover" layout-columns="2fr 1fr")
   Slide(layout="split")
