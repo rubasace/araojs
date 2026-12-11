@@ -15,8 +15,8 @@
  * edge: `.badge.pin`), in words of the talk's language. Between two options, `marker` draws a
  * sign in a disc of one size, centred on the gap and on the row of options, whatever their
  * heights and the theme's font: a CSS string, its quotes inside the attribute's (`marker="'vs'"`;
- * `marker="vs"` is no string, and draws nothing), short (two or three letters, on one line: it
- * never wraps); `'→'` draws an arrow, for a before and an after, on every pair with three. An
+ * `marker="vs"` is no string, draws nothing, and warns in development), short (two or three
+ * letters, on one line: it never wraps); `'→'` draws an arrow, for a before and an after, on every pair with three. An
  * option that is itself a rule (`.card.rule-left`, `StatCard.rule-top`) has no marker before it:
  * the rule takes its place (a `div` around the card has both).
  * Options that are `Stat`s or `StatCard`s (or hold one alone) share their rows: their figures on
@@ -55,8 +55,8 @@
  *                   the option's width, not of the body's
  * @param divider    in `columns`, the line between them, as a CSS border (default a hairline in
  *                   the text colour, faint; `none` for none)
- * @param marker     a sign between two options, in a disc: a CSS string, quotes written
- *                   (`marker="'vs'"`; `marker="'→'"` an arrow; default `none`)
+ * @param marker     {<string>|none} a sign between two options, in a disc (`marker="'vs'"`;
+ *                   `marker="'→'"` an arrow; default `none`)
  * @param accent     the marker's disc (default `--ar-accent`)
  * @param accent-fg  the marker's sign, on it (default `--ar-accent-fg`)
  * @param backdrop   the ring that parts the marker from the line and the panels (default
@@ -277,14 +277,15 @@
 }
 
 /* Stats side by side share their rows: options that are Stats, or hold one alone (a StatCard,
-   which is a card with a Stat in it; a Stat in a card in a div), span the body's rows four by
-   four (the Stat's: its figure, its label, its delta, its caption: Stat.vue), as every other
+   which is a card with a Stat in it; a Stat in a card in a div), span the body's rows six by
+   six (the Stat's: a delta above its figure, its figure, its label, a delta under it, its
+   caption, a delta at its foot: Stat.vue), as every other
    option then does, and pass them down (grid-template-rows: subgrid) to the Stat, which places
    each part in its row (Stat.vue takes these rows as its own, as it does in .cols). Each row is
    as tall as the tallest part in it across the options: a delta or a caption one Stat has and
    another has not leaves the others' parts level, and every option as tall as the row. Its
-   padding (a card's, a panel's) is room at the edges of the rows it spans. The fourth row of
-   each four is 1fr, as in .cols (Stat.vue): an option beside them that is no Stat and is taller
+   padding (a card's, a panel's) is room at the edges of the rows it spans. The last row of
+   each six is 1fr, as in .cols (Stat.vue): an option beside them that is no Stat and is taller
    makes that row taller, not every part's (the Stat's parts stay together at its top). An fr
    row fills a grid of a definite height, which the body is (it fills the slide under the title:
    Slide.vue): so there the body is as tall as its rows (flex: 0 1 auto, shrinking as the body
@@ -296,7 +297,7 @@
    step does not turn the rows on */
 .layout-compare > .ar-body:has(> .ar-stat:not([hidden], .ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > :only-child:not(.ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed)) {
   flex: 0 1 auto;
-  grid-auto-rows: auto auto auto 1fr; row-gap: 0;
+  grid-auto-rows: auto auto auto auto auto 1fr; row-gap: 0;
 }
 @container style(--ar-body-align: center) {
   .layout-compare > .ar-body:has(> .ar-stat:not([hidden], .ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > :only-child:not(.ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed)) { margin-block: auto; }
@@ -309,12 +310,12 @@
   .layout-compare > .ar-body:has(> .ar-stat:not([hidden], .ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > :only-child:not(.ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed)) { margin-top: auto; }
 }
 .layout-compare > .ar-body:has(> .ar-stat:not([hidden], .ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > :only-child:not(.ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed)) > :not([hidden]) {
-  grid-row: span 4;
+  grid-row: span 6;
 }
 .layout-compare > .ar-body > .ar-stat:not([hidden], .ar-step-collapsed),
 .layout-compare > .ar-body > :not([hidden]):has(> .ar-stat:only-child, > :only-child > .ar-stat:only-child),
 .layout-compare > .ar-body > :not([hidden]) > :only-child:has(> .ar-stat:only-child) {
-  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 4; row-gap: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 6; row-gap: 0;
 }
 
 /* columns, the default: a line in the middle of the gap before every option with another in a

@@ -243,7 +243,7 @@ content is a column, its first heading straight in it the card's own (bold, 1.15
 in its text colour, whatever its tag; in a `.card.row` or the first `.row` in it, the first in
 the text beside the icon; not one further in), an `Icon` first in it in the accent. It is raised
 above the slide by default, a shadow under it (Elevation, below), in the theme's colours on a
-`section` too; laid flat there (`--ar-elevation: off`), its accent is the section's text colour
+`section` too, what is in it drawn as on any slide; laid flat there (`--ar-elevation: off`), its accent is the section's text colour
 (`--ar-card-accent`, set by the layout). Its box is the look, so
 `!important` as the classes' sizes and colours are: its padding, edge, fill, corners and shadow
 win over a layout's rules for its blocks (grid's padding and `cards`, split's divider), and it has
@@ -290,7 +290,7 @@ Its tone and its dot are colour: its words say what it is.
 A badge first in a `.card` can sit on the card's edge, the "Most popular" tab: `.pin` on it takes
 it out of the card's flow, raised (`--ar-badge-pin-shadow`), opaque (its tint over `--ar-bg`, the
 theme's background on a raised card). It takes no room in the card: what is in the card stays where it is without it,
-wherever it is pinned. On an edge, half of it lies in the card's padding, clear of the card's
+wherever it is pinned. It is one line, as wide as its words: it never wraps, wherever it is. On an edge, half of it lies in the card's padding, clear of the card's
 first and last line; pinned further in (a `--ar-badge-pin-y` between 0 and 1), it covers what is
 there. Where on the edge is the theme's (`--ar-badge-pin-x`, `--ar-badge-pin-y`, fractions, nudged
 by `--ar-badge-pin-dx` and `--ar-badge-pin-dy`: [Theme tokens](theme-tokens.md#cards-and-badges)),
@@ -301,7 +301,7 @@ half): what is wider in that card than the card shows past its edge.
 
 | Class | Effect |
 |---|---|
-| `.pin` | on a badge first in a card: on the card's edge, raised, where the theme says (by default the middle of its top edge) |
+| `.pin` | on a badge first in a card: on the card's edge, raised, on one line, where the theme says (by default the middle of its top edge) |
 | `.pin-start`, `.pin-center`, `.pin-end` | on a pinned badge: at the start of the card's content, in the middle, at its end |
 | `.pin-top`, `.pin-bottom` | on a pinned badge: on the card's top edge, on its bottom edge |
 
@@ -323,11 +323,11 @@ half): what is wider in that card than the card shows past its edge.
 
 **Elevation**: something raised above the slide, a shadow under it ([Theme
 tokens](theme-tokens.md#elevation-and-rules)). A card is raised without a class (a `StatCard` too: it is a
-card), a [`Callout`](#callout) too; a table is raised by `.elevated`:
+card), a [`Callout`](#callout) too; a table, or any other block, is raised by `.elevated`:
 
 | Class | Effect |
 |---|---|
-| `.elevated` | on a table: lifted, a shadow under it (`--ar-elevated-shadow`), nothing else: it keeps the colour it has without it (its bands) and its corners. A card and a `Callout` are lifted the same way without it (on them the class changes nothing). On a `Stat`, which has no box, it raises nothing and warns in development (`StatCard` is the card). On a `section` and an `overlay`, which change the colours around it, a raised element keeps the theme's own (`--ar-bg`, `--ar-fg`, `--ar-muted` and the card and badge accents as the theme sets them on the deck), on a sheet of the theme's background (`--ar-elevated-surface`: none on a slide in the theme's colours), legible there. `--ar-elevation: off` (a theme, the project's `:root`, a slide, a block around it) turns it off inside: a card or a `Callout` lies flat on the slide, in the colours around it. It is read on the element's parent: to lay one card flat, write it on a block around the card |
+| `.elevated` | on a table or any other block (a `div`, a `p`, a figure): lifted, a shadow under it (`--ar-elevated-shadow`), nothing else: it keeps the colour it has without it (a table's bands) and its corners, and gets no edge. A card and a `Callout` are lifted the same way without it (on them the class changes nothing). On a `Stat`, which has no box, it raises nothing and warns in development (`StatCard` is the card); a `Snippet`'s window has a shadow of its own (`--ar-code-shadow`). On a `section` and an `overlay`, which change the colours around it, a raised element keeps the theme's own (`--ar-bg`, `--ar-fg`, `--ar-muted` and the card and badge accents as the theme sets them on the deck), on a sheet of the theme's background (`--ar-elevated-surface`: none on a slide in the theme's colours, so there only the shadow), legible there, and what is in it is drawn as on any slide. `--ar-elevation: off` (a theme, the project's `:root`, a slide, a block around it, the element's own `style`) turns it off: a card or a `Callout` lies flat on the slide, in the colours around it, a `Snippet`'s window without its shadow. It is read on the element's parent and in its own `style` attribute (`.card(style="--ar-elevation: off")`); a rule of the deck that sets it on a card by its class lays flat what is in the card, not the card |
 
 **Rules**: a bar along one side of a card, a `Stat` or a `Callout`, inside its box: it takes no room, and its
 rounded corners stay round ([Theme tokens](theme-tokens.md#elevation-and-rules)). It is drawn: the
@@ -335,8 +335,8 @@ words say what it is.
 
 | Class | Effect |
 |---|---|
-| `.rule` | a rule on the side `--ar-rule-side` names (`top`, `right`, `bottom`, `left`; the left by default), set by a theme, a slide or the element's `style` (on a `Stat`, around it: its padding reads the token on what it is in); a side class with it wins |
-| `.rule-top`, `.rule-right`, `.rule-bottom`, `.rule-left` | a rule along that side (`--ar-rule-width`, `--ar-rule-look`: `band`, the default, `capsule` or `short`), in the card's accent (`--ar-card-accent`), a `Callout`'s type colour, a Stat's rule colour (`--ar-stat-rule-color`: on a plain Stat, a line, padded from it) or, on another block, `--ar-rule-color` |
+| `.rule` | a rule on the side `--ar-rule-side` names (`top`, `right`, `bottom`, `left`; the left by default), set by a theme, a slide or the element's `style` (a `Stat`'s too); a side class with it wins |
+| `.rule-top`, `.rule-right`, `.rule-bottom`, `.rule-left` | a rule along that side (`--ar-rule-width`, `--ar-rule-look`: `band`, the default, `capsule` or `short`), in `--ar-rule-color` where it is set (a theme, a slide, a block around it, the element's `style`), else the card's accent (`--ar-card-accent`), a `Callout`'s type colour or, on another block, the accent; a Stat's own `--ar-stat-rule-color` wins (on a plain Stat, a line, padded from it) |
 
 **Spacing**, **size** and **colour**:
 
@@ -698,7 +698,9 @@ The default slot is the caption: a source, a period, a footnote, small and muted
 `em`); a slot, not a prop, for that.
 
 Its parts, top to bottom, each with a class of its own (`ar-stat-…`, hooks for a theme's or a
-deck's CSS). It is a grid of four rows, one per part, each part in its own row whether the others
+deck's CSS), in `ar-stat-inner` (which takes the Stat's rows as its own, a CSS subgrid; its padding
+is the room beside a rule). It is a grid of six rows, one per part and one more for each other
+place of the delta (above the figure, at the foot), each part in its own row whether the others
 are there or not (one it has not leaves its row empty, of no height); in the page, and to a screen
 reader, the delta comes right after the value, before the label, wherever it is drawn:
 
@@ -720,7 +722,7 @@ Stat warns in development and points to `StatCard`):
 | Class | |
 |---|---|
 | none | the figure and its label on the slide, nothing around them, the delta under the label |
-| `rule`, `rule-top` (or another side) | a line along that side ([Rules](#utility-classes)), in `--ar-stat-rule-color` (the band look: a Stat has no corners), the Stat padded from it. A plain `rule` takes its side from `--ar-rule-side` set around it (a theme, a slide, the block it is in), or from a side class: its padding reads the token on what the Stat is in. Not `bar`: in a `cover` slide, `.bar` is the cover's accent pill |
+| `rule`, `rule-top` (or another side) | a line along that side ([Rules](#utility-classes)), in `--ar-stat-rule-color` (else `--ar-rule-color`, else the accent), as `--ar-rule-look` draws it (a Stat has no corners: a band's ends are square), the Stat padded from it. A plain `rule` takes its side from `--ar-rule-side`, in the Stat's `style` or around it (a theme, a slide, the block it is in), or from a side class. Not `bar`: in a `cover` slide, `.bar` is the cover's accent pill |
 
 The delta is one piece (it never breaks inside). Its pill is trimmed to its capitals, and its
 trend mark is as tall as them, from the baseline up, as its figures are: its words and mark sit in
@@ -739,8 +741,9 @@ its own, so Stats side by side keep it level, and one without a delta keeps the 
 | `bottom-end` | at the foot, under the caption, at its end |
 
 It is read with a container style query: any other value, or a browser without style queries,
-draws `below`. Give the Stats of one row the same place (on the block around them, or the
-slide): a row mixing places shares its rows part by part, and its parts no longer line up.
+draws `below`. Stats of one row may each have their own place: each place is a row of its own,
+so their figures, their labels and their captions still line up, and each delta is in its place's
+row (a Stat beside one whose delta is `top-end` keeps that room above its figure, level with it).
 
 ```pug
 Slide.middle
@@ -774,7 +777,7 @@ Slide(style="--ar-stat-delta-place: top-end")
   has and another has not, leaves the others level (and every card as tall as its neighbours).
   There the columns' rows have no gap between them: a row of Stats after the first is the gap
   apart by its own top margin (`--ar-gap-md`, or `.gap-sm`'s, `.gap-lg`'s). A block beside them
-  that is not a Stat (a card of text) spans the same four rows; when it is taller, the last row
+  that is not a Stat (a card of text) spans the same six rows; when it is taller, the last row
   grows, and the Stat's parts stay together at its top. The `grid` layout's
   blocks do not share them, nor a `.row`, which centres its children top to bottom: use `.cols`.
   Alone in the body of a `Slide.center`, it is as wide as its content, in the middle (a rule's
@@ -816,7 +819,7 @@ the two (`.card: Stat(…)`). It takes a Stat's props (`value`, `unit`, `label`,
 Its root is the card (`.card.ar-stat-card`), so the classes written on it are the card's, as on
 any card ([Cards](#utility-classes)): `outlined`, `accent`, `rule`, `rule-top` (or another side).
 It is raised as every card is ([Elevation](#utility-classes)); `--ar-elevation: off` on a block
-around it lays it flat. Its look is the card's alone; its padding is `--ar-stat-card-pad`
+around it, or in its `style`, lays it flat. Its look is the card's alone; its padding is `--ar-stat-card-pad`
 (`.75em`, narrower than a card's: a figure in a third of the row fits), and
 `style="--ar-card-pad: 1em"` on it still sets its own. A token in its `style` reaches the Stat in
 it (`style="--ar-stat-delta-place: top-end"`). Its corners are a card's (inside another card, the
@@ -862,7 +865,7 @@ sentence, paragraphs, a list, a `Snippet`.
 It has one look: the box faintly tinted with its colour (`--ar-callout-tint`), its icon centred
 beside its content (`--ar-callout-icon-align: start` puts it on its first line), raised above the
 slide as a card is, a shadow under it ([Elevation](#utility-classes); `--ar-elevation: off` on a
-block around it lays it flat). No rule by default: `rule-left` (or `rule`, or another side) draws
+block around it, or in its `style`, lays it flat). No rule by default: `rule-left` (or `rule`, or another side) draws
 one in its colour inside its rounded corners ([Rules](#utility-classes)).
 
 ```pug
@@ -901,12 +904,12 @@ Slide
 - **Its colours** are tokens, one per type ([Callout tokens](theme-tokens.md#callout)): sober hues
   mixed with the text colour, dark on a light slide and light on a dark one; `warning` and
   `danger` are the status colours a badge's tones use too (`--ar-warning`, `--ar-danger`). Its
-  text keeps the text colour. On a `section` slide, whose background is the accent, every type
-  takes the section's text colour (its icon and its word still say which it is), and the box has
-  no tint: any tint of that colour would bring its text closer to the accent. Raised, it lies
-  there on a sheet of the theme's background, in the theme's text colour; laid flat
-  (`--ar-elevation: off`), its icon and its text are what show it, with the section's own
-  contrast. Over a picture (`overlay`) it keeps its colours, on a sheet of the theme's
+  text keeps the text colour. On a `section` slide, raised (the default), it lies on a sheet of
+  the theme's background and is drawn as on any slide, its type's colour and its tint. Laid flat
+  there (`--ar-elevation: off`), on the accent, every type takes the section's text colour (its
+  icon and its word still say which it is), and the box has no tint: any tint of that colour
+  would bring its text closer to the accent; its icon and its text are what show it, with the
+  section's own contrast. Over a picture (`overlay`) it keeps its colours, on a sheet of the theme's
   background.
 - **Its size** is its text's: everything in it is in `em` (its icon is 1.1em wide and a line
   tall), so `Slide.fit` and the scales shrink it with the rest, and a `.text-*` class on it (or on

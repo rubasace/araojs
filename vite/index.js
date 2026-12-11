@@ -502,10 +502,11 @@ function paramsOf(layouts) {
   return params
 }
 // What the parameters that list their values take, by layout, then by parameter: its words, its
-// ranges of numbers ([from, to]) and that in words, for Slide's warning (src/core/layout-values.ts)
+// ranges of numbers ([from, to]), whether a CSS string (<string>), and that in words, for Slide's
+// warning (src/core/layout-values.ts)
 /** @param {Record<string, ProjectLayout>} layouts */
 function valuesOf(layouts) {
-  /** @type {Record<string, Record<string, { words: string[], ranges: [number, number][], takes: string }>>} */
+  /** @type {Record<string, Record<string, { words: string[], ranges: [number, number][], string: boolean, takes: string }>>} */
   const values = Object.create(null)
   for (const [n, l] of Object.entries(layouts)) {
     const listed = l.validName ? l.params.filter((p) => p.values.length) : []

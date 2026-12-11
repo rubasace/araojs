@@ -4,10 +4,12 @@
  * title, its subtitle, its footer, a `.kicker`, an `Agenda` and what a table draws in the accent
  * (its marks, a highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
  * badges on it are drawn in its text colour where they would be in the accent, and so are a
- * `Stat`'s delta and rule, a `Callout`'s colours (with no tint), a timeline's or a process's
+ * `Stat`'s delta, a rule, a `Callout`'s colours (with no tint), a timeline's or a process's
  * marks (a process's numbers in its background), and the checks and crosses of `ul.pros` and
- * `ul.cons`. Its title is an `h1` (an `h2` looks the same), a
- * subtitle after it an `h2` or a plain `p`.
+ * `ul.cons`. What is raised on it (a card, a `StatCard`, a `Callout`, a table or a block with
+ * `.elevated`) lies on a sheet of the theme's background, in the theme's colours, and what is in
+ * it is drawn as on any slide; laid flat (`--ar-elevation: off`), in the section's. Its title is
+ * an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
  * @example
  * Slide(layout="section")
  *   p.kicker.line Part 1
@@ -39,12 +41,18 @@
   --ar-title-color: currentColor;
   --ar-subtitle-color: currentColor;
   --ar-footer-color: currentColor;
-  /* a Stat on it (Stat.vue) the same: a green or a red for its delta, and the accent for a rule
-     on it (.rule-top), are illegible on the accent, so they are its text colour (the delta's sign and
-     its mark still say which way it went; a theme still sets them for .layout-section) */
+  /* a Stat on it (Stat.vue) the same: a green or a red for its delta are illegible on the accent,
+     so they are its text colour (the delta's sign and its mark still say which way it went; a
+     theme still sets them for .layout-section) */
   --ar-stat-good: currentColor;
   --ar-stat-bad: currentColor;
-  --ar-stat-rule-color: currentColor;
+  /* a rule on it (utilities.css, Rules), in the accent elsewhere, the same: its text colour, a
+     plain block's, a Stat's and, laid flat, a card's and a Callout's (raised, they take the
+     theme's back: below). The Stat's own token is unset here, so that a theme's for every slide
+     does not reach the accent, and the rule follows --ar-rule-color: this one, or one written on
+     the Stat or a block around it (a theme still sets either for .layout-section) */
+  --ar-rule-color: currentColor;
+  --ar-stat-rule-color: initial;
   /* a Callout on it the same, whatever its type: an amber, a red or the accent would not read on
      the accent; its icon and its type's word still say which it is. And no tint: its text colour
      over the accent, however faint, brings its text closer to its background (at 7 %, white on
@@ -121,6 +129,56 @@
   --ar-kicker-color: currentColor;
   /* no header band on a section: its title is part of the centred group */
   --ar-header-height: auto;
+}
+
+/* What is raised on it (a card, a StatCard, a Callout, a table or a block with .elevated, not a
+   Stat or a Snippet: utilities.css, Elevation) lies on a sheet of the theme's background, in the
+   theme's text colour, its muted text and its accents for cards and badges (Elevation sets those
+   back on every raised element).
+   The rest of what the section sets above for what is drawn on the accent is set back there too,
+   as the theme has it (--_ar-theme-*, tokens.css: unset where the theme sets none, so its
+   default, read where it is drawn, follows): what is in it is drawn as on any slide, a Stat's
+   delta in its tone, a Callout's type in its colour with its tint, a timeline's dots, a pro's
+   check, a table's marks, a kicker, a rule in the accent. Its sheet is its own: the surface
+   (--ar-elevated-surface, the theme's background here) is set back for what is in it, not for
+   it, so that what is raised inside it lies on it as on any slide. Laid flat (--ar-elevation:
+   off, read on its parent and in its own style attribute, as Elevation reads it), nothing is set
+   back: it is drawn in the section's colours. Of no specificity: a theme's rule for them
+   (.layout-section .card), or a style on the element, wins.
+   A token written on a block between the slide and a raised element does not reach inside it
+   (it is set back there): write it on the element itself. */
+@container not style(--ar-elevation: off) {
+  :where(.layout-section) :where(.card, .ar-callout, .elevated:not(.ar-stat, .ar-snippet)):where(:not([style*="--ar-elevation: off"], [style*="--ar-elevation:off"])) {
+    --ar-stat-good: var(--_ar-theme-stat-good);
+    --ar-stat-bad: var(--_ar-theme-stat-bad);
+    --ar-stat-rule-color: var(--_ar-theme-stat-rule-color);
+    --ar-rule-color: var(--_ar-theme-rule-color);
+    --ar-callout-note: var(--_ar-theme-callout-note);
+    --ar-callout-tip: var(--_ar-theme-callout-tip);
+    --ar-callout-key: var(--_ar-theme-callout-key);
+    --ar-callout-warning: var(--_ar-theme-callout-warning);
+    --ar-callout-danger: var(--_ar-theme-callout-danger);
+    --ar-callout-tint: var(--_ar-theme-callout-tint);
+    --ar-timeline-color: var(--_ar-theme-timeline-color);
+    --ar-process-color: var(--_ar-theme-process-color);
+    --ar-process-number-color: var(--_ar-theme-process-number-color);
+    --ar-pros-color: var(--_ar-theme-pros-color);
+    --ar-cons-color: var(--_ar-theme-cons-color);
+    --ar-agenda-number-color: var(--_ar-theme-agenda-number-color);
+    --ar-agenda-current-color: var(--_ar-theme-agenda-current-color);
+    --ar-agenda-done-color: var(--_ar-theme-agenda-done-color);
+    --ar-agenda-done-number-color: var(--_ar-theme-agenda-done-number-color);
+    --ar-table-head-color: var(--_ar-theme-table-head-color);
+    --ar-table-yes: var(--_ar-theme-table-yes);
+    --ar-table-partial: var(--_ar-theme-table-partial);
+    --ar-table-highlight: var(--_ar-theme-table-highlight);
+    --ar-table-highlight-color: var(--_ar-theme-table-highlight-color);
+    --ar-table-stripe: var(--_ar-theme-table-stripe);
+    --ar-kicker-color: var(--_ar-theme-kicker-color);
+  }
+  :where(.layout-section) :where(.card, .ar-callout, .elevated:not(.ar-stat, .ar-snippet)) > * {
+    --ar-elevated-surface: var(--_ar-theme-elevated-surface);
+  }
 }
 
 /* the header and the body as tall and as wide as their content, the two of them centred both

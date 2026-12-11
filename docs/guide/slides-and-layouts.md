@@ -139,7 +139,7 @@ the deck's, in the talk's language: the layout writes none. A
 draws a sign between two options, in a disc of one size, centred on the gap and on the row of
 options whatever their heights: a CSS string, its quotes inside the attribute's (`marker="'vs'"`;
 default `none`); with three options, between each two. `marker="vs"`, without them, is no CSS
-string, and draws nothing.
+string: it draws nothing, warns in development, and the type check refuses it.
 
 <!-- example:compare -->
 
@@ -827,7 +827,7 @@ declare module 'araojs' {
 - Lists: `--ar-list-gap` is the space between items (default `0`).
 - Pros and cons: `ul.pros` puts a check before each item, `ul.cons` a cross, in the status green
   and red (`--ar-pros-color`, `--ar-cons-color`, by default `--ar-success` and `--ar-danger`; on a
-  section or an overlay slide its text colour). The mark is drawn, the words carry the meaning: put
+  section or an overlay slide its text colour, but in a card raised there, as on any slide). The mark is drawn, the words carry the meaning: put
   a heading before the list that says what it is ("Pros", "Cons"), or an `aria-label` on it
   (`ul.pros(aria-label="Pros")`) where nothing on the slide says it
   ([Utility classes](../reference/components.md#utility-classes)).

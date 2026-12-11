@@ -215,11 +215,13 @@
 
   /* ---- elevation and rules (utilities.css: .card, a Callout, .elevated; .rule, .rule-top, .rule-right,
      .rule-bottom, .rule-left) ---- */
-  --ar-elevation: on;                /* off: a card, a Callout and .elevated raise nothing inside where it is
-                                        set (a theme, the project's :root, a slide, a block around
-                                        it; read on the element's parent, so not on the element
-                                        itself): no sheet, no shadow, each element as it is without
-                                        it */
+  --ar-elevation: on;                /* off: a card, a Callout, .elevated and a Snippet's window
+                                        raise nothing where it is set (a theme, the project's
+                                        :root, a slide, a block around it, the element's own
+                                        style; read on the element's parent and in its style
+                                        attribute, so a rule that sets it on the element itself
+                                        reaches only what is inside it): no sheet, no shadow,
+                                        each element as it is without it */
   --ar-elevated-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 16px 22px -16px rgba(0, 0, 0, .4);
                                      /* .elevated's shadow: below it, hardly to its sides (a blur
                                         little more than the spread it is pulled in by), so that a
@@ -374,12 +376,21 @@
 }
 
 /* the slide's colours as the theme has them, for what shows them inside a layout that changes
-   them (a card, an elevated table, utilities.css: a sheet of the theme's own colours on a section's
-   accent or over an overlay's picture). Declared on the element that wears the theme (the audience's
-   viewport, each Stage, the export's book, a thumbnail), they are resolved there, with the
-   theme's rules and the project's :root ones over the defaults, and nothing inside it changes
-   them (a layout's --ar-muted, a section's accents for cards and badges, a slide's style); at
-   the root too, for what sits in no theme. Unlike --_ar-root-* above, which skip the theme */
+   them (a card, an elevated table, a Callout, utilities.css: a sheet of the theme's own colours on
+   a section's accent or over an overlay's picture). Declared on the element that wears the theme
+   (the audience's viewport, each Stage, the export's book, a thumbnail), they are resolved there,
+   with the theme's rules and the project's :root ones over the defaults, and nothing inside it
+   changes them (a layout's --ar-muted, a section's accents for cards and badges, a slide's
+   style); at the root too, for what sits in no theme. Unlike --_ar-root-* above, which skip the
+   theme.
+   The first six: the sheet's own colours, set back on every raised element (utilities.css,
+   Elevation). The rest: the tokens a layout that changes the colours sets for what is drawn on
+   it (a Stat's delta, a Callout's colours, a timeline's dots, a table's marks, a kicker…:
+   layouts/section.css, overlay.css), as the theme has them, which that layout sets back inside
+   what is raised on it, so that a card, a Callout or an elevated table there draws what is in it
+   as on any slide. Each one as the theme sets it, or unset where it sets none (a var() of an
+   unset token, with no fallback: set back, the token is unset again, and its default, read
+   where it is drawn, follows) */
 :where(:root, [data-theme]) {
   --_ar-theme-bg: var(--ar-bg);
   --_ar-theme-fg: var(--ar-fg);
@@ -387,6 +398,33 @@
   --_ar-theme-card-accent: var(--ar-card-accent, var(--ar-accent));
   --_ar-theme-badge-accent: var(--ar-badge-accent, var(--ar-accent));
   --_ar-theme-badge-accent-color: var(--ar-badge-accent-color, var(--ar-accent-fg));
+  --_ar-theme-stat-good: var(--ar-stat-good);
+  --_ar-theme-stat-bad: var(--ar-stat-bad);
+  --_ar-theme-stat-rule-color: var(--ar-stat-rule-color);
+  --_ar-theme-rule-color: var(--ar-rule-color);
+  --_ar-theme-callout-note: var(--ar-callout-note);
+  --_ar-theme-callout-tip: var(--ar-callout-tip);
+  --_ar-theme-callout-key: var(--ar-callout-key);
+  --_ar-theme-callout-warning: var(--ar-callout-warning);
+  --_ar-theme-callout-danger: var(--ar-callout-danger);
+  --_ar-theme-callout-tint: var(--ar-callout-tint);
+  --_ar-theme-timeline-color: var(--ar-timeline-color);
+  --_ar-theme-process-color: var(--ar-process-color);
+  --_ar-theme-process-number-color: var(--ar-process-number-color);
+  --_ar-theme-pros-color: var(--ar-pros-color);
+  --_ar-theme-cons-color: var(--ar-cons-color);
+  --_ar-theme-agenda-number-color: var(--ar-agenda-number-color);
+  --_ar-theme-agenda-current-color: var(--ar-agenda-current-color);
+  --_ar-theme-agenda-done-color: var(--ar-agenda-done-color);
+  --_ar-theme-agenda-done-number-color: var(--ar-agenda-done-number-color);
+  --_ar-theme-table-head-color: var(--ar-table-head-color);
+  --_ar-theme-table-yes: var(--ar-table-yes);
+  --_ar-theme-table-partial: var(--ar-table-partial);
+  --_ar-theme-table-highlight: var(--ar-table-highlight);
+  --_ar-theme-table-highlight-color: var(--ar-table-highlight-color);
+  --_ar-theme-table-stripe: var(--ar-table-stripe);
+  --_ar-theme-kicker-color: var(--ar-kicker-color);
+  --_ar-theme-elevated-surface: var(--ar-elevated-surface);
 }
 
 /* Defaults that are other tokens, resolved on every element (see above). Each line: the private
@@ -444,12 +482,12 @@
   --_ar-radius-md: var(--ar-radius-md, var(--ar-radius));
   --_ar-radius-lg: var(--ar-radius-lg, calc(var(--ar-radius) * 2));
   /* a Stat's (Stat.vue): a change for the better, --ar-success; for the worse, --ar-danger; one
-     that is neither (flat, no trend, good="none"), --ar-muted; its rule, --ar-accent (on a
-     section, its text colour: layouts/section.css) */
+     that is neither (flat, no trend, good="none"), --ar-muted; its rule, --ar-stat-rule-color,
+     else --ar-rule-color, else --ar-accent (on a section, its text colour: layouts/section.css) */
   --_ar-stat-good: var(--ar-stat-good, var(--ar-success));
   --_ar-stat-bad: var(--ar-stat-bad, var(--ar-danger));
   --_ar-stat-neutral: var(--ar-stat-neutral, var(--ar-muted));
-  --_ar-stat-rule-color: var(--ar-stat-rule-color, var(--ar-accent));
+  --_ar-stat-rule-color: var(--ar-stat-rule-color, var(--ar-rule-color, var(--ar-accent)));
   /* a Callout's (Callout.vue): a note's colour, --ar-muted; a tip's, --ar-success; a key's,
      --ar-accent mixed with the text colour (the accent alone is under 4.5:1 on some themes'
      backgrounds, for its title); a warning's, --ar-warning; a danger's, --ar-danger; its corners,
@@ -489,9 +527,12 @@
                               theme's background (--_ar-theme-bg) on a section and over an
                               overlay's picture (their layouts set it), which change the colours
                               around it, the element keeping the theme's
-       --ar-rule-color        a rule's colour: --ar-accent (a card's, its accent; a Callout's, its
-                              type's; a Stat's,
-                              --ar-stat-rule-color; on a section, its text colour) */
+       --ar-rule-color        a rule's colour, wherever it is set (the theme, the project's
+                              :root, a slide, a block around it, the element itself): unset, a
+                              plain block's rule is in --ar-accent, a card's in its accent, a
+                              Callout's in its type's colour; a Stat's own token,
+                              --ar-stat-rule-color, wins over it; on a section, its text
+                              colour (layouts/section.css) */
   --_ar-elevated-surface: var(--ar-elevated-surface, transparent);
   --_ar-rule-color: var(--ar-rule-color, var(--ar-accent));
   --_ar-title-size: var(--ar-title-size, calc(var(--ar-title) * .6));

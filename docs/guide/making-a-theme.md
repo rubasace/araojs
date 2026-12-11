@@ -97,10 +97,11 @@ one may wrap in another, so check every deck in the theme.
 `--ar-radius: 0px` squares every step; `--ar-radius-pill: 0px` squares the round ones too, as
 `terminal` does ([Corners](themes.md#corners)). The code window has its own, `--ar-code-radius`.
 
-**Depth.** A card, a `StatCard` and a `Callout` are raised by default (a table with `.elevated`):
-`--ar-elevated-shadow` is that shadow, one for all of them. Keep its blur close to the spread it is
+**Depth.** A card, a `StatCard` and a `Callout` are raised by default (a table, or any other
+block, with `.elevated`): `--ar-elevated-shadow` is that shadow, one for all of them. Keep its blur close to the spread it is
 pulled in by, so it falls under the element and a column that clips its sides cuts none of it.
-`--ar-elevation: off` lays flat everything that is raised, for a theme whose look is flat;
+`--ar-elevation: off` lays flat everything that is raised (a `Snippet`'s window too), for a theme
+whose look is flat;
 `--ar-badge-pin-shadow` is a pinned badge's lift. The code window's shadow is `--ar-code-shadow`,
 with `--ar-code-shadow-room` as wide as it reaches sideways.
 
@@ -159,7 +160,7 @@ and for marks and icons.
   elsewhere (a card's and a badge's accent, a `Stat`'s good and bad, a rule, the `Callout`s, a
   timeline and a process, the marks of tables and of pros and cons, a kicker), and a raised
   element keeps the theme's own colours on a sheet of the theme's background
-  (`--ar-elevated-surface`). So the section needs `--ar-layout-section-fg` on
+  (`--ar-elevated-surface`), what is in it drawn as on any slide, in the theme's tokens. So the section needs `--ar-layout-section-fg` on
   `--ar-layout-section-bg` (and on its gradient) at 4.5:1, and nothing per component. A theme that
   sets the section's colours apart from the accent (`terminal`: a dark screen, green text) sets
   them on `.layout-section`, where its components follow them.
