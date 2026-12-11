@@ -14,11 +14,11 @@
 // its own in src/themes (THEME, in a file of another name: the plugin names it by its selector;
 // and THEME-extra, in a partial that file @import-s), ROOM in src/venues, IMPORTED in a theme
 // package it depends on (vendor/, its CSS in the folder its package.json names), the playground's decks, images,
-// snippets, layouts (src/layouts) and slides (src/slides: a component wrapping Slide) as content, and six decks of its own (so that the project has several and /
+// snippets, layouts (src/layouts) and slides (src/slides: a component wrapping Slide) as content, and seven decks of its own (so that the project has several and /
 // lists them; the second has a duration and lists its themes, the third neither: it gets every
 // theme there is; the fourth a file name and a cover heading far too long for its card, and THEME
 // first; the fifth lists first IMPORTED, the theme package's; the sixth opens on its Agenda; the
-// seventh, DENSE, holds crowded slides that must fit).
+// seventh, DENSE, holds crowded slides that must fit; the eighth, PLACED, Slide's own props).
 // Then, in order:
 //   1. npm install
 //   2. vite build                      must pass, and write dist/404.html, a copy of index.html,
@@ -27,16 +27,16 @@
 //      not in the build), and a layout file whose name is no layout's, or that names no
 //      .layout-<name>, warns and is loaded; each build writes src/arao-layouts.d.ts, the project's
 //      layouts' valid names (for the editor and vue-tsc), each with its parameters (the tokens it
-//      reads: the playground's epigraph's), the project's cover's replacing the library's (its
-//      tone typed as the values its doc block gives it, 'light' | 'dark'), and its token named as
-//      an HTML attribute (--ar-layout-cover-title) none, with one warning; with the
+//      reads, as layout- attributes: the playground's epigraph's), the project's cover's replacing
+//      the library's (its tone typed as the values its doc block gives it, 'light' | 'dark'), and
+//      its token not in kebab-case (--ar-layout-cover-titleColor) none, with one warning; with the
 //      zones each places (the cover's doc block's @zone, then the .ar-zone-<name> its CSS styles
 //      under .layout-cover, not a rule of split's) and its doc (read after a licence header, a Pug
 //      line starting with @ kept in its example), and one warning for its @param naming no token,
 //      and one for the literal colour a rule of it writes (a layout's colours are theme tokens);
 //      with those files, <bin> layouts --json (the config printing as it loads: on stderr) gives
-//      the araojs version and lists default, the library's but cover (each documented in full;
-//      overlay's position with its nine values, its scrim 0..1 and none),
+//      the araojs version and lists default, the library's but cover (each documented in full,
+//      its parameters named layout-<thing>: split's layout-columns, layout-divider, layout-gap),
 //      then every project file (cover replacing the library's, as its doc block says, its /**
 //      comment after its code and its literal colour problems; epigraph, the playground's,
 //      documented; plain, with no doc block and its problem; "bad name", which no slide can
@@ -76,18 +76,21 @@
 //      the query and the hash; an unknown path, and an unknown ?deck=, show the list with a
 //      notice and one warning
 //   4b. a layout's parameters as Slide's attributes, under both servers: the second deck's cover
-//      binds bar to a ref (BAR), which is --ar-layout-cover-bar in its section's style (its .bar
-//      painted with it), not an attribute, in the audience view, the presenter view, export mode
-//      and its thumbnail in the list, and follows the ref; an attribute that is no parameter
-//      (data-smoke) still reaches the section; the playground's image-right (the library's
-//      layout) takes columns="3fr 2fr", its epigraph (the project's) size="48px"
+//      (role="cover", which gives it the cover layout) binds layout-bar to a ref (BAR), which is
+//      --ar-layout-cover-bar in its section's style (its .bar painted with it), not an attribute,
+//      in the audience view, the presenter view, export mode and its thumbnail in the list, and
+//      follows the ref; an attribute that is no parameter (data-smoke) still reaches the section;
+//      the playground's image-right (the library's layout) takes layout-columns="3fr 2fr", its
+//      epigraph (the project's) layout-size="48px"
 //   4c. the slides of the deck, under both servers, on the playground's deck: a slide of the
 //      project's own (src/slides/WrappedSlide.vue, a component wrapping Slide) is a slide like the
 //      others: in its place, its heading its header's title and its name in the jump list, its
 //      two steps walked, a page per step in the export; a p.kicker right before a title is in the
 //      header with it, above it, and the title names the slide, not the kicker, while the cover,
 //      which starts with its .bar, has no header (its .bar in the body); and Agenda lists the
-//      deck's sections, each done, current (aria-current) or upcoming as seen from its slide (the
+//      deck's sections, its slides of role section (not its end, drawn with the section layout:
+//      useDeck().slides gives each slide's role and layout, the section its data-ar-role), each
+//      done, current (aria-current) or upcoming as seen from its slide (the
 //      current one the last section at or before it: none before the first section, the second
 //      after the second), in the audience view, the presenter view (its slide and the preview's
 //      copy) and the export's book, each with its own look on a slide of the default layout (its
@@ -101,28 +104,29 @@
 //      each one in its column, .grow fills; .row is a centred row, .stack a column, .gap-sm the
 //      small gap; .text-lg and .text-sm are 1.25 and .75 times the text; .accent is the accent and
 //      .highlight has a background of its own
-//   4e. the overlay layout, under both servers (the build's CSS keeps its container style
-//      queries), on the playground's overlay slide: position="top-right" is its token, not an
-//      attribute, and puts the text top right; each of the nine positions, set as the token,
-//      puts the text in that corner, side or centre of the slide's padding box, its title aligned
-//      to that side (a list in its body keeping its own alignment), over its scrim (a radial ramp from the corner, a linear one from the side,
-//      an even veil for center); scrim 0 draws nothing, none no scrim, 1 is black at the text's
-//      side; a value that is no position (end start) is the default, bottom-left; and a position
-//      set at :root, as a theme does, reaches the slide
+//   4e. Slide's own props, under both servers, on PLACED, at 1600x900: align's nine points each put
+//      the content (its title and a short line) in that corner, side or centre of the slide's
+//      padding box (data-ar-align-y and -x on the section), and on a cover move its group and its
+//      .bar; footer shows the deck's footer on a cover (which hides it) and :footer="false" hides
+//      it on a slide of the default layout (data-ar-footer on or off); full draws a picture edge to
+//      edge, its title read (the slide's name) and not drawn, no footer; a value align, scale or
+//      role does not take warns once, and is left out
 //   4f. crowded slides, under both servers, on DENSE, in every built-in theme, at 1600x900: each
 //      slide stayed on long enough for the engine to measure it, and nothing warns (in dev an
 //      overflow would: "[arao] overflow"); measured here too, the body's text inside the slide's
-//      padding: grids of 11, 12 and 13 blocks fit; Slide.fit's list, which does not fit without
-//      the class, fits with it (--_ar-fit on the body, from .6 to 1); Slide.scale-80's body is
-//      .8 of the slide's text; so do, on Slide.fit, an Agenda of ten sections and a grid whose
-//      pictures are given 300px (icon-size), neither of which fits without the class, and fit
-//      shrinks what is not in em too: the Agenda's rows and the pictures are --_ar-fit of their size
+//      padding: grids of 11, 12 and 13 blocks fit; Slide(fit)'s list, which does not fit without
+//      the prop, fits with it (--_ar-fit on the body, from .6 to 1); Slide(scale="80")'s body is
+//      .8 of the slide's text, Slide(scale="120")'s 1.2; so do, on Slide(fit), an Agenda of ten
+//      sections and a grid whose pictures are given 300px (layout-icon-size), neither of which
+//      fits without the prop, and fit shrinks what is not in em too: the Agenda's rows and the
+//      pictures are --_ar-fit of their size
 //   4g. an Agenda and a muted line on a section slide, under both servers, on the sixth deck, in
 //      every built-in theme: done, current and upcoming, each item's text and number (in the
 //      section's text colour by the tokens the deck sets on it: a section recolours no component),
 //      and the p.muted (the section's own), at 3:1 at least against the section's background
 //      (not the --ar-bg the theme's --ar-muted is made for), measured on the pixels
-//   5. useDeck()'s face, under the dev server, on the second deck: frozen, its refs read-only all
+//   5. useDeck()'s face, under the dev server, on the second deck: its slides, each with its
+//      layout and its role (the cover's its role's); frozen, its refs read-only all
 //      the way down, setTheme refuses a name the deck has not (one [arao] warning), and in the
 //      presenter view's preview no function acts
 //   5b. themes, under the dev server, on the third deck (no themes listed): it wears 'meridian' and
@@ -176,7 +180,7 @@
 //      [arao] overflow warning at step 2 of its first slide and one at step 3, naming the deck,
 //      the slide, its title, its step, the px (the same at both) and the fixes; none at step 1,
 //      none again on coming back, none for its second slide (past its box by design); on its
-//      third and fourth, two Slide.fit, a block too wide in px and a paragraph pulled past the left:
+//      third and fourth, two Slide(fit), a block too wide in px and a paragraph pulled past the left:
 //      the body left whole, and the warning's fix says why (fit cannot shrink it; placed, not pushed). On a decks folder holding the second deck alone: it opens at
 //      / and at its path, and windows at / and /<second> move together, either way, / staying /
 //      ("p" at / opens /<second>?presenter); createDeckApp({ deckList: 'always' }) lists it at /,
@@ -188,9 +192,10 @@
 //      decks, at 390x844: the
 //      covers far below the screen are not drawn until scrolled to; a deck that throws as it is
 //      drawn says "No preview" (one [arao] warning); /café is shown as such, not
-//      percent-encoded. On a decks folder holding a deck whose overlay slides give position and
-//      scrim values they take and values they do not (one twice, a number out of its range): one
-//      [arao] warning per value not taken, saying what it takes, none for the others
+//      percent-encoded. On a decks folder holding a deck whose slides, of a layout of its own
+//      (PROBE, in a layouts folder of its own), give layout-position and layout-strength values
+//      they take and values they do not (one twice, a number out of its range): one [arao]
+//      warning per value not taken, saying what it takes, none for the others
 //  10. <bin> export                    no --deck: every deck, one PDF each, at its default name
 //                                      (exports/<deck>.pdf); each PDF must have (its pages counted
 //                                      in the file itself) as many pages as its summary line says
@@ -297,14 +302,15 @@ const LINKED_PKG = '@smoke/linked-themes'
 const THEME_SOURCES = `themes: ['src/themes', 'src/venues', '${HALL_PKG}', '${LINKED_PKG}']`
 const DURATION = 15 * 60000
 // utility classes arao layouts --json must list (src/styles/utilities.css): one of each group
-const UTILITY_CLASSES = ['cols', 'cols-2', 'rows', 'stack', 'row', 'middle', 'gap-sm', 'grow', 'text-lg', 'scale-80', 'accent', 'highlight', 'no-footer', 'fit']
-// Its cover has a parameter of its layout, bound to a ref the page can change (window.__bar), the
-// colour of its .bar (--ar-layout-cover-bar: BAR), and an attribute that is none (data-smoke)
+const UTILITY_CLASSES = ['cols', 'cols-2', 'rows', 'stack', 'row', 'middle', 'gap-sm', 'grow', 'text-lg', 'scale-80', 'accent', 'highlight']
+// Its cover (role="cover": the cover layout) has a parameter of its layout, bound to a ref the page
+// can change (window.__bar), the colour of its .bar (layout-bar, --ar-layout-cover-bar: BAR), and
+// an attribute that is none (data-smoke)
 const BAR = ['rgb(1, 2, 3)', 'rgb(4, 5, 6)']
 const SECOND = ['Second.vue', `<template lang="pug">
 Deck(:themes="['base', '${THEME}']" duration="15m")
   Faces
-  Slide(layout="cover" :bar="bar" data-smoke="kept")
+  Slide(role="cover" :layout-bar="bar" data-smoke="kept")
     .bar
     h1 ${MARK}
   Slide
@@ -325,7 +331,7 @@ const bar = (window.__bar = ref('${BAR[0]}'))
 // step the slide does not reach
 const UNTIMED = ['Untimed.vue', `<template lang="pug">
 Deck
-  Slide(layout="cover")
+  Slide(role="cover")
     h1 A deck without duration
   Slide
     h2 No countdown
@@ -344,7 +350,7 @@ Deck
 const LONG_HEADING = 'A cover heading just as long, far longer than the one line its card keeps for it under the title'
 const LONG = ['TheDeckWhoseFileName-is_so-long-that-no-card-of-the-list-could-ever-hold-it-on-one-line.vue', `<template lang="pug">
 Deck(:themes="['${THEME}', 'base']")
-  Slide(layout="cover" data-ar-wrap-ok)
+  Slide(role="cover" data-ar-wrap-ok)
     h1 ${LONG_HEADING}
   Slide
     h2 A long name
@@ -355,7 +361,7 @@ Deck(:themes="['${THEME}', 'base']")
 // a fifth deck of the smoke project only: it lists IMPORTED, the theme package's, first
 const VENUE = ['Venue.vue', `<template lang="pug">
 Deck(:themes="['${IMPORTED}', 'base']")
-  Slide(layout="cover")
+  Slide(role="cover")
     h1 A deck in a theme of its own
   Slide
     h2 From a theme package
@@ -375,8 +381,9 @@ Deck(:themes="['${IMPORTED}', 'base']")
 // tokens, in their text colour, as the docs say (SECTION_AGENDA, in each one's style); after
 // them, an Agenda on a slide after the second section (done, current, upcoming), one whose current is forced by its title and one by its
 // place as Pug writes it (current="1", a string), one with :highlight="false" (no state); then
-// the third section. Each Agenda's states, in order, are OUTLINE_STATES. No theme listed: it
-// offers every built-in one
+// the third section; and last a slide that looks like a section (layout="section") and is none,
+// with no role: no Agenda lists it. A section is its role, role="section", whatever its look. Each
+// Agenda's states, in order, are OUTLINE_STATES. No theme listed: it offers every built-in one
 const SECTION_AGENDA = '--ar-agenda-number-color: currentColor; --ar-agenda-current-color: currentColor; --ar-agenda-done-color: color-mix(in srgb, currentColor 80%, transparent); --ar-agenda-done-number-color: currentColor'
 const OUTLINE = ['Outline.vue', `<template lang="pug">
 Deck
@@ -388,10 +395,10 @@ Deck
     ol.agenda
       li Part one
       li Part two
-  Slide(layout="section" style="${SECTION_AGENDA}")
+  Slide(role="section" style="${SECTION_AGENDA}")
     h1 Part one
     Agenda
-  Slide(layout="section" style="${SECTION_AGENDA}")
+  Slide(role="section" style="${SECTION_AGENDA}")
     h1 #[Icon(name="lucide:rocket")] Part two
     p.muted The middle of the talk
     Agenda
@@ -407,9 +414,11 @@ Deck
   Slide
     h2 The plain list
     Agenda(:highlight="false")
-  Slide(layout="section" style="${SECTION_AGENDA}")
+  Slide(role="section" style="${SECTION_AGENDA}")
     h1 Part three
     Agenda
+  Slide(layout="section")
+    h1 Questions?
 </template>
 `]
 const OUTLINE_ITEMS = 'Part one:upcoming, Part two:upcoming, Part three:upcoming'
@@ -426,11 +435,12 @@ const SECTION_CONTRAST = 3
 
 // a seventh deck of the smoke project only, crowded slides that must fit (DENSE_SLIDES, by title):
 // grids of 11, 12 and 13 blocks (an icon, a title and a one-line description each: the grid's
-// own sizes step down with the count), a Slide.fit whose list does not fit at the body's size
-// (fitted), a Slide.scale-80, a Slide.fit holding an Agenda of its ten sections (DENSE_SECTIONS:
-// its rows are sized from the title's tokens, not from the body's text) and a Slide.fit of grid
-// whose pictures are given a size in px (icon-size, DENSE_ICON): neither fits whole, and fit
-// shrinks them too. No theme listed: it is checked in every built-in one (4f)
+// own sizes step down with the count), a Slide(fit) whose list does not fit at the body's size
+// (fitted), a Slide(scale="80") and a Slide(scale="120"), a Slide(fit) holding an Agenda of its
+// ten sections (DENSE_SECTIONS, each role="section": its rows are sized from the title's tokens,
+// not from the body's text) and a Slide(fit) of grid whose pictures are given a size in px
+// (layout-icon-size, DENSE_ICON): neither fits whole, and fit shrinks them too. No theme listed:
+// it is checked in every built-in one (4f)
 const DENSE_BLOCKS = [
   ['lucide:file-code', 'One Vue file', 'Slides as components'], ['lucide:monitor', 'Any screen', 'One canvas, scaled'],
   ['lucide:printer', 'And a PDF', 'Every step a page'], ['lucide:palette', 'Themes', 'Tokens, not CSS'],
@@ -441,7 +451,7 @@ const DENSE_BLOCKS = [
   ['lucide:timer', 'Timer', 'The talk on time'],
 ]
 const DENSE_SLIDES = {
-  grids: ['11 blocks', '12 blocks', '13 blocks'], fit: 'Fitted to the slide', scaled: 'A step down',
+  grids: ['11 blocks', '12 blocks', '13 blocks'], fit: 'Fitted to the slide', scaled: 'A step down', enlarged: 'A step up',
   agenda: 'The whole talk', icons: 'Pictures given a size',
 }
 const DENSE_SECTIONS = ['Why we started', 'The first prototype', 'What broke', 'Rewriting the core', 'Themes as tokens',
@@ -455,23 +465,26 @@ Deck
       Icon(:name="b[0]")
       h3 {{ b[1] }}
       p {{ b[2] }}
-  Slide.fit
+  Slide(fit)
     h2 ${DENSE_SLIDES.fit}
     ul
       li(v-for="i in 15" :key="i") Item {{ i }}, on a line of its own
-  Slide.scale-80
+  Slide(scale="80")
     h2 ${DENSE_SLIDES.scaled}
     p Its body at 80% of its size
-  Slide.fit
+  Slide(scale="120")
+    h2 ${DENSE_SLIDES.enlarged}
+    p Its body at 120% of its size
+  Slide(fit)
     h2 ${DENSE_SLIDES.agenda}
     Agenda
-  Slide.fit(layout="grid" icon-size="${DENSE_ICON}px")
+  Slide(fit layout="grid" layout-icon-size="${DENSE_ICON}px")
     h2 ${DENSE_SLIDES.icons}
     div(v-for="b in blocks.slice(0, 8)" :key="b[1]")
       Icon(:name="b[0]")
       h3 {{ b[1] }}
       p {{ b[2] }}
-  Slide(v-for="t in sections" :key="t" layout="section")
+  Slide(v-for="t in sections" :key="t" role="section")
     h1 {{ t }}
 </template>
 
@@ -481,12 +494,44 @@ const sections = ${JSON.stringify(DENSE_SECTIONS).replace(/"/g, "'")}
 </script>
 `]
 
+// an eighth deck of the smoke project only, for Slide's own props (4e): a cover that shows the
+// deck's footer (which the cover layout hides); a slide at each of align's nine points (PLACES), a
+// title and a short line; a cover whose group align="center" centres, its .bar with it (and no
+// footer: the layout's); a slide of the default layout with :footer="false"; and a slide of the full
+// layout, a picture edge to edge, its title (FULL_TITLE) naming it and not drawn
+const PLACES = ['top-start', 'top', 'top-end', 'start', 'center', 'end', 'bottom-start', 'bottom', 'bottom-end']
+const FULL_TITLE = 'Edge to edge'
+const PLACED = ['Placed.vue', `<template lang="pug">
+Deck
+  template(#footer)
+    span Placed
+  Slide(role="cover" footer)
+    h1 Placed
+  Slide(v-for="p in places" :key="p" :align="p")
+    h2 {{ p }}
+    p A short line
+  Slide(role="cover" align="center")
+    .bar
+    h1 A centred cover
+  Slide(:footer="false")
+    h2 No footer
+    p The layout shows it; the prop hides it.
+  Slide(layout="full")
+    h2 ${FULL_TITLE}
+    Img(file="shapes.svg" alt="Shapes")
+</template>
+
+<script setup>
+const places = ${JSON.stringify(PLACES).replace(/"/g, "'")}
+</script>
+`]
+
 // a deck of a decks folder of its own (src/overflowing), for the overflow warnings: a footer, and
 // a list too long for its slide from step 2 on, alike at step 3 (what step 3 brings changes no
 // size: a word inside the first item); its second slide reaches past its box only by design (a
 // Background, an element positioned absolutely, one marked data-ar-bleed), and is no overflow; its
-// third, a Slide.fit, holds a block too wide in px (shrinking the text does not help: fit leaves it
-// whole, and says so); its fourth, a Slide.fit too, a paragraph pulled past the left edge (placed,
+// third, a Slide(fit), holds a block too wide in px (shrinking the text does not help: fit leaves it
+// whole, and says so); its fourth, a Slide(fit) too, a paragraph pulled past the left edge (placed,
 // not pushed: fit does nothing, the fix is to mark it or move it)
 const OVERFLOWING = ['Overflowing.vue', `<template lang="pug">
 Deck
@@ -504,10 +549,10 @@ Deck
     div(style="position: absolute; right: -300px; top: -200px; width: 600px; height: 600px; border-radius: 50%; background: currentColor; opacity: .1")
     div(data-ar-bleed style="margin: 0 -400px; height: 40px; background: currentColor; opacity: .2")
     p A decoration reaches past the edge on purpose.
-  Slide.fit
+  Slide(fit)
     h2 Too wide for fit
     div(style="width: 2200px; height: 40px; background: currentColor; opacity: .2")
-  Slide.fit
+  Slide(fit)
     h2 Pulled to the left
     p(style="margin-left: -300px") Past the left edge
 </template>
@@ -583,6 +628,7 @@ const TITLES = {
   Venue: 'Venue',
   Outline: 'Outline',
   Dense: 'Dense',
+  Placed: 'Placed',
   [basename(LONG[0], '.vue')]: 'The Deck Whose File Name is so long that no card of the list could ever hold it on one line',
 }
 
@@ -686,6 +732,7 @@ try {
   await writeFile(join(project, 'src', 'decks', VENUE[0]), VENUE[1])
   await writeFile(join(project, 'src', 'decks', OUTLINE[0]), OUTLINE[1])
   await writeFile(join(project, 'src', 'decks', DENSE[0]), DENSE[1])
+  await writeFile(join(project, 'src', 'decks', PLACED[0]), PLACED[1])
   const decks = (await readdir(join(project, 'src', 'decks'))).filter((f) => f.endsWith('.vue')).map((f) => basename(f, '.vue'))
   if (decks.length < 2) throw new Error('the project needs two decks or more to test the selector')
   log(`decks: ${decks.join(', ')}`)
@@ -923,20 +970,21 @@ try {
     else if (typed !== own.join(', ')) fail(`vite build: src/arao-layouts.d.ts ${typed == null ? 'not written' : `lists ${typed || 'no layout'}`}, not ${own.join(', ')}`)
     else console.log(`  layouts: ${library.join(', ')} (the library's) and ${own.join(', ')} (the project's) in the build, and the project's in src/arao-layouts.d.ts`)
     // the playground's epigraph.css reads --ar-layout-epigraph-footer, -mark and -size: its
-    // parameters; it places no zone
+    // parameters, the attributes layout-footer, layout-mark and layout-size; it places no zone
     const epigraph = await typedParams('epigraph')
     const epigraphZones = await typedZones('epigraph')
-    if (epigraph !== 'footer, mark, size') fail(`vite build: src/arao-layouts.d.ts types epigraph's parameters as ${epigraph ?? 'nothing'}, not footer, mark, size`)
+    if (epigraph !== 'layoutFooter, layoutMark, layoutSize') fail(`vite build: src/arao-layouts.d.ts types epigraph's parameters as ${epigraph ?? 'nothing'}, not layoutFooter, layoutMark, layoutSize (layout-footer, layout-mark, layout-size)`)
     else if (epigraphZones !== '') fail(`vite build: src/arao-layouts.d.ts types epigraph's zones as ${epigraphZones ?? 'nothing'}, not none`)
     else console.log(`  layout parameters: epigraph's (${epigraph}) in src/arao-layouts.d.ts, and its zones (none)`)
-    // the project's cover replaces the library's, its parameters too: pad, not bar, footer and
-    // title-size; its --ar-layout-cover-title is none (title is an HTML attribute), with a warning.
+    // the project's cover replaces the library's, its parameters too: layout-pad, not layout-bar,
+    // layout-footer and layout-title-size; its --ar-layout-cover-titleColor is none (not in
+    // kebab-case: no attribute), with a warning.
     // Its doc block, after a licence header, names a zone (aside), and its CSS styles another
     // (badge): its zones are both, not caption (a rule of split's); its example keeps a Pug line
     // starting with @; its @param nope names no token, with a warning, and a /** comment after its
     // code is no doc block, with a problem; a rule of it writes a literal colour, #c0ffee, no theme
     // token (vite/layout-literals.js), with a warning and a problem
-    const COVER_DOC = ['The smoke project\'s own cover.', 'Slide(layout="cover" pad="20px")\n  h1 Hello\n  button(\n    @click="next"\n  ) Next', 'a note beside the title', 'the slide\'s padding', 'its colours']
+    const COVER_DOC = ['The smoke project\'s own cover.', 'Slide(layout="cover" layout-pad="20px")\n  h1 Hello\n  button(\n    @click="next"\n  ) Next', 'a note beside the title', 'the slide\'s padding', 'its colours']
     const added = {
       'cover.css': `/* smoke licence header */
 /**
@@ -948,7 +996,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
  * @param tone  {light|dark} ${COVER_DOC[4]}
  * @param nope  no token of the layout
  */
-.layout-cover { --smoke-own-cover: 1; padding: var(--ar-layout-cover-pad, 0); --smoke-tone: var(--ar-layout-cover-tone, light); color: var(--ar-layout-cover-title, inherit); }
+.layout-cover { --smoke-own-cover: 1; padding: var(--ar-layout-cover-pad, 0); --smoke-tone: var(--ar-layout-cover-tone, light); color: var(--ar-layout-cover-titleColor, inherit); }
 .layout-cover > .ar-zone-badge { order: -1; color: #c0ffee; }
 .layout-split .ar-zone-caption { order: 1; }
 /** not read */
@@ -969,16 +1017,16 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       else if (!/\[arao\] layout "cover" of src\/layouts\/cover\.css replaces the library's one/.test(said)) fail(`${what}: nothing says the project's cover replaces the library's`)
       else if (!/\[arao\] src\/layouts\/bad name\.css: "bad name" is no layout's name/.test(said)) fail(`${what}: no warning about "bad name"`)
       else if (!/\[arao\] src\/layouts\/plain\.css: it names no \.layout-plain/.test(said)) fail(`${what}: no warning about plain.css`)
-      else if (!/\[arao\] src\/layouts\/cover\.css: --ar-layout-cover-title is no attribute of Slide\(layout="cover"\): "title" is an HTML attribute/.test(said)) fail(`${what}: no warning that --ar-layout-cover-title is no attribute`)
-      else if (said.match(/--ar-layout-cover-title is no attribute/g).length !== 1) fail(`${what}: the warning about --ar-layout-cover-title is given ${said.match(/--ar-layout-cover-title is no attribute/g).length} times, not once`)
-      else if ((typed = await typedParams('cover')) !== "pad, tone ('light' | 'dark')") fail(`${what}: src/arao-layouts.d.ts types cover's parameters as ${typed ?? 'nothing'}, not pad and tone, 'light' | 'dark' (the project's, which replace the library's; tone's values its doc block's {light|dark})`)
+      else if (!/\[arao\] src\/layouts\/cover\.css: --ar-layout-cover-titleColor is no attribute of Slide\(layout="cover"\): "titleColor" is not written in lower case, kebab-case/.test(said)) fail(`${what}: no warning that --ar-layout-cover-titleColor is no attribute`)
+      else if (said.match(/--ar-layout-cover-titleColor is no attribute/g).length !== 1) fail(`${what}: the warning about --ar-layout-cover-titleColor is given ${said.match(/--ar-layout-cover-titleColor is no attribute/g).length} times, not once`)
+      else if ((typed = await typedParams('cover')) !== "layoutPad, layoutTone ('light' | 'dark')") fail(`${what}: src/arao-layouts.d.ts types cover's parameters as ${typed ?? 'nothing'}, not layoutPad and layoutTone, 'light' | 'dark' (the project's, which replace the library's; tone's values its doc block's {light|dark})`)
       else if ((typed = await typedZones('cover')) !== 'aside, badge') fail(`${what}: src/arao-layouts.d.ts types cover's zones as ${typed ?? 'nothing'}, not aside, badge (its @zone, then what its CSS styles)`)
       else if (!typedEntry(await typedInterface('ProjectLayouts'), 'cover')?.includes(COVER_DOC[0])) fail(`${what}: src/arao-layouts.d.ts does not carry cover's doc ("${COVER_DOC[0]}")`)
       else if (said.match(/\[arao\] src\/layouts\/cover\.css: line \d+, color: #c0ffee is a literal colour/g)?.length !== 1) fail(`${what}: the warning that cover.css writes a literal colour (#c0ffee) is given ${said.match(/#c0ffee is a literal colour/g)?.length ?? 0} times, not once`)
       else if (said.match(/\[arao\] src\/layouts\/cover\.css: @param nope names no token of the layout/g)?.length !== 1) fail(`${what}: the warning that cover.css's @param nope names no token is given ${said.match(/@param nope names no token/g)?.length ?? 0} times, not once`)
       else if (!['--smoke-own-cover', '--smoke-bad', '--smoke-plain'].every((t) => css.includes(t))) fail(`${what}: the project's files are not all in the build`)
       else if (css.includes('--_ar-cover-bar')) fail(`${what}: the library's cover.css is in the build`)
-      else console.log('  layouts: a project cover replaces the library\'s, saying so, its parameters too (one typed as its values), its zones and its doc typed; a token named as an HTML attribute, a @param naming no token and a literal colour warn once; a file with a bad name, and one naming no layout, warn and load; the valid names are typed')
+      else console.log('  layouts: a project cover replaces the library\'s, saying so, its parameters too (one typed as its values), its zones and its doc typed; a token not in kebab-case, a @param naming no token and a literal colour warn once; a file with a bad name, and one naming no layout, warn and load; the valid names are typed')
 
       // arao layouts, with those files: every layout the project has, each with its doc. As JSON
       // (the config printing a line as it loads: on stderr, the JSON alone on stdout), with the
@@ -1018,25 +1066,25 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         if (got.some((l) => l.name !== 'bad name' && !l.validName)) complaints.push('a layout with a valid name is listed as having none')
         if (by.default?.source !== 'engine' || by.default.file !== null) complaints.push('default is not the engine\'s, with no file')
         for (const l of fromLibrary) {
-          if (!l.documented || !l.summary || !l.example.startsWith(`Slide(layout="${l.name}"`)) complaints.push(`the library's ${l.name} has no summary or no example of itself`)
-          if (!l.params.length || l.params.some((p) => !p.description || p.token !== `--ar-layout-${l.name}-${p.name}` || !Array.isArray(p.values))) complaints.push(`the library's ${l.name}: its parameters are not each described, with their token and their values`)
+          // its example a slide of it: Slide(layout="<name>"), or of the role that gives it (cover, section)
+          if (!l.documented || !l.summary || ![`Slide(layout="${l.name}"`, `Slide(role="${l.name}"`].some((s) => l.example.startsWith(s))) complaints.push(`the library's ${l.name} has no summary or no example of itself`)
+          // full has none: it only takes the whole canvas
+          if ((l.name !== 'full' && !l.params.length) || l.params.some((p) => !p.description || !p.name.startsWith('layout-') || p.token !== `--ar-layout-${l.name}-${p.name.slice('layout-'.length)}` || !Array.isArray(p.values))) complaints.push(`the library's ${l.name}: its parameters are not each described, named layout-<thing>, with their token and their values`)
         }
-        const position = by.overlay?.params.find((p) => p.name === 'position')
-        if (position?.values.join(' ') !== 'top-left top top-right left center right bottom-left bottom bottom-right') complaints.push(`overlay's position takes ${JSON.stringify(position?.values)}, not its nine places`)
-        const scrim = by.overlay?.params.find((p) => p.name === 'scrim')
-        if (JSON.stringify(scrim?.values) !== JSON.stringify(['0..1', 'none'])) complaints.push(`overlay's scrim takes ${JSON.stringify(scrim?.values)}, not 0..1 and none`)
+        if (names(by.split?.params ?? []) !== 'layout-columns, layout-divider, layout-gap') complaints.push(`split's parameters are ${names(by.split?.params ?? [])}, not layout-columns, layout-divider, layout-gap`)
+        if (by.full?.source !== 'library' || (by.full?.params ?? []).length) complaints.push('full is not the library\'s, with no parameter')
         if (names(by['image-right']?.zones ?? []) !== 'image' || !by['image-right'].zones[0].description) complaints.push(`image-right's zones are ${names(by['image-right']?.zones ?? [])}, not image, described`)
         if ((by.split?.zones ?? []).length) complaints.push(`split's zones are ${names(by.split.zones)}, not none (its sides are its body's children)`)
         const q = by.epigraph
         if (!q?.documented || q.source !== 'project' || q.file !== 'src/layouts/epigraph.css' || q.replaces || !q.summary || !q.example.includes('Slide(layout="epigraph"')) complaints.push('the playground\'s epigraph is not the project\'s src/layouts/epigraph.css, with its summary and example')
-        else if (names(q.params) !== 'footer, mark, size' || q.params.some((p) => !p.description)) complaints.push(`epigraph's parameters are ${names(q.params)}, not footer, mark, size, each described`)
+        else if (names(q.params) !== 'layout-footer, layout-mark, layout-size' || q.params.some((p) => !p.description)) complaints.push(`epigraph's parameters are ${names(q.params)}, not layout-footer, layout-mark, layout-size, each described`)
         const c = by.cover
         if (c?.source !== 'project' || !c.replaces || c.file !== 'src/layouts/cover.css') complaints.push('cover is not the project\'s src/layouts/cover.css, replacing the library\'s')
         else {
           if (c.summary !== COVER_DOC[0] || c.example !== COVER_DOC[1]) complaints.push(`cover's summary and example are ${JSON.stringify([c.summary, c.example])}, not its doc block's`)
           if (JSON.stringify(c.zones) !== JSON.stringify([{ name: 'aside', description: COVER_DOC[2] }, { name: 'badge', description: '' }])) complaints.push(`cover's zones are ${JSON.stringify(c.zones)}, not aside (described) and badge`)
-          if (JSON.stringify(c.params) !== JSON.stringify([{ name: 'pad', token: '--ar-layout-cover-pad', description: COVER_DOC[3], values: [] }, { name: 'tone', token: '--ar-layout-cover-tone', description: COVER_DOC[4], values: ['light', 'dark'] }])) complaints.push(`cover's parameters are ${JSON.stringify(c.params)}, not pad and tone (light or dark), described`)
-          if (![/@param nope names no token/, /--ar-layout-cover-title is no attribute/, /the \/\*\* comment at line \d+ is not its doc block/, /^line \d+, color: #c0ffee is a literal colour; /].every((re) => c.problems.some((p) => re.test(p)))) complaints.push(`cover's problems are ${JSON.stringify(c.problems)}: not its @param nope, its title token, its /** comment after its code and its literal colour`)
+          if (JSON.stringify(c.params) !== JSON.stringify([{ name: 'layout-pad', token: '--ar-layout-cover-pad', description: COVER_DOC[3], values: [] }, { name: 'layout-tone', token: '--ar-layout-cover-tone', description: COVER_DOC[4], values: ['light', 'dark'] }])) complaints.push(`cover's parameters are ${JSON.stringify(c.params)}, not layout-pad and layout-tone (light or dark), described`)
+          if (![/@param nope names no token/, /--ar-layout-cover-titleColor is no attribute/, /the \/\*\* comment at line \d+ is not its doc block/, /^line \d+, color: #c0ffee is a literal colour; /].every((re) => c.problems.some((p) => re.test(p)))) complaints.push(`cover's problems are ${JSON.stringify(c.problems)}: not its @param nope, its title token, its /** comment after its code and its literal colour`)
         }
         if (by.plain?.documented !== false || !by.plain.problems.some((p) => /names no \.layout-plain/.test(p))) complaints.push('plain is not listed with no doc block and its problem (it names no .layout-plain)')
         // the utility classes, from the package's own stylesheet (src/styles/utilities.css, which
@@ -1062,7 +1110,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         'epigraph (project, src/layouts/epigraph.css)', 'image-right (library)', '    #image ', 'default (the engine\'s: a Slide without a layout)',
         'plain (project, src/layouts/plain.css)', '  No doc block', '  Problems:', '  Example:',
         'bad name (project, src/layouts/bad name.css, no slide can name it)',
-        'Utility classes: ', 'Placement: ', '    cols-2 ', '    highlight ', 'On a Slide: ', '    no-footer ',
+        'Utility classes: ', 'Placement: ', '    cols-2 ', '    highlight ', 'Size: ', '    scale-80 ',
       ]
       const absent = lines.filter((l) => !text.out.includes(l))
       if (text.code !== 0 || absent.length) fail(`${BIN} layouts: exit ${text.code}${absent.length ? `; no line with ${absent.map((l) => JSON.stringify(l)).join(', ')}` : ''}`)
@@ -1352,7 +1400,9 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     for (const c of complaints) fail(`${mode} selector: ${c}`)
   }
 
-  // useDeck()'s face, on the second deck (window.__faces): every write through it is refused
+  // useDeck()'s face, on the second deck (window.__faces): its slides, each with its place, its
+  // layout and its role (the cover's role cover, its layout its role's; the other none, default);
+  // every write through it is refused
   // (Vue's own warnings about them are expected; any other warning, error or page error fails),
   // setTheme of a name the deck has not gives one [arao] warning and changes nothing, and the
   // preview's functions do nothing (no move, no theme, no fullscreen, no window)
@@ -1382,8 +1432,10 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         const writes = [() => (d.go = null), () => d.themes.value.push('x'), () => (d.timer.value.state = 'x'), () => (d.theme.value = 'x'), () => (d.duration.value = 1)]
         for (const write of writes) try { write() } catch {}
         d.setTheme('no-such-theme')
-        return { frozen: Object.isFrozen(d), go: typeof d.go, same: was === read() }
+        const slides = d.slides.value.map((s) => `${s.index} ${s.layout} ${s.role}`).join(', ')
+        return { frozen: Object.isFrozen(d), go: typeof d.go, same: was === read(), slides }
       })
+      if (audience.slides !== '0 cover cover, 1 default null') complaints.push(`its slides are ${audience.slides}, not "0 cover cover, 1 default null" (place, layout, role)`)
       if (!audience.frozen || audience.go !== 'function') complaints.push('the face is not frozen')
       if (!audience.same) complaints.push('a write through the face changed the deck')
       if (arao.length !== 1 || !arao[0].includes('no-such-theme')) complaints.push(`setTheme of an unknown name: ${arao.length} [arao] warnings, not 1`)
@@ -1397,7 +1449,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await pause(300)
       if (!preview.frozen) complaints.push(`the preview's face is not frozen`)
       if (!preview.same) complaints.push(`a function of the preview's face acted`)
-      console.log(`  dev useDeck() face: ${complaints.length ? 'problems below' : 'frozen, read-only, inert in the preview'}`)
+      console.log(`  dev useDeck() face: ${complaints.length ? 'problems below' : 'its slides with their layout and role; frozen, read-only, inert in the preview'}`)
     } finally {
       await context.close()
     }
@@ -1451,12 +1503,13 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     for (const c of complaints) fail(`dev Background steps: ${c}`)
   }
 
-  // a layout's parameters, set as attributes: on the second deck's cover, bar (a ref, BAR[0]) is
-  // --ar-layout-cover-bar in the section's style, which the .bar is painted with, in the audience
-  // view, the presenter view (its slide and its preview's copy), export mode and the list's thumbnail;
-  // not an attribute of the section, where data-smoke (no parameter) is. The ref changed
-  // (BAR[1]): the bar follows. On the playground's deck: the library's image-right takes
-  // columns="3fr 2fr" (its columns, 3 to 2), the project's epigraph size="48px" (its blockquote's size).
+  // a layout's parameters, set as attributes: on the second deck's cover (role="cover", of the
+  // cover layout, its role's), layout-bar (a ref, BAR[0]) is --ar-layout-cover-bar in the
+  // section's style, which the .bar is painted with, in the audience view, the presenter view (its
+  // slide and its preview's copy), export mode and the list's thumbnail; not an attribute of the
+  // section, where data-smoke (no parameter) is. The ref changed (BAR[1]): the bar follows. On the
+  // playground's deck: the library's image-right takes layout-columns="3fr 2fr" (its columns, 3 to
+  // 2), the project's epigraph layout-size="48px" (its blockquote's size).
   async function layoutParams(base, mode) {
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
     const complaints = []
@@ -1468,7 +1521,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       const scope = where === 'list' ? [...document.querySelectorAll('.ar-decks-card')].find((c) => /\/second$/i.test(c.querySelector('a')?.getAttribute('href') ?? '')) : document
       return [...(scope?.querySelectorAll('.ar-slide.layout-cover') ?? [])].map((s) => ({
         token: s.style.getPropertyValue(token).trim(),
-        attr: s.hasAttribute('bar'),
+        attr: s.hasAttribute('layout-bar') || s.hasAttribute('bar'),
         smoke: s.getAttribute('data-smoke'),
         bar: s.querySelector('.bar') && getComputedStyle(s.querySelector('.bar')).backgroundColor,
       }))
@@ -1479,7 +1532,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       for (const c of found) {
         if (c.token !== color) complaints.push(`${what}: the cover's ${token} is "${c.token}", not ${color}`)
         else if (c.bar && c.bar !== color) complaints.push(`${what}: the cover's .bar is ${c.bar}, not ${color}`)
-        if (c.attr) complaints.push(`${what}: bar is an attribute of the cover's section too`)
+        if (c.attr) complaints.push(`${what}: layout-bar is an attribute of the cover's section too`)
         if (c.smoke !== 'kept') complaints.push(`${what}: data-smoke="kept" did not reach the cover's section (${c.smoke})`)
       }
     }
@@ -1515,13 +1568,13 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
           return {
             token: s.style.getPropertyValue('--ar-layout-image-right-columns').trim(),
             columns: getComputedStyle(s).gridTemplateColumns.split(' ').map(parseFloat),
-            attr: s.hasAttribute('columns'),
+            attr: s.hasAttribute('layout-columns') || s.hasAttribute('columns'),
             epigraph: q?.style.getPropertyValue('--ar-layout-epigraph-size').trim(),
             size: q && getComputedStyle(q.querySelector('blockquote')).fontSize,
           }
         }, n - 1)
         const ratio = got.columns.length === 2 ? got.columns[0] / got.columns[1] : NaN
-        if (got.token !== '3fr 2fr' || got.attr) complaints.push(`playground image-right: --ar-layout-image-right-columns "${got.token}"${got.attr ? ', and columns an attribute too' : ''}`)
+        if (got.token !== '3fr 2fr' || got.attr) complaints.push(`playground image-right: --ar-layout-image-right-columns "${got.token}"${got.attr ? ', and layout-columns an attribute too' : ''}`)
         else if (Math.abs(ratio - 1.5) > 0.01) complaints.push(`playground image-right: its columns ${got.columns.join(' / ')}, not 3 to 2`)
         if (got.epigraph !== '48px' || got.size !== '48px') complaints.push(`playground epigraph: --ar-layout-epigraph-size "${got.epigraph}", its blockquote ${got.size}, not 48px`)
       }
@@ -1537,9 +1590,10 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
   // through its slot) is a slide like the others: in its place (right after the last table slide,
   // "Pipeline by stage", right before "Icons"), its heading the title of its header and its name in
   // the jump list, at its number; its two steps walked (#/n/1, #/n/2, then the next slide); a page
-  // per step in the export's book. And Agenda (on the playground's two slides of the default layout
-  // that hold one: before the first section, after the second) lists the titles of the deck's
-  // section slides, in order, each item marked as seen from its slide (done, current with
+  // per step in the export's book. Its slides with a role carry it (data-ar-role), each drawn with
+  // its role's layout but the end, which names the section layout (a look: no section). And Agenda
+  // (on the playground's two slides of the default layout that hold one: before the first section,
+  // after the second) lists the titles of the deck's section slides (role="section"), in order, each item marked as seen from its slide (done, current with
   // aria-current, upcoming: the current one the last section at or before the slide, none before
   // the first), in the audience view, the presenter view (its slide and the preview's copy) and the
   // export's book; and wears its own look there, with no layout for it (big rows, numbered, the
@@ -1553,8 +1607,9 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`console ${m.type()}: ${m.text()}`))
     page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
     const TITLE = 'A slide in a component'
-    const SECTIONS = ['Layouts', 'Building blocks', 'The end']
-    const STATES = ['upcoming upcoming upcoming', 'done current upcoming']
+    const SECTIONS = ['Layouts', 'Building blocks']
+    const STATES = ['upcoming upcoming', 'done current']
+    const ROLES = 'cover:layout-cover, section:layout-section, section:layout-section, end:layout-section'
     const open = async (path, ms = 500) => {
       await page.goto(new URL(path, base).href)
       await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
@@ -1603,6 +1658,10 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     }
     try {
       await open('playground#/1/1')
+      // its slides with a role, each as role:layout
+      const roles = await page.evaluate(() => [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide[data-ar-role]')]
+        .map((s) => `${s.dataset.arRole}:${[...s.classList].find((c) => c.startsWith('layout-'))}`).join(', '))
+      if (roles !== ROLES) complaints.push(`the playground's slides with a role are ${roles}, not ${ROLES}`)
       const got = await page.evaluate((title) => {
         const slides = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')]
         const at = slides.findIndex((s) => s.querySelector(':scope > .ar-header > .ar-title')?.textContent.trim() === title)
@@ -1868,10 +1927,10 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
   // stayed on long enough for the engine to measure it (in dev it would warn, "[arao] overflow",
   // and nothing may warn), and measured here too, on its own terms: the text of its body (each
   // h3, p and li, each icon) inside the slide's padding, the safe area. The grids of 11, 12 and 13
-  // blocks fit as they are; Slide.fit's list does not at its body's size (seen with the class
-  // taken off for a moment) and fits fitted (--_ar-fit on its body, from .6 to 1); Slide.scale-80's
-  // body is .8 of the slide's text. The Slide.fit of an Agenda of ten sections and the Slide.fit of
-  // grid whose pictures are DENSE_ICON px do not fit whole either, and fit fitted, everything in
+  // blocks fit as they are; Slide(fit)'s list does not at its body's size (seen with its
+  // data-ar-fit taken off for a moment) and fits fitted (--_ar-fit on its body, from .6 to 1);
+  // Slide(scale="80")'s body is .8 of the slide's text, Slide(scale="120")'s 1.2. The Slide(fit)
+  // of an Agenda of ten sections and the Slide(fit) of grid whose pictures are DENSE_ICON px do not fit whole either, and fit fitted, everything in
   // them shrunk by the same factor: the Agenda's rows (sized from the title's tokens) and the
   // pictures (given in px) are --_ar-fit of their whole size. Fitted, a grid's text goes as far
   // as fit lets it, the safe area grown by the body's negative margin (core/overflow.ts): that
@@ -1887,7 +1946,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
         const titles = await page.evaluate(() => [...document.querySelectorAll('.ar-slide')].map((s) => s.querySelector('.ar-title')?.textContent.trim()))
         const fittedTitles = [DENSE_SLIDES.fit, DENSE_SLIDES.agenda, DENSE_SLIDES.icons]
-        for (const title of [...DENSE_SLIDES.grids, DENSE_SLIDES.fit, DENSE_SLIDES.scaled, DENSE_SLIDES.agenda, DENSE_SLIDES.icons]) {
+        for (const title of [...DENSE_SLIDES.grids, DENSE_SLIDES.fit, DENSE_SLIDES.scaled, DENSE_SLIDES.enlarged, DENSE_SLIDES.agenda, DENSE_SLIDES.icons]) {
           const n = titles.indexOf(title) + 1
           if (!n) {
             complaints.push(`${theme}: no slide "${title}"`)
@@ -1921,14 +1980,14 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
               agenda: parseFloat(getComputedStyle(body.querySelector('.ar-agenda') ?? body).fontSize),
               icon: (body.querySelector('.ar-icon')?.getBoundingClientRect().height ?? 0) / k,
             })
-            const fitted = s.classList.contains('fit')
+            const fitted = s.hasAttribute('data-ar-fit')
             let unfitted = null
             let whole = null
             if (fitted) {
-              s.classList.remove('fit')
+              s.removeAttribute('data-ar-fit')
               unfitted = out()
               whole = sizes()
-              s.classList.add('fit')
+              s.setAttribute('data-ar-fit', '')
             }
             return {
               out: out(),
@@ -1941,14 +2000,15 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
           }, [n - 1, title === DENSE_SLIDES.icons])
           if (got.out > 2) complaints.push(`${theme}: "${title}" reaches ${got.out.toFixed(1)}px past the slide's padding${title === DENSE_SLIDES.icons ? ', and the body\'s margin' : ''}`)
           if (fittedTitles.includes(title)) {
-            if (!(got.unfitted > 2)) complaints.push(`${theme}: "${title}" fits without Slide.fit (${got.unfitted?.toFixed(1)}px past): it tests nothing`)
+            if (!(got.unfitted > 2)) complaints.push(`${theme}: "${title}" fits without Slide(fit) (${got.unfitted?.toFixed(1)}px past): it tests nothing`)
             if (!(got.fit >= 0.6 && got.fit < 1)) complaints.push(`${theme}: "${title}" has --_ar-fit ${got.fit}, not from .6 to 1`)
-          } else if (got.fit !== 1) complaints.push(`${theme}: "${title}", no .fit, has --_ar-fit ${got.fit}`)
+          } else if (got.fit !== 1) complaints.push(`${theme}: "${title}", no fit, has --_ar-fit ${got.fit}`)
           if (title === DENSE_SLIDES.scaled && Math.abs(got.scale - 0.8) > 0.005) complaints.push(`${theme}: "${title}"'s body is ${got.scale.toFixed(3)} of the slide's text, not .8`)
+          if (title === DENSE_SLIDES.enlarged && Math.abs(got.scale - 1.2) > 0.005) complaints.push(`${theme}: "${title}"'s body is ${got.scale.toFixed(3)} of the slide's text, not 1.2`)
           if (title === DENSE_SLIDES.agenda && got.whole && Math.abs(got.sizes.agenda / got.whole.agenda - got.fit) > 0.005)
             complaints.push(`${theme}: "${title}"'s Agenda is ${(got.sizes.agenda / got.whole.agenda).toFixed(3)} of its size, not --_ar-fit (${got.fit})`)
           if (title === DENSE_SLIDES.icons && got.whole) {
-            if (Math.abs(got.whole.icon - DENSE_ICON) > 1) complaints.push(`${theme}: "${title}"'s pictures are ${got.whole.icon.toFixed(1)}px whole, not icon-size, ${DENSE_ICON}px`)
+            if (Math.abs(got.whole.icon - DENSE_ICON) > 1) complaints.push(`${theme}: "${title}"'s pictures are ${got.whole.icon.toFixed(1)}px whole, not layout-icon-size, ${DENSE_ICON}px`)
             if (Math.abs(got.sizes.icon - DENSE_ICON * got.fit) > 1) complaints.push(`${theme}: "${title}"'s pictures are ${got.sizes.icon.toFixed(1)}px fitted, not ${DENSE_ICON}px x --_ar-fit (${got.fit})`)
           }
         }
@@ -1956,113 +2016,122 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         await page.context().close()
       }
     }
-    console.log(`  ${mode} crowded slides: ${complaints.length ? 'problems below' : `grids of 11, 12 and 13 blocks, Slide.fit, Slide.scale-80, an Agenda of ten sections and pictures of ${DENSE_ICON}px on Slide.fit fit in ${themes.join(', ')}`}`)
+    console.log(`  ${mode} crowded slides: ${complaints.length ? 'problems below' : `grids of 11, 12 and 13 blocks, Slide(fit), Slide(scale="80") and (scale="120"), an Agenda of ten sections and pictures of ${DENSE_ICON}px on Slide(fit) fit in ${themes.join(', ')}`}`)
     for (const c of complaints) fail(`${mode} crowded slides: ${c}`)
   }
 
-  // the overlay layout's positions and scrim (layouts/overlay.css reads its tokens with container
-  // style queries), on the playground's overlay slide (header, 4e)
-  async function overlay(base, mode) {
-    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
+  // Slide's own props, on the placed deck (header, 4e). align: at each of its nine points
+  // (PLACES), the section carries data-ar-align-y and -x, the title's text and the line's sit
+  // across at the start, the centre or the end of the slide's padding box, and the line top to
+  // bottom at the start, the middle or the end of the body (the header stays above it, on a slide
+  // of the default layout); on a cover, the group (its .bar, its title) centred both ways. footer:
+  // shown on the cover that asks for it, hidden on the cover that does not (the layout's) and on
+  // the slide that asks for none (data-ar-footer on or off). full: no padding, the picture as big
+  // as the slide, the title read (it names the slide) and not drawn, no footer
+  async function placement(base, mode) {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
     const complaints = []
     page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`console ${m.type()}: ${m.text()}`))
     page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
-    // each position: where its text sits across and down the slide's padding box (its lines
-    // aligned across too), and its scrim: a radial ramp from its corner, a linear one from its
-    // side, an even veil in the centre
-    const POSITIONS = {
-      'top-left': 'left top radial 0% 0%', top: 'center top linear to bottom', 'top-right': 'right top radial 100% 0%',
-      left: 'left center linear to right', center: 'center center even', right: 'right center linear to left',
-      'bottom-left': 'left bottom radial 0% 100%', bottom: 'center bottom linear to top', 'bottom-right': 'right bottom radial 100% 100%',
-    }
-    const POSITION = '--ar-layout-overlay-position'
-    const SCRIM = '--ar-layout-overlay-scrim'
-    try {
-      await page.goto(new URL('playground#/1/1', base).href)
-      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
-      const n = await page.evaluate(() => [...document.querySelectorAll('.ar-viewport .ar-slide')].findIndex((s) => s.classList.contains('layout-overlay')) + 1)
-      if (!n) complaints.push('no overlay slide in the playground')
-      else {
-        await page.goto(new URL(`playground#/${n}/1`, base).href)
-        await page.waitForFunction((h) => location.hash === h, `#/${n}/1`, { timeout: 5_000 }).catch(() => {})
-        await pause(500)
-        // the slide with these tokens set in its style and at :root (null: removed): where its
-        // text sits ("<across> <down>"), its title's alignment, its scrim's kind and its darkest
-        // alpha, and the slide's attributes
-        const read = (slide = {}, root = {}) => page.evaluate(({ i, slide, root }) => {
-          const s = document.querySelectorAll('.ar-viewport .ar-slide')[i]
-          const set = (el, tokens) => Object.entries(tokens).forEach(([k, v]) => (v == null ? el.style.removeProperty(k) : el.style.setProperty(k, v)))
-          set(s, slide)
-          set(document.documentElement, root)
-          const cs = getComputedStyle(s)
-          const r = s.getBoundingClientRect()
-          const k = r.width / s.offsetWidth
-          const box = { l: r.left + parseFloat(cs.paddingLeft) * k, r: r.right - parseFloat(cs.paddingRight) * k, t: r.top + parseFloat(cs.paddingTop) * k, b: r.bottom - parseFloat(cs.paddingBottom) * k }
-          const head = s.querySelector(':scope > .ar-header').getBoundingClientRect()
-          const body = s.querySelector(':scope > .ar-body').getBoundingClientRect()
-          const text = { l: Math.min(head.left, body.left), r: Math.max(head.right, body.right), t: head.top, b: body.bottom }
-          const near = (a, b) => Math.abs(a - b) < 2 * k + 0.5
-          const across = near(text.l, box.l) ? 'left' : near(text.r, box.r) ? 'right' : near(text.l + text.r, box.l + box.r) ? 'center' : `at ${Math.round((text.l - box.l) / k)}px`
-          const down = near(text.t, box.t) ? 'top' : near(text.b, box.b) ? 'bottom' : near(text.t + text.b, box.t + box.b) ? 'center' : `at ${Math.round((text.t - box.t) / k)}px`
-          const bg = getComputedStyle(s.querySelector('.ar-slide-bg'), '::after').backgroundImage
-          // each stop's alpha: an rgb() or rgba() (its end, transparent), or a color(srgb r g b / a)
-          // (the scrim's colour mixed over transparent, color-mix(), as a browser computes it)
-          const alphas = [...bg.matchAll(/rgba?\(([^)]*)\)|color\(srgb ([^)]*)\)/g)].map((m) => {
-            if (m[2] != null) return m[2].includes('/') ? parseFloat(m[2].split('/')[1]) : 1
-            const c = m[1].split(',')
-            return c.length === 4 ? parseFloat(c[3]) : 1
-          })
-          const kind = bg === 'none' ? 'none'
-            : bg.startsWith('radial-gradient(') ? `radial ${bg.match(/at ([\d.]+%) ([\d.]+%)/)?.slice(1).join(' ')}`
-              : !bg.startsWith('linear-gradient(') ? bg
-                : alphas.length === 2 && alphas[0] === alphas[1] ? 'even' : `linear ${bg.match(/^linear-gradient\((to [a-z]+),/)?.[1] ?? 'to bottom'}`
-          // a list in the body: it keeps its own alignment, whatever the position's
-          const list = s.querySelector(':scope > .ar-body').appendChild(document.createElement('ul'))
-          const listAlign = getComputedStyle(list).textAlign
-          list.remove()
-          return {
-            place: `${across} ${down} ${kind}`,
-            align: getComputedStyle(s.querySelector('.ar-title')).textAlign,
-            listAlign,
-            dark: alphas.length ? Math.max(...alphas) : 0,
-            token: s.style.getPropertyValue('--ar-layout-overlay-position').trim(),
-            // but its own and a scoped style's (data-v-…, the deck's)
-            attrs: [...s.attributes].map((a) => a.name).filter((a) => !['class', 'style', 'data-ar-slide'].includes(a) && !a.startsWith('data-v-')),
-          }
-        }, { i: n - 1, slide, root })
-        // as written: position="top-right", a token in its style, no attribute on the section
-        let got = await read()
-        if (got.token !== 'top-right') complaints.push(`the playground's overlay: ${POSITION} "${got.token}", not top-right (its position attribute)`)
-        if (got.attrs.length) complaints.push(`the playground's overlay: its section has attributes ${got.attrs.join(', ')}`)
-        if (got.place !== POSITIONS['top-right']) complaints.push(`position="top-right": "${got.place}", not "${POSITIONS['top-right']}"`)
-        for (const [position, want] of Object.entries(POSITIONS)) {
-          got = await read({ [POSITION]: position })
-          const across = want.split(' ')[0]
-          if (got.place !== want) complaints.push(`position ${position}: "${got.place}", not "${want}"`)
-          else if (got.align !== across) complaints.push(`position ${position}: its title aligned ${got.align}, not ${across}`)
-          else if (got.listAlign !== 'start') complaints.push(`position ${position}: a list in its body aligned ${got.listAlign}, not start (its own)`)
-          else if (got.dark < 0.4) complaints.push(`position ${position}: its scrim's darkest is ${got.dark}, at the default strength`)
-        }
-        // the strength: 0 draws nothing, none no scrim at all, 1 black at the text's side
-        got = await read({ [POSITION]: 'bottom-right', [SCRIM]: '0' })
-        if (got.dark !== 0) complaints.push(`scrim 0: its darkest is ${got.dark}, not 0`)
-        got = await read({ [SCRIM]: 'none' })
-        if (!got.place.endsWith(' none')) complaints.push(`scrim none: "${got.place}", no scrim expected`)
-        got = await read({ [SCRIM]: '1' })
-        if (got.dark !== 1) complaints.push(`scrim 1: its darkest is ${got.dark}, not 1`)
-        // a value that is no position (the old place-content) is the default, bottom-left
-        got = await read({ [SCRIM]: null, [POSITION]: 'end start' })
-        if (got.place !== POSITIONS['bottom-left']) complaints.push(`position "end start": "${got.place}", not the default's "${POSITIONS['bottom-left']}"`)
-        // set where a theme sets it, inherited by the slide
-        got = await read({ [POSITION]: null }, { [POSITION]: 'top' })
-        if (got.place !== POSITIONS.top) complaints.push(`position top at :root: "${got.place}", not "${POSITIONS.top}"`)
-        await read({}, { [POSITION]: null })
+    // where a slide's things sit: each one's text (a Range around it: what is drawn, not the box)
+    // across the padding box (start, center, end, or how far from its start, canvas px), and top
+    // to bottom in its own box (the body's, the slide's), with its margins
+    const read = (i) => page.evaluate((i) => {
+      const s = document.querySelector('.ar-stage').querySelectorAll('.ar-slide')[i]
+      const k = s.getBoundingClientRect().width / s.offsetWidth
+      const cs = getComputedStyle(s)
+      const sr = s.getBoundingClientRect()
+      const pad = { l: sr.left + parseFloat(cs.paddingLeft) * k, r: sr.right - parseFloat(cs.paddingRight) * k, t: sr.top + parseFloat(cs.paddingTop) * k, b: sr.bottom - parseFloat(cs.paddingBottom) * k }
+      const near = (a, b) => Math.abs(a - b) < 2 * k + 0.5
+      const drawn = (el) => {
+        if (!el) return null
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        const r = range.getBoundingClientRect()
+        return r.width ? r : el.getBoundingClientRect()
       }
-      console.log(`  ${mode} overlay: ${complaints.length ? 'problems below' : 'nine positions, each its place, alignment (not a list\'s) and scrim; scrim 0, none and 1; any other value the default; from :root too'}`)
+      const across = (r, box = pad) => !r ? 'none' : near(r.left, box.l) ? 'start' : near(r.right, box.r) ? 'end'
+        : near(r.left + r.right, box.l + box.r) ? 'center' : `at ${Math.round((r.left - box.l) / k)}px`
+      const down = (r, box) => !r || !box ? 'none' : near(r.top, box.t) ? 'start' : near(r.bottom, box.b) ? 'end'
+        : near(r.top + r.bottom, box.t + box.b) ? 'center' : `at ${Math.round((r.top - box.t) / k)}px`
+      // no body on a slide that holds its title alone
+      const body = s.querySelector(':scope > .ar-body')
+      const br = body?.getBoundingClientRect()
+      const bodyBox = br && { l: br.left, r: br.right, t: br.top, b: br.bottom }
+      // the title: the header's, or a cover's h1 in its body (a cover that starts with its .bar has no header)
+      const title = s.querySelector('.ar-title') ?? body?.querySelector(':scope > :is(h1, h2)')
+      const line = body?.querySelector(':scope > p')
+      // an element's box with its margins, as the body places it
+      const outer = (el) => {
+        if (!el) return null
+        const r = el.getBoundingClientRect()
+        const m = getComputedStyle(el)
+        return { top: r.top - parseFloat(m.marginTop) * k, bottom: r.bottom + parseFloat(m.marginBottom) * k }
+      }
+      const bar = body?.querySelector(':scope > .bar')
+      // the group a cover places as one: its header and its body, from the first to the last
+      const header = s.querySelector(':scope > .ar-header')
+      const first = header ?? body
+      const last = body ?? header
+      const group = first && last && { top: first.getBoundingClientRect().top, bottom: last.getBoundingClientRect().bottom }
+      const footer = s.querySelector(':scope > .ar-footer')
+      const img = body?.querySelector('img')
+      const ir = img?.getBoundingClientRect()
+      return {
+        y: s.getAttribute('data-ar-align-y'), x: s.getAttribute('data-ar-align-x'), footerAttr: s.getAttribute('data-ar-footer'),
+        title: across(drawn(title)), line: across(drawn(line)), lineDown: down(outer(line), bodyBox),
+        bar: across(bar?.getBoundingClientRect()), group: down(group, pad),
+        footer: footer ? getComputedStyle(footer).display !== 'none' : false,
+        padding: [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].join(' '),
+        img: ir && [ir.left - sr.left, ir.top - sr.top, sr.right - ir.right, sr.bottom - ir.bottom].every((d) => Math.abs(d) < 2 * k + 0.5),
+        titleText: title?.textContent.trim() ?? null,
+        titleDrawn: !!header && getComputedStyle(header).clipPath === 'none' && header.getBoundingClientRect().height > 2,
+      }
+    }, i)
+    const at = async (n) => {
+      await page.evaluate((h) => { location.hash = h }, `#/${n}/1`)
+      await page.waitForFunction((h) => location.hash === h, `#/${n}/1`, { timeout: 5_000 }).catch(() => {})
+      await page.waitForFunction(() => !document.querySelector('[data-ar-busy]') && document.fonts.status === 'loaded', null, { timeout: 15_000 }).catch(() => {})
+      await pause(700)
+      return read(n - 1)
+    }
+    try {
+      await page.goto(new URL('placed#/1/1', base).href)
+      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+      await pause(500)
+      // the cover that asks for the footer, which its layout hides
+      let got = await at(1)
+      if (!got.footer || got.footerAttr !== 'on') complaints.push(`Slide(role="cover" footer): its footer is ${got.footer ? 'shown' : 'hidden'}, data-ar-footer "${got.footerAttr}", not shown, on`)
+      // the nine points: the first word top to bottom (none: the middle), the last across (none: the centre)
+      for (const [k, place] of PLACES.entries()) {
+        got = await at(k + 2)
+        const [first, last] = place.split('-')
+        const y = first === 'top' ? 'start' : first === 'bottom' ? 'end' : 'center'
+        const x = last ? last : ['top', 'bottom', 'center'].includes(first) ? 'center' : first
+        const where = `${got.y}/${got.x}: the title ${got.title}, the line ${got.line} across and ${got.lineDown} down`
+        const want = `${y}/${x}: the title ${x}, the line ${x} across and ${y} down`
+        if (where !== want) complaints.push(`align="${place}": ${where}, not ${want}`)
+        if (!got.footer) complaints.push(`align="${place}": no footer (the default layout shows it)`)
+      }
+      // the cover, centred: its group in the middle, its title and its .bar in the centre; its
+      // footer hidden (the layout's, no prop)
+      got = await at(PLACES.length + 2)
+      if (`${got.group} ${got.title} ${got.bar}` !== 'center center center') complaints.push(`Slide(role="cover" align="center"): its group ${got.group} down, its title ${got.title} and its .bar ${got.bar} across, not center center center`)
+      if (got.footer || got.footerAttr != null) complaints.push(`the cover with no footer prop: its footer ${got.footer ? 'shown' : 'hidden'}, data-ar-footer "${got.footerAttr}", not hidden and none`)
+      // :footer="false" on a slide of the default layout
+      got = await at(PLACES.length + 3)
+      if (got.footer || got.footerAttr !== 'off') complaints.push(`Slide(:footer="false"): its footer is ${got.footer ? 'shown' : 'hidden'}, data-ar-footer "${got.footerAttr}", not hidden, off`)
+      // full: no padding, the picture edge to edge, the title read and not drawn, no footer
+      got = await at(PLACES.length + 4)
+      if (got.padding !== '0px 0px 0px 0px') complaints.push(`Slide(layout="full"): its padding is ${got.padding}, not 0`)
+      if (!got.img) complaints.push('Slide(layout="full"): its picture is not as big as the slide')
+      if (got.titleText !== FULL_TITLE || got.titleDrawn) complaints.push(`Slide(layout="full"): its title is "${got.titleText}", ${got.titleDrawn ? 'drawn' : 'not drawn'}, not "${FULL_TITLE}", not drawn`)
+      if (got.footer) complaints.push('Slide(layout="full"): its footer is shown')
+      console.log(`  ${mode} Slide's props: ${complaints.length ? 'problems below' : 'align at its nine points, on a cover too; footer shown and hidden over the layout; full edge to edge, its title read and not drawn'}`)
     } finally {
       await page.context().close()
     }
-    for (const c of complaints) fail(`${mode} overlay: ${c}`)
+    for (const c of complaints) fail(`${mode} Slide's props: ${c}`)
   }
 
   // the layouts' names while the dev server runs (src/arao-layouts.d.ts): a layout file added is
@@ -2105,7 +2174,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await pause(1000)
       if ((await stat(dts)).mtimeMs !== before) complaints.push('an edit of a layout file that changes no token rewrote it')
       await writeFile(file, '.layout-smoke-live { --smoke-live: 2; gap: var(--ar-layout-smoke-live-row-gap, 0); }\n')
-      if ((got = await until(() => typedParams('smoke-live'), 'rowGap')) !== 'rowGap') complaints.push(`with a token added to src/layouts/smoke-live.css it types its parameters as ${got}, not rowGap`)
+      if ((got = await until(() => typedParams('smoke-live'), 'layoutRowGap')) !== 'layoutRowGap') complaints.push(`with a token added to src/layouts/smoke-live.css it types its parameters as ${got}, not layoutRowGap`)
       const served = async () => {
         const code = await fetch(new URL('@id/__x00__virtual:arao/layout-tokens', base)).then((r) => r.text(), () => '')
         return /\\"smoke-live\\":\[\\"row-gap\\"\]/.test(code)
@@ -2856,7 +2925,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await layoutParams(base, mode)
       await deckSlides(base, mode)
       await utilities(base, mode)
-      await overlay(base, mode)
+      await placement(base, mode)
       await fits(base, mode, builtin)
       await sectionContrast(base, mode, builtin)
       if (mode === 'dev') {
@@ -2879,7 +2948,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
   // tiny decks, for the decks folders of the cases below: a cover and a slide of two steps
   const tiny = (title, themes, script = '') => `<template lang="pug">
 Deck(:themes="${JSON.stringify(themes).replace(/"/g, "'")}")
-  Slide(layout="cover")
+  Slide(role="cover")
     h1 ${title}
   Slide
     h2 Two steps
@@ -2915,19 +2984,36 @@ throw new Error('smoke: this deck throws as it is drawn')
   const asIs = { 'src/main.js': files['src/main.js'], 'vite.config.js': files['vite.config.js'] }
   const alone = asIs['vite.config.js'].replace('arao({', `arao({ decks: '${solo}',`)
   const withOptions = (o) => asIs['src/main.js'].replace('createDeckApp()', `createDeckApp(${o})`)
-  // a decks folder holding a deck whose overlay slides give its parameters values: some it takes
-  // (a position, a number in its range, a word of its scrim's), some it does not (twice one)
+  // a decks folder holding a deck whose slides, of a layout of its own (PROBE, in a layouts folder
+  // of its own, valuedLayouts), give its parameters values: some it takes (a position, a number in
+  // its range, a word of its strength's), some it does not (twice one); and Slide's own align,
+  // scale and role values it does not take
   const valued = 'src/valued'
+  const valuedLayouts = 'src/valued-layouts'
+  const PROBE = `/**
+ * A layout of the smoke test's, its parameters each taking only some values.
+ * @example
+ * Slide(layout="probe" layout-position="bottom")
+ *   h2 A probe
+ * @param position  {top|bottom}  where it sits (default top)
+ * @param strength  {0..1|none}   how strong (default .5)
+ */
+.layout-probe { --smoke-probe-position: var(--ar-layout-probe-position, top); --smoke-probe-strength: var(--ar-layout-probe-strength, .5); }
+`
   const VALUED = { 'Valued.vue': `<template lang="pug">
 Deck
-  Slide(layout="overlay" position="top-right" scrim=".4")
+  Slide(layout="probe" layout-position="bottom" layout-strength=".4")
     h2 Taken
-  Slide(layout="overlay" position="nowhere" scrim="lots")
+  Slide(layout="probe" layout-position="nowhere" layout-strength="lots")
     h2 Not taken
-  Slide(layout="overlay" position="nowhere" scrim="2")
+  Slide(layout="probe" layout-position="nowhere" layout-strength="2")
     h2 Again, and out of its range
-  Slide(layout="overlay" scrim="none")
-    h2 A word its scrim takes
+  Slide(layout="probe" layout-strength="none")
+    h2 A word its strength takes
+  Slide(align="nowhere" scale="lots" role="hero")
+    h2 Slide's own, not taken
+  Slide(align="nowhere" scale="0" role="hero")
+    h2 Again, and a scale of 0
 </template>
 ` }
   const crowded = { 'Broken.vue': tiny('Broken', ['base'], THROWS_DRAWN), 'Café.vue': tiny('Café', ['base']) }
@@ -3048,15 +3134,15 @@ Deck
       await pause(1500)
       if (warned.length) complaints.push(`a warning at step 1, where it fits: ${warned.join(' | ')}`)
       for (const hash of ['#/1/2', '#/1/3', '#/1/2', '#/2/1', '#/1/3']) await at(hash)
-      // the third and fourth slides: Slide.fit left whole (a block in px, a paragraph pulled out)
+      // the third and fourth slides: Slide(fit) left whole (a block in px, a paragraph pulled out)
       const fitted = []
       for (const hash of ['#/3/1', '#/4/1']) {
         await at(hash)
         fitted.push(await page.evaluate(() => [...document.querySelectorAll('.ar-slide')].find((e) => getComputedStyle(e).display !== 'none')?.querySelector(':scope > .ar-body')?.style.getPropertyValue('--_ar-fit') || '1'))
       }
-      if (fitted.some((v) => v !== '1')) complaints.push(`Slide.fit shrank a body it cannot help (--_ar-fit ${fitted.join(', ')} on slides 3 and 4, not 1)`)
-      const said = (step) => new RegExp(`^\\[arao\\] overflow: deck "Overflowing", slide 1 "${OVERFLOW_TITLE}", step ${step} of 3: the body overflows by (\\d+)px at the bottom, (under the footer|past the slide's edge \\(cut off\\))\\. To fit it: Slide\\.fit \\(.*\\), a \\.scale-90, \\.scale-80 or \\.scale-70 class on the slide or on a block, or fewer blocks\\.$`)
-      const stuck = /^\[arao\] overflow: deck "Overflowing", slide 3 "Too wide for fit": the body overflows by \d+px at the right\. Slide\.fit cannot shrink it \(it is sized in px by hand, or transformed\): make it smaller, or fewer blocks\.$/
+      if (fitted.some((v) => v !== '1')) complaints.push(`Slide(fit) shrank a body it cannot help (--_ar-fit ${fitted.join(', ')} on slides 3 and 4, not 1)`)
+      const said = (step) => new RegExp(`^\\[arao\\] overflow: deck "Overflowing", slide 1 "${OVERFLOW_TITLE}", step ${step} of 3: the body overflows by (\\d+)px at the bottom, (under the footer|past the slide's edge \\(cut off\\))\\. To fit it: Slide\\(fit\\) \\(.*\\), Slide\\(scale="80"\\) \\(any percentage\\), a \\.scale-90, \\.scale-80 or \\.scale-70 class on a block, or fewer blocks\\.$`)
+      const stuck = /^\[arao\] overflow: deck "Overflowing", slide 3 "Too wide for fit": the body overflows by \d+px at the right\. Slide\(fit\) cannot shrink it \(it is sized in px by hand, or transformed\): make it smaller, or fewer blocks\.$/
       const placed = /^\[arao\] overflow: deck "Overflowing", slide 4 "Pulled to the left": the body overflows by \d+px at the left\. Past the top or the left it is placed, not pushed .*position: absolute or data-ar-bleed.*\.$/
       const [two, three] = [said(2).exec(warned[0] ?? ''), said(3).exec(warned[1] ?? '')]
       if (warned.length !== 4 || !two || !three || !stuck.test(warned[2]) || !placed.test(warned[3])) complaints.push(`not one warning for step 2 and one for step 3 of slide 1 (${said(2)}), then one for slide 3 (${stuck}) and one for slide 4 (${placed}), but ${warned.length}: ${warned.join(' | ') || 'none'}`)
@@ -3071,29 +3157,34 @@ Deck
 
   // a layout parameter given a value its doc block does not list: one [arao] warning per layout,
   // parameter and value, saying what it takes, however many slides give it and however often
-  // they are drawn; none for a value it lists (a word, a number in its range)
+  // they are drawn; none for a value it lists (a word, a number in its range). And one per value
+  // of Slide's align, scale or role it does not take
   async function valueWarnings(base, variant) {
     const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } })
     const page = await context.newPage()
     const complaints = []
     const warned = []
-    const PREFIX = '[arao] Slide(layout="overlay") '
+    const PREFIX = '[arao] '
     page.on('console', (m) => {
       if (m.type() === 'warning' && m.text().startsWith(PREFIX)) warned.push(m.text().slice(PREFIX.length))
       else if (['warning', 'error'].includes(m.type())) complaints.push(`console ${m.type()}: ${m.text()}`)
     })
     page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
     const WANTED = [
-      'position="nowhere": it takes one of top-left, top, top-right, left, center, right, bottom-left, bottom, bottom-right',
-      'scrim="lots": it takes a number from 0 to 1, or none',
-      'scrim="2": it takes a number from 0 to 1, or none',
+      'Slide(layout="probe") layout-position="nowhere": it takes one of top, bottom',
+      'Slide(layout="probe") layout-strength="lots": it takes a number from 0 to 1, or none',
+      'Slide(layout="probe") layout-strength="2": it takes a number from 0 to 1, or none',
+      'Slide align="nowhere": it takes one of top-start, top, top-end, start, center, end, bottom-start, bottom, bottom-end',
+      'Slide scale="lots": it takes a percentage, a number above 0',
+      'Slide scale="0": it takes a percentage, a number above 0',
+      'Slide role="hero": it takes cover, section, end',
     ]
     try {
       await page.goto(base)
       const opened = await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 }).then(() => true, () => false)
       if (!opened) complaints.push('the deck did not open')
       // every slide drawn again as the deck moves
-      for (let k = 0; k < 3; k++) {
+      for (let k = 0; k < 5; k++) {
         await page.keyboard.press('ArrowRight')
         await pause(200)
       }
@@ -3104,7 +3195,7 @@ Deck
       }
       const others = warned.filter((t) => !WANTED.some((w) => t.startsWith(w)))
       if (others.length) complaints.push(`warnings for values it takes: ${others.join(' / ')}`)
-      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one warning per value it does not take (position, scrim), saying what it takes; none for a word or a number in range'}`)
+      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one warning per value it does not take (layout-position, layout-strength; align, scale, role), saying what it takes; none for a word or a number in range'}`)
     } finally {
       await context.close()
     }
@@ -3155,7 +3246,7 @@ Deck
       visits: [{ path: '', deck: true, warns: 'deckList' }] },
     { name: 'a long list', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${crowd}',`) },
       checks: [lazy] },
-    { name: 'layout parameters given values they do not take', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${valued}',`) },
+    { name: 'layout parameters and Slide props given values they do not take', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${valued}', layouts: '${valuedLayouts}', dts: false,`) },
       checks: [valueWarnings] },
     { name: `Deck(:themes="['nosuch', '${THEME}']") and Deck(:themes="['default']")`, files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${listed}',`) },
       visits: [{ path: '', list: 2, covers: { listed: THEME, nameless: 'meridian' } },
@@ -3217,6 +3308,8 @@ Deck
   await writeFile(join(project, overflowing, LINTING[0]), LINTING[1])
   await mkdir(join(project, valued), { recursive: true })
   for (const [name, text] of Object.entries(VALUED)) await writeFile(join(project, valued, name), text)
+  await mkdir(join(project, valuedLayouts), { recursive: true })
+  await writeFile(join(project, valuedLayouts, 'probe.css'), PROBE)
   try {
     for (const variant of variants) {
       for (const [name, text] of Object.entries({ ...asIs, ...variant.files })) await writeFile(join(project, name), text)
@@ -3235,6 +3328,7 @@ Deck
     await rm(join(project, listed), { recursive: true, force: true })
     await rm(join(project, overflowing), { recursive: true, force: true })
     await rm(join(project, valued), { recursive: true, force: true })
+    await rm(join(project, valuedLayouts), { recursive: true, force: true })
   }
 
   // the summary line of a PDF: "<path>: <pages> pages (<slides> slides, <steps> steps), …"
@@ -3393,9 +3487,9 @@ Deck
       lines: [/^overflow\/overflowing\.pdf: 6 pages \(4 slides, 6 steps\)/m],
       errs: [/^3 slides do not fit \(a warning: --strict makes it an error\):$/m,
         new RegExp(`^  Overflowing, slide 1 "${OVERFLOW_TITLE}", steps 2-3 of 3: the body overflows by (\\d+)px at the bottom, (under the footer|past the slide's edge \\(cut off\\))$`, 'm'),
-        /^  Overflowing, slide 3 "Too wide for fit": the body overflows by \d+px at the right\. Slide\.fit cannot shrink it \(it is sized in px by hand, or transformed\): make it smaller, or fewer blocks$/m,
+        /^  Overflowing, slide 3 "Too wide for fit": the body overflows by \d+px at the right\. Slide\(fit\) cannot shrink it \(it is sized in px by hand, or transformed\): make it smaller, or fewer blocks$/m,
         /^  Overflowing, slide 4 "Pulled to the left": the body overflows by \d+px at the left\. Past the top or the left it is placed, not pushed .*data-ar-bleed.*$/m,
-        /^  To fit it: Slide\.fit \(.*\), a \.scale-90, \.scale-80 or \.scale-70 class on the slide or on a block, or fewer blocks\.$/m],
+        /^  To fit it: Slide\(fit\) \(.*\), Slide\(scale="80"\) \(any percentage\), a \.scale-90, \.scale-80 or \.scale-70 class on a block, or fewer blocks\.$/m],
       notErrs: [/slide 2/, /To fit it[^]*To fit it/],
       px: true },
     // --strict: the same, exit 1, the PDF written all the same
