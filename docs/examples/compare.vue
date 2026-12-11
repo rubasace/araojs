@@ -2,7 +2,7 @@
 Deck
   Slide(layout="compare" marker="'vs'")
     h2 Build or buy
-    div
+    .card
       h3 Build
       p.muted In-house, on our own stack
       ul.pros(aria-label="Pros")
@@ -10,8 +10,8 @@ Deck
       ul.cons(aria-label="Cons")
         li Six months to a first release
         li A team to keep it running
-    div(v-step="2")
-      span.badge.accent Recommended
+    .card.accent(v-step="2")
+      span.badge.accent.pin Recommended
       h3 Buy
       p.muted A product, configured for us
       ul.pros(aria-label="Pros")

@@ -12,8 +12,8 @@ mental model in SKILL.md). Every prop and slot: `docs/reference/components.md`; 
 - Bullet reveal, step variants, reusable steps
 - Code walkthrough, inline code
 - Image + text, background image, plain colour
-- Two columns, three columns, grids; cards and badges; callouts; a timeline, a process; inside a
-  block: utility classes; a crowded slide that must fit
+- Two columns, three columns, grids; cards and badges; callouts; a timeline, a process; options
+  to compare, pros and cons; inside a block: utility classes; a crowded slide that must fit
 - Icons
 - Speaker notes
 - Body placement
@@ -307,6 +307,65 @@ drawn, not read: say it in the words or add `aria-current="step"`. A process has
 timeline (or a process of 3 or 4 short steps). `.text-sm` on the list makes all of it smaller;
 `Slide.fit` shrinks it with the rest. In a card it works as anywhere; on a section it takes the
 section's text colour.
+
+## Options to choose between, pros and cons (compare)
+```pug
+Slide(layout="compare" marker="'vs'")
+  h2 Build or buy
+  .card
+    h3 Build
+    ul.pros(aria-label="Pros")
+      li Fits our process exactly
+    ul.cons(aria-label="Cons")
+      li Six months to a first release
+  .card.accent(v-step="2")
+    span.badge.accent.pin Recommended   //- the pick, said in words, on the card's edge
+    h3 Buy
+    ul.pros(aria-label="Pros")
+      li Live next quarter
+    ul.cons(aria-label="Cons")
+      li A licence per seat
+
+Slide(layout="compare" marker="'→'")
+  h2 The migration
+  div
+    span.badge Today
+    h3 One monolith
+    p One deploy a week
+  div(v-step="2")
+    span.badge.accent Next year
+    h3 Twelve services
+    p Each team ships on its own
+
+Slide(layout="compare" marker="'vs'")
+  h2 Two quarters
+  StatCard(value="€1.2M" label="Q2 revenue")
+  StatCard(value="€1.6M" label="Q3 revenue" delta="+33%")   //- figures and labels stay level
+
+Slide(layout="split")
+  h2 Kubernetes, honestly
+  div
+    h3 Pros
+    ul.pros
+      li Scales by itself
+  div
+    h3 Cons
+    ul.cons
+      li A platform team to run it
+```
+Each child of the body is an option (2 or 3), the `h3` it starts with (after a badge or two)
+its name; plain columns with a faint line between them (`look="panels"`: a faint surface each).
+Compare draws no box and no mark: what is in an option keeps its own look, and the option to pick
+is said by what is in it, in words you write in the talk's language: a `.card.accent` as the
+option, a `.badge.pin` on that card's edge, a `span.badge.accent` over its name. Content is
+centred across; `align="start"` for lists and tables (one option:
+`style="--ar-layout-compare-align: start"`). `marker` is a CSS string, quotes written: `'vs'`,
+`'→'` (an arrow, drawn) for a before and an after (no other layout needed); `marker="vs"` draws
+nothing; two or three letters, never wrapped. `gap` is a length, not a percentage. Options that
+are `Stat`s (or `StatCard`s) share their rows. An option that is itself a rule
+(`StatCard.rule-top`) has no marker before it: wrap it in a `div`. `ul.pros` / `ul.cons`: a
+check / a cross before each item; the mark is drawn, so a heading before the list (`h3 Pros`) or
+its `aria-label` says which.
 
 ## Inside a block: utility classes
 ```pug

@@ -419,13 +419,14 @@
        --ar-radius-sm   half of it: the marker behind .highlight text
        --ar-radius-md   --ar-radius itself: a Callout, Img rounded, the missing picture, grid's
                         cards
-       --ar-radius-lg   twice it: a card (a StatCard too), a table
+       --ar-radius-lg   twice it: a card (a StatCard too), a table, compare's panels
      (--ar-radius-pill, what is always round, a badge too, is at the root: its default is no
      other token.)
-     Corners inside corners: a surface (a card, a Callout) gives what is inside it the corners left inside
+     Corners inside corners: a surface (a card, a Callout, compare's panel) gives what is inside it the corners left inside
      it: its corners less its padding, never less than half its corners (a step down: a card's
      large step gives the middle one), worked out on it (in its em) and set on its children as
-     --_ar-radius-in, which their content inherits (utilities.css, Cards; Callout.vue). Not declared here:
+     --_ar-radius-in, which their content inherits (utilities.css, Cards; Callout.vue;
+     layouts/compare.css). Not declared here:
      declared on every element, it would reach no further than the children. What is rounded
      inside a surface (a card, a Callout, a table) takes the smaller of its own corners and those, so that
      the two run alike, the inner a padding inside the outer. Not what is round (a badge, the

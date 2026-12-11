@@ -171,6 +171,10 @@ reaches a deck that wears meridian where meridian sets the token: write
   element inside the side. Gaps, sizes and colours do work on them, alignment on a side of
   `split`; a block of `grid` takes `.top` / `.middle` / `.bottom`, but across it follows grid's
   `align` (`.center` on it centres top to bottom only).
+- **`compare` draws no marker**: `marker="vs"` is no CSS string; write its quotes,
+  `marker="'vs'"` (`'→'` for the arrow). Between two options it shows only while both do, and an
+  option that is itself a rule (`.card.rule-left`, `StatCard.rule-top`) has none before it (its
+  rule is drawn there): put the card in a `div`.
 - **A colour or size class beats an inline style on the same element**: `.accent`, `.muted`,
   `.text-*`, `.highlight` and `.upper` are `!important`. Drop the class, or change the theme's
   token (`--ar-accent`, `--ar-text-large`…).
