@@ -1,8 +1,9 @@
 /**
  * Options side by side, to choose between: two to four, each headed by its name.
  * Each child of the body is an option: the `h3` it starts with its name (after a `.badge` or a
- * `.kicker`, if it has one: a kicker is a line over the name), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
- * against it, an `h4` before a list a small heading of its own). One column each, as tall as the
+ * `.kicker`, if it has one: a kicker is a line over the name), then what it is (a `p`, a list;
+ * `ul.pros` and `ul.cons` for what speaks for it and against it, an `h4` before a list a small
+ * heading of its own). One column each, as tall as the
  * tallest, under the title (`Slide.middle` centres them in the space left), a faint line between
  * two; with three or more, their text is a step smaller (every option written counts, revealed or
  * not: the size stays the same from step to step). An option's content runs from its top, centred
