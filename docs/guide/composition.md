@@ -82,7 +82,7 @@ Deck
 | one figure or phrase, and a line under it | `statement`: the figure is the slide's title (`h2 90 %`), the line a `p` after it |
 | one figure, with its label, its change or its source | `Slide.center` and one `Stat`; larger: `.text-lg` on it, and `--ar-stat-size` in its `style` for the figure alone |
 | two to four figures side by side | a `Stat` each, in `.cols` or `.cols-3`: they share their rows, the figures on one line, the labels on another, then the deltas and the captions; `Slide.middle` when they are all the slide says |
-| figures on cards | a `StatCard` each, in `.cols-3`: a `.card` with a `Stat` in it, raised as every card, its classes the card's (`StatCard.rule-left`) |
+| figures on cards | a `StatCard` each, in `.cols-3`: a `.card` with a `Stat` in it, raised as every card, its classes the card's (`StatCard.rule-start`) |
 | figures beside the text that explains them | `split`, a `.stack` of `Stat`s as one side |
 | figures as blocks, each with its icon | `grid`, a `div` per figure: its `Icon`, then its `Stat` |
 
@@ -97,9 +97,9 @@ Deck
   sets it for that one. Stats of one row may each have their own: their figures, labels and
   captions still line up, each delta where its place says. `--ar-stat-delta-size` makes it larger
   or smaller than the label (`1.2`).
-- A Stat never draws a box: the figure on the slide, `.rule` or `.rule-top` (or another side) a
-  line along that side in the accent (`--ar-stat-rule-color`, or `--ar-rule-color`); on a card, a `StatCard` (`outlined`, `accent`, `rule-left`
-  on it are the card's, and it is raised as every card is).
+- A Stat never draws a box, nor a rule: the figure on the slide; on a card, a `StatCard`
+  (`outlined`, `accent`, `rule-start` on it are the card's, and it is raised as every card is).
+  A rule class on a `Stat` draws nothing, and gets a layout warning: put it on its `StatCard`.
 - It is sized in `em`, as one piece: `Slide.fit` and the scales shrink it with the rest, and a
   `.text-*` class on it, or on the columns around several, makes it smaller or larger. Four
   `StatCard`s in a row: `.cols-4.text-sm`. A figure stays on one line: the overflow warning says
@@ -148,20 +148,23 @@ Deck
 |---|---|
 | Placement | `cols` (one column per child; uneven: `style="--ar-cols: 2fr 1fr"`), `cols-2`, `cols-3`, `cols-4` (filled row by row), `rows` (`--ar-rows`), `stack`, `row` |
 | Alignment | `top`, `middle`, `bottom`, `center` (both ways, its text too) |
-| Cards | `card` (raised by default); on it, `flat` (the default look), `outlined`, and `accent` with either ([Cards and badges](#cards-and-badges)) |
+| Cards | `card` (a surface, raised by default); on it, `outlined`, and `accent` with or without it ([Cards and badges](#cards-and-badges)) |
 | Badges | `badge`; its tone `neutral` (the default), `accent`, `success`, `warning`, `danger`; its style `soft` (the default), `solid`, `outlined`; `dot`; `pin` on a card's edge |
-| Elevation | `elevated` on a table or any other block (a card, a `StatCard`, a `Callout` is raised without it): a shadow under it, its look as it is, no edge and no corners added (`--ar-elevation: off` turns it off) |
-| Rules | `rule` (its side from `--ar-rule-side`, the left by default), `rule-top`, `rule-right`, `rule-bottom`, `rule-left`: a bar along one side of a card, a `Stat` or a `Callout` |
 | Spacing | `gap-sm`, `gap`, `gap-lg` |
 | Timelines | `timeline` on a list, `horizontal` on it; `current`, `done`, `upcoming` on an item ([Timelines and processes](#timelines-and-processes)) |
 | Processes | `process` on an `ol` (a band of arrows); the same states on a step |
 | Size | `grow`, `text-sm`, `text-lg`, `text-xl` |
-| Colour and marks | `accent`, `muted`, `highlight`, `upper`, `visually-hidden` (read by a screen reader, not seen) |
-| Tables | on a `table`: `compact`, `elevated`, `num`, `highlight-1` … `highlight-6`; on a row or a cell: `highlight`, `num`, `yes`, `no`, `partial` ([Tables](slides-and-layouts.md#tables)) |
+| Colour and marks | `accent`, `muted`, `upper`, `visually-hidden` (read by a screen reader, not seen) |
+| Tables | on a `table`: `compact`, `elevated`, `num`; on a row or a cell: `highlight`, `num`, `yes`, `no`, `partial` ([Tables](slides-and-layouts.md#tables)) |
 | Pros and cons | `pros`, `cons` (on a `ul`: a check, a cross before each item; a heading or an `aria-label` says which) |
-| Kicker | `kicker`, and on it `line` (a line above a title; a pill is a badge in it: [below](#a-kicker-above-the-title)) |
+| Elevation | `elevated` on any block (a card, a `StatCard`, a `Callout` and a table are raised without it): a surface, a shadow under it, its look as it is, no edge and no corners added (`--ar-elevation: none` lays flat what is there) |
+| Highlight | `highlight`: in text, a marker behind the words; on a table's row or cell, a tint behind it; on a header cell of its `thead`, its whole column |
+| Kicker | `kicker` (a line above a title, a short rule before its words by default), and on it its looks, `kicker-line`, `kicker-pill`, `kicker-plain` ([below](#a-kicker-above-the-title)) |
+| Rules | `rule` (its side from `--ar-rule-side`, the start by default), `rule-start`, `rule-end`, `rule-top`, `rule-bottom`: a bar along one side of a surface (a card, a `StatCard`, a `Callout`, a table, an `elevated` block) |
 
-Each one, and the classes of a `Slide` itself (`top`, `middle`, `center`, `bottom`,
+The last four are the modifiers, visual extras written on a surface or on any element; a surface
+is what content sits on, a card (a `StatCard` too), a `Callout`, a table, or a block `elevated`
+makes one. Each one, and the classes of a `Slide` itself (`top`, `middle`, `center`, `bottom`,
 `no-footer`, `with-footer`): [Utility classes](../reference/components.md#utility-classes).
 
 - A placement class is as tall as its content; `grow` makes it fill the rest of its container. A
@@ -232,15 +235,15 @@ card's own: bold, a size up from its text, in its text colour, whatever its tag.
 in it is in the accent (give it a `size`); an icon beside its text is a `.row` inside it, or the
 card itself is one, `.card.row`, and then the card's heading is the first in the text beside the
 icon. A heading further in (in columns inside the card, in a card inside it) keeps its own look.
-A card is raised above the slide: a shadow under it, nothing else (its fill, its edge and its
-corners as they are).
+A card is a surface, raised above the slide: a shadow under it, nothing else (its fill, its edge
+and its corners as they are).
 
 | On a card | Its look |
 |---|---|
-| (none), `.flat` | a faint fill of its text colour, no edge: the default |
+| (none) | a faint fill of its text colour, no edge: the default |
 | `.outlined` | an edge, no fill |
-| `.accent` | with either: the one that stands out (the recommended plan), an edge and its heading in the accent, and on a flat card a fill of it |
-| `.rule` (its side from `--ar-rule-side`, the left), `.rule-top` (or another side) | with any of them: a rule along that side in the card's accent (`--ar-rule-color` on the card, or around it, changes it), inside its rounded corners (on another block, in `--ar-rule-color`, the accent by default) |
+| `.accent` | with either: the one that stands out (the recommended plan), an edge and its heading in the accent, and on a filled card a fill of it |
+| `.rule` (its side from `--ar-rule-side`, the start), `.rule-top` (or another side) | with any of them: a rule along that side in the card's accent (`--ar-card-rule-color` or `--ar-rule-color` on the card, or around it, changes it), inside its rounded corners |
 
 A **badge** is a label on a pill: a word or two (New, Beta, Recommended, a status) in
 `span.badge`, inline in a heading, in text or in a table's cell, or straight in a card, above its
@@ -282,7 +285,7 @@ td: span.badge.success.dot Shipped
   ([Theme tokens](../reference/theme-tokens.md#cards-and-badges)), so each theme restyles them. A
   card's padding and a badge's sizes are in `em`: `Slide.fit` and the scales shrink them with the
   text. A card's edge, corners and shadow are the theme's lengths (px, as a table's rules are), and
-  stay as they are when the text shrinks. `flat`, `neutral` and `soft` name the default look, so
+  stay as they are when the text shrinks. `neutral` and `soft` name a badge's default look, so
   that a deck can ask for it whatever the default becomes.
 - Corners follow the theme's radius (`--ar-radius`): a card's are its large step, and a badge is
   round ([Corners](themes.md#corners)). What is rounded inside a card (a table, another card) takes
@@ -310,11 +313,12 @@ td: span.badge.success.dot Shipped
   an accent card or badge does not stand out from it, and a neutral badge, in the theme's grey,
   may not read: that is the deck's call, another tone (a status one, `.card` with no variant) or
   a `bg` of the slide's own.
-- `--ar-elevation: off` (a theme, the project's `:root`, a slide, a block around the cards, a
-  card's own `style`) lays them flat: no shadow, a pinned badge flat on its edge. Write it on the row or the
-  column the cards are in (`.cols-3(style="--ar-elevation: off")`), or on one card
-  (`.card(style="--ar-elevation: off")`). It is read on a card's parent and in its own `style`:
-  a rule of the deck that sets it on the card by its class lays flat only what is in the card.
+- `--ar-elevation: none` (a theme, the project's `:root`, a slide, a block around the cards, a
+  card itself) lays them flat: no shadow (a pinned badge keeps its own, `--ar-badge-pin-shadow`). Write it on the row or the
+  column the cards are in (`.cols-3(style="--ar-elevation: none")`), or on one card
+  (`.card(style="--ar-elevation: none")`). `--ar-card-elevation` is the cards' own (a shadow, or
+  `none`), over `--ar-elevation`: a theme that sets it keeps its cards raised where
+  `--ar-elevation: none` is set, so set the card's token there too.
 - Both are text and boxes, nothing drawn: a screen reader reads a badge as written, the PDF's text
   has it, and in a heading it is part of the heading (so of the slide's name in the jump menu,
   `Release 2.0 New`).
@@ -363,9 +367,10 @@ Deck
   ([Interface language](presenting.md#interface-language)). A deck in Spanish read in an English
   browser says "Warning:" before its title. A title that starts with the word in that language
   (`title="Warning"`) says it already, and the hidden word is left out.
-- It has one look, the same on every slide: a faint tint, raised (`--ar-elevation: off` on a
-  block around it, or in its `style`, lays it flat). A rule is opt-in: `rule-left` (or `rule`, or another side)
-  draws one down its side in its colour, inside its rounded corners.
+- It has one look, the same on every slide: a faint tint, raised, a surface (`--ar-elevation: none`
+  or `--ar-callout-elevation: none`, on it or around it, lays it flat). A rule is opt-in:
+  `rule-start` (or `rule`, or another side) draws one down its side in its colour
+  (`--ar-callout-rule-color` or `--ar-rule-color`, where set), inside its rounded corners.
 - Its five types are GitHub's alerts (`note`, `tip`, `important`, `warning`, `caution`), their
   colours the palette's tones ([Palette](../reference/theme-tokens.md#palette)). It is drawn the
   same on a `section` slide: its type's colour and its tint, translucent.
@@ -507,7 +512,7 @@ Every class: [Utility classes](../reference/components.md#utility-classes); the 
 ### A kicker above the title
 
 A kicker is a short line above a title that says where the talk is: a part, a category, a step.
-Written right before the slide's title, a `p.kicker.line` is part of the header, and the title
+Written right before the slide's title, a `p.kicker` is part of the header, and the title
 still names the slide ([Kicker](slides-and-layouts.md#kicker)); anywhere else, above a block's,
 a side's or an option's `h3`, it looks the same (a side of `split` and an option of `compare`
 still take the `h3` after it as their heading).
@@ -518,18 +523,18 @@ still take the `h3` after it as their heading).
 <template lang="pug">
 Deck
   Slide(layout="grid" align="start")
-    p.kicker.line Part 2 · Architecture
+    p.kicker Part 2 · Architecture
     h2 Say where the talk is
     div
-      p.kicker.line Step 1
+      p.kicker.kicker-pill Step 1
       h3 Ingest
       p Every event lands in one queue
     div
-      p.kicker.line Step 2
+      p.kicker.kicker-pill Step 2
       h3 Enrich
       p Each event gets its customer
     div
-      p.kicker.line Step 3
+      p.kicker.kicker-pill Step 3
       h3 Serve
       p One API answers them all
 </template>
@@ -537,25 +542,28 @@ Deck
 
 <!-- /example -->
 
-![The kicker example: one in the header, above the title, and one above each block's heading](../assets/shots/kicker.png)
+![The kicker example: one in the header, above the title, a line before its words, and one on a pill above each block's heading](../assets/shots/kicker.png)
 
 | Class | Look |
 |---|---|
-| `kicker` | a label: small, bold, spaced out, in capitals and in the accent; in the header of a `section` or an `overlay`, in the slide's text colour, as the title (in a card on one, in the accent) |
-| `kicker.line` | a short rule before its words, in its text's colour: the kicker's look |
+| `kicker` | a label: small, bold, spaced out, in capitals and in the accent; in the header of a `section` or an `overlay`, in the slide's text colour, as the title (in a card on one, in the accent). A short rule before its words, in its text's colour, unless the theme (`--ar-kicker-look`) or a class says another look |
+| `kicker-line` | on a kicker: the line look, a short rule before its words, whatever the theme says |
+| `kicker-pill` | on a kicker: its words on a soft pill of its colour, as wide as its words (in the middle of a centred header, of a `Slide.center`'s body or of a `.center` block) |
+| `kicker-plain` | on a kicker: its words alone, no line and no pill |
 
-- A pill above a title is a badge in the kicker (`p.kicker: span.badge Case study`): the badge
-  drawn at the kicker's size, not a size smaller as in other text, in its own tone and style.
+- A badge in a kicker (`p.kicker.kicker-plain: span.badge.success Shipped`, a pill of another
+  tone) is drawn at the kicker's size, not a size smaller as in other text, in its own tone and
+  style.
 - Its size is in `em`, of the text around it (`.72em`: the slide's text in the header), so it
   shrinks with the body under `Slide.fit` and the scales, and stays whole in the header.
 - In the header, its words are aligned as the title's: as the slide's text, or where a theme's
   `--ar-title-align` puts the titles (a `statement` places it as its statement).
 - Its look is `!important`, as the other marks', but weighs less than them: `p.kicker.muted`,
-  `.accent` and `.text-*` on it win, and its line follows its text's colour
-  (`p.kicker.line.muted` is muted, rule and all). A theme changes it through its tokens
+  `.accent` and `.text-*` on it win, and its line follows its text's colour, its pill too
+  (`p.kicker.muted` is muted, rule and all). A theme changes it through its tokens
   (`--ar-kicker-*`: [Theme tokens](../reference/theme-tokens.md#kicker); its size, case, tracking
   and weight from `--ar-label-*`, which a table's header and `compare`'s headings read too): muted
-  instead of the accent, its own case.
+  instead of the accent, its own case, another look for every kicker (`--ar-kicker-look: pill`).
 - It is one line: one that wraps gets a layout warning, as a badge does
   ([When it fits, but wraps or misaligns](#when-it-fits-but-wraps-or-misaligns)).
 - Its contrast: it is the accent on the page (in a `section`'s header, the section's text colour
@@ -564,7 +572,7 @@ Deck
   the scales, a smaller text around it) it needs 4.5:1: where the theme's accent is lighter than
   that, use `.muted` or a darker `--ar-kicker-color`.
 - Write its words in their normal case: the capitals are its style's, and a screen reader reads
-  the words. The line is drawn and says nothing; a badge's words are text.
+  the words. The line and the pill are drawn and say nothing; a badge's words are text.
 - In a `.stack` or a `.row`, their gap stands instead of the kicker's own.
 
 ## When it does not fit
@@ -676,7 +684,8 @@ description each.
 
 Some layout goes wrong while everything still fits: a title that breaks onto a third line, a
 badge that drops a word onto a second, a line that fits by two pixels in Chromium and wraps in
-Safari, cards side by side where one ends higher than the others. Next to the overflow check, Arao
+Safari, cards side by side where one ends higher than the others, a rule written where none is
+drawn. Next to the overflow check, Arao
 lints the layout of what each slide shows and warns about these, in the same places: a console
 warning in development, `[arao] layout: …`, once per slide and step; a list at the end of
 `arao export`; the skill's `check-deck` script. They are warnings to read, not errors: look at
@@ -696,6 +705,7 @@ What it finds:
 | `the title wraps onto N lines (2 allowed: …)` | the slide's title (its `h1` or `h2`) takes more than two lines | a shorter title, a subtitle (`h3`) for the rest |
 | `fills its line to within Npx of its box: … (fragile)` | the last line of a text has less than 4px (or 1% of its box's width) left: another font, another browser, or one more letter puts a word on a new line | a little more room, or a few letters less |
 | `stretches its children to one height, but child N … ends Npx above the row's bottom` (or starts below its top) | blocks side by side that the layout stretches to one height (`.cols-*`, `.cols`, a grid, a flex row with its default `align-items`) and that show their box (a background, a border, a shadow: cards) do not line up: one ends higher or starts lower than the row, usually by a margin of its own (or a transform) | remove the margin, or give the same one to all of them |
+| `has rule-top, a rule, which is drawn on a surface only (…): here nothing is drawn` | a rule class (`rule`, `rule-start`, `rule-end`, `rule-top`, `rule-bottom`) on what is no surface (a `Stat`, a paragraph, a plain `div`): a rule is drawn on a card, a `StatCard`, a `Callout`, a table or an `.elevated` block only | put it on the surface around it (a `Stat`'s on its `StatCard`) |
 
 Mark what must not wrap, or what may:
 

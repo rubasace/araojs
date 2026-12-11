@@ -217,7 +217,7 @@ Slide(layout="compare" marker="'→'")
   another has not leaves the rest level. An option beside them that is no Stat, taller, makes
   the last row taller: a Stat's parts stay together at its top, the room under them. The options
   are then as tall as their rows, placed where the slide's body goes (`Slide.middle` centres them).
-- An option that is itself a rule (`.card.rule-left`, `StatCard.rule-top`) has no marker before
+- An option that is itself a rule (`.card.rule-start`, `StatCard.rule-top`) has no marker before
   it: the rule is drawn where the marker would be. Put the card in a `div`: the `div` is the
   option, and has both.
 - What says the pick is text: a screen reader and the PDF's text read a badge's words; a screen
@@ -358,7 +358,7 @@ Slide
   too (one title per step: `h2(v-step.only.collapse="1") …`, `h2(v-step.only.collapse="2") …`),
   any other is its subtitle. Comments, `v-if`s that render nothing, `Notes` and `Background`
   before it do not count. A **kicker** right before it goes into the header too, above the
-  title: one element with the class `kicker` that is no heading (`p.kicker.line Part 2`:
+  title: one element with the class `kicker` that is no heading (`p.kicker Part 2`:
   [Kicker](#kicker)). A `#title` slot, when given, is the header instead, for headers with more
   than that (a logo beside the title); its first `h1`/`h2` is the title. A slide that starts
   with anything else (a plain `p`, two kickers) has no header: the body takes the slide. The
@@ -430,14 +430,14 @@ subtitle. The skill's `check-deck` script warns about such a slide.
 ### Kicker
 
 A kicker is a short line above the title that says where the talk is: a part, a category, a step
-("Part 2 · Architecture", "Case study", "Q3 results"). Write it as a `p.kicker.line` right before
+("Part 2 · Architecture", "Case study", "Q3 results"). Write it as a `p.kicker` right before
 the title: it is part of the header, above the title, on any layout (a cover, a section, `split`,
 `grid`, a header band, `Slide.center`, `Slide.fit`, whose body shrinks and leaves the header
 whole).
 
 ```pug
 Slide
-  p.kicker.line Part 2 · Architecture   //- the kicker: in the header, above the title
+  p.kicker Part 2 · Architecture        //- the kicker: in the header, above the title
   h2 Three pillars                       //- the title: it names the slide
   ul …
 ```
@@ -455,19 +455,20 @@ Slide
   on a slide with one; a header band (`--ar-header-height`) centres the kicker and the title in
   it together. Its words are aligned as the title's: as the slide's text, or where a theme's
   `--ar-title-align` puts the titles.
-- Its look: a short rule (`.line`) before words that are a label (small, bold, spaced out, in
+- Its look: a short rule before words that are a label (small, bold, spaced out, in
   capitals: [Labels](../reference/theme-tokens.md#labels)), in the accent; in the header of a
   `section` and of an `overlay`, in the slide's text colour, as the title (in a card on one, in
-  the accent). `.kicker` without
-  `.line` is the words alone. A pill above a title is a badge in the kicker, drawn at the
-  kicker's size: `p.kicker: span.badge Case study`. Its tokens (`--ar-kicker-*`:
-  [Theme tokens](../reference/theme-tokens.md#kicker)) make it muted or keep its case, and a mark
-  on it wins (`p.kicker.line.muted`). The class and its variant:
+  the accent). `.kicker-pill` puts its words on a soft pill of its colour instead (as wide as its
+  words, in the middle of a centred header), `.kicker-plain` leaves them alone; a theme picks the
+  look of every kicker that names none (`--ar-kicker-look: line | pill | plain`). Its tokens
+  (`--ar-kicker-*`: [Theme tokens](../reference/theme-tokens.md#kicker)) make it muted or keep its
+  case, and a mark on it wins (`p.kicker.muted`). The class and its looks:
   [Composition](composition.md#a-kicker-above-the-title).
 - It is one line: one that wraps gets a layout warning
   ([When it fits, but wraps or misaligns](composition.md#when-it-fits-but-wraps-or-misaligns)).
 - Write its words in their normal case (`Part 2`, not `PART 2`): the capitals are its style's, and
-  a screen reader reads the words. The line is drawn and says nothing; a badge's words are text.
+  a screen reader reads the words. The line and the pill are drawn and say nothing; a badge's words
+  are text.
 
 ### Placing the body
 
@@ -847,7 +848,7 @@ their own; a few classes vary it and mark its rows, columns and cells. No compon
 Deck
   Slide
     h2 Revenue by region
-    table.highlight-5
+    table
       caption Source: finance close, unaudited. € millions.
       thead
         tr
@@ -855,7 +856,7 @@ Deck
           th Q1
           th Q2
           th Q3
-          th Q4
+          th.highlight Q4
       tbody
         tr
           th EMEA
@@ -896,6 +897,9 @@ A table with no class:
   cell pads that one);
 - has its corners rounded (`--ar-table-radius`: the large [radius step](themes.md#corners), never
   more than a line of its text), so that its header's background and its bands keep to them;
+- is a surface, raised above the slide: a shadow under it (`--ar-table-elevation`, else
+  `--ar-elevation`; `none` on it or around it lays it flat), its caption out of it. Inside another
+  surface (a card, a `Callout`, an `.elevated` block) it lies flat;
 - its header, each `th` of its `thead`, is a label: small (`--ar-table-head-size`), in capitals
   (`--ar-table-head-case`), spaced (`--ar-table-head-tracking`), bold (`--ar-table-head-weight`),
   muted (`--ar-table-head-color`), each by default a [label token](../reference/theme-tokens.md#labels),
@@ -913,10 +917,12 @@ Two classes on the `table`, alone or together:
 | Class | Look |
 |---|---|
 | `compact` | tighter cells (`--ar-table-compact-pad`), for more rows on a slide |
-| `elevated` | raised above the slide: a shadow under it (`--ar-elevated-shadow`), its bands and its corners as they are; `--ar-elevation: off` turns it off ([Utility classes](../reference/components.md#utility-classes), Elevation) |
+| `elevated` | raised with `--ar-elevation`, inside another surface too: a shadow under it, its bands and its corners as they are ([Utility classes](../reference/components.md#utility-classes), Elevation) |
 
 A line between body rows is a token, `--ar-table-border` (none by default): set it, and
-`--ar-table-stripe: none` to drop the bands, for a ruled table instead.
+`--ar-table-stripe: none` to drop the bands, for a ruled table instead. A rule (`rule-start`,
+`rule-top`…: [Utility classes](../reference/components.md#utility-classes), Rules) draws a bar
+along a side of it, along its rows, its caption outside it.
 
 The marks, on a row, a cell, or the table:
 
@@ -929,7 +935,7 @@ The marks, on a row, a cell, or the table:
 | `text` | a column's header cell, its `col` | the column text, though its cells look like figures (ports, codes, years as labels) |
 | `text` | the table | no column of figures is looked for (`num` on a column still makes one) |
 | `highlight` | a row, a cell | a tint behind it (`--ar-table-highlight`: the accent, light) |
-| `highlight-1` … `highlight-6` | the table | that column highlighted, its header (in the accent) and its total included |
+| `highlight` | a header cell of the `thead` (`thead th.highlight`) | its whole column highlighted, its header (in the accent) and its total included; over several columns (`colspan`), every column under it |
 | `yes`, `no`, `partial` | a cell | a check mark (`--ar-table-yes`, the success tone), a cross (`--ar-table-no`, the danger tone), a half-filled circle (`--ar-table-partial`, the warning tone), before the cell's words (`td.yes Yes`, `td.partial 30 days`) |
 | `accent`, `muted` | a row, a cell | its text in the accent, muted ([Utility classes](../reference/components.md#utility-classes)) |
 
@@ -940,12 +946,12 @@ The marks, on a row, a cell, or the table:
 Deck
   Slide
     h2 Plans compared
-    table.elevated.highlight-3
+    table
       thead
         tr
           th Feature
           th Starter
-          th Team
+          th.highlight Team
           th Enterprise
       tbody
         tr
@@ -975,12 +981,11 @@ Deck
 
 ![The matrix example: a raised feature matrix, its marks, the Team column highlighted](../assets/shots/matrix.png)
 
-- A column is found by counting the cells of each row: in a row where a cell before it spans
-  columns (`colspan`), or one from a row above spans into it (`rowspan`), the count is off. Mark
-  that row's cells with `.highlight` instead, as for a column past the sixth. The same counting
-  finds the corner cells that carry the rounded corners (a `rowspan` down to the last row leaves
-  its corner square). A column of figures is not counted so: it is found as the table lays its
-  cells out, `colspan` and `rowspan` included (a cell over several columns is none's).
+- A highlighted column and a column of figures are found as the table lays its cells out,
+  `colspan` and `rowspan` included: a cell over several columns is in no column of figures, and
+  is highlighted when every column it spans is (a label across the total row is not). The corner
+  cells that carry the rounded corners are found by counting the cells of each row (a `rowspan`
+  down to the last row leaves its corner square).
 - The bands count the rows of each `tbody`: write one `tbody` for one run of bands.
 - A mark is drawn, not written: a screen reader reads the cell's words, and the PDF's text (what
   is searched and copied) has only them. So write the words after the mark, as above. For the
@@ -993,9 +998,9 @@ Deck
 - Every cell is aligned as its column: a mark or a word at the start, a figure at the end in a
   column of figures, unless `.center` (a utility class) centres it.
 - A theme restyles all of it through the `--ar-table-*` tokens ([Theme tokens](../reference/theme-tokens.md#slide-zones-and-content));
-  the classes are listed by `npx arao layouts` (group Tables). The plain look, `compact` and
-  `elevated`'s shadow have zero specificity: any rule of the deck (`.my-table td { … }`) wins.
-  The highlight is the look of its row or cell, `!important`, as the utility classes' look is.
+  the classes are listed by `npx arao layouts` (groups Tables and Highlight). The plain look, `compact` and
+  its shadow have zero specificity: any rule of the deck (`.my-table td { … }`) wins.
+  The highlight is the look of its row, cell or column, `!important`, as the utility classes' look is.
 - On a slide with `fit` or a `.scale-*`, a table shrinks with the text: its padding and its
   header's size are in `em`.
 

@@ -111,7 +111,11 @@ finding means:
   less, a wider column) so it fits either way, or let it wrap on purpose;
 - `a div.cols-3 in the body stretches its children to one height, but child 2 (div.card) ends
   22px above the row's bottom`: cards side by side that should match do not (usually a margin on
-  one of them). Remove the margin, or give every card the same one.
+  one of them). Remove the margin, or give every card the same one;
+- `a … in the body has rule-top, a rule, which is drawn on a surface only (…): here nothing is
+  drawn`: a rule class on what is no surface (a `Stat`, a paragraph, a plain `div`). Put it on the
+  surface around it (a card, a `StatCard`, a `Callout`, a table, an `.elevated` block): a
+  `Stat`'s on its `StatCard`.
 
 For each: fix the slide, or, when the wrap or the difference is what you want, mark it as meant
 with `data-ar-wrap-ok` on the element (or on the slide, for all of it). Do not mark warnings away

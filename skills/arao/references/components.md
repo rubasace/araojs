@@ -35,14 +35,15 @@ Where each is described in full (read those, not the library's source):
 | the one message the slide lands: a takeaway, a warning, a decision | one `Callout` | a card, bold text |
 | what speaks for and against something | `ul.pros`, `ul.cons` | ✓ and ✗ typed in the text |
 | a word or two labelling a thing: a status, "Beta", "Recommended" | `span.badge` | a kicker |
-| a line above the slide's title saying where the talk is: a part, a category | `p.kicker.line` | a badge, a plain `p` |
+| a line above the slide's title saying where the talk is: a part, a category | `p.kicker` | a badge, a plain `p` |
 
 - **Table, cards or Stat.** The same attributes for every row (figures you read across and down):
   a table. A few things, each said in its own words: cards. One number each, the slide's point:
   `Stat`s. A number per cell across two dimensions is a table, however few.
 - **Badge or kicker.** A badge labels a thing (in a heading, in text, in a cell, on a card); a
-  kicker labels the slide, in its header, above the title. A pill above a title is a badge in a
-  kicker: `p.kicker: span.badge Case study`.
+  kicker labels the slide, in its header, above the title. A kicker on a pill is
+  `p.kicker.kicker-pill`; a badge in a kicker (`p.kicker.kicker-plain: span.badge.success
+  Shipped`) is drawn at its size.
 - **Compare or split.** Options to choose between, or a before and an after: `compare` (it lines
   them up, with a marker between). Two sides that are not alternatives (text and code, a picture
   and its points): `split`.
@@ -53,18 +54,23 @@ Where each is described in full (read those, not the library's source):
 
 - **One look each, from the theme.** No class or prop picks another look but those listed below.
   A deck that wants another look for one talk wants a theme.
-- **Raised by default**: a `.card`, a `StatCard` (it is a card) and a `Callout` sit above the
-  slide, a shadow under them, their colours and corners as they are. A table, or any other block,
-  is flat unless `.elevated` (`table.elevated`, `div.elevated`: a shadow only, no edge, no
-  corners added). On a card it
-  changes nothing, on a `Stat` it warns. `--ar-elevation: off` on a block around them (a row, a
-  slide, a theme) lays flat what is inside it; in an element's own `style`
-  (`.card(style="--ar-elevation: off")`) it lays that one flat. A `Snippet`'s window follows it too.
-- **Rules**: `.rule` (a bar on the side `--ar-rule-side` names, the left by default) or
-  `.rule-top`, `.rule-right`, `.rule-bottom`, `.rule-left`, on a card, a `StatCard`, a `Stat` or a
-  `Callout`. Drawn inside the box: it takes no room, the rounded corners stay. A `Callout` has none
-  unless you add it. Its colour: the card's accent, the `Callout`'s type, the accent; `--ar-rule-color`
-  on the element or around it changes it (a Stat's `--ar-stat-rule-color` wins over that).
+- **Surfaces, raised by default**: a `.card`, a `StatCard` (it is a card), a `Callout` and a
+  `table` sit above the slide, a shadow under them, their colours and corners as they are (a table
+  inside another surface lies flat). Any other block is flat unless `.elevated` (`div.elevated`:
+  a surface, a shadow only, no edge, no corners added; `table.elevated` raises a table inside a
+  card). On a `Stat` it warns. `--ar-elevation: none` on a block around them (a row, a slide, a
+  theme) or on one of them (`.card(style="--ar-elevation: none")`) lays it flat; one kind alone:
+  `--ar-card-elevation`, `--ar-callout-elevation`, `--ar-table-elevation` (a shadow, or `none`).
+  A `Snippet`'s window and a pinned badge are no surfaces: their own shadows (`--ar-code-shadow`,
+  `--ar-badge-pin-shadow`) stay; `none` on those lays them flat.
+- **Rules**: `.rule` (a bar on the side `--ar-rule-side` names, the start by default) or
+  `.rule-start`, `.rule-end`, `.rule-top`, `.rule-bottom` (start is the left, end the right), on a
+  surface only: a card, a `StatCard`, a `Callout`, a table (along its rows), an `.elevated` block.
+  On a `Stat` or a plain block it draws nothing, and the layout lint warns: a `Stat`'s goes on
+  its `StatCard`. Drawn inside the box: it takes no room, the rounded corners stay. A `Callout`
+  has none unless you add it. Its colour: the card's accent, the `Callout`'s type, the accent;
+  `--ar-rule-color` on the element or around it changes it, a surface's own
+  (`--ar-card-rule-color`, `--ar-callout-rule-color`, `--ar-table-rule-color`) wins over that.
 - **Corners** come from the theme's `--ar-radius` and its steps (`-sm`, `-md`, `-lg`, `-pill`);
   what is rounded inside a card (a table, a `Callout`, a card) takes the corners left inside it.
 - **Colour never says it alone.** A status is in the words: a badge's words, a delta's sign, a
@@ -96,9 +102,10 @@ is a figure (`€29`, `29 €`, `$1,299.00`, `EUR 40`, `12.5%`, `1.2M`, `-3`, `0
 whole column is in BTC; never `12345678Z`, `AB-123`, `v1.2`, `Q2`, a date). `num` and `text`
 say it instead: on a column's header cell (`thead th.num`, `th.text`) or its `col`, the whole
 column (`th.num` for `120 ms`, `th.text` for ports, codes, years as labels); on a cell, that cell;
-on the table, `num` every column but the first, `text` none. On the table: `compact` (more rows),
-`elevated` (raised), `highlight-1` … `highlight-6` (a column). On a row or a cell: `highlight`,
-`accent`, `muted`; the marks `yes`, `no`, `partial` (green, red, amber: the success, danger and
+on the table, `num` every column but the first, `text` none. On the table: `compact` (more rows);
+`elevated` raises it inside a card or a `Callout` (it is raised already on the slide). A column
+highlighted: `th.highlight` on its header in the `thead` (its header in the accent, its total
+included). On a row or a cell: `highlight`, `accent`, `muted`; the marks `yes`, `no`, `partial` (green, red, amber: the success, danger and
 warning tones), drawn before the cell's words, which are
 what is read (`td.yes Yes`; the mark alone: `td.yes: span.visually-hidden Yes`). Too many rows:
 `table.compact`, then `Slide.fit`, then two slides.
@@ -107,9 +114,9 @@ what is read (`td.yes Yes`; the mark alone: `td.yes: span.visually-hidden Yes`).
 
 `.card` straight in `.cols-3` (a row of cards as tall as each other), as a side of `split`, or a
 `div.card` per block of `grid`. Its first heading is the card's; an `Icon` first in it is in the
-accent; `.card.row` for an icon beside the text. Default: flat (a faint fill), raised.
-`.outlined`: an edge, no fill. `.accent` (with either): the one that stands out. `.flat` names
-the default look. `.rule`, `.rule-top`…: a bar on a side.
+accent; `.card.row` for an icon beside the text. Default: a faint fill, raised.
+`.outlined`: an edge, no fill. `.accent` (with either): the one that stands out. `.rule`,
+`.rule-top`…: a bar on a side.
 
 ### Badges
 
@@ -132,9 +139,10 @@ it is the trend), `trend` (`up`, `down`, `flat`, `none`: only to say what the si
 the Stat follows that token, `below` unless the theme, the slide or the columns set another). Larger delta: `--ar-stat-delta-size: 1.2`
 (a ratio of the label). Two to four in `.cols` / `.cols-3` share their rows (figures, labels,
 deltas, captions level, whatever each one's `place`); four cards: `.cols-4.text-sm`; one alone: `Slide.center`, `.text-lg`,
-`style="--ar-stat-size: 4.4em"`. A `Stat` never draws a box: on a card it is a `StatCard`, same
+`style="--ar-stat-size: 4.4em"`. A `Stat` never draws a box, nor a rule: on a card it is a `StatCard`, same
 props and caption, a real `.card` (raised; its classes the card's: `StatCard.rule-top`,
-`.outlined`, `.accent`). Not `Stat.card`, not `.elevated` (both warn).
+`.outlined`, `.accent`). Not `Stat.card`, not `.elevated` (both warn), not `Stat.rule-top` (it
+draws nothing: the layout lint warns).
 
 ### Callout
 
@@ -143,7 +151,7 @@ alerts: `note` (default), `tip`, `important`, `warning`, `caution` (its colour, 
 word a screen reader says). `key` and `danger` are gone: `important` and `caution`. No
 title unless `title="…"`, in the deck's language. `icon="lucide:…"` another icon, `icon="none"`
 none. One look: a faint tint of its type's colour, no border, its icon centred beside the
-content, raised. A rule is opt-in: `Callout.rule-left`. One per slide, after the list it
+content, raised. A rule is opt-in: `Callout.rule-start`. One per slide, after the list it
 concludes (`v-step` to reveal it); two or three side by side in `.cols-2` / `.cols-3`, as tall as
 cards beside them; one alone, `Slide.center`.
 
@@ -171,10 +179,11 @@ a check / a cross before each item, in the status green and red; anywhere, not o
 
 ### Kicker
 
-`p.kicker.line Part 2 · Architecture` right before the slide's `h1`/`h2`: in the header, above the
+`p.kicker Part 2 · Architecture` right before the slide's `h1`/`h2`: in the header, above the
 title, which still names the slide. Small tracked capitals in the accent (in a section's or an
 overlay's header, the slide's text colour), a short rule before
-them (`.line`, the look to write). One line, its words in normal case (the capitals are its
+them. `.kicker-pill`: the words on a soft pill of its colour; `.kicker-plain`: the words alone; a
+theme sets the default (`--ar-kicker-look: line | pill | plain`). One line, its words in normal case (the capitals are its
 style). One kicker, and nothing else before the title (else it all becomes body:
 `template(#title)` for a richer header). Above an `h3` (a side, a card, a compare option) it looks
 the same and the `h3` stays the heading.

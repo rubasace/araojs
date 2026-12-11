@@ -79,7 +79,7 @@ blocks), `floor` (`fit` at 60% and still too much), `stuck` (`fit` cannot shrink
 by hand, or transformed) or `placed` (past the top or the left: mark it, or move it back in).
 `layout` lists the pages where the layout lint finds something, each `{ slide, step, steps,
 title, what, kinds }`: as `overflow`'s, what it found in words, and the kinds found (`lines`,
-`title`, `tight`, `row`).
+`title`, `tight`, `row`, `modifier`).
 
 ## Printing
 

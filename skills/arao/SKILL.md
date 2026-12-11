@@ -55,7 +55,7 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
   "after the previous element". Step 1 is what shows when the slide arrives. A slide counts its
   own steps (the largest `v-step` or Snippet highlight step): never declare a count.
 - **A content slide has three zones**: the header (the `h1`/`h2` it starts with, its title, an
-  `h3` right after it, its subtitle, and a `p.kicker.line` right before it, a line above it), the
+  `h3` right after it, its subtitle, and a `p.kicker` right before it, a line above it), the
   body (everything else, from the top, right under the header) and the deck's footer (`Deck`'s
   `#footer`). The title looks the same whatever its tag. Convention: `h1` on a cover or a
   section, `h2` a slide's title, `h3` a subtitle or a heading inside (a side of `split`, a
@@ -103,7 +103,7 @@ Do:
   `.text-sm` / `.text-lg` / `.text-xl`, `.accent`, `.muted`, `.highlight`. A `Snippet` (or an `Img`
   that should fill) inside columns needs `.grow` on them: they are as tall as their content.
 - Say figures, options, steps, labels and takeaways with the library's components (a `table`,
-  `.card`, `Stat`, `compare`, `ol.timeline` / `ol.process`, `Callout`, `.badge`, `p.kicker.line`:
+  `.card`, `Stat`, `compare`, `ol.timeline` / `ol.process`, `Callout`, `.badge`, `p.kicker`:
   [Visual components](#visual-components) below), never with boxes of your own.
 - Give a slide only its layout's zones as named templates (`template(#image)` on `image-*`;
   `#title` on any): another name is not placed, and fails `vue-tsc`. The other layouts read the
@@ -117,9 +117,10 @@ Do:
   drops `highlight=false`). A hand-written one: `ol.agenda`, the same rows with no state.
 - Start every slide with its heading (`h2`): the first heading names the slide in the jump
   menu, presenter view and notes pages, and there is no other way to name it. A kicker (a short
-  line above the title: a part, a category, a step) is a `p.kicker.line` right before it, in the
-  header with it, the title still naming the slide (a pill is a badge in it, `p.kicker: span.badge
-  Case study`); one line, words in normal case, the capitals are its style. Anything else before
+  line above the title: a part, a category, a step) is a `p.kicker` right before it, in the
+  header with it, the title still naming the slide (a short rule before its words; `.kicker-pill`
+  puts them on a soft pill, `.kicker-plain` leaves them alone); one line, words in normal case,
+  the capitals are its style. Anything else before
   the heading (a plain `p`, two kickers) makes it all body: use `template(#title)` for a richer
   header.
 - Let the body start at the top (the default, the same height on every slide) or place it with a
@@ -208,7 +209,7 @@ a colour or type where no token reaches, never a size or a place): another look 
 
 | The slide has | Use |
 |---|---|
-| figures across rows and columns | `table` (plain HTML; columns of figures right-aligned on their own, `th.num`/`th.text` on a column's header to say otherwise; on it `.compact`, `.elevated`, `.highlight-3`; cells `td.yes Yes`) |
+| figures across rows and columns | `table` (plain HTML; columns of figures right-aligned on their own, `th.num`/`th.text` on a column's header to say otherwise; on it `.compact`; `th.highlight` on a column's header highlights the column; cells `td.yes Yes`) |
 | a few blocks of words: plans, features, people | `.card` in `.cols-3` (`.outlined`, `.accent` for the pick, `.rule`) |
 | one to four key figures | `Stat(value="120" unit="ms" label="p95" delta="−42 ms" good="down")` in `.cols-3`; on a card `StatCard` |
 | options to choose between; a before and an after | `Slide(layout="compare" marker="'vs'")`, an option per child (`marker="'→'"` for before and after) |
@@ -216,14 +217,15 @@ a colour or type where no token reaches, never a size or a place): another look 
 | the one message the slide lands | `Callout(type="important" title="Takeaway")`: `note`, `tip`, `important`, `warning`, `caution` (GitHub's alerts) |
 | for and against | `ul.pros`, `ul.cons` |
 | a label on a thing | `span.badge`: tone `.neutral` / `.accent` / `.info` / `.success` / `.warning` / `.danger`, style `.solid` / `.outlined`, `.dot`, `.pin` on a card's edge |
-| where the talk is, above the title | `p.kicker.line Part 2` right before the `h2` |
+| where the talk is, above the title | `p.kicker Part 2` right before the `h2` |
 
-- Cards, `StatCard`s and `Callout`s are raised (a shadow) by default; a table or another block
-  only with `.elevated` (a shadow, nothing else). `style="--ar-elevation: off"` on a block around
-  them, or on one of them, lays them flat.
+- Cards, `StatCard`s, `Callout`s and tables are surfaces, raised (a shadow) by default (a table
+  inside another surface lies flat); another block only with `.elevated` (a shadow, nothing
+  else). `style="--ar-elevation: none"` on a block around them, or on one of them, lays them flat.
+  A rule (`.rule`, `.rule-start`, `.rule-top`…) is drawn on a surface only.
 - Badge (soft, neutral by default) labels a thing; kicker labels the slide. A `Stat` never draws
-  a box (`StatCard` does); its delta is a pill under the label: write its sign. A `Callout` has
-  no rule unless `.rule-left`. `compare` draws plain columns and no "recommended": say the pick
+  a box (`StatCard` does); its delta is a pill under the label: write its sign; it takes no rule
+  (`StatCard.rule-start` does). A `Callout` has no rule unless `.rule-start`. `compare` draws plain columns and no "recommended": say the pick
   with a `.card.accent` and a `span.badge.accent.pin Recommended`.
 - Status is never colour alone: the badge's words, the delta's sign, the Callout's type, `td.yes
   Yes`, a heading before `ul.pros`.

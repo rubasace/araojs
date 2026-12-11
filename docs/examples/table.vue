@@ -2,7 +2,7 @@
 Deck
   Slide
     h2 Revenue by region
-    table.highlight-5
+    table
       caption Source: finance close, unaudited. € millions.
       thead
         tr
@@ -10,7 +10,7 @@ Deck
           th Q1
           th Q2
           th Q3
-          th Q4
+          th.highlight Q4
       tbody
         tr
           th EMEA
