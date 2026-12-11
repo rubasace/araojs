@@ -41,7 +41,9 @@
      whole slide. The title carries .ar-title and looks the same whatever its tag (h1 or h2): the
      --ar-title-* tokens (below), which a layout may set for its slides; a subtitle .ar-subtitle,
      its own --ar-subtitle-* tokens. --ar-header-height makes the header a band (read from the
-     slide's computed style).
+     slide's computed style). A header whose headings are all visually hidden (h2.visually-hidden:
+     the slide named, in the jump menu and for a screen reader, and no title shown) takes no room:
+     no gap under it, no band.
      Body: a column, its content from the top, right under the header, on every slide alike. The
      token --ar-body-align places it (start, the default; center; end), so a theme or a layout can
      change it, and so can a class on the slide: top, middle, center (the text centred too) or
@@ -406,6 +408,11 @@ watch([deck.theme, () => props.layout], readTokens, { flush: 'post' })
    least that tall with the title centred in it, the gap under the band. */
 .ar-header { flex: none; display: flex; flex-direction: column; margin-bottom: var(--_ar-title-gap); }
 .ar-header-band { min-height: var(--ar-header-height); justify-content: center; box-sizing: border-box; }
+/* A header with nothing to show, its headings all visually hidden (h2.visually-hidden: the slide
+   named, no title drawn; a Background's hidden anchor beside them), takes no room: no gap under
+   it, no band, whatever the layout gives a header (cover and section their own gap: one class
+   more than theirs). Its headings are out of the flow already (utilities.css), so it is 0 tall. */
+.ar-slide > .ar-header:not(:has(> :not(.visually-hidden, [hidden]))) { margin-bottom: 0; min-height: 0; }
 /* The body fills the rest: a column like the slide itself, so what has flex: 1 fills it (an Img,
    a Snippet, .grow). What does not fill it sits where --ar-body-align says (start, center, end;
    default start); what does not fit overflows at the bottom, never at the top (safe; an invalid
