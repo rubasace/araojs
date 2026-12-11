@@ -228,6 +228,9 @@ td: span.badge.success.dot Shipped
   keeps its text's colour (its heading takes the accent), a badge's tone is the accent: its words in
   it on a tint of it, or, solid, on it in the colour that reads there (`--ar-badge-accent-color`).
 - A badge's tone and its dot are colour: its words say what it is (Shipped, At risk).
+- A badge is a word or two on one line: one that wraps (too long for its cell or its card) gets a
+  layout warning, as an element marked `data-ar-nowrap` does ([When it fits, but wraps or
+  misaligns](#when-it-fits-but-wraps-or-misaligns)).
 - A card keeps its own box wherever it is: as a block of `grid`, its padding and its background are
   the card's, not grid's (whose `cards` parameter gives plain blocks a background); as a side of
   `split`, the `divider` gives way to it. Its heading there is still the layout's (a side's
@@ -392,6 +395,8 @@ Mark what must not wrap, or what may:
 | `data-ar-lines="N"` | any element, a heading | it may take N lines, no more (on the title: its own limit) |
 | `data-ar-title-lines="N"` | a slide, a wrapper, the deck | the titles inside may take N lines (default 2) |
 | `data-ar-wrap-ok` | an element, a slide, the deck | what wraps, nearly wraps or misaligns in it is meant: no layout warning for it |
+
+A badge (`.badge`) is checked as one marked `data-ar-nowrap`: a label on two lines is a warning.
 
 ```pug
 span.tag(data-ar-nowrap) In production

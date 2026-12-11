@@ -220,10 +220,10 @@ Deck
   //- a rule on a card: rule (its side from --ar-rule-side, the left), and each side by class
   Slide
     h2 Rules
-    .cols-4
+    .cols-2
       .card(v-for="r in ruleSides" :key="r" :class="r")
         h3 {{ r }}
-        p.text-sm A bar along one side, inside the card
+        p.text-sm A bar along one side of the card, inside it
 
   Slide
     h2 A table
@@ -427,10 +427,10 @@ const zones = [
 ]
 
 const cardLooks = [
-  { look: '', icon: 'lucide:square', name: 'Flat', what: 'The default: a faint fill of the text colour' },
+  { look: '', icon: 'lucide:square', name: 'Flat', what: 'The default, a faint fill' },
   { look: 'outlined', icon: 'lucide:square-dashed', name: 'Outlined', what: 'An edge, no fill' },
-  { look: 'accent', icon: 'lucide:star', name: 'Accent', what: 'The one that stands out' },
-  { look: 'rule', icon: 'lucide:panel-left', name: 'A rule', what: 'A bar on one side, in its accent' },
+  { look: 'accent', icon: 'lucide:star', name: 'Accent', what: 'The one to pick' },
+  { look: 'rule', icon: 'lucide:panel-left', name: 'A rule', what: 'A bar on one side' },
 ]
 
 const plans = [
