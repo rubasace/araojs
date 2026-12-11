@@ -1,5 +1,6 @@
 <!-- For developing the library (npm run dev): one slide per moving part, every library layout
-     among them. The real decks live in the slides projects that use the library. -->
+     and component among them (compare, quote, statement and caption as their components). The
+     real decks live in the slides projects that use the library. -->
 <template lang="pug">
 Deck
   ProgressBar
@@ -59,24 +60,22 @@ Deck
         li One starter for all
         li One version to bump
 
-  Slide(layout="quote")
-    blockquote Simplicity is prerequisite for reliability.
-    cite Edsger W. Dijkstra
+  //- a quote and a statement: components, placed by the slide (a centred one: Slide.center)
+  Slide.center
+    Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
 
-  Slide(layout="statement")
-    h2 90 %
-    p of the slides of a talk are a title and three points
+  Slide.center
+    Statement(value="90 %") of the slides of a talk are a title and three points
 
   Slide(layout="overlay" position="top-right")
     Background(src="cies.svg")
     h2 Text over a picture
     p Nine places for the text, each with its own scrim.
 
-  Slide(layout="caption")
+  //- a picture and its caption: a Caption fills the room under the title
+  Slide
     h2 A picture and its caption
-    figure
-      Img(file="cies.svg" alt="The Cíes islands at dusk")
-      figcaption The Cíes islands, drawn in flat bands
+    Caption(file="cies.svg" alt="The Cíes islands at dusk") The Cíes islands, drawn in flat bands
 
   Slide(layout="image-right" columns="3fr 2fr")
     template(#image)
@@ -496,98 +495,92 @@ Deck
     p The playground
     p Its doc block, its tokens and its parameters work as the library's do.
 
-  //- timelines and processes: classes on a plain ol, an item per step (utilities.css)
+  //- timelines and processes (Timeline, Process): where they stand, current, fixed, automatic
+  //- from their items' v-step, or bound to the slide's step
   Slide
     h2 Product roadmap
-    ol.timeline
-      li.done
-        strong Q1 · Discovery
-        p Twelve customer interviews, one problem worth solving
-      li.done(v-step="2")
-        strong Q2 · Private beta
-        p Three design partners, weekly releases
-      li.current(v-step="3" aria-current="step")
-        strong Q3 · Public beta
-        p Self-serve sign-up, usage-based pricing
-      li(v-step="4")
-        strong Q4 · General availability
-        p SLA, SSO and audit logs
-      li(v-step="5")
-        strong 2027 · Platform
-        p A public API and a marketplace
+    Timeline(current="3")
+      TimelineItem(label="Q1 · Discovery") Twelve customer interviews, one problem worth solving
+      TimelineItem(label="Q2 · Private beta" v-step="2") Three design partners, weekly releases
+      TimelineItem(label="Q3 · Public beta" v-step="3") Self-serve sign-up, usage-based pricing
+      TimelineItem(label="Q4 · General availability" v-step="4") SLA, SSO and audit logs
+      TimelineItem(label="2027 · Platform" v-step="5") A public API and a marketplace
 
+  //- automatic: the last item shown is current, those before it done
   Slide
     h2 How we got here
-    ol.timeline.horizontal
-      li #[strong 2014] A script on one laptop
-      li #[strong 2016] The first paying team
-      li #[strong 2018] Open-sourced
-      li #[strong 2020] Series A, forty people
-      li #[strong 2023] Four offices
-      li #[strong 2026] One million decks
+    Timeline(direction="horizontal")
+      TimelineItem(v-for="(m, i) in milestones" :key="m.year" :label="m.year" v-step="i + 1") {{ m.what }}
 
   Slide
     h2 Our method
-    ol.process
-      li(v-for="(s, i) in method" :key="s.name" v-step="i + 1")
+    Process
+      ProcessStep(v-for="(s, i) in method" :key="s.name" v-step="i + 1")
         strong {{ s.name }}
         p {{ s.what }}
 
-  Slide
+  //- bound to the slide's step: a step further at each step
+  Slide(v-slot="{ step }")
     h2 Where we are
-    ol.process
-      li(v-for="(s, i) in method" :key="s.name" :class="{ current: i === 1 }")
+    Process(:current="step")
+      ProcessStep(v-for="s in method" :key="s.name")
         strong {{ s.name }}
         p {{ s.what }}
+    p.muted(v-step="4") The current step follows the slide's.
 
-  //- options side by side (layouts/compare.css): plain columns, a sign between them; the pick said
-  //- by what is in it (an accent card, a pinned badge); pros and cons said by their aria-label
-  Slide(layout="compare" marker="'vs'")
+  //- options side by side (Compare): a sign between them; the pick said by what is in it (an
+  //- accent card, a pinned badge); pros and cons said by their aria-label
+  Slide
     h2 Build or buy
-    .card
-      h3 #[Icon(name="lucide:hammer")] Build
-      p.muted In-house, on our own stack
-      ul.pros(aria-label="Pros")
-        li Fits our process exactly
-        li No licence to pay
-      ul.cons(aria-label="Cons")
-        li Six months to a first release
-        li A team to keep it running
-    .card.accent(v-step="2")
-      span.badge.accent.pin Recommended
-      h3 #[Icon(name="lucide:shopping-cart")] Buy
-      p.muted A product, configured for us
-      ul.pros(aria-label="Pros")
-        li Live next quarter
-        li Upgrades are the vendor's
-      ul.cons(aria-label="Cons")
-        li A licence per seat
-        li Some of our process to adapt
+    Compare(marker="vs")
+      CompareOption
+        .card
+          h3 #[Icon(name="lucide:hammer")] Build
+          p.muted In-house, on our own stack
+          ul.pros(aria-label="Pros")
+            li Fits our process exactly
+            li No licence to pay
+          ul.cons(aria-label="Cons")
+            li Six months to a first release
+            li A team to keep it running
+      CompareOption(v-step="2")
+        .card.accent
+          span.badge.accent.pin Recommended
+          h3 #[Icon(name="lucide:shopping-cart")] Buy
+          p.muted A product, configured for us
+          ul.pros(aria-label="Pros")
+            li Live next quarter
+            li Upgrades are the vendor's
+          ul.cons(aria-label="Cons")
+            li A licence per seat
+            li Some of our process to adapt
 
   //- a before and an after: two options and an arrow
-  Slide(layout="compare" marker="'→'")
+  Slide
     h2 The migration
-    div
-      span.badge Today
-      h3 One monolith
-      ul
-        li One deploy a week, all of it
-        li One database for everything
-        li Forty minutes to build
-    div(v-step="2")
-      span.badge.accent Next year
-      h3 Twelve services
-      ul
-        li Each team ships on its own
-        li A database per service
-        li Five minutes to build
+    Compare(marker="→")
+      CompareOption
+        span.badge Today
+        h3 One monolith
+        ul
+          li One deploy a week, all of it
+          li One database for everything
+          li Forty minutes to build
+      CompareOption(v-step="2")
+        span.badge.accent Next year
+        h3 Twelve services
+        ul
+          li Each team ships on its own
+          li A database per service
+          li Five minutes to build
 
   //- three options that are StatCards: their figures, labels and deltas on shared rows
-  Slide(layout="compare" marker="'vs'")
+  Slide
     h2 Three ways to host it
-    StatCard(value="€4.2k" label="Our racks, a month")
-    StatCard.accent(value="€2.9k" label="Managed cloud, a month" delta="−31%" good="down")
-    StatCard(value="€3.6k" label="Hybrid, a month" delta="−14%" good="down")
+    Compare(marker="vs")
+      CompareOption: StatCard(value="€4.2k" label="Our racks, a month")
+      CompareOption: StatCard.accent(value="€2.9k" label="Managed cloud, a month" delta="−31%" good="down")
+      CompareOption: StatCard(value="€3.6k" label="Hybrid, a month" delta="−14%" good="down")
 
   //- pros and cons in the two sides of a split, each side's heading saying which
   Slide(layout="split" divider="2px solid color-mix(in srgb, currentColor 20%, transparent)")
@@ -634,6 +627,15 @@ const revenue = [
   { region: 'APAC', quarters: [1.8, 2.0, 2.3, 2.9], yoy: '+31%' },
 ]
 const totals = [0, 1, 2, 3].map((i) => revenue.reduce((sum, r) => sum + r.quarters[i], 0))
+
+const milestones = [
+  { year: '2014', what: 'A script on one laptop' },
+  { year: '2016', what: 'The first paying team' },
+  { year: '2018', what: 'Open-sourced' },
+  { year: '2020', what: 'Series A, forty people' },
+  { year: '2023', what: 'Four offices' },
+  { year: '2026', what: 'One million decks' },
+]
 
 const method = [
   { name: 'Discover', what: 'Interview the people who will use it' },

@@ -53,19 +53,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watchEffect, type PropType } from 'vue'
-import { blurStyle, blurValue, fileUrl, imagesDir, isBlur, isOpacity, opacityValue, warnOnce, withBase } from '../core/image'
+import { computed, ref, watchEffect } from 'vue'
+import { blurStyle, blurValue, fileUrl, imagesDir, opacityValue, warnOnce, withBase } from '../core/image'
+import { imgProps } from './img-props'
 
-const props = defineProps({
-  file: String, // path inside the images folder
-  src: String, // any URL, instead of file
-  alt: { type: String, default: '' },
-  fit: { type: String as PropType<'cover' | 'contain'>, validator: (v: string) => ['cover', 'contain'].includes(v) },
-  position: String,
-  opacity: { type: [Number, String], validator: isOpacity },
-  blur: { type: [Number, String], validator: isBlur },
-  rounded: { type: [Boolean, String, Number], default: false },
-})
+const props = defineProps(imgProps)
 
 const path = computed(() => props.file?.trim().replace(/^\.?\/+/, ''))
 const url = computed(() => (path.value ? fileUrl(path.value) : withBase(props.src?.trim())))
