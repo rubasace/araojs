@@ -6,7 +6,7 @@
  * like any slide (the slide's `align` moves the group: `align="center"` in the middle both ways,
  * `bottom-start` at the bottom); its title is larger, in the text colour; a `.bar` element draws a
  * short bar in the accent, sized after the title, aligned as the text; the deck's footer is
- * hidden. Its title is an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
+ * hidden (`Slide(footer)` shows it). Its title is an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
  * @example
  * Slide(kind="cover")
  *   .bar
@@ -14,8 +14,6 @@
  *   p.muted Jane Doe · DevConf 2026
  * @param title-size  the title's size, and its `.bar`'s in proportion (default 1.25 x `--ar-title`)
  * @param bar         the `.bar`'s colour (default `--ar-accent`)
- * @param footer      the deck's footer: `none` hides it, `flex` shows it (default `none`); a
- *                    slide's `footer` prop wins over it
  */
 
 /* A layout is this: CSS for the slides of Slide(layout="<name>"), whose section carries the class
@@ -31,8 +29,7 @@
    has no code for any of them).
    Each default is another token, so it is resolved on the slide itself, into a private --_ar-…
    the rules read: declared at :root, var() would be resolved there, and a theme's --ar-accent
-   would never reach it (tokens.css says why). A slide's footer prop wins over the footer's token
-   (Slide.vue).
+   would never reach it (tokens.css says why).
    Its title (.ar-title, Slide.vue: an h1 or an h2, alike) is its own size, in the text colour
    unless --ar-title-color says otherwise, with its own leading, and the gap under it is in its
    size too (--ar-title-gap still wins).
@@ -48,7 +45,6 @@
   --_ar-cover-title-color: var(--ar-title-color, currentColor);
   --_ar-cover-gap: var(--ar-title-gap, calc(var(--_ar-cover-title) * .4));
   --_ar-cover-bar: var(--ar-layout-cover-bar, var(--ar-accent));
-  --_ar-cover-footer: var(--ar-layout-cover-footer, none);
   /* no header band on a cover: its title is part of the centred group */
   --ar-header-height: auto;
   /* the group in the middle, top to bottom (the slide's align says otherwise: Slide.vue) */
@@ -95,4 +91,5 @@
 /* aligned as the text, on a slide aligned across (a block: auto margins place it) */
 .layout-cover[data-ar-align-x="center"] .bar { margin-inline: auto; }
 .layout-cover[data-ar-align-x="end"] .bar { margin-inline-start: auto; }
-.layout-cover > .ar-footer { display: var(--_ar-cover-footer); }
+/* the deck's footer hidden; the slide's footer prop shows it (Slide.vue) */
+.layout-cover > .ar-footer { display: none; }

@@ -285,8 +285,8 @@ resolves them on its own slides (`:where(.layout-<name>)`) into private `--_ar-â
 rules read, and a theme, the project's `:root` or one slide sets the public ones. What every
 layout shares is the engine's: where the body sits (`--ar-body-align`, which the slide's `align`
 sets on one slide, with `--_ar-align-x` across, which `cover`, `section` and `grid` read to move
-their group or rows), and the slide's `footer`, which wins over a layout's own footer token. The slide's
-bottom padding is at least the footer's band
+their group or rows), and the slide's `footer`, which wins over whether its layout shows the
+footer. The slide's bottom padding is at least the footer's band
 (`max(var(--ar-pad-y), var(--ar-footer-height))`), footer or not, so nothing needs to know
 whether the footer shows; a layout that takes the slide's padding away (`full`, `padding: 0`)
 takes the band with it, and a footer shown there (`Slide(layout="full" footer)`) is drawn over

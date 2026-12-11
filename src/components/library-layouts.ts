@@ -52,12 +52,10 @@ export interface LibraryLayouts {
    * like any slide (the slide's `align` moves the group: `align="center"` in the middle both ways,
    * `bottom-start` at the bottom); its title is larger, in the text colour; a `.bar` element draws a
    * short bar in the accent, sized after the title, aligned as the text; the deck's footer is
-   * hidden. Its title is an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
+   * hidden (`Slide(footer)` shows it). Its title is an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
    *
    * Parameters (attributes):
    * - `layout-bar`: the `.bar`'s colour (default `--ar-accent`)
-   * - `layout-footer`: the deck's footer: `none` hides it, `flex` shows it (default `none`); a
-   *   slide's `footer` prop wins over it
    * - `layout-title-size`: the title's size, and its `.bar`'s in proportion (default 1.25 x
    *   `--ar-title`)
    *
@@ -79,12 +77,10 @@ export interface LibraryLayouts {
      * like any slide (the slide's `align` moves the group: `align="center"` in the middle both ways,
      * `bottom-start` at the bottom); its title is larger, in the text colour; a `.bar` element draws a
      * short bar in the accent, sized after the title, aligned as the text; the deck's footer is
-     * hidden. Its title is an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
+     * hidden (`Slide(footer)` shows it). Its title is an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
      *
      * Parameters (attributes):
      * - `layout-bar`: the `.bar`'s colour (default `--ar-accent`)
-     * - `layout-footer`: the deck's footer: `none` hides it, `flex` shows it (default `none`); a
-     *   slide's `footer` prop wins over it
      * - `layout-title-size`: the title's size, and its `.bar`'s in proportion (default 1.25 x
      *   `--ar-title`)
      *
@@ -103,13 +99,6 @@ export interface LibraryLayouts {
      * `--ar-layout-cover-bar`
      */
     layoutBar?: string
-    /**
-     * the deck's footer: `none` hides it, `flex` shows it (default `none`); a slide's `footer`
-     * prop wins over it
-     *
-     * `--ar-layout-cover-footer`
-     */
-    layoutFooter?: string
     /**
      * the title's size, and its `.bar`'s in proportion (default 1.25 x `--ar-title`)
      *
@@ -332,8 +321,6 @@ export interface LibraryLayouts {
    * Parameters (attributes):
    * - `layout-columns`: the two sides' widths, picture then text, as CSS grid columns (default
    *   `1fr 1fr`)
-   * - `layout-footer`: the deck's footer: `flex` shows it, `none` hides it (default `flex`); a
-   *   slide's `footer` prop wins over it
    * - `layout-footer-bg`: a backdrop under the footer (a colour, a gradient), to keep it legible
    *   over a photo (default `none`)
    * - `layout-inset`: padding around the picture in its zone (default `0px`)
@@ -362,8 +349,6 @@ export interface LibraryLayouts {
      * Parameters (attributes):
      * - `layout-columns`: the two sides' widths, picture then text, as CSS grid columns (default
      *   `1fr 1fr`)
-     * - `layout-footer`: the deck's footer: `flex` shows it, `none` hides it (default `flex`); a
-     *   slide's `footer` prop wins over it
      * - `layout-footer-bg`: a backdrop under the footer (a colour, a gradient), to keep it legible
      *   over a photo (default `none`)
      * - `layout-inset`: padding around the picture in its zone (default `0px`)
@@ -384,13 +369,6 @@ export interface LibraryLayouts {
      * `--ar-layout-image-left-columns`
      */
     layoutColumns?: string
-    /**
-     * the deck's footer: `flex` shows it, `none` hides it (default `flex`); a slide's `footer`
-     * prop wins over it
-     *
-     * `--ar-layout-image-left-footer`
-     */
-    layoutFooter?: string
     /**
      * a backdrop under the footer (a colour, a gradient), to keep it legible over a photo (default
      * `none`)
@@ -419,8 +397,6 @@ export interface LibraryLayouts {
    * Parameters (attributes):
    * - `layout-columns`: the two sides' widths, text then picture, as CSS grid columns (default
    *   `1fr 1fr`)
-   * - `layout-footer`: the deck's footer: `flex` shows it, `none` hides it (default `flex`); a
-   *   slide's `footer` prop wins over it
    * - `layout-footer-bg`: a backdrop under the footer (a colour, a gradient), to keep it legible
    *   over a photo (default `none`)
    * - `layout-inset`: padding around the picture in its zone (default `0px`)
@@ -449,8 +425,6 @@ export interface LibraryLayouts {
      * Parameters (attributes):
      * - `layout-columns`: the two sides' widths, text then picture, as CSS grid columns (default
      *   `1fr 1fr`)
-     * - `layout-footer`: the deck's footer: `flex` shows it, `none` hides it (default `flex`); a
-     *   slide's `footer` prop wins over it
      * - `layout-footer-bg`: a backdrop under the footer (a colour, a gradient), to keep it legible
      *   over a photo (default `none`)
      * - `layout-inset`: padding around the picture in its zone (default `0px`)
@@ -472,13 +446,6 @@ export interface LibraryLayouts {
      */
     layoutColumns?: string
     /**
-     * the deck's footer: `flex` shows it, `none` hides it (default `flex`); a slide's `footer`
-     * prop wins over it
-     *
-     * `--ar-layout-image-right-footer`
-     */
-    layoutFooter?: string
-    /**
      * a backdrop under the footer (a colour, a gradient), to keep it legible over a photo (default
      * `none`)
      *
@@ -499,7 +466,8 @@ export interface LibraryLayouts {
    * names another layout; another slide wears it with `layout="section"`, and looks like a section
    * without being one (no `Agenda` lists it). Its content centred both ways (the slide's `align`
    * moves it: `align="bottom-start"` at the bottom, at the start), on its own background (the
-   * accent by default) in its own text colour; its title larger; the deck's footer hidden. Its own
+   * accent by default) in its own text colour; its title larger; the deck's footer hidden
+   * (`Slide(footer)` shows it). Its own
    * text takes its text colour: its title, its subtitle, its footer, the `.kicker` in its header, the text straight on it, and a
    * `.muted` line straight on it (in its header or its body, not in a block) that colour dimmed.
    * It recolours nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table,
@@ -514,8 +482,6 @@ export interface LibraryLayouts {
    * - `layout-bg`: the slide's background (default `--ar-accent`); the theme's default
    *   background (`--ar-slide-bg-image`) is drawn over it
    * - `layout-fg`: its text, its title and its footer (default `--ar-accent-fg`)
-   * - `layout-footer`: the deck's footer: `none` hides it, `flex` shows it (default `none`); a
-   *   slide's `footer` prop wins over it
    * - `layout-title-size`: the title's size (default 1.4 x `--ar-title`)
    *
    * @example
@@ -533,7 +499,8 @@ export interface LibraryLayouts {
      * names another layout; another slide wears it with `layout="section"`, and looks like a section
      * without being one (no `Agenda` lists it). Its content centred both ways (the slide's `align`
      * moves it: `align="bottom-start"` at the bottom, at the start), on its own background (the
-     * accent by default) in its own text colour; its title larger; the deck's footer hidden. Its own
+     * accent by default) in its own text colour; its title larger; the deck's footer hidden
+     * (`Slide(footer)` shows it). Its own
      * text takes its text colour: its title, its subtitle, its footer, the `.kicker` in its header, the text straight on it, and a
      * `.muted` line straight on it (in its header or its body, not in a block) that colour dimmed.
      * It recolours nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table,
@@ -548,8 +515,6 @@ export interface LibraryLayouts {
      * - `layout-bg`: the slide's background (default `--ar-accent`); the theme's default
      *   background (`--ar-slide-bg-image`) is drawn over it
      * - `layout-fg`: its text, its title and its footer (default `--ar-accent-fg`)
-     * - `layout-footer`: the deck's footer: `none` hides it, `flex` shows it (default `none`); a
-     *   slide's `footer` prop wins over it
      * - `layout-title-size`: the title's size (default 1.4 x `--ar-title`)
      *
      * @example
@@ -573,13 +538,6 @@ export interface LibraryLayouts {
      * `--ar-layout-section-fg`
      */
     layoutFg?: string
-    /**
-     * the deck's footer: `none` hides it, `flex` shows it (default `none`); a slide's `footer`
-     * prop wins over it
-     *
-     * `--ar-layout-section-footer`
-     */
-    layoutFooter?: string
     /**
      * the title's size (default 1.4 x `--ar-title`)
      *

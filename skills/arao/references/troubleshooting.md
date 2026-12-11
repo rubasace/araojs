@@ -202,8 +202,8 @@ What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `kind`, `la
   `"end"`) or at the bottom re-place the body as they come and go: use plain `v-step` (keeps its
   space) when the rest must not move.
 - **The footer sits in the bottom margin.** Where it shows, that margin is at least the band's
-  height, so the content never runs under it. `cover`, `section` and `full` hide it (their
-  layout's token); `Slide(:footer="false")` hides it on one slide, `Slide(footer)` shows it. In
+  height, so the content never runs under it. `cover`, `section` and `full` hide it;
+  `Slide(:footer="false")` hides it on one slide, `Slide(footer)` shows it. In
   `image-left`/`image-right` it shows over the picture, and in `full`, which has no padding at
   all, over whatever covers the canvas. With a footer, prefer `{{ number }} / {{ total }}` inside it to `SlideNumber`.
 - Content overflows the slide: split it (one idea per slide) or reveal with steps. Don't shrink

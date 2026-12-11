@@ -82,7 +82,7 @@
          p Nothing ships without a test.
      Footer: the Deck's #footer slot, drawn on every slide (a band --ar-footer-height tall over the
      bottom of the slide, in its padding); whether it shows is CSS: the default layout shows it, a
-     layout's token can hide it (cover, section and full do), and the slide's footer prop
+     layout can hide it (cover, section and full do), and the slide's footer prop
      overrides both: Slide(footer) shows it, Slide(:footer="false") hides it (data-ar-footer, on
      or off, on the section; without the prop, the layout says). The slide's bottom padding is
      always at least the band (max(--ar-pad-y, --ar-footer-height)), footer or not, so the content
@@ -607,8 +607,8 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
 /* The deck's footer (Deck #footer): a band --ar-footer-height tall at the bottom of the slide, in
    its bottom padding, with the slide's side padding, its children in a row (--ar-footer-align:
    space-between puts one at the start, two at both ends), above the content. A layout hides it
-   with a token of its own (cover, section) or its own rule (full); the slide's footer prop wins
-   over both (data-ar-footer, below). The slide's bottom padding is at least the band (.ar-slide),
+   with a rule of its own (cover, section, full); the slide's footer prop wins over it
+   (data-ar-footer, below). The slide's bottom padding is at least the band (.ar-slide),
    so the content never sits under it; a layout that pads its zones itself instead of the slide
    (image-*) does the same for them, with the same max(). A layout that takes the slide's padding
    away (full) takes the band with it: a footer shown there is drawn over the content. */

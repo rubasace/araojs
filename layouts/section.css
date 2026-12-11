@@ -4,7 +4,8 @@
  * names another layout; another slide wears it with `layout="section"`, and looks like a section
  * without being one (no `Agenda` lists it). Its content centred both ways (the slide's `align`
  * moves it: `align="bottom-start"` at the bottom, at the start), on its own background (the
- * accent by default) in its own text colour; its title larger; the deck's footer hidden. Its own
+ * accent by default) in its own text colour; its title larger; the deck's footer hidden
+ * (`Slide(footer)` shows it). Its own
  * text takes its text colour: its title, its subtitle, its footer, the `.kicker` in its header, the text straight on it, and a
  * `.muted` line straight on it (in its header or its body, not in a block) that colour dimmed.
  * It recolours nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table,
@@ -22,8 +23,6 @@
  *                    background (`--ar-slide-bg-image`) is drawn over it
  * @param fg          its text, its title and its footer (default `--ar-accent-fg`)
  * @param title-size  the title's size (default 1.4 x `--ar-title`)
- * @param footer      the deck's footer: `none` hides it, `flex` shows it (default `none`); a
- *                    slide's `footer` prop wins over it
  */
 
 /* Its tokens, --ar-layout-section-<thing>, each a @param above (a theme, the project's :root or
@@ -48,7 +47,6 @@
   --_ar-section-fg: var(--ar-layout-section-fg, var(--ar-accent-fg));
   --_ar-section-title: var(--ar-layout-section-title-size, calc(var(--ar-title) * 1.4));
   --_ar-section-gap: var(--ar-title-gap, calc(var(--_ar-section-title) * .4));
-  --_ar-section-footer: var(--ar-layout-section-footer, none);
   /* its own muted text (a .muted line straight on it: below) is its text colour dimmed: the
      theme's --ar-muted is a grey made for --ar-bg, illegible on the accent. At
      85 % it keeps 4.5:1 on every built-in theme whose own text on its section does (all but
@@ -83,7 +81,8 @@
 .layout-section > .ar-body { flex: none; }
 .layout-section > .ar-header { margin-bottom: var(--_ar-section-gap); }
 .layout-section > .ar-header > .ar-title { font-size: var(--_ar-section-title); line-height: 1.05; }
-.layout-section > .ar-footer { display: var(--_ar-section-footer); }
+/* the deck's footer hidden; the slide's footer prop shows it (Slide.vue) */
+.layout-section > .ar-footer { display: none; }
 /* its own muted text: a .muted line straight in its header, its body or a zone, its text colour
    dimmed (over .muted's own colour, --ar-muted: utilities.css). One in a block or a component (a
    card, a Callout, a table, a stack) keeps the theme's --ar-muted, as on any slide */

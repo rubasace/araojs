@@ -540,9 +540,8 @@ Deck
   Slide(:footer="false")
     h2 Not on this one
 ```
-Each layout decides whether it shows (covers, sections and `full` hide it, by a token:
-`--ar-layout-cover-footer: flex` shows it on every cover); the slide's `footer` prop wins on one
-slide: `Slide(footer)` shows it, `Slide(:footer="false")` hides it (bound: Pug drops
+Each layout decides whether it shows (covers, sections and `full` hide it); the slide's `footer`
+prop decides on one slide: `Slide(footer)` shows it, `Slide(:footer="false")` hides it (bound: Pug drops
 `footer=false`). A theme moves and colours it with tokens: `--ar-footer-align: flex-end`,
 `--ar-footer-color`, `--ar-footer-size`, `--ar-footer-height`.
 
@@ -617,10 +616,10 @@ Slide
 the library's layouts and before the themes; one named like a library layout (`cover.css`)
 replaces it. Follow the library's convention (`node_modules/araojs/layouts/cover.css`): tokens
 named `--ar-layout-<name>-<thing>`, each resolved with its default on the slide. Each token is
-an attribute of the layout's slides, `layout-<thing>` (below: `layout-size`, `layout-footer`),
-whatever `<thing>` is (`title`, `footer`, `align`: the prefix keeps it apart from the slide's own
-props); a `<thing>` not in lower-case kebab-case (`titleSize`) is none and Vite warns. A file
-replacing a library layout replaces its parameters too. A footer token is the layout's default:
+an attribute of the layout's slides, `layout-<thing>` (below: `layout-size`), whatever `<thing>`
+is (`title`, `align`: the prefix keeps it apart from the slide's own props); a `<thing>` not in
+lower-case kebab-case (`titleSize`) is none and Vite warns. A file replacing a library layout
+replaces its parameters too. Whether the deck's footer shows is the layout's CSS (below, hidden);
 the slide's `footer` prop wins over it. The slide's `align` sets `--ar-body-align` (top to bottom)
 and `data-ar-align-x` (`start`, `center`, `end`) on the section: a layout that places a group of
 its own reads them.
@@ -649,19 +648,16 @@ numbers, `fr` tracks, strings, durations are fine. Vite warns about each literal
  *   blockquote Testing shows the presence of bugs, never their absence.
  *   p Edsger W. Dijkstra
  * @param size    the epigraph's size (default .45 x `--ar-title`)
- * @param footer  the deck's footer: `none` hides it, `flex` shows it (default `none`); a
- *                slide's `footer` prop wins over it
  */
 :where(.layout-epigraph) {
   --_ar-epigraph-size: var(--ar-layout-epigraph-size, calc(var(--ar-title) * .45));
-  --_ar-epigraph-footer: var(--ar-layout-epigraph-footer, none);
 }
 .layout-epigraph > .ar-body > blockquote {
   align-self: flex-end; max-width: 60%; margin: 0;
   font-size: var(--_ar-epigraph-size); font-style: italic;
 }
 .layout-epigraph > .ar-body > blockquote + p { align-self: flex-end; margin: .4em 0 1.2em; }
-.layout-epigraph > .ar-footer { display: var(--_ar-epigraph-footer); }
+.layout-epigraph > .ar-footer { display: none; }      /* the deck's footer hidden */
 ```
 ```pug
 Slide(layout="epigraph" layout-size="48px")

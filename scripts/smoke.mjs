@@ -969,15 +969,15 @@ try {
     else if (missing.length) fail(`vite build: no CSS for the layouts ${missing.join(', ')} in the build`)
     else if (typed !== own.join(', ')) fail(`vite build: src/arao-layouts.d.ts ${typed == null ? 'not written' : `lists ${typed || 'no layout'}`}, not ${own.join(', ')}`)
     else console.log(`  layouts: ${library.join(', ')} (the library's) and ${own.join(', ')} (the project's) in the build, and the project's in src/arao-layouts.d.ts`)
-    // the playground's epigraph.css reads --ar-layout-epigraph-footer, -mark and -size: its
-    // parameters, the attributes layout-footer, layout-mark and layout-size; it places no zone
+    // the playground's epigraph.css reads --ar-layout-epigraph-mark and -size: its parameters,
+    // the attributes layout-mark and layout-size; it places no zone
     const epigraph = await typedParams('epigraph')
     const epigraphZones = await typedZones('epigraph')
-    if (epigraph !== 'layoutFooter, layoutMark, layoutSize') fail(`vite build: src/arao-layouts.d.ts types epigraph's parameters as ${epigraph ?? 'nothing'}, not layoutFooter, layoutMark, layoutSize (layout-footer, layout-mark, layout-size)`)
+    if (epigraph !== 'layoutMark, layoutSize') fail(`vite build: src/arao-layouts.d.ts types epigraph's parameters as ${epigraph ?? 'nothing'}, not layoutMark, layoutSize (layout-mark, layout-size)`)
     else if (epigraphZones !== '') fail(`vite build: src/arao-layouts.d.ts types epigraph's zones as ${epigraphZones ?? 'nothing'}, not none`)
     else console.log(`  layout parameters: epigraph's (${epigraph}) in src/arao-layouts.d.ts, and its zones (none)`)
-    // the project's cover replaces the library's, its parameters too: layout-pad, not layout-bar,
-    // layout-footer and layout-title-size; its --ar-layout-cover-titleColor is none (not in
+    // the project's cover replaces the library's, its parameters too: layout-pad, not layout-bar
+    // and layout-title-size; its --ar-layout-cover-titleColor is none (not in
     // kebab-case: no attribute), with a warning.
     // Its doc block, after a licence header, names a zone (aside), and its CSS styles another
     // (badge): its zones are both, not caption (a rule of split's); its example keeps a Pug line
@@ -1077,7 +1077,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         if ((by.split?.zones ?? []).length) complaints.push(`split's zones are ${names(by.split.zones)}, not none (its sides are its body's children)`)
         const q = by.epigraph
         if (!q?.documented || q.source !== 'project' || q.file !== 'src/layouts/epigraph.css' || q.replaces || !q.summary || !q.example.includes('Slide(layout="epigraph"')) complaints.push('the playground\'s epigraph is not the project\'s src/layouts/epigraph.css, with its summary and example')
-        else if (names(q.params) !== 'layout-footer, layout-mark, layout-size' || q.params.some((p) => !p.description)) complaints.push(`epigraph's parameters are ${names(q.params)}, not layout-footer, layout-mark, layout-size, each described`)
+        else if (names(q.params) !== 'layout-mark, layout-size' || q.params.some((p) => !p.description)) complaints.push(`epigraph's parameters are ${names(q.params)}, not layout-mark, layout-size, each described`)
         const c = by.cover
         if (c?.source !== 'project' || !c.replaces || c.file !== 'src/layouts/cover.css') complaints.push('cover is not the project\'s src/layouts/cover.css, replacing the library\'s')
         else {

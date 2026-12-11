@@ -186,8 +186,8 @@ follow too: each shows what its theme wears, so a colour overridden in every the
 them.
 
 Layouts have tokens too, `--ar-layout-<layout>-<thing>` (the section's colours, the cover's title
-size, which layouts show the footer, the image layouts' proportions), set in a theme like any
-other: `[data-theme="venue"] { --ar-layout-section-bg: #0b3d2e; --ar-layout-cover-footer: flex; }`
+size, the image layouts' proportions), set in a theme like any other:
+`[data-theme="venue"] { --ar-layout-section-bg: #0b3d2e; --ar-layout-cover-title-size: 140px; }`
 ([Layout tokens](../reference/theme-tokens.md#layouts)); on one slide each is also an attribute
 (`Slide(kind="section" layout-bg="#0b3d2e")`: [Layout parameters](slides-and-layouts.md#layout-parameters)).
 So is where a slide's body sits top to bottom:

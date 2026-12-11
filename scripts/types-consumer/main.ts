@@ -41,12 +41,12 @@ void [unknownLayout, casedLayout, partLayout]
 // callout.css's --ar-layout-callout-titleSize, is none), a project layout replacing the library's
 // of its name (section.css) with its own
 const own: (keyof ProjectLayouts)[] = ['callout', 'section']
-const cover: SlideLayouts['cover'] = { layoutTitleSize: '120px', layoutBar: 'gold', layoutFooter: 'flex' }
+const cover: SlideLayouts['cover'] = { layoutTitleSize: '120px', layoutBar: 'gold' }
 const callout: SlideLayouts['callout'] = { layoutSize: '80px', layoutMarkColor: 'red', layoutAlign: 'center' }
 const section: SlideLayouts['section'] = { layoutTone: 'navy' }
 const grid: SlideLayouts['grid'] = { layoutColumns: '4', layoutRows: '2', layoutMaxColumns: '3', layoutGap: '24px', layoutAlign: 'start', layoutIconSize: '64px', layoutTextSize: '1em' }
 const split: SlideLayouts['split'] = { layoutColumns: '2fr 1fr', layoutGap: '96px', layoutDivider: '2px solid red' }
-const imageRight: SlideLayouts['image-right'] = { layoutColumns: '2fr 1fr', layoutInset: '0px', layoutFooter: 'none', layoutFooterBg: 'black' }
+const imageRight: SlideLayouts['image-right'] = { layoutColumns: '2fr 1fr', layoutInset: '0px', layoutFooterBg: 'black' }
 const full: SlideLayouts['full'] = {}
 void [own, cover, callout, section, grid, split, imageRight, full]
 // @ts-expect-error a token not in kebab-case is no parameter

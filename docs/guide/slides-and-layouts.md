@@ -218,7 +218,7 @@ Slide(kind="cover" layout-bar="gold" layout-title-size="160px")
   in development about another ([Its doc block](#its-doc-block)).
 - The prefix keeps a layout's attributes apart from the slide's own props (`layout`, `align`,
   `footer`, `fit`, `scale`) and from HTML's and Vue's attributes: a layout may name a token
-  anything (`--ar-layout-cover-footer` is `layout-footer`, `align` on a grid is `layout-align`).
+  anything (`align` on a grid is `layout-align`).
 - The attributes are those of the layout the slide is drawn with, its own or its kind's
   (`Slide(kind="section" layout-bg="#0b3d2e")`): `layout-columns` on a `cover` is no parameter of it,
   and goes on the slide's element as a plain HTML attribute, doing nothing; so does a parameter
@@ -286,9 +286,8 @@ Slide
   that padding is always at least as tall as the band (the larger of `--ar-pad-y` and
   `--ar-footer-height`), footer or not, so the content never sits under it and every slide's body
   ends at the same place (`full`, which has no padding, aside). Shown on every layout but
-  `cover`, `section` and `full` (over the picture on `image-*`), hidden on those three: `cover`
-  and `section` say so with a token (`--ar-layout-cover-footer: flex` shows it on every cover),
-  and the slide's `footer` prop decides for one slide ([The footer on one
+  `cover`, `section` and `full` (over the picture on `image-*`), hidden on those three; the
+  slide's `footer` prop decides for one slide ([The footer on one
   slide](#the-footer-on-one-slide)). On a section it takes the section's text colour.
 - `SlideNumber` keeps its corner (bottom right, on the footer band's line with the default
   height), outside the footer's content box. To have the number inside the footer, use the slot
@@ -459,7 +458,8 @@ The file starts with its doc block, which says what the layout is for and how to
 /**
  * A slide that opens on an epigraph: a short quotation set apart, its source under it.
  * The epigraph is a `blockquote`, on the right, in italics, a rule in the accent beside it; a `p`
- * right after it is its source. The rest is the slide's content. The deck's footer is hidden.
+ * right after it is its source. The rest is the slide's content. The deck's footer is hidden
+ * (`Slide(footer)` shows it).
  * @example
  * Slide(layout="epigraph" layout-size="48px")
  *   h2 Why we test
@@ -467,12 +467,10 @@ The file starts with its doc block, which says what the layout is for and how to
  *   p Edsger W. Dijkstra
  * @param size    the epigraph's size (default .45 x `--ar-title`)
  * @param mark    the rule's colour (default `--ar-accent`)
- * @param footer  the deck's footer: `none` hides it, `flex` shows it (default `none`)
  */
 :where(.layout-epigraph) {
   --_ar-epigraph-size: var(--ar-layout-epigraph-size, calc(var(--ar-title) * .45));
   --_ar-epigraph-mark: var(--ar-layout-epigraph-mark, var(--ar-accent));
-  --_ar-epigraph-footer: var(--ar-layout-epigraph-footer, none);
 }
 .layout-epigraph > .ar-body > blockquote {             /* on the right, a rule beside it */
   align-self: flex-end; max-width: 60%; margin: 0; padding-left: .8em;
@@ -483,7 +481,7 @@ The file starts with its doc block, which says what the layout is for and how to
   align-self: flex-end; max-width: 60%; margin: .4em 0 1.2em;
   font-size: var(--ar-text-small); color: var(--ar-muted);
 }
-.layout-epigraph > .ar-footer { display: var(--_ar-epigraph-footer); }
+.layout-epigraph > .ar-footer { display: none; }      /* the deck's footer hidden */
 ```
 
 ```pug
@@ -499,8 +497,8 @@ finds them in the file, every `--ar-layout-epigraph-<thing>` it declares or read
 or a string; the private `--_ar-…` aside), each as an attribute `layout-<thing>`, so `epigraph.css`
 gives `Slide(layout="epigraph" layout-size="64px" layout-mark="gold")`, typed for the editor
 ([Layouts in the editor](#layouts-in-the-editor)). Name a token's last part in lower-case
-kebab-case (letters, digits and `-`, a letter first): any such name is an attribute, `title` and
-`footer` too (`layout-title`, `layout-footer`). A name written otherwise
+kebab-case (letters, digits and `-`, a letter first): any such name is an attribute, `title` too
+(`layout-title`). A name written otherwise
 (`--ar-layout-epigraph-titleSize`) is no attribute: the plugin warns, once, naming the file, and the
 token works in `style` and in themes only. A file that replaces a library layout replaces its
 parameters too: the slide's attributes are the new file's tokens. A token is the layout's by its
@@ -663,12 +661,6 @@ declare module 'araojs' {
     'epigraph': {
       /** A slide that opens on an epigraph: a short quotation set apart, its source under it. … @example … */
       layout?: 'epigraph'
-      /**
-       * the deck's footer: `none` hides it, `flex` shows it (default `none`)
-       *
-       * `--ar-layout-epigraph-footer`
-       */
-      layoutFooter?: string
       /** … `--ar-layout-epigraph-mark` */
       layoutMark?: string
       /** … `--ar-layout-epigraph-size` */

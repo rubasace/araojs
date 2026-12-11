@@ -13,10 +13,9 @@ declare module 'araojs' {
      *
      * The epigraph is a `blockquote`, on the right, in italics, a rule in the accent beside it; a `p`
      * right after it is its source. The rest is the slide's content, as on any slide. The deck's
-     * footer is hidden.
+     * footer is hidden (`Slide(footer)` shows it).
      *
      * Parameters (attributes):
-     * - `layout-footer`: the deck's footer: `none` hides it, `flex` shows it (default `none`)
      * - `layout-mark`: the rule's colour (default `--ar-accent`)
      * - `layout-size`: the epigraph's size (default .45 x `--ar-title`)
      *
@@ -35,10 +34,9 @@ declare module 'araojs' {
        *
        * The epigraph is a `blockquote`, on the right, in italics, a rule in the accent beside it; a `p`
        * right after it is its source. The rest is the slide's content, as on any slide. The deck's
-       * footer is hidden.
+       * footer is hidden (`Slide(footer)` shows it).
        *
        * Parameters (attributes):
-       * - `layout-footer`: the deck's footer: `none` hides it, `flex` shows it (default `none`)
        * - `layout-mark`: the rule's colour (default `--ar-accent`)
        * - `layout-size`: the epigraph's size (default .45 x `--ar-title`)
        *
@@ -52,12 +50,6 @@ declare module 'araojs' {
        * ```
        */
       layout?: 'epigraph'
-      /**
-       * the deck's footer: `none` hides it, `flex` shows it (default `none`)
-       *
-       * `--ar-layout-epigraph-footer`
-       */
-      layoutFooter?: string
       /**
        * the rule's colour (default `--ar-accent`)
        *

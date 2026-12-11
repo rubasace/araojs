@@ -140,9 +140,8 @@ epigraph (project, src/layouts/epigraph.css)
 
   Zones: none
   Parameters:
-    layout-footer  the deck's footer: `none` hides it, `flex` shows it (default `none`)
-    layout-mark    the rule's colour (default `--ar-accent`)
-    layout-size    the epigraph's size (default .45 x `--ar-title`)
+    layout-mark  the rule's colour (default `--ar-accent`)
+    layout-size  the epigraph's size (default .45 x `--ar-title`)
 ```
 
 After the layouts, a block per group of utility classes (`Placement`, `Alignment`, `Cards`,

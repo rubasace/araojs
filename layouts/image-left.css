@@ -14,8 +14,6 @@
  * @param columns    the two sides' widths, picture then text, as CSS grid columns (default
  *                   `1fr 1fr`)
  * @param inset      padding around the picture in its zone (default `0px`)
- * @param footer     the deck's footer: `flex` shows it, `none` hides it (default `flex`); a
- *                   slide's `footer` prop wins over it
  * @param footer-bg  a backdrop under the footer (a colour, a gradient), to keep it legible over a
  *                   photo (default `none`)
  */
@@ -29,7 +27,6 @@
 :where(.layout-image-left) {
   --_ar-image-left-columns: var(--ar-layout-image-left-columns, 1fr 1fr);
   --_ar-image-left-inset: var(--ar-layout-image-left-inset, 0px);
-  --_ar-image-left-footer: var(--ar-layout-image-left-footer, flex);
   --_ar-image-left-footer-bg: var(--ar-layout-image-left-footer-bg, none);
 }
 
@@ -62,7 +59,4 @@
 .layout-image-left > .ar-zone-image > .ar-img > img { object-fit: cover; }
 
 /* the footer, over the picture */
-.layout-image-left > .ar-footer {
-  display: var(--_ar-image-left-footer);
-  background: var(--_ar-image-left-footer-bg);
-}
+.layout-image-left > .ar-footer { background: var(--_ar-image-left-footer-bg); }

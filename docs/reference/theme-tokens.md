@@ -304,8 +304,8 @@ Each layout's CSS file (the library's `layouts/`, the project's `src/layouts`) r
 own, `--ar-layout-<layout>-<thing>`. Set them in a theme, in the project's CSS (as any token:
 `:root, [data-theme]`, above), or on one slide, where each is also an attribute of `Slide`,
 `layout-<thing>` (`Slide(layout="image-right" layout-columns="3fr 2fr")`: [Layout parameters](../guide/slides-and-layouts.md#layout-parameters)).
-A `*-footer` token is the footer's CSS `display`: `none` hides it, `flex` shows it; a slide's
-`footer` prop (`footer`, `:footer="false"`) wins over it. Their defaults, and every colour and size a layout
+Whether a layout shows the deck's footer is its own CSS, no token; a slide's `footer` prop
+(`footer`, `:footer="false"`) wins over it. The tokens' defaults, and every colour and size a layout
 draws with, are the tokens above or proportions of them, never literals
 ([Its values](../guide/slides-and-layouts.md#its-values)): a theme that changes `--ar-accent` or
 `--ar-title` changes the layouts with it. `full` has none: it places one thing on the whole
@@ -315,11 +315,9 @@ canvas, and draws nothing.
 |---|---|---|---|
 | `--ar-layout-cover-title-size` | `layout-title-size` | 1.25x `--ar-title` | the cover's title size (its `h1`), and its `.bar`'s in proportion |
 | `--ar-layout-cover-bar` | `layout-bar` | `--ar-accent` | the colour of its `.bar` |
-| `--ar-layout-cover-footer` | `layout-footer` | `none` | the deck's footer on covers |
 | `--ar-layout-section-bg` | `layout-bg` | `--ar-accent` | a section's background (the theme's `--ar-slide-bg-image` is drawn over it) |
 | `--ar-layout-section-fg` | `layout-fg` | `--ar-accent-fg` | its own text: its title, the kicker in its header, its footer, the text straight on it, and a `.muted` line straight on it at 85 % (what is on it, a card or a badge, is drawn as on any slide) |
 | `--ar-layout-section-title-size` | `layout-title-size` | 1.4x `--ar-title` | its title size (its `h1`) |
-| `--ar-layout-section-footer` | `layout-footer` | `none` | the deck's footer on sections |
 | `--ar-layout-split-columns` | `layout-columns` | `1fr 1fr` | the two sides' widths (the body's two children), left to right, as CSS grid columns |
 | `--ar-layout-split-gap` | `layout-gap` | `--ar-gap-lg` | the space between them |
 | `--ar-layout-split-divider` | `layout-divider` | `none` | a line between them, as a CSS border (`2px solid currentColor`) |
@@ -332,8 +330,7 @@ canvas, and draws nothing.
 | `--ar-layout-grid-text-size` | `layout-text-size` | `--ar-text-small` (x .9 from 11 blocks, x .82 from 12, x .72 from 16, the `h3` too) | the size of a block's text, its `p`; `1em` keeps the slide's (columns of text); given, it stays as given |
 | `--ar-layout-image-left-columns` / `--ar-layout-image-right-columns` | `layout-columns` | `1fr 1fr` | the two sides' widths, left to right, as CSS grid columns (`3fr 2fr`, `1fr 720px`) |
 | `--ar-layout-image-left-inset` / `--ar-layout-image-right-inset` | `layout-inset` | `0px` | padding around the picture in its zone |
-| `--ar-layout-image-left-footer` / `--ar-layout-image-right-footer` | `layout-footer` | `flex` | the deck's footer on those slides, over the picture |
-| `--ar-layout-image-left-footer-bg` / `--ar-layout-image-right-footer-bg` | `layout-footer-bg` | `none` | a backdrop under that footer (a colour, a gradient), to keep it legible over a photo |
+| `--ar-layout-image-left-footer-bg` / `--ar-layout-image-right-footer-bg` | `layout-footer-bg` | `none` | a backdrop under the deck's footer, drawn over the picture (a colour, a gradient), to keep it legible over a photo |
 
 ```css
 [data-theme="venue"] {
