@@ -1,12 +1,12 @@
 // What does not fit on a slide, measured on its section as it is laid out now, in canvas px
-// (whatever the scale the canvas is drawn at), and Slide.fit, which shrinks a slide's body until
+// (whatever the scale the canvas is drawn at), and Slide(fit), which shrinks a slide's body until
 // it fits. DOM only, no Vue: the slide's own watch (composables/useOverflow.ts) and the export
 // (exporter.ts, every page before it is copied) both call it.
 //
 //   measureSlide(section)          [] when everything fits; else what overflows, by how much
-//   measureSlide(section, 'body')  the body's part alone: what Slide.fit looks at
-//   fitSlide(section)              Slide.fit: the body shrunk just enough to fit, down to FIT_MIN
-//                                  of its size (null for a slide without .fit, whose body is left
+//   measureSlide(section, 'body')  the body's part alone: what Slide(fit) looks at
+//   fitSlide(section)              Slide(fit): the body shrunk just enough to fit, down to FIT_MIN
+//                                  of its size (null for a slide without fit, whose body is left
 //                                  as it is)
 //   describeOverflow(found)        what measureSlide found, in words (the warnings say it)
 //   overflowFixes(found, fit)      how to fix it, by kind ({ kind, text }: what overflows where,
@@ -34,7 +34,7 @@
 // inside it counts; nor does an element marked data-ar-bleed (a picture meant to reach the slide's
 // edge, say). Nor what is not shown: hidden elements, a step not reached yet (opacity 0),
 // visibility hidden.
-// Overflow under TOLERANCE px is rounding, not overflow (Slide.fit is stricter: FIT_TOLERANCE).
+// Overflow under TOLERANCE px is rounding, not overflow (Slide(fit) is stricter: FIT_TOLERANCE).
 // Positions are read with getBoundingClientRect: transforms count as drawn. The canvas's own
 // scale is taken out (k); what moves (a step's glide, a fade) is to be measured once it is still:
 // the callers wait for the slide's animations to finish.
@@ -210,7 +210,7 @@ const zoneName = (z: Element) => z.classList.contains('ar-body') ? 'the body'
 
 /**
  * What overflows on the slide (its section), as laid out now: [] when everything fits. With
- * 'body', the body alone (Slide.fit). tol: how far past its box is still rounding (canvas px). A
+ * 'body', the body alone (Slide(fit)). tol: how far past its box is still rounding (canvas px). A
  * slide not drawn (display: none) has nothing to measure.
  */
 export function measureSlide(slide: HTMLElement, only?: 'body', tol = TOLERANCE): Overflow[] {
@@ -251,12 +251,12 @@ export function measureSlide(slide: HTMLElement, only?: 'body', tol = TOLERANCE)
 }
 
 /**
- * What Slide.fit did: the factor applied (1: whole), whether the body fits at it, and whether
+ * What Slide(fit) did: the factor applied (1: whole), whether the body fits at it, and whether
  * shrinking helped with all of what overflows at the bottom and on the right (false: some of it is
  * sized in px by hand, or transformed, and does not shrink with the rest).
  */
 export interface FitResult { scale: number; fits: boolean; helps: boolean }
-// what Slide.fit acts on: what spills past the body's room at the bottom and on the right. At the
+// what Slide(fit) acts on: what spills past the body's room at the bottom and on the right. At the
 // top and on the left, content is placed there (a negative margin, a transform): shrinking the
 // text does not bring it back
 type Shrinks = 'bottom' | 'right'
@@ -270,24 +270,24 @@ function spill(slide: HTMLElement): Record<Shrinks, number> {
 }
 
 /**
- * Slide.fit: on a slide with the class fit, the body shrunk just enough to fit, down to FIT_MIN,
+ * Slide(fit): on a slide with fit (data-ar-fit), the body shrunk just enough to fit, down to FIT_MIN,
  * by one factor, --_ar-fit on the body. The CSS does the shrinking (utilities.css): the body's
  * font-size, which what is in em follows, and by the same factor what is sized otherwise (the
  * theme's size tokens, a layout's sizes, an Agenda, an Icon in px: --_ar-zoom); nothing here
  * knows what is inside. Measured from the size it would have, so it grows back when there is room
- * again. A slide without .fit is never touched (its --_ar-fit, if a .fit it had left one, goes).
+ * again. A slide without fit is never touched (its --_ar-fit, if a fit it had left one, goes).
  * Only what spills at the bottom and on the right counts, and only where shrinking helps: if at
  * FIT_MIN a side spills no less than at full size (a block sized in px by hand, a transform), that
  * side is not fitted, and if no side gets better, the body stays whole (helps: false, a warning
  * says so).
- * → null for a slide without .fit (or without a body); else what it did (FitResult).
+ * → null for a slide without fit (or without a body); else what it did (FitResult).
  */
 export function fitSlide(slide: HTMLElement): FitResult | null {
   const body = slide.querySelector<HTMLElement>(':scope > .ar-body')
   if (!body) return null
   const was = parseFloat(body.style.getPropertyValue('--_ar-fit')) || 1
   const set = (v: number) => (v >= 1 ? body.style.removeProperty('--_ar-fit') : body.style.setProperty('--_ar-fit', v.toFixed(3)))
-  if (!slide.classList.contains('fit')) {
+  if (!slide.hasAttribute('data-ar-fit')) {
     if (was !== 1) set(1)
     return null
   }
@@ -350,20 +350,20 @@ export function describeOverflow(found: readonly Overflow[]) {
 
 /**
  * A way to fix an overflow, and which: usual, the fit, the scales or fewer blocks (too much at the
- * bottom or on the right); floor, Slide.fit at FIT_MIN and still too much; stuck, Slide.fit could
+ * bottom or on the right); floor, Slide(fit) at FIT_MIN and still too much; stuck, Slide(fit) could
  * not shrink it (sized in px, transformed); placed, past the top or the left (and not past the
  * bottom or the right too, as centred content too big is), where content is put, not pushed.
  */
 export type FixKind = 'usual' | 'floor' | 'stuck' | 'placed'
 export interface Fix { kind: FixKind; text: string }
 const FIXES: Record<FixKind, string> = {
-  usual: 'to fit it: Slide.fit (shrinks the body just enough), a .scale-90, .scale-80 or .scale-70 class on the slide or on a block, or fewer blocks',
-  floor: `Slide.fit shrank its body to ${Math.round(FIT_MIN * 100)}%, its floor, and it still does not fit: fewer blocks, less text, or two slides`,
-  stuck: 'Slide.fit cannot shrink it (it is sized in px by hand, or transformed): make it smaller, or fewer blocks',
+  usual: 'to fit it: Slide(fit) (shrinks the body just enough), Slide(scale="80") (any percentage), a .scale-90, .scale-80 or .scale-70 class on a block, or fewer blocks',
+  floor: `Slide(fit) shrank its body to ${Math.round(FIT_MIN * 100)}%, its floor, and it still does not fit: fewer blocks, less text, or two slides`,
+  stuck: 'Slide(fit) cannot shrink it (it is sized in px by hand, or transformed): make it smaller, or fewer blocks',
   placed: 'past the top or the left it is placed, not pushed (a negative margin, a transform): if it is meant to reach out (a decoration), give it position: absolute or data-ar-bleed; else move it back in',
 }
 
-/** How to fix what measureSlide found, given what fitSlide did (null: no .fit on the slide). */
+/** How to fix what measureSlide found, given what fitSlide did (null: no fit on the slide). */
 export function overflowFixes(found: readonly Overflow[], fit: FitResult | null): Fix[] {
   const fixes: Fix[] = []
   if (found.some((o) => shrinks(o.side))) {

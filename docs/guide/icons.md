@@ -11,16 +11,16 @@ icon files in `src/images` or paste SVG into a deck. Every prop:
 ```vue
 <template lang="pug">
 Deck
-  Slide(layout="grid" icon-size="140px")
+  Slide(layout="grid" layout-icon-size="140px")
     h2 #[Icon(name="lucide:rocket")] Our stack
     div(v-for="(t, i) in tech" :key="t.icon" v-step="i + 1")
-      Icon(:name="t.icon" :label="t.label")
+      Icon.accent(:name="t.icon" :label="t.label")
       h3 {{ t.label }}
 </template>
 
 <script setup>
-// Logos are icons like any other, one ink for all of them: the grid layout draws a block's
-// leading icon in the accent, at its icon-size.
+// Logos are icons like any other, one ink for all of them (the accent, .accent), each at the
+// grid's layout-icon-size.
 const tech = [
   { icon: 'simple-icons:vuedotjs', label: 'Vue' },
   { icon: 'simple-icons:vite', label: 'Vite' },
@@ -47,7 +47,8 @@ Icon(name="simple-icons:kubernetes" size="120" label="Kubernetes")
 (`.accent` and `.cols-4` are [utility classes](../reference/components.md#utility-classes): the
 accent colour, four columns; `items` lists the names in the deck's script:
 `[{ icon: 'lucide:gauge' }, …]`. In the `grid` layout, a block's leading icon is drawn at the
-layout's `icon-size`, in the accent, whatever its own `size`.)
+layout's `layout-icon-size`, whatever its own `size`, in the text's colour like any icon:
+`.accent` on it for the accent.)
 
 ## Sets
 
@@ -84,7 +85,7 @@ the next save of a file that uses it.
 The colour is `currentColor`: the icon takes the colour of the text, and is styled like
 text (`color: var(--ar-accent)`). Multicolour sets keep their own colours. It is `1em` tall by
 default, so it follows the font size where it sits (in a heading it is as tall as the heading's
-text; a class with `font-size` resizes it); `size` sets px, which `Slide.fit` and the scales
+text; a class with `font-size` resizes it); `size` sets px, which `Slide(fit)` and the scales
 shrink with the rest of what they shrink. It sits on the text's baseline like a glyph and never
 shrinks in a flex row. Width and height are SVG attributes (and, with `size`, a CSS rule of no
 specificity), so a CSS rule with `width`/`height` wins over them. Classes: `.ar-icon` (the

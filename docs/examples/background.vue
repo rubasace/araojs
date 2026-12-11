@@ -1,7 +1,7 @@
 <template lang="pug">
 Deck
-  Slide(layout="overlay")
-    Background(src="cies.svg")
+  Slide(align="bottom-start")
+    Background(src="cies.svg" opacity="0.35" blur="2")
     h2 The Cíes islands
     p Where the talk was written, one summer.
 </template>

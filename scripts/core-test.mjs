@@ -1,13 +1,13 @@
 // Checks of the runtime's decisions that need no browser, against tables of cases: how many lines
 // the lint lets an element take (src/core/lint.ts, lineLimit), and which values a layout parameter
 // that lists what it takes accepts, and what it says of the rest (src/core/layout-values.ts),
-// with what the library's own layouts' doc blocks list (compare's marker, quote's mark). The
-// modules are TypeScript and import Vite's virtual modules: a Vite server, with no config file and
-// no HTTP server, loads them, the layouts' values given as the plugin gives them. `npm test` runs
-// it, and `npm run build` runs that first, so CI does too; it exits 1 when a case disagrees,
-// listing every one that did.
+// with what a layout's doc block lists: a layout written here (PROBE), whose parameters take a
+// CSS string or none, two words, and a range of numbers or none (the library's own layouts list
+// none: their parameters take any value). The modules are TypeScript and import Vite's virtual
+// modules: a Vite server, with no config file and no HTTP server, loads them, the layouts' values
+// given as the plugin gives them. `npm test` runs it, and `npm run build` runs that first, so CI
+// does too; it exits 1 when a case disagrees, listing every one that did.
 //   node scripts/core-test.mjs
-import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
@@ -15,10 +15,26 @@ import { describeLayout, takes, valueSpec } from '../vite/layout-docs.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
+// a layout of the test's own, as a project would write one: each parameter lists what it takes
+const PROBE = `/**
+ * A layout of the core test's, its parameters each taking only some values.
+ * @example
+ * Slide(layout="probe" layout-marker="'vs'")
+ *   h2 A probe
+ * @param marker    {<string>|none}  a sign, a CSS string (default none)
+ * @param position  {top|bottom}     where it sits (default top)
+ * @param strength  {0..1|none}      how strong (default .5)
+ */
+.layout-probe {
+  --_ar-probe-marker: var(--ar-layout-probe-marker, none);
+  --_ar-probe-position: var(--ar-layout-probe-position, top);
+  --_ar-probe-strength: var(--ar-layout-probe-strength, .5);
+}
+`
 // what the plugin serves as virtual:arao/layout-tokens' layoutValues (vite/index.js, valuesOf),
-// for the library's layouts the cases name
-const values = Object.fromEntries(['compare', 'quote'].map((name) => {
-  const { params } = describeLayout(readFileSync(join(root, 'layouts', `${name}.css`), 'utf8'), name)
+// for it
+const values = Object.fromEntries([['probe', PROBE]].map(([name, css]) => {
+  const { params } = describeLayout(css, name)
   const listed = params.filter((p) => p.values.length)
   return [name, Object.fromEntries(listed.map((p) => [p.thing, { ...valueSpec(p.values), takes: takes(p) }]))]
 }))
@@ -71,21 +87,29 @@ try {
   // ---- layout parameters: what each takes ------------------------------------------------------
   const TAKES = [
     // [layout, parameter, value, taken]
-    ['compare', 'marker', "'vs'", true],
-    ['compare', 'marker', '"vs"', true],
-    ['compare', 'marker', "'→'", true],
-    ['compare', 'marker', "'it\\'s'", true],
-    ['compare', 'marker', "''", true],
-    ['compare', 'marker', 'none', true],
-    ['compare', 'marker', ' none ', true],
-    ['compare', 'marker', 'vs', false],
-    ['compare', 'marker', '→', false],
-    ['compare', 'marker', "'vs", false],
-    ['compare', 'marker', "'a' 'b'", false],
-    ['compare', 'marker', '"vs\'', false],
-    ['quote', 'mark', "'«'", true],
-    ['quote', 'mark', 'none', true],
-    ['quote', 'mark', '«', false],
+    ['probe', 'marker', "'vs'", true],
+    ['probe', 'marker', '"vs"', true],
+    ['probe', 'marker', "'→'", true],
+    ['probe', 'marker', "'it\\'s'", true],
+    ['probe', 'marker', "''", true],
+    ['probe', 'marker', "'«'", true],
+    ['probe', 'marker', 'none', true],
+    ['probe', 'marker', ' none ', true],
+    ['probe', 'marker', 'vs', false],
+    ['probe', 'marker', '→', false],
+    ['probe', 'marker', '«', false],
+    ['probe', 'marker', "'vs", false],
+    ['probe', 'marker', "'a' 'b'", false],
+    ['probe', 'marker', '"vs\'', false],
+    ['probe', 'position', 'top', true],
+    ['probe', 'position', 'bottom', true],
+    ['probe', 'position', 'middle', false],
+    ['probe', 'strength', '0', true],
+    ['probe', 'strength', '.6', true],
+    ['probe', 'strength', '1', true],
+    ['probe', 'strength', 'none', true],
+    ['probe', 'strength', '1.5', false],
+    ['probe', 'strength', 'lots', false],
   ]
   for (const [layout, thing, value, want] of TAKES) {
     cases++
@@ -99,16 +123,16 @@ try {
   const warn = console.warn
   console.warn = (...args) => warnings.push(args.join(' '))
   try {
-    checkLayoutParam('compare', 'marker', "'vs'")
-    checkLayoutParam('compare', 'marker', 'none')
-    checkLayoutParam('compare', 'marker', 'vs')
-    checkLayoutParam('compare', 'marker', 'vs')
-    checkLayoutParam('compare', 'gap', 'anything')
+    checkLayoutParam('probe', 'marker', "'vs'")
+    checkLayoutParam('probe', 'marker', 'none')
+    checkLayoutParam('probe', 'marker', 'vs')
+    checkLayoutParam('probe', 'marker', 'vs')
+    checkLayoutParam('probe', 'gap', 'anything')
   } finally {
     console.warn = warn
   }
   cases++
-  const said1 = `[arao] Slide(layout="compare") marker="vs": it takes a CSS string, its quotes written ('…'), or none (its doc block: npx arao layouts)`
+  const said1 = `[arao] Slide(layout="probe") layout-marker="vs": it takes a CSS string, its quotes written ('…'), or none (its doc block: npx arao layouts)`
   if (JSON.stringify(warnings) !== JSON.stringify([said1])) wrong.push(`checkLayoutParam's warnings: ${JSON.stringify(warnings)}, not ${JSON.stringify([said1])}`)
 } finally {
   await server.close()

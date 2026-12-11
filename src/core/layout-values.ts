@@ -36,5 +36,5 @@ export function checkLayoutParam(layout: string, thing: string, value: string) {
   const key = `${layout}\n${thing}\n${value}`
   if (warned.has(key)) return
   warned.add(key)
-  console.warn(`[arao] Slide(layout="${layout}") ${thing}="${value}": it takes ${spec.takes} (its doc block: npx arao layouts)`)
+  console.warn(`[arao] Slide(layout="${layout}") layout-${thing}="${value}": it takes ${spec.takes} (its doc block: npx arao layouts)`)
 }

@@ -4,7 +4,8 @@
  * under the header; each may start with an `h3`, its own heading (after a badge or two, or a
  * `.kicker`). A side keeps its width: what is wider is clipped at its edge. Write each side as an
  * element (a `div`, a `section`) holding its content; a third child and more are laid out in the
- * same two columns, row after row.
+ * same two columns, row after row. A side's content starts at its top (the slide's `align` places
+ * it: `align="start"` in the middle of the side, top to bottom).
  * @example
  * Slide(layout="split")
  *   h2 Before and after
@@ -21,13 +22,13 @@
  */
 
 /* Its tokens, --ar-layout-split-<thing>, each a @param above (a theme, the project's :root or one
-   slide sets them, a slide also as attributes: Slide(layout="split" columns="2fr 1fr"); why each
-   is resolved on the slide: cover.css).
+   slide sets them, a slide also as attributes: Slide(layout="split" layout-columns="2fr 1fr"); why
+   each is resolved on the slide: cover.css).
    The sides are the body's children (no named templates: what is written is what is read, in
    order, left side first), so the slide stays a column (its header, its body) and the body is
    the grid. A side is a column of its own, clipped at its edge (as a zone is, Slide.vue). A
    hidden child is no side (:not([hidden]): a Background's anchor, Background.vue).
-   Slide.fit and the scales shrink it whole (styles/utilities.css): its gap is worked out here, at
+   A slide's fit and scale and the scale classes resize it whole (styles/utilities.css): its gap is worked out here, at
    full size (--_ar-split-gap-full, registered: in em, the slide's text), and drawn in the body
    times their factor (--_ar-zoom), the divider's place and a Snippet's room with it. */
 @property --_ar-split-gap-full { syntax: '<length-percentage>'; inherits: true; initial-value: 0; }
@@ -46,10 +47,14 @@
   column-gap: var(--_ar-split-gap);
   row-gap: var(--ar-gap-md);
 }
+/* a side: a column of its own, its content placed top to bottom where --ar-body-align says (the
+   top; the slide's align, Slide.vue), at no specificity: a class on the side (.top, .middle,
+   .bottom, .center: styles/utilities.css) places it instead */
 .layout-split > .ar-body > :not([hidden]) {
   display: flex; flex-direction: column;
   min-width: 0; min-height: 0; overflow-x: clip;
 }
+:where(.layout-split > .ar-body > :not([hidden])) { justify-content: safe var(--ar-body-align); }
 /* the divider: on the left edge of every right-hand side, in the middle of the gap */
 .layout-split > .ar-body > :nth-child(2n of :not([hidden])) {
   border-left: var(--_ar-split-divider);

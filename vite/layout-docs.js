@@ -56,7 +56,7 @@
 // (layout-literals.js): the plugin warns about a project's, the build of the library stops on its
 // own.
 import { literalProblems } from './layout-literals.js'
-import { camelize, cssCode, layoutParams, scanCss } from './layout-params.js'
+import { attribute, camelize, cssCode, layoutParams, scanCss } from './layout-params.js'
 
 /**
  * @typedef {{ name: string, description: string }} ZoneDoc
@@ -434,7 +434,7 @@ function layoutDoc(info) {
   const item = (/** @type {string} */ name, /** @type {string} */ description) =>
     wrap(`- \`${name}\`${description ? `: ${description}` : ''}`, DOC_WIDTH, '  ')
   if (info.zones.length) lines.push('', 'Zones (named templates):', ...info.zones.flatMap((z) => item(`#${z.name}`, z.description)))
-  if (info.params.length) lines.push('', 'Parameters (attributes):', ...info.params.flatMap((p) => item(p.thing, paramText(p))))
+  if (info.params.length) lines.push('', 'Parameters (attributes):', ...info.params.flatMap((p) => item(attribute(p.thing), paramText(p))))
   if (info.example) lines.push('', '@example', '```pug', ...info.example.split('\n'), '```')
   return lines
 }
@@ -443,8 +443,8 @@ function layoutDoc(info) {
  * A layout's entry in an interface of layouts (LibraryLayouts, ProjectLayouts): its name, its doc
  * comment, and its members: layout, its name, with the same doc comment (what an editor shows on
  * hovering layout="…" on a slide: a string has no doc of its own), and one optional member per
- * parameter, under its camelCase name (Volar checks an attribute written footer-bg as footerBg, as
- * it does any prop's): a string, or the union of what it takes when it lists its values
+ * parameter, under its attribute's camelCase name (layout-<thing>, layout-params.js: Volar checks
+ * an attribute written layout-footer-bg as layoutFooterBg, as it does any prop's): a string, or the union of what it takes when it lists its values
  * ('top' | 'bottom', paramType), its description and its token as its doc. indent: the entry's.
  * @param {LayoutInfo} info
  * @param {string} indent
@@ -456,7 +456,7 @@ export function layoutEntry(info, indent) {
     ...info.params.map((p) => {
       const token = `--ar-layout-${info.name}-${p.thing}`
       const text = paramText(p)
-      return `${jsdoc(text ? [...wrap(text, DOC_WIDTH), '', `\`${token}\``] : [token], `${indent}  `)}${indent}  ${camelize(p.thing)}?: ${paramType(p)}\n`
+      return `${jsdoc(text ? [...wrap(text, DOC_WIDTH), '', `\`${token}\``] : [token], `${indent}  `)}${indent}  ${camelize(attribute(p.thing))}?: ${paramType(p)}\n`
     }),
   ]
   return `${jsdoc(doc, indent)}${indent}${layoutKey(info.name)}: {\n${members.join('')}${indent}}\n`

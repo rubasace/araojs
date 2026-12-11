@@ -4,7 +4,7 @@ Deck(duration="20m")
     span DevConf · 2026
     span {{ number }} / {{ total }}
 
-  Slide(layout="cover")
+  Slide(kind="cover")
     .bar
     h1 Building a framework
     p.muted Jane Doe · DevConf 2026
@@ -28,15 +28,15 @@ Deck(duration="20m")
     Notes
       p Read the class name aloud, then let the highlights lead.
 
-  Slide(layout="grid" cards="color-mix(in srgb, var(--ar-fg) 6%, var(--ar-bg))" icon-size="88px")
+  Slide(layout="grid" layout-icon-size="88px")
     h2 Five pillars
-    div(v-for="p in pillars" :key="p.icon")
+    .card(v-for="p in pillars" :key="p.icon")
       Icon(:name="p.icon")
       h3 {{ p.name }}
     Notes
       p One sentence per pillar; details in the Q&A.
 
-  Slide(layout="section")
+  Slide(kind="end" layout="section")
     h1 Thanks!
 </template>
 

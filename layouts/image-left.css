@@ -14,21 +14,19 @@
  * @param columns    the two sides' widths, picture then text, as CSS grid columns (default
  *                   `1fr 1fr`)
  * @param inset      padding around the picture in its zone (default `0px`)
- * @param footer     the deck's footer: `flex` shows it, `none` hides it (default `flex`)
  * @param footer-bg  a backdrop under the footer (a colour, a gradient), to keep it legible over a
  *                   photo (default `none`)
  */
 
 /* Its tokens, --ar-layout-image-left-<thing>, each a @param above (a theme, the project's :root
    or one slide sets them, a slide also as attributes: Slide(layout="image-left"
-   columns="2fr 3fr"); why each is resolved on the slide: cover.css).
+   layout-columns="2fr 3fr"); why each is resolved on the slide: cover.css).
    The zone comes after the text in the page (Slide.vue renders the named zones after the header
    and the body, whatever side a layout puts them on): a screen reader, the tab order and a copy
    of the text read the text first, then the picture. */
 :where(.layout-image-left) {
   --_ar-image-left-columns: var(--ar-layout-image-left-columns, 1fr 1fr);
   --_ar-image-left-inset: var(--ar-layout-image-left-inset, 0px);
-  --_ar-image-left-footer: var(--ar-layout-image-left-footer, flex);
   --_ar-image-left-footer-bg: var(--ar-layout-image-left-footer-bg, none);
 }
 
@@ -61,7 +59,4 @@
 .layout-image-left > .ar-zone-image > .ar-img > img { object-fit: cover; }
 
 /* the footer, over the picture */
-.layout-image-left > .ar-footer {
-  display: var(--_ar-image-left-footer);
-  background: var(--_ar-image-left-footer-bg);
-}
+.layout-image-left > .ar-footer { background: var(--_ar-image-left-footer-bg); }

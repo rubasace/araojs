@@ -21,8 +21,9 @@
      Each item carries its state as data-ar-state (done, current, upcoming; none without one) and
      the current one aria-current="step" (components/sequence.ts reads it in each drawing of the
      deck: the audience's, the presenter's, the export's pages). Sizes in em of its text: a
-     text-* class on it, Slide.fit and the scales size it whole. In a centred block (Slide.center,
-     .center) a vertical one is centred, its text still from the start. The same on any slide; not
+     text-* class on it, Slide(fit) and the scales size it whole. In a centred block
+     (Slide(align="center"), .center) a vertical one is centred, its text still from the start (at
+     the end on a slide aligned at the end). The same on any slide; not
      raised (a line on the slide: put it in a card to raise it). -->
 <template>
   <ol ref="el" :class="['ar-timeline', `ar-timeline-${layout}`]"><slot /></ol>
@@ -159,8 +160,11 @@ provideSequence('timeline', el, 'ar-timeline-item', () => props.current, 'Timeli
   top: calc(var(--_ar-timeline-mid) + var(--_ar-timeline-mark) / 2 + var(--_ar-timeline-halo));
   bottom: calc(var(--_ar-timeline-mark) / 2 + var(--_ar-timeline-halo) - var(--_ar-timeline-mid) - var(--_ar-timeline-gap));
 }
-:where(.ar-slide.center > .ar-body, .ar-slide .center) > ol.ar-timeline-vertical {
+:where(.ar-slide[data-ar-align-x="center"] > .ar-body, .ar-slide .center) > ol.ar-timeline-vertical {
   width: fit-content; max-width: 100%; margin-inline: auto;
+}
+:where(.ar-slide[data-ar-align-x="end"] > .ar-body) > ol.ar-timeline-vertical {
+  width: fit-content; max-width: 100%; margin-inline-start: auto;
 }
 
 /* horizontal: a column per item, of equal width, its label and text centred under its dot (its

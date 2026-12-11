@@ -28,11 +28,9 @@ layout at once.
 |---|---|---|
 | `--ar-bg` | `#f6f3ec` | slide background colour |
 | `--ar-fg` | `#1b2a3a` | text colour |
-| `--ar-muted` | `#5b6b7b` | secondary text (`.muted`, slide number, footer), and the neutral tone ([Palette](#palette)); the same on every slide: a `.muted` line straight on a `section` is its text colour at 85 %, on an `overlay` at 80 % (each layout dims its own text; one in a card keeps this) |
+| `--ar-muted` | `#5b6b7b` | secondary text (`.muted`, slide number, footer), and the neutral tone ([Palette](#palette)); the same on every slide: a `.muted` line straight on a `section` is its text colour at 85 % (the layout dims its own text; one in a card keeps this) |
 | `--ar-accent` | `#2a7de1` | `h2`, cover bar, section background (their layouts' defaults), progress, highlights |
 | `--ar-accent-fg` | `#fff` | text on the accent, the accent tone's on-colour: a solid accent badge's words, a section's text, a process's numbers |
-| `--ar-on-image` | `#fff` | text over a picture: an `overlay` slide's text, its title and its footer (its layout's `color` default) |
-| `--ar-scrim` | `#000` | the shade laid over a picture to keep the text on it legible: the colour of `overlay`'s scrim, which the layout's `scrim` makes stronger or weaker |
 | `--ar-letterbox` | `#1b2a3a` | around the canvas when the window shape differs |
 | `--ar-font-sans` | `"Gelasio", Georgia, serif` | text font; a web font named here is fetched at build time ([Fonts](../guide/themes.md#fonts)), as `base`'s Gelasio is (Georgia's metrics; Georgia where it cannot be fetched) |
 | `--ar-font-mono` | `ui-monospace, Menlo, monospace` | code font; a web font named here is fetched at build time |
@@ -80,10 +78,10 @@ that none is mistaken for its accent and each reads on its background (4.5:1 at 
 
 A tint is translucent: on a section, or over a picture, it is a tint of what is under it. The
 palette is the same on every slide, a section's included, and so are the muted colour and the
-background colour a solid badge's words are drawn in (`--ar-muted`, `--ar-bg`: a section or an
-overlay dims only its own text). A tone drawn on a background of its own hue (an accent badge on
+background colour a solid badge's words are drawn in (`--ar-muted`, `--ar-bg`: a section dims
+only its own text). A tone drawn on a background of its own hue (an accent badge on
 a section whose background is the accent), or a neutral one on a background it does not read
-on, is the deck's call: a `bg` of the slide's own, or another tone.
+on, is the deck's call: a `layout-bg` of the slide's own, or another tone.
 
 A component's own colour moves its fill too: a `Callout`'s `--ar-callout-<type>-color`, where it
 is set, gives it a fill of that colour at 12 %, and `--ar-card-accent` an accent card's, so a
@@ -113,7 +111,7 @@ written, a little spaced (`--ar-badge-case`, `--ar-badge-tracking`).
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-pad-y` | `110px` | slide padding, the safe margin: top and bottom (and the text side of `image-*`); the bottom is always at least `--ar-footer-height`, so the content never sits under the footer |
+| `--ar-pad-y` | `110px` | slide padding, the safe margin: top and bottom (and the text side of `image-*`); the bottom is at least `--ar-footer-height`, so the content never sits under the footer (`full`, which has no padding, aside) |
 | `--ar-pad-x` | `140px` | slide padding, the safe margin: both sides (and the footer's sides) |
 | `--ar-radius` | `4px` | the theme's corner radius: the three steps below are made of it ([Corners](../guide/themes.md#corners)) |
 | `--ar-radius-sm` | half `--ar-radius` | the small step: the marker behind `.highlight` text |
@@ -122,9 +120,9 @@ written, a little spaced (`--ar-badge-case`, `--ar-badge-tracking`).
 | `--ar-radius-pill` | `999px` | the step of what is always round, whatever its size: a badge (`--ar-badge-radius`), a badge's dot, a timeline's dots, a rule's ends, a Stat's delta, a `Compare`'s marker, the cover's `.bar` (terminal squares them: `0px`) |
 | `--ar-gap-sm` / `-md` / `-lg` | `24px` / `48px` / `80px` | `.gap-sm`, `.gap`, `.gap-lg`; `md` is the gap of `.cols`, `.rows`, `.stack` and `.row`; `lg` between `split`'s sides; `sm` between `grid`'s blocks and the footer's children |
 
-Inside what `Slide.fit` and the scales shrink (the body of a slide with `.fit` or a `.scale-*`, a
+Inside what `Slide(fit)` and the scales size (the body of a slide with `fit` or a `scale`, a
 block with a `.scale-*`), `--ar-title`, `--ar-gap-sm`, `-md`, `-lg` and `--ar-text-base` are
-declared again at the factor they shrink it by, from the slide's own value: whatever reads them
+declared again at the factor they size it by, from the slide's own value: whatever reads them
 there shrinks with the text, a heading, a gap, an `Agenda`, the CSS of your own layouts too
 ([When it does not fit](../guide/composition.md#when-it-does-not-fit)). Set them in a theme, at
 `:root` or on the slide; one set on the body or on that block is taken as given.
@@ -134,9 +132,9 @@ Sizes in `em` there are worked out on the slide, in the slide's text, before the
   what fit and the scales shrink, and the text of the element that uses it everywhere else (a
   `.text-lg` around a `.cols` widens its gap there, not inside a fitted body);
 - a layout's own sizes are always worked out on the slide, so one given in `em` is the slide's
-  text wherever it is drawn: a `statement`'s or a `quote`'s `size="3em"`, a `grid`'s
-  `icon-size`, `gap` and `text-size`, `split`'s `gap`, a `caption`'s `caption-size`, the
-  `cover`'s title size and `--ar-title-gap` (as the header has them), and `--ar-agenda-size`.
+  text wherever it is drawn: a `grid`'s `layout-icon-size="3em"`, `layout-gap` and
+  `layout-text-size`, `split`'s `layout-gap`, the `cover`'s title size and `--ar-title-gap` (as
+  the header has them), and `--ar-agenda-size`.
 
 ## Background, motion, addons
 
@@ -162,19 +160,19 @@ headings right after it, of another tag). The title looks the same whatever its 
 `h2` ([Titles](../guide/slides-and-layouts.md#titles)). A layout may set them for its slides or
 style its own title: the cover's and the section's take their size from their layout
 ([Layouts](#layouts)), the cover's is in the text colour, a section's title and subtitle in its
-text colour, a statement's is the statement.
+text colour; on a `full` slide the title is read, not drawn.
 
 | Token | Default | Meaning |
 |---|---|---|
 | `--ar-title-size` | 0.6x `--ar-title` | the title's font size, whatever its tag |
 | `--ar-title-color` | `--ar-accent` | the title's colour |
-| `--ar-title-align` | `match-parent` (as the slide's text) | `start`, `center`, `end`: the title's and its subtitle's |
+| `--ar-title-align` | `match-parent` (as the slide's text) | `start`, `center`, `end`: the title's and its subtitle's, on the slides that give no `align` (a slide's `align` sets it on that slide) |
 | `--ar-title-gap` | 0.6x the title's size | space under the header (the title and its subtitle), before the body; a length (em there is the slide's text size) |
 | `--ar-subtitle-size` | 0.45x `--ar-title` | the subtitle's font size |
 | `--ar-subtitle-color` | `--ar-muted` (on a section: its text colour) | the subtitle's colour |
 | `--ar-subtitle-gap` | `.2em` (of the subtitle) | space above the subtitle, under the title |
 | `--ar-header-height` | `auto` (as tall as the title) | a length: a header band, at least this tall, the title centred in it, `--ar-title-gap` under the band |
-| `--ar-body-align` | `start` | `start`, `center` or `end`: where the body sits (on one slide, the classes `.top`, `.center`, `.bottom` set it); anything else is `start` |
+| `--ar-body-align` | `start` | `start`, `center` or `end`: where the body sits, top to bottom (on one slide, its `align` sets it: [Placing the content](../guide/slides-and-layouts.md#placing-the-content)); anything else is `start` |
 | `--ar-list-gap` | `0` | space between list items |
 | `--ar-footer-height` | `88px` | the footer band, at the bottom of the slide, in its bottom padding (made at least this tall where the footer shows) |
 | `--ar-footer-size` | `24px` | footer text size |
@@ -235,10 +233,9 @@ The `.kicker` line above a title, and its looks: `line`, the default, `pill` and
 recolours them too. Its size,
 case, tracking and weight are a label's ([Labels](#labels)) unless set here; its colour is the
 accent. In the header of a `section`, whose background is the accent, the section sets its
-colour to its text colour (`currentColor`), as its title's: it is part of its header; in the
-header of an `overlay`, to the overlay's text colour (the accent may be faint on a picture). They
-set it on the header alone: a kicker further in (a card's, a side's) is in the accent, as on any
-slide. Change the header's for `.layout-section > .ar-header` or `.layout-overlay > .ar-header`
+colour to its text colour (`currentColor`), as its title's: it is part of its header. It sets
+it on the header alone: a kicker further in (a card's, a side's) is in the accent, as on any
+slide. Change the header's for `.layout-section > .ar-header`
 (a theme's `--ar-kicker-color` for `.layout-section` alone reaches the kickers in its cards, not
 its header's). A badge in
 the kicker (`p.kicker.kicker-plain: span.badge.success Shipped`, a pill of another tone) is drawn at
@@ -247,7 +244,7 @@ the kicker's size with the badge's tokens ([Cards and badges](#cards-and-badges)
 | Token | Default | Meaning |
 |---|---|---|
 | `--ar-kicker-size` | `--ar-label-size` (`.72em`, of the text around it: the slide's, in the header) | its font size |
-| `--ar-kicker-color` | `--ar-accent` (in the header of a section and of an overlay: their text colour) | its colour (`--ar-muted` for a quieter one) |
+| `--ar-kicker-color` | `--ar-accent` (in the header of a section: its text colour) | its colour (`--ar-muted` for a quieter one) |
 | `--ar-kicker-case` | `--ar-label-case` (`uppercase`) | its `text-transform`: `uppercase`, `none`, `capitalize` |
 | `--ar-kicker-tracking` | `--ar-label-tracking` (`.06em`) | its `letter-spacing` (a smaller one, `0`, reads better with `--ar-kicker-case: none`) |
 | `--ar-kicker-weight` | `--ar-label-weight` (`700`) | its weight |
@@ -275,8 +272,8 @@ A surface is what content sits on: a card (a `StatCard` too), a `Callout`, a tab
 end the right; on anything that is no surface, a `Stat` included, a rule draws nothing)
 ([modifiers](components.md#utility-classes)). A raised element is lifted, a shadow under it,
 and nothing else: it keeps the colour and the corners it has without it (`.elevated` adds no
-edge and rounds nothing), and it is drawn the same on any slide, a `section` or an `overlay`
-included (its fill, translucent, a tint of what is under it). Its shadow is its surface's own
+edge and rounds nothing), and it is drawn the same on any slide, a `section` included (its
+fill, translucent, a tint of what is under it). Its shadow is its surface's own
 token, else `--ar-elevation`; a table inside another surface (a card, a `Callout`, an
 `.elevated` block, another table) lies flat unless `.elevated` is on it. A rule is drawn inside the element's
 box, its rounded corners kept; its colour is its surface's own token, else `--ar-rule-color`,
@@ -305,69 +302,40 @@ them draws a band, and a plain `.rule` on the left.
 
 Each layout's CSS file (the library's `layouts/`, the project's `src/layouts`) reads tokens of its
 own, `--ar-layout-<layout>-<thing>`. Set them in a theme, in the project's CSS (as any token:
-`:root, [data-theme]`, above), or on one slide, where each is also an attribute of `Slide`, its
-`<thing>` (`Slide(layout="image-right" columns="3fr 2fr")`: [Layout parameters](../guide/slides-and-layouts.md#layout-parameters)).
-A `*-footer` token is the footer's CSS `display`: `none` hides it, `flex` shows it; a slide's
-`.no-footer` or `.with-footer` wins over it. Their defaults, and every colour and size a layout
+`:root, [data-theme]`, above), or on one slide, where each is also an attribute of `Slide`,
+`layout-<thing>` (`Slide(layout="image-right" layout-columns="3fr 2fr")`: [Layout parameters](../guide/slides-and-layouts.md#layout-parameters)).
+Whether a layout shows the deck's footer is its own CSS, no token; a slide's `footer` prop
+(`footer`, `:footer="false"`) wins over it. The tokens' defaults, and every colour and size a layout
 draws with, are the tokens above or proportions of them, never literals
-([Its values](../guide/slides-and-layouts.md#its-values)): a theme that changes `--ar-accent`,
-`--ar-title` or `--ar-on-image` changes the layouts with it.
-
-The `compare`, `quote`, `statement` and `caption` layouts are superseded by components, whose
-tokens are their own ([Compare](#compare), [Quote, Statement, Caption](#quote-statement-caption)):
-the `--ar-layout-compare-*`, `-quote-*`, `-statement-*` and `-caption-*` tokens below reach the
-layouts only.
+([Its values](../guide/slides-and-layouts.md#its-values)): a theme that changes `--ar-accent` or
+`--ar-title` changes the layouts with it. `full` has none: it places one thing on the whole
+canvas, and draws nothing.
 
 | Token | Attribute | Default | Meaning |
 |---|---|---|---|
-| `--ar-layout-cover-title-size` | `title-size` | 1.25x `--ar-title` | the cover's title size (its `h1`), and its `.bar`'s in proportion |
-| `--ar-layout-cover-bar` | `bar` | `--ar-accent` | the colour of its `.bar` |
-| `--ar-layout-cover-footer` | `footer` | `none` | the deck's footer on covers |
-| `--ar-layout-section-bg` | `bg` | `--ar-accent` | a section's background (the theme's `--ar-slide-bg-image` is drawn over it) |
-| `--ar-layout-section-fg` | `fg` | `--ar-accent-fg` | its own text: its title, the kicker in its header, its footer, the text straight on it, and a `.muted` line straight on it at 85 % (what is on it, a card or a badge, is drawn as on any slide) |
-| `--ar-layout-section-title-size` | `title-size` | 1.4x `--ar-title` | its title size (its `h1`) |
-| `--ar-layout-section-footer` | `footer` | `none` | the deck's footer on sections |
-| `--ar-layout-split-columns` | `columns` | `1fr 1fr` | the two sides' widths (the body's two children), left to right, as CSS grid columns |
-| `--ar-layout-split-gap` | `gap` | `--ar-gap-lg` | the space between them |
-| `--ar-layout-split-divider` | `divider` | `none` | a line between them, as a CSS border (`2px solid currentColor`) |
-| `--ar-layout-grid-columns` | `columns` | balanced by the count | blocks per row, whatever their count |
-| `--ar-layout-grid-rows` | `rows` | none | how many rows, whatever the count: a row holds the count divided by it, rounded up (up to 24 blocks; `columns` wins) |
-| `--ar-layout-grid-max-columns` | `max-columns` | `5` | the most blocks in a row: 13 and more wrap there, no balanced row is wider |
-| `--ar-layout-grid-gap` | `gap` | `--ar-gap-sm` (x .75 from 11 blocks, x .5 from 12, x .4 from 16) | the space between the blocks (the cards) |
-| `--ar-layout-grid-align` | `align` | `center` | a block's content: `center` or `start` |
-| `--ar-layout-grid-cards` | `cards` | `none` | each block's background, making it a card (a colour, a gradient) |
-| `--ar-layout-grid-icon-size` | `icon-size` | `3em` (`2em` from 9 blocks, `1.75em` from 11, `1.5em` from 12, `1.2em` from 16) | the size of a block's leading picture or icon |
-| `--ar-layout-grid-text-size` | `text-size` | `--ar-text-small` (x .9 from 11 blocks, x .82 from 12, x .72 from 16, the `h3` too) | the size of a block's text, its `p`; `1em` keeps the slide's (columns of text); given, it stays as given |
-| `--ar-layout-compare-look` | `look` | `columns` | how the options are drawn: `columns`, plain columns with a line between them (any other value too), or `panels`, each on a faint surface (the text colour at 6 %, corners `--ar-radius-lg`) |
-| `--ar-layout-compare-columns` | `columns` | one equal column per option | the options' widths, left to right, as CSS grid columns |
-| `--ar-layout-compare-gap` | `gap` | 1.5 times `--ar-gap-lg`, room for the marker on the line (`--ar-gap-lg` in `panels`) | the space between them, a length (not a percentage: the marker and the line, placed from an option, would read it as a share of the option's width) |
-| `--ar-layout-compare-divider` | `divider` | `.05em solid` the text colour at 22 % | in `columns`, the line between them, as a CSS border; `none` for none |
-| `--ar-layout-compare-align` | `align` | `center` | an option's content across: `center` (a list a block in the middle, its items at their start; a table or a card in its own alignment) or `start`; one option's own in its `style` |
-| `--ar-layout-compare-marker` | `marker` | `none` | a sign in a disc of one size between two options, centred on the gap and on the row of options, a CSS string, quotes written (`marker="'vs'"`; `'→'` an arrow, drawn in CSS; `marker="vs"` is no string: it draws nothing, and warns in development); one line, never wrapped: two or three letters |
-| `--ar-layout-compare-accent` | `accent` | `--ar-accent` | the marker's disc |
-| `--ar-layout-compare-accent-fg` | `accent-fg` | `--ar-accent-fg` | the marker's sign, on the disc |
-| `--ar-layout-compare-backdrop` | `backdrop` | `--ar-bg` | the ring that parts the marker from the line and the panels; over a `Background` picture, a colour of it, or `transparent` |
-| `--ar-layout-quote-size` | `size` | 0.8x `--ar-title` | the quote's size |
-| `--ar-layout-quote-mark` | `mark` | `'“'` | the decorative mark, a CSS string (quotes written: `mark="'«'"`) |
-| `--ar-layout-quote-mark-color` | `mark-color` | `--ar-accent` | its colour |
-| `--ar-layout-quote-align` | `align` | `center` | `center` or `start` |
-| `--ar-layout-statement-size` | `size` | 1.5x `--ar-title` | the statement's size |
-| `--ar-layout-statement-color` | `color` | `--ar-accent` | its colour |
-| `--ar-layout-statement-align` | `align` | `center` | `center` or `start` |
-| `--ar-layout-overlay-position` | `position` | `bottom-left` | where the text sits, its lines aligned to that side: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom` or `bottom-right` (any other value is the default) |
-| `--ar-layout-overlay-scrim` | `scrim` | `.6` | how dense the scrim (`--ar-scrim`) between the picture and the text is, `0` (none; `none` too) to `1`: darkest at the corner or side the text is at and fading away from it, an even veil for `center` |
-| `--ar-layout-overlay-color` | `color` | `--ar-on-image` | the text's colour, its title's and its footer's |
-| `--ar-layout-caption-caption-size` | `caption-size` | `--ar-text-small` | the caption's size |
-| `--ar-layout-caption-caption-align` | `caption-align` | `center` | the caption's alignment |
-| `--ar-layout-image-left-columns` / `--ar-layout-image-right-columns` | `columns` | `1fr 1fr` | the two sides' widths, left to right, as CSS grid columns (`3fr 2fr`, `1fr 720px`) |
-| `--ar-layout-image-left-inset` / `--ar-layout-image-right-inset` | `inset` | `0px` | padding around the picture in its zone |
-| `--ar-layout-image-left-footer` / `--ar-layout-image-right-footer` | `footer` | `flex` | the deck's footer on those slides, over the picture |
-| `--ar-layout-image-left-footer-bg` / `--ar-layout-image-right-footer-bg` | `footer-bg` | `none` | a backdrop under that footer (a colour, a gradient), to keep it legible over a photo |
+| `--ar-layout-cover-title-size` | `layout-title-size` | 1.25x `--ar-title` | the cover's title size (its `h1`), and its `.bar`'s in proportion |
+| `--ar-layout-cover-bar` | `layout-bar` | `--ar-accent` | the colour of its `.bar` |
+| `--ar-layout-section-bg` | `layout-bg` | `--ar-accent` | a section's background (the theme's `--ar-slide-bg-image` is drawn over it) |
+| `--ar-layout-section-fg` | `layout-fg` | `--ar-accent-fg` | its own text: its title, the kicker in its header, its footer, the text straight on it, and a `.muted` line straight on it at 85 % (what is on it, a card or a badge, is drawn as on any slide) |
+| `--ar-layout-section-title-size` | `layout-title-size` | 1.4x `--ar-title` | its title size (its `h1`) |
+| `--ar-layout-split-columns` | `layout-columns` | `1fr 1fr` | the two sides' widths (the body's two children), left to right, as CSS grid columns |
+| `--ar-layout-split-gap` | `layout-gap` | `--ar-gap-lg` | the space between them |
+| `--ar-layout-split-divider` | `layout-divider` | `none` | a line between them, as a CSS border (`2px solid currentColor`) |
+| `--ar-layout-grid-columns` | `layout-columns` | balanced by the count | blocks per row, whatever their count |
+| `--ar-layout-grid-rows` | `layout-rows` | none | how many rows, whatever the count: a row holds the count divided by it, rounded up (up to 24 blocks; `layout-columns` wins) |
+| `--ar-layout-grid-max-columns` | `layout-max-columns` | `5` | the most blocks in a row: 13 and more wrap there, no balanced row is wider |
+| `--ar-layout-grid-gap` | `layout-gap` | `--ar-gap-sm` (x .75 from 11 blocks, x .5 from 12, x .4 from 16) | the space between the blocks |
+| `--ar-layout-grid-align` | `layout-align` | `center` | a block's content: `center` or `start` (where the rows sit is the slide's `align`) |
+| `--ar-layout-grid-icon-size` | `layout-icon-size` | `3em` (`2em` from 9 blocks, `1.75em` from 11, `1.5em` from 12, `1.2em` from 16) | the size of a block's leading picture or icon |
+| `--ar-layout-grid-text-size` | `layout-text-size` | `--ar-text-small` (x .9 from 11 blocks, x .82 from 12, x .72 from 16, the `h3` too) | the size of a block's text, its `p`; `1em` keeps the slide's (columns of text); given, it stays as given |
+| `--ar-layout-image-left-columns` / `--ar-layout-image-right-columns` | `layout-columns` | `1fr 1fr` | the two sides' widths, left to right, as CSS grid columns (`3fr 2fr`, `1fr 720px`) |
+| `--ar-layout-image-left-inset` / `--ar-layout-image-right-inset` | `layout-inset` | `0px` | padding around the picture in its zone |
+| `--ar-layout-image-left-footer-bg` / `--ar-layout-image-right-footer-bg` | `layout-footer-bg` | `none` | a backdrop under the deck's footer, drawn over the picture (a colour, a gradient), to keep it legible over a photo |
 
 ```css
 [data-theme="venue"] {
   --ar-layout-section-bg: #0b3d2e;
-  --ar-layout-image-right-footer-bg: linear-gradient(transparent, color-mix(in srgb, var(--ar-scrim) 45%, transparent));
+  --ar-layout-image-right-footer-bg: linear-gradient(transparent, color-mix(in srgb, var(--ar-bg) 70%, transparent));
 }
 ```
 
@@ -398,7 +366,7 @@ layouts only.
 The look of [`Timeline`](components.md#timeline) and [`Process`](components.md#process)
 ([Timelines and processes](../guide/composition.md#timelines-and-processes)). Their sizes are in
 `em` of the list's text (worked out on the list, so the items, their text a size down, share
-them): `Slide.fit`, the scales and a `.text-*` class on the list shrink or grow them with it. A
+them): `Slide(fit)`, the scales and a `.text-*` class on the list shrink or grow them with it. A
 timeline's line, the muted text of what is still to come and its faint arrows are tints of the
 text colour (`currentColor`, `--ar-muted`), so they read on any background. They are drawn the
 same on every slide, a `section` included, in the theme's colours, its muted one too: on one
@@ -447,8 +415,8 @@ the palette's success and danger tones (`--ar-success-color`, `--ar-danger-color
 [Palette](#palette)), the same pair a success or danger badge, a `Stat`'s delta and a table's marks
 use: by default a colour mixed with the text colour (`currentColor`, where the mark is drawn), so
 the same green or red is darker on a light slide and lighter on a dark one. They are the same on
-every slide, a `section` and an `overlay` included (change them for `.layout-section` or
-`.layout-overlay`, as `--ar-title-color`). Set them in a theme, at the project's `:root`, on one
+every slide, a `section` included (change them for `.layout-section`, as `--ar-title-color`).
+Set them in a theme, at the project's `:root`, on one
 slide, or on the list.
 
 | Token | Default | Meaning |
@@ -474,7 +442,7 @@ state, whatever these say.
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-agenda-size` | 0.65x `--ar-title` | the rows' size: a length (px, `em`: the slide's text, or from the title's tokens), which `Slide.fit` and the scales shrink with the rest of the body; read from the slide (a theme, `:root`, the `Slide`), not from the `Agenda` itself |
+| `--ar-agenda-size` | 0.65x `--ar-title` | the rows' size: a length (px, `em`: the slide's text, or from the title's tokens), which `Slide(fit)` and the scales shrink with the rest of the body; read from the slide (a theme, `:root`, the `Slide`), not from the `Agenda` itself |
 | `--ar-agenda-gap` | `.35em` | the space between rows |
 | `--ar-agenda-number-color` | `--ar-accent` | the numbers' colour |
 | `--ar-agenda-done-color` / `-number-color` / `-opacity` / `-weight` | `--ar-muted` at 80 % / its colour / `1` / `400` | a part already given (`ar-agenda-done`): dimmed by its colour, at least 3:1 on every built-in theme |
@@ -502,12 +470,12 @@ state, whatever these say.
 
 The look of the [utility classes](components.md#utility-classes) `.card` and `.badge`
 ([Cards and badges](../guide/composition.md#cards-and-badges)). A card's padding and a badge's
-sizes are in `em`, of the card's text and of the badge's, so `Slide.fit` and the scales shrink them
+sizes are in `em`, of the card's text and of the badge's, so `Slide(fit)` and the scales shrink them
 with it; a card's edge, corners and shadow are lengths (px, as a table's rules), which stay. Their
 fills and edges are tints of the text colour (`currentColor`) or of a tone ([Palette](#palette)),
 translucent, so they read on any background, a section's or a picture's too. They are drawn the
 same on every slide, a `section` included: an accent card or badge on a section whose background
-is the accent is the deck's call (another tone, or a `bg` of the slide's own). A card's shadow is
+is the accent is the deck's call (another tone, or a `layout-bg` of the slide's own). A card's shadow is
 `--ar-card-elevation`, else `--ar-elevation` ([Elevation and rules](#elevation-and-rules)).
 
 | Token | Default | Meaning |
@@ -557,7 +525,7 @@ them for one badge; a value of your own goes in the card's `style`
 [`Stat`](components.md#stat)'s look, in any slide, and [`StatCard`](components.md#statcard)'s.
 Set them in a theme, at the project's `:root`, on one slide, on a block around some Stats, or on
 one Stat, in its `style` (`Stat(style="--ar-stat-size: 4em")`). Its sizes are in `em`, of the
-Stat's text, so a `.text-*` class on it, `Slide.fit` and the scales size it whole; a length in px
+Stat's text, so a `.text-*` class on it, `Slide(fit)` and the scales size it whole; a length in px
 stays as given. `--ar-stat-delta-size` is the one that is no length: a plain number (a length there
 is ignored, and the delta keeps the label's size). It is drawn the same on every slide, a
 `section` included (change them for `.layout-section`, as `--ar-title-color`).
@@ -621,7 +589,7 @@ is its tone's tint, or, where its colour is set (`--ar-callout-<type>-color`), t
 12 %: a tip given a brand's purple is on a purple tint (`--ar-callout-tint`, set, wins over
 both). The five types are GitHub's alerts, and their colours the palette's tones
 ([Palette](#palette)): `note` the info tone, `tip` success, `important` the accent, `warning`
-warning, `caution` danger. Its sizes are in `em`, of its text, so `Slide.fit`, the scales and a
+warning, `caution` danger. Its sizes are in `em`, of its text, so `Slide(fit)`, the scales and a
 `.text-*` class on it size it whole; a length in px stays as given. It is raised as a card is
 ([Elevation and rules](#elevation-and-rules)): `--ar-callout-elevation`, else `--ar-elevation`;
 `none` on it or around it lays it flat. It is drawn the same on every slide, a `section` included, its tint translucent,
@@ -657,7 +625,7 @@ too (its icon needs 3:1).
 [`Quote`](components.md#quote), [`Statement`](components.md#statement) and
 [`Caption`](components.md#caption), in any slide. Set them in a theme, at the project's `:root`,
 on one slide, or on the component in its `style`. The sizes from `--ar-title` are parts of the
-title's token, so `Slide.fit` and the scales shrink them as they shrink the title.
+title's token, so `Slide(fit)` and the scales shrink them as they shrink the title.
 
 | Token | Default | Meaning |
 |---|---|---|

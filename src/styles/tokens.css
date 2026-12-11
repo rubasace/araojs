@@ -56,9 +56,6 @@
   --ar-accent-fg: #fff;              /* text on the accent, the accent tone's on-colour: a solid
                                         accent badge's words, a process's numbers, compare's
                                         marker, a section's text (layouts/section.css) */
-  --ar-on-image: #fff;               /* text over a picture (overlay slides, layouts/overlay.css) */
-  --ar-scrim: #000;                  /* the shade laid over a picture to keep the text on it legible
-                                        (overlay's scrim: its strength is the layout's) */
   --ar-letterbox: #1b2a3a;           /* around the canvas when the window shape differs */
   --ar-font-sans: "Gelasio", Georgia, serif;   /* Gelasio: Georgia's metrics, fetched by the build
                                                   (vite/fonts.js); Georgia never is */
@@ -130,10 +127,10 @@
   --ar-slide-bg-opacity: 1;
 
   /* ---- slide zones (Slide.vue) ---- */
-  --ar-body-align: start;            /* the body's place: start | center | end (classes top, center,
-                                        bottom set it on one slide) */
+  --ar-body-align: start;            /* the body's place, top to bottom: start | center | end (a
+                                        slide's align prop sets it on one slide: Slide.vue) */
   --ar-header-height: auto;          /* a length: the header is a band that tall (read by script too) */
-  --ar-title-align: match-parent;    /* the slide title and subtitle: start | center | end */
+  --ar-title-align: match-parent;    /* the slide title and subtitle: start | center | end (a slide's align sets it on that slide) */
   /* --ar-title-size, --ar-title-color, --ar-title-gap: below (their defaults are other tokens) */
   --ar-subtitle-gap: .2em;           /* above the subtitle, under the title (em: its own size) */
   /* --ar-subtitle-size, --ar-subtitle-color: below */
@@ -159,7 +156,7 @@
 
   /* ---- timelines and processes (Timeline.vue, Process.vue) ---- */
   --ar-timeline-dot-size: .55em;     /* a timeline's dots (em: of the list's text, as every size
-                                        below, so Slide.fit and the scales shrink them with it) */
+                                        below, so Slide(fit) and the scales shrink them with it) */
   --ar-timeline-gap: .8em;           /* between its items: down a vertical one, across a
                                         horizontal one */
   --ar-timeline-line: color-mix(in srgb, currentColor 25%, transparent);
@@ -219,7 +216,7 @@
 
   /* ---- key figures (Stat.vue, StatCard.vue) ---- */
   --ar-stat-size: 2.6em;             /* the figure's size (em: of the Stat's text, so a text-* class
-                                        on it, Slide.fit and the scales size it with the rest) */
+                                        on it, Slide(fit) and the scales size it with the rest) */
   --ar-stat-value-color: currentColor;   /* the figure's colour */
   --ar-stat-label-color: currentColor;   /* the label's, under it */
   --ar-stat-delta-size: 1;           /* the delta's size, a ratio of the label's (a number: 1 the
@@ -237,7 +234,7 @@
 
   /* ---- callouts (Callout.vue): a boxed note, one tone per type ---- */
   --ar-callout-pad: .55em;           /* its padding, a length: at its top and bottom; at its sides
-                                        .25em more (em: of its text, so Slide.fit, the scales and a
+                                        .25em more (em: of its text, so Slide(fit), the scales and a
                                         text-* class on it size it with the rest) */
   --ar-callout-icon-align: center;   /* its icon beside its content: center, in the middle of its
                                         height; start, on its first line */
@@ -471,17 +468,15 @@
   /* the radius steps, made of the theme's --ar-radius: every component reads one, never a
      multiple of its own (a theme sets --ar-radius, and a step where its look asks):
        --ar-radius-sm   half of it: the marker behind .highlight text
-       --ar-radius-md   --ar-radius itself: a Callout, Img rounded, the missing picture, grid's
-                        cards
-       --ar-radius-lg   twice it: a card (a StatCard too), a table, a code window (Snippet),
-                        compare's panels
+       --ar-radius-md   --ar-radius itself: a Callout, Img rounded, the missing picture
+       --ar-radius-lg   twice it: a card (a StatCard too), a table, a code window (Snippet)
      (--ar-radius-pill, what is always round, a badge too, is at the root: its default is no
      other token.)
-     Corners inside corners: a surface (a card, a Callout, compare's panel) gives what is inside it the corners left inside
+     Corners inside corners: a surface (a card, a Callout) gives what is inside it the corners left inside
      it: its corners less its padding, never less than half its corners (a step down: a card's
      large step gives the middle one), worked out on it (in its em) and set on its children as
-     --_ar-radius-in, which their content inherits (utilities.css, Cards; Callout.vue;
-     layouts/compare.css). Not declared here:
+     --_ar-radius-in, which their content inherits (utilities.css, Cards; Callout.vue). Not
+     declared here:
      declared on every element, it would reach no further than the children. What is rounded
      inside a surface (a card, a Callout, a table) takes the smaller of its own corners and those, so that
      the two run alike, the inner a padding inside the outer. Not what is round (a badge, the
@@ -530,8 +525,8 @@
   --_ar-subtitle-size: var(--ar-subtitle-size, calc(var(--ar-title) * .45));
   --_ar-subtitle-color: var(--ar-subtitle-color, var(--ar-muted));
   /* the kicker (modifiers/kicker.css): a label, its size, case, tracking and weight the label's,
-     its colour the accent (in the header of a section and of an overlay, the slide's text colour,
-     as the title's: their layouts); its pill (the pill look) its colour's tint, its colour at
+     its colour the accent (in the header of a section, the slide's text colour, as the title's:
+     its layout); its pill (the pill look) its colour's tint, its colour at
      12 % (as the palette's tints), and round, the pill step */
   --_ar-kicker-size: var(--ar-kicker-size, var(--ar-label-size));
   --_ar-kicker-case: var(--ar-kicker-case, var(--ar-label-case));
@@ -657,7 +652,7 @@
 }
 /* Quote (Quote.vue):
      --ar-quote-size          the quote's size: 0.8x --ar-title (from the title's token, so
-                              Slide.fit and the scales shrink it as they shrink the title's)
+                              Slide(fit) and the scales shrink it as they shrink the title's)
      --ar-quote-mark-color    its decorative mark: --ar-accent
      --ar-quote-author-color  its author, under it: --ar-muted
    Statement (Statement.vue):

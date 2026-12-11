@@ -1,6 +1,6 @@
 <!-- A quotation, big, opened by a large decorative mark, its author under it, small and muted. A
      block, in any layout; a quote that is the slide is a centred slide with a Quote in it:
-       Slide.center
+       Slide(align="center")
          Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
      Its content is the default slot: the quote's words (a sentence, or paragraphs). Its props:
        author   who said it, under the quote, after a dash (none by default)
@@ -9,7 +9,7 @@
      A figure: the quote a blockquote, its author the figure's figcaption, so a screen reader reads
      the quote and then who said it. The mark is drawn (aria-hidden: a screen reader reads the words
      alone). Its alignment is the block's it is in: centred in a centred slide, at the start
-     elsewhere; the quote at most 24em of its own text wide. Sizes from the title's token: Slide.fit
+     elsewhere; the quote at most 24em of its own text wide. Sizes from the title's token: Slide(fit)
      and the scales shrink it as they shrink the title. The same on any slide. -->
 <template>
   <figure class="ar-quote">

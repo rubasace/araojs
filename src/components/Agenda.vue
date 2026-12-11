@@ -1,6 +1,7 @@
 <!-- The talk's agenda: an ordered list of the titles of the deck's section slides
-     (Slide(layout="section")), in their order, written once and kept up to date by the deck, in
-     big numbered rows. It goes in any slide, typically one of the default layout:
+     (Slide(kind="section"), whatever their layout; a Slide(layout="section") with no kind only
+     looks like one, and is not listed), in their order, written once and kept up to date by the
+     deck, in big numbered rows. It goes in any slide, typically one of the default layout:
        Slide
          h2 Agenda
          Agenda
@@ -87,7 +88,7 @@ const named = (list: readonly DeckSlide[], current: number | string | undefined)
 }
 
 type State = 'done' | 'current' | 'upcoming'
-const list = computed(() => deck.slides.value.filter((s) => s.layout === 'section'))
+const list = computed(() => deck.slides.value.filter((s) => s.kind === 'section'))
 // current="false" / :current="false": no part highlighted as current
 const noCurrent = computed(() => props.current === false || props.current === 'false')
 const forced = computed(() => (noCurrent.value ? -1 : named(list.value, props.current as number | string | undefined)))
@@ -107,7 +108,7 @@ const sections = computed(() => {
 onMounted(async () => {
   if (!import.meta.env.DEV || !inSlide || deck.role === 'preview' || deck.role === 'thumbnail') return
   if (!list.value.length) {
-    console.warn('[arao] Agenda lists the deck\'s section slides, Slide(layout="section"), and the deck has none: it is empty')
+    console.warn('[arao] Agenda lists the deck\'s section slides, Slide(kind="section"), and the deck has none: it is empty')
     return
   }
   await nextTick()
@@ -163,7 +164,7 @@ onMounted(async () => {
    are under .ar-slide, (0,2,1) for the list: a rule for every list of a slide (.ar-slide ol,
    (0,1,1)) leaves the agenda as it is, but one as specific loaded after this file wins over it,
    a layout's, a theme's or the project's (.layout-x .ar-body ol, .ar-slide .ar-agenda).
-   Its size is a token, a part of --ar-title, not of the body's text; Slide.fit and the scales
+   Its size is a token, a part of --ar-title, not of the body's text; Slide(fit) and the scales
    shrink it all the same, as they shrink everything inside (styles/utilities.css): it is worked
    out on the slide, at full size, as the slide has --ar-title (--_ar-agenda-size, registered, so
    em is the slide's text too), and drawn times their factor, --_ar-zoom. Worked out inside the

@@ -10,16 +10,14 @@ Arao turns a Vue single-file component into a slide deck: `Deck` → `Slide` →
 Arao way and how to check them.
 
 **Version:** this skill describes araojs 0.5.0 or later (theme sources, fetched web fonts,
-`src/shortcuts.ts`, `Background`, layouts as CSS files, `Slide` with `layout` as its only prop and
-its layout's tokens as attributes, self-documented layouts and `arao layouts`, utility classes
-instead of `Cols`, `Rows`, `Grid` and `Center`, overflow warnings in dev and in the export,
-`Slide.fit` and `.scale-*`). The visual components (the table classes, cards, badges, `Stat`,
-`StatCard`, `Callout`, `Timeline` and `Process`, `Compare`, `Quote`, `Statement`, `Caption`, the
-kicker), `meridian` as
-the default theme and the layout lint need an araojs newer than 0.5.0.
-With an older araojs in the project, upgrade it (`npm install araojs@latest`, then fix the deck:
-[troubleshooting.md](references/troubleshooting.md#decks-written-for-an-older-arao)) or check its
-own `node_modules/araojs/docs/`.
+`src/shortcuts.ts`, `Background`, layouts as CSS files, self-documented layouts and `arao layouts`,
+the utility classes, overflow warnings in dev and in the export, `.scale-*`). `Slide`'s props
+`kind`, `align`, `footer`, `fit` and `scale`, a layout's parameters written `layout-<thing>`, the
+`full` layout, the visual components (the table classes, cards, badges, `Stat`, `StatCard`,
+`Callout`, `Timeline` and `Process`, `Compare`, `Quote`, `Statement`, `Caption`, the kicker),
+`meridian` as the default theme and the layout lint need an araojs newer than 0.5.0. With an older
+araojs in the project, upgrade it (`npm install araojs@latest`) or read its own
+`node_modules/araojs/docs/`.
 
 The full manual ships with the package: in a slides project it is under
 `node_modules/araojs/docs/` (guides in `guide/`, every prop and token in `reference/`), and online
@@ -42,12 +40,13 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
 
 - A deck is one file, `src/decks/<Name>.vue`, opened at `/<name>` (case-insensitive). How it
   shows is the query (`?presenter`, `?theme=acme`, `?export`), where it stands is the hash
-  (`#/5/2` = slide 5, step 2). `/` lists the project's decks, each with its cover drawn in a card.
+  (`#/5/2` = slide 5, step 2). `/` lists the project's decks, each with its cover drawn in a card
+  (its first `Slide(kind="cover")`, else its first slide).
 - **Templates are Pug or HTML.** `<template lang="pug">` is recommended (shorter; every recipe
   uses it). Plain HTML works the same, with the same components, props, slots and directives.
-  Translate tag by tag: `Slide(layout="cover")` → `<Slide layout="cover">…</Slide>`,
-  `p.muted Text` → `<p class="muted">Text</p>`, `Slide.center` → `<Slide class="center">`,
-  `template(#image)` → `<template #image>`.
+  Translate tag by tag: `Slide(kind="cover")` → `<Slide kind="cover">…</Slide>`,
+  `p.muted Text` → `<p class="muted">Text</p>`, `Slide(fit :footer="false")` →
+  `<Slide fit :footer="false">`, `template(#image)` → `<template #image>`.
 - Structure: `Deck` → `Slide` → content. Addons (`ProgressBar`, `SlideNumber`) sit inside `Deck`,
   outside slides. Slide order = template order.
 - **Fixed canvas**, 1920x1080 px by default (`Deck(:width :height)`), scaled as a whole. Every
@@ -63,11 +62,18 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
   block of `grid`).
 - **A layout is a CSS file.** `Slide(layout="x")` gives the slide the class `layout-x`; the
   library's layouts (`npx arao layouts` lists them) and the project's `src/layouts/<name>.css`
-  style it. `layout` is `Slide`'s only prop; the layout's tokens
-  (`--ar-layout-<name>-<thing>`) are attributes of its slides, `<thing>`; its zones are the named
-  templates it places; the rest is classes, tokens and `Background`. Each file starts with a doc
-  block saying all that, the HTML it reads (its semantic form, and the plain one it tolerates),
-  which `npx arao layouts` prints: read it before using a layout.
+  style it. A layout only places things: what is drawn is the components' and the theme's.
+  **Kind says what the slide is, layout says how it looks.** `Slide(kind="cover")` is the deck's
+  cover, `Slide(kind="section")` starts a section (an `Agenda` lists those), `Slide(kind="end")`
+  closes the deck; each kind draws with its layout (cover and end the `cover` layout, section the
+  `section` one) unless the slide names another: `Slide(kind="section" layout="full")` still
+  starts a section, and a `Slide(layout="section")` with no kind is only the look.
+  `Slide`'s own props are `kind`, `layout`, `align` (where its content sits), `footer`, `fit` and
+  `scale`; the layout's tokens (`--ar-layout-<name>-<thing>`) are attributes of its slides, prefixed
+  `layout-` (`layout-columns`, `layout-bar`); its zones are the named templates it places; the
+  rest is classes, tokens and `Background`. Each file starts with a doc block saying all that,
+  the HTML it reads (its semantic form, and the plain one it tolerates), which `npx arao layouts`
+  prints: read it before using a layout.
 - Look comes from the theme (`--ar-*` tokens). Every token has a default; a theme changes some.
   A deck that lists no theme wears `meridian`; `base` is the defaults alone (no built-in theme
   is named `default`).
@@ -87,17 +93,22 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
 ## Rules
 
 Do:
+- Say what a slide is with its `kind`: the opening slide `Slide(kind="cover")`, each section's
+  divider `Slide(kind="section")`, the closing slide `Slide(kind="end")`; every other slide has
+  none. A `layout` changes only how it looks.
 - Arrange the slide with a `layout` (the library's: `cover`, `section`, `split`, `grid`,
-  `overlay`, `image-left`, `image-right`; each's HTML and parameters: `npx arao layouts`): two
-  sides are `split`, blocks in rows (features, pillars, logos, cards) are `grid`, columns of text
-  `Slide.top(layout="grid" align="start" text-size="1em")`. Options to choose between, a quote, a
-  statement and a captioned picture are components in any layout (`Compare`, `Quote`,
-  `Statement`, `Caption`), not the `compare`, `quote`, `statement` and `caption` layouts they
-  supersede. Tune a layout on one slide with its parameters, attributes named after
-  its tokens: `Slide(layout="image-right" columns="3fr 2fr")`, `Slide(layout="split" columns="2fr 1fr")`,
-  `Slide(layout="grid" columns="4" cards="…")`, `Slide(layout="cover" bar="gold")` (each layout's:
-  `npx arao layouts`). Another layout's attribute does nothing (and fails `vue-tsc` with
-  `strictTemplates`).
+  `image-left`, `image-right`, `full`; each's HTML and parameters: `npx arao layouts`): two
+  sides are `split`, blocks in rows (features, pillars, logos) are `grid`, columns of text
+  `Slide(layout="grid" align="top-start" layout-align="start" layout-text-size="1em")`, one
+  picture, video or page of your own over the whole canvas `full` (no padding, no footer; its
+  heading names the slide and is not drawn). Options to choose between, a quote, a statement and
+  a captioned picture are components in any layout (`Compare`, `Quote`, `Statement`, `Caption`);
+  text over a picture is any layout with a `Background`. Tune a layout on one slide with its
+  parameters, attributes named `layout-` and its token's `<thing>`:
+  `Slide(layout="image-right" layout-columns="3fr 2fr")`,
+  `Slide(layout="split" layout-columns="2fr 1fr")`, `Slide(layout="grid" layout-columns="4")`,
+  `Slide(kind="cover" layout-bar="gold")` (each layout's: `npx arao layouts`). Another layout's
+  attribute does nothing (and fails `vue-tsc` with `strictTemplates`).
 - Arrange inside a block with the utility classes, on an element of yours (a layout lays out its
   own blocks): `.row` for an icon or a picture beside its text (`.grow` on the text), `.cols` /
   `.cols-2…4` for columns (uneven: `.cols(style="--ar-cols: 2fr 1fr")`), `.stack` for a column with
@@ -110,8 +121,8 @@ Do:
 - Give a slide only its layout's zones as named templates (`template(#image)` on `image-*`;
   `#title` on any): another name is not placed, and fails `vue-tsc`. The other layouts read the
   body's children: `split`'s two sides, `grid`'s blocks, each a `div`.
-- The talk's agenda: a `Slide` (no layout) with `h2` and `Agenda`, which lists the `section`
-  slides' titles in big numbered rows, marked done / current / upcoming from where it is: current
+- The talk's agenda: a `Slide` (no layout) with `h2` and `Agenda`, which lists the titles of the
+  slides of kind `section` (never by layout) in big numbered rows, marked done / current / upcoming from where it is: current
   is the last section slide at or before it, so on the opening slides none is (all upcoming), and
   after section 2 it reads done, current, upcoming (its look is its own, tuned by
   `--ar-agenda-*` tokens). `Agenda(:current="2")` or `Agenda(current="<title>")` forces the
@@ -125,18 +136,28 @@ Do:
   the capitals are its style. Anything else before
   the heading (a plain `p`, two kickers) makes it all body: use `template(#title)` for a richer
   header.
-- Let the body start at the top (the default, the same height on every slide) or place it with a
-  class on the slide: `Slide.center` (both ways, text centred), `Slide.middle` (top to bottom
-  only), `Slide.bottom`. The same classes on a block place its content inside it.
+- Let the body start at the top (the default, the same height on every slide) or place the
+  slide's content with `align`, one of nine points: `top-start`, `top`, `top-end`, `start`,
+  `center`, `end`, `bottom-start`, `bottom`, `bottom-end`. Its first word is top to bottom (`top`,
+  `bottom`; none: the middle), its last across (`start`, `end`; none: the centre):
+  `Slide(align="center")` is the middle both ways, its text centred; `align="start"` the middle
+  top to bottom, at the start; `align="bottom-start"` the bottom. Across, it aligns the slide's
+  text, its title's too, and moves what a layout places as one group (`cover`, `section`) or in
+  rows (`grid`); a block keeps its width. Without it, the layout's placement (a cover's and a
+  section's content are already in the middle). Inside a block, the classes `.top` / `.middle` /
+  `.bottom` / `.center` place its content.
 - Put what goes on every slide (event, company, slide number) in `Deck`'s `template(#footer)`.
-  Covers and sections hide it; `Slide.no-footer` / `Slide.with-footer` change that for one slide.
+  Covers, sections and `full` hide it; `Slide(:footer="false")` hides it on one slide,
+  `Slide(footer)` shows it, whatever the layout says.
 - A picture behind a slide: `Background(src="city.jpg" opacity="0.3")` inside it (`position`,
-  `blur`, `fit` too; or content instead of `src`: a video, a tint). A plain colour or gradient is
-  CSS on the slide: `Slide(style="background: #1d2b4a")`.
+  `blur`, `fit` too; or content instead of `src`: a video, a tint). Text over a picture is that,
+  in any layout: the text keeps the slide's colours, so fade (`opacity`) or soften (`blur`) the
+  picture until it reads. A plain colour or gradient is CSS on the slide:
+  `Slide(style="background: #1d2b4a")`.
 - A look one talk repeats that no library layout gives is a layout: `src/layouts/<name>.css`,
-  tokens named `--ar-layout-<name>-<thing>`, each one an attribute of its slides; never a
-  `<thing>` a slide has as an attribute already (`title`, `id`, `hidden`…: use `title-size`).
-  It must start with its doc block: a line saying what it is for, `@example` (a slide of it, in
+  tokens named `--ar-layout-<name>-<thing>`, each one an attribute of its slides,
+  `layout-<thing>` (a `<thing>` in lower-case kebab-case: another is no attribute, and Vite says
+  so). It must start with its doc block: a line saying what it is for, `@example` (a slide of it, in
   Pug), `@zone <name> <description>` per named template it places, `@param <thing> <description>`
   per token (`@param <thing> {a|b|c} <description>` for one that takes only those words,
   `{0..1}` for a range of numbers). Its colours and sizes are tokens, never literals: colours
@@ -150,10 +171,12 @@ Do:
   wider than its box), with what overflows, by how many px and the fix; the dev server says the
   same as a console warning (`[arao] overflow: …`), which `check-deck.mjs` reports. **Read those
   lines after every export and fix each slide** before calling the deck done: fewer blocks or
-  less text first (one idea per slide), else `Slide.fit` (its body shrinks just enough, down to
-  60%: the text and everything inside, headings, gaps, an `Agenda`, a layout's sizes, icons) or a
-  fixed step down, `.scale-90` / `.scale-80` / `.scale-70`, on the slide or on one block. A
-  warning that `fit` stayed at 60% means split the slide. Not done until the export
+  less text first (one idea per slide), else `Slide(fit)` (its body shrinks just enough, down to
+  60%: the text and everything inside, headings, gaps, an `Agenda`, a layout's sizes, icons), a
+  fixed size for its body, `Slide(scale="80")` (any percentage; `120` enlarges a sparse one; a
+  scale is no fit: what does not fit at it still warns), or `.scale-90` / `.scale-80` /
+  `.scale-70` on one block. A warning that `Slide(fit)` stayed at 60% means split the slide. Not
+  done until the export
   says nothing about overflow (`--strict` makes it fail instead). A decoration meant to reach
   past its box: `position: absolute`, or `data-ar-bleed` on it.
 - Read the layout warnings too (`[arao] layout: …` in dev and in `check-deck.mjs`, "slides have
@@ -180,18 +203,14 @@ Do:
 Don't:
 - Don't write ad-hoc layout CSS (flex/grid wrappers, margins to position things) when a layout,
   a utility class or a parameter does it: no `display: flex` wrapper for an icon and its text
-  (`.row`), no `margin: auto` or `.ar-slide > …` selectors to centre a body (`Slide.center` does
-  it), no footer drawn in a background image (`#footer` does it). A look that needs real CSS and
+  (`.row`), no `margin: auto` or `.ar-slide > …` selectors to centre a body
+  (`Slide(align="center")` does it), no footer drawn in a background image (`#footer` does it). A look that needs real CSS and
   repeats is a layout file, not deck CSS.
-- Don't write `Cols`, `Rows`, `Grid` or `Center`: they are gone (Vue warns "Failed to resolve
-  component"; `check-deck.mjs` names the replacement). Whole-slide columns are `split` or `grid`;
-  inside a block, `.cols`, `.cols-3`, `.stack`, `.center.grow`
-  ([troubleshooting.md](references/troubleshooting.md#decks-written-for-an-older-arao)).
-- Don't use the props older Arao had on `Slide` (`title`, `align`, `footer`, `ratio`, `bg`,
-  `bg-*`) or `template(#background)`: they do nothing now, silently (where the layout has a
-  token of that name, `footer` on `cover`, `bg` on `section`, the attribute is that token now: a
-  CSS value, `footer="flex"`, `bg="#0b3d2e"`)
-  ([troubleshooting.md](references/troubleshooting.md#decks-written-for-an-older-arao)).
+- Don't build columns out of wrapper components: whole-slide columns are `split` or `grid`;
+  inside a block, `.cols`, `.cols-3`, `.stack`, `.center.grow`.
+- Don't start a section with `Slide(layout="section")` alone: that is only its look. A slide
+  that starts a section is `Slide(kind="section")`, or no `Agenda` lists it (`check-deck.mjs`
+  hints it).
 - Don't hard-code colours or fonts in a deck: use tokens (`color: var(--ar-accent)`,
   `color-mix(in srgb, var(--ar-fg) 8%, var(--ar-bg))`). A venue's look is a new theme.
 - Don't use `vw`, `vh`, `%` font sizes or media queries inside slides: the canvas keeps its size.
@@ -216,7 +235,7 @@ a colour or type where no token reaches, never a size or a place): another look 
 | one to four key figures | `Stat(value="120" unit="ms" label="p95" delta="−42 ms" good="down")` in `.cols-3`; on a card `StatCard` |
 | options to choose between; a before and an after | `Compare(marker="vs")`, a `CompareOption` per option (`marker="→"` for before and after) |
 | milestones; the steps of a method | `Timeline` of `TimelineItem(label="Q1")` (`direction="horizontal"`); `Process` of `ProcessStep(title="Build")` (chevrons); `current="2"`, or `v-step` on the items (the last shown is current) |
-| a quote; one figure or phrase as the slide; a picture and its caption | `Slide.center` + `Quote(author="…")`; `Slide.center` + `Statement(value="90 %")`; `Caption(file="…" alt="…") Its caption` |
+| a quote; one figure or phrase as the slide; a picture and its caption | `Slide(align="center")` + `Quote(author="…")`; `Slide(align="center")` + `Statement(value="90 %")`; `Caption(file="…" alt="…") Its caption` |
 | the one message the slide lands | `Callout(type="important" title="Takeaway")`: `note`, `tip`, `important`, `warning`, `caution` (GitHub's alerts) |
 | for and against | `ul.pros`, `ul.cons` |
 | a label on a thing | `span.badge`: tone `.neutral` / `.accent` / `.info` / `.success` / `.warning` / `.danger`, style `.solid` / `.outlined`, `.dot`, `.pin` on a card's edge |
@@ -240,7 +259,7 @@ a colour or type where no token reaches, never a size or a place): another look 
   `:highlights='{ "2-3": 2 }'` (JSON in single quotes). Text props stay plain:
   `columns="2fr 1fr"`, `opacity="0.25"`, `file="App.java"`, `Icon(size="64")`.
 - **Slides start at the top.** The body sits right under the title, never centred unless asked
-  (`Slide.center`). A short slide that looks empty: centre it, or give it more to say.
+  (`Slide(align="center")`). A short slide that looks empty: centre it, or give it more to say.
 - **`Img` has no size of its own**: it fills the box its container gives it. Fixed size: a class
   with both sizes (`.avatar { flex: none; width: 320px; height: 320px; }`).
 - **Icon names must be written out in the source** (`lucide:rocket` in a template or in data).
@@ -254,12 +273,12 @@ More, with the fix for each: [references/troubleshooting.md](references/troubles
 |---|---|
 | [project-setup.md](references/project-setup.md) | creating a slides project, its folders and files |
 | [components.md](references/components.md) | choosing and writing a table, cards, badges, `Stat`, `Callout`, a `Timeline` or `Process`, `Compare`, `Quote`, `Statement`, `Caption`, a kicker |
-| [recipes.md](references/recipes.md) | writing slides: skeleton, covers, steps, code, columns, images, backgrounds, icons, notes, footer, tables, a layout of your own |
+| [recipes.md](references/recipes.md) | writing slides: skeleton, covers, steps, code, columns, images, backgrounds, text over a picture, a full-canvas slide, icons, notes, placing the content (`align`), footer, a crowded slide (`fit`, `scale`), tables, a layout of your own |
 | [themes-and-fonts.md](references/themes-and-fonts.md) | changing the look: a theme, theme sources and packages, web fonts, layout tokens |
 | [theme-authoring.md](references/theme-authoring.md) | making a theme (a brand, a venue): which tokens first, contrast, what a theme may not change, checking it |
 | [shortcuts.md](references/shortcuts.md) | keys while presenting, or a clicker/headset that needs its own key |
 | [verify.md](references/verify.md) | checking a deck before calling it done |
-| [troubleshooting.md](references/troubleshooting.md) | a warning, a blank or odd slide, layout surprises, a deck written for an older Arao |
+| [troubleshooting.md](references/troubleshooting.md) | a warning, a blank or odd slide, layout surprises |
 
 ## In the manual (`docs/`)
 

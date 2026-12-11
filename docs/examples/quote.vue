@@ -1,5 +1,5 @@
 <template lang="pug">
 Deck
-  Slide.center
+  Slide(align="center")
     Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
 </template>

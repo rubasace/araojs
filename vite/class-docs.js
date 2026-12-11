@@ -23,7 +23,7 @@
 //     @example is added to the first, after a blank line. Inside it a line is a tag only if it is
 //     @example or @class, not indented: a Pug line starting with @ is the example's;
 //   - @class <name> <description>: a class of the group; its description goes on until the next
-//     tag. A class may be in two groups (center: on a block, and on a Slide).
+//     tag. A class may be in two groups (accent: on a card, on a badge, and on text).
 // The classes are the stylesheets' own, taken together: every class a rule of one names (in its
 // selectors; but the engine's, ar-…) is documented in a group of one of them (a modifier names the
 // card it draws on, which utilities.css documents), and every documented one is named by a rule of

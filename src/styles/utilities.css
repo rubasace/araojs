@@ -1,10 +1,10 @@
 /* The utility classes: the classes a deck writes on an element of a slide (p.muted, .cols), a
    small design system that reads the theme's tokens, so a theme restyles them. They arrange and
    mark what is inside a block (the body, a side of split, a block of grid, a zone); the slide's
-   structure is its layout's (layouts/), never theirs. On a Slide itself, a few place its body or
-   decide its footer (the last group). The modifiers, visual extras a deck writes on a surface or
-   on any element (a rule, elevation, highlight, the kicker), are in styles/modifiers/, one file
-   each, documented and checked the same way.
+   structure is its layout's (layouts/), never theirs, and where its content sits, its footer,
+   its fit and its scale are the Slide's props (Slide.vue). The modifiers, visual extras a deck
+   writes on a surface or on any element (a rule, elevation, highlight, the kicker), are in
+   styles/modifiers/, one file each, documented and checked the same way.
    Each /** … *\/ comment below documents a group of them, and is what `arao layouts` prints
    (vite/class-docs.js reads it): a first line "<Group>: what they do", more lines if need be,
    @example (Pug), then @class <name> <description> per class. Every class a rule here names
@@ -14,10 +14,10 @@
    its own blocks wins over them (put the class on an element inside the block) and v-step.collapse
    still hides (base.css); the look (sizes, colours, the marker, upper case) is !important, as
    PrimeFlex's classes are, so it wins over what a layout or a theme sets on the same element (a
-   p.accent in a block of grid, whose text is muted), an inline style="color: …" on it too; a
-   theme restyles them through their tokens, never by overriding the classes. What only shapes the
-   children (their clipping, their margins) has zero specificity, or the slide's: a rule of the
-   deck's wins.
+   p.accent straight on a section, whose text takes the section's colour), an inline
+   style="color: …" on it too; a theme restyles them through their tokens, never by overriding the
+   classes. What only shapes the children (their clipping, their margins) has zero specificity, or
+   the slide's: a rule of the deck's wins.
    Names: short and common on purpose (an author types them, an agent guesses them), and they
    apply to any element inside a slide, so a class of the same name from elsewhere gets their
    style there too (.row and .stack of Bootstrap or daisyUI, Tailwind's text-*, Pygments'
@@ -130,15 +130,15 @@
  * the one that stands out (the recommended plan). It is a surface: raised above the slide by
  * default, a shadow under it (`--ar-card-elevation`, else `--ar-elevation`; `none` on it or
  * around it lays it flat: Elevation), and it takes the modifiers, a rule (`rule-start`, `rule-top`…:
- * Rules), `elevated`. Every look is a `--ar-card-*` token, so a theme restyles it; its padding is in em, so `Slide.fit` and the
+ * Rules), `elevated`. Every look is a `--ar-card-*` token, so a theme restyles it; its padding is in em, so `Slide(fit)` and the
  * scales shrink it with the text (its edge, corners and shadow stay as the theme sets them). Its
  * corners are the theme's large step (`--ar-radius-lg`); what is rounded inside it (a card, a
  * `Callout`, a table) takes the corners left inside it, the card's less its padding, so that the two run
- * alike. It is drawn the same on any slide (a `section`'s, an `overlay`'s too): its fill is
- * translucent, a tint of what is under it. It keeps
+ * alike. It is drawn the same on any slide (a `section`'s, one over a `Background` too): its
+ * fill is translucent, a tint of what is under it. It keeps
  * its own box wherever it is (set it through its tokens: `style="--ar-card-pad: .6em"`): a
- * layout's padding, background or divider for its blocks gives way to it (grid's `cards`,
- * split's `divider`), but its heading there is the layout's (a side's; in grid, its text too).
+ * layout's padding or divider for its blocks gives way to it (split's `divider`), but its
+ * heading there is the layout's (a side's; in grid, its text too).
  * @example
  * .cols-3
  *   .card
@@ -459,50 +459,57 @@
 /**
  * Size: an element that fills the space left, and text a size up or down.
  * The text sizes are the theme's tokens, in em: a size up or down from the text around.
- * The scales shrink everything inside what they are on, to make a crowded slide fit: on a `Slide`
- * its body (not its title), on a block (a side of split, a block of grid, a card) that block. Its
- * text and what is in em, and by as much what the theme sizes in px: headings from the title's
- * tokens (an `h2` in the body, a side of split's heading), the gaps, an `Agenda`, a layout's own
- * sizes, an `Icon` given a size. They set its size from the one it inherits: put them on the
- * block, not on text a layout or a component sizes itself (a block of grid's `p`, an `Agenda`).
- * With a `text-*` class on the same element, both apply: `p.text-sm.scale-80` is 80% of a small
- * text. A size in px written by hand (a width in a style) does not follow. `Slide.fit` (On a
- * Slide) finds the size for you. On a `Slide` they set its body's font-size from the slide's: one
- * a layout of your own sets on `.ar-body` gives way to them (set it on the slide instead, and they
- * start from it).
+ * The scales shrink everything inside the block they are on (a side of split, a block of grid, a
+ * card), to make a crowded block fit: its text and what is in em, and by as much what the theme
+ * sizes in px: headings from the title's tokens (an `h2` in it, a side of split's heading), the
+ * gaps, an `Agenda`, a layout's own sizes, an `Icon` given a size. They set its size from the one
+ * it inherits: put them on the block, not on text a layout or a component sizes itself (a block
+ * of grid's `p`, an `Agenda`). With a `text-*` class on the same element, both apply:
+ * `p.text-sm.scale-80` is 80% of a small text. A size in px written by hand (a width in a style)
+ * does not follow. A whole slide's body is the Slide's: `Slide(scale="80")` (any percentage, 120
+ * enlarges it), and `Slide(fit)`, which finds the size for you; a scale inside it takes the
+ * slide's too.
  * @example
  * p.text-xl.accent 3x
  * p.text-sm.muted faster builds, measured on our CI
  * @example
- * Slide.scale-80
- *   h2 Twelve steps
- *   ol
- *     li One of many
+ * .cols-2
+ *   .card.scale-80
+ *     h3 Twelve steps
+ *     ol
+ *       li One of many
+ *   .card
+ *     p The other side, at its size
  * @class grow     fills the space left in its container, which lays out in a column or a row (the
  *                 body, a side of split, a zone, a `stack`, a `row`)
  * @class text-sm  smaller text (`--ar-text-small`)
  * @class text-lg  larger text (`--ar-text-large`)
  * @class text-xl  much larger text (`--ar-text-xlarge`)
- * @class scale-90 everything in it at 90%, its text of the size it inherits: on a `Slide`, its body
- * @class scale-80 everything in it at 80%, its text of the size it inherits: on a `Slide`, its body
- * @class scale-70 everything in it at 70%, its text of the size it inherits: on a `Slide`, its body
+ * @class scale-90 everything in it at 90%, its text of the size it inherits
+ * @class scale-80 everything in it at 80%, its text of the size it inherits
+ * @class scale-70 everything in it at 70%, its text of the size it inherits
  */
 .ar-slide .grow { flex: 1 1 0; min-width: 0; min-height: 0; }
 .ar-slide .text-sm { font-size: var(--ar-text-small) !important; }
 .ar-slide .text-lg { font-size: var(--ar-text-large) !important; }
 .ar-slide .text-xl { font-size: var(--ar-text-xlarge) !important; }
 /* the scales: a factor (--_ar-scale) on the element, and the size it gives it: of the size it
-   inherits on a block (!important, a size like text-*'s), times that of its text-* class on the
-   same element; on a Slide, its body's, times Slide.fit's factor when it has fit too (--_ar-fit,
-   on the body: core/overflow.ts). What is not in em follows by --_ar-zoom (with fit, below) */
-.ar-slide .scale-90, .ar-slide.scale-90 { --_ar-scale: .9; }
-.ar-slide .scale-80, .ar-slide.scale-80 { --_ar-scale: .8; }
-.ar-slide .scale-70, .ar-slide.scale-70 { --_ar-scale: .7; }
+   inherits (!important, a size like text-*'s), times that of its text-* class on the same
+   element. What is not in em follows by --_ar-zoom (with fit, below) */
+.ar-slide .scale-90 { --_ar-scale: .9; }
+.ar-slide .scale-80 { --_ar-scale: .8; }
+.ar-slide .scale-70 { --_ar-scale: .7; }
 .ar-slide :is(.scale-90, .scale-80, .scale-70) { font-size: calc(var(--_ar-scale) * 1em) !important; }
 .ar-slide .text-sm:is(.scale-90, .scale-80, .scale-70) { font-size: calc(var(--ar-text-small) * var(--_ar-scale)) !important; }
 .ar-slide .text-lg:is(.scale-90, .scale-80, .scale-70) { font-size: calc(var(--ar-text-large) * var(--_ar-scale)) !important; }
 .ar-slide .text-xl:is(.scale-90, .scale-80, .scale-70) { font-size: calc(var(--ar-text-xlarge) * var(--_ar-scale)) !important; }
-.ar-slide:is(.scale-90, .scale-80, .scale-70) > .ar-body { font-size: calc(var(--_ar-scale) * var(--_ar-fit, 1) * 1em) !important; }
+/* A Slide's fit and scale (its props, Slide.vue): its body's size, from the slide's, times its
+   scale (--_ar-slide-scale, on the section: data-ar-scale) and fit's factor (--_ar-fit, on the
+   body: core/overflow.ts; data-ar-fit). The scale !important, as the classes' sizes; fit not: a
+   layout of your own that sets .ar-body's size gives way to it by specificity alone (set it on
+   the slide instead, and they start from it). */
+.ar-slide[data-ar-fit] > .ar-body { font-size: calc(var(--_ar-fit, 1) * 1em); }
+.ar-slide[data-ar-scale] > .ar-body { font-size: calc(var(--_ar-slide-scale, 1) * var(--_ar-fit, 1) * 1em) !important; }
 
 /**
  * Colour and marks: accent or muted text, a label in capitals, words only read.
@@ -756,52 +763,11 @@
   --_ar-pros-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
 }
 
-/**
- * On a Slide: where its body sits, and its footer, whatever the theme and the layout say.
- * The body starts at the top on every slide (`--ar-body-align`, which a theme or a layout may
- * change); these place it on one slide. The footer is the Deck's `#footer`, shown by the default
- * layout and hidden by some (`cover`, `section`: their token).
- * `fit` makes a crowded body fit.
- * @example
- * Slide.center
- *   h2 One thing to remember
- *   p Nothing ships without a test.
- * @example
- * Slide.fit
- *   h2 Everything we shipped
- *   ul
- *     li(v-for="item in shipped") {{ item }}
- * @class top          its body from the top (the default, unless the theme or the layout says
- *                     otherwise)
- * @class middle       its body centred top to bottom, the text as it is
- * @class bottom       its body at the bottom
- * @class center       its body centred both ways: in the space under the header, and its text
- *                     (the title's too)
- * @class no-footer    the deck's footer hidden on it
- * @class with-footer  the deck's footer shown on it
- * @class fit          its body shrunk just enough to fit, when it overflows: its text, and with
- *                     it everything inside (what is in em, the headings, the gaps, an `Agenda`,
- *                     a layout's own sizes, an `Icon` given a size; the layout reflows), down to
- *                     60% of its size; measured again when its content, its step, the theme or
- *                     the window change. In development and in the export, a warning when even
- *                     60% does not fit, or when shrinking does not help (a size in px written by
- *                     hand, a transform). Only what spills at the bottom or on the right is
- *                     fitted. It sets the body's font-size from the slide's: one a layout of your
- *                     own sets on `.ar-body` gives way. A slide without it is never resized
- */
-.ar-slide.top { --ar-body-align: start; }
-.ar-slide.middle { --ar-body-align: center; }
-.ar-slide.bottom { --ar-body-align: end; }
-.ar-slide.center { --ar-body-align: center; text-align: center; }
-.ar-slide.no-footer > .ar-footer { display: none; }
-.ar-slide.with-footer > .ar-footer { display: flex; }
-/* fit: the factor Slide.fit works out, set on the body (--_ar-fit: core/overflow.ts) */
-.ar-slide.fit > .ar-body { font-size: calc(var(--_ar-fit, 1) * 1em); }
-
-/* What fit and the scales shrink besides the text: everything else inside, by the same factor.
-   The font-size above shrinks what is in em. What is sized from the theme's tokens in px does not
-   follow it, so on what they shrink (the body of a slide with fit or a scale, a block with a
-   scale) these tokens are declared again at its factor, from the slide's own value:
+/* What a Slide's fit and scale and the scale classes resize besides the text: everything else
+   inside, by the same factor. The font-size they set (Size, above) resizes what is in em. What is
+   sized from the theme's tokens in px does not follow it, so on what they resize (the body of a
+   slide with fit or a scale, a block with a scale) these tokens are declared again at its factor,
+   from the slide's own value:
      --ar-title             the type scale: an h1 or an h2 in the body, a side of split's
                             heading, an Agenda's rows
      --ar-gap-sm/-md/-lg    the gaps: cols, rows, stack, row, gap-*, between grid's blocks, between
@@ -811,17 +777,17 @@
    --_ar-<token>-full, registered so that it is resolved on the slide: a theme's value in em is
    one of the slide's text there (not of the element that reads it, as it is elsewhere), and one
    the slide sets in its style counts. A size worked out on the
-   slide (a layout's: a quote's, a statement's, split's gap) is a full size too: the layout draws
-   it times --_ar-zoom in the body (layouts/), as an Icon does its size in px and an Agenda the size
-   it is given. Not shrunk: a size in px written by hand (a width in a style or in the project's
+   slide (a layout's: the cover's title, split's gap, grid's sizes) is a full size too: the layout
+   draws it times --_ar-zoom in the body (layouts/), as an Icon does its size in px and an Agenda
+   the size it is given. Not shrunk: a size in px written by hand (a width in a style or in the project's
    CSS), and a Snippet, which fits itself to the room it gets. The slide's padding (--ar-pad-x,
    -y) and the header are not inside: they stay.
-   --_ar-zoom is that factor, 1 full size: on the body, Slide.fit's factor times the slide's scale
-   (--_ar-body-zoom); on a block with a scale, the body's times its own, times that of a block
-   with a scale around it (--_ar-scale-up: the text takes every scale it is in, the tokens two
-   levels of them; a third inside those takes one of the two around it, not both). Zero
-   specificity: a rule that sets one of the tokens on the body or on that block wins, its value
-   taken as it is. */
+   --_ar-zoom is that factor, 1 full size: on the body, fit's factor times the slide's scale
+   (--_ar-body-zoom: --_ar-fit times --_ar-slide-scale, Slide.vue); on a block with a scale, the
+   body's times its own, times that of a block with a scale around it (--_ar-scale-up: the text
+   takes every scale it is in, the tokens two levels of them; a third inside those takes one of
+   the two around it, not both). Zero specificity: a rule that sets one of the tokens on the body
+   or on that block wins, its value taken as it is. */
 @property --_ar-title-full { syntax: '<length-percentage>'; inherits: true; initial-value: 0; }
 @property --_ar-gap-sm-full { syntax: '<length-percentage>'; inherits: true; initial-value: 0; }
 @property --_ar-gap-md-full { syntax: '<length-percentage>'; inherits: true; initial-value: 0; }
@@ -834,8 +800,8 @@
   --_ar-gap-lg-full: var(--ar-gap-lg);
   --_ar-text-base-full: var(--ar-text-base);
 }
-:where(.ar-slide:is(.fit, .scale-90, .scale-80, .scale-70) > .ar-body) {
-  --_ar-body-zoom: calc(var(--_ar-scale, 1) * var(--_ar-fit, 1));
+:where(.ar-slide:is([data-ar-fit], [data-ar-scale]) > .ar-body) {
+  --_ar-body-zoom: calc(var(--_ar-slide-scale, 1) * var(--_ar-fit, 1));
   --_ar-zoom: var(--_ar-body-zoom);
 }
 :where(.ar-slide :is(.scale-90, .scale-80, .scale-70)) {
@@ -844,7 +810,7 @@
 :where(.ar-slide .scale-90 :is(.scale-90, .scale-80, .scale-70)) { --_ar-scale-up: .9; }
 :where(.ar-slide .scale-80 :is(.scale-90, .scale-80, .scale-70)) { --_ar-scale-up: .8; }
 :where(.ar-slide .scale-70 :is(.scale-90, .scale-80, .scale-70)) { --_ar-scale-up: .7; }
-:where(.ar-slide:is(.fit, .scale-90, .scale-80, .scale-70) > .ar-body, .ar-slide :is(.scale-90, .scale-80, .scale-70)) {
+:where(.ar-slide:is([data-ar-fit], [data-ar-scale]) > .ar-body, .ar-slide :is(.scale-90, .scale-80, .scale-70)) {
   --ar-title: calc(var(--_ar-title-full) * var(--_ar-zoom));
   --ar-gap-sm: calc(var(--_ar-gap-sm-full) * var(--_ar-zoom));
   --ar-gap-md: calc(var(--_ar-gap-md-full) * var(--_ar-zoom));

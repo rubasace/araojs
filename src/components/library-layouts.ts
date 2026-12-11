@@ -2,8 +2,8 @@
 // The library's layouts, each with what its CSS file's doc block says of it (vite/layout-docs.js):
 // - LibraryLayouts: the attributes a slide of each takes: layout (its name, documented: an editor
 //   shows that on hovering layout="…"), and one per token its CSS reads, --ar-layout-<name>-<thing>,
-//   named <thing> (camelCase here, as Vue names a prop written in kebab-case: footer-bg is footerBg),
-//   its value a string the slide sets as that token;
+//   named layout-<thing> (camelCase here, as Vue names a prop written in kebab-case: layout-footer-bg
+//   is layoutFooterBg), its value a string the slide sets as that token;
 // - LibraryLayoutZones: the zones each places, its named templates besides #title (Slide's types
 //   make each member a slot).
 // default is the layout of a Slide without one, with no CSS, no parameters and no zones.
@@ -44,290 +44,24 @@ export interface LibraryLayouts {
     layout?: 'default'
   }
   /**
-   * One picture, as big as the slide allows, with a caption under it.
+   * The look of the deck's opening slide and its closing one.
    *
-   * The picture fills the space under the title (or the whole slide, with none), whole and
-   * undistorted; its caption is small and centred under it. Write a `figure` holding an `Img` and
-   * its `figcaption`; the plain form works too: an `Img` followed by a `p`.
-   *
-   * Parameters (attributes):
-   * - `caption-align`: the caption's alignment: `center`, `start` or `end` (default `center`)
-   * - `caption-size`: the caption's size (default `--ar-text-small`)
-   *
-   * @example
-   * ```pug
-   * Slide(layout="caption")
-   *   h2 The city at night
-   *   figure
-   *     Img(file="city.jpg" alt="The city at night, from the hill")
-   *     figcaption Taken from the hill, 2026
-   *
-   * Slide(layout="caption")
-   *   Img(file="city.jpg" alt="The city at night, from the hill")
-   *   p Taken from the hill, 2026
-   * ```
-   */
-  'caption': {
-    /**
-     * One picture, as big as the slide allows, with a caption under it.
-     *
-     * The picture fills the space under the title (or the whole slide, with none), whole and
-     * undistorted; its caption is small and centred under it. Write a `figure` holding an `Img` and
-     * its `figcaption`; the plain form works too: an `Img` followed by a `p`.
-     *
-     * Parameters (attributes):
-     * - `caption-align`: the caption's alignment: `center`, `start` or `end` (default `center`)
-     * - `caption-size`: the caption's size (default `--ar-text-small`)
-     *
-     * @example
-     * ```pug
-     * Slide(layout="caption")
-     *   h2 The city at night
-     *   figure
-     *     Img(file="city.jpg" alt="The city at night, from the hill")
-     *     figcaption Taken from the hill, 2026
-     *
-     * Slide(layout="caption")
-     *   Img(file="city.jpg" alt="The city at night, from the hill")
-     *   p Taken from the hill, 2026
-     * ```
-     */
-    layout?: 'caption'
-    /**
-     * the caption's alignment: `center`, `start` or `end` (default `center`)
-     *
-     * `--ar-layout-caption-caption-align`
-     */
-    captionAlign?: string
-    /**
-     * the caption's size (default `--ar-text-small`)
-     *
-     * `--ar-layout-caption-caption-size`
-     */
-    captionSize?: string
-  }
-  /**
-   * Options side by side, to choose between: two to four, each headed by its name.
-   *
-   * Each child of the body is an option: the `h3` it starts with its name (after a `.badge` or a
-   * `.kicker`, if it has one: a kicker is a line over the name), then what it is (a `p`, a list;
-   * `ul.pros` and `ul.cons` for what speaks for it and against it, an `h4` before a list a small
-   * heading of its own). One column each, as tall as the
-   * tallest, under the title (`Slide.middle` centres them in the space left), a faint line between
-   * two; with three or more, their text is a step smaller (every option written counts, revealed or
-   * not: the size stays the same from step to step). An option's content runs from its top, centred
-   * across (`align="start"` puts it at its start): its text centred, a list a block in the middle
-   * with its items at their start, a table and a card as wide as the option, each in its own
-   * alignment. Compare draws no box and no mark of its own: what is in an option keeps its own look
-   * (a card, a `StatCard`, a `Callout`, a table), and the one to pick is said by what is in it, as
-   * anywhere: a `.card.accent` as the option, a `span.badge.accent` over its name (on the card's
-   * edge: `.badge.pin`), in words of the talk's language. Between two options, `marker` draws a
-   * sign in a disc of one size, centred on the gap and on the row of options, whatever their
-   * heights and the theme's font: a CSS string, its quotes inside the attribute's (`marker="'vs'"`;
-   * `marker="vs"` is no string, draws nothing, and warns in development), short (two or three
-   * letters, on one line: it never wraps); `'→'` draws an arrow, for a before and an after, on every pair with three. An
-   * option that is itself a rule (`.card.rule-start`, `StatCard.rule-top`) has no marker before it:
-   * the rule takes its place (a `div` around the card has both).
-   * Options that are `Stat`s or `StatCard`s (or hold one alone) share their rows: their figures on
-   * one line, their labels on the next, then their deltas and captions, so that a line one has and
-   * another has not leaves the rest level. `look="panels"` puts each option on a faint surface of
-   * its own instead of the line. Write each option as an element (a `div`, a `section`); `v-step`
-   * on one reveals it, the marker before it with it: the marker and the line between two options
-   * show while both do (one with `v-step.collapse` takes no column until it shows). Drawn left to
-   * right, as `split`'s divider is: the marker and the line on an option's left edge.
+   * A slide of kind `cover` or `end` takes it (`Slide(kind="cover")`, `Slide(kind="end")`), unless
+   * it names another layout; another slide wears it with `layout="cover"`, and looks like a cover
+   * without being one. Its content, title and all, is one group centred vertically, left-aligned
+   * like any slide (the slide's `align` moves the group: `align="center"` in the middle both ways,
+   * `bottom-start` at the bottom); its title is larger, in the text colour; a `.bar` element draws a
+   * short bar in the accent, sized after the title, aligned as the text; the deck's footer is
+   * hidden (`Slide(footer)` shows it). Its title is an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
    *
    * Parameters (attributes):
-   * - `accent`: the marker's disc (default `--ar-accent`)
-   * - `accent-fg`: the marker's sign, on it (default `--ar-accent-fg`)
-   * - `align`: one of `center`, `start`: an option's content across: `center` (default) or
-   *   `start`; its own in an option's `style` (`style="--ar-layout-compare-align: start"`)
-   * - `backdrop`: the ring that parts the marker from the line and the panels (default
-   *   `--ar-bg`, the slide's background; over a `Background` picture, a colour of it, or
-   *   `transparent`)
-   * - `columns`: the options' widths, left to right, as CSS grid columns (default one equal
-   *   column each)
-   * - `divider`: in `columns`, the line between them, as a CSS border (default a hairline in the
-   *   text colour, faint; `none` for none)
-   * - `gap`: the space between them, a length (default 1.5 times `--ar-gap-lg`, room for the
-   *   marker on the line; `--ar-gap-lg` in `panels`); not a percentage: the marker and the line,
-   *   placed from an option, would read it as a share of the option's width, not of the body's
-   * - `look`: one of `columns`, `panels`: how the options are drawn: `columns`, plain columns
-   *   with a line between them (default; any other value too), or `panels`, each on a faint
-   *   surface
-   * - `marker`: a CSS string, its quotes written (`'…'`), or `none`: a sign between two options,
-   *   in a disc (`marker="'vs'"`; `marker="'→'"` an arrow; default `none`)
-   *
-   * @example
-   * ```pug
-   * Slide(layout="compare" marker="'vs'")
-   *   h2 Build or buy
-   *   div
-   *     h3 Build
-   *     ul.pros(aria-label="Pros")
-   *       li Fits our process
-   *     ul.cons(aria-label="Cons")
-   *       li Six months to a first release
-   *   .card.accent(v-step="2")
-   *     span.badge.accent.pin Recommended
-   *     h3 Buy
-   *     ul.pros(aria-label="Pros")
-   *       li Live next quarter
-   *     ul.cons(aria-label="Cons")
-   *       li A licence per seat
-   * ```
-   */
-  'compare': {
-    /**
-     * Options side by side, to choose between: two to four, each headed by its name.
-     *
-     * Each child of the body is an option: the `h3` it starts with its name (after a `.badge` or a
-     * `.kicker`, if it has one: a kicker is a line over the name), then what it is (a `p`, a list;
-     * `ul.pros` and `ul.cons` for what speaks for it and against it, an `h4` before a list a small
-     * heading of its own). One column each, as tall as the
-     * tallest, under the title (`Slide.middle` centres them in the space left), a faint line between
-     * two; with three or more, their text is a step smaller (every option written counts, revealed or
-     * not: the size stays the same from step to step). An option's content runs from its top, centred
-     * across (`align="start"` puts it at its start): its text centred, a list a block in the middle
-     * with its items at their start, a table and a card as wide as the option, each in its own
-     * alignment. Compare draws no box and no mark of its own: what is in an option keeps its own look
-     * (a card, a `StatCard`, a `Callout`, a table), and the one to pick is said by what is in it, as
-     * anywhere: a `.card.accent` as the option, a `span.badge.accent` over its name (on the card's
-     * edge: `.badge.pin`), in words of the talk's language. Between two options, `marker` draws a
-     * sign in a disc of one size, centred on the gap and on the row of options, whatever their
-     * heights and the theme's font: a CSS string, its quotes inside the attribute's (`marker="'vs'"`;
-     * `marker="vs"` is no string, draws nothing, and warns in development), short (two or three
-     * letters, on one line: it never wraps); `'→'` draws an arrow, for a before and an after, on every pair with three. An
-     * option that is itself a rule (`.card.rule-start`, `StatCard.rule-top`) has no marker before it:
-     * the rule takes its place (a `div` around the card has both).
-     * Options that are `Stat`s or `StatCard`s (or hold one alone) share their rows: their figures on
-     * one line, their labels on the next, then their deltas and captions, so that a line one has and
-     * another has not leaves the rest level. `look="panels"` puts each option on a faint surface of
-     * its own instead of the line. Write each option as an element (a `div`, a `section`); `v-step`
-     * on one reveals it, the marker before it with it: the marker and the line between two options
-     * show while both do (one with `v-step.collapse` takes no column until it shows). Drawn left to
-     * right, as `split`'s divider is: the marker and the line on an option's left edge.
-     *
-     * Parameters (attributes):
-     * - `accent`: the marker's disc (default `--ar-accent`)
-     * - `accent-fg`: the marker's sign, on it (default `--ar-accent-fg`)
-     * - `align`: one of `center`, `start`: an option's content across: `center` (default) or
-     *   `start`; its own in an option's `style` (`style="--ar-layout-compare-align: start"`)
-     * - `backdrop`: the ring that parts the marker from the line and the panels (default
-     *   `--ar-bg`, the slide's background; over a `Background` picture, a colour of it, or
-     *   `transparent`)
-     * - `columns`: the options' widths, left to right, as CSS grid columns (default one equal
-     *   column each)
-     * - `divider`: in `columns`, the line between them, as a CSS border (default a hairline in the
-     *   text colour, faint; `none` for none)
-     * - `gap`: the space between them, a length (default 1.5 times `--ar-gap-lg`, room for the
-     *   marker on the line; `--ar-gap-lg` in `panels`); not a percentage: the marker and the line,
-     *   placed from an option, would read it as a share of the option's width, not of the body's
-     * - `look`: one of `columns`, `panels`: how the options are drawn: `columns`, plain columns
-     *   with a line between them (default; any other value too), or `panels`, each on a faint
-     *   surface
-     * - `marker`: a CSS string, its quotes written (`'…'`), or `none`: a sign between two options,
-     *   in a disc (`marker="'vs'"`; `marker="'→'"` an arrow; default `none`)
-     *
-     * @example
-     * ```pug
-     * Slide(layout="compare" marker="'vs'")
-     *   h2 Build or buy
-     *   div
-     *     h3 Build
-     *     ul.pros(aria-label="Pros")
-     *       li Fits our process
-     *     ul.cons(aria-label="Cons")
-     *       li Six months to a first release
-     *   .card.accent(v-step="2")
-     *     span.badge.accent.pin Recommended
-     *     h3 Buy
-     *     ul.pros(aria-label="Pros")
-     *       li Live next quarter
-     *     ul.cons(aria-label="Cons")
-     *       li A licence per seat
-     * ```
-     */
-    layout?: 'compare'
-    /**
-     * the marker's disc (default `--ar-accent`)
-     *
-     * `--ar-layout-compare-accent`
-     */
-    accent?: string
-    /**
-     * the marker's sign, on it (default `--ar-accent-fg`)
-     *
-     * `--ar-layout-compare-accent-fg`
-     */
-    accentFg?: string
-    /**
-     * one of `center`, `start`: an option's content across: `center` (default) or `start`; its own
-     * in an option's `style` (`style="--ar-layout-compare-align: start"`)
-     *
-     * `--ar-layout-compare-align`
-     */
-    align?: 'center' | 'start'
-    /**
-     * the ring that parts the marker from the line and the panels (default `--ar-bg`, the slide's
-     * background; over a `Background` picture, a colour of it, or `transparent`)
-     *
-     * `--ar-layout-compare-backdrop`
-     */
-    backdrop?: string
-    /**
-     * the options' widths, left to right, as CSS grid columns (default one equal column each)
-     *
-     * `--ar-layout-compare-columns`
-     */
-    columns?: string
-    /**
-     * in `columns`, the line between them, as a CSS border (default a hairline in the text colour,
-     * faint; `none` for none)
-     *
-     * `--ar-layout-compare-divider`
-     */
-    divider?: string
-    /**
-     * the space between them, a length (default 1.5 times `--ar-gap-lg`, room for the marker on
-     * the line; `--ar-gap-lg` in `panels`); not a percentage: the marker and the line, placed from
-     * an option, would read it as a share of the option's width, not of the body's
-     *
-     * `--ar-layout-compare-gap`
-     */
-    gap?: string
-    /**
-     * one of `columns`, `panels`: how the options are drawn: `columns`, plain columns with a line
-     * between them (default; any other value too), or `panels`, each on a faint surface
-     *
-     * `--ar-layout-compare-look`
-     */
-    look?: 'columns' | 'panels'
-    /**
-     * a CSS string, its quotes written (`'…'`), or `none`: a sign between two options, in a disc
-     * (`marker="'vs'"`; `marker="'→'"` an arrow; default `none`)
-     *
-     * `--ar-layout-compare-marker`
-     */
-    marker?: `'${string}'` | `"${string}"` | 'none'
-  }
-  /**
-   * The deck's opening slide (and its closing one).
-   *
-   * Its content, title and all, is one group centred vertically, left-aligned like any slide; its
-   * title is larger, in the text colour; a `.bar` element draws a short bar in the accent, sized
-   * after the title; the deck's footer is hidden. Its title is an `h1` (an `h2` looks the same), a
-   * subtitle after it an `h2` or a plain `p`.
-   *
-   * Parameters (attributes):
-   * - `bar`: the `.bar`'s colour (default `--ar-accent`)
-   * - `footer`: the deck's footer: `none` hides it, `flex` shows it (default `none`); a slide's
-   *   `with-footer` or `no-footer` class wins over it
-   * - `title-size`: the title's size, and its `.bar`'s in proportion (default 1.25 x
+   * - `layout-bar`: the `.bar`'s colour (default `--ar-accent`)
+   * - `layout-title-size`: the title's size, and its `.bar`'s in proportion (default 1.25 x
    *   `--ar-title`)
    *
    * @example
    * ```pug
-   * Slide(layout="cover")
+   * Slide(kind="cover")
    *   .bar
    *   h1 Building a framework
    *   p.muted Jane Doe · DevConf 2026
@@ -335,23 +69,24 @@ export interface LibraryLayouts {
    */
   'cover': {
     /**
-     * The deck's opening slide (and its closing one).
+     * The look of the deck's opening slide and its closing one.
      *
-     * Its content, title and all, is one group centred vertically, left-aligned like any slide; its
-     * title is larger, in the text colour; a `.bar` element draws a short bar in the accent, sized
-     * after the title; the deck's footer is hidden. Its title is an `h1` (an `h2` looks the same), a
-     * subtitle after it an `h2` or a plain `p`.
+     * A slide of kind `cover` or `end` takes it (`Slide(kind="cover")`, `Slide(kind="end")`), unless
+     * it names another layout; another slide wears it with `layout="cover"`, and looks like a cover
+     * without being one. Its content, title and all, is one group centred vertically, left-aligned
+     * like any slide (the slide's `align` moves the group: `align="center"` in the middle both ways,
+     * `bottom-start` at the bottom); its title is larger, in the text colour; a `.bar` element draws a
+     * short bar in the accent, sized after the title, aligned as the text; the deck's footer is
+     * hidden (`Slide(footer)` shows it). Its title is an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
      *
      * Parameters (attributes):
-     * - `bar`: the `.bar`'s colour (default `--ar-accent`)
-     * - `footer`: the deck's footer: `none` hides it, `flex` shows it (default `none`); a slide's
-     *   `with-footer` or `no-footer` class wins over it
-     * - `title-size`: the title's size, and its `.bar`'s in proportion (default 1.25 x
+     * - `layout-bar`: the `.bar`'s colour (default `--ar-accent`)
+     * - `layout-title-size`: the title's size, and its `.bar`'s in proportion (default 1.25 x
      *   `--ar-title`)
      *
      * @example
      * ```pug
-     * Slide(layout="cover")
+     * Slide(kind="cover")
      *   .bar
      *   h1 Building a framework
      *   p.muted Jane Doe · DevConf 2026
@@ -363,58 +98,90 @@ export interface LibraryLayouts {
      *
      * `--ar-layout-cover-bar`
      */
-    bar?: string
-    /**
-     * the deck's footer: `none` hides it, `flex` shows it (default `none`); a slide's
-     * `with-footer` or `no-footer` class wins over it
-     *
-     * `--ar-layout-cover-footer`
-     */
-    footer?: string
+    layoutBar?: string
     /**
      * the title's size, and its `.bar`'s in proportion (default 1.25 x `--ar-title`)
      *
      * `--ar-layout-cover-title-size`
      */
-    titleSize?: string
+    layoutTitleSize?: string
+  }
+  /**
+   * The whole canvas for one thing: a picture, a video, a chart, a page of the project's own.
+   *
+   * Its body takes the whole slide, edge to edge: no padding, no header, no footer. What fills a
+   * body fills it: an `Img`, an `img`, a `picture` or a `video` covers the canvas (`fit="contain"`
+   * keeps a picture whole), a `Snippet` or an element with `.grow` fills it; anything else sits at its top
+   * start (the slide's `align` places it). A heading it starts with is still its title, for the
+   * jump menu, the presenter view and a screen reader, but is not drawn: a title the slide shows is
+   * part of the content. The deck's footer is hidden (a slide's `footer` prop shows it, over the
+   * content).
+   *
+   * @example
+   * ```pug
+   * Slide(layout="full")
+   *   h2 The city at night
+   *   Img(file="city.jpg" alt="The city at night, from the hill")
+   * ```
+   */
+  'full': {
+    /**
+     * The whole canvas for one thing: a picture, a video, a chart, a page of the project's own.
+     *
+     * Its body takes the whole slide, edge to edge: no padding, no header, no footer. What fills a
+     * body fills it: an `Img`, an `img`, a `picture` or a `video` covers the canvas (`fit="contain"`
+     * keeps a picture whole), a `Snippet` or an element with `.grow` fills it; anything else sits at its top
+     * start (the slide's `align` places it). A heading it starts with is still its title, for the
+     * jump menu, the presenter view and a screen reader, but is not drawn: a title the slide shows is
+     * part of the content. The deck's footer is hidden (a slide's `footer` prop shows it, over the
+     * content).
+     *
+     * @example
+     * ```pug
+     * Slide(layout="full")
+     *   h2 The city at night
+     *   Img(file="city.jpg" alt="The city at night, from the hill")
+     * ```
+     */
+    layout?: 'full'
   }
   /**
    * A grid of blocks: features, pillars, a team, logos.
    *
    * Each child of the body is a block, centred in its cell: an optional picture or icon first
-   * (`Icon`, `Img`, an `img` or an `svg`, drawn at one size), then its `h3` and a `p` (muted),
-   * styled at any depth in the block (a link around them, a component of the project's). The
+   * (`Icon`, `Img`, an `img` or an `svg`, drawn at one size), then its `h3` and a `p`, sized at
+   * any depth in the block (a link around them, a component of the project's); their colours are
+   * the text's, as anywhere (`.accent` on an `Icon`, `.muted` on a `p`, to colour them). The
    * blocks wrap in rows, the last one centred when it is not full; how many go in a row follows how
    * many there are, so the rows are balanced: 1 to 3 in one row, 4 as 2 + 2, 5 as 3 + 2, 6 as 3 + 3,
    * 7 as 4 + 3, 8 as 4 + 4, 9 as 3 + 3 + 3, 10 as 5 + 5, 11 as 4 + 4 + 3, 12 as 4 x 3; 13 and more
-   * wrap at `max-columns`. `columns` fixes the count instead (4 with 9 blocks: 4 + 4 + 1), and
-   * `rows` the rows (2 with 9 blocks: 5 + 4). With or without a title; the rows sit in the middle
-   * of the space left (a slide's `top` or `bottom` class moves them). The more blocks, the smaller
-   * they get, so that the slide still fits: from 9 blocks the pictures, from 11, 12 and 16 also the
-   * padding, the gap and the text, step by step; up to 20 blocks (four rows of five) fit, each a
-   * title and a one-line description (a size or a gap given as a parameter stays as given; on a
-   * `Slide.fit`, or with a scale, it shrinks with the rest). Write each block as an element (a
-   * `div`) holding its content. Columns of text are blocks too: `align="start"`,
-   * `text-size="1em"` (the slide's text, not a caption's) and the slide's `top` class (under the
-   * title): `Slide.top(layout="grid" align="start" text-size="1em")`.
+   * wrap at `layout-max-columns`. `layout-columns` fixes the count instead (4 with 9 blocks: 4 + 4
+   * + 1), and `layout-rows` the rows (2 with 9 blocks: 5 + 4). With or without a title; the rows
+   * sit in the middle of the space left (the slide's `align` moves them: `align="top"` under the
+   * title, `top-start` there and at the start). The more blocks, the smaller they get, so that the
+   * slide still fits: from 9 blocks the pictures, from 11, 12 and 16 also the padding, the gap and
+   * the text, step by step; up to 20 blocks (four rows of five) fit, each a title and a one-line
+   * description (a size or a gap given as a parameter stays as given; with the slide's `fit` or
+   * `scale`, it shrinks with the rest). Write each block as an element (a `div`) holding its
+   * content. Columns of text are blocks too: `layout-align="start"`, `layout-text-size="1em"` (the
+   * slide's text, not a caption's) and the slide's `align="top-start"` (under the title):
+   * `Slide(layout="grid" align="top-start" layout-align="start" layout-text-size="1em")`.
    *
    * Parameters (attributes):
-   * - `align`: a block's content: `center` or `start` (default `center`)
-   * - `cards`: each block's background, which makes it a card: a colour, a gradient
-   *   (`color-mix(in srgb, currentColor 8%, transparent)`; default `none`)
-   * - `columns`: blocks per row, whatever their count (default: balanced by their count, as
-   *   above)
-   * - `gap`: the space between the blocks, the cards with `cards`: a length, with its unit
-   *   (`0px`, not `0`; no keyword: the blocks' widths are worked out from it) (default
-   *   `--ar-gap-sm`; smaller from 11 blocks)
-   * - `icon-size`: the size of a block's leading picture or icon (default `3em`, three times the
-   *   text's size; `2em` with 9 blocks or more, smaller from 11)
-   * - `max-columns`: the most blocks in a row: 13 blocks and more wrap there, and no balanced
-   *   row is wider (default `5`)
-   * - `rows`: how many rows, whatever their count: a row holds the count divided by it, rounded
-   *   up (counted up to 24 blocks; `columns` wins over it)
-   * - `text-size`: the size of a block's text, its `p` (default `--ar-text-small`, a caption's,
-   *   smaller from 11 blocks; `1em` keeps the slide's)
+   * - `layout-align`: a block's content: `center` or `start` (default `center`)
+   * - `layout-columns`: blocks per row, whatever their count (default: balanced by their count,
+   *   as above)
+   * - `layout-gap`: the space between the blocks: a length, with its unit (`0px`, not `0`; no
+   *   keyword: the blocks' widths are worked out from it) (default `--ar-gap-sm`; smaller from
+   *   11 blocks)
+   * - `layout-icon-size`: the size of a block's leading picture or icon (default `3em`, three
+   *   times the text's size; `2em` with 9 blocks or more, smaller from 11)
+   * - `layout-max-columns`: the most blocks in a row: 13 blocks and more wrap there, and no
+   *   balanced row is wider (default `5`)
+   * - `layout-rows`: how many rows, whatever their count: a row holds the count divided by it,
+   *   rounded up (counted up to 24 blocks; `columns` wins over it)
+   * - `layout-text-size`: the size of a block's text, its `p` (default `--ar-text-small`, a
+   *   caption's, smaller from 11 blocks; `1em` keeps the slide's)
    *
    * @example
    * ```pug
@@ -439,39 +206,39 @@ export interface LibraryLayouts {
      * A grid of blocks: features, pillars, a team, logos.
      *
      * Each child of the body is a block, centred in its cell: an optional picture or icon first
-     * (`Icon`, `Img`, an `img` or an `svg`, drawn at one size), then its `h3` and a `p` (muted),
-     * styled at any depth in the block (a link around them, a component of the project's). The
+     * (`Icon`, `Img`, an `img` or an `svg`, drawn at one size), then its `h3` and a `p`, sized at
+     * any depth in the block (a link around them, a component of the project's); their colours are
+     * the text's, as anywhere (`.accent` on an `Icon`, `.muted` on a `p`, to colour them). The
      * blocks wrap in rows, the last one centred when it is not full; how many go in a row follows how
      * many there are, so the rows are balanced: 1 to 3 in one row, 4 as 2 + 2, 5 as 3 + 2, 6 as 3 + 3,
      * 7 as 4 + 3, 8 as 4 + 4, 9 as 3 + 3 + 3, 10 as 5 + 5, 11 as 4 + 4 + 3, 12 as 4 x 3; 13 and more
-     * wrap at `max-columns`. `columns` fixes the count instead (4 with 9 blocks: 4 + 4 + 1), and
-     * `rows` the rows (2 with 9 blocks: 5 + 4). With or without a title; the rows sit in the middle
-     * of the space left (a slide's `top` or `bottom` class moves them). The more blocks, the smaller
-     * they get, so that the slide still fits: from 9 blocks the pictures, from 11, 12 and 16 also the
-     * padding, the gap and the text, step by step; up to 20 blocks (four rows of five) fit, each a
-     * title and a one-line description (a size or a gap given as a parameter stays as given; on a
-     * `Slide.fit`, or with a scale, it shrinks with the rest). Write each block as an element (a
-     * `div`) holding its content. Columns of text are blocks too: `align="start"`,
-     * `text-size="1em"` (the slide's text, not a caption's) and the slide's `top` class (under the
-     * title): `Slide.top(layout="grid" align="start" text-size="1em")`.
+     * wrap at `layout-max-columns`. `layout-columns` fixes the count instead (4 with 9 blocks: 4 + 4
+     * + 1), and `layout-rows` the rows (2 with 9 blocks: 5 + 4). With or without a title; the rows
+     * sit in the middle of the space left (the slide's `align` moves them: `align="top"` under the
+     * title, `top-start` there and at the start). The more blocks, the smaller they get, so that the
+     * slide still fits: from 9 blocks the pictures, from 11, 12 and 16 also the padding, the gap and
+     * the text, step by step; up to 20 blocks (four rows of five) fit, each a title and a one-line
+     * description (a size or a gap given as a parameter stays as given; with the slide's `fit` or
+     * `scale`, it shrinks with the rest). Write each block as an element (a `div`) holding its
+     * content. Columns of text are blocks too: `layout-align="start"`, `layout-text-size="1em"` (the
+     * slide's text, not a caption's) and the slide's `align="top-start"` (under the title):
+     * `Slide(layout="grid" align="top-start" layout-align="start" layout-text-size="1em")`.
      *
      * Parameters (attributes):
-     * - `align`: a block's content: `center` or `start` (default `center`)
-     * - `cards`: each block's background, which makes it a card: a colour, a gradient
-     *   (`color-mix(in srgb, currentColor 8%, transparent)`; default `none`)
-     * - `columns`: blocks per row, whatever their count (default: balanced by their count, as
-     *   above)
-     * - `gap`: the space between the blocks, the cards with `cards`: a length, with its unit
-     *   (`0px`, not `0`; no keyword: the blocks' widths are worked out from it) (default
-     *   `--ar-gap-sm`; smaller from 11 blocks)
-     * - `icon-size`: the size of a block's leading picture or icon (default `3em`, three times the
-     *   text's size; `2em` with 9 blocks or more, smaller from 11)
-     * - `max-columns`: the most blocks in a row: 13 blocks and more wrap there, and no balanced
-     *   row is wider (default `5`)
-     * - `rows`: how many rows, whatever their count: a row holds the count divided by it, rounded
-     *   up (counted up to 24 blocks; `columns` wins over it)
-     * - `text-size`: the size of a block's text, its `p` (default `--ar-text-small`, a caption's,
-     *   smaller from 11 blocks; `1em` keeps the slide's)
+     * - `layout-align`: a block's content: `center` or `start` (default `center`)
+     * - `layout-columns`: blocks per row, whatever their count (default: balanced by their count,
+     *   as above)
+     * - `layout-gap`: the space between the blocks: a length, with its unit (`0px`, not `0`; no
+     *   keyword: the blocks' widths are worked out from it) (default `--ar-gap-sm`; smaller from
+     *   11 blocks)
+     * - `layout-icon-size`: the size of a block's leading picture or icon (default `3em`, three
+     *   times the text's size; `2em` with 9 blocks or more, smaller from 11)
+     * - `layout-max-columns`: the most blocks in a row: 13 blocks and more wrap there, and no
+     *   balanced row is wider (default `5`)
+     * - `layout-rows`: how many rows, whatever their count: a row holds the count divided by it,
+     *   rounded up (counted up to 24 blocks; `columns` wins over it)
+     * - `layout-text-size`: the size of a block's text, its `p` (default `--ar-text-small`, a
+     *   caption's, smaller from 11 blocks; `1em` keeps the slide's)
      *
      * @example
      * ```pug
@@ -497,56 +264,48 @@ export interface LibraryLayouts {
      *
      * `--ar-layout-grid-align`
      */
-    align?: string
-    /**
-     * each block's background, which makes it a card: a colour, a gradient (`color-mix(in srgb,
-     * currentColor 8%, transparent)`; default `none`)
-     *
-     * `--ar-layout-grid-cards`
-     */
-    cards?: string
+    layoutAlign?: string
     /**
      * blocks per row, whatever their count (default: balanced by their count, as above)
      *
      * `--ar-layout-grid-columns`
      */
-    columns?: string
+    layoutColumns?: string
     /**
-     * the space between the blocks, the cards with `cards`: a length, with its unit (`0px`, not
-     * `0`; no keyword: the blocks' widths are worked out from it) (default `--ar-gap-sm`; smaller
-     * from 11 blocks)
+     * the space between the blocks: a length, with its unit (`0px`, not `0`; no keyword: the
+     * blocks' widths are worked out from it) (default `--ar-gap-sm`; smaller from 11 blocks)
      *
      * `--ar-layout-grid-gap`
      */
-    gap?: string
+    layoutGap?: string
     /**
      * the size of a block's leading picture or icon (default `3em`, three times the text's size;
      * `2em` with 9 blocks or more, smaller from 11)
      *
      * `--ar-layout-grid-icon-size`
      */
-    iconSize?: string
+    layoutIconSize?: string
     /**
      * the most blocks in a row: 13 blocks and more wrap there, and no balanced row is wider
      * (default `5`)
      *
      * `--ar-layout-grid-max-columns`
      */
-    maxColumns?: string
+    layoutMaxColumns?: string
     /**
      * how many rows, whatever their count: a row holds the count divided by it, rounded up
      * (counted up to 24 blocks; `columns` wins over it)
      *
      * `--ar-layout-grid-rows`
      */
-    rows?: string
+    layoutRows?: string
     /**
      * the size of a block's text, its `p` (default `--ar-text-small`, a caption's, smaller from 11
      * blocks; `1em` keeps the slide's)
      *
      * `--ar-layout-grid-text-size`
      */
-    textSize?: string
+    layoutTextSize?: string
   }
   /**
    * A picture beside the text, the picture on the left.
@@ -560,12 +319,11 @@ export interface LibraryLayouts {
    * - `#image`: the picture's side: the left of the slide, full height, edge to edge
    *
    * Parameters (attributes):
-   * - `columns`: the two sides' widths, picture then text, as CSS grid columns (default `1fr
-   *   1fr`)
-   * - `footer`: the deck's footer: `flex` shows it, `none` hides it (default `flex`)
-   * - `footer-bg`: a backdrop under the footer (a colour, a gradient), to keep it legible over a
-   *   photo (default `none`)
-   * - `inset`: padding around the picture in its zone (default `0px`)
+   * - `layout-columns`: the two sides' widths, picture then text, as CSS grid columns (default
+   *   `1fr 1fr`)
+   * - `layout-footer-bg`: a backdrop under the footer (a colour, a gradient), to keep it legible
+   *   over a photo (default `none`)
+   * - `layout-inset`: padding around the picture in its zone (default `0px`)
    *
    * @example
    * ```pug
@@ -589,12 +347,11 @@ export interface LibraryLayouts {
      * - `#image`: the picture's side: the left of the slide, full height, edge to edge
      *
      * Parameters (attributes):
-     * - `columns`: the two sides' widths, picture then text, as CSS grid columns (default `1fr
-     *   1fr`)
-     * - `footer`: the deck's footer: `flex` shows it, `none` hides it (default `flex`)
-     * - `footer-bg`: a backdrop under the footer (a colour, a gradient), to keep it legible over a
-     *   photo (default `none`)
-     * - `inset`: padding around the picture in its zone (default `0px`)
+     * - `layout-columns`: the two sides' widths, picture then text, as CSS grid columns (default
+     *   `1fr 1fr`)
+     * - `layout-footer-bg`: a backdrop under the footer (a colour, a gradient), to keep it legible
+     *   over a photo (default `none`)
+     * - `layout-inset`: padding around the picture in its zone (default `0px`)
      *
      * @example
      * ```pug
@@ -611,26 +368,20 @@ export interface LibraryLayouts {
      *
      * `--ar-layout-image-left-columns`
      */
-    columns?: string
-    /**
-     * the deck's footer: `flex` shows it, `none` hides it (default `flex`)
-     *
-     * `--ar-layout-image-left-footer`
-     */
-    footer?: string
+    layoutColumns?: string
     /**
      * a backdrop under the footer (a colour, a gradient), to keep it legible over a photo (default
      * `none`)
      *
      * `--ar-layout-image-left-footer-bg`
      */
-    footerBg?: string
+    layoutFooterBg?: string
     /**
      * padding around the picture in its zone (default `0px`)
      *
      * `--ar-layout-image-left-inset`
      */
-    inset?: string
+    layoutInset?: string
   }
   /**
    * A picture beside the text, the picture on the right.
@@ -644,12 +395,11 @@ export interface LibraryLayouts {
    * - `#image`: the picture's side: the right of the slide, full height, edge to edge
    *
    * Parameters (attributes):
-   * - `columns`: the two sides' widths, text then picture, as CSS grid columns (default `1fr
-   *   1fr`)
-   * - `footer`: the deck's footer: `flex` shows it, `none` hides it (default `flex`)
-   * - `footer-bg`: a backdrop under the footer (a colour, a gradient), to keep it legible over a
-   *   photo (default `none`)
-   * - `inset`: padding around the picture in its zone (default `0px`)
+   * - `layout-columns`: the two sides' widths, text then picture, as CSS grid columns (default
+   *   `1fr 1fr`)
+   * - `layout-footer-bg`: a backdrop under the footer (a colour, a gradient), to keep it legible
+   *   over a photo (default `none`)
+   * - `layout-inset`: padding around the picture in its zone (default `0px`)
    *
    * @example
    * ```pug
@@ -673,12 +423,11 @@ export interface LibraryLayouts {
      * - `#image`: the picture's side: the right of the slide, full height, edge to edge
      *
      * Parameters (attributes):
-     * - `columns`: the two sides' widths, text then picture, as CSS grid columns (default `1fr
-     *   1fr`)
-     * - `footer`: the deck's footer: `flex` shows it, `none` hides it (default `flex`)
-     * - `footer-bg`: a backdrop under the footer (a colour, a gradient), to keep it legible over a
-     *   photo (default `none`)
-     * - `inset`: padding around the picture in its zone (default `0px`)
+     * - `layout-columns`: the two sides' widths, text then picture, as CSS grid columns (default
+     *   `1fr 1fr`)
+     * - `layout-footer-bg`: a backdrop under the footer (a colour, a gradient), to keep it legible
+     *   over a photo (default `none`)
+     * - `layout-inset`: padding around the picture in its zone (default `0px`)
      *
      * @example
      * ```pug
@@ -695,250 +444,82 @@ export interface LibraryLayouts {
      *
      * `--ar-layout-image-right-columns`
      */
-    columns?: string
-    /**
-     * the deck's footer: `flex` shows it, `none` hides it (default `flex`)
-     *
-     * `--ar-layout-image-right-footer`
-     */
-    footer?: string
+    layoutColumns?: string
     /**
      * a backdrop under the footer (a colour, a gradient), to keep it legible over a photo (default
      * `none`)
      *
      * `--ar-layout-image-right-footer-bg`
      */
-    footerBg?: string
+    layoutFooterBg?: string
     /**
      * padding around the picture in its zone (default `0px`)
      *
      * `--ar-layout-image-right-inset`
      */
-    inset?: string
+    layoutInset?: string
   }
   /**
-   * Text over a full-slide picture: a `Background`, the title and a line over it.
+   * The look of a divider between the parts of a talk.
    *
-   * Meant for a slide with a `Background`: its title and its text sit in a corner, in the middle of
-   * a side or in the centre (the bottom left by default), in the theme's text-on-a-picture colour
-   * (`--ar-on-image`, white by default), over a scrim (`--ar-scrim`, black by default) that darkens
-   * the picture from where the text is, which keeps them legible on any picture. The title is an
-   * `h2`, the text a `p` (or an `h3` subtitle) after it. Its own text takes its text colour: its
-   * title, its text, its footer, the `.kicker` in its header, and a `.muted` line straight on it
-   * that colour dimmed; it recolours nothing else: a component over the picture (a card, a badge, a
-   * `Callout`, a list of pros…, a kicker or a `.muted` line in a card too) is drawn exactly as on
-   * any slide, in the theme's colours, its soft fills translucent over the picture.
-   *
-   * Parameters (attributes):
-   * - `color`: the text's colour, its title's and its footer's (default `--ar-on-image`)
-   * - `position`: one of `top-left`, `top`, `top-right`, `left`, `center`, `right`,
-   *   `bottom-left`, `bottom`, `bottom-right`: where the text sits, in a corner, in the middle
-   *   of a side or in the centre, its title and its paragraphs aligned to that side (default
-   *   `bottom-left`, which any other value is too)
-   * - `scrim`: a number from `0` to `1`, or `none`: how dark the scrim behind the text is
-   *   (default `.6`; `0` or `none` for none). It follows `position`, darkest at that corner or
-   *   side and fading away from it, or even over the whole picture for `center`
-   *
-   * @example
-   * ```pug
-   * Slide(layout="overlay" position="top-right")
-   *   Background(src="city.jpg")
-   *   h2 Built for the city
-   *   p Twelve teams, one platform.
-   * ```
-   */
-  'overlay': {
-    /**
-     * Text over a full-slide picture: a `Background`, the title and a line over it.
-     *
-     * Meant for a slide with a `Background`: its title and its text sit in a corner, in the middle of
-     * a side or in the centre (the bottom left by default), in the theme's text-on-a-picture colour
-     * (`--ar-on-image`, white by default), over a scrim (`--ar-scrim`, black by default) that darkens
-     * the picture from where the text is, which keeps them legible on any picture. The title is an
-     * `h2`, the text a `p` (or an `h3` subtitle) after it. Its own text takes its text colour: its
-     * title, its text, its footer, the `.kicker` in its header, and a `.muted` line straight on it
-     * that colour dimmed; it recolours nothing else: a component over the picture (a card, a badge, a
-     * `Callout`, a list of pros…, a kicker or a `.muted` line in a card too) is drawn exactly as on
-     * any slide, in the theme's colours, its soft fills translucent over the picture.
-     *
-     * Parameters (attributes):
-     * - `color`: the text's colour, its title's and its footer's (default `--ar-on-image`)
-     * - `position`: one of `top-left`, `top`, `top-right`, `left`, `center`, `right`,
-     *   `bottom-left`, `bottom`, `bottom-right`: where the text sits, in a corner, in the middle
-     *   of a side or in the centre, its title and its paragraphs aligned to that side (default
-     *   `bottom-left`, which any other value is too)
-     * - `scrim`: a number from `0` to `1`, or `none`: how dark the scrim behind the text is
-     *   (default `.6`; `0` or `none` for none). It follows `position`, darkest at that corner or
-     *   side and fading away from it, or even over the whole picture for `center`
-     *
-     * @example
-     * ```pug
-     * Slide(layout="overlay" position="top-right")
-     *   Background(src="city.jpg")
-     *   h2 Built for the city
-     *   p Twelve teams, one platform.
-     * ```
-     */
-    layout?: 'overlay'
-    /**
-     * the text's colour, its title's and its footer's (default `--ar-on-image`)
-     *
-     * `--ar-layout-overlay-color`
-     */
-    color?: string
-    /**
-     * one of `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`,
-     * `bottom-right`: where the text sits, in a corner, in the middle of a side or in the centre,
-     * its title and its paragraphs aligned to that side (default `bottom-left`, which any other
-     * value is too)
-     *
-     * `--ar-layout-overlay-position`
-     */
-    position?: 'top-left' | 'top' | 'top-right' | 'left' | 'center' | 'right' | 'bottom-left' | 'bottom' | 'bottom-right'
-    /**
-     * a number from `0` to `1`, or `none`: how dark the scrim behind the text is (default `.6`;
-     * `0` or `none` for none). It follows `position`, darkest at that corner or side and fading
-     * away from it, or even over the whole picture for `center`
-     *
-     * `--ar-layout-overlay-scrim`
-     */
-    scrim?: `${number}` | 'none'
-  }
-  /**
-   * One quotation, big, its author under it.
-   *
-   * The quote is a `blockquote`, opened by a large decorative mark; its author a `cite` after it
-   * (small, muted). The two of them sit in the middle of the slide; the deck's footer stays. The
-   * plain form works too: two `p`, the quote and then its author.
-   *
-   * Parameters (attributes):
-   * - `align`: `center` or `start`: the quote and its author, across the slide (default
-   *   `center`)
-   * - `mark`: a CSS string, its quotes written (`'…'`), or `none`: the decorative mark, a
-   *   character (`mark="'«'"`; default `'“'`; `none` for none)
-   * - `mark-color`: its colour (default `--ar-accent`)
-   * - `size`: the quote's size (default 0.8 x `--ar-title`)
-   *
-   * @example
-   * ```pug
-   * Slide(layout="quote")
-   *   blockquote Simplicity is prerequisite for reliability.
-   *   cite Edsger W. Dijkstra
-   *
-   * Slide(layout="quote" align="start")
-   *   p Make it work, make it right, make it fast.
-   *   p Kent Beck
-   * ```
-   */
-  'quote': {
-    /**
-     * One quotation, big, its author under it.
-     *
-     * The quote is a `blockquote`, opened by a large decorative mark; its author a `cite` after it
-     * (small, muted). The two of them sit in the middle of the slide; the deck's footer stays. The
-     * plain form works too: two `p`, the quote and then its author.
-     *
-     * Parameters (attributes):
-     * - `align`: `center` or `start`: the quote and its author, across the slide (default
-     *   `center`)
-     * - `mark`: a CSS string, its quotes written (`'…'`), or `none`: the decorative mark, a
-     *   character (`mark="'«'"`; default `'“'`; `none` for none)
-     * - `mark-color`: its colour (default `--ar-accent`)
-     * - `size`: the quote's size (default 0.8 x `--ar-title`)
-     *
-     * @example
-     * ```pug
-     * Slide(layout="quote")
-     *   blockquote Simplicity is prerequisite for reliability.
-     *   cite Edsger W. Dijkstra
-     *
-     * Slide(layout="quote" align="start")
-     *   p Make it work, make it right, make it fast.
-     *   p Kent Beck
-     * ```
-     */
-    layout?: 'quote'
-    /**
-     * `center` or `start`: the quote and its author, across the slide (default `center`)
-     *
-     * `--ar-layout-quote-align`
-     */
-    align?: string
-    /**
-     * a CSS string, its quotes written (`'…'`), or `none`: the decorative mark, a character
-     * (`mark="'«'"`; default `'“'`; `none` for none)
-     *
-     * `--ar-layout-quote-mark`
-     */
-    mark?: `'${string}'` | `"${string}"` | 'none'
-    /**
-     * its colour (default `--ar-accent`)
-     *
-     * `--ar-layout-quote-mark-color`
-     */
-    markColor?: string
-    /**
-     * the quote's size (default 0.8 x `--ar-title`)
-     *
-     * `--ar-layout-quote-size`
-     */
-    size?: string
-  }
-  /**
-   * A divider between the parts of a talk.
-   *
-   * Its content centred both ways, on its own background (the accent by default) in its own text
-   * colour; its title larger; the deck's footer hidden. Its own text takes its text colour: its
-   * title, its subtitle, its footer, the `.kicker` in its header, the text straight on it, and a
+   * A slide of kind `section` takes it (`Slide(kind="section")`: what an `Agenda` lists), unless it
+   * names another layout; another slide wears it with `layout="section"`, and looks like a section
+   * without being one (no `Agenda` lists it). Its content centred both ways (the slide's `align`
+   * moves it: `align="bottom-start"` at the bottom, at the start), on its own background (the
+   * accent by default) in its own text colour; its title larger; the deck's footer hidden
+   * (`Slide(footer)` shows it). Its own
+   * text takes its text colour: its title, its subtitle, its footer, the `.kicker` in its header, the text straight on it, and a
    * `.muted` line straight on it (in its header or its body, not in a block) that colour dimmed.
    * It recolours nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table,
    * an `Agenda`, a timeline…) is drawn exactly as on any slide, in the theme's palette and its
    * muted colour (a kicker or a `.muted` line in a card too), and its soft fills are translucent, a
-   * tint of the section under them. A component in the accent on a section whose
-   * background is the accent is the deck's call: give the slide a background of its own (`bg`), or
-   * the component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a
-   * subtitle after it an `h2` or a plain `p`.
+   * tint of the section under them. A component in the accent on a section whose background is
+   * the accent is the deck's call: give the slide a background of its own (`layout-bg`), or the
+   * component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a subtitle
+   * after it an `h2` or a plain `p`.
    *
    * Parameters (attributes):
-   * - `bg`: the slide's background (default `--ar-accent`); the theme's default background
-   *   (`--ar-slide-bg-image`) is drawn over it
-   * - `fg`: its text, its title and its footer (default `--ar-accent-fg`)
-   * - `footer`: the deck's footer: `none` hides it, `flex` shows it (default `none`)
-   * - `title-size`: the title's size (default 1.4 x `--ar-title`)
+   * - `layout-bg`: the slide's background (default `--ar-accent`); the theme's default
+   *   background (`--ar-slide-bg-image`) is drawn over it
+   * - `layout-fg`: its text, its title and its footer (default `--ar-accent-fg`)
+   * - `layout-title-size`: the title's size (default 1.4 x `--ar-title`)
    *
    * @example
    * ```pug
-   * Slide(layout="section")
+   * Slide(kind="section")
    *   p.kicker Part 1
    *   h1 Why a framework?
    * ```
    */
   'section': {
     /**
-     * A divider between the parts of a talk.
+     * The look of a divider between the parts of a talk.
      *
-     * Its content centred both ways, on its own background (the accent by default) in its own text
-     * colour; its title larger; the deck's footer hidden. Its own text takes its text colour: its
-     * title, its subtitle, its footer, the `.kicker` in its header, the text straight on it, and a
+     * A slide of kind `section` takes it (`Slide(kind="section")`: what an `Agenda` lists), unless it
+     * names another layout; another slide wears it with `layout="section"`, and looks like a section
+     * without being one (no `Agenda` lists it). Its content centred both ways (the slide's `align`
+     * moves it: `align="bottom-start"` at the bottom, at the start), on its own background (the
+     * accent by default) in its own text colour; its title larger; the deck's footer hidden
+     * (`Slide(footer)` shows it). Its own
+     * text takes its text colour: its title, its subtitle, its footer, the `.kicker` in its header, the text straight on it, and a
      * `.muted` line straight on it (in its header or its body, not in a block) that colour dimmed.
      * It recolours nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table,
      * an `Agenda`, a timeline…) is drawn exactly as on any slide, in the theme's palette and its
      * muted colour (a kicker or a `.muted` line in a card too), and its soft fills are translucent, a
-     * tint of the section under them. A component in the accent on a section whose
-     * background is the accent is the deck's call: give the slide a background of its own (`bg`), or
-     * the component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a
-     * subtitle after it an `h2` or a plain `p`.
+     * tint of the section under them. A component in the accent on a section whose background is
+     * the accent is the deck's call: give the slide a background of its own (`layout-bg`), or the
+     * component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a subtitle
+     * after it an `h2` or a plain `p`.
      *
      * Parameters (attributes):
-     * - `bg`: the slide's background (default `--ar-accent`); the theme's default background
-     *   (`--ar-slide-bg-image`) is drawn over it
-     * - `fg`: its text, its title and its footer (default `--ar-accent-fg`)
-     * - `footer`: the deck's footer: `none` hides it, `flex` shows it (default `none`)
-     * - `title-size`: the title's size (default 1.4 x `--ar-title`)
+     * - `layout-bg`: the slide's background (default `--ar-accent`); the theme's default
+     *   background (`--ar-slide-bg-image`) is drawn over it
+     * - `layout-fg`: its text, its title and its footer (default `--ar-accent-fg`)
+     * - `layout-title-size`: the title's size (default 1.4 x `--ar-title`)
      *
      * @example
      * ```pug
-     * Slide(layout="section")
+     * Slide(kind="section")
      *   p.kicker Part 1
      *   h1 Why a framework?
      * ```
@@ -950,25 +531,19 @@ export interface LibraryLayouts {
      *
      * `--ar-layout-section-bg`
      */
-    bg?: string
+    layoutBg?: string
     /**
      * its text, its title and its footer (default `--ar-accent-fg`)
      *
      * `--ar-layout-section-fg`
      */
-    fg?: string
-    /**
-     * the deck's footer: `none` hides it, `flex` shows it (default `none`)
-     *
-     * `--ar-layout-section-footer`
-     */
-    footer?: string
+    layoutFg?: string
     /**
      * the title's size (default 1.4 x `--ar-title`)
      *
      * `--ar-layout-section-title-size`
      */
-    titleSize?: string
+    layoutTitleSize?: string
   }
   /**
    * Two sides side by side, under the slide's title.
@@ -977,13 +552,15 @@ export interface LibraryLayouts {
    * under the header; each may start with an `h3`, its own heading (after a badge or two, or a
    * `.kicker`). A side keeps its width: what is wider is clipped at its edge. Write each side as an
    * element (a `div`, a `section`) holding its content; a third child and more are laid out in the
-   * same two columns, row after row.
+   * same two columns, row after row. A side's content starts at its top (the slide's `align` places
+   * it: `align="start"` in the middle of the side, top to bottom).
    *
    * Parameters (attributes):
-   * - `columns`: the two sides' widths, left to right, as CSS grid columns (default `1fr 1fr`)
-   * - `divider`: a line between them, as a CSS border (`2px solid currentColor`; default
+   * - `layout-columns`: the two sides' widths, left to right, as CSS grid columns (default `1fr
+   *   1fr`)
+   * - `layout-divider`: a line between them, as a CSS border (`2px solid currentColor`; default
    *   `none`); none beside a right-hand side that is a `Callout`: its box's edge is the line
-   * - `gap`: the space between them (default `--ar-gap-lg`)
+   * - `layout-gap`: the space between them (default `--ar-gap-lg`)
    *
    * @example
    * ```pug
@@ -1005,13 +582,15 @@ export interface LibraryLayouts {
      * under the header; each may start with an `h3`, its own heading (after a badge or two, or a
      * `.kicker`). A side keeps its width: what is wider is clipped at its edge. Write each side as an
      * element (a `div`, a `section`) holding its content; a third child and more are laid out in the
-     * same two columns, row after row.
+     * same two columns, row after row. A side's content starts at its top (the slide's `align` places
+     * it: `align="start"` in the middle of the side, top to bottom).
      *
      * Parameters (attributes):
-     * - `columns`: the two sides' widths, left to right, as CSS grid columns (default `1fr 1fr`)
-     * - `divider`: a line between them, as a CSS border (`2px solid currentColor`; default
+     * - `layout-columns`: the two sides' widths, left to right, as CSS grid columns (default `1fr
+     *   1fr`)
+     * - `layout-divider`: a line between them, as a CSS border (`2px solid currentColor`; default
      *   `none`); none beside a right-hand side that is a `Callout`: its box's edge is the line
-     * - `gap`: the space between them (default `--ar-gap-lg`)
+     * - `layout-gap`: the space between them (default `--ar-gap-lg`)
      *
      * @example
      * ```pug
@@ -1031,99 +610,27 @@ export interface LibraryLayouts {
      *
      * `--ar-layout-split-columns`
      */
-    columns?: string
+    layoutColumns?: string
     /**
      * a line between them, as a CSS border (`2px solid currentColor`; default `none`); none beside
      * a right-hand side that is a `Callout`: its box's edge is the line
      *
      * `--ar-layout-split-divider`
      */
-    divider?: string
+    layoutDivider?: string
     /**
      * the space between them (default `--ar-gap-lg`)
      *
      * `--ar-layout-split-gap`
      */
-    gap?: string
-  }
-  /**
-   * One statement, huge: a phrase to remember, or a figure ("90 %").
-   *
-   * The first thing the slide says is huge, in the accent; the rest is small under it, muted; the
-   * whole of it in the middle of the slide. Write the statement as the slide's title, an `h2` (the
-   * jump menu shows it), and the rest as a `p` or an `h3` after it; the plain form works too: a `p`
-   * first, the statement, then the rest.
-   *
-   * Parameters (attributes):
-   * - `align`: `center` or `start`: the statement and the rest, across the slide (default
-   *   `center`)
-   * - `color`: its colour (default `--ar-accent`)
-   * - `size`: the statement's size (default 1.5 x `--ar-title`)
-   *
-   * @example
-   * ```pug
-   * Slide(layout="statement")
-   *   h2 90 %
-   *   p of our releases ship on a Friday
-   *
-   * Slide(layout="statement" align="start" color="currentColor")
-   *   p Nothing ships without a test.
-   *   p.muted The one rule of this team
-   * ```
-   */
-  'statement': {
-    /**
-     * One statement, huge: a phrase to remember, or a figure ("90 %").
-     *
-     * The first thing the slide says is huge, in the accent; the rest is small under it, muted; the
-     * whole of it in the middle of the slide. Write the statement as the slide's title, an `h2` (the
-     * jump menu shows it), and the rest as a `p` or an `h3` after it; the plain form works too: a `p`
-     * first, the statement, then the rest.
-     *
-     * Parameters (attributes):
-     * - `align`: `center` or `start`: the statement and the rest, across the slide (default
-     *   `center`)
-     * - `color`: its colour (default `--ar-accent`)
-     * - `size`: the statement's size (default 1.5 x `--ar-title`)
-     *
-     * @example
-     * ```pug
-     * Slide(layout="statement")
-     *   h2 90 %
-     *   p of our releases ship on a Friday
-     *
-     * Slide(layout="statement" align="start" color="currentColor")
-     *   p Nothing ships without a test.
-     *   p.muted The one rule of this team
-     * ```
-     */
-    layout?: 'statement'
-    /**
-     * `center` or `start`: the statement and the rest, across the slide (default `center`)
-     *
-     * `--ar-layout-statement-align`
-     */
-    align?: string
-    /**
-     * its colour (default `--ar-accent`)
-     *
-     * `--ar-layout-statement-color`
-     */
-    color?: string
-    /**
-     * the statement's size (default 1.5 x `--ar-title`)
-     *
-     * `--ar-layout-statement-size`
-     */
-    size?: string
+    layoutGap?: string
   }
 }
 
 export interface LibraryLayoutZones {
   'default': {}
-  'caption': {}
-  'compare': {}
   'cover': {}
+  'full': {}
   'grid': {}
   'image-left': {
     /** the picture's side: the left of the slide, full height, edge to edge */
@@ -1133,9 +640,6 @@ export interface LibraryLayoutZones {
     /** the picture's side: the right of the slide, full height, edge to edge */
     image: true
   }
-  'overlay': {}
-  'quote': {}
   'section': {}
   'split': {}
-  'statement': {}
 }

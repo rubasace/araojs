@@ -9,7 +9,7 @@
 //     hsla(), hwb(), lab(), lch(), oklab(), oklch(), color()) of literal channels, a named colour
 //     (white, black, red…) or a system one (Canvas, CanvasText…); inside a gradient or a var()'s
 //     fallback alike. A colour is var(--ar-…), or currentColor, transparent, inherit; color-mix()
-//     over those is one too (color-mix(in srgb, var(--ar-scrim) 60%, transparent)), and so is a
+//     over those is one too (color-mix(in srgb, var(--ar-accent) 60%, transparent)), and so is a
 //     colour function that derives its colour from another (rgb(from var(--ar-x) r g b / .5)) or
 //     whose channels are tokens: its arguments var()s and nothing else but numbers, percentages,
 //     /, commas, none (and calc(), min(), max(), clamp() of those; color()'s colour space), one
@@ -23,7 +23,7 @@
 //     theme's, gives it.
 // What is not a colour or a length is as written: keywords (none, center, auto…), numbers without
 // a unit (an opacity, a strength, a weight, a count, a line height), fr track lists, strings
-// (a quote's mark), durations and angles. A var()'s fallback is read like the rest: one that is a
+// (a sign a layout draws), durations and angles. A var()'s fallback is read like the rest: one that is a
 // token (var(--ar-layout-x-bar, var(--ar-accent))) is fine, one that is a literal (…, #fff) is not.
 // What a url() holds, a counter() or counters() (a counter's name, its style), and a grid line's
 // [name], are names, not values. Font families, animation, counter, container, page and anchor

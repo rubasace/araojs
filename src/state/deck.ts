@@ -49,8 +49,9 @@ export type Deck = ReturnType<typeof createDeck>
 // The window shows one of three views (Deck.vue): deck.mode is 'audience' (the default),
 // 'presenter' (?presenter) or 'export' (?export, which wins over ?presenter). A fourth one, not
 // from the URL: 'thumbnail', a deck drawn inside something that called provideThumbnail(): its
-// first slide at step 1, on a stage that cannot move; no URL read or written, no keys, no other
-// window, no presenter window, and every action of its face does nothing.
+// cover at step 1 (its first slide of kind cover, else its first slide), on a stage that cannot
+// move; no URL read or written, no keys, no other window, no presenter window, and every action
+// of its face does nothing.
 //   provideThumbnail({ title })    title: a ref the deck fills with its cover's title (its first
 //                                  heading), '' if it has none
 // Which deck it is: provideDeckRoute(app, { name, path }), from the app that picked it (app.ts):
@@ -76,7 +77,6 @@ export type Deck = ReturnType<typeof createDeck>
 const KEY: InjectionKey<DeckFace> = Symbol('arao-deck')
 const THUMBNAIL: InjectionKey<{ title?: Ref<string> }> = Symbol('arao-thumbnail')
 const ROUTE: InjectionKey<Readonly<{ name: string; path: string }>> = Symbol('arao-route')
-const COVER = Object.freeze({ index: 0, step: 1 })
 
 export function provideDeckRoute(app: App, { name, path }: { name: string; path: string }) {
   app.provide(ROUTE, Object.freeze({ name, path }))
@@ -105,9 +105,10 @@ export function createDeck(props: DeckProps) {
 
   // ---- slides ------------------------------------------------------------
   // The audience's stage; the presenter view adds a second rendering of the deck that stands one
-  // step ahead of it, for the "next" preview. A thumbnail's stage stands at the cover.
-  const stage = thumbnail
-    ? createStage({ follow: () => COVER, role: mode })
+  // step ahead of it, for the "next" preview. A thumbnail's stage stands at the cover, at step 1:
+  // its first slide of kind cover, else its first slide.
+  const stage: Stage = thumbnail
+    ? createStage({ follow: () => ({ index: Math.max(0, stage.list.findIndex((s) => s.kind.value === 'cover')), step: 1 }), role: mode })
     : createStage({ onMove: moved, role: mode })
   const next = computed(() => ahead(stage))
   const preview = mode === 'presenter' ? createStage({ follow: () => next.value, role: 'preview' }) : null
@@ -116,7 +117,7 @@ export function createDeck(props: DeckProps) {
   const coverTitle = thumbnail?.title
   if (coverTitle) {
     watchPostEffect(() => {
-      coverTitle.value = stage.view.slides.value[0]?.title ?? ''
+      coverTitle.value = stage.current.value?.title.value ?? ''
     })
   }
 
@@ -193,9 +194,9 @@ export function createDeck(props: DeckProps) {
 //   first(), last()                       the first slide at step 1; the last slide at its last step
 //   titles()                              every slide's title, in order ('' for one without)
 //   slides                                computed: every slide, in order, { index, title,
-//                                         layout } (frozen): its place (0-based), its title
-//                                         as titles() gives it, its layout's name (Agenda lists
-//                                         the sections from it)
+//                                         layout, kind } (frozen): its place (0-based), its title
+//                                         as titles() gives it, its layout's name, its kind
+//                                         (null: none; Agenda lists the sections from it)
 //   theme, themes                         the theme worn, the deck's list (read-only refs; the
 //                                         list is its themes prop, or every theme there is);
 //                                         setTheme(name) wears another of the list (any other

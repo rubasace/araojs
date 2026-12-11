@@ -1,21 +1,23 @@
 /**
  * A grid of blocks: features, pillars, a team, logos.
  * Each child of the body is a block, centred in its cell: an optional picture or icon first
- * (`Icon`, `Img`, an `img` or an `svg`, drawn at one size), then its `h3` and a `p` (muted),
- * styled at any depth in the block (a link around them, a component of the project's). The
+ * (`Icon`, `Img`, an `img` or an `svg`, drawn at one size), then its `h3` and a `p`, sized at
+ * any depth in the block (a link around them, a component of the project's); their colours are
+ * the text's, as anywhere (`.accent` on an `Icon`, `.muted` on a `p`, to colour them). The
  * blocks wrap in rows, the last one centred when it is not full; how many go in a row follows how
  * many there are, so the rows are balanced: 1 to 3 in one row, 4 as 2 + 2, 5 as 3 + 2, 6 as 3 + 3,
  * 7 as 4 + 3, 8 as 4 + 4, 9 as 3 + 3 + 3, 10 as 5 + 5, 11 as 4 + 4 + 3, 12 as 4 x 3; 13 and more
- * wrap at `max-columns`. `columns` fixes the count instead (4 with 9 blocks: 4 + 4 + 1), and
- * `rows` the rows (2 with 9 blocks: 5 + 4). With or without a title; the rows sit in the middle
- * of the space left (a slide's `top` or `bottom` class moves them). The more blocks, the smaller
- * they get, so that the slide still fits: from 9 blocks the pictures, from 11, 12 and 16 also the
- * padding, the gap and the text, step by step; up to 20 blocks (four rows of five) fit, each a
- * title and a one-line description (a size or a gap given as a parameter stays as given; on a
- * `Slide.fit`, or with a scale, it shrinks with the rest). Write each block as an element (a
- * `div`) holding its content. Columns of text are blocks too: `align="start"`,
- * `text-size="1em"` (the slide's text, not a caption's) and the slide's `top` class (under the
- * title): `Slide.top(layout="grid" align="start" text-size="1em")`.
+ * wrap at `layout-max-columns`. `layout-columns` fixes the count instead (4 with 9 blocks: 4 + 4
+ * + 1), and `layout-rows` the rows (2 with 9 blocks: 5 + 4). With or without a title; the rows
+ * sit in the middle of the space left (the slide's `align` moves them: `align="top"` under the
+ * title, `top-start` there and at the start). The more blocks, the smaller they get, so that the
+ * slide still fits: from 9 blocks the pictures, from 11, 12 and 16 also the padding, the gap and
+ * the text, step by step; up to 20 blocks (four rows of five) fit, each a title and a one-line
+ * description (a size or a gap given as a parameter stays as given; with the slide's `fit` or
+ * `scale`, it shrinks with the rest). Write each block as an element (a `div`) holding its
+ * content. Columns of text are blocks too: `layout-align="start"`, `layout-text-size="1em"` (the
+ * slide's text, not a caption's) and the slide's `align="top-start"` (under the title):
+ * `Slide(layout="grid" align="top-start" layout-align="start" layout-text-size="1em")`.
  * @example
  * Slide(layout="grid")
  *   h2 Ship a talk
@@ -37,12 +39,10 @@
  *                     rounded up (counted up to 24 blocks; `columns` wins over it)
  * @param max-columns  the most blocks in a row: 13 blocks and more wrap there, and no balanced
  *                     row is wider (default `5`)
- * @param gap          the space between the blocks, the cards with `cards`: a length, with its
- *                     unit (`0px`, not `0`; no keyword: the blocks' widths are worked out from
- *                     it) (default `--ar-gap-sm`; smaller from 11 blocks)
+ * @param gap          the space between the blocks: a length, with its unit (`0px`, not `0`; no
+ *                     keyword: the blocks' widths are worked out from it) (default `--ar-gap-sm`;
+ *                     smaller from 11 blocks)
  * @param align        a block's content: `center` or `start` (default `center`)
- * @param cards        each block's background, which makes it a card: a colour, a gradient
- *                     (`color-mix(in srgb, currentColor 8%, transparent)`; default `none`)
  * @param icon-size    the size of a block's leading picture or icon (default `3em`, three times
  *                     the text's size; `2em` with 9 blocks or more, smaller from 11)
  * @param text-size    the size of a block's text, its `p` (default `--ar-text-small`, a
@@ -50,11 +50,13 @@
  */
 
 /* Its tokens, --ar-layout-grid-<thing>, each a @param above (a theme, the project's :root or one
-   slide sets them, a slide also as attributes: Slide(layout="grid" columns="4"); why each is
-   resolved on the slide: cover.css).
+   slide sets them, a slide also as attributes: Slide(layout="grid" layout-columns="4"); why each
+   is resolved on the slide: cover.css).
+   It places its blocks and sizes what is in them; it draws nothing (no fill, no box) and colours
+   nothing: a block's look is what is written in it (a card, a component), its text the slide's.
    The body is a row that wraps, its rows centred (justify-content: the last one, when short,
-   centred too) and placed by --ar-body-align (centre by default here: a slide's top, center or
-   bottom class still says). A block's width is its row's share: (the body's width, less the
+   centred too; across where the slide's align says, --_ar-align-x, Slide.vue) and placed by
+   --ar-body-align (centre by default here: the slide's align still says). A block's width is its row's share: (the body's width, less the
    gaps) / columns. The columns (and the staircase of sizes, below) are worked out on the body,
    which knows how many children it has up to 24 (a quantity query per count: the n-th child that
    is also the last one; for the sizes, the n-th child, there or not last): --_ar-grid-columns is
@@ -64,11 +66,10 @@
    for 13 and more). Pure CSS: nothing counts in script. A hidden child is no block and
    does not count (:not([hidden]): a Background's anchor, Background.vue).
    A block is padded (--_ar-grid-pad: .6em, less with many blocks) and the body pulled out by as
-   much on every side (a negative margin), so that its content lines up with the title's edge,
-   card or not; a card is that padding and its background (--ar-layout-grid-cards, rounded as
-   the middle radius step, --ar-radius-md). Both are in the body's em: a block keeps the body's
-   font-size (its text's size is its h3's and its p's own).
-   Slide.fit and the scales shrink a grid whole (styles/utilities.css): its sizes in em with the
+   much on every side (a negative margin), so that its content lines up with the title's edge.
+   Both are in the body's em: a block keeps the body's font-size (its text's size is its h3's and
+   its p's own).
+   A slide's fit and scale and the scale classes resize a grid whole (styles/utilities.css): its sizes in em with the
    text, its default gap with --ar-gap-sm, and a size given as a parameter (icon-size, gap,
    text-size) by their factor, --_ar-zoom: worked out here, on the slide, at full size
    (--_ar-grid-…-full, registered: in em, the slide's text), and drawn times the factor in the
@@ -80,7 +81,6 @@
 :where(.layout-grid) {
   --_ar-grid-max: var(--ar-layout-grid-max-columns, 5);
   --_ar-grid-align: var(--ar-layout-grid-align, center);
-  --_ar-grid-cards: var(--ar-layout-grid-cards, none);
   --_ar-grid-icon-full: var(--ar-layout-grid-icon-size, 0);
   --_ar-grid-gap-full: var(--ar-layout-grid-gap, 0);
   --_ar-grid-text-full: var(--ar-layout-grid-text-size, 0);
@@ -109,7 +109,7 @@
   --_ar-grid-gap: var(--_ar-grid-gap-given, var(--_ar-grid-gap-auto));
   --_ar-grid-step: 1;
   flex-direction: row; flex-wrap: wrap;
-  justify-content: center; align-content: safe var(--ar-body-align);
+  justify-content: var(--_ar-align-x, center); align-content: safe var(--ar-body-align);
   gap: var(--_ar-grid-gap);
   margin: calc(-1 * var(--_ar-grid-pad));
 }
@@ -163,8 +163,6 @@
   display: flex; flex-direction: column;
   align-items: var(--_ar-grid-align); text-align: var(--_ar-grid-align);
   padding: var(--_ar-grid-pad);
-  background: var(--_ar-grid-cards);
-  border-radius: var(--_ar-radius-md);
 }
 /* its leading picture or icon, at one size (an Icon's size attribute gives way to it): the
    first thing in the block, or in the first thing of it, two wrappers deep (a link, a component
@@ -177,11 +175,10 @@
   display: inline-block; vertical-align: top;
   flex: none; width: var(--_ar-grid-icon); height: var(--_ar-grid-icon);
   margin-bottom: .3em;
-  color: var(--ar-accent);
   object-fit: contain;
 }
 /* its heading and its text, wherever they are in it; the heading never smaller than the text (a
    text-size given stays as given, while the heading steps down with the count) */
 .layout-grid > .ar-body > :not([hidden]) h3 { margin: 0 0 .2em; font-size: max(calc(1.05em * var(--_ar-grid-step)), var(--_ar-grid-text)); line-height: 1.2; }
-.layout-grid > .ar-body > :not([hidden]) p { margin: 0; font-size: var(--_ar-grid-text); line-height: 1.35; color: var(--ar-muted); }
+.layout-grid > .ar-body > :not([hidden]) p { margin: 0; font-size: var(--_ar-grid-text); line-height: 1.35; }
 .layout-grid > .ar-body > :not([hidden]) p + p { margin-top: .4em; }

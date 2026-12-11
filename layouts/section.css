@@ -1,30 +1,33 @@
 /**
- * A divider between the parts of a talk.
- * Its content centred both ways, on its own background (the accent by default) in its own text
- * colour; its title larger; the deck's footer hidden. Its own text takes its text colour: its
- * title, its subtitle, its footer, the `.kicker` in its header, the text straight on it, and a
+ * The look of a divider between the parts of a talk.
+ * A slide of kind `section` takes it (`Slide(kind="section")`: what an `Agenda` lists), unless it
+ * names another layout; another slide wears it with `layout="section"`, and looks like a section
+ * without being one (no `Agenda` lists it). Its content centred both ways (the slide's `align`
+ * moves it: `align="bottom-start"` at the bottom, at the start), on its own background (the
+ * accent by default) in its own text colour; its title larger; the deck's footer hidden
+ * (`Slide(footer)` shows it). Its own
+ * text takes its text colour: its title, its subtitle, its footer, the `.kicker` in its header, the text straight on it, and a
  * `.muted` line straight on it (in its header or its body, not in a block) that colour dimmed.
  * It recolours nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table,
  * an `Agenda`, a timeline…) is drawn exactly as on any slide, in the theme's palette and its
  * muted colour (a kicker or a `.muted` line in a card too), and its soft fills are translucent, a
- * tint of the section under them. A component in the accent on a section whose
- * background is the accent is the deck's call: give the slide a background of its own (`bg`), or
- * the component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a
- * subtitle after it an `h2` or a plain `p`.
+ * tint of the section under them. A component in the accent on a section whose background is
+ * the accent is the deck's call: give the slide a background of its own (`layout-bg`), or the
+ * component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a subtitle
+ * after it an `h2` or a plain `p`.
  * @example
- * Slide(layout="section")
+ * Slide(kind="section")
  *   p.kicker Part 1
  *   h1 Why a framework?
  * @param bg          the slide's background (default `--ar-accent`); the theme's default
  *                    background (`--ar-slide-bg-image`) is drawn over it
  * @param fg          its text, its title and its footer (default `--ar-accent-fg`)
  * @param title-size  the title's size (default 1.4 x `--ar-title`)
- * @param footer      the deck's footer: `none` hides it, `flex` shows it (default `none`)
  */
 
 /* Its tokens, --ar-layout-section-<thing>, each a @param above (a theme, the project's :root or
-   one slide sets them, a slide also as attributes: Slide(layout="section" bg="#0b3d2e"); why each
-   is resolved on the slide: cover.css).
+   one slide sets them, a slide also as attributes: Slide(kind="section" layout-bg="#0b3d2e");
+   why each is resolved on the slide: cover.css).
    It is a layout: it places its content and sets its own background and text colour, nothing
    more. Its own text takes its text colour (the slide's color, which the text straight on it
    inherits): its title, its subtitle and its footer through their tokens (--ar-title-color,
@@ -44,9 +47,8 @@
   --_ar-section-fg: var(--ar-layout-section-fg, var(--ar-accent-fg));
   --_ar-section-title: var(--ar-layout-section-title-size, calc(var(--ar-title) * 1.4));
   --_ar-section-gap: var(--ar-title-gap, calc(var(--_ar-section-title) * .4));
-  --_ar-section-footer: var(--ar-layout-section-footer, none);
-  /* its own muted text (a .muted line straight on it: below) is its text colour dimmed, as
-     overlay's is: the theme's --ar-muted is a grey made for --ar-bg, illegible on the accent. At
+  /* its own muted text (a .muted line straight on it: below) is its text colour dimmed: the
+     theme's --ar-muted is a grey made for --ar-bg, illegible on the accent. At
      85 % it keeps 4.5:1 on every built-in theme whose own text on its section does (all but
      base, whose white on its blue is 4.1:1), and 3.4:1 on base (3:1: large text's). Its colour,
      not currentColor, so muted inside muted is no dimmer */
@@ -56,25 +58,31 @@
   --ar-footer-color: currentColor;
   /* no header band on a section: its title is part of the centred group */
   --ar-header-height: auto;
+  /* the group in the middle, top to bottom (the slide's align says otherwise: Slide.vue) */
+  --ar-body-align: center;
 }
 /* the kicker in its header (styles/modifiers/kicker.css) is part of it, as its title: its text colour (its line
    follows it). On the header alone: a kicker further in (a card's, a side's) is in the accent, as
    on any slide */
 :where(.layout-section > .ar-header) { --ar-kicker-color: currentColor; }
 /* the kicker in its header centred, as its title: a kicker as wide as its words (a pill:
-   styles/modifiers/kicker.css) in the middle, not at the header's start */
-.layout-section > .ar-header > .kicker { margin-inline: auto; }
+   styles/modifiers/kicker.css) in the middle, not at the header's start (on a slide aligned
+   across, where its align says: kicker.css) */
+.layout-section:not([data-ar-align-x]) > .ar-header > .kicker { margin-inline: auto; }
 
-/* the header and the body as tall and as wide as their content, the two of them centred both
-   ways (a picture or a block of a fixed width stays in the middle too) */
+/* the header and the body as tall and as wide as their content, the two of them one group,
+   centred both ways (a picture or a block of a fixed width stays in the middle too): top to
+   bottom where --ar-body-align says, across where the slide's align says (--_ar-align-x, and its
+   text: Slide.vue) */
 .layout-section {
-  justify-content: safe center; align-items: center; text-align: center;
+  justify-content: safe var(--ar-body-align); align-items: var(--_ar-align-x, center); text-align: center;
   background: var(--_ar-section-bg); color: var(--_ar-section-fg);
 }
 .layout-section > .ar-body { flex: none; }
 .layout-section > .ar-header { margin-bottom: var(--_ar-section-gap); }
 .layout-section > .ar-header > .ar-title { font-size: var(--_ar-section-title); line-height: 1.05; }
-.layout-section > .ar-footer { display: var(--_ar-section-footer); }
+/* the deck's footer hidden; the slide's footer prop shows it (Slide.vue) */
+.layout-section > .ar-footer { display: none; }
 /* its own muted text: a .muted line straight in its header, its body or a zone, its text colour
    dimmed (over .muted's own colour, --ar-muted: utilities.css). One in a block or a component (a
    card, a Callout, a table, a stack) keeps the theme's --ar-muted, as on any slide */

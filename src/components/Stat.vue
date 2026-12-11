@@ -127,7 +127,7 @@ if (import.meta.env.DEV) watchEffect(() => {
 <style>
 /* Its look, in any slide: the figure big, its label under it, the delta and the caption smaller.
    Every size is in em, of the Stat's text (the block's it is in), so it is one piece: a text-*
-   class on it makes all of it larger or smaller (Stat.text-xl, a hero figure), and Slide.fit and
+   class on it makes all of it larger or smaller (Stat.text-xl, a hero figure), and Slide(fit) and
    the scales shrink it with the rest of what they are on. Tokens (tokens.css), each with its
    default (a theme sets them, the project's :root, a slide or one Stat in its style):
      --ar-stat-size         the figure's size (2.6em)
@@ -141,7 +141,7 @@ if (import.meta.env.DEV) watchEffect(() => {
                             --ar-neutral-color)
      --ar-stat-card-pad     StatCard's padding (StatCard.vue), the card's --ar-card-pad (.75em)
    The colours that are other tokens are read through a private --_ar-stat-… (tokens.css). It is
-   drawn the same on any slide: a section or an overlay sets none of them.
+   drawn the same on any slide: a section sets none of them.
    The parts are divs, never a p or a heading: a layout's rule for the paragraphs of its blocks
    (grid's) does not reach them, and a Stat never names the slide (its first heading does).
    (0,2,0) under .ar-slide: a theme's or a deck's rule as specific, loaded after this file, wins.
@@ -297,8 +297,8 @@ if (import.meta.env.DEV) watchEffect(() => {
    between a Stat's parts, and wider where a row is empty): a row of Stats after the first is the gap apart by its own top margin
    (--ar-gap-md, or the gap-sm, gap or gap-lg class's). No bottom margin there: a subgrid's margin
    is room in its last row, which WebKit leaves out of the columns' height (what is in that row
-   would stick out of them), and the columns' own margin is the room under them. In compare,
-   options that are Stats (a StatCard, a Stat in a block) do the same (layouts/compare.css) */
+   would stick out of them), and the columns' own margin is the room under them. In a Compare,
+   options that are Stats (a StatCard, a Stat in a block) do the same (Compare.vue) */
 .ar-slide :is(.cols, .cols-2, .cols-3, .cols-4):has(> .ar-stat, > * > .ar-stat:only-child) {
   --_ar-stat-rows-gap: var(--ar-gap-md);
   grid-auto-rows: auto auto auto auto auto 1fr; row-gap: 0;
@@ -313,14 +313,13 @@ if (import.meta.env.DEV) watchEffect(() => {
   display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; row-gap: 0;
 }
 .ar-slide :is(.cols, .cols-2, .cols-3, .cols-4) > .ar-stat,
-.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4) > * > .ar-stat:only-child,
-.layout-compare > .ar-body > .ar-stat,
-.layout-compare > .ar-body > * > .ar-stat:only-child,
-.layout-compare > .ar-body > * > :only-child > .ar-stat:only-child {
+.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4) > * > .ar-stat:only-child {
   grid-template-rows: subgrid; grid-row: span 6; row-gap: 0;
   margin-bottom: 0;
 }
 
-/* straight in a centred slide's body (Slide.center), as wide as its content, in the middle */
-.ar-slide.center > .ar-body > .ar-stat { align-self: center; }
+/* straight in the body of a slide aligned across (Slide(align="center"), align="end": Slide.vue's
+   data-ar-align-x), as wide as its content, in the middle or at the end */
+.ar-slide[data-ar-align-x="center"] > .ar-body > .ar-stat { align-self: center; }
+.ar-slide[data-ar-align-x="end"] > .ar-body > .ar-stat { align-self: end; }
 </style>
