@@ -1373,6 +1373,9 @@
    marks' or the sizes' on it wins (p.kicker.muted, p.kicker.text-lg). Its size is in em, of the
    text around it: the slide's in the header (a cover's, a section's alike), the body's with
    Slide.fit and the scales */
+/* a block of its own, whatever its element (a span.kicker too), so that its gap and its alignment
+   apply; of no weight, so that a layout class on it (div.kicker.row) still lays it out */
+:where(.ar-slide .kicker) { display: block; }
 .ar-slide .kicker { margin: 0 0 var(--ar-kicker-gap); line-height: 1.2; }
 .ar-slide :is(.stack, .row) > .kicker { margin-block: 0; }
 .ar-slide :where(.kicker) {
