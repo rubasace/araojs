@@ -1,6 +1,5 @@
 <template lang="pug">
 Deck
-  Slide(layout="quote")
-    blockquote Simplicity is prerequisite for reliability.
-    cite Edsger W. Dijkstra
+  Slide.center
+    Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
 </template>

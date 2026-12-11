@@ -14,7 +14,8 @@ Arao way and how to check them.
 its layout's tokens as attributes, self-documented layouts and `arao layouts`, utility classes
 instead of `Cols`, `Rows`, `Grid` and `Center`, overflow warnings in dev and in the export,
 `Slide.fit` and `.scale-*`). The visual components (the table classes, cards, badges, `Stat`,
-`StatCard`, `Callout`, timelines and processes, the `compare` layout, the kicker), `meridian` as
+`StatCard`, `Callout`, `Timeline` and `Process`, `Compare`, `Quote`, `Statement`, `Caption`, the
+kicker), `meridian` as
 the default theme and the layout lint need an araojs newer than 0.5.0.
 With an older araojs in the project, upgrade it (`npm install araojs@latest`, then fix the deck:
 [troubleshooting.md](references/troubleshooting.md#decks-written-for-an-older-arao)) or check its
@@ -86,12 +87,13 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
 ## Rules
 
 Do:
-- Arrange the slide with a `layout` (the library's: `cover`, `section`, `split`, `grid`, `compare`,
-  `quote`, `statement`, `overlay`, `caption`, `image-left`, `image-right`; each's HTML and
-  parameters: `npx arao layouts`): two sides are `split`, options to choose between (build or
-  buy, A, B or C; a before and an after: `marker="'→'"`) are `compare`, blocks in rows (features,
-  pillars, logos, cards) are `grid`, columns of text `Slide.top(layout="grid" align="start"
-  text-size="1em")`. Tune a layout on one slide with its parameters, attributes named after
+- Arrange the slide with a `layout` (the library's: `cover`, `section`, `split`, `grid`,
+  `overlay`, `image-left`, `image-right`; each's HTML and parameters: `npx arao layouts`): two
+  sides are `split`, blocks in rows (features, pillars, logos, cards) are `grid`, columns of text
+  `Slide.top(layout="grid" align="start" text-size="1em")`. Options to choose between, a quote, a
+  statement and a captioned picture are components in any layout (`Compare`, `Quote`,
+  `Statement`, `Caption`), not the `compare`, `quote`, `statement` and `caption` layouts they
+  supersede. Tune a layout on one slide with its parameters, attributes named after
   its tokens: `Slide(layout="image-right" columns="3fr 2fr")`, `Slide(layout="split" columns="2fr 1fr")`,
   `Slide(layout="grid" columns="4" cards="…")`, `Slide(layout="cover" bar="gold")` (each layout's:
   `npx arao layouts`). Another layout's attribute does nothing (and fails `vue-tsc` with
@@ -103,7 +105,7 @@ Do:
   `.text-sm` / `.text-lg` / `.text-xl`, `.accent`, `.muted`, `.highlight`. A `Snippet` (or an `Img`
   that should fill) inside columns needs `.grow` on them: they are as tall as their content.
 - Say figures, options, steps, labels and takeaways with the library's components (a `table`,
-  `.card`, `Stat`, `compare`, `ol.timeline` / `ol.process`, `Callout`, `.badge`, `p.kicker`:
+  `.card`, `Stat`, `Compare`, `Timeline` / `Process`, `Callout`, `.badge`, `p.kicker`:
   [Visual components](#visual-components) below), never with boxes of your own.
 - Give a slide only its layout's zones as named templates (`template(#image)` on `image-*`;
   `#title` on any): another name is not placed, and fails `vue-tsc`. The other layouts read the
@@ -212,8 +214,9 @@ a colour or type where no token reaches, never a size or a place): another look 
 | figures across rows and columns | `table` (plain HTML; columns of figures right-aligned on their own, `th.num`/`th.text` on a column's header to say otherwise; on it `.compact`; `th.highlight` on a column's header highlights the column; cells `td.yes Yes`) |
 | a few blocks of words: plans, features, people | `.card` in `.cols-3` (`.outlined`, `.accent` for the pick, `.rule`) |
 | one to four key figures | `Stat(value="120" unit="ms" label="p95" delta="−42 ms" good="down")` in `.cols-3`; on a card `StatCard` |
-| options to choose between; a before and an after | `Slide(layout="compare" marker="'vs'")`, an option per child (`marker="'→'"` for before and after) |
-| milestones; the steps of a method | `ol.timeline` (`.horizontal`); `ol.process` (chevrons); `li.current` |
+| options to choose between; a before and an after | `Compare(marker="vs")`, a `CompareOption` per option (`marker="→"` for before and after) |
+| milestones; the steps of a method | `Timeline` of `TimelineItem(label="Q1")` (`direction="horizontal"`); `Process` of `ProcessStep(title="Build")` (chevrons); `current="2"`, or `v-step` on the items (the last shown is current) |
+| a quote; one figure or phrase as the slide; a picture and its caption | `Slide.center` + `Quote(author="…")`; `Slide.center` + `Statement(value="90 %")`; `Caption(file="…" alt="…") Its caption` |
 | the one message the slide lands | `Callout(type="important" title="Takeaway")`: `note`, `tip`, `important`, `warning`, `caution` (GitHub's alerts) |
 | for and against | `ul.pros`, `ul.cons` |
 | a label on a thing | `span.badge`: tone `.neutral` / `.accent` / `.info` / `.success` / `.warning` / `.danger`, style `.solid` / `.outlined`, `.dot`, `.pin` on a card's edge |
@@ -225,7 +228,7 @@ a colour or type where no token reaches, never a size or a place): another look 
   A rule (`.rule`, `.rule-start`, `.rule-top`…) is drawn on a surface only.
 - Badge (soft, neutral by default) labels a thing; kicker labels the slide. A `Stat` never draws
   a box (`StatCard` does); its delta is a pill under the label: write its sign; it takes no rule
-  (`StatCard.rule-start` does). A `Callout` has no rule unless `.rule-start`. `compare` draws plain columns and no "recommended": say the pick
+  (`StatCard.rule-start` does). A `Callout` has no rule unless `.rule-start`. `Compare` draws plain columns and no "recommended": say the pick
   with a `.card.accent` and a `span.badge.accent.pin Recommended`.
 - Status is never colour alone: the badge's words, the delta's sign, the Callout's type, `td.yes
   Yes`, a heading before `ul.pros`.
@@ -250,7 +253,7 @@ More, with the fix for each: [references/troubleshooting.md](references/troubles
 | File | Read it when |
 |---|---|
 | [project-setup.md](references/project-setup.md) | creating a slides project, its folders and files |
-| [components.md](references/components.md) | choosing and writing a table, cards, badges, `Stat`, `Callout`, a timeline or process, `compare`, a kicker |
+| [components.md](references/components.md) | choosing and writing a table, cards, badges, `Stat`, `Callout`, a `Timeline` or `Process`, `Compare`, `Quote`, `Statement`, `Caption`, a kicker |
 | [recipes.md](references/recipes.md) | writing slides: skeleton, covers, steps, code, columns, images, backgrounds, icons, notes, footer, tables, a layout of your own |
 | [themes-and-fonts.md](references/themes-and-fonts.md) | changing the look: a theme, theme sources and packages, web fonts, layout tokens |
 | [theme-authoring.md](references/theme-authoring.md) | making a theme (a brand, a venue): which tokens first, contrast, what a theme may not change, checking it |

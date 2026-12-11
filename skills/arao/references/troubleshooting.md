@@ -137,6 +137,18 @@ as cards are: `--ar-table-elevation: none` lays them flat.
   `size`, `gap`, `number-color` and each state's `-color`, `-number-color`, `-opacity` and
   `-weight` (a theme's `--ar-layout-agenda-<thing>` is `--ar-agenda-<thing>`). A hand-written
   `ol` on an `agenda` slide → `ol.agenda`, the same rows with no state.
+- **`ol.timeline` and `ol.process` are components now** (BREAKING, after 0.5): the classes draw
+  nothing, on an `ol` or a `ul`; `check-deck.mjs` warns about both ("maybe removed").
+  `ol.timeline` (or `ul.timeline`) → `Timeline`, each `li` a `TimelineItem` whose leading
+  `strong` is its `label` (`TimelineItem(label="Q1") Twelve interviews`), `.horizontal` →
+  `direction="horizontal"`; `ol.process` (or `ul.process`) → `Process`, each `li` a
+  `ProcessStep` whose leading `strong` is its `title` (`ProcessStep(title="Build") The smallest
+  fix`). `li.current` → the list's `current="n"` (or `v-step` on the items: the last shown is
+  current); `li.done` / `li.upcoming` → an item's `state`. A theme's `--ar-process-chevron-gap`
+  is a length now: `.3` → `.3em`.
+- **`compare`, `quote`, `statement` and `caption` are components now**: `Compare` /
+  `CompareOption`, `Quote(author)`, `Statement(value)`, `Caption(file alt)` in any layout (a whole
+  slide: `Slide.center`); the layouts still work, superseded.
 - **`.small` is `.text-sm` now** (BREAKING): `.small` does nothing. With it come `.text-lg` and
   `.text-xl`, and `.middle` on a slide or a block (centred top to bottom, the text as it is).
 - **`split` has no `#left`/`#right` now** (they render below the body, and fail `vue-tsc`): its
@@ -195,7 +207,8 @@ as cards are: `--ar-table-elevation: none` lays them flat.
   element inside the side. Gaps, sizes and colours do work on them, alignment on a side of
   `split`; a block of `grid` takes `.top` / `.middle` / `.bottom`, but across it follows grid's
   `align` (`.center` on it centres top to bottom only).
-- **`compare` draws no marker**: `marker="vs"` is no CSS string (in development the console says
+- **The `compare` layout draws no marker** (a `Compare` component takes `marker="vs"` as written):
+  `marker="vs"` is no CSS string (in development the console says
   `[arao] Slide(layout="compare") marker="vs": it takes a CSS string …`); write its quotes,
   `marker="'vs'"` (`'→'` for the arrow). Between two options it shows only while both do, and an
   option that is itself a rule (`.card.rule-start`, `StatCard.rule-top`) has none before it (its

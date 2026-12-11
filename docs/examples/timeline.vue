@@ -3,14 +3,14 @@ Deck
   Slide
     h2 From idea to launch
     .stack.gap-lg
-      ol.timeline.horizontal
-        li.done #[strong Q1] Twelve customer interviews
-        li.current #[strong Q2] A private beta
-        li #[strong Q3] The public beta
-        li #[strong Q4] General availability
-      ol.process(v-step="2")
-        li #[strong Discover] Who needs it
-        li.current #[strong Define] One problem worth solving
-        li #[strong Build] The smallest fix
-        li #[strong Measure] Then decide
+      Timeline(direction="horizontal" current="2")
+        TimelineItem(label="Q1") Twelve customer interviews
+        TimelineItem(label="Q2") A private beta
+        TimelineItem(label="Q3") The public beta
+        TimelineItem(label="Q4") General availability
+      Process(v-step="2" current="2")
+        ProcessStep(title="Discover") Who needs it
+        ProcessStep(title="Define") One problem worth solving
+        ProcessStep(title="Build") The smallest fix
+        ProcessStep(title="Measure") Then decide
 </template>

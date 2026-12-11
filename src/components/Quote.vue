@@ -1,0 +1,76 @@
+<!-- A quotation, big, opened by a large decorative mark, its author under it, small and muted. A
+     block, in any layout; a quote that is the slide is a centred slide with a Quote in it:
+       Slide.center
+         Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
+     Its content is the default slot: the quote's words (a sentence, or paragraphs). Its props:
+       author   who said it, under the quote, after a dash (none by default)
+       mark     the decorative mark over its first line ("“" by default: mark="«" another; none
+                for none)
+     A figure: the quote a blockquote, its author the figure's figcaption, so a screen reader reads
+     the quote and then who said it. The mark is drawn (aria-hidden: a screen reader reads the words
+     alone). Its alignment is the block's it is in: centred in a centred slide, at the start
+     elsewhere; the quote at most 24em of its own text wide. Sizes from the title's token: Slide.fit
+     and the scales shrink it as they shrink the title. The same on any slide. -->
+<template>
+  <figure class="ar-quote">
+    <blockquote class="ar-quote-text"><span class="ar-quote-mark" aria-hidden="true" v-if="sign">{{ sign }}</span><slot /></blockquote>
+    <figcaption class="ar-quote-author" v-if="author">{{ author }}</figcaption>
+  </figure>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+
+defineOptions({ name: 'Quote' })
+
+const props = defineProps({
+  // who said it, under the quote
+  author: String,
+  // the decorative mark over its first line; none for none
+  mark: { type: String, default: '“' },
+})
+
+const sign = computed(() => {
+  const mark = props.mark.trim()
+  return mark && mark !== 'none' ? mark : null
+})
+</script>
+
+<style>
+/* Its look, in any slide. Its tokens (tokens.css), each with its default, set by a theme, the
+   project's :root, a slide or the Quote in its style:
+     --ar-quote-size          the quote's size (0.8x --ar-title)
+     --ar-quote-mark-color    its mark (--ar-accent)
+     --ar-quote-author-color  its author (--ar-muted)
+   Its author is small (--ar-text-small) and upright, after a dash. (0,2,0) under .ar-slide: a
+   theme's or a deck's rule as specific, loaded after this file, wins. */
+.ar-slide .ar-quote { margin: 0; }
+.ar-slide .ar-quote-text {
+  max-width: 24em;
+  margin: 0 0 .6em;
+  font-family: var(--ar-font-heading, inherit);
+  font-size: var(--_ar-quote-size);
+  line-height: 1.2;
+}
+.ar-slide .ar-quote-text:last-child { margin-bottom: 0; }
+.ar-slide .ar-quote-text > :last-child { margin-bottom: 0; }
+/* its mark: large, in its colour, above the quote's first line. Its box is trimmed (text-box) to
+   the font's cap height on top and its text edge below (the bottom of descenders, not the
+   baseline), so a mark that sits high (“), one on the x-height («, ») and one under the baseline
+   („) all end above the quote; a browser without text-box gives it its whole line, a little
+   further from the quote, never over it */
+.ar-slide .ar-quote-mark {
+  display: block;
+  font-size: 3em;
+  line-height: 1;
+  text-box: trim-both cap text;
+  color: var(--_ar-quote-mark-color);
+}
+.ar-slide .ar-quote-author {
+  margin: 0;
+  font-size: var(--ar-text-small);
+  font-style: normal;
+  color: var(--_ar-quote-author-color);
+}
+.ar-slide .ar-quote-author::before { content: "\2014\00A0"; }
+</style>
