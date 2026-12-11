@@ -26,6 +26,14 @@ Deck
     .cols-3
       Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down") vs Q2
       StatCard(:value="98.6" unit="%" delta="0.0 pt" trend="flat" place="top-end")
+  Slide
+    h2 Callouts
+    Callout(type="tip" title="Tip") Run it with java Hello.java.
+    Callout.rule(type="key" icon="lucide:flag" v-step="2")
+      ul
+        li One starter
+  <!-- @vue-expect-error type is note, tip, key, warning or danger -->
+  Callout(type="info")
   Slide(layout="callout" size="80px")
     blockquote Make it work.
     template(#author) Kent Beck

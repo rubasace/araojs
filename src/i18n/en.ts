@@ -74,6 +74,14 @@ const en = {
   // the export's notes pages (core/exporter.ts, views/ExportView.vue)
   fromStep: (n: number) => `From step ${n}`,
   atStep: (n: number) => `At step ${n}`,
+
+  // a Callout's type, said before its title and its text to a screen reader, in the reader's
+  // language (components/Callout.vue): visually hidden, it says what its colour and its icon show
+  calloutNote: 'Note:',
+  calloutTip: 'Tip:',
+  calloutKey: 'Key point:',
+  calloutWarning: 'Warning:',
+  calloutDanger: 'Danger:',
 }
 
 export default en

@@ -106,7 +106,8 @@
 // Icons: <Icon name="lucide:rocket"> draws an icon of an installed Iconify set (@iconify-json/<prefix>),
 // resolved here, at build time: the source is read for the names it uses and only those go into
 // virtual:arao/icons (icons.js). arao({ icons: ['lucide:rocket'] }) adds names the source
-// does not spell out (built at runtime).
+// does not spell out (built at runtime). The icons the library's own components draw (a Callout's,
+// one per type: callout-types.js) are always built in: the library's source is never read.
 //
 // Fonts: a font family a theme names in a --ar-font-* token is fetched from a font
 // provider (Google Fonts, Bunny…) and served with the deck (fonts.js, fontless).
@@ -118,6 +119,7 @@ import { fileURLToPath } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { normalizePath, searchForWorkspaceRoot } from 'vite'
 import { fonts } from './fonts.js'
+import { CALLOUT_ICONS } from './callout-types.js'
 import { createIcons, forced } from './icons.js'
 import { DEFAULT_LAYOUT, describeLayout, layoutEntry, takes, valueSpec, zonesEntry } from './layout-docs.js'
 import { cssCode } from './layout-params.js'
@@ -688,14 +690,15 @@ export default function arao(options = {}) {
   }
 
   // icons used in the source: src/ and the decks folder, but not the snippets and images folders
-  // (their files are content, not source)
+  // (their files are content, not source); and those a Callout draws for its types, whatever the
+  // source says (the library's own source is not read)
   /** @type {Pick<import('vite').Logger, 'warn' | 'info'>} */
   let logger = console
   const icons = createIcons({
     root: () => root,
     sources: () => [resolve(root, 'src'), dir('decks')],
     skip: () => [dir('snippets'), dir('images')],
-    force: forced(iconsOption),
+    force: [...Object.values(CALLOUT_ICONS), ...forced(iconsOption)],
     warn: (msg) => logger.warn(msg),
   })
 

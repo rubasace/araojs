@@ -679,8 +679,8 @@ export interface LibraryLayouts {
    * title, its subtitle, its footer, an `Agenda` and what a table draws in the accent (its marks, a
    * highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
    * badges on it are drawn in its text colour where they would be in the accent, and so are a
-   * `Stat`'s delta and rule. Its title is an `h1` (an `h2` looks the same), a subtitle after it
-   * an `h2` or a plain `p`.
+   * `Stat`'s delta and rule, and a `Callout`'s colours (with no tint). Its title is an `h1` (an `h2`
+   * looks the same), a subtitle after it an `h2` or a plain `p`.
    *
    * Parameters (attributes):
    * - `bg`: the slide's background (default `--ar-accent`); the theme's default background
@@ -703,8 +703,8 @@ export interface LibraryLayouts {
      * title, its subtitle, its footer, an `Agenda` and what a table draws in the accent (its marks, a
      * highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
      * badges on it are drawn in its text colour where they would be in the accent, and so are a
-     * `Stat`'s delta and rule. Its title is an `h1` (an `h2` looks the same), a subtitle after it
-     * an `h2` or a plain `p`.
+     * `Stat`'s delta and rule, and a `Callout`'s colours (with no tint). Its title is an `h1` (an `h2`
+     * looks the same), a subtitle after it an `h2` or a plain `p`.
      *
      * Parameters (attributes):
      * - `bg`: the slide's background (default `--ar-accent`); the theme's default background
@@ -757,7 +757,8 @@ export interface LibraryLayouts {
    *
    * Parameters (attributes):
    * - `columns`: the two sides' widths, left to right, as CSS grid columns (default `1fr 1fr`)
-   * - `divider`: a line between them, as a CSS border (`2px solid currentColor`; default `none`)
+   * - `divider`: a line between them, as a CSS border (`2px solid currentColor`; default
+   *   `none`); none beside a right-hand side that is a `Callout`: its box's edge is the line
    * - `gap`: the space between them (default `--ar-gap-lg`)
    *
    * @example
@@ -784,7 +785,8 @@ export interface LibraryLayouts {
      *
      * Parameters (attributes):
      * - `columns`: the two sides' widths, left to right, as CSS grid columns (default `1fr 1fr`)
-     * - `divider`: a line between them, as a CSS border (`2px solid currentColor`; default `none`)
+     * - `divider`: a line between them, as a CSS border (`2px solid currentColor`; default
+     *   `none`); none beside a right-hand side that is a `Callout`: its box's edge is the line
      * - `gap`: the space between them (default `--ar-gap-lg`)
      *
      * @example
@@ -807,7 +809,8 @@ export interface LibraryLayouts {
      */
     columns?: string
     /**
-     * a line between them, as a CSS border (`2px solid currentColor`; default `none`)
+     * a line between them, as a CSS border (`2px solid currentColor`; default `none`); none beside
+     * a right-hand side that is a `Callout`: its box's edge is the line
      *
      * `--ar-layout-split-divider`
      */
