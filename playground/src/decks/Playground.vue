@@ -549,14 +549,28 @@ Deck
       ProcessStep(v-for="(s, i) in method" :key="s.name" :title="s.name" v-step="i + 1")
         p {{ s.what }}
 
-  //- bound to the slide's step: a step further at each step. A bound Process adds no step: the
-  //- slide's four come from the v-step on the line under it
-  Slide(v-slot="{ step }")
-    h2 Where we are
-    Process(:current="step")
-      ProcessStep(v-for="s in method" :key="s.name" :title="s.name")
-        p {{ s.what }}
-    p.muted(v-step="4") The current step follows the slide's.
+  //- advance: every step shown, the current one a step further at each step of the slide; the
+  //- Process gives the slide a step per ProcessStep (four), and the line under it is step 5,
+  //- where all four are done
+  Slide
+    h2 The method, one step at a time
+    .stack.gap-lg
+      Process(advance)
+        ProcessStep(v-for="s in method" :key="s.name" :title="s.name")
+          p {{ s.what }}
+      p.muted(v-step="5") Then again, with what we measured.
+
+  //- advance from a later step: v-step-from="2" numbers the timeline's steps from the slide's
+  //- second; at step 1 the line above it shows, none of the quarters current yet
+  Slide
+    h2 This year, quarter by quarter
+    .stack.gap-lg
+      p One release a quarter, each one shipped before the next starts.
+      Timeline(direction="horizontal" advance v-step-from="2")
+        TimelineItem(label="Q1") Twelve customer interviews
+        TimelineItem(label="Q2") A private beta
+        TimelineItem(label="Q3") The public beta
+        TimelineItem(label="Q4") General availability
 
   //- options side by side (Compare): a sign between them; the pick said by what is in it (an
   //- accent card, a pinned badge); pros and cons said by their aria-label
