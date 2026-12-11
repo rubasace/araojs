@@ -529,6 +529,71 @@ Deck
         strong {{ s.name }}
         p {{ s.what }}
 
+  //- options side by side (layouts/compare.css): plain columns, a sign between them; the pick said
+  //- by what is in it (an accent card, a pinned badge); pros and cons said by their aria-label
+  Slide(layout="compare" marker="'vs'")
+    h2 Build or buy
+    .card
+      h3 #[Icon(name="lucide:hammer")] Build
+      p.muted In-house, on our own stack
+      ul.pros(aria-label="Pros")
+        li Fits our process exactly
+        li No licence to pay
+      ul.cons(aria-label="Cons")
+        li Six months to a first release
+        li A team to keep it running
+    .card.accent(v-step="2")
+      span.badge.accent.pin Recommended
+      h3 #[Icon(name="lucide:shopping-cart")] Buy
+      p.muted A product, configured for us
+      ul.pros(aria-label="Pros")
+        li Live next quarter
+        li Upgrades are the vendor's
+      ul.cons(aria-label="Cons")
+        li A licence per seat
+        li Some of our process to adapt
+
+  //- a before and an after: two options and an arrow
+  Slide(layout="compare" marker="'→'")
+    h2 The migration
+    div
+      span.badge Today
+      h3 One monolith
+      ul
+        li One deploy a week, all of it
+        li One database for everything
+        li Forty minutes to build
+    div(v-step="2")
+      span.badge.accent Next year
+      h3 Twelve services
+      ul
+        li Each team ships on its own
+        li A database per service
+        li Five minutes to build
+
+  //- three options that are StatCards: their figures, labels and deltas on shared rows
+  Slide(layout="compare" marker="'vs'")
+    h2 Three ways to host it
+    StatCard(value="€4.2k" label="Our racks, a month")
+    StatCard.accent(value="€2.9k" label="Managed cloud, a month" delta="−31%" good="down")
+    StatCard(value="€3.6k" label="Hybrid, a month" delta="−14%" good="down")
+
+  //- pros and cons in the two sides of a split, each side's heading saying which
+  Slide(layout="split" divider="2px solid color-mix(in srgb, currentColor 20%, transparent)")
+    h2 Kubernetes, honestly
+    div
+      h3 Pros
+      ul.pros
+        li Scales by itself
+        li One way to deploy everything
+        li Runs on any cloud
+    div(v-step="2")
+      h3 Cons
+      ul.cons
+        li A platform team to run it
+        li A lot to learn
+        li Overkill for three services
+
   Slide.with-footer(layout="section")
     h1 The end
 </template>
