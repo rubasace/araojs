@@ -31,9 +31,9 @@ layout at once.
 | `--ar-muted` | `#5b6b7b` | secondary text (`.muted`, slide number, footer); on a `section`, its text colour at 85 %, on an `overlay` at 80 % (each layout sets it: their backgrounds are not `--ar-bg`) |
 | `--ar-accent` | `#2a7de1` | `h2`, cover bar, section background (their layouts' defaults), progress, highlights |
 | `--ar-accent-fg` | `#fff` | text on accent (section slides) |
-| `--ar-success` | a green (`#1f7a4d`) at 68 % mixed with the text colour | good news: a `success` badge; dark on a light slide, light on a dark one |
-| `--ar-warning` | an amber (`#b86e00`) at 68 % mixed with the text colour | a caution: a `warning` badge |
-| `--ar-danger` | a red (`#c0282d`) at 68 % mixed with the text colour | bad news: a `danger` badge |
+| `--ar-success` | a green (`#1f7a4d`) at 68 % mixed with the text colour | good news: a `success` badge, a `tip` Callout; dark on a light slide, light on a dark one |
+| `--ar-warning` | an amber (`#b86e00`) at 68 % mixed with the text colour | a caution: a `warning` badge, a `warning` Callout |
+| `--ar-danger` | a red (`#c0282d`) at 68 % mixed with the text colour | bad news: a `danger` badge, a `danger` Callout |
 | `--ar-on-image` | `#fff` | text over a picture: an `overlay` slide's text, its title and its footer (its layout's `color` default) |
 | `--ar-scrim` | `#000` | the shade laid over a picture to keep the text on it legible: the colour of `overlay`'s scrim, which the layout's `scrim` makes stronger or weaker |
 | `--ar-letterbox` | `#1b2a3a` | around the canvas when the window shape differs |
@@ -56,7 +56,7 @@ layout at once.
 | `--ar-pad-x` | `140px` | slide padding, the safe margin: both sides (and the footer's sides) |
 | `--ar-radius` | `4px` | the theme's corner radius: the three steps below are made of it ([Corners](../guide/themes.md#corners)) |
 | `--ar-radius-sm` | half `--ar-radius` | the small step: the marker behind `.highlight` text |
-| `--ar-radius-md` | `--ar-radius` | the middle step: `Img rounded`, the missing-picture box, `grid`'s cards |
+| `--ar-radius-md` | `--ar-radius` | the middle step: a `Callout` (`--ar-callout-radius`), `Img rounded`, the missing-picture box, `grid`'s cards |
 | `--ar-radius-lg` | twice `--ar-radius` | the large step: a card (`--ar-card-radius`; a `StatCard` too), a table (`--ar-table-radius`) |
 | `--ar-radius-pill` | `999px` | the step of what is always round, whatever its size: a badge (`--ar-badge-radius`), a badge's dot, a rule's ends, a Stat's delta (terminal squares them: `0px`) |
 | `--ar-gap-sm` / `-md` / `-lg` | `24px` / `48px` / `80px` | `.gap-sm`, `.gap`, `.gap-lg`; `md` is the gap of `.cols`, `.rows`, `.stack` and `.row`; `lg` between `split`'s sides; `sm` between `grid`'s blocks and the footer's children |
@@ -167,25 +167,25 @@ tr(style="--ar-table-pad: .2em .8em")
 
 ## Elevation and rules
 
-A card is raised above the slide by default, and `.elevated` raises a table; `.rule` and
-`.rule-top` / `-right` / `-bottom` / `-left` draw a bar along one side of a card or a `Stat`
+A card is raised above the slide by default, a `Callout` too, and `.elevated` raises a table; `.rule` and
+`.rule-top` / `-right` / `-bottom` / `-left` draw a bar along one side of a card, a `Stat` or a `Callout`
 ([utility classes](components.md#utility-classes)). A raised element is lifted, a shadow under it,
 and nothing else: it keeps the colour and the corners it has without it. It keeps the theme's own
 colours, as the theme sets them on the deck (`--ar-bg`, `--ar-fg`, `--ar-muted`, the card's and
 the badge's accents), so on a section's accent and over an overlay's picture, which change them
 around it, it lies on a sheet of the theme's background and reads there. A rule is drawn inside the
-element's box, its rounded corners kept; its colour is a card's accent, a Stat's
-`--ar-stat-rule-color` or `--ar-rule-color`.
+element's box, its rounded corners kept; its colour is a card's accent, a `Callout`'s type
+colour, a Stat's `--ar-stat-rule-color` or `--ar-rule-color`.
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-elevation` | `on` | `off` lays flat what is raised inside where it is set (a theme, the project's `:root`, a slide, a block around it): no sheet, no shadow, each element as it is without it (a card in the colours around it); a pinned badge lies flat too. Read on the element's parent: on a card it lays flat what is in the card, not the card |
+| `--ar-elevation` | `on` | `off` lays flat what is raised inside where it is set (a theme, the project's `:root`, a slide, a block around it): no sheet, no shadow, each element as it is without it (a card or a `Callout` in the colours around it); a pinned badge lies flat too. Read on the element's parent: on a card it lays flat what is in the card, not the card |
 | `--ar-elevated-surface` | none on a slide in the theme's colours; on a `section` and an `overlay`, the theme's background (their layouts set it) | the sheet, under the element's own look; its text is `--ar-fg` |
 | `--ar-elevated-shadow` | a hairline shadow and a soft one under it | its `box-shadow`; keep its blur not much more than the spread it is pulled in by, so it falls under the element and a box that clips its sides (a column, a side of `split`) cuts none of it |
 | `--ar-rule-width` | `.22em` | a rule's thickness, of the element's text |
 | `--ar-rule-look` | `band` | how a rule is drawn: `band`, the whole side, its ends cut by the rounded corners; `capsule`, a rounded bar inset from the corners; `short`, a short rounded bar at the side's start |
 | `--ar-rule-side` | `left` | the side of a `.rule` that names none: `top`, `right`, `bottom` or `left` (a `rule-*` class on it wins); read on the element, so a theme, a slide or the element's `style` sets it (a `Stat`'s padding reads it on what the Stat is in: set it around a Stat, or use a side class) |
-| `--ar-rule-color` | `--ar-accent` | a rule's colour where the element has none of its own (a card's is its accent, a Stat's `--ar-stat-rule-color`) |
+| `--ar-rule-color` | `--ar-accent` | a rule's colour where the element has none of its own (a card's is its accent, a `Callout`'s its type's colour, a Stat's `--ar-stat-rule-color`) |
 
 `--ar-rule-look` and `--ar-rule-side` are read with a container style query; a browser without
 them draws a band, and a plain `.rule` on the left.
@@ -391,6 +391,45 @@ Stat's own parts, from the Stat, so it may be set on the Stat itself, or anywher
 ```pug
 //- one slide's deltas a little larger, at the foot
 Slide(style="--ar-stat-delta-size: 1.2; --ar-stat-delta-place: bottom-end")
+```
+
+## Callout
+
+[`Callout`](components.md#callout)'s look, in any slide. Set them in a theme, at the project's
+`:root`, on one slide or on one Callout, in its `style` (`Callout(style="--ar-callout-pad: .4em")`).
+A type's colour is its icon, its title, its tint (that colour over transparent) and a rule on it;
+its text keeps the text colour. Its sizes are in `em`, of its text, so `Slide.fit`, the scales and
+a `.text-*` class on it size it whole; a length in px stays as given. It is raised as a card is
+([Elevation and rules](#elevation-and-rules)): `--ar-elevation: off` around it lays it flat. On a
+`section` slide, whose background is the accent, the section sets the five colours to its text
+colour, and `--ar-callout-tint` to `0%` (a tint of its text colour over the accent would lower its
+text's contrast): change them for `.layout-section`, as `--ar-title-color`. A theme whose accent
+is close to one of the fixed hues changes that type's colour (`folio`, whose accent is a
+vermilion, draws `danger` in a wine red).
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-callout-note` | `--ar-muted` at 80 % mixed with the text colour | a note's colour |
+| `--ar-callout-tip` | `--ar-success` | a tip's: dark on a light slide, light on a dark one |
+| `--ar-callout-key` | `--ar-accent` at 70 % mixed with the text colour | a key point's (the accent alone is under 4.5:1 on some themes' backgrounds) |
+| `--ar-callout-warning` | `--ar-warning` | a warning's |
+| `--ar-callout-danger` | `--ar-danger` | a danger's |
+| `--ar-callout-pad` | `.55em` | its padding, one length: at its top and bottom; its sides .25em more |
+| `--ar-callout-radius` | `--ar-radius-md`, the middle step | its corners (inside a card, never more than the corners left inside it) |
+| `--ar-callout-tint` | `7%` | how much of its colour fills it |
+| `--ar-callout-icon-align` | `center` | its icon beside its content: `center`, in the middle of its height; `start`, on its first line |
+
+The defaults keep its title at 4.5:1 or more on its box in every built-in theme; a colour of your
+own should too (its icon needs 3:1). On a `section`, with no tint, its title and text have the
+section's own contrast, its text colour on the accent (raised, the theme's text colour on the
+theme's background).
+
+```css
+[data-theme="venue"] {
+  --ar-callout-key: var(--ar-fg);           /* the key point in the text colour */
+  --ar-callout-tip: #0b6e4f;                /* a brand's own green */
+  --ar-callout-icon-align: start;           /* the icon on the first line */
+}
 ```
 
 ## Interface

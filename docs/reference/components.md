@@ -5,7 +5,7 @@ Every component a deck writes: their props, slots and rules. Sizes are canvas px
 slots and directives work in an HTML template ([Pug or HTML](../guide/concepts.md#pug-or-html)).
 
 Globally registered: `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`,
-`Stat`, `StatCard`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
+`Stat`, `StatCard`, `Callout`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
 by hand from `'araojs'`: the [addons](#addons) (`ProgressBar`, `SlideNumber`) and the
 [composables](composables.md) (`useDeck`, `useSlide`).
 
@@ -21,7 +21,7 @@ it, `vue-tsc` and the editor skip Pug templates.
 
 Contents: [Deck](#deck) · [Slide](#slide) · [Background](#background) ·
 [Utility classes](#utility-classes) · [Img](#img) · [Icon](../guide/icons.md) · [Snippet](#snippet) ·
-[Notes](#notes) · [Agenda](#agenda) · [Stat](#stat) · [StatCard](#statcard) · [Addons](#addons)
+[Notes](#notes) · [Agenda](#agenda) · [Stat](#stat) · [StatCard](#statcard) · [Callout](#callout) · [Addons](#addons)
 
 ## Deck
 
@@ -256,7 +256,7 @@ and a rule (Rules, below) with either:
 | `.outlined` | on a card: an edge (`--ar-card-border`), no fill |
 | `.accent` | on a card: the one that stands out: an edge (`--ar-card-accent-border`) and its heading in the card's accent (`--ar-card-accent`), and on a flat card a fill of it (`--ar-card-accent-bg`); its text keeps its colour |
 
-What is rounded inside a card (a card, a table) takes the corners left inside it, the card's less
+What is rounded inside a card (a card, a `Callout`, a table) takes the corners left inside it, the card's less
 its padding (never less than half of them), so that the two run alike.
 
 **Badges**: a small label on a pill, in a heading, in text, in a table's cell, or straight in a
@@ -321,20 +321,20 @@ half): what is wider in that card than the card shows past its edge.
 
 **Elevation**: something raised above the slide, a shadow under it ([Theme
 tokens](theme-tokens.md#elevation-and-rules)). A card is raised without a class (a `StatCard` too: it is a
-card); a table is raised by `.elevated`:
+card), a [`Callout`](#callout) too; a table is raised by `.elevated`:
 
 | Class | Effect |
 |---|---|
-| `.elevated` | on a table: lifted, a shadow under it (`--ar-elevated-shadow`), nothing else: it keeps the colour it has without it (its bands) and its corners. A card is lifted the same way without it (on a card the class changes nothing). On a `Stat`, which has no box, it raises nothing and warns in development (`StatCard` is the card). On a `section` and an `overlay`, which change the colours around it, a raised element keeps the theme's own (`--ar-bg`, `--ar-fg`, `--ar-muted` and the card and badge accents as the theme sets them on the deck), on a sheet of the theme's background (`--ar-elevated-surface`: none on a slide in the theme's colours), legible there. `--ar-elevation: off` (a theme, the project's `:root`, a slide, a block around it) turns it off inside: a card lies flat on the slide, in the colours around it. It is read on the element's parent: to lay one card flat, write it on a block around the card |
+| `.elevated` | on a table: lifted, a shadow under it (`--ar-elevated-shadow`), nothing else: it keeps the colour it has without it (its bands) and its corners. A card and a `Callout` are lifted the same way without it (on them the class changes nothing). On a `Stat`, which has no box, it raises nothing and warns in development (`StatCard` is the card). On a `section` and an `overlay`, which change the colours around it, a raised element keeps the theme's own (`--ar-bg`, `--ar-fg`, `--ar-muted` and the card and badge accents as the theme sets them on the deck), on a sheet of the theme's background (`--ar-elevated-surface`: none on a slide in the theme's colours), legible there. `--ar-elevation: off` (a theme, the project's `:root`, a slide, a block around it) turns it off inside: a card or a `Callout` lies flat on the slide, in the colours around it. It is read on the element's parent: to lay one card flat, write it on a block around the card |
 
-**Rules**: a bar along one side of a card or a `Stat`, inside its box: it takes no room, and its
+**Rules**: a bar along one side of a card, a `Stat` or a `Callout`, inside its box: it takes no room, and its
 rounded corners stay round ([Theme tokens](theme-tokens.md#elevation-and-rules)). It is drawn: the
 words say what it is.
 
 | Class | Effect |
 |---|---|
 | `.rule` | a rule on the side `--ar-rule-side` names (`top`, `right`, `bottom`, `left`; the left by default), set by a theme, a slide or the element's `style` (on a `Stat`, around it: its padding reads the token on what it is in); a side class with it wins |
-| `.rule-top`, `.rule-right`, `.rule-bottom`, `.rule-left` | a rule along that side (`--ar-rule-width`, `--ar-rule-look`: `band`, the default, `capsule` or `short`), in the card's accent (`--ar-card-accent`), a Stat's rule colour (`--ar-stat-rule-color`: on a plain Stat, a line, padded from it) or, on another block, `--ar-rule-color` |
+| `.rule-top`, `.rule-right`, `.rule-bottom`, `.rule-left` | a rule along that side (`--ar-rule-width`, `--ar-rule-look`: `band`, the default, `capsule` or `short`), in the card's accent (`--ar-card-accent`), a `Callout`'s type colour, a Stat's rule colour (`--ar-stat-rule-color`: on a plain Stat, a line, padded from it) or, on another block, `--ar-rule-color` |
 
 **Spacing**, **size** and **colour**:
 
@@ -736,6 +736,107 @@ Slide
 - Straight in the body of a `Slide.center`, it is as wide as its content, in the middle.
 - Its tokens: `--ar-stat-card-pad` ([Stat](theme-tokens.md#stat)) and a card's
   ([Cards and badges](theme-tokens.md#cards-and-badges)).
+
+## Callout
+
+A boxed note that stands out from the body: a tip, a warning, the point to remember, a decision.
+A block, in any slide: after a list in the body, inside a side of `split` or a block of `grid`
+(or as one), in columns (`.cols`, `.cols-3`), in a card, alone in a centred slide
+(`Slide.center`: as wide as its text, in the middle). Its content is the default slot: a
+sentence, paragraphs, a list, a `Snippet`.
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `type` | String | `note` | `note`, `tip`, `key`, `warning` or `danger`: its colour, its icon and the word a screen reader says first. Another value warns in development (once) and draws a note |
+| `title` | String | none | a line over its content, bold, in its colour. None by default: the slide says it in its own words and language (`title="Watch out"`, `title="Decision"`) |
+| `icon` | String | the type's | an `Icon` name instead of the type's (`icon="lucide:rocket"`, written out like any icon name), or `none` for no icon |
+
+| Type | For | Icon | Colour (its token) |
+|---|---|---|---|
+| `note` | something to know, beside the point | `lucide:info` | the muted text colour (`--ar-callout-note`) |
+| `tip` | a better way to do it | `lucide:lightbulb` | a green (`--ar-callout-tip`, `--ar-success`) |
+| `key` | the one thing to remember: the takeaway, a decision | `lucide:key-round` | the accent (`--ar-callout-key`) |
+| `warning` | a risk, a pitfall | `lucide:alert-triangle` | an amber (`--ar-callout-warning`, `--ar-warning`) |
+| `danger` | what breaks, or cannot be undone | `lucide:alert-octagon` | a red (`--ar-callout-danger`, `--ar-danger`) |
+
+It has one look: the box faintly tinted with its colour (`--ar-callout-tint`), its icon centred
+beside its content (`--ar-callout-icon-align: start` puts it on its first line), raised above the
+slide as a card is, a shadow under it ([Elevation](#utility-classes); `--ar-elevation: off` on a
+block around it lays it flat). No rule by default: `rule-left` (or `rule`, or another side) draws
+one in its colour inside its rounded corners ([Rules](#utility-classes)).
+
+```pug
+Slide
+  h2 Why one platform
+  ul
+    li Twelve teams, twelve ways to deploy
+    li Onboarding took three weeks
+  Callout(type="key" title="Takeaway" v-step="2") One starter, one version, one way to ship.
+Slide.center
+  h2 The decision
+  Callout(type="key" title="Decision") We move to Postgres in Q3.
+Slide
+  h2 Before you call it
+  .cols.grow.middle(style="--ar-cols: 3fr 2fr")
+    Snippet(file="Hello.java")
+    .stack.gap-sm
+      Callout(type="tip") Run it with #[code java Hello.java].
+      Callout.rule-left(type="warning" title="Watch out") The class name must match the file's.
+```
+
+- **Accessible.** Its colour and its icon are not all it says: its first child is its type's word
+  ("Warning:", "Key point:"), visually hidden, so a screen reader says it before the title and the
+  text; the PDF's text has it too. The icon is decorative (`aria-hidden`). The title is a `div`,
+  not a heading: a `Callout` never names its slide (the slide's first heading does).
+- **The word's language** is the engine's, not the deck's: the
+  [interface language](../guide/presenting.md#interface-language), the one the controls are in,
+  with its `lang`. It is the language of the browser that shows the deck, and in a PDF from
+  `arao export`, of the machine that exported it. A deck written in Spanish, read by a screen
+  reader in an English browser, says "Warning:" before its Spanish title, and the same deck
+  exported on a German machine has "Warnung:" in its PDF's text.
+- **A title that starts with the word** says it already: `title="Warning"`, `title="warning: the
+  quota"` (any case; the word alone, not "Warnings") leave the hidden word out, so it is not read
+  twice. Only in the interface language: a title in the deck's own language that means the same
+  ("Advertencia" in an English browser) is not recognised, and the word is said before it.
+- **Its colours** are tokens, one per type ([Callout tokens](theme-tokens.md#callout)): sober hues
+  mixed with the text colour, dark on a light slide and light on a dark one; `warning` and
+  `danger` are the status colours a badge's tones use too (`--ar-warning`, `--ar-danger`). Its
+  text keeps the text colour. On a `section` slide, whose background is the accent, every type
+  takes the section's text colour (its icon and its word still say which it is), and the box has
+  no tint: any tint of that colour would bring its text closer to the accent. Raised, it lies
+  there on a sheet of the theme's background, in the theme's text colour; laid flat
+  (`--ar-elevation: off`), its icon and its text are what show it, with the section's own
+  contrast. Over a picture (`overlay`) it keeps its colours, on a sheet of the theme's
+  background.
+- **Its size** is its text's: everything in it is in `em` (its icon is 1.1em wide and a line
+  tall), so `Slide.fit` and the scales shrink it with the rest, and a `.text-*` class on it (or on
+  columns of them) makes it smaller or larger.
+- **In a layout.** Its box (padding, corners, fill, shadow) is its own, whatever the layout does
+  to its blocks: as a block of `grid` or a side of `split` it keeps its look, and is as tall as
+  the block or the side. As a cell of `.cols`, `.cols-3`, `.rows` or a `.row` it has no margin
+  (the gap spaces it), so it is as tall as the cells beside it: a `Callout` beside cards in
+  `.cols-3` is as tall as they are. Inside a `div` side it is as tall as its content. As the
+  right-hand side of `split` it starts at its column, and `divider` draws no line beside it (its
+  box's edge is the line); inside a `div` side, the divider is drawn as on any side. A `p` inside
+  one in a block of `grid` is that block's caption, small and muted, as any `p` there: write its
+  text without a `p`, or put the callouts in `.cols-3`.
+- **In a card** its corners are the corners left inside the card (never larger than its own, the
+  middle radius step), and what is rounded inside it (a table, a card) takes the corners left
+  inside the `Callout` the same way.
+- **A `Snippet` in it** takes its natural height and the callout's width, its code at the theme's
+  size, smaller when its longest line would not fit (`fit` makes the window hug the code). In
+  `Slide.center`, where a `Callout` is as wide as its text, one with a `Snippet` in it takes the
+  body's width instead (a `Snippet` has no width of its own to give it), the window in the middle
+  of it, up to `--ar-code-width`.
+- `v-step` reveals it like any element, `v-step.collapse` too.
+- **Its icons** are `lucide` names every published `@iconify-json/lucide` has, but `key-round`
+  (the `key` type's), there since 1.1.97 (June 2023). A set is looked up in the project first
+  ([Icons](../guide/icons.md)): a project that installs an older one of its own gets a dashed
+  placeholder for that icon, and a build warning; update it, or remove it (Arao ships a current
+  one).
+- Its parts are classes (hooks for a theme's or a deck's CSS): `ar-callout` and
+  `ar-callout-<type>` (the box), `ar-callout-kind` (the hidden word), `ar-callout-inner`,
+  `ar-callout-icon`, `ar-callout-content`, `ar-callout-title`.
 
 ## Addons
 

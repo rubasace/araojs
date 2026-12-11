@@ -275,6 +275,51 @@ Deck
       Stat.rule(value="−31%" label="cloud spend" delta="−€26k a month" good="down")
       Stat.rule(value="2.4M" label="requests a day" delta="+48%" v-step="2")
 
+  //- callouts (Callout): one message that stands out from the body. A key point after a list,
+  //- revealed at step 2; its type is its colour, its icon and the word a screen reader says first
+  Slide
+    h2 Why one platform
+    ul
+      li Twelve teams, twelve ways to deploy
+      li Every incident started with "which version?"
+      li Onboarding took three weeks
+    Callout(type="key" title="Takeaway" v-step="2") One starter, one version, one way to ship.
+
+  //- the five types: one look (a faint tint, raised like a card), the icon centred beside the
+  //- text; a rule is opt-in (the last one, .rule-left)
+  Slide
+    h2 Five types
+    .stack.gap-sm.text-sm
+      Callout(type="note" title="Note") The old pipeline stays read-only until March.
+      Callout(type="tip" title="Tip") Run the checker before you push: it takes ten seconds.
+      Callout(type="key" title="Key point") One starter, one version, one way to ship.
+      Callout(type="warning" title="Warning") The free tier stops at 10k requests a day.
+      Callout.rule-left(type="danger" title="Danger") Dropping the old schema cannot be undone.
+
+  //- beside cards in columns, as tall as they are (no margin as a cell of a row); one inside a
+  //- card, its corners the corners left inside it
+  Slide
+    h2 Plans
+    .cols-3
+      .card
+        h3 Starter
+        p One deck, a PDF.
+      .card
+        h3 Team
+        p Shared themes and a review step.
+        Callout(type="note") Billed per seat.
+      Callout(type="tip" title="Not sure?") Start with Starter: it moves up with you.
+
+  //- beside a Snippet, in columns: the code fills its column (.grow on the columns), the
+  //- callouts a stack beside it; the second one at step 2
+  Slide
+    h2 Before you call it
+    .cols.grow.middle(style="--ar-cols: 3fr 2fr")
+      Snippet(file="Hello.java")
+      .stack.gap-sm
+        Callout(type="tip") Run it with #[code java Hello.java]: no build step since Java 11.
+        Callout(type="warning" title="Watch out" v-step="2") The class name must match the file's.
+
   Slide
     h2 A table
     table
