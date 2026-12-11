@@ -637,7 +637,7 @@ Deck
   //- a slide's body at a percentage of its size: scale="120" enlarges it, scale="80" shrinks it
   Slide(scale="120")
     h2 A body at 120%
-    p Everything in the body, its text and its gaps, a fifth larger; the title as it is.
+    p Its text and its gaps a fifth larger; the title as it is.
 
   //- the deck's end, drawn as a section (layout changes only the look: no Agenda lists it), and
   //- the footer the section layout hides
