@@ -1,6 +1,7 @@
 <!-- A slide. Its props:
-       layout   a name: the slide's section carries the class layout-<name> (layout-default
-                without it), and CSS does the rest
+       role     what it is in the deck: cover, section or end (below); none, a slide
+       layout   how it looks, a name: the slide's section carries the class layout-<name> (its
+                role's without it, else layout-default), and CSS does the rest
        align    where its content sits: one of nine points (below)
        footer   whether the deck's footer shows on it, whatever its layout says (below)
        fit      its body shrunk just enough to fit (below)
@@ -12,6 +13,14 @@
      the project's src/layouts (the Vite plugin loads both, the project's after; one of the same
      name replaces the library's). A name with no CSS is the default layout, below. A layout only
      places things: what is drawn is the components' and the theme's.
+     Role: what the slide is in the deck's structure, which no layout says: cover, the deck's
+     cover; section, the start of a section, what an Agenda lists (Agenda.vue); end, its last
+     slide. Each gives the slide a layout when it names none: cover and end the cover layout,
+     section the section layout; a layout named changes only how it looks:
+     Slide(role="section" layout="full") starts a section all the same, and a
+     Slide(layout="section") is no section, a slide that looks like one. useDeck().slides gives
+     each slide's role (null: none) with its layout; the section carries it as data-ar-role.
+     A value it does not take warns in development, once, and the slide has none.
      A layout's parameters are attributes prefixed layout-: each token of its own its CSS reads,
      --ar-layout-<layout>-<thing>, is an attribute layout-<thing> of a slide of that layout (or
      layoutThing, in camelCase), whose value is set as that token in the section's style,
@@ -113,7 +122,7 @@
       ref="el"
       v-show="active"
       :data-ar-slide="id"
-      :class="'layout-' + layout"
+      :class="'layout-' + layoutName"
       v-bind="{ ...params(), ...placed() }"
     >
       <!-- in a thumbnail only the cover draws its content -->
@@ -139,6 +148,7 @@
 <script lang="ts">
 import type { ComponentPublicInstance, PublicProps } from 'vue'
 import type { LibraryLayoutZones, LibraryLayouts } from './library-layouts'
+import type { SlideRole } from '../state/stage'
 
 /**
  * The project's layouts, and the attributes a slide of each takes: added by module augmentation,
@@ -203,8 +213,24 @@ interface SlideOwnProps {
   scale?: number | `${number}`
 }
 
-/** A Slide's props for a layout: the layout's name, the props of every slide, and its parameters. */
-type SlideProps<L extends keyof SlideLayouts> = { layout?: L } & SlideOwnProps & SlideLayouts[L]
+/** The layout of each role (SlideRole, state/stage.ts), a slide's when it names none: cover and end the cover, section the section. */
+type SlideRoleLayouts = { cover: 'cover'; section: 'section'; end: 'cover' }
+/**
+ * The layout a slide is drawn with, whose parameters and zones it takes: the one it names (L), else
+ * its role's (R), else default. never is a prop not given (L and R default to it).
+ */
+type SlideLayoutOf<L extends keyof SlideLayouts, R extends SlideRole> =
+  [L] extends [never] ? ([R] extends [never] ? 'default' : SlideRoleLayouts[R]) : L
+
+/**
+ * A Slide's props for a layout and a role: its role, the layout's name, the props of every slide,
+ * and the parameters of the layout it is drawn with (its own, else its role's).
+ */
+type SlideProps<L extends keyof SlideLayouts, R extends SlideRole> = {
+  /** What it is in the deck: `cover`, `section` (an Agenda lists it) or `end`. Without a layout, it takes its role's (cover and end the cover, section the section); a layout named changes only how it looks. */
+  role?: R
+  layout?: L
+} & SlideOwnProps & SlideLayouts[SlideLayoutOf<L, R>]
 /** A slot of a Slide, given the slide's current step. */
 type SlideSlot = (props: { step: number }) => unknown
 /**
@@ -224,19 +250,20 @@ type SlideSlots<L extends keyof SlideLayouts> = {
   title?: SlideSlot
 } & SlideZoneSlots<L>
 /**
- * Slide as templates see it (exported as such, src/index.ts): generic in its layout, so that the
- * attributes it accepts are that layout's parameters (layout-…), and no other layout's, besides
- * the props of every slide (align, footer, fit, scale) and what every component takes (class,
- * style, key, ref), and its named templates that layout's zones, and no other's, besides #title.
- * Volar infers L from layout="…"; without one it is default, which takes no parameter and has no
- * zone.
+ * Slide as templates see it (exported as such, src/index.ts): generic in its layout and its role,
+ * so that the attributes it accepts are the parameters (layout-…) of the layout it is drawn with,
+ * and no other layout's, besides the props of every slide (role, align, footer, fit, scale) and
+ * what every component takes (class, style, key, ref), and its named templates that layout's
+ * zones, and no other's, besides #title. Volar infers L from layout="…" and R from role="…": the
+ * layout is L; without one, R's (Slide(role="section") takes the section's parameters); with
+ * neither, default, which takes no parameter and has no zone.
  */
-export type SlideComponent = new <L extends keyof SlideLayouts = 'default'>(props: SlideProps<L> & PublicProps) =>
-  Omit<ComponentPublicInstance<SlideProps<L>, {}, {}, {}, {}, {}, PublicProps>, '$slots'> & { $slots: SlideSlots<L> }
+export type SlideComponent = new <L extends keyof SlideLayouts = never, R extends SlideRole = never>(props: SlideProps<L, R> & PublicProps) =>
+  Omit<ComponentPublicInstance<SlideProps<L, R>, {}, {}, {}, {}, {}, PublicProps>, '$slots'> & { $slots: SlideSlots<SlideLayoutOf<L, R>> }
 </script>
 
 <script setup lang="ts">
-import { Comment, Fragment, Text, camelize, cloneVNode, h, normalizeClass, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, useAttrs, useSlots, watch, type FunctionalComponent, type PropType, type StyleValue, type VNode } from 'vue'
+import { Comment, Fragment, Text, camelize, cloneVNode, computed, h, normalizeClass, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, useAttrs, useSlots, watch, type FunctionalComponent, type PropType, type StyleValue, type VNode } from 'vue'
 import { layoutTokens } from 'virtual:arao/layout-tokens'
 import { checkLayoutParam } from '../core/layout-values'
 import { warnOnce } from './warn-once'
@@ -250,8 +277,11 @@ import Background from './Background.vue'
 // the attributes go on the section, a layout's parameters as tokens (params(), below)
 defineOptions({ inheritAttrs: false })
 const props = defineProps({
-  // the layout: the section's class is layout-<name>, and the layout's CSS (layouts/) does the rest
-  layout: { type: String as PropType<keyof SlideLayouts>, default: 'default' },
+  // what it is in the deck: cover, section or end (roled(), below); none, a slide
+  role: { type: String as PropType<SlideRole>, default: undefined },
+  // the layout: the section's class is layout-<name>, and the layout's CSS (layouts/) does the
+  // rest; none, its role's, else default (layoutName, below)
+  layout: { type: String as PropType<keyof SlideLayouts>, default: undefined },
   // where its content sits: one of the nine points (placed(), below); none: the layout's own
   align: { type: String as PropType<SlideAlign>, default: undefined },
   // the deck's footer shown (true) or hidden (false) on it; undefined, the prop not given: the
@@ -265,6 +295,22 @@ const props = defineProps({
 const slots = useSlots()
 const attrs = useAttrs()
 
+// ---- its role, and the layout it is drawn with ------------------------------------------------
+// The role as given, null without one; one it does not take warns in development, once, and is
+// none. The layout: the one named, else its role's (cover and end: cover; section: section), else
+// default. A layout named changes only the look: the role stays what the deck reads (state/stage.ts).
+const ROLE_LAYOUTS: Record<string, string> = { cover: 'cover', section: 'section', end: 'cover' }
+const roled = computed((): SlideRole | null => {
+  const r: string | undefined = props.role
+  if (r == null || r === '') return null
+  if (!Object.hasOwn(ROLE_LAYOUTS, r)) {
+    warnOnce(`Slide role="${r}": it takes ${Object.keys(ROLE_LAYOUTS).join(', ')}`)
+    return null
+  }
+  return r as SlideRole
+})
+const layoutName = computed(() => props.layout || (roled.value && ROLE_LAYOUTS[roled.value]) || 'default')
+
 // ---- the layout's parameters ------------------------------------------------------------------
 // The slide's attributes, for its section: each one named as a parameter of its layout (a token
 // its CSS reads, --ar-layout-<layout>-<thing>: layout-<thing>, or layoutThing in camelCase, the
@@ -276,15 +322,15 @@ const attrs = useAttrs()
 // nothing). Then the scale's factor (scaled(), below). Called by the render, so a change in the
 // attributes, the layout or the props applies at once.
 function params() {
-  const things = layoutTokens[props.layout] ?? []
+  const things = layoutTokens[layoutName.value] ?? []
   const tokens: Record<string, string> = {}
   const rest: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(attrs)) {
     const thing = things.find((t) => key === `layout-${t}` || key === camelize(`layout-${t}`))
     if (thing === undefined) rest[key] = value
     else if (value != null && value !== false && value !== '') {
-      tokens[`--ar-layout-${props.layout}-${thing}`] = String(value)
-      checkLayoutParam(props.layout, thing, String(value))
+      tokens[`--ar-layout-${layoutName.value}-${thing}`] = String(value)
+      checkLayoutParam(layoutName.value, thing, String(value))
     }
   }
   const factor = scaled()
@@ -292,8 +338,8 @@ function params() {
   return { ...rest, style: [rest.style as StyleValue, tokens] }
 }
 
-// ---- align, footer, fit, scale: what the section carries, for the CSS ---------------------------
-// align split into its two axes, data-ar-align-y and data-ar-align-x (start, center or end each:
+// ---- role, align, footer, fit, scale: what the section carries, for the CSS ---------------------
+// role as data-ar-role (for a theme, and a check of the deck); align split into its two axes, data-ar-align-y and data-ar-align-x (start, center or end each:
 // what the CSS below and the layouts read); footer as data-ar-footer, on or off; fit as
 // data-ar-fit; scale as data-ar-scale, as written, its factor a token in the style (params()).
 // What a prop does not say is not set: the layout's and the theme's own. A value a prop does not
@@ -328,6 +374,7 @@ function placed() {
     'data-ar-align-y': at?.y,
     'data-ar-align-x': at?.x,
     'data-ar-footer': props.footer === undefined ? undefined : props.footer ? 'on' : 'off',
+    'data-ar-role': roled.value ?? undefined,
     'data-ar-fit': props.fit ? '' : undefined,
     'data-ar-scale': scaled() === null ? undefined : String(props.scale).trim(),
   }
@@ -337,9 +384,10 @@ const deck = useDeck()
 const el = ref<HTMLElement | null>(null)
 // the background layer, where a Background inside the slide draws itself (Background.vue)
 const layer = shallowRef<HTMLElement | null>(null)
-// its place in the stage (with its layout, for useDeck().slides), its step; still: export mode or
-// a thumbnail, no transition; drawn: whether its content is (state/slide.ts)
-const { id, index, active, drawn, step, steps, still, role, total, footer: footerSlot } = createSlide({ el, layer, layout: () => props.layout })
+// its place in the stage (with its layout and its role, for useDeck().slides), its step; still:
+// export mode or a thumbnail, no transition; drawn: whether its content is (state/slide.ts);
+// rendering: which drawing of the deck this is (audience, presenter…: useDeck().role)
+const { id, index, active, drawn, step, steps, still, role: rendering, total, footer: footerSlot } = createSlide({ el, layer, layout: () => layoutName.value, role: () => roled.value })
 
 // ---- tables: their columns of figures, and their highlighted columns ---------------------------
 // Every table's columns of figures (amounts, counts, percentages) marked, each of their cells
@@ -369,7 +417,7 @@ onBeforeUnmount(() => classes?.disconnect())
 // Slide(fit) (its body shrunk until it fits: data-ar-fit on the section) and, in development, a
 // warning when what is on screen overflows (composables/useOverflow.ts; the export checks every
 // page)
-useOverflow({ el, active, step, steps, index, role, theme: deck.theme, deck: useDeckName() })
+useOverflow({ el, active, step, steps, index, role: rendering, theme: deck.theme, deck: useDeckName() })
 
 // ---- zones: header, body, a zone per named slot -----------------------------------------------
 // Slot content rendered by this component's own render (VNodes only places it), so a change in
@@ -473,7 +521,7 @@ function readTokens() {
 }
 onMounted(readTokens)
 onUpdated(readTokens)
-watch([deck.theme, () => props.layout], readTokens, { flush: 'post' })
+watch([deck.theme, layoutName], readTokens, { flush: 'post' })
 </script>
 
 <style>

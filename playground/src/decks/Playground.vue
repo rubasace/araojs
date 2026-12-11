@@ -9,7 +9,9 @@ Deck
   template(#footer)
     span Arao · playground
 
-  Slide(layout="cover")
+  //- what a slide is, its role: cover, section, end (an Agenda lists the sections); each gives
+  //- it a layout (cover, section, cover), which layout= changes, the role staying what it is
+  Slide(role="cover")
     .bar
     h1 Arao playground
     p.muted The library's source, served as a slides project
@@ -23,7 +25,7 @@ Deck
     Notes
       p Notes show in the presenter view.
 
-  //- the deck's sections, from the slides of layout section, each marked from here (Agenda, in
+  //- the deck's sections, its slides of role section, each marked from here (Agenda, in
   //- any slide: its look is its own): before the first section, none current, all upcoming
   Slide
     h2 Agenda
@@ -31,7 +33,7 @@ Deck
 
   //- a kicker right before the title is the header's (styles/modifiers/kicker.css): the title still
   //- names the slide. Its look, a line by default, here a pill
-  Slide(layout="section")
+  Slide(role="section")
     p.kicker.kicker-pill Part 1
     h1 Layouts
 
@@ -89,11 +91,11 @@ Deck
     h2 A picture
     p It fills its side edge to edge, top to bottom; the footer stays, over it.
 
-  Slide(layout="section")
+  Slide(role="section")
     p.kicker Part 2
     h1 Building blocks
 
-  //- after the second section: the first done, the second current, the third upcoming
+  //- after the second section: the first done, the second current
   Slide
     h2 Where we are
     Agenda
@@ -637,7 +639,9 @@ Deck
     h2 A body at 120%
     p Everything in the body, its text and its gaps, a fifth larger; the title as it is.
 
-  Slide(layout="section" footer)
+  //- the deck's end, drawn as a section (layout changes only the look: no Agenda lists it), and
+  //- the footer the section layout hides
+  Slide(role="end" layout="section" footer)
     h1 The end
 </template>
 

@@ -1,20 +1,30 @@
 import { computed, inject, nextTick, provide, readonly, ref, shallowReactive, type ComputedRef, type InjectionKey, type Ref, type WritableComputedRef } from 'vue'
 
 export type Role = 'audience' | 'presenter' | 'preview' | 'export' | 'thumbnail'
-// what a slide registers with its stage (state/slide.ts); el, a ref to its <section>; layout, its
-// layout's name; title, its title as its section last showed it (titleIn, below)
+/**
+ * What a slide is in the deck's structure (Slide's role prop): its cover, the start of a section
+ * (what an Agenda lists), its end. Not its layout, which is only how it looks.
+ */
+export type SlideRole = 'cover' | 'section' | 'end'
+// what a slide registers with its stage (state/slide.ts); el, a ref to its <section>; layout, the
+// name of the layout it is drawn with; role, its role (null: none); title, its title as its
+// section last showed it (titleIn, below)
 export interface StageSlide {
   id: string
   steps: ComputedRef<number>
   el: Readonly<Ref<HTMLElement | null | undefined>>
   layout: ComputedRef<string>
+  role: ComputedRef<SlideRole | null>
   title: Readonly<Ref<string>>
 }
 // a slide of the deck, as useDeck().slides lists it: its place (0-based), its title, its layout
+// (the one it is drawn with: its own, else its role's) and its role (null: none). What a slide is
+// is its role: an Agenda lists the slides of role section, whatever their layout
 export interface DeckSlide {
   readonly index: number
   readonly title: string
   readonly layout: string
+  readonly role: SlideRole | null
 }
 export interface Position { index: number; step: number }
 export interface StageOptions {
@@ -85,8 +95,8 @@ export function createStage({ follow, onMove, role = 'audience' }: StageOptions 
     step: readonly(step),
     total: computed(() => list.length),
     steps: computed(() => current.value?.steps.value ?? 1),
-    // every slide, in order: its place, its title, its layout (frozen, as the rest of the face)
-    slides: computed((): readonly DeckSlide[] => Object.freeze(list.map((s, index) => Object.freeze({ index, title: s.title.value, layout: s.layout.value })))),
+    // every slide, in order: its place, its title, its layout, its role (frozen, as the rest of the face)
+    slides: computed((): readonly DeckSlide[] => Object.freeze(list.map((s, index) => Object.freeze({ index, title: s.title.value, layout: s.layout.value, role: s.role.value })))),
     // progress over every step of the deck, 0..1
     progress: computed(() => {
       const all = list.reduce((n, s) => n + s.steps.value, 0)
@@ -101,7 +111,7 @@ export function createStage({ follow, onMove, role = 'audience' }: StageOptions 
     last: follow ? noop : move(last),
   }
 
-  // slide = { id, steps, el, layout, title }; el is a ref to its <section>
+  // slide = { id, steps, el, layout, role, title }; el is a ref to its <section>
   function register(slide: StageSlide) {
     change()
     list.push(slide)

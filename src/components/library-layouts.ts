@@ -44,13 +44,15 @@ export interface LibraryLayouts {
     layout?: 'default'
   }
   /**
-   * The deck's opening slide (and its closing one).
+   * The look of the deck's opening slide and its closing one.
    *
-   * Its content, title and all, is one group centred vertically, left-aligned like any slide
-   * (the slide's `align` moves the group: `align="center"` in the middle both ways, `bottom-start`
-   * at the bottom); its title is larger, in the text colour; a `.bar` element draws a short bar in
-   * the accent, sized after the title, aligned as the text; the deck's footer is hidden. Its title is
-   * an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
+   * A slide of role `cover` or `end` takes it (`Slide(role="cover")`, `Slide(role="end")`), unless
+   * it names another layout; another slide wears it with `layout="cover"`, and looks like a cover
+   * without being one. Its content, title and all, is one group centred vertically, left-aligned
+   * like any slide (the slide's `align` moves the group: `align="center"` in the middle both ways,
+   * `bottom-start` at the bottom); its title is larger, in the text colour; a `.bar` element draws a
+   * short bar in the accent, sized after the title, aligned as the text; the deck's footer is
+   * hidden. Its title is an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
    *
    * Parameters (attributes):
    * - `layout-bar`: the `.bar`'s colour (default `--ar-accent`)
@@ -61,7 +63,7 @@ export interface LibraryLayouts {
    *
    * @example
    * ```pug
-   * Slide(layout="cover")
+   * Slide(role="cover")
    *   .bar
    *   h1 Building a framework
    *   p.muted Jane Doe · DevConf 2026
@@ -69,13 +71,15 @@ export interface LibraryLayouts {
    */
   'cover': {
     /**
-     * The deck's opening slide (and its closing one).
+     * The look of the deck's opening slide and its closing one.
      *
-     * Its content, title and all, is one group centred vertically, left-aligned like any slide
-     * (the slide's `align` moves the group: `align="center"` in the middle both ways, `bottom-start`
-     * at the bottom); its title is larger, in the text colour; a `.bar` element draws a short bar in
-     * the accent, sized after the title, aligned as the text; the deck's footer is hidden. Its title is
-     * an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
+     * A slide of role `cover` or `end` takes it (`Slide(role="cover")`, `Slide(role="end")`), unless
+     * it names another layout; another slide wears it with `layout="cover"`, and looks like a cover
+     * without being one. Its content, title and all, is one group centred vertically, left-aligned
+     * like any slide (the slide's `align` moves the group: `align="center"` in the middle both ways,
+     * `bottom-start` at the bottom); its title is larger, in the text colour; a `.bar` element draws a
+     * short bar in the accent, sized after the title, aligned as the text; the deck's footer is
+     * hidden. Its title is an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
      *
      * Parameters (attributes):
      * - `layout-bar`: the `.bar`'s colour (default `--ar-accent`)
@@ -86,7 +90,7 @@ export interface LibraryLayouts {
      *
      * @example
      * ```pug
-     * Slide(layout="cover")
+     * Slide(role="cover")
      *   .bar
      *   h1 Building a framework
      *   p.muted Jane Doe · DevConf 2026
@@ -489,12 +493,14 @@ export interface LibraryLayouts {
     layoutInset?: string
   }
   /**
-   * A divider between the parts of a talk.
+   * The look of a divider between the parts of a talk.
    *
-   * Its content centred both ways (the slide's `align` moves it: `align="bottom-start"` at the
-   * bottom, at the start), on its own background (the accent by default) in its own text colour;
-   * its title larger; the deck's footer hidden. Its own text takes its text colour: its
-   * title, its subtitle, its footer, the `.kicker` in its header, the text straight on it, and a
+   * A slide of role `section` takes it (`Slide(role="section")`: what an `Agenda` lists), unless it
+   * names another layout; another slide wears it with `layout="section"`, and looks like a section
+   * without being one (no `Agenda` lists it). Its content centred both ways (the slide's `align`
+   * moves it: `align="bottom-start"` at the bottom, at the start), on its own background (the
+   * accent by default) in its own text colour; its title larger; the deck's footer hidden. Its own
+   * text takes its text colour: its title, its subtitle, its footer, the `.kicker` in its header, the text straight on it, and a
    * `.muted` line straight on it (in its header or its body, not in a block) that colour dimmed.
    * It recolours nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table,
    * an `Agenda`, a timeline…) is drawn exactly as on any slide, in the theme's palette and its
@@ -514,19 +520,21 @@ export interface LibraryLayouts {
    *
    * @example
    * ```pug
-   * Slide(layout="section")
+   * Slide(role="section")
    *   p.kicker Part 1
    *   h1 Why a framework?
    * ```
    */
   'section': {
     /**
-     * A divider between the parts of a talk.
+     * The look of a divider between the parts of a talk.
      *
-     * Its content centred both ways (the slide's `align` moves it: `align="bottom-start"` at the
-     * bottom, at the start), on its own background (the accent by default) in its own text colour;
-     * its title larger; the deck's footer hidden. Its own text takes its text colour: its
-     * title, its subtitle, its footer, the `.kicker` in its header, the text straight on it, and a
+     * A slide of role `section` takes it (`Slide(role="section")`: what an `Agenda` lists), unless it
+     * names another layout; another slide wears it with `layout="section"`, and looks like a section
+     * without being one (no `Agenda` lists it). Its content centred both ways (the slide's `align`
+     * moves it: `align="bottom-start"` at the bottom, at the start), on its own background (the
+     * accent by default) in its own text colour; its title larger; the deck's footer hidden. Its own
+     * text takes its text colour: its title, its subtitle, its footer, the `.kicker` in its header, the text straight on it, and a
      * `.muted` line straight on it (in its header or its body, not in a block) that colour dimmed.
      * It recolours nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table,
      * an `Agenda`, a timeline…) is drawn exactly as on any slide, in the theme's palette and its
@@ -546,7 +554,7 @@ export interface LibraryLayouts {
      *
      * @example
      * ```pug
-     * Slide(layout="section")
+     * Slide(role="section")
      *   p.kicker Part 1
      *   h1 Why a framework?
      * ```
