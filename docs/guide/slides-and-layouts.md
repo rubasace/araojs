@@ -899,7 +899,7 @@ A table with no class:
   more than a line of its text), so that its header's background and its bands keep to them;
 - is a surface, raised above the slide: a shadow under it (`--ar-table-elevation`, else
   `--ar-elevation`; `none` on it or around it lays it flat), its caption out of it. Inside another
-  surface (a card, a `Callout`, an `.elevated` block) it lies flat;
+  surface (a card, a `Callout`, an `.elevated` block, another table) it lies flat;
 - its header, each `th` of its `thead`, is a label: small (`--ar-table-head-size`), in capitals
   (`--ar-table-head-case`), spaced (`--ar-table-head-tracking`), bold (`--ar-table-head-weight`),
   muted (`--ar-table-head-color`), each by default a [label token](../reference/theme-tokens.md#labels),

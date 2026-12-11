@@ -332,13 +332,14 @@ raised by `.elevated`:
 
 | Class | Effect |
 |---|---|
-| `.elevated` | on any block (a `div`, a `p`, a figure, a table inside another surface): a surface, lifted, a shadow under it (`--ar-elevation`), nothing else: it keeps the colour it has without it and its corners, and gets no edge. A card, a `Callout` and a table are lifted without it (on them it raises with `--ar-elevation` what their own token lays flat); a table inside another surface (a card, a `Callout`, an `.elevated` block) lies flat unless it has the class. On a `Stat`, which has no box, it raises nothing and warns in development (`StatCard` is the card); a `Snippet`'s window has a shadow of its own (`--ar-code-shadow`). It is the same on any slide, a `section` and an `overlay` included. `--ar-elevation: none` (a theme, the project's `:root`, a slide, a block around it, the element itself) lays flat the surfaces there: a card, a `Callout`, a table (a pinned badge and a `Snippet`'s window keep their own shadows, `--ar-badge-pin-shadow` and `--ar-code-shadow`); a surface's own token set to `none` lays that kind flat (`--ar-table-elevation: none`) |
+| `.elevated` | on any block (a `div`, a `p`, a figure, a table inside another surface): a surface, lifted, a shadow under it (`--ar-elevation`), nothing else: it keeps the colour it has without it and its corners, and gets no edge. A card, a `Callout` and a table are lifted without it (on them it raises with `--ar-elevation` what their own token lays flat); a table inside another surface (a card, a `Callout`, an `.elevated` block, another table) lies flat unless it has the class. On a `Stat`, which has no box, it raises nothing and warns in development (`StatCard` is the card); a `Snippet`'s window has a shadow of its own (`--ar-code-shadow`). It is the same on any slide, a `section` and an `overlay` included. `--ar-elevation: none` (a theme, the project's `:root`, a slide, a block around it, the element itself) lays flat the surfaces there: a card, a `Callout`, a table (a pinned badge and a `Snippet`'s window keep their own shadows, `--ar-badge-pin-shadow` and `--ar-code-shadow`); a surface's own token set to `none` lays that kind flat (`--ar-table-elevation: none`) |
 
 **Rules**, a modifier: a bar along one side of a surface (a card, a `StatCard`, a `Callout`, a
 table, a block `.elevated` makes one), inside its box: it takes no room, and its rounded corners
 stay round ([Theme tokens](theme-tokens.md#elevation-and-rules)). On a table it runs along its
 rows, its caption outside it. On anything that is no surface (a `Stat`, a paragraph, a plain
-`div`) it draws nothing, and the layout lint says so: a `Stat`'s rule goes on its `StatCard`. It
+`div`; a kicker, a list item, a table's cell or a badge, which draw marks of their own, even
+`.elevated`) it draws nothing, and the layout lint says so: a `Stat`'s rule goes on its `StatCard`. It
 is drawn: the words say what it is.
 
 | Class | Effect |
@@ -410,7 +411,7 @@ every one of them that is not blank (`-`, `—`) a figure (`€29`, `29 €`, `$
 `12.5%`, `1.2M`, `-3`), and `.num` or `.text` say it instead, below
 ([Figures](../guide/slides-and-layouts.md#figures): what a figure is). It is a surface, raised
 above the slide (Elevation, above), but inside another surface (a card, a `Callout`, an
-`.elevated` block), where it lies flat; a rule draws a bar along a side of it (Rules, above). Two
+`.elevated` block, another table), where it lies flat; a rule draws a bar along a side of it (Rules, above). Two
 classes on the `table`, alone or together:
 
 | Class | Effect |

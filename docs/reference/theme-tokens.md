@@ -278,7 +278,7 @@ and nothing else: it keeps the colour and the corners it has without it (`.eleva
 edge and rounds nothing), and it is drawn the same on any slide, a `section` or an `overlay`
 included (its fill, translucent, a tint of what is under it). Its shadow is its surface's own
 token, else `--ar-elevation`; a table inside another surface (a card, a `Callout`, an
-`.elevated` block) lies flat unless `.elevated` is on it. A rule is drawn inside the element's
+`.elevated` block, another table) lies flat unless `.elevated` is on it. A rule is drawn inside the element's
 box, its rounded corners kept; its colour is its surface's own token, else `--ar-rule-color`,
 wherever either is set (the theme, the project's `:root`, a slide, a block around it, the
 element's `style`), else a card's accent, a `Callout`'s type colour, the accent on a table or an

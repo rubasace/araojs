@@ -113,7 +113,8 @@ finding means:
   22px above the row's bottom`: cards side by side that should match do not (usually a margin on
   one of them). Remove the margin, or give every card the same one;
 - `a … in the body has rule-top, a rule, which is drawn on a surface only (…): here nothing is
-  drawn`: a rule class on what is no surface (a `Stat`, a paragraph, a plain `div`). Put it on the
+  drawn`: a rule class on what is no surface (a `Stat`, a paragraph, a plain `div`; a kicker, a
+  list item, a cell or a badge, even `.elevated`). Put it on the
   surface around it (a card, a `StatCard`, a `Callout`, a table, an `.elevated` block): a
   `Stat`'s on its `StatCard`.
 
