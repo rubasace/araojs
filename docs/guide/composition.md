@@ -395,9 +395,9 @@ Deck
         li #[strong Q3] The public beta
         li #[strong Q4] General availability
       ol.process(v-step="2")
-        li #[strong Discover] Who needs it, and why
+        li #[strong Discover] Who needs it
         li.current #[strong Define] One problem worth solving
-        li #[strong Build] The smallest answer
+        li #[strong Build] The smallest fix
         li #[strong Measure] Then decide
 </template>
 ```

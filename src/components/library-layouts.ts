@@ -679,8 +679,9 @@ export interface LibraryLayouts {
    * title, its subtitle, its footer, an `Agenda` and what a table draws in the accent (its marks, a
    * highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
    * badges on it are drawn in its text colour where they would be in the accent, and so are a
-   * `Stat`'s delta and rule, and a `Callout`'s colours (with no tint). Its title is an `h1` (an `h2`
-   * looks the same), a subtitle after it an `h2` or a plain `p`.
+   * `Stat`'s delta and rule, a `Callout`'s colours (with no tint), and a timeline's or a process's
+   * marks (a process's numbers in its background). Its title is an `h1` (an `h2` looks the same), a
+   * subtitle after it an `h2` or a plain `p`.
    *
    * Parameters (attributes):
    * - `bg`: the slide's background (default `--ar-accent`); the theme's default background
@@ -703,8 +704,9 @@ export interface LibraryLayouts {
      * title, its subtitle, its footer, an `Agenda` and what a table draws in the accent (its marks, a
      * highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
      * badges on it are drawn in its text colour where they would be in the accent, and so are a
-     * `Stat`'s delta and rule, and a `Callout`'s colours (with no tint). Its title is an `h1` (an `h2`
-     * looks the same), a subtitle after it an `h2` or a plain `p`.
+     * `Stat`'s delta and rule, a `Callout`'s colours (with no tint), and a timeline's or a process's
+     * marks (a process's numbers in its background). Its title is an `h1` (an `h2` looks the same), a
+     * subtitle after it an `h2` or a plain `p`.
      *
      * Parameters (attributes):
      * - `bg`: the slide's background (default `--ar-accent`); the theme's default background
