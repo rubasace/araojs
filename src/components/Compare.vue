@@ -31,7 +31,7 @@
      another has not leaves the rest level). v-step on an option reveals it, the sign and the line
      before it with it: they stand between two options shown (one collapsed by v-step.collapse
      takes no column until it shows). Drawn left to right: the sign and the line on an option's
-     left edge. Its sizes are in em and from the theme's tokens: Slide.fit and the scales shrink
+     left edge. Its sizes are in em and from the theme's tokens: Slide(fit) and the scales shrink
      it whole. The same on any slide. -->
 <template>
   <div :class="['ar-compare', { 'ar-compare-divided': divider }]"><slot /></div>

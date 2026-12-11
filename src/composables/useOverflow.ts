@@ -10,7 +10,7 @@ import { titleIn, type Role } from '../state/stage'
 //     role     the drawing it is in (state/stage.ts); theme, the theme worn (a ref)
 //     deck     the deck's name for the warnings (null: the page's path)
 // Two jobs:
-//   - Slide.fit, a slide with the class fit, in every drawing (the audience's, the presenter
+//   - Slide(fit), a slide with fit (data-ar-fit), in every drawing (the audience's, the presenter
 //     view's two, a thumbnail, the export): its body shrunk to fit (fitSlide) whenever what it
 //     holds may have changed size. On becoming the slide on screen, at a new step, with a new
 //     theme or after its own render it is done at once, before the browser paints; on what comes
@@ -27,9 +27,9 @@ import { titleIn, type Role } from '../state/stage'
 //     and step as well.
 //     The export measures every page itself (core/exporter.ts), and reports it to the CLI.
 // Nothing at all for a slide that is not on screen (it is not laid out: display none), nor, in a
-// production build, for a slide without .fit outside the export: no observer, no measure.
+// production build, for a slide without fit outside the export: no observer, no measure.
 // The cost, then: in development, one walk of the slide on screen's boxes a moment after it
-// changes; with .fit, a few layouts of its body when its content, step, theme or the window change.
+// changes; with fit, a few layouts of its body when its content, step, theme or the window change.
 const DEBOUNCE_MS = 250
 // what moves on a slide (a step's glide, a fade, the slide's own transition) is waited for this
 // long at most; and what is busy loading, as long as the export waits for it (exporter.ts)
@@ -76,9 +76,9 @@ export function useOverflow({ el, active, step, steps, index, role, theme, deck 
   const watching = shallowRef(false)
   let ro: ResizeObserver | null = null
   let mo: MutationObserver | null = null
-  const wanted = () => !!el.value && active.value && (warns || el.value.classList.contains('fit'))
+  const wanted = () => !!el.value && active.value && (warns || el.value.hasAttribute('data-ar-fit'))
 
-  // Slide.fit now (fitSlide leaves a slide without .fit as it is, and clears what a .fit left)
+  // Slide(fit) now (fitSlide leaves a slide without fit as it is, and clears what a .fit left)
   function fit() {
     const slide = el.value
     if (slide && active.value) return fitSlide(slide)
@@ -165,15 +165,15 @@ export function useOverflow({ el, active, step, steps, index, role, theme, deck 
     cancelAnimationFrame(raf)
     raf = 0
   }
-  // on screen or not, .fit or not (a class bound to state may change): watching or not
+  // on screen or not, fit or not (a prop bound to state may change): watching or not
   function update(now: boolean) {
     if (wanted()) {
       watchOn()
       changed(now)
     } else {
       watchOff()
-      // a .fit removed (or a slide left): what it fitted stays until the class goes, then goes
-      if (el.value && !el.value.classList.contains('fit')) fitSlide(el.value)
+      // fit removed (or a slide left): what it fitted stays until fit goes, then goes
+      if (el.value && !el.value.hasAttribute('data-ar-fit')) fitSlide(el.value)
     }
   }
   onMounted(() => update(true))

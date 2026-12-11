@@ -44,7 +44,7 @@ Deck(:themes="['ocean', 'sage', 'midnight', 'base']")
     span ACME · DevConf 2026
     span {{ number }} / {{ total }}
 
-  Slide.top(layout="grid" align="start" text-size="1em")
+  Slide(layout="grid" align="top-start" layout-align="start" layout-text-size="1em")
     h2 Same slides, another venue
     div
       h3 #[Icon.accent(name="lucide:palette")] Colours
@@ -186,12 +186,13 @@ follow too: each shows what its theme wears, so a colour overridden in every the
 them.
 
 Layouts have tokens too, `--ar-layout-<layout>-<thing>` (the section's colours, the cover's title
-size, which layouts show the footer, the image layouts' proportions), set in a theme like any
-other: `[data-theme="venue"] { --ar-layout-section-bg: #0b3d2e; --ar-layout-cover-footer: flex; }`
+size, the image layouts' proportions), set in a theme like any other:
+`[data-theme="venue"] { --ar-layout-section-bg: #0b3d2e; --ar-layout-cover-title-size: 140px; }`
 ([Layout tokens](../reference/theme-tokens.md#layouts)); on one slide each is also an attribute
-(`Slide(layout="section" bg="#0b3d2e")`: [Layout parameters](slides-and-layouts.md#layout-parameters)).
-So is where a slide's body sits:
-`--ar-body-align: center` centres every body, as decks used to by default.
+(`Slide(kind="section" layout-bg="#0b3d2e")`: [Layout parameters](slides-and-layouts.md#layout-parameters)).
+So is where a slide's body sits top to bottom:
+`--ar-body-align: center` centres every body; a slide's `align`
+wins over it ([Placing the content](slides-and-layouts.md#placing-the-content)).
 
 Their colours and sizes default to the design-system tokens above (the section's background is
 `--ar-accent`, the cover's title a multiple of `--ar-title`), so changing `--ar-accent` restyles

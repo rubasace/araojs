@@ -1,20 +1,30 @@
 import { computed, inject, nextTick, provide, readonly, ref, shallowReactive, type ComputedRef, type InjectionKey, type Ref, type WritableComputedRef } from 'vue'
 
 export type Role = 'audience' | 'presenter' | 'preview' | 'export' | 'thumbnail'
-// what a slide registers with its stage (state/slide.ts); el, a ref to its <section>; layout, its
-// layout's name; title, its title as its section last showed it (titleIn, below)
+/**
+ * What a slide is in the deck's structure (Slide's kind prop): its cover, the start of a section
+ * (what an Agenda lists), its end. Not its layout, which is only how it looks.
+ */
+export type SlideKind = 'cover' | 'section' | 'end'
+// what a slide registers with its stage (state/slide.ts); el, a ref to its <section>; layout, the
+// name of the layout it is drawn with; kind, its kind (null: none); title, its title as its
+// section last showed it (titleIn, below)
 export interface StageSlide {
   id: string
   steps: ComputedRef<number>
   el: Readonly<Ref<HTMLElement | null | undefined>>
   layout: ComputedRef<string>
+  kind: ComputedRef<SlideKind | null>
   title: Readonly<Ref<string>>
 }
 // a slide of the deck, as useDeck().slides lists it: its place (0-based), its title, its layout
+// (the one it is drawn with: its own, else its kind's) and its kind (null: none). What a slide is
+// is its kind: an Agenda lists the slides of kind section, whatever their layout
 export interface DeckSlide {
   readonly index: number
   readonly title: string
   readonly layout: string
+  readonly kind: SlideKind | null
 }
 export interface Position { index: number; step: number }
 export interface StageOptions {
@@ -42,8 +52,9 @@ export type Stage = ReturnType<typeof createStage>
 //         | 'export' | 'thumbnail'          or its preview of the next step; the deck being printed
 //                                           (?export, core/exporter.ts: walked page by page, copied
 //                                           into a book); or a thumbnail of its cover (a follower
-//                                           that stands at the first slide; its slides other than
-//                                           that one draw nothing, state/slide.ts)
+//                                           that stands at its first slide of kind cover, else at
+//                                           its first slide; its other slides draw nothing,
+//                                           state/slide.ts)
 //   provideStage(stage)                     in the Stage part: what it draws belongs to this stage
 //   useStage()                              the stage the caller is drawn in, or null outside every
 //                                           Stage (the views' own UI: controls, presenter bar)
@@ -85,8 +96,8 @@ export function createStage({ follow, onMove, role = 'audience' }: StageOptions 
     step: readonly(step),
     total: computed(() => list.length),
     steps: computed(() => current.value?.steps.value ?? 1),
-    // every slide, in order: its place, its title, its layout (frozen, as the rest of the face)
-    slides: computed((): readonly DeckSlide[] => Object.freeze(list.map((s, index) => Object.freeze({ index, title: s.title.value, layout: s.layout.value })))),
+    // every slide, in order: its place, its title, its layout, its kind (frozen, as the rest of the face)
+    slides: computed((): readonly DeckSlide[] => Object.freeze(list.map((s, index) => Object.freeze({ index, title: s.title.value, layout: s.layout.value, kind: s.kind.value })))),
     // progress over every step of the deck, 0..1
     progress: computed(() => {
       const all = list.reduce((n, s) => n + s.steps.value, 0)
@@ -101,7 +112,7 @@ export function createStage({ follow, onMove, role = 'audience' }: StageOptions 
     last: follow ? noop : move(last),
   }
 
-  // slide = { id, steps, el, layout, title }; el is a ref to its <section>
+  // slide = { id, steps, el, layout, kind, title }; el is a ref to its <section>
   function register(slide: StageSlide) {
     change()
     list.push(slide)

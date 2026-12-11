@@ -26,14 +26,15 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { describeSheets, readClassSheets } from '../vite/class-docs.js'
 import { paramText, wrap } from '../vite/layout-docs.js'
+import { attribute } from '../vite/layout-params.js'
 import { projectPlugin } from './project.js'
 
 const HELP = `Usage: arao layouts [--json]     (in a project: npx arao layouts)
 
   --json      the same as JSON, for a program: { "version" (araojs's), "layouts": [{ name,
               source, file, replaces, validName, documented, summary, description, example,
-              zones: [{ name, description }], params: [{ name, token, description, values }],
-              problems }], "classGroups": [{ name, summary, description, example,
+              zones: [{ name, description }], params: [{ name (its attribute,
+              layout-<thing>), token, description, values }], problems }], "classGroups": [{ name, summary, description, example,
               classes: [{ name, description }] }] }; a parameter's values are what it takes
               (words, and ranges of numbers from..to), [] when it takes any value
   -h, --help  this help
@@ -93,11 +94,11 @@ if (args.json) {
     description: l.description,
     example: l.example,
     zones: l.zones.map((z) => ({ name: z.name, description: z.description })),
-    params: l.params.map((p) => ({ name: p.thing, token: `--ar-layout-${l.name}-${p.thing}`, description: p.description, values: p.values })),
+    params: l.params.map((p) => ({ name: attribute(p.thing), token: `--ar-layout-${l.name}-${p.thing}`, description: p.description, values: p.values })),
     problems: l.problems,
   }))
-  // the classes, by group: what each group says, and its classes (a class two groups document,
-  // center on a block and on a Slide, is in each, once: no name repeats within a group)
+  // the classes, by group: what each group says, and its classes (a class two groups document
+  // is in each, once: no name repeats within a group)
   const groups = classGroups.map((g) => ({
     name: g.name,
     summary: g.summary,
@@ -133,8 +134,8 @@ console.log(wrap('The layouts of this project, each named by Slide(layout="<name
   + 'slot (its title, the h1 or h2 it starts with, and its subtitle, a heading right after it of '
   + 'another tag, then its body) and #title (a header of its own '
   + "instead); a layout's zones are the other named templates it places, template(#<zone>); its "
-  + 'parameters are attributes of the slide, each one setting the token --ar-layout-<name>-<parameter> '
-  + 'on it.', WIDTH).join('\n'))
+  + 'parameters are attributes of the slide, layout-<parameter>, each one setting the token '
+  + '--ar-layout-<name>-<parameter> on it.', WIDTH).join('\n'))
 for (const l of layouts) {
   const out = ['', `${l.name} (${from(l)})`]
   if (!l.documented) out.push('  No doc block: a /** … */ comment its CSS file starts with says what it is for (arao layouts --help).')
@@ -143,7 +144,7 @@ for (const l of layouts) {
   if (l.example) out.push('', '  Example:', block(l.example, '    '))
   if (l.documented || l.zones.length || l.params.length) out.push('')
   out.push(l.zones.length ? `  Zones:\n${table(l.zones.map((z) => ({ name: `#${z.name}`, description: z.description })))}` : '  Zones: none')
-  out.push(l.params.length ? `  Parameters:\n${table(l.params.map((p) => ({ name: p.thing, description: paramText(p) })))}` : '  Parameters: none')
+  out.push(l.params.length ? `  Parameters:\n${table(l.params.map((p) => ({ name: attribute(p.thing), description: paramText(p) })))}` : '  Parameters: none')
   if (l.problems.length) out.push('  Problems:', ...l.problems.map((p) => wrap(p, WIDTH - 6).map((line, i) => `${i ? '      ' : '    - '}${line}`).join('\n')))
   console.log(out.join('\n'))
 }

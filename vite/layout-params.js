@@ -1,39 +1,36 @@
 // A layout's parameters: the attributes Slide takes for it. A layout is a CSS file (the package's
 // layouts/, the project's src/layouts); its parameters are the public tokens of its own that the
 // file declares or reads, --ar-layout-<name>-<thing> (in its code: not in a comment or a string;
-// the private --_ar-… are not), each one an attribute of Slide(layout="<name>") named <thing>,
-// whose value the slide sets as that token, verbatim, in its own style:
-//   Slide(layout="image-right" columns="2fr 1fr")   →   --ar-layout-image-right-columns: 2fr 1fr
+// the private --_ar-… are not), each one an attribute of Slide(layout="<name>") named
+// layout-<thing> (attribute(), below), whose value the slide sets as that token, verbatim, in its
+// own style:
+//   Slide(layout="image-right" layout-columns="2fr 1fr")  →  --ar-layout-image-right-columns: 2fr 1fr
+// The prefix keeps a layout's attributes apart from Slide's own props (layout, align, footer, fit,
+// scale) and from what HTML and Vue already give a meaning: a parameter may be named anything
+// (footer, align, title), and its attribute is still the layout's.
 // A token is the file's layout's by its prefix alone: a layout named image whose file reads
 // --ar-layout-image-right-columns has a parameter right-columns (image-right's own file is
 // another layout's, with its own parameters).
-// This file alone says what a parameter is. Slide (src/components/Slide.vue) sets them from the
-// Vite plugin's virtual:arao/layout-tokens (index.js); the types say which attributes each layout
-// takes (layout-docs.js writes them, with what the layout's doc block says of each): the library's
-// are built into its types (scripts/layout-types.mjs; CI checks the committed file is what it
-// writes), the project's go in the declaration file the plugin writes (src/arao-layouts.d.ts).
+// This file alone says what a parameter is, and what its attribute is named. Slide
+// (src/components/Slide.vue) sets them from the Vite plugin's virtual:arao/layout-tokens
+// (index.js); the types say which attributes each layout takes (layout-docs.js writes them, with
+// what the layout's doc block says of each): the library's are built into its types
+// (scripts/layout-types.mjs; CI checks the committed file is what it writes), the project's go in
+// the declaration file the plugin writes (src/arao-layouts.d.ts).
 // A <thing> is no attribute when it is not written in lower case, kebab-case (letters, digits and
 // -, a letter first: an attribute's name in any template, and one Vue turns into camelCase and
-// back the same), or when an attribute of that name already means something on a slide
-// (notAnAttribute): the token still works, set in style or a theme, and the plugin says so.
+// back the same) (notAnAttribute): the token still works, set in style or a theme, and the plugin
+// says so.
 
-// Attribute names a slide already has a meaning for: HTML's global attributes (and ARIA's role),
-// Vue's own (key, ref, is) and Slide's prop; and, by how they start, what Vue reads as a listener
-// (on, or on followed by anything but a lower-case letter: on-…; onset and one-col are fine),
-// data-… and aria-… attributes, and Vue's directives (v-…)
-const HTML = ['accesskey', 'autocapitalize', 'autocorrect', 'autofocus', 'class', 'contenteditable', 'dir', 'draggable',
-  'enterkeyhint', 'exportparts', 'hidden', 'id', 'inert', 'inputmode', 'is', 'itemid', 'itemprop', 'itemref', 'itemscope',
-  'itemtype', 'lang', 'nonce', 'part', 'popover', 'role', 'slot', 'spellcheck', 'style', 'tabindex', 'title', 'translate',
-  'writingsuggestions']
-/** @type {[RegExp, string][]} */
-const RESERVED = [
-  [new RegExp(`^(?:${HTML.join('|')})$`), 'an HTML attribute already'],
-  [/^(?:key|ref)$/, "Vue's"],
-  [/^layout$/, "Slide's own prop"],
-  [/^on(?![a-z])/, 'a listener to Vue (on, on-…)'],
-  [/^(?:data|aria)-/, "the page's own (data-…, aria-…)"],
-  [/^v-/, 'a Vue directive (v-…)'],
-]
+/** What a parameter's attribute starts with: layout-<thing>. */
+export const ATTRIBUTE_PREFIX = 'layout-'
+
+/**
+ * The attribute that sets a parameter on a slide: layout-<thing> (layout-columns).
+ * @param {string} thing
+ */
+export const attribute = (thing) => `${ATTRIBUTE_PREFIX}${thing}`
+
 const THING = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
 
 /**
@@ -42,9 +39,7 @@ const THING = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
  * @returns {string | null}
  */
 export function notAnAttribute(thing) {
-  if (!THING.test(thing)) return `"${thing}" is not written in lower case, kebab-case (letters, digits and -, a letter first)`
-  const hit = RESERVED.find(([re]) => re.test(thing))
-  return hit ? `"${thing}" is ${hit[1]}` : null
+  return THING.test(thing) ? null : `"${thing}" is not written in lower case, kebab-case (letters, digits and -, a letter first)`
 }
 
 /**
@@ -117,7 +112,8 @@ export function layoutParams(css, name) {
 }
 
 /**
- * A <thing> as Vue names a prop written <thing> in a template: camelCase (footer-bg → footerBg).
- * @param {string} thing
+ * A kebab-case name as Vue names a prop written so in a template: camelCase (layout-footer-bg →
+ * layoutFooterBg).
+ * @param {string} name
  */
-export const camelize = (thing) => thing.replace(/-(\w)/g, (_, c) => c.toUpperCase())
+export const camelize = (name) => name.replace(/-(\w)/g, (_, c) => c.toUpperCase())

@@ -55,11 +55,11 @@ written; with `--deck`, a theme the deck does not list is an error. Chromium:
 `npx playwright-core install chromium`, or `ARAO_CHROMIUM=/path/to/chrome`. Missing pictures
 print as placeholders and are listed.
 
-Every page is measured as it is printed, `Slide.fit` settled first: the slides whose content does
+Every page is measured as it is printed, `Slide(fit)` settled first: the slides whose content does
 not fit (cut off at the bottom, under the footer, wider than a box) are listed at the end of the
 run, after the total, on stderr: `<n> slides do not fit (…):`, then a line per slide (its steps
 that overflow alike together), `<deck>, slide <n> "<title>"[, steps <a>-<b> of <s>]: <what
-overflows, by how many px>`, and the fix: the usual one (`To fit it: Slide.fit …`) once, at the
+overflows, by how many px>`, and the fix: the usual one (`To fit it: Slide(fit) …`) once, at the
 end; any other on its slide's line (`fit` at 60% and still too much, `fit` that cannot shrink it,
 content past the top or the left: mark it with `data-ar-bleed` or `position: absolute`, or move it
 back in). The wording is the page's, the one the dev server's
@@ -127,26 +127,26 @@ What the project's Vite config prints as it loads goes to stderr, so stdout hold
 output alone (the JSON, with `--json`).
 
 ```
-quote (project, src/layouts/quote.css)
-  One big quote, centred on the slide, its author under it.
-  The quote is a `blockquote`, opened by a mark in the accent; whatever follows it (its author, a
-  source) sits under it. The deck's footer is hidden.
+epigraph (project, src/layouts/epigraph.css)
+  A slide that opens on an epigraph: a short quotation set apart, its source under it.
+  The epigraph is a `blockquote`, on the right, in italics, a rule in the accent beside it; a `p`
+  right after it is its source. The rest is the slide's content. The deck's footer is hidden.
 
   Example:
-    Slide(layout="quote" size="72px")
-      blockquote Simplicity is prerequisite for reliability.
-      p.muted Edsger W. Dijkstra
+    Slide(layout="epigraph" layout-size="48px")
+      h2 Why we test
+      blockquote Testing shows the presence of bugs, never their absence.
+      p Edsger W. Dijkstra
 
   Zones: none
   Parameters:
-    footer  the deck's footer: `none` hides it, `flex` shows it (default `none`)
-    mark    the opening mark's colour (default `--ar-accent`)
-    size    the quote's size (default .8 x `--ar-title`)
+    layout-mark  the rule's colour (default `--ar-accent`)
+    layout-size  the epigraph's size (default .45 x `--ar-title`)
 ```
 
 After the layouts, a block per group of utility classes (`Placement`, `Alignment`, `Cards`,
 `Badges`, `Spacing`, `Timelines`, `Processes`, `Size`, `Colour and marks`, `Tables`,
-`Pros and cons`, `On a Slide`), then one per group of modifiers, visual extras written on a
+`Pros and cons`), then one per group of modifiers, visual extras written on a
 surface or any element (`Elevation`, `Highlight`, `Kicker`, `Rules`): what they do, an example,
 and each class described. They are the library's, read from the doc comments of its stylesheets
 (`src/styles/utilities.css` and each modifier's file in `src/styles/modifiers/`, in the package);
@@ -155,7 +155,7 @@ a project adds none.
 `--json` prints one object, `{ "version": "…", "layouts": [ … ], "classGroups": [ … ] }`:
 `version` is the araojs that printed it; `classGroups` a member per group, in the order above,
 `{ "name", "summary", "description", "example", "classes": [{ "name", "description" }] }` (a class
-two groups document, as `center` on a block and on a `Slide`, is in each of them; within a group no
+two groups document, as `accent` on a card, on a badge and on text, is in each of them; within a group no
 name repeats); and `layouts` a member per layout in the same order as above:
 
 | Field | Value |
@@ -169,5 +169,5 @@ name repeats); and `layouts` a member per layout in the same order as above:
 | `summary`, `description` | its first line, and the lines after it (line breaks kept); `""` when none |
 | `example` | its `@example`, Pug, as written; `""` when none |
 | `zones` | `[{ "name", "description" }]`: its named templates, `template(#<name>)` |
-| `params` | `[{ "name", "token", "description", "values" }]`: its attributes (`name`, as written in a template), the token each sets, and what it takes as its doc block lists it (`{a\|b\|0..1}`: words, and ranges of numbers written `from..to`; `overlay`'s `position` takes its nine places, its `scrim` `["0..1", "none"]`), `[]` when it takes any value |
+| `params` | `[{ "name", "token", "description", "values" }]`: its attributes (`name`, as written in a template: `layout-<thing>`), the token each sets, and what it takes as its doc block lists it (`{a\|b\|0..1}`: words, and ranges of numbers written `from..to`; `{left\|right}` is `["left", "right"]`, `{0..1\|none}` is `["0..1", "none"]`), `[]` when it takes any value |
 | `problems` | strings, what its file gets wrong (a project layout's) |

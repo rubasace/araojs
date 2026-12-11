@@ -78,6 +78,18 @@ Slide
 (`.veil` is a class of the deck, e.g.
 `.veil { background: color-mix(in srgb, var(--ar-bg) 70%, transparent); }`.)
 
+Text over a picture is any layout with a `Background` under it: nothing recolours the text, so
+keep the picture faint (`opacity`, towards the slide's colour) or soft (`blur`), and put the text
+where the picture leaves room with the slide's `align`
+([Text over a picture](slides-and-layouts.md#text-over-a-picture)):
+
+```pug
+Slide(align="bottom-start")
+  Background(src="cies.svg" opacity="0.35" blur="2")
+  h2 The Cíes islands
+  p Where the talk was written, one summer.
+```
+
 ### A colour or a gradient: CSS
 
 A plain colour or a gradient needs no component: it is CSS on the slide, a `style` or a class of

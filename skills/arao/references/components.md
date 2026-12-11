@@ -28,11 +28,11 @@ Where each is described in full (read those, not the library's source):
 | figures across rows and columns: regions by quarter, plans by feature | a plain `table` (or `Table`) | a card per row |
 | a few blocks of words, each its own thing: plans, features, people | `Card`s in `.cols-3` (or a `Card` per block of `grid`) | a table of one row |
 | one to four figures the slide is about: "98.6 % uptime" | `Stat` in `.cols-3` (on a card: `StatCard`) | a table, a card with a big `p` |
-| one figure and a line as the whole slide | `Slide.center` and a `Statement(value="90 %")` | a `Stat` in it |
+| one figure and a line as the whole slide | `Slide(align="center")` and a `Statement(value="90 %")` | a `Stat` in it |
 | two to four options to choose between; a before and an after | `Compare`, a `CompareOption` each, holding its own cards, `StatCard`s, lists or tables | `split` with hand-made "vs" |
 | milestones in time: a roadmap, a history | `Timeline` of `TimelineItem`s (`direction="horizontal"` across) | a process |
 | the numbered steps of a method | `Process` of `ProcessStep`s | a timeline |
-| a quotation | `Quote(author="…")` (`Slide.center` for a whole slide) | a `blockquote` of your own |
+| a quotation | `Quote(author="…")` (`Slide(align="center")` for a whole slide) | a `blockquote` of your own |
 | a picture and its caption | `Caption(file="…" alt="…") The caption` | an `Img` and a `p` |
 | the one message the slide lands: a takeaway, a warning, a decision | one `Callout` | a card, bold text |
 | what speaks for and against something | `ul.pros`, `ul.cons` | ✓ and ✗ typed in the text |
@@ -84,13 +84,13 @@ Where each is described in full (read those, not the library's source):
   a `Card(tone="accent")` with `Badge(tone="accent" pin) Recommended` on its edge, or a
   `Badge(tone="accent")` over its name, in the talk's language.
 - **The same on every slide.** A component is drawn in the theme's palette (six tones: `neutral`,
-  `accent`, `info`, `success`, `warning`, `danger`) on a section or an overlay too; its soft fills
+  `accent`, `info`, `success`, `warning`, `danger`) on a section or over a `Background` too; its soft fills
   are translucent, and its muted colour is the theme's. A section recolours only its own text (its
   title, the kicker in its header, a `.muted` line straight on it): an accent badge or card on a
   section whose background is the accent does not stand out, nor does a neutral badge in the
-  theme's grey read, so pick another tone there, or give the slide a `bg` of its own.
-- **They shrink with the slide.** Their sizes are in `em`: `Slide.fit`, `.scale-*` and `.text-sm`
-  on them or around them size them whole.
+  theme's grey read, so pick another tone there, or give the slide a `layout-bg` of its own.
+- **They shrink with the slide.** Their sizes are in `em`: `Slide(fit)`, `Slide(scale="80")`,
+  `.scale-*` and `.text-sm` on them or around them size them whole.
 
 ## Each one: syntax and defaults
 
@@ -111,7 +111,7 @@ highlighted: `th.highlight` on its header in the `thead` (its header in the acce
 included). On a row or a cell: `highlight`, `accent`, `muted`; the marks `yes`, `no`, `partial` (green, red, amber: the success, danger and
 warning tones), drawn before the cell's words, which are
 what is read (`td.yes Yes`; the mark alone: `td.yes: span.visually-hidden Yes`). Too many rows:
-`table.compact`, then `Slide.fit`, then two slides.
+`table.compact`, then `Slide(fit)`, then two slides.
 
 ### Card
 
@@ -158,7 +158,7 @@ it is the trend), `trend` (`up`, `down`, `flat`, `none`: only to say what the si
 slide, the columns or one Stat's `style`. Its trend's mark: `--ar-stat-icon-up`, `-down`, `-flat`
 (a CSS image, its shape drawn in the delta's colour). Larger delta: `--ar-stat-delta-size: 1.2`
 (a ratio of the label). Two to four in `.cols` / `.cols-3` share their rows (figures, labels,
-deltas, captions level, wherever each one's delta is); four cards: `.cols-4.text-sm`; one alone: `Slide.center`, `.text-lg`,
+deltas, captions level, wherever each one's delta is); four cards: `.cols-4.text-sm`; one alone: `Slide(align="center")`, `.text-lg`,
 `style="--ar-stat-size: 4.4em"`. A `Stat` never draws a box, nor a rule: on a card it is a `StatCard`, same
 props and caption, a real `Card` (raised; `tone` and `look` the card's, its classes the card's:
 `StatCard.rule-top`). It has no slot of its own: a `Badge(pin)` in its caption sits on the
@@ -174,7 +174,7 @@ title unless `title="…"`, in the deck's language. `icon="lucide:…"` another 
 none. One look: a faint tint of its type's colour, no border, its icon centred beside the
 content, raised. A rule is opt-in: `Callout.rule-start`. One per slide, after the list it
 concludes (`v-step` to reveal it); two or three side by side in `.cols-2` / `.cols-3`, as tall as
-cards beside them; one alone, `Slide.center`.
+cards beside them; one alone, `Slide(align="center")`.
 
 ### Timeline and process
 
@@ -220,16 +220,14 @@ anywhere, not only in a Compare.
 mark in the accent (`mark="«"`, `mark="none"`), its author under it. `Statement(value="90 %") of
 our releases ship on a Friday`: the value huge in the accent, the slot small and muted under it;
 no heading, so give its slide an `h2` (or `h2.visually-hidden`) for the jump menu. As the whole
-slide, either goes in a `Slide.center`. `Caption(file="city.jpg" alt="…") Taken from the hill`: a
+slide, either goes in a `Slide(align="center")`. `Caption(file="city.jpg" alt="…") Taken from the hill`: a
 picture (an `Img`'s props) as big as the room under the title allows, whole, its caption under it.
-The `compare`, `quote`, `statement` and `caption` layouts are superseded by these: do not write
-them in a new deck.
 
 ### Kicker
 
 `p.kicker Part 2 · Architecture` right before the slide's `h1`/`h2`: in the header, above the
-title, which still names the slide. Small tracked capitals in the accent (in a section's or an
-overlay's header, the slide's text colour), a short rule before
+title, which still names the slide. Small tracked capitals in the accent (in a section's
+header, the slide's text colour), a short rule before
 them. `.kicker-pill`: the words on a soft pill of its colour; `.kicker-plain`: the words alone; a
 theme sets the default (`--ar-kicker-look: line | pill | plain`). One line, its words in normal case (the capitals are its
 style). One kicker, and nothing else before the title (else it all becomes body:

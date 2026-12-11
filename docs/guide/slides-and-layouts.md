@@ -1,21 +1,28 @@
 # Slides and layouts
 
-A slide is a `Slide` inside the `Deck`. Its one prop, `layout`, names a layout: CSS that
-arranges the slide's parts (the header, the body, the zones of its named templates, the footer).
-Every slide finds those parts the same way, whatever its layout. The layout's tokens are the
-slide's attributes too ([Layout parameters](#layout-parameters)). Every prop and slot:
+A slide is a `Slide` inside the `Deck`. Its `layout` prop names a layout: CSS that places the
+slide's parts (the header, the body, the zones of its named templates, the footer). Every slide
+finds those parts the same way, whatever its layout. Its `kind` says what it is in the deck, which
+no layout says: its cover, the start of a section, its end ([The kind of a slide](#the-kind-of-a-slide)).
+Its other props are every slide's, whatever its layout: `align` places its content
+([Placing the content](#placing-the-content)), `footer`
+shows or hides the deck's footer on it ([The footer on one slide](#the-footer-on-one-slide)),
+`fit` and `scale` size its body ([When it does not fit](composition.md#when-it-does-not-fit)).
+The layout's tokens are the slide's attributes too, prefixed `layout-`
+([Layout parameters](#layout-parameters)). Every prop and slot:
 [Slide](../reference/components.md#slide).
 
 ## Layouts
 
 `default` (a content slide), `cover`, `section`, `split` (two sides under the title), `grid`
-(blocks in balanced rows: features, pillars, logos), `overlay` (text over a full-slide
-`Background`) and `image-left` / `image-right` (a full-height, edge-to-edge picture beside the
-text). Options side by side, a quote, a statement and a picture with its caption are components,
-in any layout: [`Compare`](composition.md#options-side-by-side), and [`Quote`, `Statement` and
-`Caption`](composition.md#a-quote-a-statement-a-picture); the `compare`, `quote`, `statement`
-and `caption` layouts they supersede are still there, to be removed. Each layout is
-one CSS file of the library; the full table, and the tokens each one reads:
+(blocks in balanced rows: features, pillars, logos), `image-left` / `image-right` (a full-height,
+edge-to-edge picture beside the text) and `full` (the body on the whole canvas: a picture, a
+video, a chart). A layout only places things: what is drawn is the components' and the theme's.
+Options side by side, a quote, a statement and a picture with its caption are components, in any
+layout: [`Compare`](composition.md#options-side-by-side), and [`Quote`, `Statement` and
+`Caption`](composition.md#a-quote-a-statement-a-picture). Text over a picture is any layout with
+a `Background` under it ([Text over a picture](#text-over-a-picture)). Each layout is one CSS file
+of the library; the full table, and the tokens each one reads:
 [Layouts](../reference/components.md#layouts). A name with no CSS behind it is the `default`
 layout, its slides carrying the class `layout-<name>` for a theme or a deck to style. In a
 TypeScript project the editor completes the names there are, each layout's parameters and zones,
@@ -25,9 +32,29 @@ shows each one's doc on hover, and `vue-tsc` turns down any other
 Every layout documents itself, the library's and the project's alike: what it is for, an example,
 its zones and its parameters. `npx arao layouts` prints them all, for the layouts the project has
 (`--json` for a program: [CLI](../reference/cli.md#arao-layouts)). A layout reads plain HTML, and
-its doc block says which: the semantic form (a `blockquote` and its `cite`, a `figure` and its
-`figcaption`), and, where it takes one, the plain form it tolerates too (two `p`, an `Img` then a
-`p`), so that writing simply never breaks it. No layout needs a named template but `image-*`.
+its doc block says which (`split`'s two sides, `grid`'s blocks: the body's children), so that
+writing simply never breaks it. No layout needs a named template but `image-*`.
+
+### The kind of a slide
+
+A layout says how a slide looks; its `kind` says what it is in the deck: `cover`, its cover (the
+slide the [list of decks](project.md#the-list-of-decks) draws for it: its first of kind `cover`,
+else its first slide);
+`section`, the start of a part of the talk, which an [Agenda](#the-agenda) lists; `end`, its last
+slide (the thanks, the questions, where to find the talk). A slide with no kind is a slide.
+
+- A kind gives the slide its layout when it names none: `cover` and `end` the `cover` layout,
+  `section` the `section` layout. `Slide(kind="section")` is a section that looks like one.
+- A `layout` changes only how it looks: `Slide(kind="section" layout="full")` starts a section
+  all the same, over a picture on the whole canvas. And `Slide(layout="section")`, with no kind,
+  is a slide that looks like a section and is none: no Agenda lists it (the skill's `check-deck`
+  script says so, and suggests `kind="section"`).
+- The layout's parameters are those of the layout it is drawn with, its own or its kind's:
+  `Slide(kind="cover" layout-bar="gold")` sets the cover's bar.
+- The slide's section carries it as `data-ar-kind`, for a theme or the deck's CSS
+  (`[data-ar-kind="end"] h2`), and `useDeck().slides` gives each slide's `kind`, `null` for none
+  ([Composables](../reference/composables.md#usedeck)). A kind it does not take warns in
+  development, once, and the slide has none.
 
 A cover:
 
@@ -36,7 +63,7 @@ A cover:
 ```vue
 <template lang="pug">
 Deck
-  Slide(layout="cover")
+  Slide(kind="cover")
     .bar
     h1 Building a framework
     p.muted Jane Doe · DevConf 2026
@@ -48,7 +75,8 @@ Deck
 ![The cover example, drawn](../assets/shots/cover.png)
 
 A split slide: the body's two children are its two sides, each with its own `h3`; the right side
-revealed at step 2 (`columns`, `gap` and `divider`, a border between them, tune it):
+revealed at step 2 (`layout-columns`, `layout-gap` and `layout-divider`, a border between them,
+tune it):
 
 <!-- example:split -->
 
@@ -74,7 +102,7 @@ Deck
 
 ![The split example, at its last step](../assets/shots/split.png)
 
-A picture beside the text, and a section divider:
+A picture beside the text, and the start of a section (its kind gives it the `section` layout):
 
 ```pug
 Slide(layout="image-right")
@@ -83,21 +111,24 @@ Slide(layout="image-right")
   h2 One picture, one idea
   p The picture fills its side, top to bottom, edge to edge.
 
-Slide(layout="section")
+Slide(kind="section")
   h1 Why a framework?
 ```
 
 A grid of blocks: each child of the body is a block (a picture or an `Icon` first, drawn at one
-size, then its `h3` and a muted `p`), in rows balanced by how many there are (4 as 2 + 2, 5 as
-3 + 2, 7 as 4 + 3, 9 as 3 + 3 + 3…), the last one centred; `columns="4"` fixes the count,
-`rows="2"` the rows, `cards` gives each block a background (a block written as a `Card` has a
-card's look instead, its padding, edge or shadow: [Cards and badges](composition.md#cards-and-badges)),
-`align="start"` lines their content up on the left. A block's parts are found at any depth in it (a link around them, a component of
-your own), its picture when it comes first. Past
-eight blocks, keep each short (an icon, a title and a one-line description): the blocks get
-smaller as they grow in number (the pictures from nine on; the padding, the gap and the text too
-from 11, 12 and 16), so that up to 20 fit, in four rows of five. A grid that still does not fit is
-said in development and in the export ([When it does not fit](composition.md#when-it-does-not-fit)).
+size, then its `h3` and a `p`), in rows balanced by how many there are (4 as 2 + 2, 5 as 3 + 2,
+7 as 4 + 3, 9 as 3 + 3 + 3…), the last one centred; `layout-columns="4"` fixes the count,
+`layout-rows="2"` the rows, `layout-align="start"` lines their content up on the left. The rows
+sit in the middle of the space under the title; the slide's `align` moves them
+(`align="top"` right under the title, `top-start` there and at the start). The grid places and
+sizes its blocks and draws nothing: their colours are the text's, as anywhere (`Icon.accent`,
+`p.muted` where you want them), and a box around each is a `Card` written as the block
+([Cards and badges](composition.md#cards-and-badges)). A block's parts are found at any depth in it
+(a link around them, a component of your own), its picture when it comes first. Past eight
+blocks, keep each short (an icon, a title and a one-line description): the blocks get smaller as
+they grow in number (the pictures from nine on; the padding, the gap and the text too from 11, 12
+and 16), so that up to 20 fit, in four rows of five. A grid that still does not fit is said in
+development and in the export ([When it does not fit](composition.md#when-it-does-not-fit)).
 
 <!-- example:features -->
 
@@ -130,22 +161,34 @@ a quote, a statement (a phrase or a figure that is the slide) and a picture with
 a [`Quote`, a `Statement` and a `Caption`](composition.md#a-quote-a-statement-a-picture):
 components, placed by the slide like any block.
 
-Text over a picture, at the bottom left unless `position` names another of nine places
-(`top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`,
-`bottom-right`), over a scrim that darkens the picture from that corner or side (evenly for
-`center`), as strong as `scrim` says (`0` to `1`, default `.6`; `0` or `none` for none):
-`Slide(layout="overlay" position="top-right" scrim=".4")`. Its title and its paragraphs align to
-that side. Their colour is the theme's `--ar-on-image` (white by default) and the scrim's its
-`--ar-scrim` (black by default). On Firefox before 151 and Safari before 18 every position falls back to the bottom
-left.
+The whole canvas for one thing (a picture, a video, a chart): `full`. Its body takes the slide
+edge to edge, with no padding, no header and no footer. A picture (`Img`, `img`) or a video in it
+covers the canvas (`Img(fit="contain")` keeps a picture whole); a `Snippet` or an element with
+`.grow` fills it; anything else sits at its top start, where the slide's `align` moves it. A
+heading it starts with is still its title, for the jump menu, the presenter view and a screen
+reader, but is not drawn: a title the slide shows is part of the content. `Slide(layout="full"
+footer)` shows the deck's footer, over the content.
 
-<!-- example:overlay -->
+```pug
+Slide(layout="full")
+  h2 The city at night
+  Img(file="demo/city.svg" alt="The city at night, from the hill")
+```
+
+### Text over a picture
+
+Text over a picture is any layout with a [`Background`](images-and-backgrounds.md#backgrounds)
+under it. Nothing recolours the text: the picture's `opacity` (it fades towards the slide's
+background colour) and its `blur` keep it legible, and the slide's `align` puts the text where
+the picture leaves room.
+
+<!-- example:background -->
 
 ```vue
 <template lang="pug">
 Deck
-  Slide(layout="overlay")
-    Background(src="cies.svg")
+  Slide(align="bottom-start")
+    Background(src="cies.svg" opacity="0.35" blur="2")
     h2 The Cíes islands
     p Where the talk was written, one summer.
 </template>
@@ -153,44 +196,45 @@ Deck
 
 <!-- /example -->
 
-![The overlay example](../assets/shots/overlay.png)
+![The background example](../assets/shots/background.png)
 
 ### Layout parameters
 
 A layout's tokens tune it ([Layout tokens](../reference/theme-tokens.md#layouts)): in a theme, for
 every slide of that layout, or on one slide, where each token of its layout is an attribute of
-`Slide` too, named as the token ends: `--ar-layout-<layout>-<thing>` is `<thing>`.
+`Slide` too, prefixed `layout-`: `--ar-layout-<layout>-<thing>` is `layout-<thing>`.
 
 ```pug
-Slide(layout="image-right" columns="3fr 2fr")   //- text 3/5, picture 2/5
+Slide(layout="image-right" layout-columns="3fr 2fr")   //- text 3/5, picture 2/5
   …
-Slide(layout="split" columns="2fr 1fr" gap="96px")
+Slide(layout="split" layout-columns="2fr 1fr" layout-gap="96px")
   …
-Slide(layout="cover" bar="gold" title-size="160px")
+Slide(kind="cover" layout-bar="gold" layout-title-size="160px")
   …
 ```
 
 - The value is set as that token on the slide, as written: any value the token takes
-  (`columns="3fr 2fr"` is `--ar-layout-image-right-columns: 3fr 2fr`). It is not an attribute of
-  the slide's element. An empty one sets nothing: the layout's default stays. A parameter that
-  takes only some values (`overlay`'s `position`: its nine places) says which in its doc block,
-  is typed as them, and warns in development about another ([Its doc block](#its-doc-block)).
-- The attributes are the slide's layout's: `columns` on a `cover` is no parameter of it, and goes
-  on the slide's element as a plain HTML attribute, doing nothing; in a type-checked template it
-  is an error ([Layouts in the editor](#layouts-in-the-editor)).
-- Written in kebab-case or in camelCase (`footer-bg`, `footerBg`), and bound like any attribute:
-  `:bar="accent"` follows `accent`. In every view of the deck: the audience's, the presenter's,
-  the list of decks' covers, the export.
+  (`layout-columns="3fr 2fr"` is `--ar-layout-image-right-columns: 3fr 2fr`). It is not an
+  attribute of the slide's element. An empty one sets nothing: the layout's default stays. A
+  parameter that takes only some values says which in its doc block, is typed as them, and warns
+  in development about another ([Its doc block](#its-doc-block)).
+- The prefix keeps a layout's attributes apart from the slide's own props (`layout`, `align`,
+  `footer`, `fit`, `scale`) and from HTML's and Vue's attributes: a layout may name a token
+  anything (`align` on a grid is `layout-align`).
+- The attributes are those of the layout the slide is drawn with, its own or its kind's
+  (`Slide(kind="section" layout-bg="#0b3d2e")`): `layout-columns` on a `cover` is no parameter of it,
+  and goes on the slide's element as a plain HTML attribute, doing nothing; so does a parameter
+  written without its prefix (`columns="2fr 1fr"`). In a type-checked template both are errors
+  ([Layouts in the editor](#layouts-in-the-editor)).
+- Written in kebab-case or in camelCase (`layout-footer-bg`, `layoutFooterBg`), and bound like
+  any attribute: `:layout-bar="accent"` follows `accent`. In every view of the deck: the
+  audience's, the presenter's, the list of decks' covers, the export.
 - The token in `style` works too (`style="--ar-layout-image-right-columns: 3fr 2fr"`); given both
   ways, the attribute wins.
 - A layout's parameters are the tokens its CSS file reads, nothing more to declare: the library's
   ([Layout tokens](../reference/theme-tokens.md#layouts)), and a project layout's
-  ([A layout of your own](#a-layout-of-your-own)). A token whose name is an attribute a slide
-  already has (any HTML global attribute: `title`, `id`, `hidden`, `lang`, `dir`, `class`,
-  `style`, `slot`, `tabindex`…; Vue's `key`, `ref` and `is`; `Slide`'s `layout`; `on` and
-  `on-…`, which Vue reads as listeners, though `onset` or `one-col` are fine; anything starting
-  with `data-`, `aria-` or `v-`), or that is not in lower-case kebab-case, is no attribute: set it
-  in `style`.
+  ([A layout of your own](#a-layout-of-your-own)). A token whose last part is not in lower-case
+  kebab-case is no attribute: set it in `style`.
 
 ## Zones: header, body, footer
 
@@ -216,7 +260,10 @@ Slide
   title carries the class `ar-title`, a subtitle `ar-subtitle` ([Titles](#titles)); with
   `--ar-header-height` the header is a band of that height with the title centred in it
   ([Theme tokens](../reference/theme-tokens.md#slide-zones-and-content)). The slide's first
-  heading is also its name in the jump menu, the presenter view and the notes pages. A slide
+  heading is also its name in the jump menu, the presenter view and the notes pages; a slide that
+  shows no title (a `Statement`, a `Quote` alone) is named by an `h2.visually-hidden`, and a
+  header whose headings are all visually hidden takes no room: no gap under it, no band, so the
+  body is placed as on a slide with no title at all. A slide
   written in a component of the project's (a `MySlide.vue` that renders a `Slide` and passes its
   slot on) is found the same way: its place, its title, its steps and its pages are a slide's.
 - **Body**: everything else, in a column that fills the space under the header. It starts at the
@@ -240,10 +287,10 @@ Slide
   one at the start, two at both ends). It sits in the slide's bottom padding, above the content;
   that padding is always at least as tall as the band (the larger of `--ar-pad-y` and
   `--ar-footer-height`), footer or not, so the content never sits under it and every slide's body
-  ends at the same place. Shown on every layout but `cover` and `section` (over the picture on
-  `image-*` and `overlay`), hidden on those two: each layout says so with a token
-  (`--ar-layout-cover-footer: flex` shows it on every cover). On a section it takes the section's
-  text colour, on an overlay the overlay's.
+  ends at the same place (`full`, which has no padding, aside). Shown on every layout but
+  `cover`, `section` and `full` (over the picture on `image-*`), hidden on those three; the
+  slide's `footer` prop decides for one slide ([The footer on one
+  slide](#the-footer-on-one-slide)). On a section it takes the section's text colour.
 - `SlideNumber` keeps its corner (bottom right, on the footer band's line with the default
   height), outside the footer's content box. To have the number inside the footer, use the slot
   props (`{{ number }} / {{ total }}`) instead of `SlideNumber`.
@@ -261,7 +308,7 @@ keep the plain heading styles. The convention, which the examples and the layout
 | Heading | Where |
 |---|---|
 | `h1` | the title of a `cover` or a `section` |
-| `h2` | a slide's title (the statement of a `statement`, the title of an `overlay`…) |
+| `h2` | a slide's title (on a content slide, `split`, `grid`, `image-*`…; an `h2.visually-hidden` names a slide that shows no title) |
 | `h3` | a subtitle (right after the title), or a heading inside: a side of `split`, a block of `grid` |
 
 ```pug
@@ -283,8 +330,8 @@ subtitle. The skill's `check-deck` script warns about such a slide.
 A kicker is a short line above the title that says where the talk is: a part, a category, a step
 ("Part 2 · Architecture", "Case study", "Q3 results"). Write it as a `p.kicker` right before
 the title: it is part of the header, above the title, on any layout (a cover, a section, `split`,
-`grid`, a header band, `Slide.center`, `Slide.fit`, whose body shrinks and leaves the header
-whole).
+`grid`, a header band, `Slide(align="center")`, `Slide(fit)`, whose body shrinks and leaves the
+header whole).
 
 ```pug
 Slide
@@ -304,12 +351,12 @@ Slide
   than a kicker and a heading is a `#title` slot.
 - It counts in the header's height: the title is that much lower, and the body that much shorter,
   on a slide with one; a header band (`--ar-header-height`) centres the kicker and the title in
-  it together. Its words are aligned as the title's: as the slide's text, or where a theme's
-  `--ar-title-align` puts the titles.
+  it together. Its words are aligned as the title's: where the slide's `align` puts them across,
+  else where a theme's `--ar-title-align` puts the titles, else as the slide's text.
 - Its look: a short rule before words that are a label (small, bold, spaced out, in
   capitals: [Labels](../reference/theme-tokens.md#labels)), in the accent; in the header of a
-  `section` and of an `overlay`, in the slide's text colour, as the title (in a card on one, in
-  the accent). `.kicker-pill` puts its words on a soft pill of its colour instead (as wide as its
+  `section`, in the slide's text colour, as the title (in a card on one, in the accent).
+  `.kicker-pill` puts its words on a soft pill of its colour instead (as wide as its
   words, in the middle of a centred header), `.kicker-plain` leaves them alone; a theme picks the
   look of every kicker that names none (`--ar-kicker-look: line | pill | plain`). Its tokens
   (`--ar-kicker-*`: [Theme tokens](../reference/theme-tokens.md#kicker)) make it muted or keep its
@@ -321,35 +368,57 @@ Slide
   a screen reader reads the words. The line and the pill are drawn and say nothing; a badge's words
   are text.
 
-### Placing the body
+### Placing the content
 
-Where the body sits is the token `--ar-body-align` (`start`, the default; `center`; `end`): a theme
-can change it for the whole deck, a layout for its slides. On one slide, a class does it:
+Where the body sits top to bottom is the token `--ar-body-align` (`start`, the default; `center`;
+`end`): a theme can change it for the whole deck, a layout for its slides (`cover`, `section`
+and `grid` place theirs in the middle). On one slide, its `align` prop places its content,
+whatever the theme and the layout say, at one of nine points, the same words as a badge's `pin`:
 
-| Class on a `Slide` | Its body |
-|---|---|
-| `.top` | from the top (the default, unless the theme says otherwise) |
-| `.middle` | centred top to bottom in the space under the header, its text as it is |
-| `.center` | centred both ways: in the space under the header, and its text (the title's too) |
-| `.bottom` | at the bottom |
+| `align` | Top to bottom | Across |
+|---|---|---|
+| `top-start` | at the top | at the start |
+| `top` | at the top | centred |
+| `top-end` | at the top | at the end |
+| `start` | in the middle | at the start |
+| `center` | in the middle | centred |
+| `end` | in the middle | at the end |
+| `bottom-start` | at the bottom | at the start |
+| `bottom` | at the bottom | centred |
+| `bottom-end` | at the bottom | at the end |
+
+- Top to bottom, the body moves in the space under the header (the header stays at the top);
+  on a `cover` and a `section`, which place their header and body as one group, the group moves;
+  in `split`, each side's content; in `grid`, its rows.
+- Across, the slide's text is aligned, its title's too (over a theme's `--ar-title-align`,
+  which aligns the titles of the slides that give no `align`), and so is a kicker. A block keeps its width, its text aligned; a `Stat`, a
+  `StatCard`, a `Callout` and a vertical `Timeline` straight in the body sit in the middle (or at
+  the end), as wide as their content. A `cover` or a `section` moves its group, a `grid` its
+  rows.
+- Without `align`, the layout's and the theme's own placement: the body from the top, the text at
+  its start, on a content slide.
 
 On a block inside a slide (a side of `split`, a column of `.cols`, a block with a height), the
-same classes place its content within it, when the block is taller than its content; `.center`
-centres its text too ([utility classes](../reference/components.md#utility-classes)).
+classes `.top`, `.middle`, `.center` and `.bottom` place its content within it, when the block is
+taller than its content; `.center` centres its text too
+([utility classes](../reference/components.md#utility-classes)).
 
 ```pug
-Slide.center              //- one statement, in the middle
+Slide(align="center")         //- one statement, in the middle
   h2 One thing to remember
   p Nothing ships without a test.
 
-Slide.bottom
+Slide(align="bottom-start")
   h2 Fine print
   p.text-sm.muted At the bottom of the slide.
 ```
 
+In HTML, the same props: `<Slide align="center">`.
+
 ### The footer on one slide
 
-`no-footer` hides the deck's footer on a slide, `with-footer` shows it, whatever the layout says:
+The slide's `footer` prop shows the deck's footer on it (`footer`, `:footer="true"`) or hides it
+(`:footer="false"`), whatever the layout says; without it, the layout decides:
 
 ```pug
 Deck
@@ -357,11 +426,13 @@ Deck
     span ACME · DevConf 2026
     span {{ number }} / {{ total }}
 
-  Slide.with-footer(layout="cover")
+  Slide(kind="cover" footer)
     h1 Shown on this cover too
-  Slide.no-footer
+  Slide(:footer="false")
     h2 Not on this one
 ```
+
+In HTML: `<Slide kind="cover" footer>`, `<Slide :footer="false">`.
 
 ## A layout of your own
 
@@ -389,20 +460,19 @@ The file starts with its doc block, which says what the layout is for and how to
 /**
  * A slide that opens on an epigraph: a short quotation set apart, its source under it.
  * The epigraph is a `blockquote`, on the right, in italics, a rule in the accent beside it; a `p`
- * right after it is its source. The rest is the slide's content. The deck's footer is hidden.
+ * right after it is its source. The rest is the slide's content. The deck's footer is hidden
+ * (`Slide(footer)` shows it).
  * @example
- * Slide(layout="epigraph" size="48px")
+ * Slide(layout="epigraph" layout-size="48px")
  *   h2 Why we test
  *   blockquote Testing shows the presence of bugs, never their absence.
  *   p Edsger W. Dijkstra
  * @param size    the epigraph's size (default .45 x `--ar-title`)
  * @param mark    the rule's colour (default `--ar-accent`)
- * @param footer  the deck's footer: `none` hides it, `flex` shows it (default `none`)
  */
 :where(.layout-epigraph) {
   --_ar-epigraph-size: var(--ar-layout-epigraph-size, calc(var(--ar-title) * .45));
   --_ar-epigraph-mark: var(--ar-layout-epigraph-mark, var(--ar-accent));
-  --_ar-epigraph-footer: var(--ar-layout-epigraph-footer, none);
 }
 .layout-epigraph > .ar-body > blockquote {             /* on the right, a rule beside it */
   align-self: flex-end; max-width: 60%; margin: 0; padding-left: .8em;
@@ -413,7 +483,7 @@ The file starts with its doc block, which says what the layout is for and how to
   align-self: flex-end; max-width: 60%; margin: .4em 0 1.2em;
   font-size: var(--ar-text-small); color: var(--ar-muted);
 }
-.layout-epigraph > .ar-footer { display: var(--_ar-epigraph-footer); }
+.layout-epigraph > .ar-footer { display: none; }      /* the deck's footer hidden */
 ```
 
 ```pug
@@ -426,20 +496,22 @@ Slide(layout="epigraph")
 
 Its tokens are its slides' attributes ([Layout parameters](#layout-parameters)): the Vite plugin
 finds them in the file, every `--ar-layout-epigraph-<thing>` it declares or reads (not in a comment
-or a string; the private `--_ar-…` aside), so `epigraph.css` gives `Slide(layout="epigraph" size="64px" mark="gold")`,
-typed for the editor ([Layouts in the editor](#layouts-in-the-editor)). Name a token's last part
-as an attribute: lower-case kebab-case, and none a slide already has. `--ar-layout-epigraph-title`
-is no attribute (`title` is HTML's): the plugin warns, once, naming the file, and the token works
-in `style` and in themes only; `--ar-layout-epigraph-title-size` is one. A file that replaces a
-library layout replaces its parameters too: the slide's attributes are the new file's tokens. A
-token is the layout's by its name alone: a layout `image` whose file reads
-`--ar-layout-image-right-columns` gets a parameter `right-columns`.
+or a string; the private `--_ar-…` aside), each as an attribute `layout-<thing>`, so `epigraph.css`
+gives `Slide(layout="epigraph" layout-size="64px" layout-mark="gold")`, typed for the editor
+([Layouts in the editor](#layouts-in-the-editor)). Name a token's last part in lower-case
+kebab-case (letters, digits and `-`, a letter first): any such name is an attribute, `title` too
+(`layout-title`). A name written otherwise
+(`--ar-layout-epigraph-titleSize`) is no attribute: the plugin warns, once, naming the file, and the
+token works in `style` and in themes only. A file that replaces a library layout replaces its
+parameters too: the slide's attributes are the new file's tokens. A token is the layout's by its
+name alone: a layout `image` whose file reads `--ar-layout-image-right-columns` gets a parameter
+`layout-right-columns`.
 Adding, removing or renaming a token while the dev server runs reloads the page.
 
 The library's own files, in the package's `layouts/` folder, are worked examples: `cover.css`
 and `section.css` centre their content, `image-right.css` lays the slide out as a grid and places
 its zone, `split.css` and `grid.css` lay out the body's own children (`grid.css` counts them in
-CSS alone, to balance its rows), `quote.css` and `caption.css` read a semantic form and a plain one.
+CSS alone, to balance its rows), and `full.css` gives the whole canvas to a picture.
 
 ### Its doc block
 
@@ -483,20 +555,20 @@ plain `/* … */` comments (a licence header) may come before it.
   braces right after its name, separated by `|`: words (a keyword, a number: letters, digits,
   `-`, `_`, `.` and `%`), two or more, and ranges of numbers (`0..1`: any number from 0 to 1),
   one alone or with words (`{0..1|none}`). It is typed as them, so the editor completes them and
-  `vue-tsc` turns down any other (`position?: 'top' | 'center' | 'bottom'`; a range is a number
+  `vue-tsc` turns down any other (`layoutPosition?: 'top' | 'center' | 'bottom'`; a range is a number
   written as a string, `` `${number}` ``), what describes it lists them ("one of `top`,
   `center`, `bottom`: …", "a number from `0` to `1`, or `none`: …", on hover and in
   `npx arao layouts`, whose JSON has them as the parameter's `values`), and in development a
   slide that gives it another value warns in the console, once. Braces holding anything else
   (one word alone, a word twice, a JSDoc type such as `{string}`: a parameter takes any value
-  without braces) are a warning. `overlay`'s `position` and `scrim` are two:
-  `@param position {top-left|top|…|bottom-right} where the text sits…`,
-  `@param scrim {0..1|none} how dark…`. CSS cannot branch on a keyword by itself: the layout
-  reads it with a container style query, as `overlay.css` does
+  without braces) are a warning. Two such, for an `epigraph` that could sit on either side and
+  dim the rest: `@param side {left|right} the side the epigraph sits on…`,
+  `@param dim {0..1|none} how far the rest fades…`. CSS cannot branch on a keyword by itself: the
+  layout reads it with a container style query
   (`@container style(--ar-layout-<name>-<thing>: <a>) { .layout-<name> > * { … } }`, which
   styles the slide's children: an element queries its parent, not itself). Style queries need
   Chrome 111, Safari 18 or Firefox 151: an older browser matches none, and draws what the layout
-  writes outside them (`overlay`: every position at the bottom left).
+  writes outside them, so write the default there (the epigraph on the right).
 - A description goes on to the next tag. Backticks mark code: the editor shows the block as
   Markdown.
 - What a block gets wrong (a `@param` naming no token, an unknown tag, a zone named twice, no
@@ -516,8 +588,8 @@ of any rule.
   (`color-mix(in srgb, var(--ar-fg) 15%, transparent)`), or a colour function of tokens' channels
   (`rgb(var(--brand-rgb) / .5)`, `hsl(var(--hue) 50% 50%)`). Never `#fff`, `rgb(0 0 0)`, `hsl()` of
   numbers or a named colour (`white`): not inside a gradient, not as a `var()`'s fallback. A colour
-  the theme has no token for is a new theme token, not a literal: `overlay`'s text is
-  `--ar-on-image` and its scrim `--ar-scrim`. A mask counts too, though it reads only alpha:
+  the theme has no token for is a new theme token, not a literal. A mask counts too, though it
+  reads only alpha:
   `mask: linear-gradient(black, transparent)` is a literal, `linear-gradient(currentColor,
   transparent)` does the same.
 - A length is a token, or relative to one or to the box: `var(--ar-gap-md)`,
@@ -526,8 +598,8 @@ of any rule.
   either (the page's root font, which no token sets), nor `vw` or `vh` (the window, not the
   canvas).
 - Anything else is written as it is: keywords (`none`, `center`, `auto`), numbers without a unit
-  (an opacity, a strength, a weight, a line height, a count), `fr` track lists, strings (a quote's
-  mark), durations and angles.
+  (an opacity, a strength, a weight, a line height, a count), `fr` track lists, strings (a
+  `content`), durations and angles.
 
 ```css
 .layout-epigraph > .ar-body > blockquote {
@@ -551,13 +623,14 @@ layouts are held to the same rule: their build stops on one.
 
 `Slide` is typed with the layouts there are, their parameters and their zones: in a TypeScript
 project the editor (Volar) completes the names in `layout`, and, once one is given, that layout's
-parameters among the slide's attributes (`columns` on `layout="image-right"`, not on
-`layout="cover"`) and its zones among its named templates. Hovering shows each one's doc block:
+parameters among the slide's attributes (`layout-columns` on `layout="image-right"`, not on
+`layout="cover"`) and its zones among its named templates; with a `kind` and no `layout`, its
+kind's layout's (`Slide(kind="section")` takes `layout-bg`). Hovering shows each one's doc block:
 
 | Hover on | Shows |
 |---|---|
 | `layout` (the attribute's name) | the layout's doc: what it is for, its description, its zones and parameters, its example |
-| a parameter (`columns`) | its `@param` description, and the token it sets |
+| a parameter (`layout-columns`) | its `@param` description, and the token it sets |
 | a zone (`#image`) | its `@zone` description |
 | the layout's name (`"image-right"`, the value) | nothing: the editor has no doc for a string |
 
@@ -566,16 +639,14 @@ string or not one of the words a parameter takes, and a named template that is n
 layout's zones:
 
 ```
-Slide(layout="covr")                    error TS2820: Type '"covr"' is not assignable to type
-                                        'keyof LibraryLayouts | undefined'. Did you mean '"cover"'?
-Slide(layout="cover" columns="2fr 1fr") error TS2353: Object literal may only specify known
-                                        properties, and 'columns' does not exist in type
-                                        '{ layout?: "cover" | undefined; bar?: string | undefined; … }'
-Slide(layout="cover" :bar="1")          error TS2322: Type 'number' is not assignable to type 'string'.
-Slide(layout="overlay" position="end")  error TS2322: Type '"end"' is not assignable to type
-                                        '"top-left" | "top" | … | "bottom-right" | undefined'.
-Slide(layout="split")                   error TS2339: Property 'image' does not exist on type
-  template(#image) …                    '{ default?: SlideSlot | undefined; title?: … } & {}'
+Slide(layout="covr")                           error TS2820: Type '"covr"' is not assignable to type
+                                               'keyof LibraryLayouts | undefined'. Did you mean '"cover"'?
+Slide(layout="cover" layout-columns="2fr 1fr") error TS2353: Object literal may only specify known
+                                               properties, and 'layoutColumns' does not exist in type
+                                               '{ layout?: "cover" | undefined; layoutBar?: string | undefined; … }'
+Slide(layout="cover" :layout-bar="1")          error TS2322: Type 'number' is not assignable to type 'string'.
+Slide(layout="split")                          error TS2339: Property 'image' does not exist on type
+  template(#image) …                           '{ default?: SlideSlot | undefined; title?: … } & {}'
 ```
 
 (Once the project has layouts of its own, the first one reads `'keyof LibraryLayouts | keyof
@@ -592,16 +663,10 @@ declare module 'araojs' {
     'epigraph': {
       /** A slide that opens on an epigraph: a short quotation set apart, its source under it. … @example … */
       layout?: 'epigraph'
-      /**
-       * the deck's footer: `none` hides it, `flex` shows it (default `none`)
-       *
-       * `--ar-layout-epigraph-footer`
-       */
-      footer?: string
       /** … `--ar-layout-epigraph-mark` */
-      mark?: string
+      layoutMark?: string
       /** … `--ar-layout-epigraph-size` */
-      size?: string
+      layoutSize?: string
     }
   }
   interface ProjectLayoutZones {
@@ -623,8 +688,8 @@ declare module 'araojs' {
   rule for `.layout-image-right > .ar-zone-caption` in the theme) is declared the same way as a
   layout with no file of its own (below), the layout's own zones restated, since the declaration
   replaces them: `interface ProjectLayoutZones { 'image-right': { image: true; caption: true } }`.
-- Parameters are typed in camelCase (`footerBg`): Volar checks an attribute written `footer-bg`
-  as `footerBg`, as it does any prop, and completes it in the case your editor's settings say
+- Parameters are typed in camelCase (`layoutFooterBg`): Volar checks an attribute written
+  `layout-footer-bg` as `layoutFooterBg`, as it does any prop, and completes it in the case your editor's settings say
   (kebab-case in templates, by default).
 - `SlideLayouts`, exported by `araojs`, is every layout (its keys, `keyof SlideLayouts`) with the
   attributes a slide of it takes (`SlideLayouts['cover']`: its parameters, and `layout`, which
@@ -901,8 +966,10 @@ alignment of the slide's last drawing; `num` and `text` on its cells still apply
 
 ### The agenda
 
-`Agenda`, inside a slide, is an ordered list of the titles of the deck's `section` slides, kept
-up to date by the deck, in big rows numbered in the accent. It needs no layout: its look is its
+`Agenda`, inside a slide, is an ordered list of the titles of the deck's section slides, those of
+`kind="section"` ([The kind of a slide](#the-kind-of-a-slide)), whatever their layout, kept up to date by
+the deck, in big rows numbered in the accent. A slide that only looks like a section
+(`Slide(layout="section")`, no kind) is not in it. It needs no layout: its look is its
 own, on a slide of the default layout as on any other. Each row shows where the talk stands from
 that slide: the part the talk is in, in the accent, bold (`current`), the ones before it dimmed
 (`done`), the ones after it as they are (`upcoming`). The part the talk is in is the last section
@@ -917,7 +984,8 @@ So an agenda on the opening slides lists the talk with no part marked, and the s
 written again after each section slide (or on every section slide) shows the talk's progress
 there; in the presenter view and the export too. It is drawn the same on a section slide: on one
 whose background is the accent, set its colours for `.layout-section` in the theme
-([Agenda tokens](../reference/theme-tokens.md#agenda)), or give the section a `bg` of its own.
+([Agenda tokens](../reference/theme-tokens.md#agenda)), or give the section a `layout-bg` of its
+own.
 
 <!-- example:agenda -->
 
@@ -927,11 +995,11 @@ Deck
   Slide
     h2 Agenda
     Agenda
-  Slide(layout="section")
+  Slide(kind="section")
     h1 Why a framework
-  Slide(layout="section")
+  Slide(kind="section")
     h1 How it works
-  Slide(layout="section")
+  Slide(kind="section")
     h1 What comes next
 </template>
 ```
@@ -944,7 +1012,7 @@ On the opening slide, as here, no part is marked yet. Written again after the se
 slide, the same `Agenda` marks the first part done, the second current and the third upcoming:
 
 ```pug
-Slide(layout="section")
+Slide(kind="section")
   h1 How it works
 Slide
   h2 Where we are
@@ -990,15 +1058,16 @@ Slide(style="--ar-agenda-done-color: currentColor; --ar-agenda-done-number-color
 A theme does the same for every slide: the same four tokens in its `[data-theme="…"]` block
 ([Agenda tokens](../reference/theme-tokens.md#agenda)).
 
-Its size is `--ar-agenda-size`, a part of `--ar-title`, and `Slide.fit` shrinks it with the rest
-of the body: an agenda of many sections fits on a `Slide.fit`, down to 60% of its size (past
-that, a smaller size, or fewer sections). The scales shrink it too, on the slide or on a block
+Its size is `--ar-agenda-size`, a part of `--ar-title`, and `Slide(fit)` shrinks it with the rest
+of the body: an agenda of many sections fits on a `Slide(fit)`, down to 60% of its size (past
+that, a smaller size, or fewer sections). The scales shrink it too, on the slide (`scale="80"`)
+or on a block
 around it. A size you give it (px, `em`: the slide's text, or from the title's tokens) shrinks
 alike; it is read from the slide, so set it in a theme, at `:root` or on the `Slide`, not on the
 `Agenda` itself.
 
 ```pug
-Slide.fit
+Slide(fit)
   h2 Agenda
   Agenda
 ```

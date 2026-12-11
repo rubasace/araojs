@@ -1,7 +1,7 @@
 <!-- One statement, huge: a figure ("90 %") or a phrase to remember, and what it means under it,
      small and muted. A block, in any layout; a statement that is the slide is a centred slide with
      a Statement in it:
-       Slide.center
+       Slide(align="center")
          Statement(value="90 %") of our releases ship on a Friday
      Its props and slot:
        value     the figure or the phrase, huge, in the accent (--ar-statement-value-color)
@@ -10,7 +10,7 @@
      first heading does: an h2 over it, or a visually hidden one, names it in the jump menu), and a
      layout's rule for the headings of its blocks does not reach it. Its alignment is the block's
      it is in: centred in a centred slide, at the start elsewhere. Sizes from the title's token:
-     Slide.fit and the scales shrink it as they shrink the title. The same on any slide. -->
+     Slide(fit) and the scales shrink it as they shrink the title. The same on any slide. -->
 <template>
   <div class="ar-statement">
     <div class="ar-statement-value">{{ value }}</div>

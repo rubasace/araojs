@@ -34,7 +34,8 @@ changes: the same deck wears any theme.
 7. **The palette** where your colours call for it: `--ar-info-color`, `--ar-success-color`,
    `--ar-warning-color`, `--ar-danger-color`, hues no one mistakes for your accent; then a
    component's own token where one needs another colour.
-8. **Section and overlay slides**: check their colours, and set a layout's tokens if they need it.
+8. **Section slides, and text over a picture**: check their colours, and set a layout's tokens if
+   they need it.
 9. **Check it** in every slide shape it will meet ([Check a theme](#check-a-theme)).
 
 Or start from a built-in theme: copy its file into `src/themes/` under another name and change it
@@ -94,7 +95,7 @@ whose accent is a vermilion, has a wine red for `danger`; `terminal`, whose acce
 lime for `success`; `carbon`, whose accent is a yellow, an orange for `warning`; `aurora`, whose
 accent is a pink, a coral for `danger`).
 
-**Labels.** A table's header, `compare`'s headings, a kicker and a badge are labels: small and
+**Labels.** A table's header, a `Compare`'s `h4`s, a kicker and a badge are labels: small and
 bold, the first three spaced out and in capitals. `--ar-label-size`, `--ar-label-case`,
 `--ar-label-tracking`, `--ar-label-weight` and `--ar-label-color` (the muted colour) set them all
 ([Labels](../reference/theme-tokens.md#labels)), but a kicker's colour (the accent) and a
@@ -110,7 +111,7 @@ one may wrap in another, so check every deck in the theme.
 
 **Corners.** `--ar-radius`, one length: every rounded thing reads a step made of it
 (`--ar-radius-sm` half of it, `-md` itself, `-lg` twice it), and what is always round reads
-`--ar-radius-pill` (a badge, a timeline's dots, a rule's ends, a `Stat`'s delta, compare's marker).
+`--ar-radius-pill` (a badge, a timeline's dots, a rule's ends, a `Stat`'s delta, a `Compare`'s marker).
 `--ar-radius: 0px` squares every step; `--ar-radius-pill: 0px` squares the round ones too, as
 `terminal` does ([Corners](themes.md#corners)). The code window reads the large step
 (`--ar-code-radius` sets its own).
@@ -155,14 +156,15 @@ the theme calls for it:
 | `Compare` | its marker's colours, `--ar-compare-marker-bg-color`, `--ar-compare-marker-fg-color`; its line, `--ar-compare-divider` |
 | `Quote`, `Statement`, `Caption` | `--ar-quote-mark-color`, `--ar-quote-author-color`, `--ar-statement-value-color`, `--ar-statement-text-color`, `--ar-caption-color` |
 
-**Sections and overlays.** A section's background is `--ar-layout-section-bg` (the accent by
+**Sections, and text over a picture.** A section's background is `--ar-layout-section-bg` (the accent by
 default), its text `--ar-layout-section-fg` (`--ar-accent-fg`); a theme gives sections a gradient
 with `--ar-slide-bg-image` on `.layout-section`. A section sets its own background and text
 colour, and dims its own `.muted` lines, and nothing else: what is on it is drawn in the theme's
 palette, muted colour and background, as on any slide (a theme whose sections should show its
 components otherwise sets their tokens on `.layout-section`; the kicker in a section's header,
-on `.layout-section > .ar-header`). An overlay's text is `--ar-on-image` (white) over
-a scrim of `--ar-scrim` (black): a theme for dark text on pale pictures swaps them.
+on `.layout-section > .ar-header`). Text over a picture is a `Background` under a slide's text,
+which stays the theme's: no token recolours it, and the deck keeps the picture faint or soft
+(its `opacity`, its `blur`: [Text over a picture](slides-and-layouts.md#text-over-a-picture)).
 
 ## Contrast
 
@@ -173,8 +175,8 @@ and for marks and icons.
 - **The page**: `--ar-fg` and `--ar-muted` on `--ar-bg`, over whatever `--ar-slide-bg-image` draws
   there (measure on the gradient's lightest or darkest part, not on `--ar-bg` alone).
 - **On the accent**: `--ar-accent-fg` on `--ar-accent`. It is a section's text, a process's
-  numbers (`--ar-process-number-color`) and compare's marker
-  (`--ar-layout-compare-accent-fg`), all of them from it. A light accent wants dark text on it:
+  numbers (`--ar-process-number-color`) and a `Compare`'s marker
+  (`--ar-compare-marker-fg-color`), all of them from it. A light accent wants dark text on it:
   `aurora`'s pink takes its night colour, white being too faint (and sets its sections' text,
   `--ar-layout-section-fg`, to white, over their gradient).
 - **The accent as text**: titles (`--ar-title-color`), a kicker, a highlighted column's header
@@ -189,10 +191,10 @@ and for marks and icons.
   4.5:1. What is on it is drawn as on any slide, in the palette and the theme's muted colour: on
   a section whose background is the accent, the accent, a status colour close to it and the muted
   grey (a neutral badge, a `Stat`'s flat delta, an `Agenda`'s parts already given, a timeline's
-  items still to come) may not read, which is the deck's call (another tone, or a slide `bg`); a
+  items still to come) may not read, which is the deck's call (another tone, or a slide `layout-bg`); a
   theme that wants its sections to show them otherwise sets their tokens on `.layout-section`.
-- **Over overlays**: `--ar-on-image` over the picture, with the scrim. The kicker in its header
-  takes the overlay's text colour there; what else is on it is drawn as on any slide.
+- **Over a picture**: the theme's text over a `Background` at the `opacity` your decks use (it
+  fades towards `--ar-bg`), on the picture's lightest or darkest part.
 - **Code**: every colour of the code theme on `--ar-code-bg` and on `--ar-code-hl-bg`; the line
   numbers (`--ar-code-muted`) too.
 - **A `Callout`'s title** at 4.5:1 on its tint, its icon at 3:1: check a type's colour you change.
@@ -208,7 +210,7 @@ slide that fits in one theme is not sure to fit in another.
 
 A theme may set:
 
-- **colour**: every colour token, the palette, a section's or an overlay's colours;
+- **colour**: every colour token, the palette, a section's colours;
 - **typography, with care**: the families, a label's case and tracking (`--ar-label-case`,
   `--ar-label-tracking`, or one label's: `--ar-kicker-case`, `--ar-table-head-case`). The type scale (`--ar-text-base`, `--ar-title`) and the safe margins
   (`--ar-pad-x`, `--ar-pad-y`) change the room every slide has: the built-in themes keep the text
@@ -227,10 +229,11 @@ A theme may set:
 
 A theme does not set:
 
-- **composition**: how a layout lays out its blocks and aligns them: `compare`'s `look` and `align`,
-  `grid`'s `columns`, `rows` and `align`, the columns of `split` and of the image layouts,
-  `overlay`'s `position`. Those are the deck's choice for a slide, as attributes
-  ([Layout parameters](slides-and-layouts.md#layout-parameters));
+- **composition**: how a layout lays out its blocks and aligns them: `grid`'s `columns`, `rows`
+  and `align`, the columns of `split` and of the image layouts, where a slide's content sits.
+  Those are the deck's choice for a slide, as its attributes and its `align`
+  ([Layout parameters](slides-and-layouts.md#layout-parameters),
+  [Placing the content](slides-and-layouts.md#placing-the-content));
 - **which variant a component has**: a theme does not make cards outlined by default, badges
   solid, or a process another shape; there is one look per component, and the classes a deck
   writes (`.outlined`, `.solid`) are the deck's;
@@ -255,7 +258,7 @@ A theme does not set:
    spacing. `--themes all`, the default, walks every theme the deck offers.
 2. **A deck that shows every component.** A theme meets more than one talk: keep a deck with a
    slide each for a table, cards with badges, `Stat`s and `StatCard`s, `Callout`s of every type, a
-   timeline and a process, `compare`, a kicker, a section and an overlay, and code (the examples
+   timeline and a process, a `Compare`, a kicker, a section and text over a picture, and code (the examples
    of [Composition](composition.md) and [Slides and layouts](slides-and-layouts.md) have them all),
    and check it in your theme.
 3. **The built-in themes as reference.** Put yours next to them on the same deck (`t` goes through

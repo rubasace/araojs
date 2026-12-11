@@ -40,7 +40,7 @@ start from one, copy it into `src/themes/` under another name.
    Each tone has a tint (`--ar-<tone>-tint`, 12 % by default) and an on-colour
    (`--ar-<tone>-on-color`: black or white by contrast with the tone, worked out from it; the
    accent's too): a solid badge's words, on a section too. The neutral tone is
-   `--ar-muted`. Labels (table head, compare's `h4`, kicker, badge): `--ar-label-size`, `-case`,
+   `--ar-muted`. Labels (table head, kicker, badge): `--ar-label-size`, `-case`,
    `-tracking`, `-weight`, `-color` (the muted colour; a kicker is in the accent, a badge in its
    tone, its words as written: `--ar-badge-case`).
 8. Only where the look calls for it, a component's own tokens: tables (`--ar-table-head-bg`,
@@ -58,8 +58,8 @@ start from one, copy it into `src/themes/` under another name.
    (`--ar-kicker-color`, `-case`, `-tracking`, `-weight`, `--ar-kicker-look`: `line`, `pill`,
    `plain`), `Compare`'s marker (`--ar-compare-marker-bg-color`, `-fg-color`), `Quote` and
    `Statement` (`--ar-quote-mark-color`, `--ar-statement-value-color`).
-9. Sections and overlays: `--ar-layout-section-bg` / `-fg`, a gradient with
-   `[data-theme="acme"] .layout-section { --ar-slide-bg-image: … }`; `--ar-on-image`, `--ar-scrim`.
+9. Sections: `--ar-layout-section-bg` / `-fg`, a gradient with
+   `[data-theme="acme"] .layout-section { --ar-slide-bg-image: … }`.
    A section recolours its own text only (its title, the kicker in its header, its `.muted` lines
    straight on it): components on it, a kicker or `.muted` line in a card too, are drawn in the
    palette and the theme's `--ar-muted` and `--ar-bg`, as on any slide (set their tokens on
@@ -74,13 +74,12 @@ start from one, copy it into `src/themes/` under another name.
 - `--ar-fg` and `--ar-muted` on the page; the accent as text (titles, kicker): a pale accent on a
   light page fails, so titles go to `--ar-fg`.
 - `--ar-accent-fg` on `--ar-accent`: a section's text, a process's
-  numbers (`--ar-process-number-color`), compare's marker (`--ar-layout-compare-accent-fg`), all
+  numbers (`--ar-process-number-color`), `Compare`'s marker (`--ar-compare-marker-fg-color`), all
   from it. A light accent wants dark text there (`aurora`'s is its night).
 - The palette: each status colour on `--ar-bg` and on its own tint.
 - Section slides: `--ar-layout-section-fg` on `--ar-layout-section-bg` (and its gradient). What is
   on a section is drawn as on any slide: an accent badge, or a neutral one in the theme's grey, on
   an accent section is the deck's call.
-- Overlays: `--ar-on-image` over the picture and its scrim.
 - Code: every colour of the code theme on `--ar-code-bg` and on `--ar-code-hl-bg`; a `Callout`'s
   title on its tint.
 
@@ -100,8 +99,8 @@ for.
   `--ar-process-chevron-gap`); closed sets of fixed slots, each reserving the same room:
   `--ar-stat-delta-place` (`below`, `top-end`, `bottom-end`), `--ar-rule-side`,
   `--ar-badge-pin-x` / `-y`.
-- Not allowed: composition (compare's `look` and `align`, grid's `columns`, `rows`, `align`, the
-  columns of `split` and the image layouts, overlay's `position`: the deck's, per slide); which
+- Not allowed: composition (grid's `columns`, `rows`, `align`, the columns of `split` and the
+  image layouts, `Compare`'s columns: the deck's, per slide); which
   variant a component has (one look each: no outlined-by-default cards, no solid-by-default
   badges); CSS that changes a component's size, place or room (a part's class, `ar-stat-value`,
   `ar-callout-title`, may be styled where no token reaches, for colour, type or depth only).
@@ -113,8 +112,8 @@ for.
   is the theme's (fonts, sizes, spacing): fix the theme, not the deck. `--themes all` (the
   default) walks every theme the deck offers.
 - A deck with one slide per component (table, cards and badges, `Stat`s and `StatCard`s,
-  `Callout`s of every type, a timeline and a process, `compare`, a kicker, a section, an overlay,
-  code), walked in the theme ([recipes.md](recipes.md)).
+  `Callout`s of every type, a timeline and a process, a `Compare`, a kicker, a section, text over
+  a `Background`, code), walked in the theme ([recipes.md](recipes.md)).
 - `--webkit` too: WebKit draws text a little wider or narrower; a tight font shows it first.
 - `npx arao export --theme acme --deck <name>`: the end of its output lists what does not fit and
   the layout warnings. Details: [verify.md](verify.md).

@@ -44,6 +44,8 @@ const stat = computed(() => {
 /* its padding, the card's (--ar-card-pad, which it reads) set to a Stat's: a style on it still
    sets its own (style="--ar-card-pad: 1em") */
 .ar-slide .ar-card.ar-stat-card { --ar-card-pad: var(--ar-stat-card-pad); }
-/* straight in a centred slide's body (Slide.center), as wide as its content, in the middle */
-.ar-slide.center > .ar-body > .ar-stat-card { align-self: center; }
+/* straight in the body of a slide aligned across (Slide(align="center"), align="end": Slide.vue's
+   data-ar-align-x), as wide as its content, in the middle or at the end */
+.ar-slide[data-ar-align-x="center"] > .ar-body > .ar-stat-card { align-self: center; }
+.ar-slide[data-ar-align-x="end"] > .ar-body > .ar-stat-card { align-self: end; }
 </style>

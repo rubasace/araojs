@@ -37,16 +37,19 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
   - Arao's, prefixed `[arao]`: missing files or icons, values it cannot use (`duration`),
     `v-step`, `Notes` or `Background` outside a slide, a path that names no deck, an unknown
     theme name;
-- reports "removed Slide API": a slide carrying a prop older Arao had (`title`, `align`,
-  `footer`, `ratio`, `bg`, `bg-*`), which is now a plain HTML attribute that does nothing, or a
-  leftover `template(#background)` (a `.ar-zone-background` zone), or `layout="agenda"` (gone:
-  `Agenda` in any slide); and "removed components":
+- reports "removed Slide API": a slide carrying a prop older Arao had (`title`, `ratio`, `bg`,
+  `bg-*`), which is now a plain HTML attribute that does nothing, or a leftover
+  `template(#background)` (a `.ar-zone-background` zone), or `layout="agenda"` (gone: `Agenda`
+  in any slide); and "removed components":
   `Cols`, `Rows`, `Grid` (rendered as plain elements of those names), each with its replacement.
   It warns, without failing, about a `center` element (the removed `Center`, or HTML's old
   `<center>`), the class `.small` (now `.text-sm`, unless it is the deck's own) and
   `layout="agenda"` when a stylesheet styles `.layout-agenda` (maybe a hook kept on purpose);
   the fixes:
   [troubleshooting.md](troubleshooting.md#decks-written-for-an-older-arao);
+- hints (without failing) at a slide with `layout="section"` and no `kind`: it looks like a
+  section and is none, since an `Agenda` lists only the slides of `kind="section"`. Write
+  `Slide(kind="section")` if it starts a section; leave it if it is only the look;
 - warns (without failing) about named templates that are no zone of their slide's layout
   (`template(#image)` on a `split`): its CSS does not place them. Fix the name, unless a theme or
   the deck's CSS places that zone on purpose: then declare it for the type check
@@ -146,15 +149,16 @@ the total, with what overflows and by how many px:
 2 slides do not fit (a warning: --strict makes it an error):
   mytalk, slide 7 "Twelve pillars", steps 3-4 of 4: the body overflows by 46px at the bottom, under the footer
   mytalk, slide 9 "The config": block 2 of the body (div) overflows by 120px at the right, cut off at its edge
-  To fit it: Slide.fit (shrinks the body just enough), a .scale-90, .scale-80 or .scale-70 class on the slide or on a block, or fewer blocks.
+  To fit it: Slide(fit) (shrinks the body just enough), Slide(scale="80") (any percentage), a .scale-90, .scale-80 or .scale-70 class on a block, or fewer blocks.
 ```
 
 Fix every one, then export again, until no such lines are left. In order of preference: cut
-(fewer blocks, shorter text, two slides: one idea per slide); `Slide.fit` on the slide (its
-body shrinks just enough, down to 60%: the text and everything inside with it, headings, gaps,
-an `Agenda`, a layout's sizes, icons); `.scale-90` / `.scale-80` / `.scale-70` on the slide or on
-the block that overflows. "Slide.fit shrank its body to 60%, its floor" means it cannot fit:
-split it. "Slide.fit cannot shrink it" means what overflows is sized in px by hand (a width in a
+(fewer blocks, shorter text, two slides: one idea per slide); `Slide(fit)` (its body shrinks
+just enough, down to 60%: the text and everything inside with it, headings, gaps, an `Agenda`, a
+layout's sizes, icons); `Slide(scale="80")` (its body at a fixed size, any percentage: what
+still does not fit warns); `.scale-90` / `.scale-80` / `.scale-70` on the block that overflows.
+"Slide(fit) shrank its body to 60%, its floor" means it cannot fit: split it. "Slide(fit) cannot
+shrink it" means what overflows is sized in px by hand (a width in a
 style) or transformed: make it smaller, or size it in em. Overflow at the top or the left was put there (a negative margin, a
 transform): if it is meant to reach past its box (a decoration), `position: absolute` or
 `data-ar-bleed` on it; else move it back in. The export's exit code stays 0 with overflow;

@@ -12,15 +12,17 @@
  * side's `h3`, a card's, an option's name in compare) it looks the same. A label: small, bold,
  * spaced out and in capitals (`--ar-kicker-*`, which default to `--ar-label-*`: a theme may keep
  * its case), in the accent (`--ar-kicker-color`: a theme may make it muted); in the header of a
- * section and of an overlay, in the slide's text colour, as the title (one further in, a card's,
- * is in the accent, as on any slide). Write its words in their normal case:
+ * section, in the slide's text colour, as the title (one further in, a card's, is in the accent,
+ * as on any slide). Write its words in their normal case:
  * the capitals are its style's, and a screen reader reads the words.
  * Its look is one of three: `line`, a short rule before its words (`--ar-kicker-line-width`,
  * `--ar-kicker-line-color`, its text's colour), the default; `pill`, its words on a soft pill of
  * its colour (`--ar-kicker-pill-tint`, its colour's tint; `--ar-kicker-pill-pad`,
  * `--ar-kicker-pill-radius`), as wide as its words (at the start of its line; in the middle where
- * its header's text is centred, a `section`, a `Slide.center`, `--ar-title-align: center`, or in
- * a `center` block; at the end with `--ar-title-align: end`); `plain`, its words alone. The
+ * its header's text is centred, a `section`, a `Slide(align="center")` (`top`, `bottom`),
+ * `--ar-title-align: center`, or in a `center` block; at the end on a slide aligned at the end
+ * (`align="end"`, `top-end`, `bottom-end`) or with `--ar-title-align: end`); `plain`, its words
+ * alone. The
  * theme picks the look of a kicker that names none (`--ar-kicker-look: line | pill | plain`, read
  * on the kicker's parent: a theme, the project's `:root`, a slide or a block around it); a class
  * on one kicker names its own, whatever the theme says (`kicker-line`, `kicker-pill`,
@@ -33,7 +35,7 @@
  *   p.kicker Part 2 · Architecture
  *   h2 Three pillars
  * @example
- * Slide(layout="section")
+ * Slide(kind="section")
  *   p.kicker.kicker-pill Part 2
  *   h1 Architecture
  * @class kicker        a short line above a title: a label, small, bold, spaced out, in capitals
@@ -50,7 +52,7 @@
    as the other marks', of no more weight than the slide's (:where), so that a class of the
    marks' or the sizes' on it wins (p.kicker.muted, p.kicker.text-lg). Its size is in em, of the
    text around it: the slide's in the header (a cover's, a section's alike), the body's with
-   Slide.fit and the scales */
+   Slide(fit) and the scales */
 /* a block of its own, whatever its element (a span.kicker too), so that its gap and its alignment
    apply; of no weight, so that a layout class on it (div.kicker.row) still lays it out */
 :where(.ar-slide .kicker) { display: block; }
@@ -141,11 +143,13 @@
    wide as its line, is where it is (they are 0 on a block as wide as its container; in a flex
    column, the header or a card, the line look would be as wide as its words too, in the same
    place). In the header, as its title (--ar-title-align, read on the header: center, end; its
-   default, the slide's own text: a centred slide; a section centres its header itself,
-   layouts/section.css); in the body of a centred slide, or in a block .center centres (a block
-   whose children it centres across, a flex column, centres it anyway) */
-.ar-slide.center > :is(.ar-header, .ar-body) > .kicker,
+   default, the slide's own text: a slide aligned across, Slide.vue's data-ar-align-x; a section
+   centres its header itself, layouts/section.css); in the body of a slide aligned across, or in
+   a block .center centres (a block whose children it centres across, a flex column, centres it
+   anyway) */
+.ar-slide[data-ar-align-x="center"] > :is(.ar-header, .ar-body) > .kicker,
 .ar-slide .center > .kicker { margin-inline: auto; }
+.ar-slide[data-ar-align-x="end"] > :is(.ar-header, .ar-body) > .kicker { margin-inline-start: auto; }
 @container style(--ar-title-align: center) {
   .ar-slide > .ar-header > .kicker { margin-inline: auto; }
 }

@@ -1,7 +1,7 @@
 <!-- the globally registered components and directives are typed in templates -->
 <template>
   <Deck :width="1920" :themes="themes">
-    <Slide layout="image-right" class="center no-footer">
+    <Slide layout="image-right" align="center" :footer="false">
       <Background src="city.jpg" :opacity="0.4" fit="cover" />
       <p v-step="2">two</p>
       <div class="cols grow" style="--ar-cols: 2fr 1fr"><div /><div /></div>
@@ -106,47 +106,66 @@
     <!-- a layout of the library's, and one of the project's (src/layouts/callout.css, written into
          src/arao-layouts.d.ts by the plugin) -->
     <Slide layout="cover" />
+    <Slide layout="full" />
     <Slide layout="callout" />
     <!-- @vue-expect-error layout is a layout's name, the library's or the project's -->
     <Slide layout="nope" />
-    <!-- a layout's parameters are attributes, written in kebab-case or camelCase: the library's
-         (generated from its CSS), and the project's (src/arao-layouts.d.ts) -->
-    <Slide layout="image-right" columns="2fr 1fr" footer-bg="black" class="center" />
-    <Slide layout="cover" title-size="120px" bar="gold" />
-    <Slide layout="cover" titleSize="120px" />
-    <Slide layout="callout" size="80px" mark-color="red" align="start" />
-    <Slide layout="overlay" position="top-right" scrim=".4" color="#fff" />
-    <Slide layout="grid" columns="4" max-columns="3" icon-size="64px" cards="none" align="start" text-size="1em" />
-    <Slide layout="split" divider="2px solid red" gap="96px" />
-    <Slide layout="quote" mark="'«'" mark-color="red" />
-    <Slide layout="caption" caption-size="24px" captionAlign="start" />
-    <!-- compare: its options are the body's children; its parameters, look one of two -->
-    <Slide layout="compare" look="panels" marker="'vs'" accent-fg="white" backdrop="transparent">
-      <h2>Build or buy</h2>
-      <div><h3>Build</h3><ul class="pros" aria-label="Pros"><li>Fits</li></ul></div>
-      <Card v-step="2" tone="accent"><Badge tone="accent" pin>Recommended</Badge><h3>Buy</h3></Card>
-    </Slide>
-    <!-- @vue-expect-error compare's look is columns or panels -->
-    <Slide layout="compare" look="cards" />
-    <!-- @vue-expect-error marker is compare's parameter, not split's -->
-    <Slide layout="split" marker="'vs'" />
-    <!-- @vue-expect-error agenda is no layout any more: a Slide with an Agenda in it -->
-    <Slide layout="agenda" />
+    <!-- @vue-expect-error a layout's name is case-sensitive: Cover is none -->
+    <Slide layout="Cover" />
+    <!-- @vue-expect-error the start of a layout's name is none: image is neither image-left nor image-right -->
+    <Slide layout="image" />
+    <!-- its props, whatever its layout: align at one of nine points, footer shown or hidden, fit,
+         and scale as any percentage, a number or one written -->
+    <Slide align="bottom-start" :footer="false" fit scale="80" />
+    <Slide layout="cover" align="center" footer :scale="120" />
+    <!-- @vue-expect-error align is one of nine points: middle is none -->
+    <Slide align="middle" />
+    <!-- @vue-expect-error footer is a boolean: bound, :footer="false" -->
+    <Slide footer="none" />
+    <!-- @vue-expect-error scale is a percentage, a number -->
+    <Slide scale="big" />
+    <!-- its kind: cover, section or end, which gives it a layout when it names none, its
+         parameters with it; a layout named changes only the look, and its parameters are that
+         layout's -->
+    <Slide kind="cover" layout-bar="gold" layout-title-size="120px" />
+    <Slide kind="end" layout-bar="gold" />
+    <Slide kind="section" layout-tone="navy" />
+    <Slide kind="section" layout="split" layout-columns="2fr 1fr" />
+    <!-- @vue-expect-error kind is cover, section or end -->
+    <Slide kind="hero" />
+    <!-- @vue-expect-error the project's section replaces the library's, parameters too: no layout-bg -->
+    <Slide kind="section" layout-bg="navy" />
+    <!-- @vue-expect-error a slide that names split takes split's parameters, not its kind's layout's -->
+    <Slide kind="cover" layout="split" layout-bar="gold" />
+    <!-- a layout's parameters are attributes prefixed layout-, written in kebab-case or camelCase:
+         the library's (generated from its CSS), and the project's (src/arao-layouts.d.ts) -->
+    <Slide layout="image-right" layout-columns="2fr 1fr" layout-footer-bg="black" align="center" />
+    <Slide layout="cover" layout-title-size="120px" layout-bar="gold" />
+    <Slide layout="cover" layoutTitleSize="120px" />
+    <Slide layout="callout" layout-size="80px" layout-mark-color="red" layout-align="start" layout-weight=".5" />
+    <Slide layout="grid" layout-columns="4" layout-max-columns="3" layout-icon-size="64px" layout-align="start" layout-text-size="1em" />
+    <Slide layout="split" layout-divider="2px solid red" layout-gap="96px" />
+    <!-- @vue-expect-error a parameter is written with its prefix: columns alone is no attribute -->
+    <Slide layout="split" columns="2fr 1fr" />
+    <!-- @vue-expect-error a parameter grid does not have -->
+    <Slide layout="grid" layout-nope="none" />
     <!-- @vue-expect-error icon-size is grid's parameter, not split's -->
-    <Slide layout="split" icon-size="64px" />
-    <Slide layout="section" tone="navy" />
+    <Slide layout="split" layout-icon-size="64px" />
+    <Slide layout="section" layout-tone="navy" />
     <!-- @vue-expect-error columns is image-right's parameter, not cover's -->
-    <Slide layout="cover" columns="2fr 1fr" />
+    <Slide layout="cover" layout-columns="2fr 1fr" />
     <!-- @vue-expect-error the default layout takes none -->
-    <Slide columns="2fr 1fr" />
-    <!-- @vue-expect-error the project's section replaces the library's, parameters too: no bg -->
-    <Slide layout="section" bg="navy" />
+    <Slide layout-columns="2fr 1fr" />
+    <!-- @vue-expect-error the full layout takes none -->
+    <Slide layout="full" layout-columns="2fr 1fr" />
+    <!-- @vue-expect-error the project's section replaces the library's, parameters too: no layout-bg -->
+    <Slide layout="section" layout-bg="navy" />
     <!-- @vue-expect-error a parameter's value is a string -->
-    <Slide layout="cover" :bar="1" />
-    <!-- @vue-expect-error position is one of the nine places its doc block lists -->
-    <Slide layout="overlay" position="end start" />
+    <Slide layout="cover" :layout-bar="1" />
     <!-- @vue-expect-error the project's callout aligns start or center -->
-    <Slide layout="callout" align="end" />
+    <Slide layout="callout" layout-align="end" />
+    <!-- @vue-expect-error the project's callout's weight is a number from 0 to 1, or none -->
+    <Slide layout="callout" layout-weight="heavy" />
     <!-- the zones and #title, each given the step -->
     <Slide layout="image-left">
       <template #title="{ step }"><h2>{{ step.toFixed(0) }}</h2></template>
@@ -172,6 +191,11 @@
       <!-- @vue-expect-error author is callout's zone; the project's section has none -->
       <template #author>nobody</template>
     </Slide>
+    <Slide kind="section">
+      <!-- @vue-expect-error a section's layout is the project's section, which has no zone -->
+      <template #author>nobody</template>
+    </Slide>
+    <Slide kind="section" layout="callout"><template #author>Kent Beck</template></Slide>
     <!-- a slide whose layout may be any of several takes the zones of any of them -->
     <Slide :layout="either(1)"><template #author>Kent Beck</template><template #image>picture</template></Slide>
     <Slide :layout="either(0)">

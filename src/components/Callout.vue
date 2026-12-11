@@ -31,9 +31,9 @@
        ar-callout-inner                its icon beside its content
        ar-callout-icon                 the icon, in its colour
        ar-callout-content              its title (ar-callout-title) and the default slot
-     It has one look: its tone's tint, the same on any slide (a section's, an overlay's: its tint is
-     translucent, over what is under it). It is a surface: raised above the slide as a card is (a
-     shadow, --ar-callout-elevation, else --ar-elevation; none on it or around it lays it flat:
+     It has one look: its tone's tint, the same on any slide (a section's, or over a Background:
+     its tint is translucent, over what is under it). It is a surface: raised above the slide as a
+     card is (a shadow, --ar-callout-elevation, else --ar-elevation; none on it or around it lays it flat:
      styles/modifiers/elevation.css), and it takes a rule, opt-in (styles/modifiers/rule.css):
      rule-start (or rule, or another side), a bar in its colour (--ar-callout-rule-color, else
      --ar-rule-color, where set), inside its rounded corners; a Badge with pin in it sits on its
@@ -119,7 +119,7 @@ if (import.meta.env.DEV) watchEffect(() => {
 <style>
 /* Its look, in any slide: a box in its type's tone, its icon beside its content, its title over
    it. Every size is in em, of its text (the block's it is in), so it is one piece: a text-* class
-   on it makes all of it larger or smaller, and Slide.fit and the scales shrink it with the rest of
+   on it makes all of it larger or smaller, and Slide(fit) and the scales shrink it with the rest of
    what they are on (its icon is 1.1em wide and a line tall, no px). Its type is a tone of the
    theme's palette (tokens.css): note info, tip success, important the accent, warning warning,
    caution danger. Tokens (tokens.css), each with its default (a theme sets them, the project's
@@ -147,7 +147,7 @@ if (import.meta.env.DEV) watchEffect(() => {
    --_ar-callout-… (tokens.css), and the type's own through --_ar-callout (its colour) and
    --_ar-callout-fill (its tint), set on the box. A colour mixed with currentColor (the palette's
    status defaults) is worked out where it is drawn: dark on a light slide, light on a dark one.
-   It is drawn the same on any slide: a section or an overlay sets none of its tokens.
+   It is drawn the same on any slide: a section sets none of its tokens.
    (0,2,0) under .ar-slide: a theme's or a deck's rule as specific, loaded after this file, wins,
    but not over its surface (padding, border, corners, fill, shadow), which is the look and
    !important: a theme or a deck changes that through the tokens (or with an !important rule of
@@ -266,9 +266,11 @@ if (import.meta.env.DEV) watchEffect(() => {
 .ar-slide .ar-callout-content > .ar-badge-pin:first-child + * { margin-top: 0; }
 .ar-slide .ar-callout-content > :last-child { margin-bottom: 0; }
 
-/* straight in a centred slide's body (Slide.center), as wide as its content, in the middle: its
-   box is its text's, not the slide's width. Not one with a Snippet in it: a Snippet measures no
+/* straight in the body of a slide aligned across (Slide(align="center"), align="end": Slide.vue's
+   data-ar-align-x), as wide as its content, in the middle or at the end: its box is its text's,
+   not the slide's width. Not one with a Snippet in it: a Snippet measures no
    width of its own (container-type: inline-size, Snippet.vue), so the code would be as narrow as
    the title; that one takes the body's width, the window centred in it (up to --ar-code-width) */
-.ar-slide.center > .ar-body > .ar-callout:not(:has(.ar-snippet)) { align-self: center; }
+.ar-slide[data-ar-align-x="center"] > .ar-body > .ar-callout:not(:has(.ar-snippet)) { align-self: center; }
+.ar-slide[data-ar-align-x="end"] > .ar-body > .ar-callout:not(:has(.ar-snippet)) { align-self: end; }
 </style>

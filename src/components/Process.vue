@@ -23,7 +23,7 @@
      deck). 3 to 6 steps across the slide, 7 short ones at most; in a side of split, 3 or 4. Its
      columns are of equal width, at most 8em of its text: two or three steps sit together in the
      middle of the block. Left to right, whatever the page's dir. Sizes in em of its text: a
-     text-* class on it, Slide.fit and the scales size it whole. The same on any slide; not raised
+     text-* class on it, Slide(fit) and the scales size it whole. The same on any slide; not raised
      (a band on the slide: put it in a card to raise it). -->
 <template>
   <ol ref="el" class="ar-process" :start="start" :reversed="reversed"><slot /></ol>

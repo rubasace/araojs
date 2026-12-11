@@ -1,6 +1,6 @@
 <template lang="pug">
 Deck
-  Slide(layout="grid" align="start")
+  Slide(layout="grid" layout-align="start")
     p.kicker Part 2 · Architecture
     h2 Say where the talk is
     div

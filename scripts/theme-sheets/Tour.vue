@@ -9,7 +9,7 @@ Deck
     span ACME · DevConf 2026
     span {{ number }} / {{ total }}
 
-  Slide(layout="cover")
+  Slide(kind="cover")
     .bar
     h1 Building a framework
     p.muted Jane Doe · DevConf 2026
@@ -22,7 +22,7 @@ Deck
       li Upgrades in one place
       li.muted(v-step="2") Nothing to copy and paste
 
-  Slide(layout="section")
+  Slide(kind="section")
     h1 Why a framework?
 
   Slide
@@ -41,22 +41,22 @@ Deck
         tr(v-for="r in rows" :key="r[0]")
           td(v-for="c in r" :key="c") {{ c }}
 
-  Slide(layout="image-right" columns="3fr 2fr")
+  Slide(layout="image-right" layout-columns="3fr 2fr")
     template(#image)
       Img(file="cies.svg" alt="The Cíes islands at dusk")
     h2 One picture, one idea
     p The picture fills its side, edge to edge.
     p.muted The text side is padded like any slide.
 
-  Slide.top(layout="grid" align="start" text-size="1em")
+  Slide(layout="grid" align="top-start" layout-align="start" layout-text-size="1em")
     h2 Three pillars
     div(v-for="p in pillars" :key="p.title")
       h3 #[Icon.accent(:name="p.icon")] {{ p.title }}
       p {{ p.text }}
 
-  Slide(layout="grid" cards="color-mix(in srgb, var(--ar-fg) 7%, var(--ar-bg))")
+  Slide(layout="grid")
     h2 What it brings
-    Card.tile(v-for="c in cards" :key="c")
+    Card.tile.rule-start(v-for="c in cards" :key="c")
       span {{ c }}
 
   Slide(layout="split")
@@ -75,7 +75,7 @@ Deck
       p.muted It reloads as you type.
     Snippet(code="npm install\nnpm run dev\nnpm run export" lang="bash" name="terminal" fit :line-numbers="false")
 
-  Slide.with-footer(layout="cover")
+  Slide(kind="end" footer)
     h1 Thank you
     p.muted Questions? · #[code janedoe.dev]
 </template>
@@ -98,10 +98,10 @@ const cards = ['Logging', 'Metrics', 'Tracing', 'Clients', 'Errors', 'Security']
 </script>
 
 <style scoped>
-/* a block of the grid as a tile, on a Card: tall, its word in the middle */
+/* a block of the grid as a tile, on a Card: tall, its word in the middle (the Card gives it its
+   padding, its background and its radius, .rule-start its accent edge: the theme's) */
 .tile {
   min-height: 330px; justify-content: center;
-  border-left: 8px solid var(--ar-accent);
   font-size: 40px;
 }
 code { font-family: var(--ar-font-mono); font-size: .9em; }

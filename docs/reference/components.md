@@ -44,7 +44,7 @@ Slots:
 - default: the slides and the addons, in any order. Slide order is the order in the template
   (document order), even for slides mounted later by `v-if` or moved by a keyed `v-for`.
 - `#footer`: the deck's footer, drawn at the bottom of every slide whose layout shows it (all but
-  `cover` and `section`; the classes `no-footer` and `with-footer` decide on one slide:
+  `cover`, `section` and `full`; a slide's `footer` prop decides on one slide:
   [Zones](../guide/slides-and-layouts.md#zones-header-body-footer)). Slot props: `{ number, total }`, the slide's number
   (1-based) and the number of slides. Real DOM in the theme's fonts, so it prints as text and shows
   in the presenter view; each slide draws its own copy, which fades with it.
@@ -80,23 +80,33 @@ Deck(:themes="['base', 'acme']" duration="45m")
 
 ## Slide
 
-One slide. Its one prop names its layout; the rest is CSS: its section carries the class
-`layout-<name>`, and the layout's CSS arranges the slide's parts, which every slide finds the
-same way: the header (its title), the body (the rest of the default slot), a zone per named
-template and the deck's footer ([Zones](../guide/slides-and-layouts.md#zones-header-body-footer)).
-The layout's tokens are attributes of the slide (below).
+One slide. Its `layout` names how it looks, its `kind` what it is in the deck; the rest is CSS:
+its section carries the class `layout-<name>`, and the layout's CSS arranges the slide's parts,
+which every slide finds the same way: the header (its title), the body (the rest of the default
+slot), a zone per named template and the deck's footer
+([Zones](../guide/slides-and-layouts.md#zones-header-body-footer)). The layout's tokens are
+attributes of the slide, `layout-<thing>` (below).
 
 | Prop | Type | Default | Accepted values |
 |---|---|---|---|
-| `layout` | String (typed: `keyof SlideLayouts`) | `default` | a layout's name: the library's (below) or the project's (`src/layouts/<name>.css`: [A layout of your own](../guide/slides-and-layouts.md#a-layout-of-your-own)). Any other name works as `default`, with the class `layout-<name>` for a theme or a deck to style. In a type-checked template only the layouts there are pass: the library's, and the project's, which the Vite plugin declares ([Layouts in the editor](../guide/slides-and-layouts.md#layouts-in-the-editor)) |
+| `kind` | String (typed: `SlideKind`, exported by `araojs`) | none | what the slide is in the deck: `cover`, its cover (the list of decks draws its first one, else its first slide); `section`, the start of a part, which an [`Agenda`](#agenda) lists; `end`, its last slide. Without a `layout` it takes its kind's: `cover` and `end` the `cover` layout, `section` the `section` layout; a `layout` given changes only the look (`Slide(kind="section" layout="full")` is a section all the same). The section carries it as `data-ar-kind`; `useDeck().slides` gives it. Any other value warns in development, once, and the slide has no kind ([The kind of a slide](../guide/slides-and-layouts.md#the-kind-of-a-slide)) |
+| `layout` | String (typed: `keyof SlideLayouts`) | its kind's, else `default` | a layout's name: the library's (below) or the project's (`src/layouts/<name>.css`: [A layout of your own](../guide/slides-and-layouts.md#a-layout-of-your-own)). Any other name works as `default`, with the class `layout-<name>` for a theme or a deck to style. In a type-checked template only the layouts there are pass: the library's, and the project's, which the Vite plugin declares ([Layouts in the editor](../guide/slides-and-layouts.md#layouts-in-the-editor)) |
+| `align` | String (typed: `SlideAlign`, exported by `araojs`) | the layout's | where its content sits, one of nine points: `top-start`, `top`, `top-end`, `start`, `center`, `end`, `bottom-start`, `bottom`, `bottom-end`. Top to bottom it places the body (`--ar-body-align`); across it aligns the slide's text, the title's too. `cover` and `section` move their group, `grid` its rows; a `Stat`, a `StatCard`, a `Callout` and a vertical `Timeline` sit in the middle, or at the end, as the slide says ([Placing the content](../guide/slides-and-layouts.md#placing-the-content)) |
+| `footer` | Boolean | the layout's | `footer` shows the deck's footer on it, `:footer="false"` hides it, whatever its layout says ([The footer on one slide](../guide/slides-and-layouts.md#the-footer-on-one-slide)) |
+| `fit` | Boolean | `false` | its body shrunk just enough to fit when it overflows, down to 60% of its size: its text and everything inside with it ([When it does not fit](../guide/composition.md#when-it-does-not-fit)) |
+| `scale` | Number or String | `100` | its body drawn at this percentage of its size, everything inside with its text: `scale="80"` shrinks it, `scale="120"` enlarges it; any number above 0 (another value warns in development). A scale is no fit: what does not fit at it is still a warning; with `fit` too, the scaled body shrinks further when it must |
 
 The layout's parameters: each token of its own the layout's CSS reads, `--ar-layout-<layout>-<thing>`,
-is an attribute `<thing>` of its slides (kebab-case or camelCase), a string set as that token on
-the slide, verbatim, instead of an attribute of its section: `Slide(layout="image-right"
-columns="3fr 2fr")` is `--ar-layout-image-right-columns: 3fr 2fr`. The library's are in
-[Theme tokens](theme-tokens.md#layouts) (`columns`, `gap`, `divider`, `cards`, `size`, `align`,
-`title-size`…: `npx arao layouts` lists them by layout); a project layout's are its own file's. In a type-checked template a
-slide takes its layout's, no other's ([Layout parameters](../guide/slides-and-layouts.md#layout-parameters)).
+is an attribute `layout-<thing>` of its slides (kebab-case, or camelCase: `layoutThing`), a string
+set as that token on the slide, verbatim, instead of an attribute of its section:
+`Slide(layout="image-right" layout-columns="3fr 2fr")` is `--ar-layout-image-right-columns: 3fr 2fr`.
+They are the parameters of the layout the slide is drawn with, its own or its kind's
+(`Slide(kind="section" layout-bg="#0b3d2e")`). The library's are in
+[Theme tokens](theme-tokens.md#layouts) (`layout-columns`, `layout-gap`, `layout-divider`,
+`layout-align`, `layout-title-size`…: `npx arao layouts` lists them by layout); a project layout's
+are its own file's. An attribute without the prefix is a plain attribute of the section. In a
+type-checked template a slide takes its layout's, no other's
+([Layout parameters](../guide/slides-and-layouts.md#layout-parameters)).
 
 Slots, all with `{ step }` (the slide's current step) as slot props:
 - default: the header (the `h1`/`h2` it starts with, the title, and the headings right after it:
@@ -113,27 +123,20 @@ Slots, all with `{ step }` (the slide's current step) as slot props:
   other name renders too, where the layout's CSS leaves it.
 
 The slide's name in the jump menu, the presenter bar and the notes pages is the text of its first
-`h1`/`h2`/`h3` (outside its background and the footer).
+`h1`/`h2`/`h3` (outside its background and the footer). A visually hidden one
+(`h2.visually-hidden`) names a slide that shows no title; a header of only hidden headings takes
+no room.
 
 A class or a style on a `Slide` goes on its section, so CSS sets anything for one slide: a colour
 or a gradient (`style="background: …"`: [Backgrounds](../guide/images-and-backgrounds.md#a-colour-or-a-gradient-css)),
 any token (`style="--ar-title-size: 80px"`; a layout's parameter, given as an attribute too,
-wins over the same token there), and the classes the engine knows:
-
-| Class | Effect |
-|---|---|
-| `.top` | the body from the top (the default, unless the theme's `--ar-body-align` says otherwise) |
-| `.center` | the body centred both ways, its text (the title's too) centred |
-| `.bottom` | the body at the bottom |
-| `.no-footer` | no deck footer on this slide, whatever its layout says |
-| `.with-footer` | the deck footer on this slide, whatever its layout says |
-| `.fit` | its body shrunk just enough to fit when it overflows, down to 60% of its size: its text and everything inside with it ([When it does not fit](../guide/composition.md#when-it-does-not-fit)) |
-| `.scale-90`, `.scale-80`, `.scale-70` | its body at 90, 80, 70% of its size, everything inside with its text |
+wins over the same token there). The engine reads no class on a slide: where it sits, its footer,
+its fit and its scale are the props above.
 
 What a slide shows is measured: in development, a slide on screen whose content does not fit (cut
 off at the bottom, under the footer, wider than its box) gets a console warning, and `arao export`
 lists the slides that overflow at the end of its run
-([When it does not fit](../guide/composition.md#when-it-does-not-fit)). `.fit` and the scales set
+([When it does not fit](../guide/composition.md#when-it-does-not-fit)). `fit` and `scale` set
 the body's font-size from the slide's: a font-size a layout of your own sets on `.ar-body` gives
 way to them (set it on the slide instead).
 
@@ -157,17 +160,17 @@ file of the same name replaces it.
 
 | Layout | What it does | Slots |
 |---|---|---|
-| `default` | the header, then the body filling the rest, inside the slide's padding; the body from the top (`--ar-body-align`); the footer shown | default, `#title` |
-| `cover` | the header and the body as one group, centred vertically, left-aligned; its title (an `h1`) at 1.25x `--ar-title`, in the text colour; a `.bar` element draws a short bar in the accent; no footer | default, `#title` |
-| `section` | everything centred both ways, on `--ar-accent` in `--ar-accent-fg` (its own text: the title, its subtitle, the kicker in its header and the footer too; a `.muted` line straight on it that colour at 85 %); what is on it (a card, a badge, an [`Agenda`](#agenda), a table, a `Callout`, a kicker or a `.muted` line in a card) is drawn as on any slide, in the theme's palette and its muted colour; its title (an `h1`) at 1.4x `--ar-title`; no footer | default, `#title` |
-| `split` | the header across the top, then the body's two children side by side, its two sides, filling the rest; a side may start with an `h3` (after a badge or two, or a `.kicker`), its heading (`columns="2fr 1fr"`, `gap`, `divider="2px solid …"`; default `1fr 1fr`, no divider) | default, `#title` |
-| `grid` | each child of the body a block (a leading `Icon`/`Img`/`img`/`svg` at one size, an `h3`, a muted `p`), in rows balanced by their count (1-3 in a row, 4: 2+2, 5: 3+2, 6: 3+3, 7: 4+3, 8: 4+4, 9: 3+3+3, 10: 5+5, 11: 4+4+3, 12: 4x3, 13 and more at `max-columns`), the last one centred; the more blocks, the smaller their pictures, padding, gap and text (from 9, 11, 12 and 16 blocks), so that up to 20 fit, each a title and a one-line description; a block's parts found at any depth in it (`columns`, `rows`, `max-columns`, `gap`, `align`, `cards`, `icon-size`, `text-size`) | default, `#title` |
-| `compare` | superseded by the [`Compare`](#compare) component, which new slides write (this layout is to go): each child of the body an option, the `h3` it starts with (after a `Badge` or two and a `.kicker`, if any: a kicker a line over it) its name, side by side in a column each, as tall as the tallest, from the top, a faint line between two (with three or more written, revealed or not, their text a step smaller); its content centred across (a list a block in the middle, its items at their start; a table or a card in its own alignment), `align="start"` at its start (one option: `style="--ar-layout-compare-align: start"`); compare draws no box and no mark of its own: what is in an option keeps its own look, and the one to pick is said by what is in it, as anywhere (a `Card(tone="accent")` as the option, a `Badge(tone="accent")` over its name, or a `Badge(pin)` on a card's edge); an `h4` in an option a small heading, a label ([Labels](theme-tokens.md#labels)); options that are `Stat`s or `StatCard`s share their rows; drawn left to right (`look`: `columns`, plain with a line between them, by default, or `panels`, each on a faint surface; `marker`, a sign in a disc of one size, centred on the gap and on the row of options, between two options shown, a CSS string, quotes written: `'vs'`, `'→'` an arrow; `columns`, `gap` (a length), `divider`, `accent`, `accent-fg`, `backdrop`, the marker's disc, its sign and its ring) | default, `#title` |
-| `quote` | superseded by the [`Quote`](#quote) component in a `Slide.center` (this layout is to go): a `blockquote` opened by a big mark, and its `cite` (small, muted), in the middle; also two `p` (`size`, `mark`, `mark-color`, `align`); the footer shown | default, `#title` |
-| `statement` | superseded by the [`Statement`](#statement) component in a `Slide.center` (this layout is to go): its title (an `h2`) huge in the accent, the rest small under it, in the middle; also a `p` first (`size`, `color`, `align`) | default, `#title` |
-| `overlay` | for a slide with a `Background`: the title and the text, in `--ar-on-image` (white by default), in one of nine places (`position`: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left` by default, `bottom`, `bottom-right`), their lines aligned to that side, over a scrim (`--ar-scrim`, black by default) that darkens the picture from there (`scrim`: `0` to `1`, default `.6`; `color`); on Firefox < 151 and Safari < 18 every position falls back to the bottom left | default, `#title` |
-| `caption` | superseded by the [`Caption`](#caption) component (this layout is to go): a `figure`: its `Img` as big as the space allows, whole, its `figcaption` small and centred under it; also an `Img` followed by a `p` (`caption-size`, `caption-align`) | default, `#title` |
-| `image-left` / `image-right` | `#image` fills its side, full height and edge to edge (no padding); the other side is the text, padded like any slide: the header at the height of every other slide's title, then the body. The footer stays, over the picture. Widths: `columns="3fr 2fr"` (`--ar-layout-image-left-columns` / `--ar-layout-image-right-columns`), left to right (default `1fr 1fr`) | default (the text side), `#title`, `#image` |
+| `default` | the header, then the body filling the rest, inside the slide's padding; the body from the top (`--ar-body-align`, the slide's `align`); the footer shown | default, `#title` |
+| `cover` | the look of the deck's opening and closing slides, which `kind="cover"` and `kind="end"` take: the header and the body as one group, centred vertically, left-aligned (the slide's `align` moves the group); its title (an `h1`) at 1.25x `--ar-title`, in the text colour; a `.bar` element draws a short bar in the accent; no footer (`layout-title-size`, `layout-bar`) | default, `#title` |
+| `section` | the look of a divider between the parts of a talk, which `kind="section"` takes (a slide that only wears it, `layout="section"` with no kind, is no section: no `Agenda` lists it): everything centred both ways (the slide's `align` moves it), on `--ar-accent` in `--ar-accent-fg` (its own text: the title, its subtitle, the kicker in its header and the footer too; a `.muted` line straight on it that colour at 85 %); what is on it (a card, a badge, an [`Agenda`](#agenda), a table, a `Callout`, a kicker or a `.muted` line in a card) is drawn as on any slide, in the theme's palette and its muted colour; its title (an `h1`) at 1.4x `--ar-title`; no footer (`layout-bg`, `layout-fg`, `layout-title-size`) | default, `#title` |
+| `split` | the header across the top, then the body's two children side by side, its two sides, filling the rest; a side may start with an `h3` (after a badge or two, or a `.kicker`), its heading (`layout-columns="2fr 1fr"`, `layout-gap`, `layout-divider="2px solid …"`; default `1fr 1fr`, no divider) | default, `#title` |
+| `grid` | each child of the body a block (a leading `Icon`/`Img`/`img`/`svg` at one size, an `h3`, a `p`), in rows balanced by their count (1-3 in a row, 4: 2+2, 5: 3+2, 6: 3+3, 7: 4+3, 8: 4+4, 9: 3+3+3, 10: 5+5, 11: 4+4+3, 12: 4x3, 13 and more at `layout-max-columns`), the last one centred; the rows in the middle of the space under the title (the slide's `align` moves them); the more blocks, the smaller their pictures, padding, gap and text (from 9, 11, 12 and 16 blocks), so that up to 20 fit, each a title and a one-line description; a block's parts found at any depth in it. It places and sizes, and colours nothing: a block's parts are in the text's colours (`Icon.accent`, `p.muted` for others), and a box around one is a `Card` (`layout-columns`, `layout-rows`, `layout-max-columns`, `layout-gap`, `layout-align`, `layout-icon-size`, `layout-text-size`) | default, `#title` |
+| `image-left` / `image-right` | `#image` fills its side, full height and edge to edge (no padding); the other side is the text, padded like any slide: the header at the height of every other slide's title, then the body. The footer stays, over the picture. Widths: `layout-columns="3fr 2fr"` (`--ar-layout-image-left-columns` / `--ar-layout-image-right-columns`), left to right (default `1fr 1fr`) | default (the text side), `#title`, `#image` |
+| `full` | the whole canvas for one thing: the body edge to edge, no padding; an `Img`, an `img`, a `picture` or a `video` covers it (`fit="contain"` keeps a picture whole), a `Snippet` or a `.grow` element fills it, anything else at its top start (the slide's `align` places it); its title read (the jump menu, the presenter view, a screen reader) but not drawn; no footer (the slide's `footer` shows it, over the content); no parameters | default, `#title` |
+
+A quote, a statement, a picture with its caption and options side by side are components, in any
+layout: [`Quote`](#quote), [`Statement`](#statement), [`Caption`](#caption), [`Compare`](#compare).
+Text over a picture is any layout with a [`Background`](#background) under it.
 
 - A zone keeps its width: wider content is clipped at the zone's edge. Heights do not clip.
 - In the page, zones come after the header and the body, in the order written, whatever side the
@@ -255,7 +258,7 @@ raised by `.elevated`:
 
 | Class | Effect |
 |---|---|
-| `.elevated` | on any block (a `div`, a `p`, a figure, a table inside another surface): a surface, lifted, a shadow under it (`--ar-elevation`), nothing else: it keeps the colour it has without it and its corners, and gets no edge. A card, a `Callout` and a table are lifted without it (on them it raises with `--ar-elevation` what their own token lays flat); a table inside another surface (a card, a `Callout`, an `.elevated` block, another table) lies flat unless it has the class. On a `Stat`, which has no box, it raises nothing and warns in development (`StatCard` is the card); a `Snippet`'s window has a shadow of its own (`--ar-code-shadow`). It is the same on any slide, a `section` and an `overlay` included. `--ar-elevation: none` (a theme, the project's `:root`, a slide, a block around it, the element itself) lays flat the surfaces there: a card, a `Callout`, a table (a pinned badge and a `Snippet`'s window keep their own shadows, `--ar-badge-pin-shadow` and `--ar-code-shadow`); a surface's own token set to `none` lays that kind flat (`--ar-table-elevation: none`) |
+| `.elevated` | on any block (a `div`, a `p`, a figure, a table inside another surface): a surface, lifted, a shadow under it (`--ar-elevation`), nothing else: it keeps the colour it has without it and its corners, and gets no edge. A card, a `Callout` and a table are lifted without it (on them it raises with `--ar-elevation` what their own token lays flat); a table inside another surface (a card, a `Callout`, an `.elevated` block, another table) lies flat unless it has the class. On a `Stat`, which has no box, it raises nothing and warns in development (`StatCard` is the card); a `Snippet`'s window has a shadow of its own (`--ar-code-shadow`). It is the same on any slide, a `section` included. `--ar-elevation: none` (a theme, the project's `:root`, a slide, a block around it, the element itself) lays flat the surfaces there: a card, a `Callout`, a table (a pinned badge and a `Snippet`'s window keep their own shadows, `--ar-badge-pin-shadow` and `--ar-code-shadow`); a surface's own token set to `none` lays that kind flat (`--ar-table-elevation: none`) |
 
 **Rules**, a modifier: a bar along one side of a surface (a card, a `StatCard`, a `Callout`, a
 table, a block `.elevated` makes one), inside its box: it takes no room, and its rounded corners
@@ -277,7 +280,7 @@ is drawn: the words say what it is.
 | `.gap-sm`, `.gap`, `.gap-lg` | the gap between the children of a block that lays them out: `--ar-gap-sm`, `--ar-gap-md` (the placement classes' own), `--ar-gap-lg` |
 | `.grow` | fills the space left in its container, which lays out in a column or a row (the body, a side of `split`, a zone, a `.stack`, a `.row`) |
 | `.text-sm`, `.text-lg`, `.text-xl` | smaller, larger, much larger text: `--ar-text-small` (`.75em`), `--ar-text-large` (`1.25em`), `--ar-text-xlarge` (`1.6em`) |
-| `.scale-90`, `.scale-80`, `.scale-70` | everything in it at 90, 80, 70%: its text of the size it inherits, what is in em with it, and what the theme sizes in px (the headings from `--ar-title`, the gaps, an `Agenda`, a layout's own sizes, an `Icon` given a size): on a block (a side of `split`, a block of `grid`, a card), that block; on a `Slide`, its body. With a `.text-*` on the same element, both: `p.text-sm.scale-80` is 80% of a small text. A size in px written by hand does not follow ([When it does not fit](../guide/composition.md#when-it-does-not-fit)) |
+| `.scale-90`, `.scale-80`, `.scale-70` | everything in it at 90, 80, 70%: its text of the size it inherits, what is in em with it, and what the theme sizes in px (the headings from `--ar-title`, the gaps, an `Agenda`, a layout's own sizes, an `Icon` given a size): on a block (a side of `split`, a block of `grid`, a card), that block; on a `Slide`, nothing (its body at a percentage is `Slide(scale="80")`). With a `.text-*` on the same element, both: `p.text-sm.scale-80` is 80% of a small text. A size in px written by hand does not follow ([When it does not fit](../guide/composition.md#when-it-does-not-fit)) |
 | `.accent`, `.muted` | text (an `Icon` too) in `--ar-accent`, in `--ar-muted` |
 | `.highlight` | a modifier: a marker behind inline text, `--ar-highlight` (default the accent, light); on a table's row, cell or column header, the table's tint (below) |
 | `.upper` | text in capitals |
@@ -328,7 +331,7 @@ each item, an em of its text, beside the item's first line.
   (`ul.pros(aria-label="Pros")`: a `CompareOption` holding both lists). Each item's words
   carry its meaning.
 - Mixed with the text colour, the marks read on a light slide and on a dark one; they are the same
-  on a `section` or an `overlay` (set the two tokens for `.layout-section` where they should read
+  on a `section` (set the two tokens for `.layout-section` where they should read
   on its background: the two shapes still tell them apart). A theme sets the two tokens
   ([Theme tokens](theme-tokens.md#pros-and-cons)); one set on a list, or on an item, counts there.
 - Only the list's own items are marked: a list inside an item keeps its bullets. The mark sits in
@@ -355,27 +358,20 @@ a `CompareOption`'s name) it looks the same. Its look is `!important` and weighs
 the marks', so `.muted`, `.accent` and `.text-*` on it win (its line follows its text's colour, its pill is a tint of it);
 its tokens are `--ar-kicker-*` ([Theme tokens](theme-tokens.md#kicker)). In the header its words
 are aligned as the title's (`--ar-title-align`), a pill too: in the middle of a centred header, of
-a `Slide.center`'s body or of a `.center` block. It is meant for one line: one that wraps gets a
+a `Slide(align="center")`'s body or of a `.center` block. It is meant for one line: one that wraps gets a
 layout warning, as a badge does.
 
 | Class | Effect |
 |---|---|
-| `.kicker` | a short line above a title: a label ([Labels](theme-tokens.md#labels)), small (`--ar-kicker-size`, `.72em`), bold, spaced out, in capitals and in the accent; in the header of a `section` or an `overlay`, the slide's text colour (in a card on one, the accent). A short rule before its words unless the theme (`--ar-kicker-look: line`, `pill`, `plain`) or a class says another look. Any element but a heading: `p.kicker` |
+| `.kicker` | a short line above a title: a label ([Labels](theme-tokens.md#labels)), small (`--ar-kicker-size`, `.72em`), bold, spaced out, in capitals and in the accent; in the header of a `section`, the slide's text colour (in a card on one, the accent). A short rule before its words unless the theme (`--ar-kicker-look: line`, `pill`, `plain`) or a class says another look. Any element but a heading: `p.kicker` |
 | `.kicker-line` | on a kicker: a short rule before its words, in its text's colour (`--ar-kicker-line-width`, `--ar-kicker-line-color`), whatever `--ar-kicker-look` says |
 | `.kicker-pill` | on a kicker: its words on a soft pill of its colour (`--ar-kicker-pill-tint`, `--ar-kicker-pill-pad`, `--ar-kicker-pill-radius`), as wide as its words |
 | `.kicker-plain` | on a kicker: its words alone, no line and no pill |
 
 A badge in a kicker is drawn at the kicker's size: `p.kicker.kicker-plain: Badge(tone="success") Shipped`, a pill of another tone.
 
-**On a `Slide`** itself:
-
-| Class | Effect |
-|---|---|
-| `.top`, `.middle`, `.bottom` | its body from the top (the default), centred top to bottom, at the bottom ([Placing the body](../guide/slides-and-layouts.md#placing-the-body)) |
-| `.center` | its body centred both ways, its text too (the title's) |
-| `.no-footer`, `.with-footer` | the deck's footer hidden, shown on it, whatever its layout says |
-| `.fit` | its body shrunk just enough to fit, when it overflows, down to 60% of its size: its text, and everything inside by the same factor (what is in em, the headings, the gaps, an `Agenda`, a layout's own sizes, an `Icon` given a size); a warning when even that does not fit ([When it does not fit](../guide/composition.md#when-it-does-not-fit)) |
-| `.scale-90`, `.scale-80`, `.scale-70` | its body at 90, 80, 70%, everything in it as `.fit` shrinks it (the title stays) |
+A `Slide` itself takes no class: where its content sits, its footer, its fit and its scale are its
+props (`align`, `footer`, `fit`, `scale`: [Slide](#slide)).
 
 `.bar` inside a `cover` slide draws the accent bar (the cover's own class).
 
@@ -405,8 +401,8 @@ Slide(layout="split")
   style sets them, never inherited (columns inside columns start equal again). Write whole `fr`:
   `fr` that add up to less than 1 fill only that part (`.3fr .2fr` fills half the width).
 - Sizes, colours, the marker and `.upper` are `!important`: they win over what a layout or a
-  theme sets on the same element (`p.accent` in a block of `grid`, whose text is muted, is the
-  accent) and over an inline `style="color: …"` on it; children get them by inheritance, so a
+  theme sets on the same element (`p.accent` straight on a `section`, whose text is in its own
+  colour, is the accent) and over an inline `style="color: …"` on it; children get them by inheritance, so a
   child's own colour still shows. So a `.scale-*` sets its element's size from the one it
   inherits, whatever a layout gave that element: put it on the block, not on text a layout sizes
   (a block of `grid`'s `p` is a caption, `.75em`; `.scale-80` on it would be `.8em`). A theme restyles them through their tokens (`--ar-accent`,
@@ -500,9 +496,11 @@ Slide
 ## Agenda
 
 The talk's agenda, inside a `Slide` of any layout (typically the default one): an `ol`
-(`.ar-agenda`) of the titles of the deck's `section` slides, in their order, kept up to date by
-the deck (a section added, moved or renamed is in it), in big rows numbered in the accent. No
-slot.
+(`.ar-agenda`) of the titles of the deck's section slides, those of `kind="section"` whatever
+their layout ([The kind of a slide](../guide/slides-and-layouts.md#the-kind-of-a-slide)), in their order,
+kept up to date by the deck (a section added, moved or renamed is in it), in big rows numbered in
+the accent. A slide that only wears the `section` layout (`layout="section"`, no kind) is not in
+it. No slot.
 
 | Prop | Type | Default | |
 |---|---|---|---|
@@ -535,9 +533,9 @@ is current, none is done, every one is upcoming. With `:highlight="false"`, an i
   `.layout-section` there, in the section's text colour (`[data-theme="x"] .layout-section {
   --ar-agenda-current-color: currentColor; … }`: [Agenda tokens](theme-tokens.md#agenda)), or on
   one slide in its `style`.
-- Its size is a token (a part of `--ar-title`), not the body's text; `Slide.fit` and the scales
+- Its size is a token (a part of `--ar-title`), not the body's text; `Slide(fit)` and the scales
   shrink it all the same, with the rest of the body: an agenda too long for its slide fits with
-  `Slide.fit`, down to 60%. A size you give it (`--ar-agenda-size`: px, `em`, the slide's text,
+  `Slide(fit)`, down to 60%. A size you give it (`--ar-agenda-size`: px, `em`, the slide's text,
   or from the title's tokens, `calc(var(--ar-title) * .5)`) shrinks with them too. It is read
   from the slide, at full size: set it in a theme, at `:root` or on the `Slide`
   (`Slide(style="--ar-agenda-size: 48px")`); on the `Agenda` itself, or on a block inside the
@@ -557,9 +555,9 @@ is current, none is done, every one is upcoming. With `:highlight="false"`, an i
 Slide
   h2 Agenda
   Agenda                         //- before the first section: every part upcoming
-Slide(layout="section")
+Slide(kind="section")
   h1 Why a framework
-Slide(layout="section")
+Slide(kind="section")
   h1 How it works
 Slide
   h2 Where we are
@@ -567,7 +565,7 @@ Slide
 Slide
   h2 Coming up
   Agenda(current="What comes next")
-Slide(layout="section")
+Slide(kind="section")
   h1 What comes next
 ```
 
@@ -590,7 +588,7 @@ not one further in), an `Icon` first in it in its accent, or its tone. It is a s
 above the slide by default, a shadow under it ([Elevation](#utility-classes)), and drawn the same
 on any slide, a `section` included (its fill translucent, a tint of what is under it). Its box is
 the look, so `!important` as the classes' sizes and colours are: its padding, edge, fill, corners
-and shadow win over a layout's rules for its blocks (grid's padding and `cards`, split's divider),
+and shadow win over a layout's rules for its blocks (grid's padding, split's divider),
 and it has no side margin; change them through its tokens (`Card(style="--ar-card-pad: .6em")`).
 The heading and the text of a side of `split` or a block of `grid` stay the layout's. Its class
 and its style are its root's (a `div`): a placement class (`Card.row`, `Card.center`), a modifier
@@ -599,7 +597,7 @@ card's. In development it warns about a `tone` or a `look` it does not know, and
 none, soft.
 
 What is rounded inside a card (a card, a `Callout`, a table) takes the corners left inside it, the
-card's less its padding (inside a `Callout` or a panel of `compare`, the same) (never less than
+card's less its padding (inside a `Callout`, the same) (never less than
 half of them), so that the two run alike.
 
 ```pug
@@ -753,7 +751,7 @@ semantics: an `ol`, an `li` per item. Guide:
 
 | Prop | Type | Default | |
 |---|---|---|---|
-| `direction` | `vertical` or `horizontal` | `vertical` | `vertical`: the items down the block, a dot beside each label, the text from the start; in a centred block (`Slide.center`, `.center`) the list is centred, its text still from the start. `horizontal`: across the block, a column per item, of equal width, the dots on one line, each label and text centred under its dot (3 to 6 items, 7 short ones at most). Another value warns in development and is drawn vertical |
+| `direction` | `vertical` or `horizontal` | `vertical` | `vertical`: the items down the block, a dot beside each label, the text from the start; in a centred block (`Slide(align="center")`, `.center`) the list is centred, its text still from the start. `horizontal`: across the block, a column per item, of equal width, the dots on one line, each label and text centred under its dot (3 to 6 items, 7 short ones at most). Another value warns in development and is drawn vertical |
 | `current` | Number, a number in a String, or `false` | none | where the timeline stands ([Which item is current](#which-item-is-current)): the place of the current item, 1-based (`current="2"`, `:current="2"`, `:current="step"`); `false` (`:current="false"` or `current="false"`) none current, the items shown done. Unset: automatic when its items carry `v-step`. Any other value warns in development and counts as unset |
 
 ### TimelineItem
@@ -789,7 +787,7 @@ Timeline(direction="horizontal" current="2")
 | (none) | every dot filled, on a faint line (`--ar-timeline-line`) |
 
 - Its sizes are in `em` of its text: `.text-sm` or `.text-lg` on it make the whole of it smaller or
-  larger, and `Slide.fit` and the scales shrink it with the rest of the body. Its look is
+  larger, and `Slide(fit)` and the scales shrink it with the rest of the body. Its look is
   `--ar-timeline-*`, a colour, an opacity and a weight per state among them
   ([Timelines and processes](theme-tokens.md#timelines-and-processes)), set in a theme, on a
   slide, on the `Timeline` or on one item.
@@ -978,14 +976,14 @@ so their figures, their labels and their captions still line up, and each delta 
 row (a Stat beside one whose delta is `top-end` keeps that room above its figure, level with it).
 
 ```pug
-Slide.middle
+Slide(align="start")
   h2 Q3 in numbers
   .cols-3
     Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down") vs Q2
     Stat(value="€1.2M" label="Revenue" delta="+12%" v-step="2") Finance, Q3 report
     Stat(value="98.6%" label="Uptime" delta="0.0 pt" trend="flat" v-step="3") Status page
 
-Slide.center
+Slide(align="center")
   h2 Since the move to the platform
   Stat.text-lg(value="3×" label="faster from merge to production" style="--ar-stat-size: 4.4em")
 
@@ -1000,7 +998,7 @@ Slide(style="--ar-stat-delta-place: top-end")
 - Every size in it is in `em`, of its own text (the text of the block it is in): it is one piece.
   A `.text-sm`, `.text-lg` or `.text-xl` on it makes all of it smaller or larger; `--ar-stat-size`
   in its `style` makes the figure alone larger (a hero figure, above), `--ar-stat-delta-size` the
-  delta alone (`1.2`: a fifth larger than the label). `Slide.fit` and the scales shrink it with
+  delta alone (`1.2`: a fifth larger than the label). `Slide(fit)` and the scales shrink it with
   the rest of what they are on.
 - Stats side by side share their rows (CSS subgrid): in `.cols`, `.cols-2`, `.cols-3` and
   `.cols-4` (a Stat, or a block that holds a Stat alone, a `Card` or a `StatCard`), and in the
@@ -1012,13 +1010,13 @@ Slide(style="--ar-stat-delta-place: top-end")
   that is not a Stat (a card of text) spans the same six rows; when it is taller, the last row
   grows, and the Stat's parts stay together at its top. The `grid` layout's
   blocks do not share them, nor a `.row`, which centres its children top to bottom: use `.cols`.
-  Alone in the body of a `Slide.center`, it is as wide as its content, in the middle.
+  Alone in the body of a `Slide(align="center")`, it is as wide as its content, in the middle.
 - A figure is one line. One with no space in it (`"€14.3M"`) cannot wrap: wider than its column,
   it is cut at the column's edge, and the overflow warning says so; one with a space
   (`"1 234 567"`) would wrap, and the layout lint says so (`[arao] layout: … wraps onto 2 lines`).
   Three in a row hold figures of six characters (`"€12.4M"`, `"99.95%"`), four (`.cols-4`) of
   five (`"98.6%"`, `"€1.2M"`); four `StatCard`s leave less room: `.cols-4.text-sm` makes the four
-  a size smaller, and they hold five again. Longer: `Slide.fit`, a unit (`value="12.4" unit="M"`),
+  a size smaller, and they hold five again. Longer: `Slide(fit)`, a unit (`value="12.4" unit="M"`),
   or fewer columns.
 - The mark is decorative (`aria-hidden`, no text in the PDF): the delta's sign says the trend.
   In development, a `trend` whose delta has no sign, or one that contradicts its sign (`up` or
@@ -1032,12 +1030,11 @@ Slide(style="--ar-stat-delta-place: top-end")
   listener should hear as a word (`users`, `days`) reads better in the label.
 - It is drawn the same on any slide: on a `section` whose background is the accent, its green or
   red may not read; set `--ar-stat-good` and `--ar-stat-bad` for `.layout-section` there (the
-  sign and the mark still say which way it went). Over a picture (`overlay`), the green and the
-  red are mixed with the light text colour, and read on the scrim.
+  sign and the mark still say which way it went).
 - Its parts are `div`s, never a heading: a Stat never names its slide (start the slide with its
   `h2`), and a layout's rule for the paragraphs of its blocks (a block of `grid`'s `p`) does not
-  restyle it. Not for the `statement` layout (superseded by [`Statement`](#statement)), which sets
-  its first block as the statement: there, write the figure as the slide's title.
+  restyle it. A figure that is the whole slide, with a line under it, is a
+  [`Statement`](#statement).
 - No count-up, no animation: `v-step` on it reveals it like any block (`Stat(v-step="2")`).
 - Its tokens: [Stat](theme-tokens.md#stat).
 
@@ -1072,7 +1069,7 @@ Slide
 
 - Side by side, in columns or in a [`Compare`](#compare), its Stat shares its rows with its neighbours' (above),
   and every card is as tall as its neighbours.
-- Straight in the body of a `Slide.center`, it is as wide as its content, in the middle.
+- Straight in the body of a `Slide(align="center")`, it is as wide as its content, in the middle.
 - Its tokens: `--ar-stat-card-pad` ([Stat](theme-tokens.md#stat)) and a card's
   ([Cards and badges](theme-tokens.md#cards-and-badges)).
 
@@ -1137,15 +1134,15 @@ Compare(marker="vs")
 - A screen reader reads the options in order, and the marker's sign before the option it stands
   beside ("vs"; the drawn arrow has no text).
 - It is drawn left to right, the marker and the line on an option's left edge. Its sizes are in
-  `em` of its text and from the theme's tokens: `Slide.fit` and the scales shrink it whole. The
-  same on any slide; `Slide.middle` centres it under the title.
+  `em` of its text and from the theme's tokens: `Slide(fit)` and the scales shrink it whole. The
+  same on any slide; `Slide(align="start")` centres it under the title.
 
 ## Callout
 
 A boxed note that stands out from the body: a tip, a warning, the point to remember, a decision.
 A block, in any slide: after a list in the body, inside a side of `split` or a block of `grid`
 (or as one), in columns (`.cols`, `.cols-3`), in a card, alone in a centred slide
-(`Slide.center`: as wide as its text, in the middle). Its content is the default slot: a
+(`Slide(align="center")`: as wide as its text, in the middle). Its content is the default slot: a
 sentence, paragraphs, a list, a `Snippet`.
 
 | Prop | Type | Default | |
@@ -1180,7 +1177,7 @@ Slide
     li Twelve teams, twelve ways to deploy
     li Onboarding took three weeks
   Callout(type="important" title="Takeaway" v-step="2") One starter, one version, one way to ship.
-Slide.center
+Slide(align="center")
   h2 The decision
   Callout(type="important" title="Decision") We move to Postgres in Q3.
 Slide
@@ -1213,7 +1210,7 @@ Slide
   picture its colours are the theme's and its tint translucent, a tint of what is under it (set
   its colours for `.layout-section` where they should read on the section's background).
 - **Its size** is its text's: everything in it is in `em` (its icon is 1.1em wide and a line
-  tall), so `Slide.fit` and the scales shrink it with the rest, and a `.text-*` class on it (or on
+  tall), so `Slide(fit)` and the scales shrink it with the rest, and a `.text-*` class on it (or on
   columns of them) makes it smaller or larger.
 - **In a layout.** Its box (padding, corners, fill, shadow) is its own, whatever the layout does
   to its blocks: as a block of `grid` or a side of `split` it keeps its look, and is as tall as
@@ -1229,7 +1226,7 @@ Slide
   inside the `Callout` the same way.
 - **A `Snippet` in it** takes its natural height and the callout's width, its code at the theme's
   size, smaller when its longest line would not fit (`fit` makes the window hug the code). In
-  `Slide.center`, where a `Callout` is as wide as its text, one with a `Snippet` in it takes the
+  `Slide(align="center")`, where a `Callout` is as wide as its text, one with a `Snippet` in it takes the
   body's width instead (a `Snippet` has no width of its own to give it), the window in the middle
   of it, up to `--ar-code-width`.
 - `v-step` reveals it like any element, `v-step.collapse` too.
@@ -1254,7 +1251,7 @@ Its default slot is the quote's words (a sentence, or a `p` or two).
 | `mark` | String | `“` | the decorative mark over its first line, in the accent (`mark="«"`); `none`, or empty, for none |
 
 ```pug
-Slide.center
+Slide(align="center")
   Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
 ```
 
@@ -1263,7 +1260,7 @@ Slide.center
   alone.
 - Its alignment is the block's it is in: centred in a centred slide, at the start elsewhere (a
   side of `split`). The quote is at most 24 `em` of its own text wide.
-- Its size is a part of the title's token: `Slide.fit` and the scales shrink it as they shrink the
+- Its size is a part of the title's token: `Slide(fit)` and the scales shrink it as they shrink the
   title. Its tokens: [Quote, Statement, Caption](theme-tokens.md#quote-statement-caption).
 
 ## Statement
@@ -1280,7 +1277,7 @@ Its default slot is what explains it, under it: a few words, or a `p` or two; no
 alone.
 
 ```pug
-Slide.center
+Slide(align="center")
   Statement(value="90 %") of our releases ship on a Friday
 ```
 
@@ -1288,7 +1285,7 @@ Slide.center
   slide's name in the jump menu is its first heading: an `h2` over it, or a visually hidden one
   (`h2.visually-hidden Releases`).
 - Its alignment is the block's it is in, as a Quote's. Its size is a part of the title's token
-  (1.5x `--ar-title`): `Slide.fit` and the scales shrink it as they shrink the title.
+  (1.5x `--ar-title`): `Slide(fit)` and the scales shrink it as they shrink the title.
 - A figure with its label, its change or its source is a [`Stat`](#stat).
 - Its tokens: [Quote, Statement, Caption](theme-tokens.md#quote-statement-caption).
 

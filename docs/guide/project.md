@@ -19,8 +19,8 @@ src/
   snippets/         code files shown by Snippet(file="…"), by name (subfolders allowed)
   images/           pictures used by Img(file="…") and Background(src="…"), by name (subfolders allowed)
   themes/           the project's themes, if any: CSS files, each [data-theme="<name>"] a theme
-  layouts/          the project's layouts, if any: one CSS file per layout, quote.css for
-                    Slide(layout="quote"), starting with its doc block (npx arao layouts)
+  layouts/          the project's layouts, if any: one CSS file per layout, epigraph.css for
+                    Slide(layout="epigraph"), starting with its doc block (npx arao layouts)
   arao-layouts.d.ts written by the plugin once there are layouts: their names, parameters,
                     zones and docs, for the editor and vue-tsc (do not edit; commit it)
 ```
@@ -59,7 +59,8 @@ Any other option, or a value that is none of these, warns in the console and is 
 ## The list of decks
 
 At `/` the app lists the decks: a card per deck, in alphabetical order, with the deck's cover
-(its first slide at step 1, in the first theme of its list: [Themes](themes.md)) drawn live and
+(its first slide of kind `cover`, else its first slide, at step 1, in the first theme of its list:
+[Themes](themes.md)) drawn live and
 small in it, its title and its path.
 
 - The title is the file name in words (`my-talk` → "My talk", `MyTalk` → "My Talk"), there from

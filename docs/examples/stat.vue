@@ -1,6 +1,6 @@
 <template lang="pug">
 Deck
-  Slide.middle
+  Slide(align="start")
     h2 Q3 in numbers
     .cols-3
       Stat(value="120" unit="ms" label="p95 latency, checkout" delta="−42 ms" good="down") vs Q2, at the edge
