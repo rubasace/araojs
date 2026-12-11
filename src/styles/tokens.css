@@ -69,9 +69,18 @@
                                         .45x (the cover's and the section's title: layouts/) */
   --ar-radius: 4px;                  /* the theme's corner radius: the steps every component reads
                                         are made of it (--ar-radius-sm, -md, -lg: below) */
-  --ar-radius-pill: 999px;           /* the step of what is always round, whatever its size (a
-                                        theme may square it: terminal) */
+  --ar-radius-pill: 999px;           /* the step of what is always round, whatever its size: a
+                                        badge, a badge's dot, a rule's ends (a theme may square
+                                        them: terminal) */
   /* --ar-radius-sm, --ar-radius-md, --ar-radius-lg: below (their defaults are --ar-radius's) */
+  --ar-success: color-mix(in oklab, #1f7a4d 68%, currentColor);
+                                     /* good news (a success badge): a green mixed with the text
+                                        colour, so it is dark on a light slide and light on a dark
+                                        one */
+  --ar-warning: color-mix(in oklab, #b86e00 68%, currentColor);
+                                     /* a caution (a warning badge): an amber, mixed the same way */
+  --ar-danger: color-mix(in oklab, #c0282d 68%, currentColor);
+                                     /* bad news (a danger badge): a red, mixed the same way */
   --ar-placeholder: currentColor;    /* the missing picture or icon box (the text colour where drawn) */
 
   /* ---- the slide: spacing ---- */
@@ -143,22 +152,60 @@
   --ar-code-duration: .3s;           /* lines and words dimming and lighting up */
   /* --ar-code-hl, --ar-code-hl-bg: below */
 
-  /* ---- elevation (utilities.css: .elevated) ---- */
-  --ar-elevation: on;                /* off: .elevated raises nothing inside where it is set (a
-                                        theme, the project's :root, a slide, a block around it; read
-                                        on the element's parent, so not on the element itself): no
-                                        sheet, no shadow, each element as it is without it */
+  /* ---- elevation and rules (utilities.css: .card, .elevated; .rule, .rule-top, .rule-right,
+     .rule-bottom, .rule-left) ---- */
+  --ar-elevation: on;                /* off: a card, and .elevated, raise nothing inside where it is
+                                        set (a theme, the project's :root, a slide, a block around
+                                        it; read on the element's parent, so not on the element
+                                        itself): no sheet, no shadow, each element as it is without
+                                        it */
   --ar-elevated-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 16px 22px -16px rgba(0, 0, 0, .4);
                                      /* .elevated's shadow: below it, hardly to its sides (a blur
                                         little more than the spread it is pulled in by), so that a
                                         box around it that clips its sides (a column, a side of
                                         split) cuts nothing that shows */
-  /* --ar-elevated-surface: below */
+  --ar-rule-width: .22em;            /* a rule's thickness (em: of the text of what it is on) */
+  --ar-rule-look: band;              /* how a rule is drawn: band, the whole side, its ends cut by
+                                        the rounded corners; capsule, a rounded bar inset from the
+                                        corners; short, a short rounded bar at the side's start */
+  --ar-rule-side: left;              /* the side of a .rule that names none: top | right | bottom |
+                                        left (a rule-top, rule-right… class names its own) */
+  /* --ar-elevated-surface, --ar-rule-color: below */
 
   /* ---- addons ---- */
   --ar-progress-height: 8px;         /* ProgressBar */
   --ar-progress-duration: .35s;
   --ar-slide-number-size: 24px;      /* SlideNumber */
+
+  /* ---- cards and badges (utilities.css: .card, .badge) ---- */
+  --ar-card-pad: .9em;               /* a card's padding, a length: at its top and bottom; at its
+                                        sides .1em more (em: of its text, so fit and the scales
+                                        shrink it with the rest). One length, so that what is
+                                        inside takes the corners left inside it (--_ar-radius-in,
+                                        below) */
+  --ar-card-bg: color-mix(in srgb, currentColor 6%, transparent);
+                                     /* a card's fill (.card, .card.flat): its text colour, faint,
+                                        so it reads on any background, a section's too */
+  --ar-card-border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
+                                     /* .card.outlined's edge, a CSS border */
+  /* --ar-card-radius, --ar-card-accent, --ar-card-accent-bg, --ar-card-accent-border: below */
+  --ar-badge-size: .65em;            /* a badge's text (em: of the text around it, a heading's in
+                                        a heading) */
+  --ar-badge-pad: .4em .7em;         /* its padding around its words, from the top of their
+                                        capitals to their baseline: the same above and below
+                                        keeps them in the middle (em: of its own text) */
+  --ar-badge-tint: 14%;              /* how much of its tone fills a soft badge (the default style) */
+  --ar-badge-pin-x: .5;              /* a pinned badge (.badge.pin, first in a card) across the
+                                        card's edge: 0 at its content's start, .5 in the middle, 1
+                                        at its end (a fraction) */
+  --ar-badge-pin-y: 0;               /* and down: 0 on its top edge, 1 on its bottom one (past
+                                        them, outside or inside it) */
+  --ar-badge-pin-dx: 0em;            /* a nudge across and down, a length (em: of the badge) */
+  --ar-badge-pin-dy: 0em;
+  --ar-badge-pin-shadow: 0 1px 2px rgba(0, 0, 0, .14), 0 4px 10px -4px rgba(0, 0, 0, .35);
+                                     /* its lift above the card, a CSS box-shadow (none: flat;
+                                        --ar-elevation: off lays it flat too) */
+  /* --ar-badge-radius, --ar-badge-accent, --ar-badge-accent-color: below */
 
   /* ---- the deck's own interface, outside the canvas, in window px ---- */
   --ar-ui-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -266,16 +313,19 @@
 }
 
 /* the slide's colours as the theme has them, for what shows them inside a layout that changes
-   them (an elevated table, utilities.css: a sheet of the theme's own colours on a section's accent
-   or over an overlay's picture). Declared on the element that wears the theme (the audience's
+   them (a card, an elevated table, utilities.css: a sheet of the theme's own colours on a section's
+   accent or over an overlay's picture). Declared on the element that wears the theme (the audience's
    viewport, each Stage, the export's book, a thumbnail), they are resolved there, with the
    theme's rules and the project's :root ones over the defaults, and nothing inside it changes
-   them (a layout's --ar-muted, a slide's style); at the root too, for what sits in no theme.
-   Unlike --_ar-root-* above, which skip the theme */
+   them (a layout's --ar-muted, a section's accents for cards and badges, a slide's style); at
+   the root too, for what sits in no theme. Unlike --_ar-root-* above, which skip the theme */
 :where(:root, [data-theme]) {
   --_ar-theme-bg: var(--ar-bg);
   --_ar-theme-fg: var(--ar-fg);
   --_ar-theme-muted: var(--ar-muted);
+  --_ar-theme-card-accent: var(--ar-card-accent, var(--ar-accent));
+  --_ar-theme-badge-accent: var(--ar-badge-accent, var(--ar-accent));
+  --_ar-theme-badge-accent-color: var(--ar-badge-accent-color, var(--ar-accent-fg));
 }
 
 /* Defaults that are other tokens, resolved on every element (see above). Each line: the private
@@ -315,27 +365,56 @@
      multiple of its own (a theme sets --ar-radius, and a step where its look asks):
        --ar-radius-sm   half of it: the marker behind .highlight text
        --ar-radius-md   --ar-radius itself: Img rounded, the missing picture, grid's cards
-       --ar-radius-lg   twice it: a table
-     (--ar-radius-pill, what is always round, is at the root: its default is no other token.)
-     Corners inside corners: a surface that holds others gives its children the corners left
-     inside it as --_ar-radius-in (not declared here: declared on every element, it would reach
-     no further than the children); what is rounded inside it (a table) takes the smaller of its
-     own corners and those, so that the two run alike, the inner a padding inside the outer */
+       --ar-radius-lg   twice it: a card, a table
+     (--ar-radius-pill, what is always round, a badge too, is at the root: its default is no
+     other token.)
+     Corners inside corners: a surface (a card) gives what is inside it the corners left inside
+     it: its corners less its padding, never less than half its corners (a step down: a card's
+     large step gives the middle one), worked out on it (in its em) and set on its children as
+     --_ar-radius-in, which their content inherits (utilities.css, Cards). Not declared here:
+     declared on every element, it would reach no further than the children. What is rounded
+     inside a surface (a card, a table) takes the smaller of its own corners and those, so that
+     the two run alike, the inner a padding inside the outer. Not what is round (a badge, the
+     pill step): a capsule stays a capsule wherever it is */
   --_ar-radius-sm: var(--ar-radius-sm, calc(var(--ar-radius) * .5));
   --_ar-radius-md: var(--ar-radius-md, var(--ar-radius));
   --_ar-radius-lg: var(--ar-radius-lg, calc(var(--ar-radius) * 2));
-  /* elevation (utilities.css): --ar-elevated-surface, .elevated's sheet, under the element's own
-     look: none on a slide in the theme's colours, so that what is raised keeps the colour it has
-     without it (a table its bands over the slide, a gradient or a picture as they show through
-     it); the theme's background (--_ar-theme-bg) on a section and over an overlay's picture
-     (their layouts set it), which change the colours around it, the element keeping the theme's */
+  /* elevation and rules (utilities.css):
+       --ar-elevated-surface  the sheet of a card and of .elevated, under the element's own look:
+                              none on a slide in the theme's colours, so that what is raised keeps
+                              the colour it has without it (a card its fill, a table its bands over
+                              the slide, a gradient or a picture as they show through it); the
+                              theme's background (--_ar-theme-bg) on a section and over an
+                              overlay's picture (their layouts set it), which change the colours
+                              around it, the element keeping the theme's
+       --ar-rule-color        a rule's colour: --ar-accent (a card's, its accent; on a section,
+                              its text colour) */
   --_ar-elevated-surface: var(--ar-elevated-surface, transparent);
+  --_ar-rule-color: var(--ar-rule-color, var(--ar-accent));
   --_ar-title-size: var(--ar-title-size, calc(var(--ar-title) * .6));
   --_ar-title-color: var(--ar-title-color, var(--ar-accent));
   --_ar-title-gap: var(--ar-title-gap, calc(var(--_ar-title-size) * .6));
   --_ar-subtitle-size: var(--ar-subtitle-size, calc(var(--ar-title) * .45));
   --_ar-subtitle-color: var(--ar-subtitle-color, var(--ar-muted));
   --_ar-highlight: var(--ar-highlight, color-mix(in srgb, var(--ar-accent) 25%, transparent));
+  /* cards and badges (utilities.css):
+       --ar-card-radius         a card's corners: the large step
+       --ar-card-accent         a card's accent: the Icon first in it, an accent card's heading,
+                                its rule, and the two below: --ar-accent (on a section, its text
+                                colour: layouts/section.css)
+       --ar-card-accent-bg      .card.accent's fill: --ar-card-accent, faint
+       --ar-card-accent-border  its edge, a CSS border: 2px of --ar-card-accent
+       --ar-badge-accent        .badge.accent's tone: --ar-accent (on a section, its text colour)
+       --ar-badge-accent-color  .badge.accent.solid's text, on --ar-badge-accent: --ar-accent-fg
+                                (on a section, its background)
+       --ar-badge-radius        a badge's corners: round, the pill step */
+  --_ar-card-radius: var(--ar-card-radius, var(--_ar-radius-lg));
+  --_ar-card-accent: var(--ar-card-accent, var(--ar-accent));
+  --_ar-card-accent-bg: var(--ar-card-accent-bg, color-mix(in srgb, var(--_ar-card-accent) 12%, transparent));
+  --_ar-card-accent-border: var(--ar-card-accent-border, 2px solid var(--_ar-card-accent));
+  --_ar-badge-accent: var(--ar-badge-accent, var(--ar-accent));
+  --_ar-badge-accent-color: var(--ar-badge-accent-color, var(--ar-accent-fg));
+  --_ar-badge-radius: var(--ar-badge-radius, var(--ar-radius-pill));
 }
 /* docked in the presenter view, the controls sit in no theme, so they have no accent to take:
    their accent defaults to their text colour. On them and inside them (each element resolves

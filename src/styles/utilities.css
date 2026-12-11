@@ -117,49 +117,482 @@
 .ar-slide :is(.ar-body, .ar-zone, .stack) > :is(.top, .middle, .bottom, .center) { flex: 1 1 auto; min-height: 0; }
 
 /**
- * Elevation: a table raised above the slide.
- * `elevated` lifts it: a shadow under it (`--ar-elevated-shadow`). It changes nothing else: the
- * element keeps the colour it has without it (`table.elevated` its bands) and its corners. In a
- * layout that changes the slide's colours (a section's accent, an overlay's picture) it keeps the
- * theme's own (`--ar-bg`, `--ar-fg`, `--ar-muted`), on a sheet of the theme's background
- * (`--ar-elevated-surface`), legible there. What is inside an elevated element is not raised
- * again unless it says. `--ar-elevation: off` (a theme, the project's `:root`, a slide, a block
- * around it) turns it off inside: each element as without it. It is read on the element's parent,
- * so written on the elevated element itself it does nothing: drop the class there instead.
+ * Cards: a surface for one block, padded and rounded, on a fill, an edge or a shadow.
+ * A `card` holds what one block says: a feature, a plan, a person, a figure. It goes where a block
+ * goes: straight in columns (`cols`, `cols-3`: as tall as its row), in a `stack` or a `row`, as a
+ * side of split, as a block of grid, in a zone. Its content is a column (`grow` on a child fills
+ * the rest; `middle`, `bottom`, `center` on the card place it), its first heading straight in it
+ * is the card's (bold, a size up from its text, in its text colour; in a `row`, the first in the
+ * text beside the icon), an `Icon` first in it is in the accent (give it a `size`), or beside the
+ * text in a `row`. One look, `flat` unless `outlined` says, raised above the slide by default (a
+ * shadow under it, its look as it is: Elevation, below; `--ar-elevation: off` around it lays it
+ * flat), and the modifiers with either: a rule (Rules, below) draws a bar on a side, `accent` marks
+ * the one that stands out (the recommended plan). Every look is a `--ar-card-*` token, so a theme restyles it; its padding is in em, so `Slide.fit` and the
+ * scales shrink it with the text (its edge, corners and shadow stay as the theme sets them). Its
+ * corners are the theme's large step (`--ar-radius-lg`); what is rounded inside it (a card, a
+ * table) takes the corners left inside it, the card's less its padding, so that the two run
+ * alike. On
+ * a `section`, whose background is the accent, its accent is the section's text colour. It keeps
+ * its own box wherever it is (set it through its tokens: `style="--ar-card-pad: .6em"`): a
+ * layout's padding, background or divider for its blocks gives way to it (grid's `cards`,
+ * split's `divider`), but its heading there is the layout's (a side's; in grid, its text too).
  * @example
- * table.elevated
- *   thead
- *     tr
- *       th Plan
- *       th Price
- *   tbody
- *     tr
- *       td Starter
- *       td €9
+ * .cols-3
+ *   .card
+ *     Icon(name="lucide:rocket" size="64")
+ *     h3 Starter
+ *     p One deck, a PDF
+ *   .card.accent(v-step="2")
+ *     span.badge.accent Recommended
+ *     h3 Team
+ *     p Every deck, one theme
+ *   .card.outlined(v-step="3")
+ *     h3 Enterprise
+ *     p Your own theme
+ * @example
+ * .card.row
+ *   Icon.accent(name="lucide:users" size="96")
+ *   .grow
+ *     h3 Ana Ruiz
+ *     p.muted Platform lead
+ * @class card      a surface for one block: padded (`--ar-card-pad`), rounded (`--ar-card-radius`),
+ *                  raised (Elevation), flat unless a variant says; its content a column, its first
+ *                  heading its own
+ * @class flat      on a card: a faint fill of its text colour (`--ar-card-bg`), no edge: the look
+ *                  of a card with no variant, kept whatever the default becomes
+ * @class outlined  on a card: an edge (`--ar-card-border`), no fill
+ * @class accent    on a card: the one that stands out: an edge in the card's accent
+ *                  (`--ar-card-accent-border`, `--ar-card-accent`) and its heading in it, on a flat
+ *                  card a fill of it too (`--ar-card-accent-bg`; an outlined one stays unfilled);
+ *                  its text keeps its colour
+ */
+/* its box: padding, corners, fill, edge and shadow, the look (so !important: over a layout's rules
+   for its own blocks, grid's padding and cards, split's divider and the room that takes on a
+   right-hand side, so no side margin either), from what its variant puts in --_ar-card-fill,
+   and -edge, over the sheet and under the shadow it is raised with (--_ar-sheet, --_ar-lift:
+   Elevation, below): flat unless one says. Every card has the outlined one's edge (or the
+   accent's), unseen on a flat one: its room kept, so that the content of every card sits alike,
+   side by side. Positioned: a rule (Rules, below) is drawn in it. Its padding is one length, at
+   its top and bottom, .1em more at its sides. Its corners (--_ar-card-corner) are its own
+   (--_ar-card-radius, the large step), or the corners left inside the surface it is in where
+   those are smaller (--_ar-radius-in: Corners inside corners, below) */
+.ar-slide .card {
+  --_ar-card-corner: min(var(--_ar-card-radius), var(--_ar-radius-in, var(--_ar-card-radius)));
+  --_ar-card-fill: var(--ar-card-bg);
+  --_ar-card-edge: var(--ar-card-border);
+  --_ar-rule: var(--_ar-card-accent);
+  --_ar-rule-radius: var(--_ar-card-corner);
+  --_ar-rule-edge: 2px;
+  --_ar-rule-from: var(--ar-card-pad); --_ar-rule-start: calc(var(--ar-card-pad) + .1em);
+  position: relative;
+  box-sizing: border-box; min-width: 0;
+  margin-inline: 0 !important;
+  padding: var(--ar-card-pad) calc(var(--ar-card-pad) + .1em) !important;
+  border: var(--_ar-card-edge) !important;
+  border-radius: var(--_ar-card-corner) !important;
+  background: linear-gradient(var(--_ar-card-fill), var(--_ar-card-fill)) var(--_ar-sheet, transparent) !important;
+  box-shadow: var(--_ar-lift, none) !important;
+}
+/* Corners inside corners: a card gives what is inside it the corners left inside it, its corners
+   less its padding (never less than half its corners, a step down, however wide its padding:
+   tokens.css),
+   worked out on it, in its em (registered: a length, inherited as one), and set on its children
+   as --_ar-radius-in, which their content inherits: a card or a table inside takes the smaller of
+   its own corners and those (what is round, a badge, stays round). Its corners as they are, so a
+   third level follows the second (a card in a card in a card). A card straight in a card would read its own (its
+   children's --_ar-radius-in is its own --_ar-card-inner, which it declares too) and loop: it
+   takes the one around it from --_ar-card-inner-up, which it inherits instead of declaring */
+@property --_ar-card-inner { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.ar-slide .card {
+  --_ar-card-inner: max(var(--_ar-card-corner) - var(--ar-card-pad), var(--_ar-card-corner) * .5);
+  --_ar-card-inner-up: var(--_ar-card-inner);
+}
+.ar-slide .card > * { --_ar-radius-in: var(--_ar-card-inner); }
+.ar-slide .card > .card { --_ar-card-inner-up: inherit; --_ar-radius-in: var(--_ar-card-inner-up); }
+.ar-slide .card:not(.outlined, .accent) { border-color: transparent !important; }
+/* its content: a column, as a side of split or a zone is; zero specificity, so a placement class
+   on it (.row, .cols-2, .stack) or a layout's rule for its blocks says otherwise */
+:where(.ar-slide .card) { display: flex; flex-direction: column; }
+/* its padding is the room around its content: the first and last children's own margins go */
+.ar-slide .card > :first-child { margin-top: 0; }
+.ar-slide .card > :last-child { margin-bottom: 0; }
+/* a pinned badge first in it is out of its flow (Badges, below): what follows it is first */
+.ar-slide .card > .badge.pin:first-child + * { margin-top: 0; }
+/* its heading: the first heading straight in it (after a badge or an Icon), whatever its tag, or,
+   where its content is a row (an icon beside the text: the card itself, or the first .row in it),
+   the first heading in the row's text; never one further in (a column's in it, a card's in it).
+   As specific as grid's rule for a block's h3 (what finds the row adds nothing), which comes later
+   and wins there (a card in grid has grid's heading, which steps down as blocks grow in number),
+   and less than split's for a side's heading (a card that is a side has the side's). Its margin
+   no more specific than a heading's own (.ar-slide h2), so that a stack or a row drops it */
+.ar-slide .card > :nth-child(1 of h1, h2, h3, h4, h5, h6),
+.ar-slide .card:where(.row) > * > :nth-child(1 of h1, h2, h3, h4, h5, h6),
+.ar-slide .card > :where(:nth-child(1 of .row)) > * > :nth-child(1 of h1, h2, h3, h4, h5, h6) {
+  font-size: 1.15em; line-height: 1.2; color: inherit;
+}
+:where(.ar-slide .card > *, .ar-slide .card.row > * > *, .ar-slide .card > :nth-child(1 of .row) > * > *):nth-child(1 of h1, h2, h3, h4, h5, h6) {
+  margin: 0 0 .35em;
+}
+/* an Icon first in it: in the card's accent (--ar-card-accent; its size its own), a little apart
+   from what follows: its margin of zero specificity, so that in a card that is a row (beside the
+   text) or a stack, their rule for their children drops it */
+.ar-slide .card > .ar-icon:first-child { color: var(--_ar-card-accent); }
+:where(.ar-slide .card > .ar-icon:first-child) { margin-bottom: .4em; }
+/* the looks, then accent over them (later, as specific: it wins). Raised, a card keeps its
+   look (its fill over the sheet, which is the slide's colour: Elevation, below). An accent card
+   keeps its text's colour (.accent on any other element is text in the accent), its heading in
+   the card's accent */
+.ar-slide .card.flat { --_ar-card-fill: var(--ar-card-bg); }
+.ar-slide .card.outlined { --_ar-card-fill: transparent; }
+.ar-slide .card.accent {
+  --_ar-card-fill: var(--_ar-card-accent-bg); --_ar-card-edge: var(--_ar-card-accent-border);
+  color: inherit !important;
+}
+.ar-slide .card.outlined.accent { --_ar-card-fill: transparent; }
+.ar-slide .card.accent > :nth-child(1 of h1, h2, h3, h4, h5, h6),
+.ar-slide .card.accent:where(.row) > * > :nth-child(1 of h1, h2, h3, h4, h5, h6),
+.ar-slide .card.accent > :where(:nth-child(1 of .row)) > * > :nth-child(1 of h1, h2, h3, h4, h5, h6) {
+  color: var(--_ar-card-accent);
+}
+
+/**
+ * Badges: a small label on a pill, inline in a heading, in text, in a table's cell or on a card.
+ * A `badge` is a word or two (New, Beta, Recommended, a status), smaller than the text around it
+ * (`--ar-badge-size`, of a heading's size in a heading) and bold. Two choices, apart: its tone,
+ * what it means (`neutral` unless a class says: `accent`, `success`, `warning`, `danger`: the
+ * theme's `--ar-badge-accent`, `--ar-success`, `--ar-warning`, `--ar-danger`), and its style, how
+ * loud it is (`soft` unless a class says: a tint of its tone, its words in it; `solid`, on its
+ * tone; `outlined`, an edge in it). `dot` puts a status dot before its words. It is text: read as
+ * written, in the PDF's text too, and part of the heading it is in (so of the slide's name, in the
+ * jump menu); its tone and its dot are colour, so its words say what it is. Straight in a block
+ * that stacks its children (a card, a side of split) it keeps its width, at the start. `upper`
+ * sets it in capitals. It is round, a pill (`--ar-radius-pill`), wherever it is. Its words sit in
+ * the middle of the pill whatever the theme's font: the pill is as tall as their capitals, from
+ * the top of a capital to the baseline, with as much padding above as below (`--ar-badge-pad`);
+ * a descender (p, g, y) hangs into the padding below, as on a printed label. It is flat: no
+ * gradient, no shadow, no lift (but pinned, below). It is meant for one line: where one wraps (too
+ * long for its cell or its card), the layout lint says so (it joins NOWRAP, src/core/lint.ts).
+ * `pin` on a badge first in a `.card` pins it on the card's edge, raised a little (a shadow,
+ * `--ar-badge-pin-shadow`), out of the card's flow: the classic "Most popular" tab. Where on the
+ * edge is the theme's (`--ar-badge-pin-x`, from 0 at the card's content start to 1 at its end;
+ * `--ar-badge-pin-y`, 0 its top edge, 1 its bottom one, past them beyond), or a class on the
+ * badge: `pin-start`, `pin-center`, `pin-end`, `pin-top`, `pin-bottom`; or the tokens in the
+ * card's style (`--ar-badge-pin-dx`, `--ar-badge-pin-dy` nudge it, in em of the badge). It takes
+ * no room in the card: what is in the card stays where it is without it, wherever it is pinned
+ * (on an edge, half of it lies in the card's padding; pinned further in, it covers what is
+ * there). On its edge it is opaque (its tint over the slide's background), whatever it is over.
+ * @example
+ * h2 Release notes #[span.badge.accent.solid New]
+ * p The exporter #[span.badge Beta] writes a page per step.
+ * @example
+ * td: span.badge.success.dot Shipped
+ * @example
+ * .card.accent
+ *   span.badge.accent.pin Most popular
+ *   h3 Team
+ * @class badge     a small pill for a label: smaller, bold text (`--ar-badge-size`) on a tint of
+ *                  its tone (`--ar-badge-tint`), its words in it; neutral and soft unless a class
+ *                  says
+ * @class neutral   on a badge: the tone of its text colour: the tone of a badge with no tone
+ * @class accent    on a badge: the accent's tone (`--ar-badge-accent`; on a section, its text
+ *                  colour)
+ * @class success   on a badge: good news (`--ar-success`)
+ * @class warning   on a badge: a caution (`--ar-warning`)
+ * @class danger    on a badge: bad news (`--ar-danger`)
+ * @class soft      on a badge: a tint of its tone, its words in it: the style of a badge with none
+ * @class solid     on a badge: on its tone, its words in the slide's background (an accent one's,
+ *                  `--ar-badge-accent-color`)
+ * @class outlined  on a badge: an edge in its tone, its words in it, no fill
+ * @class dot       on a badge: a dot in its tone before its words, a status
+ * @class pin       on a badge first in a card: on the card's edge, raised, where the theme says
+ *                  (`--ar-badge-pin-x`, `--ar-badge-pin-y`); it takes no room in the card
+ * @class pin-start   on a pinned badge: at the start of the card's edge (its content's start)
+ * @class pin-center  on a pinned badge: in the middle of the edge
+ * @class pin-end     on a pinned badge: at the end of the edge
+ * @class pin-top     on a pinned badge: on the card's top edge
+ * @class pin-bottom  on a pinned badge: on the card's bottom edge
+ */
+/* a pill: its size, its fill and its colour are the look (!important, as the classes' sizes and
+   colours). Its tone is its colour, worked out against the text around it (a tone mixed with
+   currentColor, --ar-success: dark on a light slide, light on a dark one), so its tint, its edge
+   and its dot are currentColor. A solid one keeps that colour, its fill, and paints its words in
+   another (-webkit-text-fill-color, every browser has it): its colour changed, its tone would be
+   worked out against itself. An edge of one width on every badge, so that all are of one size: a
+   filled one's transparent, an outlined one's its tone; as wide as its words, also where a column
+   would stretch it (a card, a side of split); its corners round, the pill step, inside a surface
+   too (a capsule stays one: Cards, above). Flat: one fill, no image over it, no shadow.
+   Its words in the middle whatever the font: its line trimmed (text-box) to its capitals' height,
+   from their top to the baseline, so the padding, the same above and below, is all there is around
+   them; the font's own room above its capitals and under its baseline, which differs from font to
+   font, is gone. A browser without text-box gets a line as tall as its capitals (the cap unit):
+   the pill of the same size, its words where the font puts them in that line */
+.ar-slide .badge {
+  display: inline-block; width: fit-content; box-sizing: border-box;
+  padding: var(--ar-badge-pad);
+  border: .08em solid transparent; border-radius: var(--_ar-badge-radius);
+  --_ar-badge-fill: color-mix(in srgb, currentColor var(--ar-badge-tint), transparent);
+  background: var(--_ar-badge-fill) !important;
+  font-family: var(--ar-font-sans); font-size: var(--ar-badge-size) !important; font-weight: 600;
+  font-style: normal; line-height: .7; line-height: 1cap; letter-spacing: .02em;
+  text-indent: 0; vertical-align: .12em;
+}
+@supports (text-box: trim-both cap alphabetic) {
+  .ar-slide .badge { line-height: 1; text-box: trim-both cap alphabetic; }
+}
+/* the defaults, named, so that a deck can ask for them whatever the default becomes: the tone of
+   the text around it (.muted, !important, still makes it quieter), and the tint */
+.ar-slide .badge.neutral { color: inherit; }
+.ar-slide .badge.soft { --_ar-badge-fill: color-mix(in srgb, currentColor var(--ar-badge-tint), transparent); }
+.ar-slide .badge.accent { color: var(--_ar-badge-accent) !important; --_ar-badge-on: var(--_ar-badge-accent-color); }
+.ar-slide .badge.success { color: var(--ar-success) !important; }
+.ar-slide .badge.warning { color: var(--ar-warning) !important; }
+.ar-slide .badge.danger { color: var(--ar-danger) !important; }
+.ar-slide .badge.solid { --_ar-badge-fill: currentColor; -webkit-text-fill-color: var(--_ar-badge-on, var(--ar-bg)); }
+.ar-slide .badge.outlined { --_ar-badge-fill: transparent; border-color: currentColor; }
+/* the dot: a disc in its tone (the pill step), in the middle of the pill (its middle half its
+   capitals' height over the baseline, as the pill's: above), before its words (on a solid one, in
+   its words' colour). Drawn, it says nothing: the words say the status */
+.ar-slide .badge.dot::before {
+  content: "";
+  display: inline-block; width: .5em; height: .5em; margin-inline-end: .4em;
+  border-radius: var(--ar-radius-pill); vertical-align: .08em; vertical-align: calc(.5cap - .25em);
+  background: currentColor;
+}
+.ar-slide .badge.solid.dot::before { background: var(--_ar-badge-on, var(--ar-bg)); }
+/* straight in a card, a little apart from what follows it: of zero specificity, as an Icon's, so
+   that in a card that is a row or a stack their rule for their children drops it */
+:where(.ar-slide .card > .badge:not(:last-child)) { margin-bottom: .7em; }
+/* pinned (.pin, first in a card): out of the card's flow, on its edge, and nothing else: the card
+   is laid out as without it (no room kept: what is in it stays where it is, wherever the badge is
+   pinned). Across, from the card's content start (its padding, worked out on the card:
+   --_ar-pin-inset, a length) to its content end, at --ar-badge-pin-x of the way, the badge's own
+   box moved back by as much of its width (0: its start at the content's start; 1: its end at the
+   content's end); down, its middle at --ar-badge-pin-y of the card's height (0: on the top edge;
+   1: on the bottom one), then nudged by --ar-badge-pin-dx and -dy. Its fill over the slide's
+   background, so the edge does not show through a tint; under it its lift,
+   --ar-badge-pin-shadow, drawn by a box of its size behind it (::after, so that the badge's own
+   box keeps no shadow). No style query: CSS
+   maths, fractions. The classes set the tokens on the card (through :has); a style on the card
+   too. The card does not clip: half of the badge lies outside it, and a track's child (a column of
+   cols, a side of split) clips across only (overflow-x: clip, the y axis visible), which WebKit
+   (Safari) turns into a clip on both axes on a box with rounded corners, a card's: the badge cut
+   by the card's edge. Its content no wider than the card in every case but an unbreakable one */
+@property --_ar-pin-inset { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.ar-slide .card:has(> .badge.pin:first-child) { --_ar-pin-inset: calc(var(--ar-card-pad) + .1em); overflow: visible; }
+.ar-slide .card:has(> .badge.pin.pin-start:first-child) { --ar-badge-pin-x: 0; }
+.ar-slide .card:has(> .badge.pin.pin-center:first-child) { --ar-badge-pin-x: .5; }
+.ar-slide .card:has(> .badge.pin.pin-end:first-child) { --ar-badge-pin-x: 1; }
+.ar-slide .card:has(> .badge.pin.pin-top:first-child) { --ar-badge-pin-y: 0; }
+.ar-slide .card:has(> .badge.pin.pin-bottom:first-child) { --ar-badge-pin-y: 1; }
+.ar-slide .card > .badge.pin:first-child {
+  position: absolute; z-index: 2;
+  left: calc(var(--_ar-pin-inset) + (100% - 2 * var(--_ar-pin-inset)) * var(--ar-badge-pin-x));
+  top: calc(100% * var(--ar-badge-pin-y));
+  translate: calc(-100% * var(--ar-badge-pin-x) + var(--ar-badge-pin-dx)) calc(-50% + var(--ar-badge-pin-dy));
+  max-width: calc(100% - 2 * var(--_ar-pin-inset));
+  margin: 0;
+  background: linear-gradient(var(--_ar-badge-fill), var(--_ar-badge-fill)), var(--ar-bg) !important;
+}
+.ar-slide .card > .badge.pin:first-child::after {
+  content: "";
+  position: absolute; inset: -.08em; z-index: -1;
+  border-radius: inherit;
+  box-shadow: var(--ar-badge-pin-shadow);
+  pointer-events: none;
+}
+/**
+ * Elevation: a card or a table raised above the slide.
+ * A `card` is raised by default, and `elevated` raises a table: a shadow under it
+ * (`--ar-elevated-shadow`). It changes nothing else: the element keeps the colour it has without
+ * it (a card its fill, `table.elevated` its bands) and its corners. In a layout that changes the
+ * slide's colours (a section's accent, an overlay's picture) it keeps the theme's own (`--ar-fg`,
+ * `--ar-muted`, its accents for cards and badges), on a sheet of the theme's background
+ * (`--ar-elevated-surface`), legible there. A card inside a raised one is a card, raised too; a
+ * table inside it is not, unless it says. `--ar-elevation: off` (a theme, the project's `:root`, a
+ * slide, a block around it) turns it off inside: each element as without it, a card flat on the
+ * slide. It is read on the element's parent, so written on a card it lays flat what is inside the
+ * card, not the card: write it on a block around the card (its row, its column) instead, and
+ * drop the class from a table.
+ * @example
+ * .cols-2
+ *   .card
+ *     h3 Starter
+ *     p One deck, a PDF
+ *   table.elevated
+ *     thead
+ *       tr
+ *         th Plan
+ *         th Price
+ *     tbody
+ *       tr
+ *         td Starter
+ *         td €9
+ * @example
+ * .cols-3(style="--ar-elevation: off")
+ *   .card
+ *     h3 Flat on the slide
  * @class elevated  on a table: lifted, a shadow under it (`--ar-elevated-shadow`), its look and
- *                  its colour as without it; off where `--ar-elevation: off`
+ *                  its colour as without it; off where `--ar-elevation: off`. A card is lifted
+ *                  without it (on a card, it changes nothing)
  */
 /* what it gives the element, which draws it (its background over --_ar-sheet, its box-shadow
-   --_ar-lift: the table's, Tables below): not inherited, so an element inside is not raised with
-   it. The sheet is of the theme's own colours (--_ar-theme-*, tokens.css: its background, its
-   text and muted text, as the theme sets them on the deck), legible wherever it lies (on a
-   section's accent, over an overlay's picture, which change them around it); its tokens set in
-   its own style still win */
+   --_ar-lift: the card's, Cards above; the table's, Tables below): not inherited, so an element
+   inside is not raised with it. The sheet is of the theme's own colours (--_ar-theme-*,
+   tokens.css: its background, its text and muted text, its accents for cards and badges, as the
+   theme sets them on the deck), legible wherever it lies (on a section's accent, over an
+   overlay's picture, which change them around it); its tokens set in its own style still win.
+   A card is given it with no class (what sits above the slide is raised by default); an accent
+   card's text too (Cards gives it the colour around it, over .accent's) */
 @property --_ar-sheet { syntax: '*'; inherits: false; }
 @property --_ar-lift { syntax: '*'; inherits: false; }
-.ar-slide .elevated {
+.ar-slide :is(.elevated, .card) {
   --ar-bg: var(--_ar-theme-bg); --ar-fg: var(--_ar-theme-fg); --ar-muted: var(--_ar-theme-muted);
+  --ar-card-accent: var(--_ar-theme-card-accent);
+  --ar-badge-accent: var(--_ar-theme-badge-accent);
+  --ar-badge-accent-color: var(--_ar-theme-badge-accent-color);
   --_ar-sheet: var(--_ar-elevated-surface);
   --_ar-lift: var(--ar-elevated-shadow);
   color: var(--ar-fg) !important;
 }
+.ar-slide .card.accent { color: var(--ar-fg) !important; }
+/* a muted card is in its muted colour (the theme's, raised; the one around it, flat) */
+.ar-slide .card.muted { color: var(--ar-muted) !important; }
 /* --ar-elevation: off where it is (tokens.css), read on the element's parent (a style query: the
-   token is inherited): what .elevated gives goes, its colours back to the ones around it (the
-   parent's, which it would have inherited), no sheet, no shadow. Later and as specific: it wins */
+   token is inherited): what elevation gives goes, its colours back to the ones around it (the
+   parent's, which it would have inherited, its text's too), no sheet, no shadow. Later and as
+   specific: it wins */
 @container style(--ar-elevation: off) {
-  .ar-slide .elevated {
+  .ar-slide :is(.elevated, .card) {
     --ar-bg: inherit; --ar-fg: inherit; --ar-muted: inherit;
+    --ar-card-accent: inherit; --ar-badge-accent: inherit; --ar-badge-accent-color: inherit;
     --_ar-sheet: initial; --_ar-lift: initial;
+    color: inherit !important;
+  }
+  .ar-slide .card.accent { color: inherit !important; }
+  .ar-slide .card.muted { color: var(--ar-muted) !important; }
+  /* a pinned badge (Badges) lies flat on its card's edge */
+  .ar-slide .card > .badge.pin:first-child::after { box-shadow: none; }
+}
+
+/**
+ * Rules: a bar along one side of a card.
+ * `rule-top`, `rule-right`, `rule-bottom` or `rule-left` draws a bar on that side; `rule` alone
+ * on the side `--ar-rule-side` says (the left unless a theme, a slide or the element says: `top`,
+ * `right`, `bottom`, `left`), a side class on it winning. In the accent (`--ar-rule-color`; a
+ * card's in its accent), `--ar-rule-width` thick, inside its box: it takes no room, and its
+ * rounded corners stay round (`--ar-rule-look`: by default a band, the whole side, whose ends the
+ * corners cut; a capsule inset from the corners; a short bar at the side's start). On another
+ * block it draws the same, the room beside it the block's own (its padding). It is drawn, and
+ * says nothing: the element's words say what it is.
+ * @example
+ * .card.rule
+ *   h3 Our pick
+ * @example
+ * .card.rule-top
+ *   h3 Revenue
+ * @class rule         on a card: a bar along the side `--ar-rule-side` names (the left by
+ *                     default; `--ar-rule-color`, `--ar-rule-width`, `--ar-rule-look`)
+ * @class rule-top     on a card: a bar along its top
+ * @class rule-right   on a card: a bar along its right side
+ * @class rule-bottom  on a card: a bar along its bottom
+ * @class rule-left    on a card: a bar along its left side
+ */
+/* drawn by its ::before, placed in the element (positioned, of no specificity: any element; the
+   card is already), which says how: --_ar-rule its colour (default --ar-rule-color),
+   --_ar-rule-edge the width of its border (the bar starts at its outer edge), --_ar-rule-radius
+   its corners, --_ar-rule-from and --_ar-rule-start its padding at the top and at the start
+   (where a short bar starts). The side sets what differs from side to side on the ::before
+   (--_ar-rule-to, the band's direction; --_ar-rule-bar and -tip, the capsule's and the short
+   bar's insets; -bw, -bh, -sw, -sh, their widths and heights), read by the looks below. A plain
+   .rule takes its side from --ar-rule-side, read with a container style query on the element
+   itself (the ::before asks it), left where the query is not understood; a side class, later
+   and as specific, wins. The look is read the same way. band, the default (and what a browser
+   without style queries draws): the whole side, at its outer edge: the bar is a layer as large
+   as the element's box, its corners the element's, painted on that side only, so that the
+   corners cut its ends */
+:where(.ar-slide :is(.rule, .rule-top, .rule-right, .rule-bottom, .rule-left)) { position: relative; }
+.ar-slide :is(.rule, .rule-top, .rule-right, .rule-bottom, .rule-left)::before {
+  --_ar-rule-w: var(--ar-rule-width);
+  content: "";
+  position: absolute; z-index: 1; pointer-events: none;
+  inset: calc(-1 * var(--_ar-rule-edge, 0px));
+  border-radius: inherit;
+  background: linear-gradient(var(--_ar-rule-to), var(--_ar-rule, var(--_ar-rule-color)) var(--_ar-rule-w), transparent 0);
+}
+/* the sides: a plain .rule's from the token (left by default), then the classes over it */
+.ar-slide .rule::before {
+  --_ar-rule-to: to right;
+  --_ar-rule-bar: var(--_ar-rule-end) auto var(--_ar-rule-end) var(--_ar-rule-gap);
+  --_ar-rule-tip: var(--_ar-rule-from, 0px) auto auto var(--_ar-rule-gap);
+  --_ar-rule-bw: var(--_ar-rule-w); --_ar-rule-bh: auto; --_ar-rule-sw: var(--_ar-rule-w); --_ar-rule-sh: 1.3em;
+}
+@container style(--ar-rule-side: right) {
+  .ar-slide .rule::before {
+    --_ar-rule-to: to left;
+    --_ar-rule-bar: var(--_ar-rule-end) var(--_ar-rule-gap) var(--_ar-rule-end) auto;
+    --_ar-rule-tip: var(--_ar-rule-from, 0px) var(--_ar-rule-gap) auto auto;
+    --_ar-rule-bw: var(--_ar-rule-w); --_ar-rule-bh: auto; --_ar-rule-sw: var(--_ar-rule-w); --_ar-rule-sh: 1.3em;
+  }
+}
+@container style(--ar-rule-side: top) {
+  .ar-slide .rule::before {
+    --_ar-rule-to: to bottom;
+    --_ar-rule-bar: var(--_ar-rule-gap) var(--_ar-rule-end) auto var(--_ar-rule-end);
+    --_ar-rule-tip: var(--_ar-rule-gap) auto auto var(--_ar-rule-start, 0px);
+    --_ar-rule-bw: auto; --_ar-rule-bh: var(--_ar-rule-w); --_ar-rule-sw: 1.8em; --_ar-rule-sh: var(--_ar-rule-w);
+  }
+}
+@container style(--ar-rule-side: bottom) {
+  .ar-slide .rule::before {
+    --_ar-rule-to: to top;
+    --_ar-rule-bar: auto var(--_ar-rule-end) var(--_ar-rule-gap) var(--_ar-rule-end);
+    --_ar-rule-tip: auto auto var(--_ar-rule-gap) var(--_ar-rule-start, 0px);
+    --_ar-rule-bw: auto; --_ar-rule-bh: var(--_ar-rule-w); --_ar-rule-sw: 1.8em; --_ar-rule-sh: var(--_ar-rule-w);
+  }
+}
+.ar-slide .rule-left::before {
+  --_ar-rule-to: to right;
+  --_ar-rule-bar: var(--_ar-rule-end) auto var(--_ar-rule-end) var(--_ar-rule-gap);
+  --_ar-rule-tip: var(--_ar-rule-from, 0px) auto auto var(--_ar-rule-gap);
+  --_ar-rule-bw: var(--_ar-rule-w); --_ar-rule-bh: auto; --_ar-rule-sw: var(--_ar-rule-w); --_ar-rule-sh: 1.3em;
+}
+.ar-slide .rule-right::before {
+  --_ar-rule-to: to left;
+  --_ar-rule-bar: var(--_ar-rule-end) var(--_ar-rule-gap) var(--_ar-rule-end) auto;
+  --_ar-rule-tip: var(--_ar-rule-from, 0px) var(--_ar-rule-gap) auto auto;
+  --_ar-rule-bw: var(--_ar-rule-w); --_ar-rule-bh: auto; --_ar-rule-sw: var(--_ar-rule-w); --_ar-rule-sh: 1.3em;
+}
+.ar-slide .rule-top::before {
+  --_ar-rule-to: to bottom;
+  --_ar-rule-bar: var(--_ar-rule-gap) var(--_ar-rule-end) auto var(--_ar-rule-end);
+  --_ar-rule-tip: var(--_ar-rule-gap) auto auto var(--_ar-rule-start, 0px);
+  --_ar-rule-bw: auto; --_ar-rule-bh: var(--_ar-rule-w); --_ar-rule-sw: 1.8em; --_ar-rule-sh: var(--_ar-rule-w);
+}
+.ar-slide .rule-bottom::before {
+  --_ar-rule-to: to top;
+  --_ar-rule-bar: auto var(--_ar-rule-end) var(--_ar-rule-gap) var(--_ar-rule-end);
+  --_ar-rule-tip: auto auto var(--_ar-rule-gap) var(--_ar-rule-start, 0px);
+  --_ar-rule-bw: auto; --_ar-rule-bh: var(--_ar-rule-w); --_ar-rule-sw: 1.8em; --_ar-rule-sh: var(--_ar-rule-w);
+}
+/* capsule: a bar inset from the side by a little, from its ends by its corners' radius (at least
+   15 % of the side), its ends round (the pill step, --ar-radius-pill) */
+@container style(--ar-rule-look: capsule) or style(--ar-rule-look: short) {
+  .ar-slide :is(.rule, .rule-top, .rule-right, .rule-bottom, .rule-left)::before {
+    --_ar-rule-gap: calc(var(--_ar-rule-w) * 1.2);
+    --_ar-rule-end: max(var(--_ar-rule-radius, 0px), 15%);
+    inset: var(--_ar-rule-bar);
+    width: var(--_ar-rule-bw); height: var(--_ar-rule-bh);
+    border-radius: var(--ar-radius-pill);
+    background: var(--_ar-rule, var(--_ar-rule-color));
+  }
+}
+/* short: a capsule at the side's start: beside the first line (left, right: from the element's
+   top padding, --_ar-rule-from), or over where the content starts across (top, bottom: its
+   inline padding, --_ar-rule-start) */
+@container style(--ar-rule-look: short) {
+  .ar-slide :is(.rule, .rule-top, .rule-right, .rule-bottom, .rule-left)::before {
+    inset: var(--_ar-rule-tip);
+    width: var(--_ar-rule-sw); height: var(--_ar-rule-sh);
   }
 }
 

@@ -54,8 +54,8 @@ const SIZED_PX = 0.5
 export const ROW_PX = 2
 // what must stay on one line: what a deck or a component marks data-ar-nowrap. A part of the
 // library that is a class, with no markup of its own to carry the attribute (a utility class of
-// utilities.css), joins this selector instead, so that every deck's use of it is checked
-export const NOWRAP = '[data-ar-nowrap]'
+// utilities.css: a badge), joins this selector instead, so that every deck's use of it is checked
+export const NOWRAP = '[data-ar-nowrap], .ar-slide .badge'
 
 export type LintKind = 'lines' | 'title' | 'tight' | 'row'
 export interface Lint {

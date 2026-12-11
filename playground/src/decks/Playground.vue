@@ -123,6 +123,108 @@ Deck
           li Code beside a list
           li.muted Each centred in its column
 
+  //- cards (utilities.css, Cards): a surface for one block, raised above the slide, straight in
+  //- columns, each look a step
+  Slide
+    h2 Cards
+    .cols-4
+      .card(v-for="(c, i) in cardLooks" :key="c.name" :class="c.look" v-step="i + 1")
+        Icon(:name="c.icon" size="64")
+        h3 {{ c.name }}
+        p.text-sm {{ c.what }}
+
+  //- three plans, the one recommended an accent card, a badge pinned on its edge (out of its
+  //- flow: its text where the others' is)
+  Slide
+    h2 Plans
+    .cols-3
+      .card(v-for="p in plans" :key="p.name" :class="{ accent: p.recommended }")
+        span.badge.accent.solid.pin(v-if="p.recommended") Recommended
+        h3 {{ p.name }}
+        p
+          span.text-xl {{ p.price }}
+          br
+          span.text-sm.muted {{ p.per }}
+        ul.text-sm
+          li(v-for="f in p.features" :key="f") {{ f }}
+
+  //- cards as the blocks of grid (its rows, its icons); a badge in a heading
+  Slide(layout="grid")
+    h2 The team
+    .card(v-for="m in team" :key="m.name")
+      Icon(:name="m.icon")
+      h3 {{ m.name }} #[span.badge.accent(v-if="m.badge") {{ m.badge }}]
+      p {{ m.role }}
+
+  //- cards as split's sides (its divider gives way to them), an icon beside its text in a row
+  Slide(layout="split" divider="2px solid color-mix(in srgb, currentColor 20%, transparent)")
+    h2 Two cards side by side
+    .card.outlined
+      h3 Before
+      .stack.gap-sm
+        .row
+          Icon.muted(name="lucide:clock" size="56")
+          p.grow Two days to set up a talk
+        .row
+          Icon.muted(name="lucide:files" size="56")
+          p.grow A slide file per talk
+        .row
+          Icon.muted(name="lucide:paintbrush" size="56")
+          p.grow Its look, slide by slide
+    .card.accent(v-step="2")
+      h3 After
+      .stack.gap-sm
+        .row
+          Icon.accent(name="lucide:zap" size="56")
+          p.grow One command to start
+        .row
+          Icon.accent(name="lucide:file-code" size="56")
+          p.grow One Vue file per talk
+        .row
+          Icon.accent(name="lucide:palette" size="56")
+          p.grow Its look, the theme's
+
+  //- badges (utilities.css, Badges): in the title, in text, in a table's cells, a status dot
+  Slide
+    h2 Release 2.0 #[span.badge.accent.solid New]
+    p The exporter #[span.badge Beta] writes a page per step; the presenter view #[span.badge.outlined Preview] shows the next one.
+    table
+      thead
+        tr
+          th Feature
+          th Status
+      tbody
+        tr(v-for="s in statuses" :key="s.name")
+          td {{ s.name }}
+          td: span.badge(:class="s.look") {{ s.status }}
+
+  //- every badge: its tone down, its style across (soft, the default; solid; outlined), a dot
+  Slide
+    h2 Badges
+    table
+      thead
+        tr
+          th Tone
+          th Soft
+          th Solid
+          th Outlined
+          th With a dot
+      tbody
+        tr(v-for="t in badgeTones" :key="t")
+          td {{ t }}
+          td: span.badge(:class="t") {{ t }}
+          td: span.badge.solid(:class="t") {{ t }}
+          td: span.badge.outlined(:class="t") {{ t }}
+          td: span.badge.dot(:class="t") {{ t }}
+
+  //- a rule on a card: rule (its side from --ar-rule-side, the left), and each side by class
+  Slide
+    h2 Rules
+    .cols-2
+      .card(v-for="r in ruleSides" :key="r" :class="r")
+        h3 {{ r }}
+        p.text-sm A bar along one side of the card, inside it
+
   Slide
     h2 A table
     table
@@ -323,6 +425,36 @@ const zones = [
   { name: 'Body', what: 'Everything else, from the top unless the slide or the theme says otherwise' },
   { name: 'Footer', what: 'The deck’s #footer, on every slide but covers and sections' },
 ]
+
+const cardLooks = [
+  { look: '', icon: 'lucide:square', name: 'Flat', what: 'The default, a faint fill' },
+  { look: 'outlined', icon: 'lucide:square-dashed', name: 'Outlined', what: 'An edge, no fill' },
+  { look: 'accent', icon: 'lucide:star', name: 'Accent', what: 'The one to pick' },
+  { look: 'rule', icon: 'lucide:panel-left', name: 'A rule', what: 'A bar on one side' },
+]
+
+const plans = [
+  { name: 'Starter', price: '$0', per: 'forever', features: ['One deck', 'PDF export', 'Built-in themes'] },
+  { name: 'Team', price: '$12', per: 'per seat / month', recommended: true, features: ['Every deck', 'A theme of your own', 'Presenter view'] },
+  { name: 'Enterprise', price: 'Custom', per: 'billed yearly', features: ['Single sign-on', 'Audit log', 'Support'] },
+]
+
+const team = [
+  { icon: 'lucide:compass', name: 'Ana Ruiz', role: 'Product', badge: 'Lead' },
+  { icon: 'lucide:code', name: 'Leo Martín', role: 'Engineering' },
+  { icon: 'lucide:palette', name: 'Mia Costa', role: 'Design' },
+]
+
+const statuses = [
+  { name: 'PDF export', status: 'Shipped', look: 'success dot' },
+  { name: 'Presenter view', status: 'Beta', look: 'accent' },
+  { name: 'Themes from packages', status: 'At risk', look: 'warning dot' },
+  { name: 'Live polls', status: 'Planned', look: 'outlined' },
+  { name: 'Slide sorter', status: 'Dropped', look: 'danger' },
+]
+
+const badgeTones = ['neutral', 'accent', 'success', 'warning', 'danger']
+const ruleSides = ['rule', 'rule-top', 'rule-right', 'rule-bottom']
 </script>
 
 <style scoped>

@@ -203,7 +203,7 @@ picker) carries `data-ar-theme-root` and takes the slide's colours as the root h
 defaults with the project's `:root` rules: private `--_ar-root-…` copies, resolved at the root),
 not the theme it sits in. Their counterpart, `--_ar-theme-…`, resolved on the element that wears
 the theme (`:where(:root, [data-theme])`), holds the slide's colours as the theme has them, which
-no layout or slide inside changes: an elevated table reads them to be a sheet of the theme's own
+no layout or slide inside changes: an elevated card or table reads them to be a sheet of the theme's own
 colours on a section's accent or over an overlay's picture. A token whose default is
 another token cannot sit at the root (var() is resolved where it is declared: the root's
 `--ar-muted` would stick to `--ar-footer-color` whatever the theme), so its default is resolved on
@@ -211,8 +211,9 @@ every element (`:where(*)`) into a private `--_ar-…` that the components read:
 a table's head colour, rule, bands, corners, highlight and marks, the code highlight, the controls' accent (with a block of
 its own for the docked controls, whose default is their text colour), the slide title's size,
 colour and gap (one each for an `h1` and an `h2` title, and for the gap under a header band),
-the elevated sheet, and the radius steps every rounded thing reads (`--_ar-radius-sm`, `-md`,
-`-lg`, made of `--ar-radius`). `base.css` holds the page (`html`, `body`, `#app`), the viewport the audience and
+the elevated sheet, the radius steps every rounded thing reads (`--_ar-radius-sm`, `-md`,
+`-lg`, made of `--ar-radius`), a card's corners and its accent, a badge's accent and its text on
+it, a rule's colour. `base.css` holds the page (`html`, `body`, `#app`), the viewport the audience and
 export views share, and the classes `v-step` sets.
 
 The library build concatenates it all into `dist/arao.css` in import order, and order decides

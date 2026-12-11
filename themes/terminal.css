@@ -20,8 +20,8 @@
   --ar-pad-y: 104px;
   --ar-pad-x: 120px;
   --ar-radius: 0px;                  /* square corners: every step made of it is 0 too */
-  --ar-radius-pill: 0px;             /* and what is round elsewhere square, as everything else on
-                                        the screen */
+  --ar-radius-pill: 0px;             /* and what is round elsewhere (a badge, a badge's dot, a
+                                        rule's ends) square, as everything else on the screen */
   --ar-list-gap: .3em;
 
   --ar-slide-bg-image: radial-gradient(70% 70% at 50% 45%, rgb(78 240 138 / .07), transparent 75%);
@@ -45,8 +45,11 @@
 
   --ar-progress-height: 6px;
 }
-/* the section slides: a darker screen, its heading glowing in the accent */
+/* the section slides: a darker screen, its heading glowing in the accent. The section's own text
+   and background colours, not --ar-accent-fg (text on the accent): what is drawn in them there
+   (its muted text, a badge, a component in its colours) gets the screen's */
 [data-theme="terminal"] .layout-section {
-  --ar-accent-fg: var(--ar-accent);
-  --ar-slide-bg-image: radial-gradient(55% 60% at 50% 50%, rgb(78 240 138 / .16), transparent 75%), linear-gradient(#060b07, #060b07);
+  --ar-layout-section-bg: #060b07;
+  --ar-layout-section-fg: var(--ar-accent);
+  --ar-slide-bg-image: radial-gradient(55% 60% at 50% 50%, rgb(78 240 138 / .16), transparent 75%);
 }
