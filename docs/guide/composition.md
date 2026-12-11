@@ -513,6 +513,28 @@ a side's or an option's `h3`, it looks the same (a side of `split` and an option
 still take the `h3` after it as their heading).
 
 <!-- example:kicker -->
+
+```vue
+<template lang="pug">
+Deck
+  Slide(layout="grid" align="start")
+    p.kicker.line Part 2 · Architecture
+    h2 Say where the talk is
+    div
+      p.kicker.line Step 1
+      h3 Ingest
+      p Every event lands in one queue
+    div
+      p.kicker.line Step 2
+      h3 Enrich
+      p Each event gets its customer
+    div
+      p.kicker.line Step 3
+      h3 Serve
+      p One API answers them all
+</template>
+```
+
 <!-- /example -->
 
 ![The kicker example: one in the header, above the title, and one above each block's heading](../assets/shots/kicker.png)
