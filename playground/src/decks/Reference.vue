@@ -348,7 +348,7 @@ Deck(:themes="themes")
       p A shared build
     div
       h3 Wait
-      p Revisit next year
+      p In a year
 
   //- ---- Kicker ----
   LiveSlide(id="kicker")
@@ -411,6 +411,63 @@ Deck(:themes="themes")
       li #[strong Plan] Scope
       li.current #[strong Build] Sprints
       li #[strong Run] On call
+
+  //- ---- Checks: incoherences shown live (ns2-R1/incoherences.md) ----
+  Slide(layout="section")
+    h1 Check · raised content on a section
+    .cols-3.text-sm
+      .card
+        ol.timeline
+          li.done #[strong Q1] Done
+          li.current #[strong Q2] Now
+          li #[strong Q3] Next
+      .card
+        Stat(value="120" unit="ms" label="Latency" delta="−42 ms" good="down")
+        ul.pros
+          li A pro in a card
+      .stack.gap-sm
+        Callout(type="tip" title="Tip") A Callout on the section.
+        p.elevated A p.elevated
+  Slide
+    h2 Check · rule tokens per element
+    .cols-3(style="--ar-rule-color: var(--ar-success)")
+      .card.rule-left
+        h3 .card.rule-left
+        p --ar-rule-color on the row: accent
+      Stat.rule-left(value="64" unit="%" label="Stat.rule-left: stat colour")
+      Callout.rule-left(type="note" title="Callout.rule-left") Its type's colour
+    .cols-3(style="margin-top: var(--ar-gap-md)")
+      .card.rule(style="--ar-rule-side: top")
+        h3 .card.rule
+        p --ar-rule-side: top on it
+      Stat.rule(style="--ar-rule-side: top" value="64" unit="%" label="Stat.rule, side top on it")
+      Stat.rule(value="64" unit="%" label="Stat.rule, no side: left")
+  Slide(layout="grid" columns="3")
+    h2 Check · kicker in grid blocks
+    div
+      p.kicker.line Part 1
+      h3 Discover
+      p Interviews
+    div
+      p.kicker.line Part 2
+      h3 Define
+      p One problem
+    div
+      h3 No kicker
+      p For comparison
+  Slide
+    h2 Check · lint marks on a badge
+    .cols-3
+      .card
+        p: span.badge.accent(data-ar-lines="2") Recommended for most teams of any size
+        p.muted.text-sm data-ar-lines="2" on the badge: still one line allowed
+      .card
+        span.badge.accent.solid.pin.pin-end Most popular
+        h3 .pin-end
+        p.muted.text-sm Its words wrap at the card's end
+      .card(data-ar-wrap-ok)
+        p: span.badge.accent Recommended for most teams of any size
+        p.muted.text-sm data-ar-wrap-ok on the card: silent
 </template>
 
 <script setup>

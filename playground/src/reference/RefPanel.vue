@@ -94,6 +94,8 @@
           </table>
         </section>
       </template>
+      <p v-else-if="title.startsWith('Check')" class="rf-sum">A check slide: one incoherence of the review list (incoherences.md), drawn live so it can be seen in every theme. Nothing to control here.</p>
+      <p v-else-if="title.startsWith('Themes')" class="rf-sum">Every component at once: flip the theme buttons above to compare the six themes on one slide.</p>
       <p v-else class="rf-sum">This slide belongs to no section: pick one above. The theme buttons work on every slide.</p>
 
       <footer class="rf-foot">API tables are parsed live from main's sources (utilities.css, tokens.css, stat-props.ts, Callout.vue, compare.css, themes/, layouts/). Controls are kept in this browser.</footer>
@@ -127,7 +129,8 @@ function sectionOf(title) {
   }
   return best
 }
-const current = computed(() => sectionOf(titles.value[deck.index.value] ?? ''))
+const title = computed(() => titles.value[deck.index.value] ?? '')
+const current = computed(() => sectionOf(title.value))
 const liveIndex = (sec) => titles.value.findIndex((t) => sectionOf(t) === sec)
 const onLive = computed(() => current.value && liveIndex(current.value) === deck.index.value)
 const go = (sec) => { const i = liveIndex(sec); if (i >= 0) deck.go(i) }

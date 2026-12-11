@@ -234,8 +234,8 @@ const stat = {
   build(s, self) {
     const list = STATS.slice(0, s.count).map((d, i) => {
       const first = i === 0
-      const attrs = { value: first && s.unit ? '98.6' : d.value }
-      if (first ? s.unit : d.unit) attrs.unit = d.unit ?? '%'
+      const attrs = { value: d.value }
+      if (d.unit && (!first || s.unit)) attrs.unit = d.unit
       attrs.label = d.label
       const delta = first ? s.delta : d.delta
       if (delta !== '') attrs.delta = delta
@@ -531,8 +531,8 @@ const lint = {
       n('h2', title),
       n('.cols-3',
         n('.card', { attrs: s.ok ? { 'data-ar-wrap-ok': true } : {} }, demo),
-        n('.card', n('p.muted', 'A narrow column: one third of the body.')),
-        n('.card', n('p.muted', 'The panel lists what the lint finds on this slide.')),
+        n('.card', n('p.muted', 'One third of the body.')),
+        n('.card', n('p.muted', 'The panel lists the findings.')),
       ),
     )
   },
