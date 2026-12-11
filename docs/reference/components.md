@@ -785,7 +785,7 @@ Slide
 ```
 
 - **Accessible.** Its colour and its icon are not all it says: its first child is its type's word
-  ("Warning:", "Key point:"), visually hidden, so a screen reader says it before the title and the
+  ("Warning:", "Key point:"; left out when its title already says it, below), visually hidden, so a screen reader says it before the title and the
   text; the PDF's text has it too. The icon is decorative (`aria-hidden`). The title is a `div`,
   not a heading: a `Callout` never names its slide (the slide's first heading does).
 - **The word's language** is the engine's, not the deck's: the

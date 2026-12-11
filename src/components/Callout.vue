@@ -207,8 +207,8 @@ if (import.meta.env.DEV) watchEffect(() => {
   align-self: stretch;
   text-align: start;
 }
-/* the icon, in its colour, as tall as a line: centred on the first one (the title's, or the
-   text's), or on the middle of the content */
+/* the icon, in its colour, as tall as a line: in the middle of the content (center, the default),
+   or on its first line, the title's or the text's (start). Icon is decorative by default (aria-hidden) */
 .ar-slide .ar-callout-icon {
   flex: none;
   width: 1.1em; height: 1lh;
