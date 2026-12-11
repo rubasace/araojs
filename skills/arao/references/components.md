@@ -132,7 +132,8 @@ choices, apart. Its `tone`, what it means: `neutral` by default, `accent`, `info
 `solid`, `outlined`. `dot` before the words for a status (`td: Badge(tone="success" dot)
 Shipped`). One line, a word or two, small and bold, its words as written (`.upper` on it for
 capitals; it never wraps: the layout lint says where it would), in its middle: on their short
-letters' height, or, in capitals (typed so, `.upper`), on the capitals' (the `Badge` reads them).
+letters' height, or, in capitals (typed so, `.upper`), on the capitals' (the `Badge` reads them);
+one pill height either way, so badges side by side line up.
 
 `pin` puts it on the edge of its nearest surface (a `Card`, a `StatCard`, a `Callout`, a
 table, a block `.elevated`), wherever it is written in it: straight in a card, in a

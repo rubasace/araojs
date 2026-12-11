@@ -492,7 +492,7 @@ is the accent is the deck's call (another tone, or a `layout-bg` of the slide's 
 | `--ar-badge-weight` | `--ar-label-weight` (`700`) | its weight ([Labels](#labels)) |
 | `--ar-badge-case` | `none`: its words as written | its `text-transform` (`uppercase`: in capitals, as `.upper` does for one badge) |
 | `--ar-badge-tracking` | `.02em` | its `letter-spacing` |
-| `--ar-badge-pad` | `.4em .7em` | its padding, around its words from the top of their short letters (the x-height; in capitals, from the top of their capitals) to their baseline (its line is trimmed to them): the same above and below keeps them in the middle, whatever the font |
+| `--ar-badge-pad` | `.4em .7em` | its padding, around a line as tall as its capitals, its words in the middle of it (from the top of their short letters, the x-height, to their baseline; in capitals, from the top of their capitals): the same above and below keeps them in the middle, whatever the font, and every badge of one height |
 | `--ar-badge-radius` | `--ar-radius-pill`, round | its corners (`terminal`: square, its pill step `0px`) |
 | `--ar-badge-tint` | its tone's tint (`--ar-<tone>-tint`) | a soft badge's fill (the default style), a colour, for every tone |
 | `--ar-badge-pin-x` | `.5` | a pinned badge (`Badge(pin)`, anywhere in a surface) across its surface's edge, a fraction: `0` at the start of the surface's content, `.5` in the middle, `1` at its end |

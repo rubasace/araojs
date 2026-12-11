@@ -191,21 +191,30 @@ if (import.meta.env.DEV) watchEffect(() => {
    The edge, ex or cap, and its height, 1ex or 1cap, are two private tokens (--_ar-badge-edge,
    --_ar-badge-band), which the dot reads too (below). Measured on the pixels, the gap over the
    short letters (over the capitals, in capitals) and the one under the baseline are within 1px
-   of each other on average in most badges in every built-in theme at 1920 wide, 1.25px at most
-   in capitals, 1.75px in short letters (Chromium; scripts/smoke.mjs checks it): what is left is
-   the rounding of its edges and of the baseline to whole pixels, and a font's letters against
-   its own metrics (a serif's short letters, their serifs and arches, are drawn a little above
-   its x-height: folio's, up to 0.9px high). A badge in capitals is taller than one of short letters by the difference between the
-   capitals' height and the short letters'. A browser without text-box gets a line as tall as the
-   band (the ex or the cap unit, its own rule: below): the pill of the same size, its words where
-   the font's own room puts them in that line, which is not quite the middle */
+   of each other on average in most badges in every built-in theme at 1920 wide, 1.12px at most
+   in capitals, 2px in short letters (Chromium; scripts/smoke.mjs checks it; laid out, they are
+   equal): what is left is the rounding of its edges and of the baseline to whole pixels, and a
+   font's letters against its own metrics (a serif's short letters, their serifs and arches,
+   are drawn a little above its x-height: folio's).
+   One height for every badge, in capitals or not, so that a row of them lines up: its content
+   box at least the capitals' height (min-height: 1cap, the box sizing the content's, the padding
+   around it), its line in the middle of it (align-content). In capitals the line is that tall;
+   in short letters it is the x-height, with half the difference above it and half below, so the
+   gaps over the short letters and under the baseline stay equal. Its baseline is then lower in
+   the pill by that half than in a badge in capitals: raised by as much (vertical-align, over the
+   .12em every badge is raised), its top and bottom edges are a capitals badge's, on the same
+   line. Measured: within 0.5px of each other in height, and in top and bottom on one line, in
+   every built-in theme (scripts/smoke.mjs). A browser without text-box gets a line as tall as
+   the band (the ex or the cap unit, its own rule: below): the pill of the same size, its words
+   where the font's own room puts them in that line, which is not quite the middle */
 .ar-slide .ar-badge {
   --_ar-badge-tone: var(--_ar-neutral-color);
   --_ar-badge-tone-tint: var(--_ar-neutral-tint);
   --_ar-badge-tone-on: var(--_ar-neutral-on-color);
   --_ar-badge-fill: var(--ar-badge-tint, var(--_ar-badge-tone-tint));
   --_ar-badge-edge: ex; --_ar-badge-band: 1ex;
-  display: inline-block; width: fit-content; box-sizing: border-box;
+  display: inline-block; width: fit-content; box-sizing: content-box;
+  min-height: 1cap; align-content: center;
   padding: var(--ar-badge-pad);
   border: .08em solid transparent; border-radius: var(--_ar-badge-radius);
   background: var(--_ar-badge-fill) !important;
@@ -214,7 +223,7 @@ if (import.meta.env.DEV) watchEffect(() => {
   font-weight: var(--_ar-badge-weight) !important; text-transform: var(--ar-badge-case) !important;
   letter-spacing: var(--ar-badge-tracking) !important;
   font-style: normal; line-height: 1; text-box: trim-both var(--_ar-badge-edge) alphabetic;
-  text-indent: 0; vertical-align: .12em;
+  text-indent: 0; vertical-align: calc(.12em + (1cap - var(--_ar-badge-band)) / 2);
 }
 .ar-slide .ar-badge:is([data-ar-case="upper"], .upper) { --_ar-badge-edge: cap; --_ar-badge-band: 1cap; }
 @container style(--ar-badge-case: uppercase) {

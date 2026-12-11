@@ -303,10 +303,11 @@
   --ar-card-border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
                                      /* an outlined card's edge with no tone, a CSS border */
   /* --ar-card-radius, --ar-card-accent, --ar-card-tint, --ar-card-tone-border: below */
-  --ar-badge-pad: .4em .7em;         /* its padding around its words, from the top of their
-                                        short letters (the x-height; in capitals, of their
-                                        capitals) to their baseline: the same above and below
-                                        keeps them in the middle (em: of its own text) */
+  --ar-badge-pad: .4em .7em;         /* its padding around a line as tall as its capitals, its
+                                        words in the middle of it (from the top of their short
+                                        letters, the x-height, or of their capitals, to their
+                                        baseline): the same above and below keeps them in the
+                                        middle, every badge of one height (em: of its own text) */
   --ar-badge-case: none;             /* its words as written (a text-transform: uppercase for
                                         capitals) */
   --ar-badge-tracking: .02em;        /* its letter-spacing */
