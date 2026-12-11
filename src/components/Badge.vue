@@ -13,8 +13,9 @@
               can ask for it whatever the default becomes), accent, info, success, warning,
               danger (their colours --ar-<tone>-color, the accent's --ar-accent)
        look   how loud it is: soft (the default, named: its words in its tone on the tone's tint,
-              --ar-<tone>-tint, --ar-badge-tint for every tone), solid (on its tone, its words in
-              the tone's on-colour, --ar-<tone>-on-color, the accent's --ar-accent-fg) or
+              --ar-<tone>-tint, --ar-badge-tint for every tone), solid (on its tone as on the page,
+              its words in the tone's on-colour, --ar-<tone>-on-color, the accent's
+              --ar-accent-fg: the same on a section as on any slide) or
               outlined (an edge in its tone, no fill)
        dot    a status dot in its tone before its words
        pin    on the edge of its surface, the classic "Most popular" tab: where the theme says
@@ -107,21 +108,31 @@ if (import.meta.env.DEV) watchEffect(() => {
    fill, --_ar-badge-tone-on its words on a solid one; neutral's unless it says. Its colour is
    its tone's, worked out against the text around it (a tone mixed with currentColor, the status
    defaults: dark on a light slide, light on a dark one), so its edge and its dot are currentColor.
-   A solid one keeps that colour, its fill, and paints its words in its on-colour
-   (-webkit-text-fill-color, every browser has it): its colour changed, its tone would be worked
-   out against itself. An edge of one width on every badge, so that all are of one size: a
-   filled one's transparent, an outlined one's its tone; as wide as its words, also where a column
-   would stretch it (a card, a side of split); its corners round, the pill step (--ar-badge-radius),
-   inside a surface too (a capsule stays one). Flat: one fill, no image over it, no shadow (but
-   pinned, below). Its text the label's size and weight (--ar-badge-size, -weight), its words as
-   written (--ar-badge-case, none; .upper on it sets them in capitals: utilities.css comes after
-   it) and a little spaced (--ar-badge-tracking).
+   A solid one is its tone as on the page, whatever is around it: its colour the page's text
+   (--_ar-page-fg: tokens.css), so that its fill, its tone, is worked out against that, and its
+   words in its tone's on-colour (-webkit-text-fill-color, every browser has it), which defaults
+   to the page's background (--_ar-page-bg), never the --ar-bg or the colour where it is drawn:
+   on a section, whose text is light, a status tone worked out there would be light too, and the
+   page's background on it would not read. An edge of one width on every badge, so that all are
+   of one size: a filled one's transparent, an outlined one's its tone; as wide as its words, also
+   where a column would stretch it (a card, a side of split); its corners round, the pill step
+   (--ar-badge-radius), inside a surface too (a capsule stays one). Flat: one fill, no image over
+   it, no shadow (but pinned, below). Its text the label's size and weight (--ar-badge-size,
+   -weight), its words as written (--ar-badge-case, none; .upper on it sets them in capitals:
+   utilities.css comes after it) and a little spaced (--ar-badge-tracking).
    Its words in the middle whatever the font: its line trimmed (text-box) to its capitals' height,
    from their top to the baseline, so the padding, the same above and below (--ar-badge-pad), is
    all there is around them; the font's own room above its capitals and under its baseline, which
-   differs from font to font, is gone. A browser without text-box gets a line as tall as its
-   capitals (the cap unit): the pill of the same size, its words where the font puts them in that
-   line. A descender (p, g, y) hangs into the padding below, as on a printed label */
+   differs from font to font, and its line height's, are gone. Measured on the pixels, the gap
+   over the capitals and the one under the baseline are within 1px of each other in every
+   built-in theme at 1920 wide (Chromium; scripts/smoke.mjs checks it): what is left is the
+   rounding of its edges and of the baseline to whole pixels. Capitals, figures and a word with
+   a capital or a tall letter are in the middle; a word of short letters alone (new, sale) sits
+   on the baseline with the room of the capitals over it, so it looks low by half the difference
+   between the capitals' height and the short letters'. A browser without text-box gets a line as
+   tall as its capitals (the cap unit, its own rule: below): the pill of the same size, its words
+   where the font's own room puts them in that line, which is not quite the middle. A descender
+   (p, g, y) hangs into the padding below, as on a printed label */
 .ar-slide .ar-badge {
   --_ar-badge-tone: var(--_ar-neutral-color);
   --_ar-badge-tone-tint: var(--_ar-neutral-tint);
@@ -135,11 +146,11 @@ if (import.meta.env.DEV) watchEffect(() => {
   font-family: var(--ar-font-sans); font-size: var(--_ar-badge-size) !important;
   font-weight: var(--_ar-badge-weight) !important; text-transform: var(--ar-badge-case) !important;
   letter-spacing: var(--ar-badge-tracking) !important;
-  font-style: normal; line-height: .7; line-height: 1cap;
+  font-style: normal; line-height: 1; text-box: trim-both cap alphabetic;
   text-indent: 0; vertical-align: .12em;
 }
-@supports (text-box: trim-both cap alphabetic) {
-  .ar-slide .ar-badge { line-height: 1; text-box: trim-both cap alphabetic; }
+@supports not (text-box: trim-both cap alphabetic) {
+  .ar-slide .ar-badge { line-height: 1cap; }
 }
 /* the tones, from the palette (tokens.css). A badge in a kicker, a heading or a .muted line keeps
    its tone: its colour is its own */
@@ -163,7 +174,12 @@ if (import.meta.env.DEV) watchEffect(() => {
 }
 /* the looks */
 .ar-slide .ar-badge-soft { --_ar-badge-fill: var(--ar-badge-tint, var(--_ar-badge-tone-tint)); }
-.ar-slide .ar-badge-solid { --_ar-badge-fill: currentColor; -webkit-text-fill-color: var(--_ar-badge-tone-on); }
+.ar-slide .ar-badge-solid {
+  --_ar-badge-fill: var(--_ar-badge-tone);
+  color: var(--_ar-page-fg) !important; -webkit-text-fill-color: var(--_ar-badge-tone-on);
+}
+/* .muted on a solid one (its colour --ar-muted: utilities.css, after it): a pill of that colour */
+.ar-slide .ar-badge-solid.muted { --_ar-badge-fill: currentColor; }
 .ar-slide .ar-badge-outlined { --_ar-badge-fill: transparent; border-color: currentColor; }
 /* the dot: a disc in its tone (the badge's corners, the pill step), in the middle of the pill (its
    middle half its capitals' height over the baseline, as the pill's: above), before its words (on
@@ -171,7 +187,7 @@ if (import.meta.env.DEV) watchEffect(() => {
 .ar-slide .ar-badge-dot::before {
   content: "";
   display: inline-block; width: .5em; height: .5em; margin-inline-end: .4em;
-  border-radius: var(--_ar-badge-radius); vertical-align: .08em; vertical-align: calc(.5cap - .25em);
+  border-radius: var(--_ar-badge-radius); vertical-align: calc(.5cap - .25em);
   background: currentColor;
 }
 .ar-slide .ar-badge-solid.ar-badge-dot::before { background: var(--_ar-badge-tone-on); }

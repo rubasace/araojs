@@ -403,6 +403,17 @@
   --_ar-root-accent-fg: var(--ar-accent-fg);
 }
 
+/* the page's colours, its background and its text, as the theme has them (the root's, outside
+   every theme): resolved on the element that wears the theme (or shows one apart) and inherited
+   from there, so that what changes --ar-bg or --ar-fg inside it (a rule for a layout, a slide's
+   style, a block's) does not reach them. The palette's on-colours default to the page's
+   background (below), and a solid Badge is drawn in them: its tone as on the page, its words in
+   that background (Badge.vue), the same on a section as on any slide */
+:where(:root, [data-theme], [data-ar-theme-root]) {
+  --_ar-page-bg: var(--ar-bg);
+  --_ar-page-fg: var(--ar-fg);
+}
+
 /* an element that shows a theme apart from the one around it (a theme's swatch): the root's
    colours, under its own [data-theme] rule (any theme rule wins over this one) */
 :where([data-ar-theme-root]) {
@@ -436,21 +447,22 @@
 :where(*) {
   /* the tones (above, at the root): neutral's colour, --ar-muted; each tone's tint, its colour
      at 12 % over transparent (a soft background, translucent: it takes the colour of what is under
-     it too); each tone's on-colour, the slide's background (--ar-bg), but the accent's, which is
-     --ar-accent-fg (at the root). A colour mixed with the text colour (the status defaults) is
+     it too); each tone's on-colour, the page's background as the theme has it (--_ar-page-bg, above: not
+     --ar-bg where it is drawn, which a section or a slide's style may change), but the accent's,
+     which is --ar-accent-fg (at the root). A colour mixed with the text colour (the status defaults) is
      worked out where it is drawn, its tint too */
   --_ar-neutral-color: var(--ar-neutral-color, var(--ar-muted));
   --_ar-neutral-tint: var(--ar-neutral-tint, color-mix(in srgb, var(--_ar-neutral-color) 12%, transparent));
-  --_ar-neutral-on-color: var(--ar-neutral-on-color, var(--ar-bg));
+  --_ar-neutral-on-color: var(--ar-neutral-on-color, var(--_ar-page-bg));
   --_ar-accent-tint: var(--ar-accent-tint, color-mix(in srgb, var(--ar-accent) 12%, transparent));
   --_ar-info-tint: var(--ar-info-tint, color-mix(in srgb, var(--ar-info-color) 12%, transparent));
-  --_ar-info-on-color: var(--ar-info-on-color, var(--ar-bg));
+  --_ar-info-on-color: var(--ar-info-on-color, var(--_ar-page-bg));
   --_ar-success-tint: var(--ar-success-tint, color-mix(in srgb, var(--ar-success-color) 12%, transparent));
-  --_ar-success-on-color: var(--ar-success-on-color, var(--ar-bg));
+  --_ar-success-on-color: var(--ar-success-on-color, var(--_ar-page-bg));
   --_ar-warning-tint: var(--ar-warning-tint, color-mix(in srgb, var(--ar-warning-color) 12%, transparent));
-  --_ar-warning-on-color: var(--ar-warning-on-color, var(--ar-bg));
+  --_ar-warning-on-color: var(--ar-warning-on-color, var(--_ar-page-bg));
   --_ar-danger-tint: var(--ar-danger-tint, color-mix(in srgb, var(--ar-danger-color) 12%, transparent));
-  --_ar-danger-on-color: var(--ar-danger-on-color, var(--ar-bg));
+  --_ar-danger-on-color: var(--ar-danger-on-color, var(--_ar-page-bg));
   /* labels (above): their colour, the muted text colour */
   --_ar-label-color: var(--ar-label-color, var(--ar-muted));
   --_ar-footer-color: var(--ar-footer-color, var(--ar-muted));

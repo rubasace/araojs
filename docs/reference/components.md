@@ -631,14 +631,17 @@ its default slot, set smaller than the text around it (`--ar-badge-size`: of a h
 heading) and bold, a label's size and weight ([Labels](theme-tokens.md#labels)); as written
 (`--ar-badge-case`), read as written by a screen reader and in the PDF's text, and part of the
 heading it is in. A pill (`--ar-badge-pad`, `--ar-badge-radius`: the pill radius step), its words
-in its middle whatever the font (its line trimmed to their capitals; a descender hangs into the
-padding); flat: one fill, no gradient, no shadow. `.muted` on it makes it quieter, `.upper` sets it
-in capitals.
+in its middle whatever the font (its line trimmed to their capitals, from their top to the
+baseline, the same padding over and under them; a descender hangs into the padding, and a word of
+short letters alone, no capital, figure or tall letter in it (new, sale), sits a little low: the
+room over it is the capitals'; in a browser without CSS `text-box`, near the middle, where the
+font puts it); flat: one fill, no gradient, no shadow. `.muted` on it makes it quieter (a solid
+one, a pill of the muted colour), `.upper` sets it in capitals.
 
 | Prop | Type | Default | |
 |---|---|---|---|
 | `tone` | `neutral`, `accent`, `info`, `success`, `warning`, `danger` | `neutral` | what it means, one of the palette's six ([Palette](theme-tokens.md#palette)), its text's colour and its tint's: `--ar-<tone>-color` (the accent's `--ar-accent`; `neutral`'s, the muted text colour) |
-| `look` | `soft`, `solid`, `outlined` | `soft` | soft: its words in its tone, on its tone's tint (`--ar-<tone>-tint`; `--ar-badge-tint` for every tone); solid: on its tone, its words in the tone's on-colour (`--ar-<tone>-on-color`; the accent's `--ar-accent-fg`); outlined: an edge and its words in its tone, no fill |
+| `look` | `soft`, `solid`, `outlined` | `soft` | soft: its words in its tone, on its tone's tint (`--ar-<tone>-tint`; `--ar-badge-tint` for every tone); solid: on its tone as on the page, its words in the tone's on-colour (`--ar-<tone>-on-color`; the accent's `--ar-accent-fg`), the same on a section as on any slide; outlined: an edge and its words in its tone, no fill |
 | `dot` | Boolean | `false` | a status dot before its words, in its tone (on a solid one, in its words' colour) |
 | `pin` | Boolean, or `top-start`, `top`, `top-end`, `bottom-start`, `bottom`, `bottom-end` | `false` | on the edge of its surface (below): `pin` alone where the theme says (by default the middle of the top edge), a place where it says |
 

@@ -63,7 +63,7 @@ once; each component's own token still wins, for a tweak of one component alone.
 | `--ar-warning-color` | an amber (`#b86e00`) at 68 % mixed with the text colour | a risk: a `warning` badge, a `warning` Callout, a table's partial |
 | `--ar-danger-color` | a red (`#c0282d`) at 68 % mixed with the text colour | bad news: a `danger` badge, a `caution` Callout, a Stat's bad delta, a table's no, a con's cross |
 | `--ar-<tone>-tint` | the tone at 12 % over transparent | its soft background: a soft badge's fill, a `Callout`'s, an accent card's (`--ar-accent-tint`) |
-| `--ar-<tone>-on-color` | `--ar-bg` (the accent's: `--ar-accent-fg`) | what is drawn on the tone: a solid badge's words and dot |
+| `--ar-<tone>-on-color` | the page's background, `--ar-bg` as the theme sets it (the accent's: `--ar-accent-fg`) | what is drawn on the tone: a solid badge's words and dot. The page's, not the `--ar-bg` where it is drawn: a rule for a layout or a slide's `style` that changes `--ar-bg` does not reach it |
 
 Mixed with the text colour (`currentColor`, resolved where each is drawn), the default status
 colours are dark on a light slide and light on a dark one. A theme gives its own hues, picked so
@@ -533,8 +533,10 @@ is the accent is the deck's call (another tone, or a `bg` of the slide's own). A
 | `--ar-badge-pin-shadow` | a hairline shadow and a soft one under it | its lift above its surface, a CSS `box-shadow` (`none`: flat; its own: `--ar-elevation` leaves it) |
 
 A badge's tones are the palette's six ([Palette](#palette)): its words in the tone, on the tone's
-tint; a solid one on the tone, its words in the tone's on-colour (`--ar-<tone>-on-color`: the
-theme's background, `--ar-bg`, on a section too; the accent's, `--ar-accent-fg`).
+tint; a solid one on the tone as it is on the page, its words in the tone's on-colour
+(`--ar-<tone>-on-color`: the page's background as the theme sets it; the accent's,
+`--ar-accent-fg`), the same on a section, whose text is light, as on any slide: neither its fill
+nor its words follow the colours around it.
 
 The pin's place is plain CSS maths: `--ar-badge-pin-x` and `--ar-badge-pin-y` are fractions, not
 percentages. They place a bare `pin`; a place given (`pin="top-end"`) is where it is, whatever

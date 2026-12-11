@@ -38,7 +38,8 @@ start from one, copy it into `src/themes/` under another name.
    tones, Stat deltas, Callout types, table marks, pros and cons), hues no one mistakes for the
    accent (a green accent: a lime success; a red one: a wine danger), each at 4.5:1 on `--ar-bg`.
    Each tone has a tint (`--ar-<tone>-tint`, 12 % by default) and an on-colour
-   (`--ar-<tone>-on-color`, `--ar-bg`; the accent's is `--ar-accent-fg`). The neutral tone is
+   (`--ar-<tone>-on-color`, the theme's `--ar-bg`; the accent's is `--ar-accent-fg`): a solid
+   badge is drawn in them as on the page, on a section too. The neutral tone is
    `--ar-muted`. Labels (table head, compare's `h4`, kicker, badge): `--ar-label-size`, `-case`,
    `-tracking`, `-weight`, `-color` (the muted colour; a kicker is in the accent, a badge in its
    tone, its words as written: `--ar-badge-case`).
