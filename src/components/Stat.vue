@@ -276,7 +276,9 @@ if (import.meta.env.DEV) watchEffect(() => {
    (grid-auto-rows auto, not cols-N's equal rows, which would make every part's row as tall as
    the tallest), with no gap between them (a gap would open between a Stat's parts, and wider
    where a row is empty): a row of Stats after the first is the gap apart by its own top margin
-   (--ar-gap-md, or the gap-sm, gap or gap-lg class's) */
+   (--ar-gap-md, or the gap-sm, gap or gap-lg class's). No bottom margin there: a subgrid's margin
+   is room in its last row, which WebKit leaves out of the columns' height (what is in that row
+   would stick out of them), and the columns' own margin is the room under them */
 .ar-slide :is(.cols, .cols-2, .cols-3, .cols-4):has(> .ar-stat, > * > .ar-stat:only-child) {
   --_ar-stat-rows-gap: var(--ar-gap-md);
   grid-auto-rows: auto; row-gap: 0;
@@ -293,6 +295,7 @@ if (import.meta.env.DEV) watchEffect(() => {
 .ar-slide :is(.cols, .cols-2, .cols-3, .cols-4) > .ar-stat,
 .ar-slide :is(.cols, .cols-2, .cols-3, .cols-4) > * > .ar-stat:only-child {
   grid-template-rows: subgrid; grid-row: span 4; row-gap: 0;
+  margin-bottom: 0;
 }
 
 /* a rule on it (utilities.css, Rules): a line along that side (the band: a Stat has no corners),
