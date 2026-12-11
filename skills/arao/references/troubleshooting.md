@@ -23,45 +23,6 @@
 
 ## Decks written for an older Arao
 
-### `Slide` after araojs 0.5: props, `layout-` parameters, roles, five layouts gone
-
-`Slide`'s placement, footer, fit and scale are props now, not classes; a layout's parameters are
-attributes prefixed `layout-` (the tokens keep their names); what a slide is in the deck, its
-cover, a section's start, its end, is its `role` (its layout is only how it looks); the
-`compare`, `quote`, `statement`, `caption` and `overlay` layouts are gone, and `full` is new.
-What is left of the old forms does nothing, silently: a class with no rule, an attribute on the
-section, a layout name with no CSS (the default layout). `check-deck.mjs` fails each as "removed
-Slide API", with its replacement ([verify.md](verify.md#2-headless-check)). Old → new:
-
-| Old | New |
-|---|---|
-| `Slide.top` | `Slide(align="top-start")`, or nothing: the body starts there unless a theme or the layout moves it |
-| `Slide.middle` | `Slide(align="start")` (the middle top to bottom, at the start) |
-| `Slide.center` | `Slide(align="center")` (the middle both ways, the text centred) |
-| `Slide.bottom` | `Slide(align="bottom-start")` |
-| `Slide.fit` | `Slide(fit)` |
-| `Slide.scale-90` / `.scale-80` / `.scale-70` | `Slide(scale="90")` / `"80"` / `"70"`, any percentage (`120` enlarges); on a block the classes stay |
-| `Slide.no-footer` / `Slide.with-footer` | `Slide(:footer="false")` / `Slide(footer)` |
-| a layout parameter: `columns="2fr 1fr"`, `gap`, `divider`, `bar`, `bg`, `fg`, `title-size`, `rows`, `icon-size`, `text-size`, `inset`, `footer-bg`… | `layout-columns="2fr 1fr"`, `layout-gap`, `layout-divider`, `layout-bar`, `layout-bg`, … (`npx arao layouts` names each layout's) |
-| `footer="flex"` / `footer="none"` on a `cover`, a `section`, an `image-*` (its token) | `Slide(footer)` / `Slide(:footer="false")`, or `layout-footer="flex"` (`footer` is a boolean prop now: a word there warns `Invalid prop`, and shows the footer) |
-| grid's `align="start"` (its blocks' text) | `layout-align="start"` (`align="start"` is the slide's now: the middle, at the start; no warning) |
-| `Slide.top(layout="grid" align="start" text-size="1em")` (columns of text) | `Slide(layout="grid" align="top-start" layout-align="start" layout-text-size="1em")` |
-| grid's `cards="…"` (a background per block) | a `div.card` as each block; grid colours nothing now: its icons and `p` are in the text's colour (`Icon.accent`, `p.muted` to colour them) |
-| `Slide(layout="compare")`, its options as the body's children | `Compare(marker="vs")` in any layout, a `CompareOption` per option (`look="panels"`: a `.card` in each option) |
-| `Slide(layout="quote")` | `Slide(align="center")` + `Quote(author="…") …` |
-| `Slide(layout="statement")` | `Slide(align="center")` + `h2.visually-hidden …` + `Statement(value="…") …` |
-| `Slide(layout="caption")` | `Slide` + `h2 …` + `Caption(file="…" alt="…") Its caption` |
-| `Slide(layout="overlay")` + `Background(src="…")` | any layout + `Background(src="…" opacity="0.3" blur="2")`: the text keeps the slide's colours, so fade the picture until it reads |
-| overlay's `position="…"` | the slide's `align`: `top-left` → `top-start`, `top` → `top`, `top-right` → `top-end`, `left` → `start`, `center` → `center`, `right` → `end`, `bottom-left` (its default) → `bottom-start`, `bottom` → `bottom`, `bottom-right` → `bottom-end` |
-| overlay's `scrim`; a theme's `--ar-on-image`, `--ar-scrim` | nothing: no scrim, no recolouring; `Background`'s `opacity` and `blur` (or a `.veil` in a layered `Background`: [recipes.md](recipes.md#background-image-with-opacity)) |
-| `Slide(layout="cover")` as the deck's cover | `Slide(role="cover")` |
-| `Slide(layout="cover")` as its closing slide | `Slide(role="end")` |
-| `Slide(layout="section")` used as a section divider | `Slide(role="section")`: an `Agenda` lists the slides of role `section`, never by layout; a `layout="section"` with no role is only a look |
-| a full-canvas picture or video by hand (negative margins, `.ar-slide > …` CSS) | `Slide(layout="full")`, its `h2` naming the slide, not drawn |
-| a project layout's `<thing>` kept off a slide's own attributes (`title-size`, not `title`) | any lower-case kebab-case `<thing>` is an attribute now, `layout-<thing>`: `--ar-layout-x-title` is `layout-title` |
-
-### Everything else: themes, components, araojs 0.4 and older
-
 A deck for araojs 0.5 or older that lists no theme looks different: it wears `meridian` now (a
 cool white page, navy titles, a teal accent, Manrope and Source Sans 3), where it wore `default`
 (a warm light page, Gelasio, a blue accent). That look is the `base` theme now, and no theme is
@@ -109,11 +70,6 @@ What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `role`, `la
   - `bg="city.jpg" bg-opacity="0.4"` → `Background(src="city.jpg" opacity="0.4")` inside the
     slide (`position`, `blur`, `fit` likewise); `bg="#1d2b4a"` or a gradient →
     `style="background: …"` on the slide.
-- **`align` and `footer` are props again, with other values** (no warning, nothing reports them):
-  `align="start"` (0.4: the top) → drop it, since `start` is the middle at the start now;
-  `align="center"` stays (the middle both ways, the text centred); `align="end"` (0.4: the
-  bottom) → `align="bottom-start"`, since `end` is the middle at the end now. `:footer="false"`
-  and `:footer="true"` stay as they are.
 - **A leftover `template(#background)` renders as a zone** (`.ar-zone-background`, in the flow,
   under the body) instead of behind the slide: put its content in a `Background`.
 - **Slides start at the top now.** The body sits right under the title on every slide (it used to
@@ -177,9 +133,6 @@ What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `role`, `la
   fix`). `li.current` → the list's `current="n"` (or `v-step` on the items: the last shown is
   current); `li.done` / `li.upcoming` → an item's `state`. A theme's `--ar-process-chevron-gap`
   is a length now: `.3` → `.3em`.
-- **`compare`, `quote`, `statement` and `caption` are components now**: `Compare` /
-  `CompareOption`, `Quote(author)`, `Statement(value)`, `Caption(file alt)` in any layout (a whole
-  slide: `Slide(align="center")`); the layouts are gone (the table above).
 - **`.small` is `.text-sm` now** (BREAKING): `.small` does nothing. With it come `.text-lg` and
   `.text-xl`, and `.middle` on a block (centred top to bottom, the text as it is).
 - **`split` has no `#left`/`#right` now** (they render below the body, and fail `vue-tsc`): its
@@ -205,8 +158,8 @@ What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `role`, `la
 - A theme's `--ar-pad` does nothing now: it is two tokens, `--ar-pad-y` (top and bottom) and
   `--ar-pad-x` (both sides). The bottom padding is always at least `--ar-footer-height`.
 - `.center` on a block used to set `text-align: center` only; it now also centres the block's
-  content vertically when the block is taller than it (`align-content`); on a `Slide` it does
-  nothing now (`Slide(align="center")`). For the old effect alone, `style="text-align: center"`.
+  content vertically when the block is taller than it (`align-content`). For the old effect
+  alone, `style="text-align: center"`.
 
 ## Pictures and icons
 
@@ -251,13 +204,12 @@ What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `role`, `la
 - **The footer sits in the bottom margin.** Where it shows, that margin is at least the band's
   height, so the content never runs under it. `cover`, `section` and `full` hide it (their
   layout's token); `Slide(:footer="false")` hides it on one slide, `Slide(footer)` shows it. In
-  `image-left`/`image-right` it shows over the picture. With a footer, prefer `{{ number }} / {{ total }}` inside it to `SlideNumber`.
+  `image-left`/`image-right` it shows over the picture, and in `full`, which has no padding at
+  all, over whatever covers the canvas. With a footer, prefer `{{ number }} / {{ total }}` inside it to `SlideNumber`.
 - Content overflows the slide: split it (one idea per slide) or reveal with steps. Don't shrink
   fonts with `%`, `vw` or media queries.
 - **A `layout` with no CSS is the default layout**, silently: a typo (`layout="covr"`, `"Cover"`: names are case-sensitive)
-  or a project layout whose file is not `src/layouts/<name>.css`, or a layout that is gone
-  (`compare`, `quote`, `statement`, `caption`, `overlay`: `check-deck.mjs` fails those, with
-  the replacement: [the table](#decks-written-for-an-older-arao)). Vite warns about a layout file
+  or a project layout whose file is not `src/layouts/<name>.css`. Vite warns about a layout file
   that names no `.layout-<name>`. In a TypeScript project, `vue-tsc` turns such a name down (in
   Pug templates only with `@vue/language-plugin-pug` in the `tsconfig`'s
   `vueCompilerOptions.plugins`); a project layout it does not know means a stale or missing
@@ -267,13 +219,11 @@ What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `role`, `la
   layout's zones); in a TypeScript project `vue-tsc` turns it down, and `check-deck.mjs` warns.
   When a theme or the deck's CSS places it on purpose (`.layout-split > .ar-zone-caption`), declare
   it for the type check (the warnings table, below).
-- **A layout parameter that does nothing**: it is written without its `layout-` (`columns="2fr
-  1fr"`: a plain HTML attribute; `check-deck.mjs` fails it), or it is another layout's
-  (`layout-columns` on a `cover`: a plain attribute too), or the value is no valid CSS for its
-  token. A slide's own `style` setting the same token loses to the attribute.
-- **A grid's `align` that moved the whole slide**: `align` is the slide's (the nine points); the
-  blocks' text is `layout-align`. An older grid's `align="start"` now puts its rows in the middle,
-  at the start, with no warning.
+- **A layout parameter that does nothing**: it is another layout's (`layout-columns` on a
+  `cover`), so it lands on the slide as a plain HTML attribute; or the value is no valid CSS for
+  its token. A slide's own `style` setting the same token loses to the attribute.
+- **`align` on a `grid` slide moves the whole body**: `align` is the slide's (the nine points);
+  the alignment of the blocks' text is grid's `layout-align`.
 - Snippet highlights don't accumulate: each step shows only its own rules; step 1 is always plain.
 
 ## Titles, covers and the deck list
@@ -301,7 +251,7 @@ What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `role`, `la
 
 | Message | Cause | Fix |
 |---|---|---|
-| `[Vue warn]: Invalid prop: type check failed …` | a number/boolean/array written without `:`; on a `Slide`, `footer="flex"` / `footer="none"`, a layout's token written as araojs 0.5 did (`footer` is a boolean prop now: a word there shows the footer) | `:size="36"`, `:line-numbers="false"`; `Slide(footer)` / `Slide(:footer="false")` (or `layout-footer="…"`) |
+| `[Vue warn]: Invalid prop: type check failed …` | a number/boolean/array written without `:` (a word in `Slide`'s `footer`, a boolean) | `:size="36"`, `:line-numbers="false"`, `Slide(footer)` / `Slide(:footer="false")` |
 | `[Vue warn]: Invalid prop: custom validator check failed …` | a value the prop doesn't take (`fit="fill"`) | see the prop in `docs/reference/components.md` |
 | `[Vue warn]: Failed to resolve component: Cols` (`Rows`, `Grid`, `Center`) | a component Arao no longer has | a layout (`split`, `grid`) or a utility class (`.cols`, `.cols-3`, `.stack`, `.center`): [Decks written for an older Arao](#decks-written-for-an-older-arao) |
 | `[arao] … not found` (image, snippet) | wrong file name or folder, or case | names are relative to `src/images/` / `src/snippets/`, case-sensitive |

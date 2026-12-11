@@ -10,17 +10,14 @@ Arao turns a Vue single-file component into a slide deck: `Deck` → `Slide` →
 Arao way and how to check them.
 
 **Version:** this skill describes araojs 0.5.0 or later (theme sources, fetched web fonts,
-`src/shortcuts.ts`, `Background`, layouts as CSS files, self-documented layouts and `arao
-layouts`, utility classes instead of `Cols`, `Rows`, `Grid` and `Center`, overflow warnings in dev
-and in the export, `.scale-*`). `Slide`'s props `role`, `align`, `footer`, `fit` and `scale`, a
-layout's parameters written `layout-<thing>`, the `full` layout (and the `compare`, `quote`,
-`statement`, `caption` and `overlay` layouts gone), the visual components (the table classes, cards, badges,
-`Stat`, `StatCard`, `Callout`, `Timeline` and `Process`, `Compare`, `Quote`, `Statement`,
-`Caption`, the kicker), `meridian` as the default theme and the layout lint need an araojs newer
-than 0.5.0.
-With an older araojs in the project, upgrade it (`npm install araojs@latest`, then fix the deck:
-[troubleshooting.md](references/troubleshooting.md#decks-written-for-an-older-arao)) or check its
-own `node_modules/araojs/docs/`.
+`src/shortcuts.ts`, `Background`, layouts as CSS files, self-documented layouts and `arao layouts`,
+the utility classes, overflow warnings in dev and in the export, `.scale-*`). `Slide`'s props
+`role`, `align`, `footer`, `fit` and `scale`, a layout's parameters written `layout-<thing>`, the
+`full` layout, the visual components (the table classes, cards, badges, `Stat`, `StatCard`,
+`Callout`, `Timeline` and `Process`, `Compare`, `Quote`, `Statement`, `Caption`, the kicker),
+`meridian` as the default theme and the layout lint need an araojs newer than 0.5.0. With an older
+araojs in the project, upgrade it (`npm install araojs@latest`) or read its own
+`node_modules/araojs/docs/`.
 
 The full manual ships with the package: in a slides project it is under
 `node_modules/araojs/docs/` (guides in `guide/`, every prop and token in `reference/`), and online
@@ -105,14 +102,12 @@ Do:
   picture, video or page of your own over the whole canvas `full` (no padding, no footer; its
   heading names the slide and is not drawn). Options to choose between, a quote, a statement and
   a captioned picture are components in any layout (`Compare`, `Quote`, `Statement`, `Caption`);
-  text over a picture is any layout with a `Background`. The `compare`, `quote`, `statement`,
-  `caption` and `overlay` layouts are gone. Tune a layout on one slide with its parameters,
-  attributes named `layout-` and its token's `<thing>`:
+  text over a picture is any layout with a `Background`. Tune a layout on one slide with its
+  parameters, attributes named `layout-` and its token's `<thing>`:
   `Slide(layout="image-right" layout-columns="3fr 2fr")`,
   `Slide(layout="split" layout-columns="2fr 1fr")`, `Slide(layout="grid" layout-columns="4")`,
   `Slide(role="cover" layout-bar="gold")` (each layout's: `npx arao layouts`). Another layout's
-  attribute does nothing (and fails `vue-tsc` with `strictTemplates`); one without its `layout-`
-  (`columns="2fr 1fr"`) is a plain HTML attribute that does nothing (`check-deck.mjs` fails it).
+  attribute does nothing (and fails `vue-tsc` with `strictTemplates`).
 - Arrange inside a block with the utility classes, on an element of yours (a layout lays out its
   own blocks): `.row` for an icon or a picture beside its text (`.grow` on the text), `.cols` /
   `.cols-2…4` for columns (uneven: `.cols(style="--ar-cols: 2fr 1fr")`), `.stack` for a column with
@@ -210,22 +205,11 @@ Don't:
   (`.row`), no `margin: auto` or `.ar-slide > …` selectors to centre a body
   (`Slide(align="center")` does it), no footer drawn in a background image (`#footer` does it). A look that needs real CSS and
   repeats is a layout file, not deck CSS.
-- Don't write `Cols`, `Rows`, `Grid` or `Center`: they are gone (Vue warns "Failed to resolve
-  component"; `check-deck.mjs` names the replacement). Whole-slide columns are `split` or `grid`;
-  inside a block, `.cols`, `.cols-3`, `.stack`, `.center.grow`
-  ([troubleshooting.md](references/troubleshooting.md#decks-written-for-an-older-arao)).
-- Don't use what older Arao had on `Slide`: the props `title`, `ratio`, `bg`, `bg-*`,
-  `template(#background)`; the classes `.top`, `.middle`, `.center`, `.bottom`, `.fit`,
-  `.no-footer`, `.with-footer`, `.scale-90` / `-80` / `-70` on the slide (props now: `align`,
-  `fit`, `footer`, `scale`); a layout parameter without its `layout-` (`columns="2fr 1fr"`,
-  `bar`, `bg`); grid's `cards`; the `compare`, `quote`, `statement`, `caption` and `overlay`
-  layouts. They do nothing now, silently; `check-deck.mjs` fails each, with its replacement. A
-  `Slide(layout="section")` that starts a section wants `role="section"` too, or no `Agenda`
-  lists it (`check-deck.mjs` hints it). And
-  `align` means the nine points now: an older deck's `align="end"` is the middle at the end
-  (`align="bottom-start"` for the bottom), a grid's `align="start"` the whole slide's
-  (`layout-align="start"` for its blocks)
-  ([troubleshooting.md](references/troubleshooting.md#decks-written-for-an-older-arao)).
+- Don't build columns out of wrapper components: whole-slide columns are `split` or `grid`;
+  inside a block, `.cols`, `.cols-3`, `.stack`, `.center.grow`.
+- Don't start a section with `Slide(layout="section")` alone: that is only its look. A slide
+  that starts a section is `Slide(role="section")`, or no `Agenda` lists it (`check-deck.mjs`
+  hints it).
 - Don't hard-code colours or fonts in a deck: use tokens (`color: var(--ar-accent)`,
   `color-mix(in srgb, var(--ar-fg) 8%, var(--ar-bg))`). A venue's look is a new theme.
 - Don't use `vw`, `vh`, `%` font sizes or media queries inside slides: the canvas keeps its size.
@@ -293,7 +277,7 @@ More, with the fix for each: [references/troubleshooting.md](references/troubles
 | [theme-authoring.md](references/theme-authoring.md) | making a theme (a brand, a venue): which tokens first, contrast, what a theme may not change, checking it |
 | [shortcuts.md](references/shortcuts.md) | keys while presenting, or a clicker/headset that needs its own key |
 | [verify.md](references/verify.md) | checking a deck before calling it done |
-| [troubleshooting.md](references/troubleshooting.md) | a warning, a blank or odd slide, layout surprises, a deck written for an older Arao |
+| [troubleshooting.md](references/troubleshooting.md) | a warning, a blank or odd slide, layout surprises |
 
 ## In the manual (`docs/`)
 

@@ -26,7 +26,7 @@ Where each is described in full (read those, not the library's source):
 | The slide has | Use | Not |
 |---|---|---|
 | figures across rows and columns: regions by quarter, plans by feature | a plain `table` | a card per row |
-| a few blocks of words, each its own thing: plans, features, people | `.card`s in `.cols-3` (or a `div.card` per block of `grid`) | a table of one row, grid's old `cards` |
+| a few blocks of words, each its own thing: plans, features, people | `.card`s in `.cols-3` (or a `div.card` per block of `grid`) | a table of one row |
 | one to four figures the slide is about: "98.6 % uptime" | `Stat` in `.cols-3` (on a card: `StatCard`) | a table, a card with a big `p` |
 | one figure and a line as the whole slide | `Slide(align="center")` and a `Statement(value="90 %")` | a `Stat` in it |
 | two to four options to choose between; a before and an after | `Compare`, a `CompareOption` each, holding its own cards, `StatCard`s, lists or tables | `split` with hand-made "vs" |
@@ -203,8 +203,6 @@ our releases ship on a Friday`: the value huge in the accent, the slot small and
 no heading, so give its slide an `h2` (or `h2.visually-hidden`) for the jump menu. As the whole
 slide, either goes in a `Slide(align="center")`. `Caption(file="city.jpg" alt="…") Taken from the hill`: a
 picture (an `Img`'s props) as big as the room under the title allows, whole, its caption under it.
-They replace the `compare`, `quote`, `statement` and `caption` layouts, which are gone (a
-`Slide(layout="quote")` is the default layout now, and `check-deck.mjs` fails it).
 
 ### Kicker
 

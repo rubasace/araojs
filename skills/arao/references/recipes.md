@@ -147,7 +147,7 @@ Slide(layout="full")
 ```
 `full`'s body is the whole slide, edge to edge: no padding, no header drawn, no footer
 (`Slide(layout="full" footer)` shows it, over the content). An `Img`, an
-`img` or a `video` covers the canvas (`fit="contain"` keeps a picture whole); a `Snippet` or an
+`img`, a `picture` or a `video` covers the canvas (`fit="contain"` keeps a picture whole); a `Snippet` or an
 element with `.grow` fills it; anything else sits at the top start (`align` places it). A title
 the slide shows is part of its content.
 
@@ -431,7 +431,9 @@ Slide(layout="split")
     p …
 ```
 Cut first (fewer blocks, two slides); `fit`, `scale` and the scale classes size what is in em
-(most text), not sizes in px, and never the header. A scale is no fit: what does not fit at it
+(most text) and what the theme or the layout sizes, a layout's parameters given in px too
+(`layout-icon-size="140px"`, `layout-gap`); not a size written in px by hand (a width in a
+`style`, in the deck's CSS), and never the header. A scale is no fit: what does not fit at it
 still warns (with both, `fit` shrinks the scaled body further). `npm run export` and the dev
 console say which slides still overflow.
 

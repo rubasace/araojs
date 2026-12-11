@@ -37,32 +37,19 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
   - Arao's, prefixed `[arao]`: missing files or icons, values it cannot use (`duration`),
     `v-step`, `Notes` or `Background` outside a slide, a path that names no deck, an unknown
     theme name;
-- reports "removed Slide API", each with its replacement, and fails:
-  - a prop older Arao had (`title`, `ratio`, `bg`, `bg-*`), now a plain HTML attribute that does
-    nothing;
-  - a slide class that is a prop now: `top` (→ `align="top-start"`), `middle` (→
-    `align="start"`), `center` (→ `align="center"`), `bottom` (→ `align="bottom-start"`), `fit`
-    (→ `fit`), `no-footer` (→ `:footer="false"`), `with-footer` (→ `footer`), `scale-90` /
-    `scale-80` / `scale-70` (→ `scale="90"`…);
-  - a layout parameter written without its prefix: an attribute of the slide named as a
-    parameter of its layout (as `npx arao layouts --json` lists them), `columns="2fr 1fr"` on a
-    `split` (→ `layout-columns`);
-  - `layout="compare"`, `"quote"`, `"statement"`, `"caption"` or `"overlay"` when neither araojs
-    nor the project has a layout of that name (→ `Compare`, `Quote`, `Statement`, `Caption` in
-    any layout; for `overlay`, any layout and a `Background`);
-  - grid's `cards` (`cards` or `layout-cards` on a `grid` slide: → a `.card` per block);
-  - a leftover `template(#background)` (a `.ar-zone-background` zone), or `layout="agenda"`
-    (gone: `Agenda` in any slide);
-
-  and "removed components": `Cols`, `Rows`, `Grid` (rendered as plain elements of those names),
-  each with its replacement. It warns, without failing, about a `center` element (the removed
-  `Center`, or HTML's old `<center>`), the class `.small` (now `.text-sm`, unless it is the deck's
-  own), `layout="agenda"` when a stylesheet styles `.layout-agenda` (maybe a hook kept on
-  purpose), and, as a hint, a slide with `layout="section"` and no `role`: only a look, so add
-  `role="section"` if it starts a section (an `Agenda` lists only those). An older deck's
-  `align="end"` (0.4: the bottom) or grid's `align="start"` (0.5: its blocks' text) is a valid
-  point now, and nothing reports it: read the old→new table. The fixes:
+- reports "removed Slide API": a slide carrying a prop older Arao had (`title`, `ratio`, `bg`,
+  `bg-*`), which is now a plain HTML attribute that does nothing, or a leftover
+  `template(#background)` (a `.ar-zone-background` zone), or `layout="agenda"` (gone: `Agenda`
+  in any slide); and "removed components":
+  `Cols`, `Rows`, `Grid` (rendered as plain elements of those names), each with its replacement.
+  It warns, without failing, about a `center` element (the removed `Center`, or HTML's old
+  `<center>`), the class `.small` (now `.text-sm`, unless it is the deck's own) and
+  `layout="agenda"` when a stylesheet styles `.layout-agenda` (maybe a hook kept on purpose);
+  the fixes:
   [troubleshooting.md](troubleshooting.md#decks-written-for-an-older-arao);
+- hints (without failing) at a slide with `layout="section"` and no `role`: it looks like a
+  section and is none, since an `Agenda` lists only the slides of `role="section"`. Write
+  `Slide(role="section")` if it starts a section; leave it if it is only the look;
 - warns (without failing) about named templates that are no zone of their slide's layout
   (`template(#image)` on a `split`): its CSS does not place them. Fix the name, unless a theme or
   the deck's CSS places that zone on purpose: then declare it for the type check
