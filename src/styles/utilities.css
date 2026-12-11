@@ -485,7 +485,8 @@
  * its box: it takes no room, and its rounded corners stay round (`--ar-rule-look`: by default a
  * band, the whole side, whose ends the corners cut; a capsule inset from the corners; a short bar
  * at the side's start). On a `Stat`, which has no corners, a line along the side, the Stat padded
- * from it. On another block it draws the same, the room beside it the block's own (its padding).
+ * from it (a plain `rule`'s side set around the Stat, or a side class: its padding reads the token
+ * on what it is in). On another block it draws the same, the room beside it the block's own (its padding).
  * It is drawn, and says nothing: the element's words say what it is.
  * @example
  * .card.rule

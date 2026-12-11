@@ -333,7 +333,7 @@ words say what it is.
 
 | Class | Effect |
 |---|---|
-| `.rule` | a rule on the side `--ar-rule-side` names (`top`, `right`, `bottom`, `left`; the left by default), set by a theme, a slide or the element's `style`; a side class with it wins |
+| `.rule` | a rule on the side `--ar-rule-side` names (`top`, `right`, `bottom`, `left`; the left by default), set by a theme, a slide or the element's `style` (on a `Stat`, around it: its padding reads the token on what it is in); a side class with it wins |
 | `.rule-top`, `.rule-right`, `.rule-bottom`, `.rule-left` | a rule along that side (`--ar-rule-width`, `--ar-rule-look`: `band`, the default, `capsule` or `short`), in the card's accent (`--ar-card-accent`), a Stat's rule colour (`--ar-stat-rule-color`: on a plain Stat, a line, padded from it) or, on another block, `--ar-rule-color` |
 
 **Spacing**, **size** and **colour**:
@@ -673,7 +673,9 @@ Slide(style="--ar-stat-delta-place: top-end")
   as tall as its tallest part across them, so a label on two lines, or a delta or a caption one
   has and another has not, leaves the others level (and every card as tall as its neighbours).
   There the columns' rows have no gap between them: a row of Stats after the first is the gap
-  apart by its own top margin (`--ar-gap-md`, or `.gap-sm`'s, `.gap-lg`'s). The `grid` layout's
+  apart by its own top margin (`--ar-gap-md`, or `.gap-sm`'s, `.gap-lg`'s). A block beside them
+  that is not a Stat (a card of text) spans the same four rows; when it is taller, the last row
+  grows, and the Stat's parts stay together at its top. The `grid` layout's
   blocks do not share them, nor a `.row`, which centres its children top to bottom: use `.cols`.
   Alone in the body of a `Slide.center`, it is as wide as its content, in the middle (a rule's
   line is its, not the slide's).

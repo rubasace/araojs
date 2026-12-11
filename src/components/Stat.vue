@@ -199,6 +199,9 @@ if (import.meta.env.DEV) watchEffect(() => {
    below; a browser without text-box gets a line of 1cap. A figure and its unit a little closer
    than words ("−42 ms": nearer a thin space) */
 .ar-slide .ar-stat-delta-row { line-height: 0; }
+/* the ratio registered as a number: a length written there (.8em, the old form) is no number,
+   and is taken as its initial value, 1 (the label's size), not as an invalid font size */
+@property --ar-stat-delta-size { syntax: '<number>'; inherits: true; initial-value: 1; }
 .ar-slide .ar-stat-delta {
   display: inline-block;
   vertical-align: top;
@@ -246,7 +249,7 @@ if (import.meta.env.DEV) watchEffect(() => {
    part's parent (the Stat for the label and the caption, its figure for the value and the delta:
    display: contents, but a container of styles all the same), which inherit the token from the
    Stat. below, the default (and what any other word, or a browser without style queries,
-   draws): above. Each place is one of the four rows, so Stats side by side that share their rows
+   draws): the rules before these. Each place is one of the four rows, so Stats side by side that share their rows
    (below) keep the delta's row, and one without a delta leaves it empty at its height: give the
    Stats of a row one place.
    top-end: a row of its own above the figure (the first: the figure, the label a row down), the
@@ -274,14 +277,16 @@ if (import.meta.env.DEV) watchEffect(() => {
    theirs level, and every card (StatCard's) as tall as its neighbours'. Its own padding is room
    at the edges of the rows it spans (a subgrid's). The columns' rows are then their content's
    (grid-auto-rows auto, not cols-N's equal rows, which would make every part's row as tall as
-   the tallest), with no gap between them (a gap would open between a Stat's parts, and wider
-   where a row is empty): a row of Stats after the first is the gap apart by its own top margin
+   the tallest; the fourth of each four 1fr, so that a block beside them that is not a Stat, as
+   tall as the four rows it spans, makes the last row taller, not every part's: its content as
+   high as it needs, the room left under the Stat), with no gap between them (a gap would open
+   between a Stat's parts, and wider where a row is empty): a row of Stats after the first is the gap apart by its own top margin
    (--ar-gap-md, or the gap-sm, gap or gap-lg class's). No bottom margin there: a subgrid's margin
    is room in its last row, which WebKit leaves out of the columns' height (what is in that row
    would stick out of them), and the columns' own margin is the room under them */
 .ar-slide :is(.cols, .cols-2, .cols-3, .cols-4):has(> .ar-stat, > * > .ar-stat:only-child) {
   --_ar-stat-rows-gap: var(--ar-gap-md);
-  grid-auto-rows: auto; row-gap: 0;
+  grid-auto-rows: auto auto auto 1fr; row-gap: 0;
 }
 .ar-slide :is(.cols, .cols-2, .cols-3, .cols-4).gap-sm:has(> .ar-stat, > * > .ar-stat:only-child) { --_ar-stat-rows-gap: var(--ar-gap-sm); }
 .ar-slide :is(.cols, .cols-2, .cols-3, .cols-4).gap-lg:has(> .ar-stat, > * > .ar-stat:only-child) { --_ar-stat-rows-gap: var(--ar-gap-lg); }

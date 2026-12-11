@@ -184,7 +184,7 @@ element's box, its rounded corners kept; its colour is a card's accent, a Stat's
 | `--ar-elevated-shadow` | a hairline shadow and a soft one under it | its `box-shadow`; keep its blur not much more than the spread it is pulled in by, so it falls under the element and a box that clips its sides (a column, a side of `split`) cuts none of it |
 | `--ar-rule-width` | `.22em` | a rule's thickness, of the element's text |
 | `--ar-rule-look` | `band` | how a rule is drawn: `band`, the whole side, its ends cut by the rounded corners; `capsule`, a rounded bar inset from the corners; `short`, a short rounded bar at the side's start |
-| `--ar-rule-side` | `left` | the side of a `.rule` that names none: `top`, `right`, `bottom` or `left` (a `rule-*` class on it wins); read on the element, so a theme, a slide or the element's `style` sets it |
+| `--ar-rule-side` | `left` | the side of a `.rule` that names none: `top`, `right`, `bottom` or `left` (a `rule-*` class on it wins); read on the element, so a theme, a slide or the element's `style` sets it (a `Stat`'s padding reads it on what the Stat is in: set it around a Stat, or use a side class) |
 | `--ar-rule-color` | `--ar-accent` | a rule's colour where the element has none of its own (a card's is its accent, a Stat's `--ar-stat-rule-color`) |
 
 `--ar-rule-look` and `--ar-rule-side` are read with a container style query; a browser without
@@ -356,7 +356,8 @@ them for one badge; a value of your own goes in the card's `style`
 Set them in a theme, at the project's `:root`, on one slide, on a block around some Stats, or on
 one Stat, in its `style` (`Stat(style="--ar-stat-size: 4em")`). Its sizes are in `em`, of the
 Stat's text, so a `.text-*` class on it, `Slide.fit` and the scales size it whole; a length in px
-stays as given. On a `section` slide, whose background is the accent, the section sets
+stays as given. `--ar-stat-delta-size` is the one that is no length: a plain number (a length there
+is ignored, and the delta keeps the label's size). On a `section` slide, whose background is the accent, the section sets
 `--ar-stat-good`, `--ar-stat-bad` and `--ar-stat-rule-color` to its text colour (a green, a red or
 the accent would not read there; the delta's sign and mark still say which way it went): change
 them for `.layout-section`, as `--ar-title-color`.
