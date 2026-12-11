@@ -135,7 +135,7 @@ exposes anything, and `Deck` holds no ref to its view. `v-step` finds its slide 
 | `useTouchGestures(el, { tap, swipe })` | taps, by zone (left quarter, right quarter, middle), and swipes, from pointer events: touch and pen (VueUse's `useSwipe` reads touch events only, so the pen would lose its swipes). Used by `useShortcuts` (edges, swipes) and `useAutoHide` (the middle) |
 | `useAutoHide({ after, tap })` | `visible`: shown on a mouse move, hidden after `after` ms without one; optionally a tap in the middle shows it for `tap` ms or hides it; ignores a tap's echo mousemove. The controls' auto-hide and the audience view's cursor (VueUse's `useIdle` counts keys too, with a fixed timeout and no tap) |
 | `useFullscreen(el)` | `fullscreen` is true while anything in the window is fullscreen; `toggle()` leaves it if so, else makes the element fullscreen; the standard API only (VueUse's `useFullscreen` counts only its own element and falls back to prefixed APIs) |
-| `useOverflow({ el, active, step, … })` | called by `Slide.vue`, for the slide on screen: `Slide.fit` (core/overflow.ts `fitSlide`) at once when it arrives, at each step, theme or render, on the next frame when a box resizes, a font loads or the window changes, and once more when its animations stop; in development, in the audience's window, a console warning when what it shows does not fit (`measureSlide`), once per slide, step and overflow, and one when the layout lint finds something (core/lint.ts `lintSlide`: what fits but wraps, nearly wraps or misaligns), once per slide, step and finding. Nothing at all, observers included, for a slide off screen, nor in a production build for one without `.fit`. The export measures each page itself (core/exporter.ts) |
+| `useOverflow({ el, active, step, … })` | called by `Slide.vue`, for the slide on screen: `Slide(fit)` (core/overflow.ts `fitSlide`) at once when it arrives, at each step, theme or render, on the next frame when a box resizes, a font loads or the window changes, and once more when its animations stop; in development, in the audience's window, a console warning when what it shows does not fit (`measureSlide`), once per slide, step and overflow, and one when the layout lint finds something (core/lint.ts `lintSlide`: what fits but wraps, nearly wraps or misaligns), once per slide, step and finding. Nothing at all, observers included, for a slide off screen, nor in a production build for one without `fit`. The export measures each page itself (core/exporter.ts) |
 
 VueUse (`@vueuse/core`, a dependency, external in the build, prebundled by the Vite plugin) also
 gives `useEventListener`, which every composable here listens with.
@@ -182,8 +182,8 @@ The classes a deck does write are the utility classes, one file: `styles/utiliti
 the second level of a slide's layout: its structure is its layout's (a CSS file of `layouts/`),
 and inside one block (the body, a side of `split`, a block of `grid`, a zone) these arrange and
 mark things (`.cols`, `.row`, `.stack`, `.middle`, `.gap-sm`, `.grow`, `.text-lg`, `.accent`,
-`.highlight`…), every value a token, so a theme restyles them; the classes of a `Slide` itself
-(`.top`, `.middle`, `.center`, `.bottom`, `.no-footer`, `.with-footer`) are there too. No
+`.highlight`…), every value a token, so a theme restyles them. A `Slide` itself takes props, not
+classes: where its content sits, its footer, its fit and its scale (below). No
 JavaScript: uneven tracks are a custom property the deck sets in the element's style (`--ar-cols`,
 `--ar-rows`), registered with `@property` as not inherited, so columns inside columns start equal
 again. Placement, alignment and spacing are `.ar-slide .<class>`, below a layout's rule for its
@@ -239,24 +239,31 @@ fails if those two imports are not the entry's last two, in that order, after `.
 
 ## Layouts
 
-`Slide` has one prop, `layout`, and no code for any layout: its section carries the class
+`Slide` has no code for any layout: its `layout` prop names one, its section carries the class
 `layout-<name>`, and it renders every slide the same way (the background layer, the header and the
-body it finds in its default slot, a zone `.ar-zone-<name>` per named slot, the footer). The rest
-is CSS: one file per layout, named as it. The library's are its `layouts/` folder, at the
-package's root (`cover`, `section`, `split`, `grid`, `compare`, `quote`, `statement`, `overlay`,
-`caption`, `image-left`, `image-right`); the project's are
+body it finds in its default slot, a zone `.ar-zone-<name>` per named slot, the footer). Its
+`role` (`cover`, `section`, `end`) is what the slide is in the deck, not how it looks: it gives
+the slide a layout when it names none (cover and end the `cover`, section the `section`), the
+section carries it as `data-ar-role`, and the stage registers it with the slide, so that
+`useDeck().slides` gives it and `Agenda` lists the slides of role `section`, whatever their
+layout. Its other props are every slide's (`align`, `footer`, `fit`, `scale`), carried by the
+section as `data-ar-align-y`/`-x`, `data-ar-footer`, `data-ar-fit` and `data-ar-scale`, which the
+engine's CSS and the layouts read. The rest is CSS: one file per layout, named as it. The
+library's are its `layouts/` folder, at the package's root (`cover`, `section`, `split`, `grid`,
+`image-left`, `image-right`, `full`); the project's are
 the plugin's `layouts` folder (default `src/layouts`). The Vite plugin loads both through
 `virtual:arao/layout-styles` (an eager glob of the library's files, all but those a project file
 of the same name replaces, then one of the project's folder); when a project file starts or stops
 replacing a library one in the dev server, the module is reloaded with the page. A layout's
 tokens are its parameters: each `--ar-layout-<name>-<thing>` its file declares or reads is an
-attribute `<thing>` of its slides, which `Slide` sets as that token in the section's style instead
-of an attribute, from `virtual:arao/layout-tokens` (by layout, its parameters); one rule,
-`vite/layout-params.js`, says what a parameter is (none whose name a slide already has an
-attribute for: HTML's global ones, Vue's, `layout`), for the plugin and the library's build alike.
-The names and parameters are types too: `Slide` is exported typed generic in its layout
-(`SlideComponent`, `Slide.vue`), its `layout` a key of `SlideLayouts` and its other attributes that
-layout's parameters; `SlideLayouts` is the library's (`LibraryLayouts`, generated from `layouts/` by
+attribute `layout-<thing>` of its slides, which `Slide` sets as that token in the section's style
+instead of an attribute, from `virtual:arao/layout-tokens` (by layout, its parameters); the prefix
+keeps them apart from the slide's props and from HTML's and Vue's attributes. One rule,
+`vite/layout-params.js`, says what a parameter is (a `<thing>` in lower-case kebab-case), for the
+plugin and the library's build alike.
+The names and parameters are types too: `Slide` is exported typed generic in its layout and its
+role (`SlideComponent`, `Slide.vue`), its `layout` a key of `SlideLayouts` and its other attributes
+the parameters of the layout it is drawn with (its own, else its role's); `SlideLayouts` is the library's (`LibraryLayouts`, generated from `layouts/` by
 `scripts/layout-types.mjs` when the library is built; CI fails if the committed file is not
 what it writes) with the project's over them (`ProjectLayouts`), which the plugin
 augments in a declaration file it writes into the project (`src/arao-layouts.d.ts`, rewritten
@@ -276,9 +283,10 @@ build stops on a library layout that is not documented in full. Their defaults a
 (`--ar-accent`, `--ar-title`), so, as in `tokens.css`, they cannot sit at the root; each file
 resolves them on its own slides (`:where(.layout-<name>)`) into private `--_ar-…` properties its
 rules read, and a theme, the project's `:root` or one slide sets the public ones. What every
-layout shares is the engine's: where the body sits (`--ar-body-align`, the classes `top`,
-`center`, `bottom`), and the footer's classes `no-footer` and `with-footer`, which win over a
-layout's own footer token. The slide's bottom padding is always at least the footer's band
+layout shares is the engine's: where the body sits (`--ar-body-align`, which the slide's `align`
+sets on one slide, with `--_ar-align-x` across, which `cover`, `section` and `grid` read to move
+their group or rows), and the slide's `footer`, which wins over a layout's own footer token. The slide's
+bottom padding is always at least the footer's band
 (`max(var(--ar-pad-y), var(--ar-footer-height))`), footer or not, so nothing needs to know
 whether the footer shows. A slide's background is a component, `Background`, which renders a hidden element where it is
 written (what `v-step` applies to) and teleports what it draws into the slide's background layer

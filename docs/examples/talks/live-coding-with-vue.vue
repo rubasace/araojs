@@ -1,6 +1,6 @@
 <template lang="pug">
 Deck
-  Slide(layout="cover")
+  Slide(role="cover")
     .bar
     h1 Live coding with Vue
     p.muted No slides were harmed in the making of this talk

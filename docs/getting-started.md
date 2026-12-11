@@ -61,7 +61,7 @@ Deck(duration="30m")
   ProgressBar
   SlideNumber
 
-  Slide(layout="cover")
+  Slide(role="cover")
     .bar
     h1 My talk
     p.muted Jane Doe · Conf 2026
@@ -79,7 +79,7 @@ Deck(duration="30m")
     h2 The code
     Snippet(file="DebugFilter.java" :highlights='{ "8-10": 2 }')
 
-  Slide(layout="section")
+  Slide(role="end")
     h1 Thanks!
 </template>
 
@@ -100,7 +100,7 @@ picks its own syntax; the `<script setup>` does not change.
     <ProgressBar />
     <SlideNumber />
 
-    <Slide layout="cover">
+    <Slide role="cover">
       <div class="bar"></div>
       <h1>My talk</h1>
       <p class="muted">Jane Doe · Conf 2026</p>
@@ -121,7 +121,7 @@ picks its own syntax; the `<script setup>` does not change.
       <Snippet file="DebugFilter.java" :highlights='{ "8-10": 2 }' />
     </Slide>
 
-    <Slide layout="section">
+    <Slide role="end">
       <h1>Thanks!</h1>
     </Slide>
   </Deck>

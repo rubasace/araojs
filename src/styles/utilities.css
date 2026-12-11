@@ -14,10 +14,10 @@
    its own blocks wins over them (put the class on an element inside the block) and v-step.collapse
    still hides (base.css); the look (sizes, colours, the marker, upper case) is !important, as
    PrimeFlex's classes are, so it wins over what a layout or a theme sets on the same element (a
-   p.accent in a block of grid, whose text is muted), an inline style="color: …" on it too; a
-   theme restyles them through their tokens, never by overriding the classes. What only shapes the
-   children (their clipping, their margins) has zero specificity, or the slide's: a rule of the
-   deck's wins.
+   p.accent straight on a section, whose text takes the section's colour), an inline
+   style="color: …" on it too; a theme restyles them through their tokens, never by overriding the
+   classes. What only shapes the children (their clipping, their margins) has zero specificity, or
+   the slide's: a rule of the deck's wins.
    Names: short and common on purpose (an author types them, an agent guesses them), and they
    apply to any element inside a slide, so a class of the same name from elsewhere gets their
    style there too (.row and .stack of Bootstrap or daisyUI, Tailwind's text-*, Pygments'

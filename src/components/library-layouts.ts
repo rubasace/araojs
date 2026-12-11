@@ -505,10 +505,10 @@ export interface LibraryLayouts {
    * It recolours nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table,
    * an `Agenda`, a timeline…) is drawn exactly as on any slide, in the theme's palette and its
    * muted colour (a kicker or a `.muted` line in a card too), and its soft fills are translucent, a
-   * tint of the section under them. A component in the accent on a section whose
-   * background is the accent is the deck's call: give the slide a background of its own (`bg`), or
-   * the component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a
-   * subtitle after it an `h2` or a plain `p`.
+   * tint of the section under them. A component in the accent on a section whose background is
+   * the accent is the deck's call: give the slide a background of its own (`layout-bg`), or the
+   * component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a subtitle
+   * after it an `h2` or a plain `p`.
    *
    * Parameters (attributes):
    * - `layout-bg`: the slide's background (default `--ar-accent`); the theme's default
@@ -539,10 +539,10 @@ export interface LibraryLayouts {
      * It recolours nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table,
      * an `Agenda`, a timeline…) is drawn exactly as on any slide, in the theme's palette and its
      * muted colour (a kicker or a `.muted` line in a card too), and its soft fills are translucent, a
-     * tint of the section under them. A component in the accent on a section whose
-     * background is the accent is the deck's call: give the slide a background of its own (`bg`), or
-     * the component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a
-     * subtitle after it an `h2` or a plain `p`.
+     * tint of the section under them. A component in the accent on a section whose background is
+     * the accent is the deck's call: give the slide a background of its own (`layout-bg`), or the
+     * component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a subtitle
+     * after it an `h2` or a plain `p`.
      *
      * Parameters (attributes):
      * - `layout-bg`: the slide's background (default `--ar-accent`); the theme's default

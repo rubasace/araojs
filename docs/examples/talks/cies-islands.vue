@@ -1,12 +1,12 @@
 <template lang="pug">
 Deck
-  Slide(layout="cover")
+  Slide(role="cover")
     Background(src="cies.svg" opacity="0.4")
     .bar
     h1 The Cíes islands
     p.muted A guillemot's guide
 
-  Slide(layout="image-right" columns="3fr 2fr")
+  Slide(layout="image-right" layout-columns="3fr 2fr")
     template(#image)
       Img(file="cies.svg" alt="The Cíes islands at dusk")
     h2 One picture, one idea
