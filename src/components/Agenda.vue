@@ -163,7 +163,7 @@ onMounted(async () => {
    are under .ar-slide, (0,2,1) for the list: a rule for every list of a slide (.ar-slide ol,
    (0,1,1)) leaves the agenda as it is, but one as specific loaded after this file wins over it,
    a layout's, a theme's or the project's (.layout-x .ar-body ol, .ar-slide .ar-agenda).
-   Its size is a token, a part of --ar-title, not of the body's text; Slide.fit and the scales
+   Its size is a token, a part of --ar-title, not of the body's text; Slide(fit) and the scales
    shrink it all the same, as they shrink everything inside (styles/utilities.css): it is worked
    out on the slide, at full size, as the slide has --ar-title (--_ar-agenda-size, registered, so
    em is the slide's text too), and drawn times their factor, --_ar-zoom. Worked out inside the

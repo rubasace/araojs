@@ -1,17 +1,24 @@
-<!-- A slide. Its one prop, layout, is a name: the slide's section carries the class layout-<name>
-     (layout-default without it), and CSS does the rest. The engine renders every slide the same
-     way, whatever its layout, and has no code for any of them: a layout is one CSS file, named as
-     the layout, in the library's layouts/ folder (cover, section, split, grid, compare, quote,
-     statement, overlay, caption, image-left, image-right: each file starts with a doc block saying
+<!-- A slide. Its props:
+       layout   a name: the slide's section carries the class layout-<name> (layout-default
+                without it), and CSS does the rest
+       align    where its content sits: one of nine points (below)
+       footer   whether the deck's footer shows on it, whatever its layout says (below)
+       fit      its body shrunk just enough to fit (below)
+       scale    its body drawn at a percentage of its size, 80 or 120 (below)
+     The engine renders every slide the same way, whatever its layout, and has no code for any of
+     them: a layout is one CSS file, named as the layout, in the library's layouts/ folder (cover,
+     section, split, grid, image-left, image-right, full: each file starts with a doc block saying
      what it is for, how to use it, its zones and its parameters: vite/layout-docs.js reads it) or
      the project's src/layouts (the Vite plugin loads both, the project's after; one of the same
-     name replaces the library's). A name with no CSS is the default layout, below.
-     A layout's parameters are attributes: each token of its own its CSS reads,
-     --ar-layout-<layout>-<thing>, is an attribute <thing> of a slide of that layout (or <thing>
-     in camelCase), whose value is set as that token in the section's style, verbatim, instead of
-     an attribute: Slide(layout="image-right" columns="2fr 1fr") sets
-     --ar-layout-image-right-columns: 2fr 1fr on that slide (params(), below). Which tokens a
-     layout has comes from the Vite plugin (virtual:arao/layout-tokens; what is one:
+     name replaces the library's). A name with no CSS is the default layout, below. A layout only
+     places things: what is drawn is the components' and the theme's.
+     A layout's parameters are attributes prefixed layout-: each token of its own its CSS reads,
+     --ar-layout-<layout>-<thing>, is an attribute layout-<thing> of a slide of that layout (or
+     layoutThing, in camelCase), whose value is set as that token in the section's style,
+     verbatim, instead of an attribute: Slide(layout="image-right" layout-columns="2fr 1fr") sets
+     --ar-layout-image-right-columns: 2fr 1fr on that slide (params(), below). The prefix keeps
+     them apart from the props above, whatever a layout names its tokens. Which tokens a layout
+     has comes from the Vite plugin (virtual:arao/layout-tokens; what is one, and its attribute:
      vite/layout-params.js): there is no code here for any layout. Any other attribute goes on the
      section as it is.
      What a slide renders, in this order:
@@ -45,16 +52,32 @@
      the slide named, in the jump menu and for a screen reader, and no title shown) takes no room:
      no gap under it, no band.
      Body: a column, its content from the top, right under the header, on every slide alike. The
-     token --ar-body-align places it (start, the default; center; end), so a theme or a layout can
-     change it, and so can a class on the slide: top, middle, center (the text centred too) or
-     bottom (styles/utilities.css, with the other utility classes). What fills the body (Img,
-     Snippet, an element with flex: 1, .grow) still fills it.
+     token --ar-body-align places it top to bottom (start, the default; center; end), so a theme
+     or a layout can change it. What fills the body (Img, Snippet, an element with flex: 1, .grow)
+     still fills it.
+     Align: the prop places the slide's content, whatever the theme and the layout say, at one of
+     nine points, the vocabulary of a Badge's pin: top-start, top, top-end, start, center, end,
+     bottom-start, bottom, bottom-end. Its first word is top to bottom (top, bottom; none: the
+     middle), its last across (start, end; none: the centre): center is the middle both ways, top
+     the top, centred across, start the middle, at the start. Top to bottom it sets
+     --ar-body-align (the body under the header; in cover and section, which place their header
+     and body as one group, the group; in split, each side's content). Across it aligns the
+     slide's text, its title's too (unless the theme aligns titles itself, --ar-title-align), and
+     moves what a layout places as one group (cover, section) or in rows (grid); a block keeps its
+     width, its text aligned, as a centred block's. The section carries it as data-ar-align-y
+     (start, center, end) and data-ar-align-x (the same), what the CSS below and the layouts read;
+     without the prop, neither: the layout's and the theme's own placement.
+       Slide(align="center")
+         h2 One thing to remember
+         p Nothing ships without a test.
      Footer: the Deck's #footer slot, drawn on every slide (a band --ar-footer-height tall over the
      bottom of the slide, in its padding); whether it shows is CSS: the default layout shows it, a
-     layout's token can hide it (cover and section do), and a class on the slide overrides both:
-     no-footer hides it, with-footer shows it (utilities.css). The slide's bottom padding is always at least the band
-     (max(--ar-pad-y, --ar-footer-height)), footer or not, so the content never sits under it and
-     every slide's body ends at the same place. Its slot props are { number, total }: this slide's number (1-based) and the
+     layout's token can hide it (cover, section and full do), and the slide's footer prop
+     overrides both: Slide(footer) shows it, Slide(:footer="false") hides it (data-ar-footer, on
+     or off, on the section; without the prop, the layout says). The slide's bottom padding is
+     always at least the band (max(--ar-pad-y, --ar-footer-height)), footer or not, so the content
+     never sits under it and every slide's body ends at the same place (full, which has no
+     padding, aside). Its slot props are { number, total }: this slide's number (1-based) and the
      deck's slide count.
      Background: a layer under the content, as big as the slide, never in the pointer's way. It
      shows the theme's default background (--ar-slide-bg-* tokens, below), unless the slide holds
@@ -64,10 +87,21 @@
      Classes and styles on a Slide go on its section, as a layout's own do (a parameter's token
      is set after the slide's style, so it wins over the same token there).
      What does not fit: the slide on screen is measured (composables/useOverflow.ts,
-     core/overflow.ts). With the class fit, its body (its text, and all inside with it) shrinks
-     just enough to fit (down to 60%), in every drawing; in development, what overflows is a
-     console warning (the export measures every page itself). A slide without fit is never
-     resized.
+     core/overflow.ts). With fit, its body (its text, and all inside with it: what is in em, the
+     headings, the gaps, a layout's own sizes, an Icon given a size) shrinks just enough to fit
+     (down to 60%), in every drawing, measured again when its content, its step, the theme or the
+     window change; in development, what overflows is a console warning (the export measures
+     every page itself). A slide without fit is never resized, but by its scale: scale="80" draws
+     its body, all of it as fit would, at 80% of its size, scale="120" at 120% (any percentage
+     above 0; 100, the default, as it is). A scale is no fit: what does not fit at it is still a
+     warning. With both, fit shrinks the scaled body further when it must. Neither touches the
+     header nor the slide's padding. The section carries data-ar-fit, and data-ar-scale with the
+     factor in its style (--_ar-slide-scale); the CSS that resizes what is inside by them is
+     styles/utilities.css's (Size), with the scale classes of a block.
+       Slide(fit)
+         h2 Everything we shipped
+         ul
+           li(v-for="item in shipped") {{ item }}
      The slide's name in the jump menu, the presenter view and the notes pages is the text of its
      first heading outside the background and the footer (state/stage.ts).
      Speaker notes: Notes anywhere inside the slide (notes.ts); only the presenter view shows them. -->
@@ -80,7 +114,7 @@
       v-show="active"
       :data-ar-slide="id"
       :class="'layout-' + layout"
-      v-bind="params()"
+      v-bind="{ ...params(), ...placed() }"
     >
       <!-- in a thumbnail only the cover draws its content -->
       <template v-if="drawn">
@@ -110,8 +144,8 @@ import type { LibraryLayoutZones, LibraryLayouts } from './library-layouts'
  * The project's layouts, and the attributes a slide of each takes: added by module augmentation,
  * which the Vite plugin writes for src/layouts (src/arao-layouts.d.ts), with what each file's doc
  * block says of it (vite/layout-docs.js): layout, its name, documented, and one optional string
- * per token the layout's CSS reads, under its <thing> in camelCase:
- *   declare module 'araojs' { interface ProjectLayouts { quote: { size?: string } } }
+ * per token the layout's CSS reads, under its attribute, layout-<thing>, in camelCase:
+ *   declare module 'araojs' { interface ProjectLayouts { epigraph: { layoutSize?: string } } }
  * A layout named like a library one replaces it here too, its parameters with it.
  */
 export interface ProjectLayouts {}
@@ -120,7 +154,7 @@ export interface ProjectLayouts {}
  * The zones of the project's layouts, the named templates each places (besides #title): added the
  * same way, one member per zone (what it is does not matter: Slide's slots make each a slot), its
  * description as its doc:
- *   declare module 'araojs' { interface ProjectLayoutZones { quote: { author: true } } }
+ *   declare module 'araojs' { interface ProjectLayoutZones { epigraph: { source: true } } }
  * A project layout with no entry here (a name declared by hand in ProjectLayouts) has none.
  */
 export interface ProjectLayoutZones {}
@@ -150,8 +184,27 @@ export type SlideLayoutZones = {
     : K extends keyof LibraryLayoutZones ? LibraryLayoutZones[K] : {}
 }
 
-/** A Slide's props for a layout: the layout's name, and its parameters. */
-type SlideProps<L extends keyof SlideLayouts> = { layout?: L } & SlideLayouts[L]
+/**
+ * Where a slide's content sits (its align prop): one of nine points, as a Badge's pin names them.
+ * The first word is top to bottom (top, bottom; none: the middle), the last across (start, end;
+ * none: the centre).
+ */
+export type SlideAlign = 'top-start' | 'top' | 'top-end' | 'start' | 'center' | 'end' | 'bottom-start' | 'bottom' | 'bottom-end'
+
+/** The props of every slide, whatever its layout. */
+interface SlideOwnProps {
+  /** Where its content sits, whatever the theme and the layout say: `top-start` … `bottom-end` (`center`: the middle, both ways). */
+  align?: SlideAlign
+  /** Whether the deck's footer shows on it: `footer` shows it, `:footer="false"` hides it; without it, its layout decides. */
+  footer?: boolean
+  /** Its body shrunk just enough to fit, when it overflows (down to 60% of its size). */
+  fit?: boolean
+  /** Its body drawn at this percentage of its size, any number above 0: `scale="80"` shrinks it, `scale="120"` enlarges it (default 100). */
+  scale?: number | `${number}`
+}
+
+/** A Slide's props for a layout: the layout's name, the props of every slide, and its parameters. */
+type SlideProps<L extends keyof SlideLayouts> = { layout?: L } & SlideOwnProps & SlideLayouts[L]
 /** A slot of a Slide, given the slide's current step. */
 type SlideSlot = (props: { step: number }) => unknown
 /**
@@ -172,10 +225,11 @@ type SlideSlots<L extends keyof SlideLayouts> = {
 } & SlideZoneSlots<L>
 /**
  * Slide as templates see it (exported as such, src/index.ts): generic in its layout, so that the
- * attributes it accepts are that layout's parameters, and no other layout's, besides what every
- * component takes (class, style, key, ref), and its named templates that layout's zones, and no
- * other's, besides #title. Volar infers L from layout="…"; without one it is default, which takes
- * no parameter and has no zone.
+ * attributes it accepts are that layout's parameters (layout-…), and no other layout's, besides
+ * the props of every slide (align, footer, fit, scale) and what every component takes (class,
+ * style, key, ref), and its named templates that layout's zones, and no other's, besides #title.
+ * Volar infers L from layout="…"; without one it is default, which takes no parameter and has no
+ * zone.
  */
 export type SlideComponent = new <L extends keyof SlideLayouts = 'default'>(props: SlideProps<L> & PublicProps) =>
   Omit<ComponentPublicInstance<SlideProps<L>, {}, {}, {}, {}, {}, PublicProps>, '$slots'> & { $slots: SlideSlots<L> }
@@ -185,6 +239,7 @@ export type SlideComponent = new <L extends keyof SlideLayouts = 'default'>(prop
 import { Comment, Fragment, Text, camelize, cloneVNode, h, normalizeClass, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, useAttrs, useSlots, watch, type FunctionalComponent, type PropType, type StyleValue, type VNode } from 'vue'
 import { layoutTokens } from 'virtual:arao/layout-tokens'
 import { checkLayoutParam } from '../core/layout-values'
+import { warnOnce } from './warn-once'
 import { markColumns } from '../core/figures'
 import { useDeck, useDeckName } from '../state/deck'
 import { createSlide } from '../state/slide'
@@ -197,31 +252,85 @@ defineOptions({ inheritAttrs: false })
 const props = defineProps({
   // the layout: the section's class is layout-<name>, and the layout's CSS (layouts/) does the rest
   layout: { type: String as PropType<keyof SlideLayouts>, default: 'default' },
+  // where its content sits: one of the nine points (placed(), below); none: the layout's own
+  align: { type: String as PropType<SlideAlign>, default: undefined },
+  // the deck's footer shown (true) or hidden (false) on it; undefined, the prop not given: the
+  // layout's (a Boolean prop with no default would be false when absent)
+  footer: { type: Boolean, default: undefined },
+  // its body shrunk to fit (useOverflow, core/overflow.ts)
+  fit: { type: Boolean, default: false },
+  // its body at this percentage of its size (80, "120"); 100: as it is
+  scale: { type: [Number, String] as PropType<number | `${number}`>, default: 100 },
 })
 const slots = useSlots()
 const attrs = useAttrs()
 
 // ---- the layout's parameters ------------------------------------------------------------------
 // The slide's attributes, for its section: each one named as a parameter of its layout (a token
-// its CSS reads, --ar-layout-<layout>-<thing>: <thing>, or <thing> in camelCase, the form a
-// template may also write) becomes that token in the style, its value as it is, after the slide's
-// own style (the same token there loses); one empty sets nothing (the layout's default stays);
-// one its layout does not take (its doc block lists what it does) warns in development
-// (core/layout-values.ts). The rest go on as they are. Called by the render, so a change in the
-// attributes or the layout applies at once.
+// its CSS reads, --ar-layout-<layout>-<thing>: layout-<thing>, or layoutThing in camelCase, the
+// form a template may also write: vite/layout-params.js) becomes that token in the style, its
+// value as it is, after the slide's own style (the same token there loses); one empty sets
+// nothing (the layout's default stays); one its layout does not take (its doc block lists what
+// it does) warns in development (core/layout-values.ts). The rest go on as they are (a parameter
+// written without its prefix, columns="…", among them: an attribute of the section, which does
+// nothing). Then the scale's factor (scaled(), below). Called by the render, so a change in the
+// attributes, the layout or the props applies at once.
 function params() {
   const things = layoutTokens[props.layout] ?? []
   const tokens: Record<string, string> = {}
   const rest: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(attrs)) {
-    const thing = things.find((t) => t === key || camelize(t) === key)
+    const thing = things.find((t) => key === `layout-${t}` || key === camelize(`layout-${t}`))
     if (thing === undefined) rest[key] = value
     else if (value != null && value !== false && value !== '') {
       tokens[`--ar-layout-${props.layout}-${thing}`] = String(value)
       checkLayoutParam(props.layout, thing, String(value))
     }
   }
+  const factor = scaled()
+  if (factor !== null) tokens['--_ar-slide-scale'] = String(factor)
   return { ...rest, style: [rest.style as StyleValue, tokens] }
+}
+
+// ---- align, footer, fit, scale: what the section carries, for the CSS ---------------------------
+// align split into its two axes, data-ar-align-y and data-ar-align-x (start, center or end each:
+// what the CSS below and the layouts read); footer as data-ar-footer, on or off; fit as
+// data-ar-fit; scale as data-ar-scale, as written, its factor a token in the style (params()).
+// What a prop does not say is not set: the layout's and the theme's own. A value a prop does not
+// take warns in development, once, and is left out.
+const ALIGNS: readonly string[] = ['top-start', 'top', 'top-end', 'start', 'center', 'end', 'bottom-start', 'bottom', 'bottom-end']
+const AXIS: Record<string, string> = { top: 'start', start: 'start', bottom: 'end', end: 'end' }
+function aligned(): { y: string; x: string } | null {
+  const point: string | undefined = props.align
+  if (point == null || point === '') return null
+  if (!ALIGNS.includes(point)) {
+    warnOnce(`Slide align="${point}": it takes one of ${ALIGNS.join(', ')}`)
+    return null
+  }
+  // top-start: top to bottom, then across; top, bottom: centred across; start, end: in the middle
+  const [first, last] = point.split('-')
+  const vertical = first === 'top' || first === 'bottom'
+  return { y: vertical ? AXIS[first] : 'center', x: last ? AXIS[last] : vertical || first === 'center' ? 'center' : AXIS[first] }
+}
+// the scale as a factor (80 → 0.8); null at 100, and for what is no number above 0
+function scaled(): number | null {
+  const value = props.scale
+  const n = typeof value === 'number' ? value : String(value).trim() ? Number(value) : NaN
+  if (!Number.isFinite(n) || n <= 0) {
+    warnOnce(`Slide scale="${value}": it takes a percentage, a number above 0 (80 shrinks its body, 120 enlarges it)`)
+    return null
+  }
+  return n === 100 ? null : n / 100
+}
+function placed() {
+  const at = aligned()
+  return {
+    'data-ar-align-y': at?.y,
+    'data-ar-align-x': at?.x,
+    'data-ar-footer': props.footer === undefined ? undefined : props.footer ? 'on' : 'off',
+    'data-ar-fit': props.fit ? '' : undefined,
+    'data-ar-scale': scaled() === null ? undefined : String(props.scale).trim(),
+  }
 }
 
 const deck = useDeck()
@@ -257,8 +366,9 @@ onUpdated(columns)
 onBeforeUnmount(() => classes?.disconnect())
 
 // ---- what does not fit ---------------------------------------------------------------------------
-// Slide.fit (the class fit: its body shrunk until it fits) and, in development, a warning
-// when what is on screen overflows (composables/useOverflow.ts; the export checks every page)
+// Slide(fit) (its body shrunk until it fits: data-ar-fit on the section) and, in development, a
+// warning when what is on screen overflows (composables/useOverflow.ts; the export checks every
+// page)
 useOverflow({ el, active, step, steps, index, role, theme: deck.theme, deck: useDeckName() })
 
 // ---- zones: header, body, a zone per named slot -----------------------------------------------
@@ -423,6 +533,21 @@ watch([deck.theme, () => props.layout], readTokens, { flush: 'post' })
   justify-content: safe var(--ar-body-align);
 }
 
+/* The align prop (the header above: Align), as the section carries it, its two axes apart:
+   data-ar-align-y top to bottom, data-ar-align-x across, each start, center or end. Top to bottom,
+   --ar-body-align, which the body reads (above) and the layouts that place their content
+   otherwise (cover, section, split, grid). Across, the slide's text (its title's, whose
+   --ar-title-align is, by default, as the slide's text), and --_ar-align-x for the layouts that
+   place a group or rows across (cover, section, grid: align-items, justify-content). A block
+   keeps its width. One class and an attribute: over a layout's own placement (.layout-section,
+   :where(.layout-grid)), and under a theme's rule written for these attributes. */
+.ar-slide[data-ar-align-y="start"] { --ar-body-align: start; }
+.ar-slide[data-ar-align-y="center"] { --ar-body-align: center; }
+.ar-slide[data-ar-align-y="end"] { --ar-body-align: end; }
+.ar-slide[data-ar-align-x="start"] { --_ar-align-x: start; text-align: start; }
+.ar-slide[data-ar-align-x="center"] { --_ar-align-x: center; text-align: center; }
+.ar-slide[data-ar-align-x="end"] { --_ar-align-x: end; text-align: end; }
+
 /* A zone, one per named slot (template(#image) → .ar-zone-image): a column, placed by the
    layout's CSS (a slide whose layout places none shows them below the body). It keeps its width:
    what is wider is clipped at its edge, never painted over its neighbour; heights do not clip. */
@@ -431,11 +556,10 @@ watch([deck.theme, () => props.layout], readTokens, { flush: 'post' })
 /* The deck's footer (Deck #footer): a band --ar-footer-height tall at the bottom of the slide, in
    its bottom padding, with the slide's side padding, its children in a row (--ar-footer-align:
    space-between puts one at the start, two at both ends), above the content. A layout hides it
-   with a token of its own (cover, section); a slide's class wins over both: no-footer hides it,
-   with-footer shows it (styles/utilities.css, with the classes that place the body: top, middle,
-   center, bottom). The slide's bottom padding is always at least the band (.ar-slide), so
-   the content never sits under it; a layout that pads its zones itself instead of the slide
-   (image-*) does the same for them, with the same max(). */
+   with a token of its own (cover, section) or its own rule (full); the slide's footer prop wins
+   over both (data-ar-footer, below). The slide's bottom padding is always at least the band
+   (.ar-slide), so the content never sits under it; a layout that pads its zones itself instead
+   of the slide (image-*) does the same for them, with the same max(). */
 .ar-footer {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
   box-sizing: border-box; height: var(--ar-footer-height);
@@ -444,6 +568,10 @@ watch([deck.theme, () => props.layout], readTokens, { flush: 'post' })
   font-size: var(--ar-footer-size); line-height: 1.2; color: var(--_ar-footer-color);
   white-space: nowrap;
 }
+/* the footer prop: shown or hidden, over the layout (whose rule is one class and the footer's:
+   this one is an attribute more) */
+.ar-slide[data-ar-footer="on"] > .ar-footer { display: flex; }
+.ar-slide[data-ar-footer="off"] > .ar-footer { display: none; }
 
 /* slide transition */
 .ar-slide-enter-active, .ar-slide-leave-active { transition: opacity var(--ar-slide-duration) ease; }

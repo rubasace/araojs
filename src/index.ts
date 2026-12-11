@@ -46,7 +46,7 @@ export type { DeckAppOptions } from './app'
 export type { DeckFace } from './state/deck'
 export type { SlideControls } from './state/slide'
 export type { SequenceCurrent, SequenceState } from './core/sequence'
-export type { SlideLayouts, SlideLayoutZones, ProjectLayouts, ProjectLayoutZones } from './components/Slide.vue'
+export type { SlideAlign, SlideLayouts, SlideLayoutZones, ProjectLayouts, ProjectLayoutZones } from './components/Slide.vue'
 export type { DeckSlide, Role } from './state/stage'
 export type { Timer } from './state/timer'
 

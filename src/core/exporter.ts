@@ -48,7 +48,7 @@ export interface ExportOptions { perStep: boolean; notes: boolean }
 // { slide, step, steps, title, what, fixes }: the slide's number (1-based) and its step (of
 // steps), its title, what overflows and by how much, and how to fix it, each fix { kind, text }
 // (kind: usual, floor, stuck or placed: core/overflow.ts FixKind). Each page's slide is fitted first
-// (Slide.fit, on a slide with the class fit), then measured, then copied.
+// (Slide(fit), on a slide with fit (data-ar-fit)), then measured, then copied.
 // layout: the pages where the layout lint finds something (core/lint.ts: what fits but wraps,
 // nearly wraps or misaligns), { slide, step, steps, title, what, kinds }: as overflow's, what it
 // found in words and the kinds found (lines, title, tight, row, modifier: core/lint.ts LintKind).
@@ -465,7 +465,7 @@ export async function buildBook({ stage, canvas, book, notes, title, perStep, wi
         console.warn(`[arao] export: slide ${i + 1}, step ${s} still loading after ${BUSY_MS / 1000} s${what}: printed as it is`)
       }
       await document.fonts.ready
-      // Slide.fit settled before the page is taken, then what still does not fit
+      // Slide(fit) settled before the page is taken, then what still does not fit
       const fit = fitSlide(slide)
       const found = measureSlide(slide)
       if (found.length) overflow.push({ slide: i + 1, step: s, steps: total, title: title(i), what: describeOverflow(found), fixes: overflowFixes(found, fit) })

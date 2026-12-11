@@ -25,7 +25,7 @@
 // their first theme, after them (their summary line says so, and their file name has no theme);
 // a theme no deck lists is an error, and nothing is written. With --deck, a theme the deck does
 // not list is an error.
-// Every page is measured as it is printed (src/core/overflow.ts, Slide.fit settled first): the
+// Every page is measured as it is printed (src/core/overflow.ts, Slide(fit) settled first): the
 // slides whose content does not fit are listed at the end of the run, after the total, each with
 // what overflows and by how many px (said by the page), and how to fix it. A warning: the exit
 // code stays 0 unless --strict, which makes it 1 (the PDFs are written all the same).
@@ -405,7 +405,7 @@ const linted = [] // the decks written with pages the layout lint finds somethin
 
 // The slides that do not fit, after everything else: one line per slide (its steps that overflow
 // alike put together: steps 2-4 of 5), what overflows as the page said it, and how to fix it, by
-// the fix's kind (the page's): the usual one (Slide.fit, the scales, fewer blocks) once at the end,
+// the fix's kind (the page's): the usual one (Slide(fit), the scale, fewer blocks) once at the end,
 // any other (fit at its floor, fit that cannot shrink it, content placed past the top or the left)
 // on its slide's line. Returns how many slides.
 function reportOverflow() {
@@ -428,7 +428,7 @@ function reportOverflow() {
   /** @param {string} s */
   const cap = (s) => `${s[0].toUpperCase()}${s.slice(1)}`
   const slides = new Set(lines.map((l) => l.head)).size
-  // the usual fix (Slide.fit, the scales, fewer blocks) said once, at the end; any other on its line
+  // the usual fix (Slide(fit), the scale, fewer blocks) said once, at the end; any other on its line
   const usual = lines.flatMap((l) => l.fixes).find((f) => f.kind === 'usual')
   console.warn(`\n${slides} ${slides === 1 ? 'slide does' : 'slides do'} not fit (${args.strict ? '--strict: exit 1' : 'a warning: --strict makes it an error'}):`)
   for (const l of lines) console.warn(`  ${where(l)}: ${l.what}${l.fixes.filter((f) => f.kind !== 'usual').map((f) => `. ${cap(f.text)}`).join('')}`)
