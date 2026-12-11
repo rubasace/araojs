@@ -68,8 +68,9 @@ The end                   → page 40
 
 The command writes them into the PDF Chromium prints, as an incremental update of the file (the
 printed bytes stay as they are, the outline is added after them). If the file is not as Chromium
-writes it (a newer Chromium that writes it otherwise), the PDF is written without bookmarks and
-the run says why (`no bookmarks (…): the PDF is written without them`); the export does not fail.
+writes it (a newer Chromium that writes it otherwise), or the export page reports no bookmarks (a
+deck served with `--url` by an older araojs), the PDF is written without bookmarks and the run
+says why (`no bookmarks (…): the PDF is written without them`); the export does not fail.
 
 A PDF printed from the browser's own dialog (`/<deck>?export`, Print → Save as PDF) gets no
 bookmarks from Arao: they are written by `arao export`, into the file it is given. A browser may

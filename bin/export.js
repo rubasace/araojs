@@ -378,14 +378,18 @@ async function exportDeck(base, deck, { theme, fallback = false } = {}) {
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page(?![a-zA-Z])/g) || []).length
   if (!pages) console.warn(`  the PDF's pages are not readable as plain text: not checked against the deck's ${ready.pages}`)
   else if (pages !== ready.pages) fail(`the PDF came out with ${pages} pages, the deck made ${ready.pages}: ${where} not written`)
-  // its bookmarks, written into the file (bin/pdf-outline.js); a file they cannot be written into
-  // is written without them, with a warning
+  // its bookmarks, written into the file (bin/pdf-outline.js); a file they cannot be written into,
+  // or a page that reports none (a deck of one slide or more always has one: a page served, with
+  // --url, by an Arao without them), is written without them, with a warning
   let file = pdf
-  if (ready.bookmarks?.length) {
+  /** @param {string} why */
+  const noBookmarks = (why) => console.warn(`  no bookmarks (${why}): the PDF is written without them`)
+  if (!ready.bookmarks?.length) noBookmarks('the export page reported none: is it served by an older araojs?')
+  else {
     try {
       file = addOutline(pdf, ready.bookmarks)
     } catch (e) {
-      console.warn(`  no bookmarks (${/** @type {Error} */ (e).message}): the PDF is written without them`)
+      noBookmarks(/** @type {Error} */ (e).message)
     }
   }
   if (await isDir(out)) fail(`cannot write ${where}: there is a folder of that name`)
