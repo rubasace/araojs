@@ -1,7 +1,7 @@
 // Type-checks a TypeScript project against a packed araojs, under the module resolutions
 // consumers use (bundler, as Vite's templates; nodenext), with skipLibCheck off: the published
 // types must resolve and be strict (read-only refs, typed global components in templates, Slide's
-// props, its role and the layout it gives, the layouts Slide's layout accepts: the library's and
+// props, its kind and the layout it gives, the layouts Slide's layout accepts: the library's and
 // the project's, and the parameters each takes as Slide's layout- attributes, no other layout's: checked with vueCompilerOptions.checkUnknownProps, as
 // any unknown prop is; and the named templates each takes, its zones, no other layout's, those of
 // any of several for a layout that may be one of them, and a zone the project declares on a

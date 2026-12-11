@@ -32,8 +32,8 @@
 // kicker.line, now the kicker's default), each of which may be the deck's own, a timeline or
 // process class on a list, ol or ul (now Timeline and Process), and layout="agenda" when a
 // stylesheet styles .layout-agenda (a hook for a theme's rules, or the removed layout). As a hint,
-// it says which slides look like a section (layout="section") and are none (no role: an Agenda
-// lists only the slides of role section). It also
+// it says which slides look like a section (layout="section") and are none (no kind: an Agenda
+// lists only the slides of kind section). It also
 // warns, without failing, about named templates that are no zone of their slide's layout (the
 // project's layouts and their zones from `arao layouts --json`, run in the project; not checked
 // when that fails, as with an older araojs): the layout's CSS does not place them, but a theme or
@@ -216,17 +216,17 @@ if (!themes.length) themes.push(null) // a page without the deck's viewport: as 
 // library's of an older araojs. And only as a warning, which does not fail the check, when a
 // stylesheet of the page names .layout-agenda (a theme's [data-theme="x"] .layout-agenda h2, the
 // deck's own): the name may be kept on purpose, as a hook for those rules.
-// And, as a hint, a slide of the section layout with no role: it looks like a section and is none
+// And, as a hint, a slide of the section layout with no kind: it looks like a section and is none
 // (no Agenda lists it)
 const agendaGone = zonesOf != null && !Object.hasOwn(zonesOf, 'agenda')
-const { removed, agendaHooks, roleless } = await page.evaluate((agendaGone) => {
+const { removed, agendaHooks, kindless } = await page.evaluate((agendaGone) => {
   const now = {
     bg: 'Background(src="…") inside the slide, or style="background: …" for a colour',
     bgopacity: 'Background(opacity)', bgposition: 'Background(position)', bgblur: 'Background(blur)', bgfit: 'Background(fit)',
     ratio: 'layout-columns="2fr 1fr", a parameter of image-left, image-right and split',
     title: "the slide's first heading, which names it",
   }
-  const roleless = []
+  const kindless = []
   // a rule of a stylesheet of the page that names .layout-agenda (its cssText holds the rules
   // nested in it, @media, @layer…; a sheet of another origin, unreadable, names nothing)
   const styled = agendaGone && [...document.styleSheets].some((sheet) => {
@@ -247,10 +247,10 @@ const { removed, agendaHooks, roleless } = await page.evaluate((agendaGone) => {
       if (styled) agendaHooks.push(`slide ${i + 1}`)
       else found.push('layout="agenda" (now a Slide with Agenda in it, which has its own look; its parameters are --ar-agenda-* tokens, style="--ar-agenda-done-opacity: 1"; a hand-written ol is ol.agenda)')
     }
-    if (slide.matches('.layout-section') && !slide.hasAttribute('data-ar-role')) roleless.push(`slide ${i + 1}`)
+    if (slide.matches('.layout-section') && !slide.hasAttribute('data-ar-kind')) kindless.push(`slide ${i + 1}`)
     return found.length ? [`slide ${i + 1}: ${found.join('; ')}`] : []
   })
-  return { removed, agendaHooks, roleless }
+  return { removed, agendaHooks, kindless }
 }, agendaGone)
 
 // components and classes that are gone (araojs 0.5): Cols, Rows, Grid and Center are no
@@ -367,7 +367,7 @@ if (opts.values.webkit) {
 }
 if (several) console.log('')
 list('removed Slide API (slides)', removed)
-if (roleless.length) console.log(`hint: these slides look like a section (layout="section") and are none: no Agenda lists them. If one starts a section, write Slide(role="section") (its layout follows); if it is only the look, leave it (${roleless.length} slides):\n  ${roleless.join(', ')}`)
+if (kindless.length) console.log(`hint: these slides look like a section (layout="section") and are none: no Agenda lists them. If one starts a section, write Slide(kind="section") (its layout follows); if it is only the look, leave it (${kindless.length} slides):\n  ${kindless.join(', ')}`)
 if (agendaHooks.length) console.log(`warning: layout="agenda" is no layout any more, but a stylesheet of the page styles .layout-agenda: kept as a hook for it? If not, a Slide with Agenda in it (its look is its own; the layout's parameters are --ar-agenda-* tokens; a hand-written ol is ol.agenda) (${agendaHooks.length} slides; troubleshooting.md, decks written for an older Arao):\n  ${agendaHooks.join(', ')}`)
 if (gone.length) console.log(`removed components (${gone.length} slides; troubleshooting.md, decks written for an older Arao):\n  ${gone.join('\n  ')}`)
 if (maybeGone.length) console.log(`warning: maybe removed, maybe the deck's own (${maybeGone.length} slides; troubleshooting.md, decks written for an older Arao):\n  ${maybeGone.join('\n  ')}`)

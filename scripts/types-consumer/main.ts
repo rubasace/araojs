@@ -5,7 +5,7 @@ import Arao, {
   createDeckApp, useDeck, useSlide, step, stepFrom,
   Deck, Slide, Background, Img, Icon, Snippet, Notes, Agenda, Stat, StatCard, Callout, ProgressBar, SlideNumber,
   type DeckFace, type DeckAppOptions, type DeckSlide, type SlideControls, type SlideLayouts, type ProjectLayouts, type Role, type Timer,
-  type SlideLayoutZones, type ProjectLayoutZones, type SlideRole, type SlideAlign,
+  type SlideLayoutZones, type ProjectLayoutZones, type SlideKind, type SlideAlign,
 } from 'araojs'
 import arao, { arao as namedArao, type AraoOptions } from 'araojs/vite'
 
@@ -76,12 +76,12 @@ const unmarked: SlideLayouts['callout'] = { layoutMark: '«' }
 const anySize: SlideLayouts['callout'] = { layoutSize: '2em' }
 void [titled, bare, unknownParam, fullColumns, libSection, sized, aligned, weighted, unweighted, marked, unmarked, anySize]
 
-// what a slide is, its role, and where its content sits: their values, and no other
-const roles: SlideRole[] = ['cover', 'section', 'end']
+// what a slide is, its kind, and where its content sits: their values, and no other
+const kinds: SlideKind[] = ['cover', 'section', 'end']
 const points: SlideAlign[] = ['top-start', 'top', 'top-end', 'start', 'center', 'end', 'bottom-start', 'bottom', 'bottom-end']
-void [roles, points]
-// @ts-expect-error a role is cover, section or end
-const hero: SlideRole = 'hero'
+void [kinds, points]
+// @ts-expect-error a kind is cover, section or end
+const hero: SlideKind = 'hero'
 // @ts-expect-error align is one of nine points: middle is none
 const middle: SlideAlign = 'middle'
 void [hero, middle]
@@ -127,18 +127,18 @@ export function inComponent(): void {
   void role
   void timer
   deck.next()
-  // every slide of the deck, its place, its title, its layout and its role (null: none), read-only
+  // every slide of the deck, its place, its title, its layout and its kind (null: none), read-only
   // all the way down
   const slides: readonly DeckSlide[] = deck.slides.value
-  const sections: number[] = slides.filter((s) => s.role === 'section').map((s) => s.index)
-  const what: SlideRole | null = slides[0].role
+  const sections: number[] = slides.filter((s) => s.kind === 'section').map((s) => s.index)
+  const what: SlideKind | null = slides[0].kind
   void what
   const named: string = slides[0].title
   void [sections, named]
   // @ts-expect-error a slide of the list is read-only
   slides[0].layout = 'cover'
-  // @ts-expect-error its role is read-only too
-  slides[0].role = 'end'
+  // @ts-expect-error its kind is read-only too
+  slides[0].kind = 'end'
   // @ts-expect-error the list is read-only
   deck.slides.value = []
   // @ts-expect-error the deck's refs are read-only
@@ -155,7 +155,7 @@ export function inComponent(): void {
   slide.step.value = 2
 }
 
-// Slide, typed generic in its layout and its role, is still a component
+// Slide, typed generic in its layout and its kind, is still a component
 const slideComponent: import('vue').Component = Slide
 void slideComponent
 

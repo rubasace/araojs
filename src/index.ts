@@ -47,7 +47,7 @@ export type { DeckFace } from './state/deck'
 export type { SlideControls } from './state/slide'
 export type { SequenceCurrent, SequenceState } from './core/sequence'
 export type { SlideAlign, SlideLayouts, SlideLayoutZones, ProjectLayouts, ProjectLayoutZones } from './components/Slide.vue'
-export type { DeckSlide, Role, SlideRole } from './state/stage'
+export type { DeckSlide, Role, SlideKind } from './state/stage'
 export type { Timer } from './state/timer'
 
 // Global components and directives (app.use(Arao) registers them, plugin.ts): typed for the

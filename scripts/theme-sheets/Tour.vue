@@ -9,7 +9,7 @@ Deck
     span ACME · DevConf 2026
     span {{ number }} / {{ total }}
 
-  Slide(role="cover")
+  Slide(kind="cover")
     .bar
     h1 Building a framework
     p.muted Jane Doe · DevConf 2026
@@ -22,7 +22,7 @@ Deck
       li Upgrades in one place
       li.muted(v-step="2") Nothing to copy and paste
 
-  Slide(role="section")
+  Slide(kind="section")
     h1 Why a framework?
 
   Slide
@@ -75,7 +75,7 @@ Deck
       p.muted It reloads as you type.
     Snippet(code="npm install\nnpm run dev\nnpm run export" lang="bash" name="terminal" fit :line-numbers="false")
 
-  Slide(role="end" footer)
+  Slide(kind="end" footer)
     h1 Thank you
     p.muted Questions? · #[code janedoe.dev]
 </template>

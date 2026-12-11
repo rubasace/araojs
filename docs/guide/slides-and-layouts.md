@@ -2,8 +2,8 @@
 
 A slide is a `Slide` inside the `Deck`. Its `layout` prop names a layout: CSS that places the
 slide's parts (the header, the body, the zones of its named templates, the footer). Every slide
-finds those parts the same way, whatever its layout. Its `role` says what it is in the deck, which
-no layout says: its cover, the start of a section, its end ([The role of a slide](#the-role-of-a-slide)).
+finds those parts the same way, whatever its layout. Its `kind` says what it is in the deck, which
+no layout says: its cover, the start of a section, its end ([The kind of a slide](#the-kind-of-a-slide)).
 Its other props are every slide's, whatever its layout: `align` places its content
 ([Placing the content](#placing-the-content)), `footer`
 shows or hides the deck's footer on it ([The footer on one slide](#the-footer-on-one-slide)),
@@ -35,23 +35,23 @@ its zones and its parameters. `npx arao layouts` prints them all, for the layout
 its doc block says which (`split`'s two sides, `grid`'s blocks: the body's children), so that
 writing simply never breaks it. No layout needs a named template but `image-*`.
 
-### The role of a slide
+### The kind of a slide
 
-A layout says how a slide looks; its `role` says what it is in the deck: `cover`, its cover;
+A layout says how a slide looks; its `kind` says what it is in the deck: `cover`, its cover;
 `section`, the start of a part of the talk, which an [Agenda](#the-agenda) lists; `end`, its last
-slide (the thanks, the questions, where to find the talk). A slide with no role is a slide.
+slide (the thanks, the questions, where to find the talk). A slide with no kind is a slide.
 
-- A role gives the slide its layout when it names none: `cover` and `end` the `cover` layout,
-  `section` the `section` layout. `Slide(role="section")` is a section that looks like one.
-- A `layout` changes only how it looks: `Slide(role="section" layout="full")` starts a section
-  all the same, over a picture on the whole canvas. And `Slide(layout="section")`, with no role,
+- A kind gives the slide its layout when it names none: `cover` and `end` the `cover` layout,
+  `section` the `section` layout. `Slide(kind="section")` is a section that looks like one.
+- A `layout` changes only how it looks: `Slide(kind="section" layout="full")` starts a section
+  all the same, over a picture on the whole canvas. And `Slide(layout="section")`, with no kind,
   is a slide that looks like a section and is none: no Agenda lists it (the skill's `check-deck`
-  script says so, and suggests `role="section"`).
-- The layout's parameters are those of the layout it is drawn with, its own or its role's:
-  `Slide(role="cover" layout-bar="gold")` sets the cover's bar.
-- The slide's section carries it as `data-ar-role`, for a theme or the deck's CSS
-  (`[data-ar-role="end"] h2`), and `useDeck().slides` gives each slide's `role`, `null` for none
-  ([Composables](../reference/composables.md#usedeck)). A role it does not take warns in
+  script says so, and suggests `kind="section"`).
+- The layout's parameters are those of the layout it is drawn with, its own or its kind's:
+  `Slide(kind="cover" layout-bar="gold")` sets the cover's bar.
+- The slide's section carries it as `data-ar-kind`, for a theme or the deck's CSS
+  (`[data-ar-kind="end"] h2`), and `useDeck().slides` gives each slide's `kind`, `null` for none
+  ([Composables](../reference/composables.md#usedeck)). A kind it does not take warns in
   development, once, and the slide has none.
 
 A cover:
@@ -61,7 +61,7 @@ A cover:
 ```vue
 <template lang="pug">
 Deck
-  Slide(role="cover")
+  Slide(kind="cover")
     .bar
     h1 Building a framework
     p.muted Jane Doe · DevConf 2026
@@ -100,7 +100,7 @@ Deck
 
 ![The split example, at its last step](../assets/shots/split.png)
 
-A picture beside the text, and the start of a section (its role gives it the `section` layout):
+A picture beside the text, and the start of a section (its kind gives it the `section` layout):
 
 ```pug
 Slide(layout="image-right")
@@ -109,7 +109,7 @@ Slide(layout="image-right")
   h2 One picture, one idea
   p The picture fills its side, top to bottom, edge to edge.
 
-Slide(role="section")
+Slide(kind="section")
   h1 Why a framework?
 ```
 
@@ -207,7 +207,7 @@ Slide(layout="image-right" layout-columns="3fr 2fr")   //- text 3/5, picture 2/5
   …
 Slide(layout="split" layout-columns="2fr 1fr" layout-gap="96px")
   …
-Slide(role="cover" layout-bar="gold" layout-title-size="160px")
+Slide(kind="cover" layout-bar="gold" layout-title-size="160px")
   …
 ```
 
@@ -219,8 +219,8 @@ Slide(role="cover" layout-bar="gold" layout-title-size="160px")
 - The prefix keeps a layout's attributes apart from the slide's own props (`layout`, `align`,
   `footer`, `fit`, `scale`) and from HTML's and Vue's attributes: a layout may name a token
   anything (`--ar-layout-cover-footer` is `layout-footer`, `align` on a grid is `layout-align`).
-- The attributes are those of the layout the slide is drawn with, its own or its role's
-  (`Slide(role="section" layout-bg="#0b3d2e")`): `layout-columns` on a `cover` is no parameter of it,
+- The attributes are those of the layout the slide is drawn with, its own or its kind's
+  (`Slide(kind="section" layout-bg="#0b3d2e")`): `layout-columns` on a `cover` is no parameter of it,
   and goes on the slide's element as a plain HTML attribute, doing nothing; so does a parameter
   written without its prefix (`columns="2fr 1fr"`). In a type-checked template both are errors
   ([Layouts in the editor](#layouts-in-the-editor)).
@@ -425,13 +425,13 @@ Deck
     span ACME · DevConf 2026
     span {{ number }} / {{ total }}
 
-  Slide(role="cover" footer)
+  Slide(kind="cover" footer)
     h1 Shown on this cover too
   Slide(:footer="false")
     h2 Not on this one
 ```
 
-In HTML: `<Slide role="cover" footer>`, `<Slide :footer="false">`.
+In HTML: `<Slide kind="cover" footer>`, `<Slide :footer="false">`.
 
 ## A layout of your own
 
@@ -624,8 +624,8 @@ layouts are held to the same rule: their build stops on one.
 `Slide` is typed with the layouts there are, their parameters and their zones: in a TypeScript
 project the editor (Volar) completes the names in `layout`, and, once one is given, that layout's
 parameters among the slide's attributes (`layout-columns` on `layout="image-right"`, not on
-`layout="cover"`) and its zones among its named templates; with a `role` and no `layout`, its
-role's layout's (`Slide(role="section")` takes `layout-bg`). Hovering shows each one's doc block:
+`layout="cover"`) and its zones among its named templates; with a `kind` and no `layout`, its
+kind's layout's (`Slide(kind="section")` takes `layout-bg`). Hovering shows each one's doc block:
 
 | Hover on | Shows |
 |---|---|
@@ -973,9 +973,9 @@ alignment of the slide's last drawing; `num` and `text` on its cells still apply
 ### The agenda
 
 `Agenda`, inside a slide, is an ordered list of the titles of the deck's section slides, those of
-`role="section"` ([The role of a slide](#the-role-of-a-slide)), whatever their layout, kept up to date by
+`kind="section"` ([The kind of a slide](#the-kind-of-a-slide)), whatever their layout, kept up to date by
 the deck, in big rows numbered in the accent. A slide that only looks like a section
-(`Slide(layout="section")`, no role) is not in it. It needs no layout: its look is its
+(`Slide(layout="section")`, no kind) is not in it. It needs no layout: its look is its
 own, on a slide of the default layout as on any other. Each row shows where the talk stands from
 that slide: the part the talk is in, in the accent, bold (`current`), the ones before it dimmed
 (`done`), the ones after it as they are (`upcoming`). The part the talk is in is the last section
@@ -1001,11 +1001,11 @@ Deck
   Slide
     h2 Agenda
     Agenda
-  Slide(role="section")
+  Slide(kind="section")
     h1 Why a framework
-  Slide(role="section")
+  Slide(kind="section")
     h1 How it works
-  Slide(role="section")
+  Slide(kind="section")
     h1 What comes next
 </template>
 ```
@@ -1018,7 +1018,7 @@ On the opening slide, as here, no part is marked yet. Written again after the se
 slide, the same `Agenda` marks the first part done, the second current and the third upcoming:
 
 ```pug
-Slide(role="section")
+Slide(kind="section")
   h1 How it works
 Slide
   h2 Where we are

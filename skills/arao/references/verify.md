@@ -47,9 +47,9 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
   `layout="agenda"` when a stylesheet styles `.layout-agenda` (maybe a hook kept on purpose);
   the fixes:
   [troubleshooting.md](troubleshooting.md#decks-written-for-an-older-arao);
-- hints (without failing) at a slide with `layout="section"` and no `role`: it looks like a
-  section and is none, since an `Agenda` lists only the slides of `role="section"`. Write
-  `Slide(role="section")` if it starts a section; leave it if it is only the look;
+- hints (without failing) at a slide with `layout="section"` and no `kind`: it looks like a
+  section and is none, since an `Agenda` lists only the slides of `kind="section"`. Write
+  `Slide(kind="section")` if it starts a section; leave it if it is only the look;
 - warns (without failing) about named templates that are no zone of their slide's layout
   (`template(#image)` on a `split`): its CSS does not place them. Fix the name, unless a theme or
   the deck's CSS places that zone on purpose: then declare it for the type check

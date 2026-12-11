@@ -59,7 +59,7 @@ card with no variant. `--ar-elevation` is the shadow itself now: `off` is `none`
 `--ar-elevated-shadow` is its `--ar-elevation` (`on` is no value: drop it). Tables are raised now,
 as cards are: `--ar-table-elevation: none` lays them flat.
 
-What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `role`, `layout`, `align`,
+What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `kind`, `layout`, `align`,
 `footer`, `fit`, `scale`):
 - **A removed prop is silently an HTML attribute on the slide**, no warning: `title`, `ratio`,
   `bg`, `bg-opacity`, `bg-position`, `bg-blur`, `bg-fit` do nothing (a `title` even shows as a
@@ -257,7 +257,7 @@ What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `role`, `la
 | `[arao] … not found` (image, snippet) | wrong file name or folder, or case | names are relative to `src/images/` / `src/snippets/`, case-sensitive |
 | `[arao]` icon warning, dashed box | icon name not written out, or set not installed | write the full name in the source; install `@iconify-json/<prefix>` |
 | `[arao] v-step outside a Slide` / `Notes outside a Slide` | directive or notes outside any `Slide` | move it inside the slide |
-| `[arao] Agenda lists the deck's section slides, Slide(role="section"), and the deck has none: it is empty` | no slide has `role="section"` (a `layout="section"` alone is only a look) | `Slide(role="section")` on each slide that starts a section |
+| `[arao] Agenda lists the deck's section slides, Slide(kind="section"), and the deck has none: it is empty` | no slide has `kind="section"` (a `layout="section"` alone is only a look) | `Slide(kind="section")` on each slide that starts a section |
 | `[arao] Agenda's current="…" names no section …` | `current` is no section's place (1 to their count) nor any section's title | a place in range, or the title as the jump menu (`g`) shows it |
 | `[arao] Stat "…": its delta "…" has no sign, and its trend is up …` (or `… says up and its trend down …`, `… says up and its trend flat …`) | `trend` given, and the delta does not say the same: its mark alone (decorative, no text) would show it, or contradict it | write the sign in `delta` (`+12 pts`, `−3`; none, or `±`, for `flat`), or drop `trend` (the sign is the trend) |
 | `[arao] Stat "…": trend="…" is none of up, down, flat, none` (or `good="…" is none of up, down, none`, `place="…" is none of below, top-end, bottom-end`) | a value the prop does not take | `trend`: `up`, `down`, `flat`, `none`; `good`: `up`, `down`, `none`; `place`: `below`, `top-end`, `bottom-end` |
@@ -270,7 +270,7 @@ What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `role`, `la
 | `[arao] Slide(layout="x") layout-y="…": it takes …` | a parameter given a value its doc block does not take (`{a\|b}`, `{0..1}`) | one of the values it names (`npx arao layouts`) |
 | `[arao] Slide align="…": it takes one of top-start, top, …` | a point that is none of the nine (`middle`, `left`, `top-left`) | `top-start`, `top`, `top-end`, `start`, `center`, `end`, `bottom-start`, `bottom`, `bottom-end` |
 | `[arao] Slide scale="…": it takes a percentage, a number above 0 …` | `scale="80%"` (a `%`), a word, `0` or less | `scale="80"`: a percentage, a number alone (`0.8` is 0.8 %, not 80 %) |
-| `[arao] Slide role="…": it takes cover, section, end` | a role it does not know (`title`, `divider`): the slide has none | `cover`, `section` or `end`; a look alone is a `layout` |
+| `[arao] Slide kind="…": it takes cover, section, end` | a kind it does not know (`title`, `divider`): the slide has none | `cover`, `section` or `end`; a look alone is a `layout` |
 | `[arao] src/layouts/x.css: line 12, color: #fff is a literal colour; …` (or `… 6px is a fixed length; …`) | a project layout writes a colour or a length as a literal, not as a theme token | a token (`var(--ar-fg)`, `var(--ar-accent)`, `color-mix()` of them) or a length relative to one (`calc(var(--ar-gap-sm) * .5)`, `em`, `%`); a colour the theme lacks is a token of the theme's |
 | `[arao] src/layouts/x.css: @param y names no token …` (or another doc block problem) | the layout's doc block describes a token its CSS does not read, has an unknown tag, a zone twice, or no first line | fix the doc block (or the token's name); `npx arao layouts` lists each layout's problems |
 | `Property 'image' does not exist on type '{ default?: SlideSlot …` (`vue-tsc`, the editor) | a named template that is not a zone of the slide's layout | use the layout's zones (`npx arao layouts`); in a project layout, declare it in its doc block (`@zone image …`); a zone a theme or the deck's CSS places on a library layout: declare it in a `.d.ts` of the project, the layout's own zones restated: `declare module 'araojs' { interface ProjectLayoutZones { split: { left: true; right: true; caption: true } } }` |

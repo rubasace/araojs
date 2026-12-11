@@ -76,10 +76,10 @@
 //      the query and the hash; an unknown path, and an unknown ?deck=, show the list with a
 //      notice and one warning
 //   4b. a layout's parameters as Slide's attributes, under both servers: the second deck's cover
-//      (role="cover", which gives it the cover layout) binds layout-bar to a ref (BAR), which is
+//      (kind="cover", which gives it the cover layout) binds layout-bar to a ref (BAR), which is
 //      --ar-layout-cover-bar in its section's style (its .bar painted with it), not an attribute,
 //      in the audience view, the presenter view, export mode and its thumbnail in the list, and
-//      follows the ref; an attribute that is no parameter (data-smoke) still reaches the section;
+//      follows the ref; an attribute that is no parameter (data-smoke, an ARIA role) still reaches the section;
 //      the playground's image-right (the library's layout) takes layout-columns="3fr 2fr", its
 //      epigraph (the project's) layout-size="48px"
 //   4c. the slides of the deck, under both servers, on the playground's deck: a slide of the
@@ -88,8 +88,8 @@
 //      two steps walked, a page per step in the export; a p.kicker right before a title is in the
 //      header with it, above it, and the title names the slide, not the kicker, while the cover,
 //      which starts with its .bar, has no header (its .bar in the body); and Agenda lists the
-//      deck's sections, its slides of role section (not its end, drawn with the section layout:
-//      useDeck().slides gives each slide's role and layout, the section its data-ar-role), each
+//      deck's sections, its slides of kind section (not its end, drawn with the section layout:
+//      useDeck().slides gives each slide's kind and layout, the section its data-ar-kind), each
 //      done, current (aria-current) or upcoming as seen from its slide (the
 //      current one the last section at or before it: none before the first section, the second
 //      after the second), in the audience view, the presenter view (its slide and the preview's
@@ -110,7 +110,7 @@
 //      .bar; footer shows the deck's footer on a cover (which hides it) and :footer="false" hides
 //      it on a slide of the default layout (data-ar-footer on or off); full draws a picture edge to
 //      edge, its title read (the slide's name) and not drawn, no footer; a value align, scale or
-//      role does not take warns once, and is left out
+//      kind does not take warns once, and is left out
 //   4f. crowded slides, under both servers, on DENSE, in every built-in theme, at 1600x900: each
 //      slide stayed on long enough for the engine to measure it, and nothing warns (in dev an
 //      overflow would: "[arao] overflow"); measured here too, the body's text inside the slide's
@@ -126,7 +126,7 @@
 //      and the p.muted (the section's own), at 3:1 at least against the section's background
 //      (not the --ar-bg the theme's --ar-muted is made for), measured on the pixels
 //   5. useDeck()'s face, under the dev server, on the second deck: its slides, each with its
-//      layout and its role (the cover's its role's); frozen, its refs read-only all
+//      layout and its kind (the cover's its kind's); frozen, its refs read-only all
 //      the way down, setTheme refuses a name the deck has not (one [arao] warning), and in the
 //      presenter view's preview no function acts
 //   5b. themes, under the dev server, on the third deck (no themes listed): it wears 'meridian' and
@@ -303,14 +303,14 @@ const THEME_SOURCES = `themes: ['src/themes', 'src/venues', '${HALL_PKG}', '${LI
 const DURATION = 15 * 60000
 // utility classes arao layouts --json must list (src/styles/utilities.css): one of each group
 const UTILITY_CLASSES = ['cols', 'cols-2', 'rows', 'stack', 'row', 'middle', 'gap-sm', 'grow', 'text-lg', 'scale-80', 'accent', 'highlight']
-// Its cover (role="cover": the cover layout) has a parameter of its layout, bound to a ref the page
+// Its cover (kind="cover": the cover layout) has a parameter of its layout, bound to a ref the page
 // can change (window.__bar), the colour of its .bar (layout-bar, --ar-layout-cover-bar: BAR), and
-// an attribute that is none (data-smoke)
+// two attributes that are none: data-smoke, and an ARIA role (role="region"), no prop of a slide
 const BAR = ['rgb(1, 2, 3)', 'rgb(4, 5, 6)']
 const SECOND = ['Second.vue', `<template lang="pug">
 Deck(:themes="['base', '${THEME}']" duration="15m")
   Faces
-  Slide(role="cover" :layout-bar="bar" data-smoke="kept")
+  Slide(kind="cover" :layout-bar="bar" data-smoke="kept" role="region")
     .bar
     h1 ${MARK}
   Slide
@@ -331,7 +331,7 @@ const bar = (window.__bar = ref('${BAR[0]}'))
 // step the slide does not reach
 const UNTIMED = ['Untimed.vue', `<template lang="pug">
 Deck
-  Slide(role="cover")
+  Slide(kind="cover")
     h1 A deck without duration
   Slide
     h2 No countdown
@@ -350,7 +350,7 @@ Deck
 const LONG_HEADING = 'A cover heading just as long, far longer than the one line its card keeps for it under the title'
 const LONG = ['TheDeckWhoseFileName-is_so-long-that-no-card-of-the-list-could-ever-hold-it-on-one-line.vue', `<template lang="pug">
 Deck(:themes="['${THEME}', 'base']")
-  Slide(role="cover" data-ar-wrap-ok)
+  Slide(kind="cover" data-ar-wrap-ok)
     h1 ${LONG_HEADING}
   Slide
     h2 A long name
@@ -361,7 +361,7 @@ Deck(:themes="['${THEME}', 'base']")
 // a fifth deck of the smoke project only: it lists IMPORTED, the theme package's, first
 const VENUE = ['Venue.vue', `<template lang="pug">
 Deck(:themes="['${IMPORTED}', 'base']")
-  Slide(role="cover")
+  Slide(kind="cover")
     h1 A deck in a theme of its own
   Slide
     h2 From a theme package
@@ -382,7 +382,7 @@ Deck(:themes="['${IMPORTED}', 'base']")
 // them, an Agenda on a slide after the second section (done, current, upcoming), one whose current is forced by its title and one by its
 // place as Pug writes it (current="1", a string), one with :highlight="false" (no state); then
 // the third section; and last a slide that looks like a section (layout="section") and is none,
-// with no role: no Agenda lists it. A section is its role, role="section", whatever its look. Each
+// with no kind: no Agenda lists it. A section is its kind, kind="section", whatever its look. Each
 // Agenda's states, in order, are OUTLINE_STATES. No theme listed: it offers every built-in one
 const SECTION_AGENDA = '--ar-agenda-number-color: currentColor; --ar-agenda-current-color: currentColor; --ar-agenda-done-color: color-mix(in srgb, currentColor 80%, transparent); --ar-agenda-done-number-color: currentColor'
 const OUTLINE = ['Outline.vue', `<template lang="pug">
@@ -395,10 +395,10 @@ Deck
     ol.agenda
       li Part one
       li Part two
-  Slide(role="section" style="${SECTION_AGENDA}")
+  Slide(kind="section" style="${SECTION_AGENDA}")
     h1 Part one
     Agenda
-  Slide(role="section" style="${SECTION_AGENDA}")
+  Slide(kind="section" style="${SECTION_AGENDA}")
     h1 #[Icon(name="lucide:rocket")] Part two
     p.muted The middle of the talk
     Agenda
@@ -414,7 +414,7 @@ Deck
   Slide
     h2 The plain list
     Agenda(:highlight="false")
-  Slide(role="section" style="${SECTION_AGENDA}")
+  Slide(kind="section" style="${SECTION_AGENDA}")
     h1 Part three
     Agenda
   Slide(layout="section")
@@ -437,7 +437,7 @@ const SECTION_CONTRAST = 3
 // grids of 11, 12 and 13 blocks (an icon, a title and a one-line description each: the grid's
 // own sizes step down with the count), a Slide(fit) whose list does not fit at the body's size
 // (fitted), a Slide(scale="80") and a Slide(scale="120"), a Slide(fit) holding an Agenda of its
-// ten sections (DENSE_SECTIONS, each role="section": its rows are sized from the title's tokens,
+// ten sections (DENSE_SECTIONS, each kind="section": its rows are sized from the title's tokens,
 // not from the body's text) and a Slide(fit) of grid whose pictures are given a size in px
 // (layout-icon-size, DENSE_ICON): neither fits whole, and fit shrinks them too. No theme listed:
 // it is checked in every built-in one (4f)
@@ -484,7 +484,7 @@ Deck
       Icon(:name="b[0]")
       h3 {{ b[1] }}
       p {{ b[2] }}
-  Slide(v-for="t in sections" :key="t" role="section")
+  Slide(v-for="t in sections" :key="t" kind="section")
     h1 {{ t }}
 </template>
 
@@ -505,12 +505,12 @@ const PLACED = ['Placed.vue', `<template lang="pug">
 Deck
   template(#footer)
     span Placed
-  Slide(role="cover" footer)
+  Slide(kind="cover" footer)
     h1 Placed
   Slide(v-for="p in places" :key="p" :align="p")
     h2 {{ p }}
     p A short line
-  Slide(role="cover" align="center")
+  Slide(kind="cover" align="center")
     .bar
     h1 A centred cover
   Slide(:footer="false")
@@ -1066,8 +1066,8 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         if (got.some((l) => l.name !== 'bad name' && !l.validName)) complaints.push('a layout with a valid name is listed as having none')
         if (by.default?.source !== 'engine' || by.default.file !== null) complaints.push('default is not the engine\'s, with no file')
         for (const l of fromLibrary) {
-          // its example a slide of it: Slide(layout="<name>"), or of the role that gives it (cover, section)
-          if (!l.documented || !l.summary || ![`Slide(layout="${l.name}"`, `Slide(role="${l.name}"`].some((s) => l.example.startsWith(s))) complaints.push(`the library's ${l.name} has no summary or no example of itself`)
+          // its example a slide of it: Slide(layout="<name>"), or of the kind that gives it (cover, section)
+          if (!l.documented || !l.summary || ![`Slide(layout="${l.name}"`, `Slide(kind="${l.name}"`].some((s) => l.example.startsWith(s))) complaints.push(`the library's ${l.name} has no summary or no example of itself`)
           // full has none: it only takes the whole canvas
           if ((l.name !== 'full' && !l.params.length) || l.params.some((p) => !p.description || !p.name.startsWith('layout-') || p.token !== `--ar-layout-${l.name}-${p.name.slice('layout-'.length)}` || !Array.isArray(p.values))) complaints.push(`the library's ${l.name}: its parameters are not each described, named layout-<thing>, with their token and their values`)
         }
@@ -1401,7 +1401,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
   }
 
   // useDeck()'s face, on the second deck (window.__faces): its slides, each with its place, its
-  // layout and its role (the cover's role cover, its layout its role's; the other none, default);
+  // layout and its kind (the cover's kind cover, its layout its kind's; the other none, default);
   // every write through it is refused
   // (Vue's own warnings about them are expected; any other warning, error or page error fails),
   // setTheme of a name the deck has not gives one [arao] warning and changes nothing, and the
@@ -1432,10 +1432,10 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         const writes = [() => (d.go = null), () => d.themes.value.push('x'), () => (d.timer.value.state = 'x'), () => (d.theme.value = 'x'), () => (d.duration.value = 1)]
         for (const write of writes) try { write() } catch {}
         d.setTheme('no-such-theme')
-        const slides = d.slides.value.map((s) => `${s.index} ${s.layout} ${s.role}`).join(', ')
+        const slides = d.slides.value.map((s) => `${s.index} ${s.layout} ${s.kind}`).join(', ')
         return { frozen: Object.isFrozen(d), go: typeof d.go, same: was === read(), slides }
       })
-      if (audience.slides !== '0 cover cover, 1 default null') complaints.push(`its slides are ${audience.slides}, not "0 cover cover, 1 default null" (place, layout, role)`)
+      if (audience.slides !== '0 cover cover, 1 default null') complaints.push(`its slides are ${audience.slides}, not "0 cover cover, 1 default null" (place, layout, kind)`)
       if (!audience.frozen || audience.go !== 'function') complaints.push('the face is not frozen')
       if (!audience.same) complaints.push('a write through the face changed the deck')
       if (arao.length !== 1 || !arao[0].includes('no-such-theme')) complaints.push(`setTheme of an unknown name: ${arao.length} [arao] warnings, not 1`)
@@ -1449,7 +1449,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await pause(300)
       if (!preview.frozen) complaints.push(`the preview's face is not frozen`)
       if (!preview.same) complaints.push(`a function of the preview's face acted`)
-      console.log(`  dev useDeck() face: ${complaints.length ? 'problems below' : 'its slides with their layout and role; frozen, read-only, inert in the preview'}`)
+      console.log(`  dev useDeck() face: ${complaints.length ? 'problems below' : 'its slides with their layout and kind; frozen, read-only, inert in the preview'}`)
     } finally {
       await context.close()
     }
@@ -1503,11 +1503,11 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     for (const c of complaints) fail(`dev Background steps: ${c}`)
   }
 
-  // a layout's parameters, set as attributes: on the second deck's cover (role="cover", of the
-  // cover layout, its role's), layout-bar (a ref, BAR[0]) is --ar-layout-cover-bar in the
+  // a layout's parameters, set as attributes: on the second deck's cover (kind="cover", of the
+  // cover layout, its kind's), layout-bar (a ref, BAR[0]) is --ar-layout-cover-bar in the
   // section's style, which the .bar is painted with, in the audience view, the presenter view (its
   // slide and its preview's copy), export mode and the list's thumbnail; not an attribute of the
-  // section, where data-smoke (no parameter) is. The ref changed (BAR[1]): the bar follows. On the
+  // section, where data-smoke and role="region" (no parameters) are. The ref changed (BAR[1]): the bar follows. On the
   // playground's deck: the library's image-right takes layout-columns="3fr 2fr" (its columns, 3 to
   // 2), the project's epigraph layout-size="48px" (its blockquote's size).
   async function layoutParams(base, mode) {
@@ -1523,6 +1523,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         token: s.style.getPropertyValue(token).trim(),
         attr: s.hasAttribute('layout-bar') || s.hasAttribute('bar'),
         smoke: s.getAttribute('data-smoke'),
+        aria: s.getAttribute('role'),
         bar: s.querySelector('.bar') && getComputedStyle(s.querySelector('.bar')).backgroundColor,
       }))
     }, { where, token })
@@ -1534,6 +1535,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         else if (c.bar && c.bar !== color) complaints.push(`${what}: the cover's .bar is ${c.bar}, not ${color}`)
         if (c.attr) complaints.push(`${what}: layout-bar is an attribute of the cover's section too`)
         if (c.smoke !== 'kept') complaints.push(`${what}: data-smoke="kept" did not reach the cover's section (${c.smoke})`)
+        if (c.aria !== 'region') complaints.push(`${what}: role="region" did not reach the cover's section (${c.aria})`)
       }
     }
     const open = async (path) => {
@@ -1590,10 +1592,10 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
   // through its slot) is a slide like the others: in its place (right after the last table slide,
   // "Pipeline by stage", right before "Icons"), its heading the title of its header and its name in
   // the jump list, at its number; its two steps walked (#/n/1, #/n/2, then the next slide); a page
-  // per step in the export's book. Its slides with a role carry it (data-ar-role), each drawn with
-  // its role's layout but the end, which names the section layout (a look: no section). And Agenda
+  // per step in the export's book. Its slides with a kind carry it (data-ar-kind), each drawn with
+  // its kind's layout but the end, which names the section layout (a look: no section). And Agenda
   // (on the playground's two slides of the default layout that hold one: before the first section,
-  // after the second) lists the titles of the deck's section slides (role="section"), in order, each item marked as seen from its slide (done, current with
+  // after the second) lists the titles of the deck's section slides (kind="section"), in order, each item marked as seen from its slide (done, current with
   // aria-current, upcoming: the current one the last section at or before the slide, none before
   // the first), in the audience view, the presenter view (its slide and the preview's copy) and the
   // export's book; and wears its own look there, with no layout for it (big rows, numbered, the
@@ -1609,7 +1611,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     const TITLE = 'A slide in a component'
     const SECTIONS = ['Layouts', 'Building blocks']
     const STATES = ['upcoming upcoming', 'done current']
-    const ROLES = 'cover:layout-cover, section:layout-section, section:layout-section, end:layout-section'
+    const KINDS = 'cover:layout-cover, section:layout-section, section:layout-section, end:layout-section'
     const open = async (path, ms = 500) => {
       await page.goto(new URL(path, base).href)
       await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
@@ -1658,10 +1660,10 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     }
     try {
       await open('playground#/1/1')
-      // its slides with a role, each as role:layout
-      const roles = await page.evaluate(() => [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide[data-ar-role]')]
-        .map((s) => `${s.dataset.arRole}:${[...s.classList].find((c) => c.startsWith('layout-'))}`).join(', '))
-      if (roles !== ROLES) complaints.push(`the playground's slides with a role are ${roles}, not ${ROLES}`)
+      // its slides with a kind, each as kind:layout
+      const kinds = await page.evaluate(() => [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide[data-ar-kind]')]
+        .map((s) => `${s.dataset.arKind}:${[...s.classList].find((c) => c.startsWith('layout-'))}`).join(', '))
+      if (kinds !== KINDS) complaints.push(`the playground's slides with a kind are ${kinds}, not ${KINDS}`)
       const got = await page.evaluate((title) => {
         const slides = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')]
         const at = slides.findIndex((s) => s.querySelector(':scope > .ar-header > .ar-title')?.textContent.trim() === title)
@@ -2101,7 +2103,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await pause(500)
       // the cover that asks for the footer, which its layout hides
       let got = await at(1)
-      if (!got.footer || got.footerAttr !== 'on') complaints.push(`Slide(role="cover" footer): its footer is ${got.footer ? 'shown' : 'hidden'}, data-ar-footer "${got.footerAttr}", not shown, on`)
+      if (!got.footer || got.footerAttr !== 'on') complaints.push(`Slide(kind="cover" footer): its footer is ${got.footer ? 'shown' : 'hidden'}, data-ar-footer "${got.footerAttr}", not shown, on`)
       // the nine points: the first word top to bottom (none: the middle), the last across (none: the centre)
       for (const [k, place] of PLACES.entries()) {
         got = await at(k + 2)
@@ -2116,7 +2118,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       // the cover, centred: its group in the middle, its title and its .bar in the centre; its
       // footer hidden (the layout's, no prop)
       got = await at(PLACES.length + 2)
-      if (`${got.group} ${got.title} ${got.bar}` !== 'center center center') complaints.push(`Slide(role="cover" align="center"): its group ${got.group} down, its title ${got.title} and its .bar ${got.bar} across, not center center center`)
+      if (`${got.group} ${got.title} ${got.bar}` !== 'center center center') complaints.push(`Slide(kind="cover" align="center"): its group ${got.group} down, its title ${got.title} and its .bar ${got.bar} across, not center center center`)
       if (got.footer || got.footerAttr != null) complaints.push(`the cover with no footer prop: its footer ${got.footer ? 'shown' : 'hidden'}, data-ar-footer "${got.footerAttr}", not hidden and none`)
       // :footer="false" on a slide of the default layout
       got = await at(PLACES.length + 3)
@@ -2948,7 +2950,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
   // tiny decks, for the decks folders of the cases below: a cover and a slide of two steps
   const tiny = (title, themes, script = '') => `<template lang="pug">
 Deck(:themes="${JSON.stringify(themes).replace(/"/g, "'")}")
-  Slide(role="cover")
+  Slide(kind="cover")
     h1 ${title}
   Slide
     h2 Two steps
@@ -2987,7 +2989,7 @@ throw new Error('smoke: this deck throws as it is drawn')
   // a decks folder holding a deck whose slides, of a layout of its own (PROBE, in a layouts folder
   // of its own, valuedLayouts), give its parameters values: some it takes (a position, a number in
   // its range, a word of its strength's), some it does not (twice one); and Slide's own align,
-  // scale and role values it does not take
+  // scale and kind values it does not take
   const valued = 'src/valued'
   const valuedLayouts = 'src/valued-layouts'
   const PROBE = `/**
@@ -3010,9 +3012,9 @@ Deck
     h2 Again, and out of its range
   Slide(layout="probe" layout-strength="none")
     h2 A word its strength takes
-  Slide(align="nowhere" scale="lots" role="hero")
+  Slide(align="nowhere" scale="lots" kind="hero")
     h2 Slide's own, not taken
-  Slide(align="nowhere" scale="0" role="hero")
+  Slide(align="nowhere" scale="0" kind="hero")
     h2 Again, and a scale of 0
 </template>
 ` }
@@ -3158,7 +3160,7 @@ Deck
   // a layout parameter given a value its doc block does not list: one [arao] warning per layout,
   // parameter and value, saying what it takes, however many slides give it and however often
   // they are drawn; none for a value it lists (a word, a number in its range). And one per value
-  // of Slide's align, scale or role it does not take
+  // of Slide's align, scale or kind it does not take
   async function valueWarnings(base, variant) {
     const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } })
     const page = await context.newPage()
@@ -3177,7 +3179,7 @@ Deck
       'Slide align="nowhere": it takes one of top-start, top, top-end, start, center, end, bottom-start, bottom, bottom-end',
       'Slide scale="lots": it takes a percentage, a number above 0',
       'Slide scale="0": it takes a percentage, a number above 0',
-      'Slide role="hero": it takes cover, section, end',
+      'Slide kind="hero": it takes cover, section, end',
     ]
     try {
       await page.goto(base)
@@ -3195,7 +3197,7 @@ Deck
       }
       const others = warned.filter((t) => !WANTED.some((w) => t.startsWith(w)))
       if (others.length) complaints.push(`warnings for values it takes: ${others.join(' / ')}`)
-      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one warning per value it does not take (layout-position, layout-strength; align, scale, role), saying what it takes; none for a word or a number in range'}`)
+      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one warning per value it does not take (layout-position, layout-strength; align, scale, kind), saying what it takes; none for a word or a number in range'}`)
     } finally {
       await context.close()
     }

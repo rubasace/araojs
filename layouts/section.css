@@ -1,6 +1,6 @@
 /**
  * The look of a divider between the parts of a talk.
- * A slide of role `section` takes it (`Slide(role="section")`: what an `Agenda` lists), unless it
+ * A slide of kind `section` takes it (`Slide(kind="section")`: what an `Agenda` lists), unless it
  * names another layout; another slide wears it with `layout="section"`, and looks like a section
  * without being one (no `Agenda` lists it). Its content centred both ways (the slide's `align`
  * moves it: `align="bottom-start"` at the bottom, at the start), on its own background (the
@@ -15,7 +15,7 @@
  * component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a subtitle
  * after it an `h2` or a plain `p`.
  * @example
- * Slide(role="section")
+ * Slide(kind="section")
  *   p.kicker Part 1
  *   h1 Why a framework?
  * @param bg          the slide's background (default `--ar-accent`); the theme's default
@@ -27,7 +27,7 @@
  */
 
 /* Its tokens, --ar-layout-section-<thing>, each a @param above (a theme, the project's :root or
-   one slide sets them, a slide also as attributes: Slide(role="section" layout-bg="#0b3d2e");
+   one slide sets them, a slide also as attributes: Slide(kind="section" layout-bg="#0b3d2e");
    why each is resolved on the slide: cover.css).
    It is a layout: it places its content and sets its own background and text colour, nothing
    more. Its own text takes its text colour (the slide's color, which the text straight on it

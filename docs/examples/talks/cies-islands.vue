@@ -1,6 +1,6 @@
 <template lang="pug">
 Deck
-  Slide(role="cover")
+  Slide(kind="cover")
     Background(src="cies.svg" opacity="0.4")
     .bar
     h1 The Cíes islands

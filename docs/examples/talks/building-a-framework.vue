@@ -4,7 +4,7 @@ Deck(duration="20m")
     span DevConf · 2026
     span {{ number }} / {{ total }}
 
-  Slide(role="cover")
+  Slide(kind="cover")
     .bar
     h1 Building a framework
     p.muted Jane Doe · DevConf 2026
@@ -36,7 +36,7 @@ Deck(duration="20m")
     Notes
       p One sentence per pillar; details in the Q&A.
 
-  Slide(role="end" layout="section")
+  Slide(kind="end" layout="section")
     h1 Thanks!
 </template>
 

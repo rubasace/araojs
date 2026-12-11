@@ -1,5 +1,5 @@
 <!-- The talk's agenda: an ordered list of the titles of the deck's section slides
-     (Slide(role="section"), whatever their layout; a Slide(layout="section") with no role only
+     (Slide(kind="section"), whatever their layout; a Slide(layout="section") with no kind only
      looks like one, and is not listed), in their order, written once and kept up to date by the
      deck, in big numbered rows. It goes in any slide, typically one of the default layout:
        Slide
@@ -88,7 +88,7 @@ const named = (list: readonly DeckSlide[], current: number | string | undefined)
 }
 
 type State = 'done' | 'current' | 'upcoming'
-const list = computed(() => deck.slides.value.filter((s) => s.role === 'section'))
+const list = computed(() => deck.slides.value.filter((s) => s.kind === 'section'))
 // current="false" / :current="false": no part highlighted as current
 const noCurrent = computed(() => props.current === false || props.current === 'false')
 const forced = computed(() => (noCurrent.value ? -1 : named(list.value, props.current as number | string | undefined)))
@@ -108,7 +108,7 @@ const sections = computed(() => {
 onMounted(async () => {
   if (!import.meta.env.DEV || !inSlide || deck.role === 'preview' || deck.role === 'thumbnail') return
   if (!list.value.length) {
-    console.warn('[arao] Agenda lists the deck\'s section slides, Slide(role="section"), and the deck has none: it is empty')
+    console.warn('[arao] Agenda lists the deck\'s section slides, Slide(kind="section"), and the deck has none: it is empty')
     return
   }
   await nextTick()

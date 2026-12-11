@@ -1,6 +1,6 @@
 /**
  * The look of the deck's opening slide and its closing one.
- * A slide of role `cover` or `end` takes it (`Slide(role="cover")`, `Slide(role="end")`), unless
+ * A slide of kind `cover` or `end` takes it (`Slide(kind="cover")`, `Slide(kind="end")`), unless
  * it names another layout; another slide wears it with `layout="cover"`, and looks like a cover
  * without being one. Its content, title and all, is one group centred vertically, left-aligned
  * like any slide (the slide's `align` moves the group: `align="center"` in the middle both ways,
@@ -8,7 +8,7 @@
  * short bar in the accent, sized after the title, aligned as the text; the deck's footer is
  * hidden. Its title is an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
  * @example
- * Slide(role="cover")
+ * Slide(kind="cover")
  *   .bar
  *   h1 Building a framework
  *   p.muted Jane Doe · DevConf 2026
@@ -26,7 +26,7 @@
 
    Its tokens, --ar-layout-cover-<thing>, each a @param above. Set them in a theme
    ([data-theme="x"] { … }), at the project's :root, or on one slide, where each is also an
-   attribute, layout-<thing> (Slide(role="cover" layout-bar="gold") sets --ar-layout-cover-bar:
+   attribute, layout-<thing> (Slide(kind="cover" layout-bar="gold") sets --ar-layout-cover-bar:
    gold on that slide; the engine finds a layout's tokens in its CSS, vite/layout-params.js, and
    has no code for any of them).
    Each default is another token, so it is resolved on the slide itself, into a private --_ar-…

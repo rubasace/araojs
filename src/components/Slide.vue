@@ -1,7 +1,7 @@
 <!-- A slide. Its props:
-       role     what it is in the deck: cover, section or end (below); none, a slide
+       kind     what it is in the deck: cover, section or end (below); none, a slide
        layout   how it looks, a name: the slide's section carries the class layout-<name> (its
-                role's without it, else layout-default), and CSS does the rest
+                kind's without it, else layout-default), and CSS does the rest
        align    where its content sits: one of nine points (below)
        footer   whether the deck's footer shows on it, whatever its layout says (below)
        fit      its body shrunk just enough to fit (below)
@@ -13,13 +13,13 @@
      the project's src/layouts (the Vite plugin loads both, the project's after; one of the same
      name replaces the library's). A name with no CSS is the default layout, below. A layout only
      places things: what is drawn is the components' and the theme's.
-     Role: what the slide is in the deck's structure, which no layout says: cover, the deck's
+     Kind: what the slide is in the deck's structure, which no layout says: cover, the deck's
      cover; section, the start of a section, what an Agenda lists (Agenda.vue); end, its last
      slide. Each gives the slide a layout when it names none: cover and end the cover layout,
      section the section layout; a layout named changes only how it looks:
-     Slide(role="section" layout="full") starts a section all the same, and a
+     Slide(kind="section" layout="full") starts a section all the same, and a
      Slide(layout="section") is no section, a slide that looks like one. useDeck().slides gives
-     each slide's role (null: none) with its layout; the section carries it as data-ar-role.
+     each slide's kind (null: none) with its layout; the section carries it as data-ar-kind.
      A value it does not take warns in development, once, and the slide has none.
      A layout's parameters are attributes prefixed layout-: each token of its own its CSS reads,
      --ar-layout-<layout>-<thing>, is an attribute layout-<thing> of a slide of that layout (or
@@ -149,7 +149,7 @@
 <script lang="ts">
 import type { ComponentPublicInstance, PublicProps } from 'vue'
 import type { LibraryLayoutZones, LibraryLayouts } from './library-layouts'
-import type { SlideRole } from '../state/stage'
+import type { SlideKind } from '../state/stage'
 
 /**
  * The project's layouts, and the attributes a slide of each takes: added by module augmentation,
@@ -214,24 +214,24 @@ interface SlideOwnProps {
   scale?: number | `${number}`
 }
 
-/** The layout of each role (SlideRole, state/stage.ts), a slide's when it names none: cover and end the cover, section the section. */
-type SlideRoleLayouts = { cover: 'cover'; section: 'section'; end: 'cover' }
+/** The layout of each kind (SlideKind, state/stage.ts), a slide's when it names none: cover and end the cover, section the section. */
+type SlideKindLayouts = { cover: 'cover'; section: 'section'; end: 'cover' }
 /**
  * The layout a slide is drawn with, whose parameters and zones it takes: the one it names (L), else
- * its role's (R), else default. never is a prop not given (L and R default to it).
+ * its kind's (K), else default. never is a prop not given (L and K default to it).
  */
-type SlideLayoutOf<L extends keyof SlideLayouts, R extends SlideRole> =
-  [L] extends [never] ? ([R] extends [never] ? 'default' : SlideRoleLayouts[R]) : L
+type SlideLayoutOf<L extends keyof SlideLayouts, K extends SlideKind> =
+  [L] extends [never] ? ([K] extends [never] ? 'default' : SlideKindLayouts[K]) : L
 
 /**
- * A Slide's props for a layout and a role: its role, the layout's name, the props of every slide,
- * and the parameters of the layout it is drawn with (its own, else its role's).
+ * A Slide's props for a layout and a kind: its kind, the layout's name, the props of every slide,
+ * and the parameters of the layout it is drawn with (its own, else its kind's).
  */
-type SlideProps<L extends keyof SlideLayouts, R extends SlideRole> = {
-  /** What it is in the deck: `cover`, `section` (an Agenda lists it) or `end`. Without a layout, it takes its role's (cover and end the cover, section the section); a layout named changes only how it looks. */
-  role?: R
+type SlideProps<L extends keyof SlideLayouts, K extends SlideKind> = {
+  /** What it is in the deck: `cover`, `section` (an Agenda lists it) or `end`. Without a layout, it takes its kind's (cover and end the cover, section the section); a layout named changes only how it looks. */
+  kind?: K
   layout?: L
-} & SlideOwnProps & SlideLayouts[SlideLayoutOf<L, R>]
+} & SlideOwnProps & SlideLayouts[SlideLayoutOf<L, K>]
 /** A slot of a Slide, given the slide's current step. */
 type SlideSlot = (props: { step: number }) => unknown
 /**
@@ -251,16 +251,16 @@ type SlideSlots<L extends keyof SlideLayouts> = {
   title?: SlideSlot
 } & SlideZoneSlots<L>
 /**
- * Slide as templates see it (exported as such, src/index.ts): generic in its layout and its role,
+ * Slide as templates see it (exported as such, src/index.ts): generic in its layout and its kind,
  * so that the attributes it accepts are the parameters (layout-…) of the layout it is drawn with,
- * and no other layout's, besides the props of every slide (role, align, footer, fit, scale) and
+ * and no other layout's, besides the props of every slide (kind, align, footer, fit, scale) and
  * what every component takes (class, style, key, ref), and its named templates that layout's
- * zones, and no other's, besides #title. Volar infers L from layout="…" and R from role="…": the
- * layout is L; without one, R's (Slide(role="section") takes the section's parameters); with
+ * zones, and no other's, besides #title. Volar infers L from layout="…" and K from kind="…": the
+ * layout is L; without one, K's (Slide(kind="section") takes the section's parameters); with
  * neither, default, which takes no parameter and has no zone.
  */
-export type SlideComponent = new <L extends keyof SlideLayouts = never, R extends SlideRole = never>(props: SlideProps<L, R> & PublicProps) =>
-  Omit<ComponentPublicInstance<SlideProps<L, R>, {}, {}, {}, {}, {}, PublicProps>, '$slots'> & { $slots: SlideSlots<SlideLayoutOf<L, R>> }
+export type SlideComponent = new <L extends keyof SlideLayouts = never, K extends SlideKind = never>(props: SlideProps<L, K> & PublicProps) =>
+  Omit<ComponentPublicInstance<SlideProps<L, K>, {}, {}, {}, {}, {}, PublicProps>, '$slots'> & { $slots: SlideSlots<SlideLayoutOf<L, K>> }
 </script>
 
 <script setup lang="ts">
@@ -278,10 +278,10 @@ import Background from './Background.vue'
 // the attributes go on the section, a layout's parameters as tokens (params(), below)
 defineOptions({ inheritAttrs: false })
 const props = defineProps({
-  // what it is in the deck: cover, section or end (roled(), below); none, a slide
-  role: { type: String as PropType<SlideRole>, default: undefined },
+  // what it is in the deck: cover, section or end (kinded, below); none, a slide
+  kind: { type: String as PropType<SlideKind>, default: undefined },
   // the layout: the section's class is layout-<name>, and the layout's CSS (layouts/) does the
-  // rest; none, its role's, else default (layoutName, below)
+  // rest; none, its kind's, else default (layoutName, below)
   layout: { type: String as PropType<keyof SlideLayouts>, default: undefined },
   // where its content sits: one of the nine points (placed(), below); none: the layout's own
   align: { type: String as PropType<SlideAlign>, default: undefined },
@@ -296,21 +296,21 @@ const props = defineProps({
 const slots = useSlots()
 const attrs = useAttrs()
 
-// ---- its role, and the layout it is drawn with ------------------------------------------------
-// The role as given, null without one; one it does not take warns in development, once, and is
-// none. The layout: the one named, else its role's (cover and end: cover; section: section), else
-// default. A layout named changes only the look: the role stays what the deck reads (state/stage.ts).
-const ROLE_LAYOUTS: Record<string, string> = { cover: 'cover', section: 'section', end: 'cover' }
-const roled = computed((): SlideRole | null => {
-  const r: string | undefined = props.role
-  if (r == null || r === '') return null
-  if (!Object.hasOwn(ROLE_LAYOUTS, r)) {
-    warnOnce(`Slide role="${r}": it takes ${Object.keys(ROLE_LAYOUTS).join(', ')}`)
+// ---- its kind, and the layout it is drawn with ------------------------------------------------
+// The kind as given, null without one; one it does not take warns in development, once, and is
+// none. The layout: the one named, else its kind's (cover and end: cover; section: section), else
+// default. A layout named changes only the look: the kind stays what the deck reads (state/stage.ts).
+const KIND_LAYOUTS: Record<string, string> = { cover: 'cover', section: 'section', end: 'cover' }
+const kinded = computed((): SlideKind | null => {
+  const k: string | undefined = props.kind
+  if (k == null || k === '') return null
+  if (!Object.hasOwn(KIND_LAYOUTS, k)) {
+    warnOnce(`Slide kind="${k}": it takes ${Object.keys(KIND_LAYOUTS).join(', ')}`)
     return null
   }
-  return r as SlideRole
+  return k as SlideKind
 })
-const layoutName = computed(() => props.layout || (roled.value && ROLE_LAYOUTS[roled.value]) || 'default')
+const layoutName = computed(() => props.layout || (kinded.value && KIND_LAYOUTS[kinded.value]) || 'default')
 
 // ---- the layout's parameters ------------------------------------------------------------------
 // The slide's attributes, for its section: each one named as a parameter of its layout (a token
@@ -339,8 +339,8 @@ function params() {
   return { ...rest, style: [rest.style as StyleValue, tokens] }
 }
 
-// ---- role, align, footer, fit, scale: what the section carries, for the CSS ---------------------
-// role as data-ar-role (for a theme, and a check of the deck); align split into its two axes, data-ar-align-y and data-ar-align-x (start, center or end each:
+// ---- kind, align, footer, fit, scale: what the section carries, for the CSS ---------------------
+// kind as data-ar-kind (for a theme, and a check of the deck); align split into its two axes, data-ar-align-y and data-ar-align-x (start, center or end each:
 // what the CSS below and the layouts read); footer as data-ar-footer, on or off; fit as
 // data-ar-fit; scale as data-ar-scale, as written, its factor a token in the style (params()).
 // What a prop does not say is not set: the layout's and the theme's own. A value a prop does not
@@ -375,7 +375,7 @@ function placed() {
     'data-ar-align-y': at?.y,
     'data-ar-align-x': at?.x,
     'data-ar-footer': props.footer === undefined ? undefined : props.footer ? 'on' : 'off',
-    'data-ar-role': roled.value ?? undefined,
+    'data-ar-kind': kinded.value ?? undefined,
     'data-ar-fit': props.fit ? '' : undefined,
     'data-ar-scale': scaled() === null ? undefined : String(props.scale).trim(),
   }
@@ -385,10 +385,10 @@ const deck = useDeck()
 const el = ref<HTMLElement | null>(null)
 // the background layer, where a Background inside the slide draws itself (Background.vue)
 const layer = shallowRef<HTMLElement | null>(null)
-// its place in the stage (with its layout and its role, for useDeck().slides), its step; still:
+// its place in the stage (with its layout and its kind, for useDeck().slides), its step; still:
 // export mode or a thumbnail, no transition; drawn: whether its content is (state/slide.ts);
 // rendering: which drawing of the deck this is (audience, presenter…: useDeck().role)
-const { id, index, active, drawn, step, steps, still, role: rendering, total, footer: footerSlot } = createSlide({ el, layer, layout: () => layoutName.value, role: () => roled.value })
+const { id, index, active, drawn, step, steps, still, role: rendering, total, footer: footerSlot } = createSlide({ el, layer, layout: () => layoutName.value, kind: () => kinded.value })
 
 // ---- tables: their columns of figures, and their highlighted columns ---------------------------
 // Every table's columns of figures (amounts, counts, percentages) marked, each of their cells

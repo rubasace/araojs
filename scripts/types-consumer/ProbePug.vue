@@ -1,9 +1,9 @@
 <!-- the same in Pug, checked through @vue/language-plugin-pug (vueCompilerOptions.plugins): a
-     slide's props, its role, a layout's parameters and its zones, and no other layout's. @vue-expect-error is a literal HTML
+     slide's props, its kind, a layout's parameters and its zones, and no other layout's. @vue-expect-error is a literal HTML
      comment line: Pug's own comments (// …) do not reach the check -->
 <template lang="pug">
 Deck
-  Slide(role="cover" layout-bar="gold")
+  Slide(kind="cover" layout-bar="gold")
     .bar
     h1 A talk
   Slide(layout="image-right" layout-columns="3fr 2fr")
@@ -62,21 +62,21 @@ Deck
   Slide(layout="callout" layout-size="80px")
     blockquote Make it work.
     template(#author) Kent Beck
-  Slide(role="section" layout="callout" layout-mark="none")
+  Slide(kind="section" layout="callout" layout-mark="none")
     h2 A part
     template(#author) Kent Beck
   Slide(layout="callout" layout-mark="'«'" layout-weight="none")
-  Slide(role="section" layout-tone="navy")
+  Slide(kind="section" layout-tone="navy")
     h1 Part two
-  Slide(role="end" layout="full")
+  Slide(kind="end" layout="full")
     h2 Thanks
   Slide(layout="full" align="bottom-start")
     Background(src="city.jpg" :opacity="0.3")
     h2 Over a picture
   <!-- @vue-expect-error the callout's mark is a CSS string, its quotes written ('«'), or none -->
   Slide(layout="callout" layout-mark="«")
-  <!-- @vue-expect-error role is cover, section or end -->
-  Slide(role="divider")
+  <!-- @vue-expect-error kind is cover, section or end -->
+  Slide(kind="divider")
   <!-- @vue-expect-error align is one of nine points: left is none -->
   Slide(align="left")
   <!-- @vue-expect-error a parameter is written with its prefix: columns alone is no attribute -->
@@ -84,7 +84,7 @@ Deck
   <!-- @vue-expect-error layout is a layout's name, the library's or the project's -->
   Slide(layout="nope")
   <!-- @vue-expect-error columns is image-right's parameter, not cover's -->
-  Slide(role="cover" layout-columns="2fr 1fr")
+  Slide(kind="cover" layout-columns="2fr 1fr")
   Slide(layout="split")
     <!-- @vue-expect-error image is image-right's zone, not split's -->
     template(#image) picture

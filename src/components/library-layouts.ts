@@ -46,7 +46,7 @@ export interface LibraryLayouts {
   /**
    * The look of the deck's opening slide and its closing one.
    *
-   * A slide of role `cover` or `end` takes it (`Slide(role="cover")`, `Slide(role="end")`), unless
+   * A slide of kind `cover` or `end` takes it (`Slide(kind="cover")`, `Slide(kind="end")`), unless
    * it names another layout; another slide wears it with `layout="cover"`, and looks like a cover
    * without being one. Its content, title and all, is one group centred vertically, left-aligned
    * like any slide (the slide's `align` moves the group: `align="center"` in the middle both ways,
@@ -63,7 +63,7 @@ export interface LibraryLayouts {
    *
    * @example
    * ```pug
-   * Slide(role="cover")
+   * Slide(kind="cover")
    *   .bar
    *   h1 Building a framework
    *   p.muted Jane Doe · DevConf 2026
@@ -73,7 +73,7 @@ export interface LibraryLayouts {
     /**
      * The look of the deck's opening slide and its closing one.
      *
-     * A slide of role `cover` or `end` takes it (`Slide(role="cover")`, `Slide(role="end")`), unless
+     * A slide of kind `cover` or `end` takes it (`Slide(kind="cover")`, `Slide(kind="end")`), unless
      * it names another layout; another slide wears it with `layout="cover"`, and looks like a cover
      * without being one. Its content, title and all, is one group centred vertically, left-aligned
      * like any slide (the slide's `align` moves the group: `align="center"` in the middle both ways,
@@ -90,7 +90,7 @@ export interface LibraryLayouts {
      *
      * @example
      * ```pug
-     * Slide(role="cover")
+     * Slide(kind="cover")
      *   .bar
      *   h1 Building a framework
      *   p.muted Jane Doe · DevConf 2026
@@ -495,7 +495,7 @@ export interface LibraryLayouts {
   /**
    * The look of a divider between the parts of a talk.
    *
-   * A slide of role `section` takes it (`Slide(role="section")`: what an `Agenda` lists), unless it
+   * A slide of kind `section` takes it (`Slide(kind="section")`: what an `Agenda` lists), unless it
    * names another layout; another slide wears it with `layout="section"`, and looks like a section
    * without being one (no `Agenda` lists it). Its content centred both ways (the slide's `align`
    * moves it: `align="bottom-start"` at the bottom, at the start), on its own background (the
@@ -520,7 +520,7 @@ export interface LibraryLayouts {
    *
    * @example
    * ```pug
-   * Slide(role="section")
+   * Slide(kind="section")
    *   p.kicker Part 1
    *   h1 Why a framework?
    * ```
@@ -529,7 +529,7 @@ export interface LibraryLayouts {
     /**
      * The look of a divider between the parts of a talk.
      *
-     * A slide of role `section` takes it (`Slide(role="section")`: what an `Agenda` lists), unless it
+     * A slide of kind `section` takes it (`Slide(kind="section")`: what an `Agenda` lists), unless it
      * names another layout; another slide wears it with `layout="section"`, and looks like a section
      * without being one (no `Agenda` lists it). Its content centred both ways (the slide's `align`
      * moves it: `align="bottom-start"` at the bottom, at the start), on its own background (the
@@ -554,7 +554,7 @@ export interface LibraryLayouts {
      *
      * @example
      * ```pug
-     * Slide(role="section")
+     * Slide(kind="section")
      *   p.kicker Part 1
      *   h1 Why a framework?
      * ```

@@ -35,7 +35,7 @@
  *   p.kicker Part 2 · Architecture
  *   h2 Three pillars
  * @example
- * Slide(role="section")
+ * Slide(kind="section")
  *   p.kicker.kicker-pill Part 2
  *   h1 Architecture
  * @class kicker        a short line above a title: a label, small, bold, spaced out, in capitals

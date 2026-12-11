@@ -1,6 +1,6 @@
 <template lang="pug">
 Deck
-  Slide(role="cover")
+  Slide(kind="cover")
     .bar
     h1 Cloud-native Java
     p.muted From a JAR to a cluster, in forty minutes

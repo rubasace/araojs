@@ -61,24 +61,24 @@ exists, for a deck without a footer; don't use both.
 
 ## Title slide, closing slide
 ```pug
-Slide(role="cover")                  //- the deck's cover: drawn with the cover layout
+Slide(kind="cover")                  //- the deck's cover: drawn with the cover layout
   .bar
   h1 Building a framework
   p.muted Jane Doe · DevConf 2026
 
-Slide(role="end")                    //- the deck's last slide: the cover layout too
+Slide(kind="end")                    //- the deck's last slide: the cover layout too
   h1 Thank you
   p.muted jane@example.com
 ```
 
 ## Section divider
 ```pug
-Slide(role="section")                //- starts a section: what Agenda lists; drawn with the section layout
+Slide(kind="section")                //- starts a section: what Agenda lists; drawn with the section layout
   h1 Why a framework?
 ```
-Role says what the slide is, layout how it looks: each role draws with its layout unless the
-slide names another (`Slide(role="section" layout="full")` still starts a section). A
-`Slide(layout="section")` with no role is only the look: no `Agenda` lists it.
+Kind says what the slide is, layout how it looks: each kind draws with its layout unless the
+slide names another (`Slide(kind="section" layout="full")` still starts a section). A
+`Slide(layout="section")` with no kind is only the look: no `Agenda` lists it.
 
 ## A kicker above a title (a part, a category, a step)
 ```pug
@@ -88,7 +88,7 @@ Slide
   ul
     li …
 
-Slide(role="section")
+Slide(kind="section")
   p.kicker.kicker-pill Part 2            //- on a pill, centred as the title
   h1 Architecture
 ```
@@ -187,7 +187,7 @@ Slide(align="bottom-start")      //- text over a picture: any layout and a Backg
 Slide                           //- a picture and its caption, filling the room under the title
   h2 The city
   Caption(file="city.jpg" alt="The city at night, from the hill") The city at night
-Slide                           //- the titles of the slides of role section, done / current / upcoming
+Slide                           //- the titles of the slides of kind section, done / current / upcoming
   h2 Agenda
   Agenda                        //- no layout: its look is its own (by hand: ol.agenda)
 //- current: the last section slide at or before it (none on the opening slides: all upcoming).
@@ -535,7 +535,7 @@ Deck
     span ACME · DevConf 2026
     span {{ number }} / {{ total }}
 
-  Slide(role="cover" footer)
+  Slide(kind="cover" footer)
     h1 Shown on this cover too
   Slide(:footer="false")
     h2 Not on this one

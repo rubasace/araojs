@@ -101,19 +101,19 @@
     <Slide footer="none" />
     <!-- @vue-expect-error scale is a percentage, a number -->
     <Slide scale="big" />
-    <!-- its role: cover, section or end, which gives it a layout when it names none, its
+    <!-- its kind: cover, section or end, which gives it a layout when it names none, its
          parameters with it; a layout named changes only the look, and its parameters are that
          layout's -->
-    <Slide role="cover" layout-bar="gold" layout-title-size="120px" />
-    <Slide role="end" layout-bar="gold" />
-    <Slide role="section" layout-tone="navy" />
-    <Slide role="section" layout="split" layout-columns="2fr 1fr" />
-    <!-- @vue-expect-error role is cover, section or end -->
-    <Slide role="hero" />
+    <Slide kind="cover" layout-bar="gold" layout-title-size="120px" />
+    <Slide kind="end" layout-bar="gold" />
+    <Slide kind="section" layout-tone="navy" />
+    <Slide kind="section" layout="split" layout-columns="2fr 1fr" />
+    <!-- @vue-expect-error kind is cover, section or end -->
+    <Slide kind="hero" />
     <!-- @vue-expect-error the project's section replaces the library's, parameters too: no layout-bg -->
-    <Slide role="section" layout-bg="navy" />
-    <!-- @vue-expect-error a slide that names split takes split's parameters, not its role's layout's -->
-    <Slide role="cover" layout="split" layout-bar="gold" />
+    <Slide kind="section" layout-bg="navy" />
+    <!-- @vue-expect-error a slide that names split takes split's parameters, not its kind's layout's -->
+    <Slide kind="cover" layout="split" layout-bar="gold" />
     <!-- a layout's parameters are attributes prefixed layout-, written in kebab-case or camelCase:
          the library's (generated from its CSS), and the project's (src/arao-layouts.d.ts) -->
     <Slide layout="image-right" layout-columns="2fr 1fr" layout-footer-bg="black" align="center" />
@@ -168,11 +168,11 @@
       <!-- @vue-expect-error author is callout's zone; the project's section has none -->
       <template #author>nobody</template>
     </Slide>
-    <Slide role="section">
+    <Slide kind="section">
       <!-- @vue-expect-error a section's layout is the project's section, which has no zone -->
       <template #author>nobody</template>
     </Slide>
-    <Slide role="section" layout="callout"><template #author>Kent Beck</template></Slide>
+    <Slide kind="section" layout="callout"><template #author>Kent Beck</template></Slide>
     <!-- a slide whose layout may be any of several takes the zones of any of them -->
     <Slide :layout="either(1)"><template #author>Kent Beck</template><template #image>picture</template></Slide>
     <Slide :layout="either(0)">

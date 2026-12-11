@@ -79,7 +79,7 @@ Deck(:themes="['base', 'acme']" duration="45m")
 
 ## Slide
 
-One slide. Its `layout` names how it looks, its `role` what it is in the deck; the rest is CSS:
+One slide. Its `layout` names how it looks, its `kind` what it is in the deck; the rest is CSS:
 its section carries the class `layout-<name>`, and the layout's CSS arranges the slide's parts,
 which every slide finds the same way: the header (its title), the body (the rest of the default
 slot), a zone per named template and the deck's footer
@@ -88,8 +88,8 @@ attributes of the slide, `layout-<thing>` (below).
 
 | Prop | Type | Default | Accepted values |
 |---|---|---|---|
-| `role` | String (typed: `SlideRole`, exported by `araojs`) | none | what the slide is in the deck: `cover`, its cover; `section`, the start of a part, which an [`Agenda`](#agenda) lists; `end`, its last slide. Without a `layout` it takes its role's: `cover` and `end` the `cover` layout, `section` the `section` layout; a `layout` given changes only the look (`Slide(role="section" layout="full")` is a section all the same). The section carries it as `data-ar-role`; `useDeck().slides` gives it. Any other value warns in development, once, and the slide has no role ([The role of a slide](../guide/slides-and-layouts.md#the-role-of-a-slide)) |
-| `layout` | String (typed: `keyof SlideLayouts`) | its role's, else `default` | a layout's name: the library's (below) or the project's (`src/layouts/<name>.css`: [A layout of your own](../guide/slides-and-layouts.md#a-layout-of-your-own)). Any other name works as `default`, with the class `layout-<name>` for a theme or a deck to style. In a type-checked template only the layouts there are pass: the library's, and the project's, which the Vite plugin declares ([Layouts in the editor](../guide/slides-and-layouts.md#layouts-in-the-editor)) |
+| `kind` | String (typed: `SlideKind`, exported by `araojs`) | none | what the slide is in the deck: `cover`, its cover; `section`, the start of a part, which an [`Agenda`](#agenda) lists; `end`, its last slide. Without a `layout` it takes its kind's: `cover` and `end` the `cover` layout, `section` the `section` layout; a `layout` given changes only the look (`Slide(kind="section" layout="full")` is a section all the same). The section carries it as `data-ar-kind`; `useDeck().slides` gives it. Any other value warns in development, once, and the slide has no kind ([The kind of a slide](../guide/slides-and-layouts.md#the-kind-of-a-slide)) |
+| `layout` | String (typed: `keyof SlideLayouts`) | its kind's, else `default` | a layout's name: the library's (below) or the project's (`src/layouts/<name>.css`: [A layout of your own](../guide/slides-and-layouts.md#a-layout-of-your-own)). Any other name works as `default`, with the class `layout-<name>` for a theme or a deck to style. In a type-checked template only the layouts there are pass: the library's, and the project's, which the Vite plugin declares ([Layouts in the editor](../guide/slides-and-layouts.md#layouts-in-the-editor)) |
 | `align` | String (typed: `SlideAlign`, exported by `araojs`) | the layout's | where its content sits, one of nine points: `top-start`, `top`, `top-end`, `start`, `center`, `end`, `bottom-start`, `bottom`, `bottom-end`. Top to bottom it places the body (`--ar-body-align`); across it aligns the slide's text, the title's too. `cover` and `section` move their group, `grid` its rows; a `Stat`, a `StatCard`, a `Callout` and a vertical `Timeline` sit in the middle, or at the end, as the slide says ([Placing the content](../guide/slides-and-layouts.md#placing-the-content)) |
 | `footer` | Boolean | the layout's | `footer` shows the deck's footer on it, `:footer="false"` hides it, whatever its layout says ([The footer on one slide](../guide/slides-and-layouts.md#the-footer-on-one-slide)) |
 | `fit` | Boolean | `false` | its body shrunk just enough to fit when it overflows, down to 60% of its size: its text and everything inside with it ([When it does not fit](../guide/composition.md#when-it-does-not-fit)) |
@@ -99,8 +99,8 @@ The layout's parameters: each token of its own the layout's CSS reads, `--ar-lay
 is an attribute `layout-<thing>` of its slides (kebab-case, or camelCase: `layoutThing`), a string
 set as that token on the slide, verbatim, instead of an attribute of its section:
 `Slide(layout="image-right" layout-columns="3fr 2fr")` is `--ar-layout-image-right-columns: 3fr 2fr`.
-They are the parameters of the layout the slide is drawn with, its own or its role's
-(`Slide(role="section" layout-bg="#0b3d2e")`). The library's are in
+They are the parameters of the layout the slide is drawn with, its own or its kind's
+(`Slide(kind="section" layout-bg="#0b3d2e")`). The library's are in
 [Theme tokens](theme-tokens.md#layouts) (`layout-columns`, `layout-gap`, `layout-divider`,
 `layout-align`, `layout-title-size`…: `npx arao layouts` lists them by layout); a project layout's
 are its own file's. An attribute without the prefix is a plain attribute of the section. In a
@@ -160,8 +160,8 @@ file of the same name replaces it.
 | Layout | What it does | Slots |
 |---|---|---|
 | `default` | the header, then the body filling the rest, inside the slide's padding; the body from the top (`--ar-body-align`, the slide's `align`); the footer shown | default, `#title` |
-| `cover` | the look of the deck's opening and closing slides, which `role="cover"` and `role="end"` take: the header and the body as one group, centred vertically, left-aligned (the slide's `align` moves the group); its title (an `h1`) at 1.25x `--ar-title`, in the text colour; a `.bar` element draws a short bar in the accent; no footer (`layout-title-size`, `layout-bar`, `layout-footer`) | default, `#title` |
-| `section` | the look of a divider between the parts of a talk, which `role="section"` takes (a slide that only wears it, `layout="section"` with no role, is no section: no `Agenda` lists it): everything centred both ways (the slide's `align` moves it), on `--ar-accent` in `--ar-accent-fg` (its own text: the title, its subtitle, the kicker in its header and the footer too; a `.muted` line straight on it that colour at 85 %); what is on it (a card, a badge, an [`Agenda`](#agenda), a table, a `Callout`, a kicker or a `.muted` line in a card) is drawn as on any slide, in the theme's palette and its muted colour; its title (an `h1`) at 1.4x `--ar-title`; no footer (`layout-bg`, `layout-fg`, `layout-title-size`, `layout-footer`) | default, `#title` |
+| `cover` | the look of the deck's opening and closing slides, which `kind="cover"` and `kind="end"` take: the header and the body as one group, centred vertically, left-aligned (the slide's `align` moves the group); its title (an `h1`) at 1.25x `--ar-title`, in the text colour; a `.bar` element draws a short bar in the accent; no footer (`layout-title-size`, `layout-bar`, `layout-footer`) | default, `#title` |
+| `section` | the look of a divider between the parts of a talk, which `kind="section"` takes (a slide that only wears it, `layout="section"` with no kind, is no section: no `Agenda` lists it): everything centred both ways (the slide's `align` moves it), on `--ar-accent` in `--ar-accent-fg` (its own text: the title, its subtitle, the kicker in its header and the footer too; a `.muted` line straight on it that colour at 85 %); what is on it (a card, a badge, an [`Agenda`](#agenda), a table, a `Callout`, a kicker or a `.muted` line in a card) is drawn as on any slide, in the theme's palette and its muted colour; its title (an `h1`) at 1.4x `--ar-title`; no footer (`layout-bg`, `layout-fg`, `layout-title-size`, `layout-footer`) | default, `#title` |
 | `split` | the header across the top, then the body's two children side by side, its two sides, filling the rest; a side may start with an `h3` (after a badge or two, or a `.kicker`), its heading (`layout-columns="2fr 1fr"`, `layout-gap`, `layout-divider="2px solid …"`; default `1fr 1fr`, no divider) | default, `#title` |
 | `grid` | each child of the body a block (a leading `Icon`/`Img`/`img`/`svg` at one size, an `h3`, a `p`), in rows balanced by their count (1-3 in a row, 4: 2+2, 5: 3+2, 6: 3+3, 7: 4+3, 8: 4+4, 9: 3+3+3, 10: 5+5, 11: 4+4+3, 12: 4x3, 13 and more at `layout-max-columns`), the last one centred; the rows in the middle of the space under the title (the slide's `align` moves them); the more blocks, the smaller their pictures, padding, gap and text (from 9, 11, 12 and 16 blocks), so that up to 20 fit, each a title and a one-line description; a block's parts found at any depth in it. It places and sizes, and colours nothing: a block's parts are in the text's colours (`Icon.accent`, `p.muted` for others), and a box around one is a `div.card` (`layout-columns`, `layout-rows`, `layout-max-columns`, `layout-gap`, `layout-align`, `layout-icon-size`, `layout-text-size`) | default, `#title` |
 | `image-left` / `image-right` | `#image` fills its side, full height and edge to edge (no padding); the other side is the text, padded like any slide: the header at the height of every other slide's title, then the body. The footer stays, over the picture. Widths: `layout-columns="3fr 2fr"` (`--ar-layout-image-left-columns` / `--ar-layout-image-right-columns`), left to right (default `1fr 1fr`) | default (the text side), `#title`, `#image` |
@@ -578,10 +578,10 @@ Slide
 ## Agenda
 
 The talk's agenda, inside a `Slide` of any layout (typically the default one): an `ol`
-(`.ar-agenda`) of the titles of the deck's section slides, those of `role="section"` whatever
-their layout ([The role of a slide](../guide/slides-and-layouts.md#the-role-of-a-slide)), in their order,
+(`.ar-agenda`) of the titles of the deck's section slides, those of `kind="section"` whatever
+their layout ([The kind of a slide](../guide/slides-and-layouts.md#the-kind-of-a-slide)), in their order,
 kept up to date by the deck (a section added, moved or renamed is in it), in big rows numbered in
-the accent. A slide that only wears the `section` layout (`layout="section"`, no role) is not in
+the accent. A slide that only wears the `section` layout (`layout="section"`, no kind) is not in
 it. No slot.
 
 | Prop | Type | Default | |
@@ -637,9 +637,9 @@ is current, none is done, every one is upcoming. With `:highlight="false"`, an i
 Slide
   h2 Agenda
   Agenda                         //- before the first section: every part upcoming
-Slide(role="section")
+Slide(kind="section")
   h1 Why a framework
-Slide(role="section")
+Slide(kind="section")
   h1 How it works
 Slide
   h2 Where we are
@@ -647,7 +647,7 @@ Slide
 Slide
   h2 Coming up
   Agenda(current="What comes next")
-Slide(role="section")
+Slide(kind="section")
   h1 What comes next
 ```
 

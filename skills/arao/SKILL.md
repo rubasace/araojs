@@ -12,7 +12,7 @@ Arao way and how to check them.
 **Version:** this skill describes araojs 0.5.0 or later (theme sources, fetched web fonts,
 `src/shortcuts.ts`, `Background`, layouts as CSS files, self-documented layouts and `arao layouts`,
 the utility classes, overflow warnings in dev and in the export, `.scale-*`). `Slide`'s props
-`role`, `align`, `footer`, `fit` and `scale`, a layout's parameters written `layout-<thing>`, the
+`kind`, `align`, `footer`, `fit` and `scale`, a layout's parameters written `layout-<thing>`, the
 `full` layout, the visual components (the table classes, cards, badges, `Stat`, `StatCard`,
 `Callout`, `Timeline` and `Process`, `Compare`, `Quote`, `Statement`, `Caption`, the kicker),
 `meridian` as the default theme and the layout lint need an araojs newer than 0.5.0. With an older
@@ -43,7 +43,7 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
   (`#/5/2` = slide 5, step 2). `/` lists the project's decks, each with its cover drawn in a card.
 - **Templates are Pug or HTML.** `<template lang="pug">` is recommended (shorter; every recipe
   uses it). Plain HTML works the same, with the same components, props, slots and directives.
-  Translate tag by tag: `Slide(role="cover")` → `<Slide role="cover">…</Slide>`,
+  Translate tag by tag: `Slide(kind="cover")` → `<Slide kind="cover">…</Slide>`,
   `p.muted Text` → `<p class="muted">Text</p>`, `Slide(fit :footer="false")` →
   `<Slide fit :footer="false">`, `template(#image)` → `<template #image>`.
 - Structure: `Deck` → `Slide` → content. Addons (`ProgressBar`, `SlideNumber`) sit inside `Deck`,
@@ -62,12 +62,12 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
 - **A layout is a CSS file.** `Slide(layout="x")` gives the slide the class `layout-x`; the
   library's layouts (`npx arao layouts` lists them) and the project's `src/layouts/<name>.css`
   style it. A layout only places things: what is drawn is the components' and the theme's.
-  **Role says what the slide is, layout says how it looks.** `Slide(role="cover")` is the deck's
-  cover, `Slide(role="section")` starts a section (an `Agenda` lists those), `Slide(role="end")`
-  closes the deck; each role draws with its layout (cover and end the `cover` layout, section the
-  `section` one) unless the slide names another: `Slide(role="section" layout="full")` still
-  starts a section, and a `Slide(layout="section")` with no role is only the look.
-  `Slide`'s own props are `role`, `layout`, `align` (where its content sits), `footer`, `fit` and
+  **Kind says what the slide is, layout says how it looks.** `Slide(kind="cover")` is the deck's
+  cover, `Slide(kind="section")` starts a section (an `Agenda` lists those), `Slide(kind="end")`
+  closes the deck; each kind draws with its layout (cover and end the `cover` layout, section the
+  `section` one) unless the slide names another: `Slide(kind="section" layout="full")` still
+  starts a section, and a `Slide(layout="section")` with no kind is only the look.
+  `Slide`'s own props are `kind`, `layout`, `align` (where its content sits), `footer`, `fit` and
   `scale`; the layout's tokens (`--ar-layout-<name>-<thing>`) are attributes of its slides, prefixed
   `layout-` (`layout-columns`, `layout-bar`); its zones are the named templates it places; the
   rest is classes, tokens and `Background`. Each file starts with a doc block saying all that,
@@ -92,8 +92,8 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
 ## Rules
 
 Do:
-- Say what a slide is with its `role`: the opening slide `Slide(role="cover")`, each section's
-  divider `Slide(role="section")`, the closing slide `Slide(role="end")`; every other slide has
+- Say what a slide is with its `kind`: the opening slide `Slide(kind="cover")`, each section's
+  divider `Slide(kind="section")`, the closing slide `Slide(kind="end")`; every other slide has
   none. A `layout` changes only how it looks.
 - Arrange the slide with a `layout` (the library's: `cover`, `section`, `split`, `grid`,
   `image-left`, `image-right`, `full`; each's HTML and parameters: `npx arao layouts`): two
@@ -106,7 +106,7 @@ Do:
   parameters, attributes named `layout-` and its token's `<thing>`:
   `Slide(layout="image-right" layout-columns="3fr 2fr")`,
   `Slide(layout="split" layout-columns="2fr 1fr")`, `Slide(layout="grid" layout-columns="4")`,
-  `Slide(role="cover" layout-bar="gold")` (each layout's: `npx arao layouts`). Another layout's
+  `Slide(kind="cover" layout-bar="gold")` (each layout's: `npx arao layouts`). Another layout's
   attribute does nothing (and fails `vue-tsc` with `strictTemplates`).
 - Arrange inside a block with the utility classes, on an element of yours (a layout lays out its
   own blocks): `.row` for an icon or a picture beside its text (`.grow` on the text), `.cols` /
@@ -121,7 +121,7 @@ Do:
   `#title` on any): another name is not placed, and fails `vue-tsc`. The other layouts read the
   body's children: `split`'s two sides, `grid`'s blocks, each a `div`.
 - The talk's agenda: a `Slide` (no layout) with `h2` and `Agenda`, which lists the titles of the
-  slides of role `section` (never by layout) in big numbered rows, marked done / current / upcoming from where it is: current
+  slides of kind `section` (never by layout) in big numbered rows, marked done / current / upcoming from where it is: current
   is the last section slide at or before it, so on the opening slides none is (all upcoming), and
   after section 2 it reads done, current, upcoming (its look is its own, tuned by
   `--ar-agenda-*` tokens). `Agenda(:current="2")` or `Agenda(current="<title>")` forces the
@@ -208,7 +208,7 @@ Don't:
 - Don't build columns out of wrapper components: whole-slide columns are `split` or `grid`;
   inside a block, `.cols`, `.cols-3`, `.stack`, `.center.grow`.
 - Don't start a section with `Slide(layout="section")` alone: that is only its look. A slide
-  that starts a section is `Slide(role="section")`, or no `Agenda` lists it (`check-deck.mjs`
+  that starts a section is `Slide(kind="section")`, or no `Agenda` lists it (`check-deck.mjs`
   hints it).
 - Don't hard-code colours or fonts in a deck: use tokens (`color: var(--ar-accent)`,
   `color-mix(in srgb, var(--ar-fg) 8%, var(--ar-bg))`). A venue's look is a new theme.

@@ -242,10 +242,10 @@ fails if those two imports are not the entry's last two, in that order, after `.
 `Slide` has no code for any layout: its `layout` prop names one, its section carries the class
 `layout-<name>`, and it renders every slide the same way (the background layer, the header and the
 body it finds in its default slot, a zone `.ar-zone-<name>` per named slot, the footer). Its
-`role` (`cover`, `section`, `end`) is what the slide is in the deck, not how it looks: it gives
+`kind` (`cover`, `section`, `end`) is what the slide is in the deck, not how it looks: it gives
 the slide a layout when it names none (cover and end the `cover`, section the `section`), the
-section carries it as `data-ar-role`, and the stage registers it with the slide, so that
-`useDeck().slides` gives it and `Agenda` lists the slides of role `section`, whatever their
+section carries it as `data-ar-kind`, and the stage registers it with the slide, so that
+`useDeck().slides` gives it and `Agenda` lists the slides of kind `section`, whatever their
 layout. Its other props are every slide's (`align`, `footer`, `fit`, `scale`), carried by the
 section as `data-ar-align-y`/`-x`, `data-ar-footer`, `data-ar-fit` and `data-ar-scale`, which the
 engine's CSS and the layouts read. The rest is CSS: one file per layout, named as it. The
@@ -262,8 +262,8 @@ keeps them apart from the slide's props and from HTML's and Vue's attributes. On
 `vite/layout-params.js`, says what a parameter is (a `<thing>` in lower-case kebab-case), for the
 plugin and the library's build alike.
 The names and parameters are types too: `Slide` is exported typed generic in its layout and its
-role (`SlideComponent`, `Slide.vue`), its `layout` a key of `SlideLayouts` and its other attributes
-the parameters of the layout it is drawn with (its own, else its role's); `SlideLayouts` is the library's (`LibraryLayouts`, generated from `layouts/` by
+kind (`SlideComponent`, `Slide.vue`), its `layout` a key of `SlideLayouts` and its other attributes
+the parameters of the layout it is drawn with (its own, else its kind's); `SlideLayouts` is the library's (`LibraryLayouts`, generated from `layouts/` by
 `scripts/layout-types.mjs` when the library is built; CI fails if the committed file is not
 what it writes) with the project's over them (`ProjectLayouts`), which the plugin
 augments in a declaration file it writes into the project (`src/arao-layouts.d.ts`, rewritten

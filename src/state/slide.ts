@@ -1,6 +1,6 @@
 import { computed, getCurrentInstance, inject, onBeforeUnmount, onMounted, onUpdated, provide, reactive, ref, toValue, watch, type ComputedRef, type InjectionKey, type MaybeRefOrGetter, type Ref, type ShallowRef, type Slot } from 'vue'
 import { addSlide, scopesVersion, stepOffset, sweep, type StepElement } from '../directives/step'
-import { titleIn, useStage, type Role, type SlideRole } from './stage'
+import { titleIn, useStage, type Role, type SlideKind } from './stage'
 
 interface SlideContext {
   id: string
@@ -18,12 +18,12 @@ export interface SlideControls {
 }
 
 // One slide's state: its place in the stage it is drawn in, and its steps.
-//   const slide = createSlide({ el, layer, layout, role })
+//   const slide = createSlide({ el, layer, layout, kind })
 //                                              in Slide.vue: el, a ref to its <section>; layer, a
 //                                              ref to its background layer; layout, a getter of its
-//                                              layout's name; role, of its role (null: none).
+//                                              layout's name; kind, of its kind (null: none).
 //                                              Registers it with its stage (which orders it by its
-//                                              place in the template), with its layout, its role
+//                                              place in the template), with its layout, its kind
 //                                              and its title (read from its section after
 //                                              each of its renders: state/stage.ts titleIn), and
 //                                              provides it to what is inside it. drawn: whether
@@ -45,7 +45,7 @@ export function provideFooter(get: () => Slot | undefined) {
   provide(FOOTER, get)
 }
 
-export function createSlide({ el, layer, layout, role }: { el: Readonly<Ref<HTMLElement | null | undefined>>; layer: Readonly<ShallowRef<HTMLElement | null>>; layout: () => string; role: () => SlideRole | null }) {
+export function createSlide({ el, layer, layout, kind }: { el: Readonly<Ref<HTMLElement | null | undefined>>; layer: Readonly<ShallowRef<HTMLElement | null>>; layout: () => string; kind: () => SlideKind | null }) {
   const stage = useStage()
   if (!stage) throw new Error('[arao] <Slide> must be inside <Deck>')
   // export mode (core/exporter.ts) and thumbnails: no slide transition, no glide of collapsed steps
@@ -63,7 +63,7 @@ export function createSlide({ el, layer, layout, role }: { el: Readonly<Ref<HTML
   onUpdated(readTitle)
 
   // the stage places it by its position in the template, even when mounted after its neighbours
-  const index = stage.register({ id, steps, el, layout: computed(layout), role: computed(role), title })
+  const index = stage.register({ id, steps, el, layout: computed(layout), kind: computed(kind), title })
   const active = computed(() => stage.index.value === index.value)
   // whether its content is drawn: always, but in a thumbnail (only the cover shows there, so only
   // the cover mounts what is in it: its pictures, snippets and components)

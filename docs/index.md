@@ -15,7 +15,7 @@ How to do things, with examples.
 |---|---|
 | [Concepts](guide/concepts.md) | the canvas, decks and slides, zones, steps, themes, Pug or HTML |
 | [The project](guide/project.md) | the folders, the scripts, `createDeckApp`, the list of decks |
-| [Slides and layouts](guide/slides-and-layouts.md) | layouts (and writing your own), a slide's role, the header, body and footer zones, placing the content, lists and tables |
+| [Slides and layouts](guide/slides-and-layouts.md) | layouts (and writing your own), a slide's kind, the header, body and footer zones, placing the content, lists and tables |
 | [Steps](guide/steps.md) | revealing a slide bit by bit, reusable steps |
 | [Composition](guide/composition.md) | a layout for the slide's structure, utility classes inside a block (`.cols`, `.row`, `.stack`…), the visual components (key figures, cards and badges, callouts, timelines and processes, a kicker), fitting a slide and the layout warnings |
 | [Code](guide/code.md) | `Snippet`: the code window and its highlights per step |

@@ -13,7 +13,7 @@ slide piece like any other ([Extending](extending.md)).
 ```pug
 Deck(duration="30m")      //- the deck: canvas, keys, URL, presenter view, export
   ProgressBar             //- an addon, drawn over every slide
-  Slide(role="cover")     //- slide 1, its cover
+  Slide(kind="cover")     //- slide 1, its cover
     h1 My talk
   Slide                   //- slide 2
     h2 One idea
@@ -40,9 +40,9 @@ A content slide is a header (the `h1`/`h2` it starts with: its title, which look
 whatever the tag, and an `h3` right after it, its subtitle), a body (everything else, from the
 top, right under the header, on every slide alike) and the deck's footer. Nothing to declare: the
 slide finds them ([Zones](slides-and-layouts.md#zones-header-body-footer)). A layout
-(`Slide(layout="split")`) is CSS that arranges those same zones another way. A role
-(`Slide(role="cover")`, `section`, `end`) says what the slide is in the deck, and gives it a
-layout when it names none ([The role of a slide](slides-and-layouts.md#the-role-of-a-slide)).
+(`Slide(layout="split")`) is CSS that arranges those same zones another way. A kind
+(`Slide(kind="cover")`, `section`, `end`) says what the slide is in the deck, and gives it a
+layout when it names none ([The kind of a slide](slides-and-layouts.md#the-kind-of-a-slide)).
 
 ## Steps are absolute
 
