@@ -152,19 +152,17 @@ Slide(layout="grid")            //- each div a block; rows balanced by count
     Icon(name="lucide:monitor")
     h3 Any screen
     p One canvas, scaled
-Slide(layout="quote")
-  blockquote Simplicity is prerequisite for reliability.
-  cite Edsger W. Dijkstra
-Slide(layout="statement")
-  h2 90 %
-  p of our releases ship on a Friday
+Slide.center                    //- a quote, a statement: components, in a centred slide
+  Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
+Slide.center
+  h2.visually-hidden Releases     //- a Statement is no heading: this names the slide
+  Statement(value="90 %") of our releases ship on a Friday
 Slide(layout="overlay")
   Background(src="city.jpg")
   h2 Built for the city
-Slide(layout="caption")
-  figure
-    Img(file="city.jpg" alt="The city")
-    figcaption The city at night
+Slide                           //- a picture and its caption, filling the room under the title
+  h2 The city
+  Caption(file="city.jpg" alt="The city at night, from the hill") The city at night
 Slide                           //- the section slides' titles, done / current / upcoming
   h2 Agenda
   Agenda                        //- no layout: its look is its own (by hand: ol.agenda)
@@ -273,71 +271,71 @@ or use `.cols-3`. Types, props and its one look: [components.md](components.md#c
 ```pug
 Slide
   h2 Roadmap
-  //- down the block: a dot per item, a line from dot to dot; an item's first element (strong,
-  //- time, a heading) is its label, the rest its text, a size down
-  ol.timeline
-    li.done
-      strong Q1 · Discovery
-      p Twelve interviews
-    li.current(v-step="2" aria-current="step")
-      strong Q2 · Private beta
-      p Three design partners
-    //- after the current one: upcoming (a hollow dot, muted)
-    li(v-step="3")
-      strong Q3 · General availability
+  //- down the block: a dot per item, a line from dot to dot; its label bold, its text a size down.
+  //- v-step on the items: the last one shown is current, those before it done
+  Timeline
+    TimelineItem(label="Q1 · Discovery") Twelve interviews
+    TimelineItem(label="Q2 · Private beta" v-step="2") Three design partners
+    TimelineItem(label="Q3 · General availability" v-step="3") SLA, SSO and audit logs
 Slide
   h2 How we got here
-  //- across the block: 3 to 6 items
-  ol.timeline.horizontal
-    li #[strong 2014] A script on one laptop
-    li #[strong 2018] Open-sourced
-    li #[strong 2024] Four offices
-Slide
+  //- across the block: 3 to 6 items; current fixed (before it done, after it upcoming)
+  Timeline(direction="horizontal" current="2")
+    TimelineItem(label="2014") A script on one laptop
+    TimelineItem(label="2018") Open-sourced
+    TimelineItem(label="2024") Four offices
+Slide(v-slot="{ step }")
   h2 Our method
-  //- a band of arrows, the step's number in each; one step per reveal
-  ol.process
-    li(v-for="(s, i) in steps" :key="s.name" v-step="i + 1")
+  //- a band of arrows, the step's number in each; every step shown, one further at each step
+  Process(:current="step")
+    ProcessStep(v-for="s in steps" :key="s.name")
       strong {{ s.name }}
       p {{ s.what }}
 ```
-`li.current` makes the items before it done and those after it upcoming; a state is drawn, not
-read: say it in the words or add `aria-current="step"`. `.text-sm` on the list makes all of it
-smaller; it is drawn the same on a section (its accent there is the section's background: set
-`--ar-timeline-color` / `--ar-process-color` for `.layout-section`, or pick a slide `bg`). More: [components.md](components.md#timeline-and-process).
+`current` is a number or `false` (none current, what shows done); `state="done"` on one item wins.
+The current item gets `aria-current="step"`; the other states are drawn: say them in the words when
+they matter. `.text-sm` on the list makes all of it smaller; it is drawn the same on a section (its
+accent there is the section's background: set `--ar-timeline-color` / `--ar-process-color` for
+`.layout-section`, or pick a slide `bg`). More: [components.md](components.md#timeline-and-process).
 
-## Options to choose between, pros and cons (compare)
+## Options to choose between, pros and cons (Compare)
 ```pug
-Slide(layout="compare" marker="'vs'")
+Slide
   h2 Build or buy
-  .card
-    h3 Build
-    ul.pros(aria-label="Pros")
-      li Fits our process exactly
-    ul.cons(aria-label="Cons")
-      li Six months to a first release
-  .card.accent(v-step="2")
-    span.badge.accent.pin Recommended   //- the pick, said in words, on the card's edge
-    h3 Buy
-    ul.pros(aria-label="Pros")
-      li Live next quarter
-    ul.cons(aria-label="Cons")
-      li A licence per seat
+  Compare(marker="vs")
+    CompareOption
+      .card
+        h3 Build
+        ul.pros(aria-label="Pros")
+          li Fits our process exactly
+        ul.cons(aria-label="Cons")
+          li Six months to a first release
+    CompareOption(v-step="2")
+      .card.accent
+        span.badge.accent.pin Recommended   //- the pick, said in words, on the card's edge
+        h3 Buy
+        ul.pros(aria-label="Pros")
+          li Live next quarter
+        ul.cons(aria-label="Cons")
+          li A licence per seat
 
-Slide(layout="compare" marker="'→'")
+Slide
   h2 The migration
-  div
-    span.badge Today
-    h3 One monolith
-    p One deploy a week
-  div(v-step="2")
-    span.badge.accent Next year
-    h3 Twelve services
-    p Each team ships on its own
+  Compare(marker="→")
+    CompareOption
+      span.badge Today
+      h3 One monolith
+      p One deploy a week
+    CompareOption(v-step="2")
+      span.badge.accent Next year
+      h3 Twelve services
+      p Each team ships on its own
 
-Slide(layout="compare" marker="'vs'")
+Slide
   h2 Two quarters
-  StatCard(value="€1.2M" label="Q2 revenue")
-  StatCard(value="€1.6M" label="Q3 revenue" delta="+33%")   //- figures and labels stay level
+  Compare(marker="vs")
+    CompareOption: StatCard(value="€1.2M" label="Q2 revenue")
+    CompareOption: StatCard(value="€1.6M" label="Q3 revenue" delta="+33%")   //- figures and labels stay level
 
 Slide(layout="split")
   h2 Kubernetes, honestly
@@ -350,11 +348,10 @@ Slide(layout="split")
     ul.cons
       li A platform team to run it
 ```
-Each child of the body is an option (2 to 4), its `h3` its name. Compare draws no box and no mark:
-the pick is said by what is in it (`.card.accent`, a `.badge.pin` on its edge), in the talk's
-language. `marker` is a CSS string, quotes written (`marker="vs"` draws nothing, and warns). An option that
-is itself a rule (`StatCard.rule-top`) has no marker before it: wrap it in a `div`. Every
-parameter: [components.md](components.md#compare-pros-and-cons) and `npx arao layouts`.
+Each `CompareOption` is an option (2 to 4), its `h3` its name, all as tall as the tallest. Compare
+draws no box and no mark: the pick is said by what is in it (`.card.accent`, a `.badge.pin` on its
+edge), in the talk's language. `marker` is short words on one line, or `→` for a drawn arrow;
+`:divider="false"` drops the line. Every prop and token: [components.md](components.md#compare-pros-and-cons).
 
 ## Inside a block: utility classes
 ```pug

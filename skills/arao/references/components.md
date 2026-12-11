@@ -18,7 +18,7 @@ Where each is described in full (read those, not the library's source):
 - Which one
 - What they share
 - Each one: syntax and defaults (table, cards, badges, Stat and StatCard, Callout, timeline and
-  process, compare and pros/cons, kicker)
+  process, Compare and pros/cons, Quote, Statement and Caption, kicker)
 - The layout warnings they raise
 
 ## Which one
@@ -28,10 +28,12 @@ Where each is described in full (read those, not the library's source):
 | figures across rows and columns: regions by quarter, plans by feature | a plain `table` | a card per row |
 | a few blocks of words, each its own thing: plans, features, people | `.card`s in `.cols-3` (or a `div.card` per block of `grid`) | a table of one row |
 | one to four figures the slide is about: "98.6 % uptime" | `Stat` in `.cols-3` (on a card: `StatCard`) | a table, a card with a big `p` |
-| one figure and a line as the whole slide | the `statement` layout | a `Stat` in it |
-| two to four options to choose between; a before and an after | `Slide(layout="compare")`, each option holding its own cards, `StatCard`s, lists or tables | `split` with hand-made "vs" |
-| milestones in time: a roadmap, a history | `ol.timeline` (`.horizontal` across) | a process |
-| the numbered steps of a method | `ol.process` | a timeline |
+| one figure and a line as the whole slide | `Slide.center` and a `Statement(value="90 %")` | a `Stat` in it |
+| two to four options to choose between; a before and an after | `Compare`, a `CompareOption` each, holding its own cards, `StatCard`s, lists or tables | `split` with hand-made "vs" |
+| milestones in time: a roadmap, a history | `Timeline` of `TimelineItem`s (`direction="horizontal"` across) | a process |
+| the numbered steps of a method | `Process` of `ProcessStep`s | a timeline |
+| a quotation | `Quote(author="…")` (`Slide.center` for a whole slide) | a `blockquote` of your own |
+| a picture and its caption | `Caption(file="…" alt="…") The caption` | an `Img` and a `p` |
 | the one message the slide lands: a takeaway, a warning, a decision | one `Callout` | a card, bold text |
 | what speaks for and against something | `ul.pros`, `ul.cons` | ✓ and ✗ typed in the text |
 | a word or two labelling a thing: a status, "Beta", "Recommended" | `span.badge` | a kicker |
@@ -43,7 +45,7 @@ Where each is described in full (read those, not the library's source):
 - **Badge or kicker.** A badge labels a thing (in a heading, in text, in a cell, on a card); a
   kicker labels the slide, in its header, above the title. A pill above a title is a badge in a
   kicker: `p.kicker: span.badge Case study`.
-- **Compare or split.** Options to choose between, or a before and an after: `compare` (it lines
+- **Compare or split.** Options to choose between, or a before and an after: `Compare` (it lines
   them up, with a marker between). Two sides that are not alternatives (text and code, a picture
   and its points): `split`.
 - **Timeline or process.** Time (dates, quarters, versions): a timeline. Steps you follow in
@@ -69,9 +71,9 @@ Where each is described in full (read those, not the library's source):
   what is rounded inside a card (a table, a `Callout`, a card) takes the corners left inside it.
 - **Colour never says it alone.** A status is in the words: a badge's words, a delta's sign, a
   `Callout`'s type (a word a screen reader says), `td.yes Yes`, a heading (`h3 Pros`) or an
-  `aria-label` before `ul.pros`. A state (`li.current`) is drawn: say it in the words, or
-  `aria-current="step"`.
-- **They compose, they do not overlap.** `compare` lays out options and draws no box or mark of
+  `aria-label` before `ul.pros`. A timeline's or a process's state is drawn (the current item also
+  gets `aria-current="step"`): say it in the words when it matters.
+- **They compose, they do not overlap.** `Compare` lays out options and draws no box or mark of
   its own; what is in an option keeps its own look. The option to pick is said by what is in it:
   a `.card.accent` with `span.badge.accent.pin Recommended` on its edge, or a `span.badge.accent`
   over its name, in the talk's language.
@@ -149,25 +151,46 @@ cards beside them; one alone, `Slide.center`.
 
 ### Timeline and process
 
-A plain list, an item per `li`, its first element (`strong`, `time`, a heading) its label, the rest
-its text. `ol.timeline` down the block, `ol.timeline.horizontal` across (3 to 6 items).
-`ol.process`: the numbered steps of a method, a band of chevrons (the number in each, from the
-list's own count), one look. `li.current` marks where the story is (before it done, after it
-upcoming); `.done`, `.upcoming` by hand. `v-step` on each `li` reveals one per step
-(`v-step.collapse`: the band only as long as the steps shown). In a side of `split`: a vertical
-timeline, or a process of 3 or 4 short steps. Nothing under it gets a margin from it: put it and
-the next block in a `.stack`.
+`Timeline` holds `TimelineItem`s: `TimelineItem(label="Q1") Twelve interviews`, the label bold over
+the text. Down the block by default, `Timeline(direction="horizontal")` across (3 to 6 items).
+`Process` holds `ProcessStep`s: the numbered steps of a method, a band of chevrons (the number in
+each, from the list's own count), one look; a step's title is its first `strong` (or `b`,
+`time`, a heading): `ProcessStep #[strong Build] The smallest fix`. Where it stands is
+`current`, a number or `false`, three ways:
+
+- automatic: `v-step` on each item (`v-step="i + 1"` in a `v-for`), no `current`: the last item
+  shown is current, those before it done (the ones to come are hidden, so never drawn upcoming);
+- fixed: `current="2"` (before it done, after it upcoming, all shown);
+- bound: `Slide(v-slot="{ step }")` and `Process(:current="step")`, one further per step.
+
+`:current="false"`: none current, what shows done. `state="done|current|upcoming"` on one item
+wins over all of it. `ol.timeline` / `ol.process` / `li.current` are gone: they draw nothing. In
+a side of `split`: a vertical timeline, or a process of 3 or 4 short steps. Nothing under it gets a
+margin from it: put it and the next block in a `.stack`.
 
 ### Compare, pros and cons
 
-`Slide(layout="compare")`: each child of the body an option (2 to 4), its first `h3` (after a
-badge or a kicker) its name. Default: plain columns, a faint line between them, content centred.
-Its parameters (attributes): `marker="'vs'"` or `marker="'→'"` (a CSS string, quotes written:
-`marker="vs"` draws nothing and warns; the arrow for a before and an after), `look="panels"` (a faint surface per option), `align="start"` (lists and
-tables), `columns`, `gap` (a length), `divider` (`none`), `accent`, `accent-fg`, `backdrop` (the
-marker's disc, its sign, its ring); `npx arao layouts` describes each. An option that is itself
-a rule (`StatCard.rule-top`) has no marker before it: wrap it in a `div`. `ul.pros` / `ul.cons`:
-a check / a cross before each item, in the status green and red; anywhere, not only in compare.
+`Compare` holds two to four `CompareOption`s, each what it is: its first `h3` (after a badge or a
+kicker) its name, then its text, lists, a card, a `StatCard`. Plain columns, equal height, a faint
+line between them, content centred. Props: `marker="vs"` (short words, one line) or
+`marker="→"` (a drawn arrow, for a before and an after), `:divider="false"` (no line). The rest
+are tokens in its `style`: `--ar-compare-columns` (`2fr 1fr`), `--ar-compare-gap` (a length),
+`--ar-compare-align: start` (lists and tables; on one option too), `--ar-compare-marker-*-color`.
+A box per option: a `.card` as all the option holds (it is as tall as the option); the pick, a
+`.card.accent` with `span.badge.accent.pin Recommended`. Options that are `StatCard`s share their
+rows. `ul.pros` / `ul.cons`: a check / a cross before each item, in the status green and red;
+anywhere, not only in a Compare.
+
+### Quote, Statement, Caption
+
+`Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.`: a big quote under a
+mark in the accent (`mark="«"`, `mark="none"`), its author under it. `Statement(value="90 %") of
+our releases ship on a Friday`: the value huge in the accent, the slot small and muted under it;
+no heading, so give its slide an `h2` (or `h2.visually-hidden`) for the jump menu. As the whole
+slide, either goes in a `Slide.center`. `Caption(file="city.jpg" alt="…") Taken from the hill`: a
+picture (an `Img`'s props) as big as the room under the title allows, whole, its caption under it.
+The `compare`, `quote`, `statement` and `caption` layouts are superseded by these: do not write
+them in a new deck.
 
 ### Kicker
 
@@ -176,7 +199,7 @@ title, which still names the slide. Small tracked capitals in the accent (in a s
 overlay's header, the slide's text colour), a short rule before
 them (`.line`, the look to write). One line, its words in normal case (the capitals are its
 style). One kicker, and nothing else before the title (else it all becomes body:
-`template(#title)` for a richer header). Above an `h3` (a side, a card, a compare option) it looks
+`template(#title)` for a richer header). Above an `h3` (a side, a card, a `CompareOption`) it looks
 the same and the `h3` stays the heading.
 
 ## The layout warnings they raise
