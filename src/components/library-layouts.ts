@@ -107,7 +107,7 @@ export interface LibraryLayouts {
     captionSize?: string
   }
   /**
-   * Options side by side, to choose between: two or three, each headed by its name.
+   * Options side by side, to choose between: two to four, each headed by its name.
    *
    * Each child of the body is an option: the `h3` it starts with its name (after a `.badge`, if it
    * has one), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
@@ -177,7 +177,7 @@ export interface LibraryLayouts {
    */
   'compare': {
     /**
-     * Options side by side, to choose between: two or three, each headed by its name.
+     * Options side by side, to choose between: two to four, each headed by its name.
      *
      * Each child of the body is an option: the `h3` it starts with its name (after a `.badge`, if it
      * has one), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and

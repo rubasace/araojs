@@ -9,7 +9,7 @@ slide's attributes too ([Layout parameters](#layout-parameters)). Every prop and
 ## Layouts
 
 `default` (a content slide), `cover`, `section`, `split` (two sides under the title), `grid`
-(blocks in balanced rows: features, pillars, logos), `compare` (two or three options side by side,
+(blocks in balanced rows: features, pillars, logos), `compare` (two to four options side by side,
 to choose between; a before and an after), `quote`, `statement` (one phrase or figure, huge), `overlay` (text over a full-slide `Background`), `caption` (one picture and its caption)
 and `image-left` / `image-right` (a full-height, edge-to-edge picture beside the text). Each is
 one CSS file of the library; the full table, and the tokens each one reads:
@@ -125,7 +125,7 @@ Deck
 Options to choose between, side by side: in a `compare` slide each child of the body is an option,
 the `h3` it starts with its name, then what it is (a `p`, a list: `ul.pros` and `ul.cons`, a
 check or a cross before each item, [Pros and cons](../reference/components.md#utility-classes)).
-Two or three, one column each, as tall as the tallest, from the top under the title, a faint line
+Two to four, one column each, as tall as the tallest, from the top under the title, a faint line
 between two; with three or more their text is a step smaller. An option's content is centred
 across (a list a block in the middle, its items at their start; a table or a card in its own
 alignment); `align="start"` puts it at its start, for lists and tables (one option alone:
@@ -174,7 +174,9 @@ A before and an after is two options and an arrow, `marker="'→'"` (drawn in CS
 of the theme's font): no other layout. The marker's text is one line, never wrapped (two or three
 letters), trimmed to its letters' height, so it sits in the middle of the disc in any theme's font.
 `look="panels"` puts each option on a faint surface of its own instead of the line (`divider`, a
-CSS border, changes the line; `none` for none). `columns` sets their widths (`2fr 1fr`), `gap`
+CSS border, changes the line; `none` for none). The look and the drawn arrow are read with CSS
+container style queries: a browser without them (Firefox before 151) draws `panels` as columns
+and the arrow as the font's `→`. `columns` sets their widths (`2fr 1fr`), `gap`
 the space between them (a length: `96px`, `3em`, not a percentage, which the marker and the line,
 placed from an option, would read as a share of its width), `accent` the marker's disc (default
 `--ar-accent`), `accent-fg` its sign. `backdrop` fills the ring that parts the marker from the
@@ -210,7 +212,9 @@ Slide(layout="compare" marker="'→'")
   size stays the same from step to step.
 - Options that are `Stat`s or `StatCard`s (or hold one alone) share their rows: their figures on
   one line, their labels on the next, then their deltas and captions, so that a line one has and
-  another has not leaves the rest level.
+  another has not leaves the rest level. An option beside them that is no Stat, taller, makes
+  the last row taller: a Stat's parts stay together at its top, the room under them. The options
+  are then as tall as their rows, placed where the slide's body goes (`Slide.middle` centres them).
 - An option that is itself a rule (`.card.rule-left`, `StatCard.rule-top`) has no marker before
   it: the rule is drawn where the marker would be. Put the card in a `div`: the `div` is the
   option, and has both.

@@ -353,7 +353,7 @@ Slide(layout="split")
     ul.cons
       li A platform team to run it
 ```
-Each child of the body is an option (2 or 3), the `h3` it starts with (after a badge or two)
+Each child of the body is an option (2 to 4), the `h3` it starts with (after a badge or two)
 its name; plain columns with a faint line between them (`look="panels"`: a faint surface each).
 Compare draws no box and no mark: what is in an option keeps its own look, and the option to pick
 is said by what is in it, in words you write in the talk's language: a `.card.accent` as the

@@ -1,5 +1,5 @@
 /**
- * Options side by side, to choose between: two or three, each headed by its name.
+ * Options side by side, to choose between: two to four, each headed by its name.
  * Each child of the body is an option: the `h3` it starts with its name (after a `.badge`, if it
  * has one), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
  * against it, an `h4` before a list a small heading of its own). One column each, as tall as the
@@ -99,8 +99,8 @@
    with the text, its name from --ar-title, and its gap worked out on the slide at full size, both
    looks' (each registered, in em the slide's text), and drawn in the body times their factor
    (--_ar-zoom), as split's is. */
-@property --_ar-compare-gap-panels { syntax: '<length-percentage>'; inherits: true; initial-value: 0; }
-@property --_ar-compare-gap-columns { syntax: '<length-percentage>'; inherits: true; initial-value: 0; }
+@property --_ar-compare-gap-panels { syntax: '<length>'; inherits: true; initial-value: 0; }
+@property --_ar-compare-gap-columns { syntax: '<length>'; inherits: true; initial-value: 0; }
 /* 1em of an option, as a length: what its marker, in text of its own size, places itself by */
 @property --_ar-compare-em { syntax: '<length>'; inherits: true; initial-value: 0; }
 :where(.layout-compare) {
@@ -244,7 +244,7 @@
    12, the head from 12,5 to the point at 19,12 and back to 12,19), each part a gradient in the
    disc's middle (--_ar-compare-glyph a side, in the marker's em), so it is centred by its
    geometry. Read with a style query on the marker's value (an option asks the body, which
-   inherits it) */
+   inherits it); a browser without style queries draws the font's → instead (the docs say so) */
 @container style(--ar-layout-compare-marker: '→') {
   .layout-compare > .ar-body > :nth-child(n + 2 of :not([hidden], .ar-step-collapsed)):not(.rule, .rule-top, .rule-right, .rule-bottom, .rule-left)::before {
     --_u: calc(var(--_ar-compare-glyph) / 24);
@@ -282,10 +282,31 @@
    each part in its row (Stat.vue takes these rows as its own, as it does in .cols). Each row is
    as tall as the tallest part in it across the options: a delta or a caption one Stat has and
    another has not leaves the others' parts level, and every option as tall as the row. Its
-   padding (a card's, a panel's) is room at the edges of the rows it spans */
-.layout-compare > .ar-body:has(> .ar-stat, > :not([hidden]) > .ar-stat:only-child, > :not([hidden]) > :only-child > .ar-stat:only-child) > :not([hidden]) {
+   padding (a card's, a panel's) is room at the edges of the rows it spans. The fourth row of
+   each four is 1fr, as in .cols (Stat.vue): an option beside them that is no Stat and is taller
+   makes that row taller, not every part's (the Stat's parts stay together at its top). An fr
+   row fills a grid of a definite height, which the body is (it fills the slide under the title:
+   Slide.vue): so there the body is as tall as its rows (flex: 0 1 auto, shrinking as the body
+   does when they are taller than the room), placed where --ar-body-align says (its margins, read
+   on the slide with a style query: Slide.middle centres it, .bottom puts it at the bottom; the
+   top where style queries are not understood). A Stat
+   that is an option itself is a grid again (the option rule above makes options flex columns,
+   which would put its delta before its label: the DOM order). An option collapsed until a later
+   step does not turn the rows on */
+.layout-compare > .ar-body:has(> .ar-stat:not([hidden], .ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > .ar-stat:only-child, > :not([hidden], .ar-step-collapsed) > :only-child > .ar-stat:only-child) {
+  flex: 0 1 auto;
+  grid-auto-rows: auto auto auto 1fr; row-gap: 0;
+}
+@container style(--ar-body-align: center) {
+  .layout-compare > .ar-body:has(> .ar-stat:not([hidden], .ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > .ar-stat:only-child, > :not([hidden], .ar-step-collapsed) > :only-child > .ar-stat:only-child) { margin-block: auto; }
+}
+@container style(--ar-body-align: end) {
+  .layout-compare > .ar-body:has(> .ar-stat:not([hidden], .ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > .ar-stat:only-child, > :not([hidden], .ar-step-collapsed) > :only-child > .ar-stat:only-child) { margin-top: auto; }
+}
+.layout-compare > .ar-body:has(> .ar-stat:not([hidden], .ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > .ar-stat:only-child, > :not([hidden], .ar-step-collapsed) > :only-child > .ar-stat:only-child) > :not([hidden]) {
   grid-row: span 4;
 }
+.layout-compare > .ar-body > .ar-stat:not([hidden]),
 .layout-compare > .ar-body > :not([hidden]):has(> .ar-stat:only-child, > :only-child > .ar-stat:only-child),
 .layout-compare > .ar-body > :not([hidden]) > :only-child:has(> .ar-stat:only-child) {
   display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 4; row-gap: 0;
