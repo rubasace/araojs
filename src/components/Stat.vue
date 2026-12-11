@@ -209,6 +209,7 @@ if (import.meta.env.DEV) watchEffect(() => {
   padding: .4em .46em;
   border-radius: var(--ar-radius-pill);
   background: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: var(--_ar-stat-label);
   font-size: calc(var(--_ar-stat-label) * var(--ar-stat-delta-size));
   font-weight: 600;
   font-variant-numeric: tabular-nums lining-nums;
