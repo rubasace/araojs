@@ -8,7 +8,10 @@
   --ar-fg: #f5f2ff;
   --ar-muted: #bdb5e6;
   --ar-accent: #ff7ac8;
-  --ar-accent-fg: #ffffff;
+  --ar-accent-fg: #110d2b;           /* the night on the pink: white on it is too faint (a solid
+                                        accent badge, a process's numbers, compare's marker) */
+  --ar-layout-section-fg: #ffffff;   /* a section's text: white, over its gradient (below), not
+                                        on the pink */
   --ar-font-heading: "Sora", system-ui, sans-serif;
   --ar-font-sans: "DM Sans", system-ui, sans-serif;
   --ar-font-mono: "Fira Code", ui-monospace, monospace;
@@ -17,15 +20,19 @@
   --ar-radius: 18px;
   --ar-list-gap: .25em;
 
+  /* the palette's status tones, bright on the night: danger a coral red, apart from the pink
+     accent; each at least 4.5:1 on the page */
+  --ar-info-color: #7cc4ff;
+  --ar-success-color: #5fe0a8;
+  --ar-warning-color: #ffc45e;
+  --ar-danger-color: #ff6b4a;
+
   --ar-slide-bg-image:
     radial-gradient(70% 90% at 0% 0%, rgb(124 58 237 / .28), transparent 65%),
     radial-gradient(60% 80% at 100% 100%, rgb(236 72 153 / .16), transparent 65%);
   --ar-title-color: var(--ar-fg);
-  --ar-layout-compare-accent-fg: var(--ar-bg);   /* compare's marker: the night on the
-                                                    pink, white on it is too faint */
 
   --ar-table-head-bg: rgb(255 255 255 / .06);
-  --ar-table-head-color: var(--ar-accent);
   --ar-table-stripe: rgb(255 255 255 / .03);
 
   --ar-code-theme: catppuccin-mocha;
@@ -35,12 +42,8 @@
   --ar-code-muted: #9399b2;
   --ar-code-title: #cdd6f4;
   --ar-code-hl: #ff2aa8;
-  --ar-code-radius: 22px;
   --ar-code-shadow: 0 30px 80px rgb(4 2 20 / .6), 0 0 90px rgb(168 85 247 / .22), inset 0 0 0 1px rgb(255 255 255 / .08);
   --ar-code-shadow-room: 90px;       /* the glow reaches 90px sideways */
-
-  --ar-badge-accent-color: var(--ar-bg);   /* the night on the pink: white on it is too faint */
-  --ar-process-number-color: var(--ar-bg); /* the night on the pink arrows, for the same reason */
 }
 [data-theme="aurora"] .layout-cover {
   --ar-slide-bg-image:
@@ -50,7 +53,4 @@
 }
 [data-theme="aurora"] .layout-section {
   --ar-slide-bg-image: linear-gradient(125deg, #4c1d95 0%, #86198f 50%, #b4331a 100%);
-  --ar-badge-accent-color: #110d2b;        /* the night on a white badge: its pink background is
-                                              under the gradient, and faint on white */
-  --ar-process-number-color: #110d2b;      /* and on a process's white arrows */
 }

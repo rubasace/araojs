@@ -170,8 +170,9 @@
 
 /* its name: the h3 it starts with, after a .badge or two and a .kicker (utilities.css) if it has
    them (an h3 after a plain p is a heading of its text); an h4 a small
-   heading inside it (Pros, Cons); its lists closer to the text than the slide's are; no margin
-   before its first line or after its last */
+   heading inside it (Pros, Cons), a label (--ar-label-size, -case, -tracking, -weight and
+   -color: tokens.css); its lists closer to the text than the slide's are; no margin before its
+   first line or after its last */
 .layout-compare > .ar-body > :not([hidden]) > h3:nth-child(1 of :not(.badge, .kicker)) {
   margin: 0 0 .4em;
   font-size: calc(var(--ar-title) * .5);
@@ -179,8 +180,9 @@
 }
 .layout-compare > .ar-body > :not([hidden]) > h4 {
   margin: .5em 0 .1em;
-  font-size: .72em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-  color: var(--ar-muted);
+  font-size: var(--ar-label-size); font-weight: var(--ar-label-weight);
+  letter-spacing: var(--ar-label-tracking); text-transform: var(--ar-label-case);
+  color: var(--_ar-label-color);
 }
 .layout-compare > .ar-body > :not([hidden]) > :is(ul, ol) { margin: .1em 0 .5em; }
 .layout-compare > .ar-body > :not([hidden]) > :first-child { margin-top: 0; }

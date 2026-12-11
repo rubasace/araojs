@@ -18,6 +18,13 @@
   --ar-radius: 10px;
   --ar-list-gap: .3em;
 
+  /* the palette's status tones, against the teal accent: a green that leans to yellow, so that
+     success never reads as the accent; each at least 4.5:1 on the page */
+  --ar-info-color: #1f5fc4;
+  --ar-success-color: #2a6e2e;
+  --ar-warning-color: #94580a;
+  --ar-danger-color: #b42318;
+
   --ar-title-color: var(--ar-fg);
 
   --ar-table-head-bg: rgb(10 111 134 / .1);
@@ -31,7 +38,6 @@
   --ar-code-muted: #66707b;
   --ar-code-hl-bg: #ebf6f9;          /* a pale teal: every code colour keeps 4.5:1 on it */
   --ar-code-title: #3d4a5c;
-  --ar-code-radius: 12px;
   --ar-code-shadow: 0 20px 50px rgb(20 36 58 / .14), 0 2px 6px rgb(20 36 58 / .08), inset 0 0 0 1px rgb(20 36 58 / .08);
 
   --ar-controls-accent: #5ccbe3;

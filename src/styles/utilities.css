@@ -131,8 +131,8 @@
  * scales shrink it with the text (its edge, corners and shadow stay as the theme sets them). Its
  * corners are the theme's large step (`--ar-radius-lg`); what is rounded inside it (a card, a
  * `Callout`, a table) takes the corners left inside it, the card's less its padding, so that the two run
- * alike. On
- * a `section`, whose background is the accent, its accent is the section's text colour. It keeps
+ * alike. It is drawn the same on any slide (a `section`'s, an `overlay`'s too): its fill is
+ * translucent, a tint of what is under it. It keeps
  * its own box wherever it is (set it through its tokens: `style="--ar-card-pad: .6em"`): a
  * layout's padding, background or divider for its blocks gives way to it (grid's `cards`,
  * split's `divider`), but its heading there is the layout's (a side's; in grid, its text too).
@@ -163,14 +163,15 @@
  * @class outlined  on a card: an edge (`--ar-card-border`), no fill
  * @class accent    on a card: the one that stands out: an edge in the card's accent
  *                  (`--ar-card-accent-border`, `--ar-card-accent`) and its heading in it, on a flat
- *                  card a fill of it too (`--ar-card-accent-bg`; an outlined one stays unfilled);
+ *                  card the accent's tint (`--ar-card-accent-bg`, `--ar-accent-tint`; an outlined
+ *                  one stays unfilled);
  *                  its text keeps its colour
  */
 /* its box: padding, corners, fill, edge and shadow, the look (so !important: over a layout's rules
    for its own blocks, grid's padding and cards, split's divider and the room that takes on a
    right-hand side, so no side margin either), from what its variant puts in --_ar-card-fill,
-   and -edge, over the sheet and under the shadow it is raised with (--_ar-sheet, --_ar-lift:
-   Elevation, below): flat unless one says. Every card has the outlined one's edge (or the
+   and -edge, over the shadow it is raised with (--_ar-lift: Elevation, below): flat unless one
+   says. Every card has the outlined one's edge (or the
    accent's), unseen on a flat one: its room kept, so that the content of every card sits alike,
    side by side. Positioned: a rule (Rules, below) is drawn in it. Its padding is one length, at
    its top and bottom, .1em more at its sides. Its corners (--_ar-card-corner) are its own
@@ -190,7 +191,7 @@
   padding: var(--ar-card-pad) calc(var(--ar-card-pad) + .1em) !important;
   border: var(--_ar-card-edge) !important;
   border-radius: var(--_ar-card-corner) !important;
-  background: linear-gradient(var(--_ar-card-fill), var(--_ar-card-fill)) var(--_ar-sheet, transparent) !important;
+  background: var(--_ar-card-fill) !important;
   box-shadow: var(--_ar-lift, none) !important;
 }
 /* Corners inside corners: a card gives what is inside it the corners left inside it, its corners
@@ -239,9 +240,8 @@
 .ar-slide .card > .ar-icon:first-child { color: var(--_ar-card-accent); }
 :where(.ar-slide .card > .ar-icon:first-child) { margin-bottom: .4em; }
 /* the looks, then accent over them (later, as specific: it wins). Raised, a card keeps its
-   look (its fill over the sheet, which is the slide's colour: Elevation, below). An accent card
-   keeps its text's colour (.accent on any other element is text in the accent), its heading in
-   the card's accent */
+   look (Elevation, below: a shadow, nothing else). An accent card keeps its text's colour
+   (.accent on any other element is text in the accent), its heading in the card's accent */
 .ar-slide .card.flat { --_ar-card-fill: var(--ar-card-bg); }
 .ar-slide .card.outlined { --_ar-card-fill: transparent; }
 .ar-slide .card.accent {
@@ -257,16 +257,21 @@
 
 /**
  * Badges: a small label on a pill, inline in a heading, in text, in a table's cell or on a card.
- * A `badge` is a word or two (New, Beta, Recommended, a status), smaller than the text around it
- * (`--ar-badge-size`, of a heading's size in a heading) and bold. Two choices, apart: its tone,
- * what it means (`neutral` unless a class says: `accent`, `success`, `warning`, `danger`: the
- * theme's `--ar-badge-accent`, `--ar-success`, `--ar-warning`, `--ar-danger`), and its style, how
- * loud it is (`soft` unless a class says: a tint of its tone, its words in it; `solid`, on its
- * tone; `outlined`, an edge in it). `dot` puts a status dot before its words. It is text: read as
+ * A `badge` is a word or two (New, Beta, Recommended, a status), a label: smaller than the text
+ * around it, of a heading's size in a heading, in capitals, spaced out and bold (the label's
+ * tokens: `--ar-badge-size`, `-case`, `-tracking`, `-weight`, which default to
+ * `--ar-label-*`). Two choices, apart: its tone, what it means, one of the theme's six (`neutral`
+ * unless a class says: `accent`, `info`, `success`, `warning`, `danger`: the colours
+ * `--ar-<tone>-color`, the accent's `--ar-accent`), and its style, how loud it is (`soft` unless a
+ * class says: its tone's tint, `--ar-<tone>-tint`, its words in its tone; `solid`, on its tone, its
+ * words in the tone's on-colour, `--ar-<tone>-on-color`, the accent's `--ar-accent-fg`;
+ * `outlined`, an edge in it). `dot` puts a status dot before its words. It is text: read as
  * written, in the PDF's text too, and part of the heading it is in (so of the slide's name, in the
- * jump menu); its tone and its dot are colour, so its words say what it is. Straight in a block
- * that stacks its children (a card, a side of split) it keeps its width, at the start. `upper`
- * sets it in capitals. It is round, a pill (`--ar-radius-pill`), wherever it is. Its words sit in
+ * jump menu); its tone and its dot are colour, so its words say what it is. Write its words in their
+ * normal case: the capitals are its style's (`--ar-badge-case: none` keeps them as written). It is
+ * drawn the same on any slide, a section's too. Straight in a block
+ * that stacks its children (a card, a side of split) it keeps its width, at the start. It is round,
+ * a pill (`--ar-badge-radius`, the pill step), wherever it is, its dot too. Its words sit in
  * the middle of the pill whatever the theme's font: the pill is as tall as their capitals, from
  * the top of a capital to the baseline, with as much padding above as below (`--ar-badge-pad`);
  * a descender (p, g, y) hangs into the padding below, as on a printed label. It is flat: no
@@ -292,18 +297,19 @@
  * .card.accent
  *   span.badge.accent.pin Most popular
  *   h3 Team
- * @class badge     a small pill for a label: smaller, bold text (`--ar-badge-size`) on a tint of
- *                  its tone (`--ar-badge-tint`), its words in it; neutral and soft unless a class
- *                  says
- * @class neutral   on a badge: the tone of its text colour: the tone of a badge with no tone
- * @class accent    on a badge: the accent's tone (`--ar-badge-accent`; on a section, its text
- *                  colour)
- * @class success   on a badge: good news (`--ar-success`)
- * @class warning   on a badge: a caution (`--ar-warning`)
- * @class danger    on a badge: bad news (`--ar-danger`)
- * @class soft      on a badge: a tint of its tone, its words in it: the style of a badge with none
- * @class solid     on a badge: on its tone, its words in the slide's background (an accent one's,
- *                  `--ar-badge-accent-color`)
+ * @class badge     a small pill for a label: small, bold capitals (the label's tokens) on its
+ *                  tone's tint, its words in its tone; neutral and soft unless a class says
+ * @class neutral   on a badge: the neutral tone (`--ar-neutral-color`, the muted text colour): the
+ *                  tone of a badge with no tone
+ * @class accent    on a badge: the accent's tone (`--ar-accent`)
+ * @class info      on a badge: something to know (`--ar-info-color`)
+ * @class success   on a badge: good news, done (`--ar-success-color`)
+ * @class warning   on a badge: a caution (`--ar-warning-color`)
+ * @class danger    on a badge: bad news (`--ar-danger-color`)
+ * @class soft      on a badge: its tone's tint (`--ar-badge-tint`, else `--ar-<tone>-tint`), its
+ *                  words in its tone: the style of a badge with none
+ * @class solid     on a badge: on its tone, its words in the tone's on-colour
+ *                  (`--ar-<tone>-on-color`; the accent's, `--ar-accent-fg`)
  * @class outlined  on a badge: an edge in its tone, its words in it, no fill
  * @class dot       on a badge: a dot in its tone before its words, a status
  * @class pin       on a badge first in a card: on the card's edge, raised, where the theme says
@@ -316,52 +322,76 @@
  * @class pin-bottom  on a pinned badge: on the card's bottom edge
  */
 /* a pill: its size, its fill and its colour are the look (!important, as the classes' sizes and
-   colours). Its tone is its colour, worked out against the text around it (a tone mixed with
-   currentColor, --ar-success: dark on a light slide, light on a dark one), so its tint, its edge
-   and its dot are currentColor. A solid one keeps that colour, its fill, and paints its words in
-   another (-webkit-text-fill-color, every browser has it): its colour changed, its tone would be
-   worked out against itself. An edge of one width on every badge, so that all are of one size: a
+   colours). Its tone (a class: below) sets three private tokens on it, from the palette
+   (tokens.css): --_ar-badge-tone its colour, --_ar-badge-tone-tint its soft fill,
+   --_ar-badge-tone-on its words on a solid one; neutral's unless a class says. Its colour is
+   its tone's, worked out against the text around it (a tone mixed with currentColor, the status
+   defaults: dark on a light slide, light on a dark one), so its edge and its dot are currentColor.
+   A solid one keeps that colour, its fill, and paints its words in its on-colour
+   (-webkit-text-fill-color, every browser has it): its colour changed, its tone would be worked
+   out against itself. An edge of one width on every badge, so that all are of one size: a
    filled one's transparent, an outlined one's its tone; as wide as its words, also where a column
    would stretch it (a card, a side of split); its corners round, the pill step, inside a surface
-   too (a capsule stays one: Cards, above). Flat: one fill, no image over it, no shadow.
+   too (a capsule stays one: Cards, above). Flat: one fill, no image over it, no shadow. Its text
+   a label's (--ar-badge-size, -case, -tracking, -weight: the label's by default).
    Its words in the middle whatever the font: its line trimmed (text-box) to its capitals' height,
    from their top to the baseline, so the padding, the same above and below, is all there is around
    them; the font's own room above its capitals and under its baseline, which differs from font to
    font, is gone. A browser without text-box gets a line as tall as its capitals (the cap unit):
    the pill of the same size, its words where the font puts them in that line */
 .ar-slide .badge {
+  --_ar-badge-tone: var(--_ar-neutral-color);
+  --_ar-badge-tone-tint: var(--_ar-neutral-tint);
+  --_ar-badge-tone-on: var(--_ar-neutral-on-color);
+  --_ar-badge-fill: var(--ar-badge-tint, var(--_ar-badge-tone-tint));
   display: inline-block; width: fit-content; box-sizing: border-box;
   padding: var(--ar-badge-pad);
   border: .08em solid transparent; border-radius: var(--_ar-badge-radius);
-  --_ar-badge-fill: color-mix(in srgb, currentColor var(--ar-badge-tint), transparent);
   background: var(--_ar-badge-fill) !important;
-  font-family: var(--ar-font-sans); font-size: var(--ar-badge-size) !important; font-weight: 600;
-  font-style: normal; line-height: .7; line-height: 1cap; letter-spacing: .02em;
+  color: var(--_ar-badge-tone) !important;
+  font-family: var(--ar-font-sans); font-size: var(--_ar-badge-size) !important;
+  font-weight: var(--_ar-badge-weight) !important; text-transform: var(--_ar-badge-case) !important;
+  letter-spacing: var(--_ar-badge-tracking) !important;
+  font-style: normal; line-height: .7; line-height: 1cap;
   text-indent: 0; vertical-align: .12em;
 }
 @supports (text-box: trim-both cap alphabetic) {
   .ar-slide .badge { line-height: 1; text-box: trim-both cap alphabetic; }
 }
-/* the defaults, named, so that a deck can ask for them whatever the default becomes: the tone of
-   the text around it (.muted, !important, still makes it quieter), and the tint */
-.ar-slide .badge.neutral { color: inherit; }
-.ar-slide .badge.soft { --_ar-badge-fill: color-mix(in srgb, currentColor var(--ar-badge-tint), transparent); }
-.ar-slide .badge.accent { color: var(--_ar-badge-accent) !important; --_ar-badge-on: var(--_ar-badge-accent-color); }
-.ar-slide .badge.success { color: var(--ar-success) !important; }
-.ar-slide .badge.warning { color: var(--ar-warning) !important; }
-.ar-slide .badge.danger { color: var(--ar-danger) !important; }
-.ar-slide .badge.solid { --_ar-badge-fill: currentColor; -webkit-text-fill-color: var(--_ar-badge-on, var(--ar-bg)); }
+/* the tones, from the palette (tokens.css); neutral, the default, named, so that a deck can ask
+   for it whatever the default becomes, and soft, the default style, the same. A badge in a
+   kicker, a heading or a .muted line keeps its tone: its colour is its own */
+.ar-slide .badge.neutral {
+  --_ar-badge-tone: var(--_ar-neutral-color); --_ar-badge-tone-tint: var(--_ar-neutral-tint); --_ar-badge-tone-on: var(--_ar-neutral-on-color);
+}
+.ar-slide .badge.accent {
+  --_ar-badge-tone: var(--ar-accent); --_ar-badge-tone-tint: var(--_ar-accent-tint); --_ar-badge-tone-on: var(--ar-accent-fg);
+}
+.ar-slide .badge.info {
+  --_ar-badge-tone: var(--ar-info-color); --_ar-badge-tone-tint: var(--_ar-info-tint); --_ar-badge-tone-on: var(--_ar-info-on-color);
+}
+.ar-slide .badge.success {
+  --_ar-badge-tone: var(--ar-success-color); --_ar-badge-tone-tint: var(--_ar-success-tint); --_ar-badge-tone-on: var(--_ar-success-on-color);
+}
+.ar-slide .badge.warning {
+  --_ar-badge-tone: var(--ar-warning-color); --_ar-badge-tone-tint: var(--_ar-warning-tint); --_ar-badge-tone-on: var(--_ar-warning-on-color);
+}
+.ar-slide .badge.danger {
+  --_ar-badge-tone: var(--ar-danger-color); --_ar-badge-tone-tint: var(--_ar-danger-tint); --_ar-badge-tone-on: var(--_ar-danger-on-color);
+}
+.ar-slide .badge.soft { --_ar-badge-fill: var(--ar-badge-tint, var(--_ar-badge-tone-tint)); }
+.ar-slide .badge.solid { --_ar-badge-fill: currentColor; -webkit-text-fill-color: var(--_ar-badge-tone-on); }
 .ar-slide .badge.outlined { --_ar-badge-fill: transparent; border-color: currentColor; }
-/* the dot: a disc in its tone (the pill step), in the middle of the pill (its middle half its
+/* the dot: a disc in its tone (the badge's corners, the pill step), in the middle of the pill (its middle half its
    capitals' height over the baseline, as the pill's: above), before its words (on a solid one, in
    its words' colour). Drawn, it says nothing: the words say the status */
 .ar-slide .badge.dot::before {
   content: "";
   display: inline-block; width: .5em; height: .5em; margin-inline-end: .4em;
-  border-radius: var(--ar-radius-pill); vertical-align: .08em; vertical-align: calc(.5cap - .25em);
+  border-radius: var(--_ar-badge-radius); vertical-align: .08em; vertical-align: calc(.5cap - .25em);
   background: currentColor;
 }
-.ar-slide .badge.solid.dot::before { background: var(--_ar-badge-on, var(--ar-bg)); }
+.ar-slide .badge.solid.dot::before { background: var(--_ar-badge-tone-on); }
 /* straight in a card, a little apart from what follows it: of zero specificity, as an Icon's, so
    that in a card that is a row or a stack their rule for their children drops it */
 :where(.ar-slide .card > .badge:not(:last-child)) { margin-bottom: .7em; }
@@ -408,16 +438,11 @@
 /**
  * Elevation: a card, a Callout, a table or any block raised above the slide.
  * A `card` is raised by default (a `StatCard` too: it is a card), a `Callout` too, and `elevated`
- * raises a table or any other block: a shadow under it
- * (`--ar-elevated-shadow`). It changes nothing else: the element keeps the colour it has without
- * it (a card its fill, a Callout its tint, `table.elevated` its bands), its edge and its corners
- * (`elevated` adds no edge and rounds nothing). In a layout
- * that changes the slide's colours (a section's accent, an overlay's picture) it keeps the theme's
- * own (`--ar-fg`, `--ar-muted`, its accents for cards and badges), on a sheet of the theme's
- * background (`--ar-elevated-surface`), legible there, and what is in it is drawn as on any slide
- * (the layout sets back what it changes for what is drawn on it: a Stat's delta, a Callout's
- * colours, a timeline's dots, a table's marks). On a slide in the theme's colours there is no
- * sheet: only the shadow. A card inside a raised one is a card, raised
+ * raises a table or any other block: a shadow under it (`--ar-elevated-shadow`). It changes nothing
+ * else: the element keeps the colour it has without it (a card its fill, a Callout its tint,
+ * `table.elevated` its bands), its edge and its corners (`elevated` adds no edge and rounds
+ * nothing), on any slide: a `section` or an `overlay` changes the colours around it, not the
+ * colours of what is raised on it. A card inside a raised one is a card, raised
  * too (a Callout too); a table inside it is not, unless it says. `--ar-elevation: off` (a theme,
  * the project's `:root`, a slide, a block around it, the element's own `style`) turns it off
  * there: each element as without it, flat on the slide, and a `Snippet`'s window without its
@@ -448,56 +473,30 @@
  *   h3 Flat, this one alone
  * @class elevated  on a table or any other block: lifted, a shadow under it
  *                  (`--ar-elevated-shadow`), its look, its edge, its corners and its colour as
- *                  without it (on a section, on a sheet of the theme's background); off where
- *                  `--ar-elevation: off`. A card is lifted without it, a StatCard and a Callout
- *                  too (on them, it changes nothing); a Stat is not (it has no box)
+ *                  without it; off where `--ar-elevation: off`. A card is lifted without it, a
+ *                  StatCard and a Callout too (on them, it changes nothing); a Stat is not (it
+ *                  has no box)
  */
-/* what it gives the element, which draws it (its background over --_ar-sheet, its box-shadow
-   --_ar-lift: the card's, Cards above; the table's, Tables below; a Callout's, Callout.vue; any
-   other block's, below): not inherited, so an element
-   inside is not raised with it. The sheet is of the theme's own colours (--_ar-theme-*,
-   tokens.css: its background, its text and muted text, its accents for cards and badges, as the
-   theme sets them on the deck), legible wherever it lies (on a section's accent, over an
-   overlay's picture, which change them around it); its tokens set in its own style still win.
-   A layout that changes the colours sets back inside it the rest of what it changes, for what
-   is in it (layouts/section.css, overlay.css). A card and a Callout are given it with no class
-   (what sits above the slide is raised by default), anything else with .elevated, but a Stat,
-   which draws no box, and a Snippet, whose window has its own shadow (:where(): the selector of
-   a class's specificity, as the others); an accent
-   card's text too (Cards gives it the colour around it, over .accent's) */
-@property --_ar-sheet { syntax: '*'; inherits: false; }
+/* what it gives the element, which draws it (its box-shadow, --_ar-lift: the card's, Cards
+   above; the table's, Tables below; a Callout's, Callout.vue; any other block's, below): not
+   inherited, so an element inside is not raised with it. A card and a Callout are given it with
+   no class (what sits above the slide is raised by default), anything else with .elevated, but a
+   Stat, which draws no box, and a Snippet, whose window has its own shadow (:where(): the
+   selector of a class's specificity, as the others) */
 @property --_ar-lift { syntax: '*'; inherits: false; }
 .ar-slide :is(.card, .ar-callout, .elevated:where(:not(.ar-stat, .ar-snippet))) {
-  --ar-bg: var(--_ar-theme-bg); --ar-fg: var(--_ar-theme-fg); --ar-muted: var(--_ar-theme-muted);
-  --ar-card-accent: var(--_ar-theme-card-accent);
-  --ar-badge-accent: var(--_ar-theme-badge-accent);
-  --ar-badge-accent-color: var(--_ar-theme-badge-accent-color);
-  --_ar-sheet: var(--_ar-elevated-surface);
   --_ar-lift: var(--ar-elevated-shadow);
-  color: var(--ar-fg) !important;
 }
-.ar-slide .card.accent { color: var(--ar-fg) !important; }
-/* a muted card is in its muted colour (the theme's, raised; the one around it, flat) */
-.ar-slide .card.muted { color: var(--ar-muted) !important; }
-/* .elevated on a block that draws no sheet of its own (not a card, a Callout or a table, which
-   do): its sheet behind it (none on a slide in the theme's colours) and its shadow, nothing else:
-   no edge, its corners as they are. Of no specificity: any rule of the deck's for it wins */
+/* .elevated on a block that draws no box of its own (not a card, a Callout or a table, which
+   do): its shadow, nothing else: no fill, no edge, its corners as they are. Of no specificity:
+   any rule of the deck's for it wins */
 :where(.ar-slide .elevated:not(table, .card, .ar-callout, .ar-stat, .ar-snippet)) {
-  background: var(--_ar-sheet); box-shadow: var(--_ar-lift);
+  box-shadow: var(--_ar-lift);
 }
 /* --ar-elevation: off where it is (tokens.css), read on the element's parent (a style query: the
-   token is inherited): what elevation gives goes, its colours back to the ones around it (the
-   parent's, which it would have inherited, its text's too), no sheet, no shadow. Later and as
-   specific: it wins */
+   token is inherited): no shadow. Later and as specific: it wins */
 @container style(--ar-elevation: off) {
-  .ar-slide :is(.card, .ar-callout, .elevated:where(:not(.ar-stat, .ar-snippet))) {
-    --ar-bg: inherit; --ar-fg: inherit; --ar-muted: inherit;
-    --ar-card-accent: inherit; --ar-badge-accent: inherit; --ar-badge-accent-color: inherit;
-    --_ar-sheet: initial; --_ar-lift: initial;
-    color: inherit !important;
-  }
-  .ar-slide .card.accent { color: inherit !important; }
-  .ar-slide .card.muted { color: var(--ar-muted) !important; }
+  .ar-slide :is(.card, .ar-callout, .elevated:where(:not(.ar-stat, .ar-snippet))) { --_ar-lift: initial; }
   /* a pinned badge (Badges) lies flat on its card's edge */
   .ar-slide .card > .badge.pin:first-child::after { box-shadow: none; }
 }
@@ -506,13 +505,8 @@
    its style attribute is there to match (as Vue writes it, and without the space). What is
    inside it asks it, and is flat by the rules above. More specific than those: it wins */
 .ar-slide :is(.card, .ar-callout, .elevated:where(:not(.ar-stat, .ar-snippet))):is([style*="--ar-elevation: off"], [style*="--ar-elevation:off"]) {
-  --ar-bg: inherit; --ar-fg: inherit; --ar-muted: inherit;
-  --ar-card-accent: inherit; --ar-badge-accent: inherit; --ar-badge-accent-color: inherit;
-  --_ar-sheet: initial; --_ar-lift: initial;
-  color: inherit !important;
+  --_ar-lift: initial;
 }
-.ar-slide .card.accent:is([style*="--ar-elevation: off"], [style*="--ar-elevation:off"]) { color: inherit !important; }
-.ar-slide .card.muted:is([style*="--ar-elevation: off"], [style*="--ar-elevation:off"]) { color: var(--ar-muted) !important; }
 .ar-slide .card:is([style*="--ar-elevation: off"], [style*="--ar-elevation:off"]) > .badge.pin:first-child::after { box-shadow: none; }
 
 /**
@@ -522,7 +516,7 @@
  * `right`, `bottom`, `left`), a side class on it winning. In `--ar-rule-color`, wherever it is
  * set (a theme, a slide, a block around it, the element itself); unset, in the accent, a card's in
  * its accent, a `Callout`'s in its type's colour (a `Stat`'s own `--ar-stat-rule-color` wins
- * over it; on a section, the section's text colour),
+ * over it),
  * `--ar-rule-width` thick, inside its box: it takes no room, and its rounded corners stay round
  * (`--ar-rule-look`: by default a
  * band, the whole side, whose ends the corners cut; a capsule inset from the corners; a short bar
@@ -675,7 +669,7 @@
  * the list and its words as written (say it in the words, or add `aria-current="step"` to the
  * current item). One item per step: `v-step` on each, the line reaches an item as it shows. Its
  * sizes are in em (`Slide.fit`, the scales and a `text-*` class on the list size it whole), its
- * look `--ar-timeline-*` tokens; on a section, what is in the accent is in its text colour.
+ * look `--ar-timeline-*` tokens, the same on any slide.
  * @example
  * ol.timeline
  *   li.done
@@ -863,8 +857,7 @@
  * faint, their text muted); `done` and `upcoming` mark one by hand. A state is drawn, not said
  * (as a timeline's). Revealed one by one: `v-step` on each step (with `.collapse`, the band is
  * as long as the steps shown, the last one's arrow its end). Sizes in em, the look
- * `--ar-process-*` tokens; on a section, its arrows are in its text colour, their numbers in its
- * background.
+ * `--ar-process-*` tokens, the same on any slide.
  * @example
  * ol.process
  *   li
@@ -1088,8 +1081,9 @@
  * column's header cell or its `col`, or on the table. A mark
  * (`yes`, `no`, `partial`) is drawn, not written: the cell's words, after it, are what a screen
  * reader reads and what the PDF's text has (`td.yes Yes`); for the mark alone, put them in a
- * `visually-hidden` (`td.yes: span.visually-hidden Yes`). Every look is a `--ar-table-*` token, so
- * a theme restyles them.
+ * `visually-hidden` (`td.yes: span.visually-hidden Yes`); its colour is a tone's (success, danger,
+ * warning). Every look is a `--ar-table-*` token, so a theme restyles them. Its header is a label
+ * (`--ar-table-head-*`, which default to `--ar-label-*`).
  * @example
  * table.highlight-3
  *   caption Source: finance, unaudited
@@ -1146,17 +1140,19 @@
  * @class highlight-4  on a table: its fourth column highlighted
  * @class highlight-5  on a table: its fifth column highlighted
  * @class highlight-6  on a table: its sixth column highlighted
- * @class yes          on a cell: a check mark (`--ar-table-yes`, the accent), before its words
- *                     (`td.yes Yes`)
- * @class no           on a cell: a cross (`--ar-table-no`, muted), before its words (`td.no No`)
- * @class partial      on a cell: a half-filled circle (`--ar-table-partial`, the accent), before
- *                     its words: in part, or with a limit, which they say (`td.partial 30 days`)
+ * @class yes          on a cell: a check mark (`--ar-table-yes`, the success tone), before its
+ *                     words (`td.yes Yes`)
+ * @class no           on a cell: a cross (`--ar-table-no`, the danger tone), before its words
+ *                     (`td.no No`)
+ * @class partial      on a cell: a half-filled circle (`--ar-table-partial`, the warning tone),
+ *                     before its words: in part, or with a limit, which they say (`td.partial 30
+ *                     days`)
  */
 /* its corners (Slide.vue draws it in the separate model, which rounds them): nothing clips the
    table (Chromium clips its caption with it, the corners cutting into its first letter: the
    caption, a line of text under it, is no part of the rounded surface). Its corner cells are
-   rounded instead, so that what they paint (the header's background, a band, a highlight, an
-   elevated table's sheet under them) keeps to its corners: the first row is the thead's (with
+   rounded instead, so that what they paint (the header's background, a band, a highlight) keeps
+   to its corners: the first row is the thead's (with
    none, the first tbody's), the last the tfoot's (with none, the last tbody's). Its corners
    (--_ar-table-corner, worked out on the table, in its line height, and inherited as a length by
    its cells) are the large step (--_ar-table-radius), or the corners left inside the surface it
@@ -1185,9 +1181,9 @@
   .ar-slide table > tfoot:first-of-type > tr:last-child,
   .ar-slide table:not(:has(> tfoot)) > tbody:last-of-type > tr:last-child
 ) > :where(:last-child) { border-end-end-radius: var(--_ar-table-corner); }
-/* raised (Elevation: .elevated gives it --_ar-sheet and --_ar-lift): its sheet and its shadow
-   under its bands and its rules; its corners are its own, raised or not */
-:where(.ar-slide table.elevated) { background: var(--_ar-sheet); box-shadow: var(--_ar-lift); }
+/* raised (Elevation: .elevated gives it --_ar-lift): its shadow under its bands and its rules;
+   its corners are its own, raised or not */
+:where(.ar-slide table.elevated) { box-shadow: var(--_ar-lift); }
 :where(.ar-slide table.compact) { --_ar-table-pad: var(--ar-table-compact-pad); }
 /* figures: right-aligned, and of one width (tabular, lining), so that they line up; only there:
    some fonts' tabular figures widen a hyphen too. The cells of a column of figures, which Slide
@@ -1246,10 +1242,10 @@
 /**
  * Pros and cons: a list whose bullets are a check or a cross, for what speaks for something and
  * what speaks against it.
- * On a plain `ul`: `pros` puts a check before each item, `cons` a cross, in the theme's colours
- * for a gain and a cost (`--ar-pros-color`, `--ar-cons-color`: `--ar-success` and `--ar-danger`,
- * the green and red mixed with the text colour that a Stat's delta and the badges' tones use; on
- * a section or an overlay slide its text colour, the marks' shapes telling them apart). The item's words carry the meaning; the
+ * On a plain `ul`: `pros` puts a check before each item, `cons` a cross, in the theme's tones
+ * for a gain and a cost (`--ar-pros-color`, `--ar-cons-color`: the success and danger tones,
+ * `--ar-success-color` and `--ar-danger-color`, which a Stat's delta, a table's marks and the
+ * badges use too; the same on any slide). The item's words carry the meaning; the
  * mark is drawn, not said (a screen reader and the PDF's text have the words only), so the list
  * says what it is in words: a heading before it ("Pros", "Cons", "What we gain"), or an
  * `aria-label` when nothing on the slide says it (an option of `compare` holding both). Its text
@@ -1407,9 +1403,10 @@
  * the title still names the slide (the jump menu, the presenter view, the notes pages), never the
  * kicker. Only that element, the one right before the title, goes into the header: anything else
  * before the title makes the whole content the body, as it always has. Anywhere else (above a
- * side's `h3`, a card's, an option's name in compare) it looks the same. Small, bold, spaced out
- * and in capitals, in the accent (`--ar-kicker-*`: a theme may make it muted, or keep its case);
- * on a section and an overlay, in the slide's text colour. Write its words in their normal case:
+ * side's `h3`, a card's, an option's name in compare) it looks the same. A label: small, bold,
+ * spaced out and in capitals, in the label's colour, the accent (`--ar-kicker-*`, which default
+ * to `--ar-label-*`: a theme may make it muted, or keep its case); on a section and an overlay,
+ * in the slide's text colour, as the title. Write its words in their normal case:
  * the capitals are its style's, and a screen reader reads the words. `line` draws a short rule
  * before them, and says nothing: the words alone say what it is. A pill above a title is a badge
  * in the kicker (`p.kicker: span.badge Case study`), at the kicker's size. It is meant for one
@@ -1422,8 +1419,9 @@
  * Slide(layout="section")
  *   p.kicker.line Part 2
  *   h1 Architecture
- * @class kicker  a short line above a title: small, bold, spaced out, in capitals and in the
- *                accent (`--ar-kicker-*`); right before the slide's title, part of its header
+ * @class kicker  a short line above a title: a label, small, bold, spaced out, in capitals and in
+ *                the accent (`--ar-kicker-*`, the label's); right before the slide's title, part
+ *                of its header
  * @class line    on a `kicker`: a short rule before its words, in its text's colour
  *                (`--ar-kicker-line-color`)
  */
@@ -1439,10 +1437,10 @@
 .ar-slide :is(.stack, .row) > .kicker { margin-block: 0; }
 .ar-slide :where(.kicker) {
   font-family: var(--ar-font-heading, inherit) !important;
-  font-size: var(--ar-kicker-size) !important;
-  font-weight: 600 !important;
-  letter-spacing: var(--ar-kicker-tracking) !important;
-  text-transform: var(--ar-kicker-case) !important;
+  font-size: var(--_ar-kicker-size) !important;
+  font-weight: var(--_ar-kicker-weight) !important;
+  letter-spacing: var(--_ar-kicker-tracking) !important;
+  text-transform: var(--_ar-kicker-case) !important;
   color: var(--_ar-kicker-color) !important;
 }
 /* in the header, its text aligned as the title's is (--ar-title-align: start, center, end; its

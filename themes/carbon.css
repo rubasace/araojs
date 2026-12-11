@@ -17,11 +17,17 @@
   --ar-radius: 6px;
   --ar-list-gap: .25em;
 
+  /* the palette's status tones, against the yellow accent: warning an orange, so that it never
+     reads as the accent; each at least 4.5:1 on the page */
+  --ar-info-color: #6cb6ff;
+  --ar-success-color: #4cc38a;
+  --ar-warning-color: #ff9447;
+  --ar-danger-color: #ff6170;
+
   /* a faint warm light from the top right corner */
   --ar-slide-bg-image: radial-gradient(90% 80% at 100% 0%, rgb(255 210 63 / .07), transparent 60%);
   --ar-title-color: var(--ar-fg);
 
-  --ar-table-head-color: var(--ar-accent);
   --ar-table-stripe: rgb(241 241 243 / .035);
 
   --ar-code-theme: github-dark-high-contrast;
@@ -30,7 +36,6 @@
   --ar-code-fg: #f0f3f6;
   --ar-code-muted: #9ea7b3;
   --ar-code-title: #c9d1d9;
-  --ar-code-radius: 12px;
   --ar-code-shadow: 0 30px 80px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(255 255 255 / .08);
   --ar-code-shadow-room: 80px;       /* the shadow's blur reaches 80px sideways */
   --ar-code-light-1: #3b3e46;

@@ -1,15 +1,14 @@
 /**
  * A divider between the parts of a talk.
- * Its content centred both ways, on the accent; its title larger; the deck's footer hidden. Its
- * title, its subtitle, its footer, a `.kicker`, an `Agenda` and what a table draws in the accent
- * (its marks, a highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
- * badges on it are drawn in its text colour where they would be in the accent, and so are a
- * `Stat`'s delta, a rule, a `Callout`'s colours (with no tint), a timeline's or a process's
- * marks (a process's numbers in its background), and the checks and crosses of `ul.pros` and
- * `ul.cons`. What is raised on it (a card, a `StatCard`, a `Callout`, a table or a block with
- * `.elevated`) lies on a sheet of the theme's background, in the theme's colours, and what is in
- * it is drawn as on any slide; laid flat (`--ar-elevation: off`), in the section's. Its title is
- * an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
+ * Its content centred both ways, on its own background (the accent by default) in its own text
+ * colour; its title larger; the deck's footer hidden. Its title, its subtitle, its footer and a
+ * `.kicker` take its text colour, and its muted text (`.muted`) that colour dimmed. It recolours
+ * nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table, an `Agenda`,
+ * a timeline…) is drawn exactly as on any slide, in the theme's palette, and its soft fills are
+ * translucent, a tint of the section under them. A component in the accent on a section whose
+ * background is the accent is the deck's call: give the slide a background of its own (`bg`), or
+ * the component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a
+ * subtitle after it an `h2` or a plain `p`.
  * @example
  * Slide(layout="section")
  *   p.kicker.line Part 1
@@ -24,14 +23,17 @@
 /* Its tokens, --ar-layout-section-<thing>, each a @param above (a theme, the project's :root or
    one slide sets them, a slide also as attributes: Slide(layout="section" bg="#0b3d2e"); why each
    is resolved on the slide: cover.css).
-   Its title, its subtitle, its footer, a kicker and an Agenda in it take its text colour, and its
+   It is a layout: it places its content and sets its own background and text colour, nothing
+   more. Its title, its subtitle, its footer and a kicker in it take its text colour, and its
    muted text that colour dimmed (--ar-title-color, --ar-subtitle-color, --ar-footer-color,
-   --ar-muted and the --ar-agenda-*, --ar-table-* and --ar-kicker-* below, set for
-   .layout-section in a theme, still win). Its
-   title (.ar-title, Slide.vue: an h1 or an h2, alike) is its own size, with its own leading, and
-   the gap under it is in its size too (--ar-title-gap still wins). The theme's default
-   background (--ar-slide-bg-image) is drawn over --ar-layout-section-bg, as on any slide: a
-   theme can give sections a picture or a gradient of their own there, or none. */
+   --ar-kicker-color and --ar-muted, set for .layout-section in a theme, still win). Its
+   background is the slide's (--ar-bg): what is drawn in the slide's background colour (a solid
+   badge's words by default, a pinned badge's backing, compare's marker ring) is drawn in its
+   own. It sets no component's token: what is on it is drawn as on any slide. Its title
+   (.ar-title, Slide.vue: an h1 or an h2, alike) is its own size, with its own leading, and the
+   gap under it is in its size too (--ar-title-gap still wins). The theme's default background
+   (--ar-slide-bg-image) is drawn over --ar-layout-section-bg, as on any slide: a theme can give
+   sections a picture or a gradient of their own there, or none. */
 :where(.layout-section) {
   --_ar-section-bg: var(--ar-layout-section-bg, var(--ar-accent));
   --_ar-section-fg: var(--ar-layout-section-fg, var(--ar-accent-fg));
@@ -41,144 +43,19 @@
   --ar-title-color: currentColor;
   --ar-subtitle-color: currentColor;
   --ar-footer-color: currentColor;
-  /* a Stat on it (Stat.vue) the same: a green or a red for its delta are illegible on the accent,
-     so they are its text colour (the delta's sign and its mark still say which way it went; a
-     theme still sets them for .layout-section) */
-  --ar-stat-good: currentColor;
-  --ar-stat-bad: currentColor;
-  /* a rule on it (utilities.css, Rules), in the accent elsewhere, the same: its text colour, a
-     plain block's, a Stat's and, laid flat, a card's and a Callout's (raised, they take the
-     theme's back: below). The Stat's own token is unset here, so that a theme's for every slide
-     does not reach the accent, and the rule follows --ar-rule-color: this one, or one written on
-     the Stat or a block around it (a theme still sets either for .layout-section) */
-  --ar-rule-color: currentColor;
-  --ar-stat-rule-color: initial;
-  /* a Callout on it the same, whatever its type: an amber, a red or the accent would not read on
-     the accent; its icon and its type's word still say which it is. And no tint: its text colour
-     over the accent, however faint, brings its text closer to its background (at 7 %, white on
-     base's blue falls from 4.1:1 to 3.7:1), so its text keeps the section's own contrast. Raised
-     (the default) it lies on a sheet of the theme's background (--ar-elevated-surface, below), in
-     the theme's text colour, which these follow (currentColor, resolved where drawn); laid flat
-     (--ar-elevation: off), its icon and its text are what show it. A theme still sets them for
-     .layout-section */
-  --ar-callout-note: currentColor;
-  --ar-callout-tip: currentColor;
-  --ar-callout-key: currentColor;
-  --ar-callout-warning: currentColor;
-  --ar-callout-danger: currentColor;
-  --ar-callout-tint: 0%;
-  /* a timeline or a process on it (utilities.css) the same: what it draws in the accent (a
-     timeline's dots, its line up to the current item and that item's label, a process's arrows,
-     the pointer under its current step and that step's title) is in its text colour, a process's
-     numbers in its background, on the arrows. A timeline's line and the muted text and faint arrows
-     of what is still to come are tints of its text colour already. A theme still sets them for
-     .layout-section */
-  --ar-timeline-color: var(--_ar-section-fg);
-  --ar-process-color: var(--_ar-section-fg);
-  --ar-process-number-color: var(--_ar-section-bg);
-  /* a ul.pros or a ul.cons on it (utilities.css): its green checks and red crosses would not read
-     on the accent, so they are its text colour, the two shapes telling them apart (a theme still
-     sets them for .layout-section) */
-  --ar-pros-color: currentColor;
-  --ar-cons-color: currentColor;
-  /* an Agenda on it (one on each section shows that section as current) takes its text colour
-     too: the accent it is drawn in elsewhere is the section's background. The current part bold,
-     the parts already given that colour made lighter, their numbers with them (80 %: at least
-     3:1 on every built-in theme, where its text colour on its background is 4.1:1 at the least) */
-  --ar-agenda-number-color: currentColor;
-  --ar-agenda-current-color: currentColor;
-  --ar-agenda-done-color: color-mix(in srgb, currentColor 80%, transparent);
-  --ar-agenda-done-number-color: currentColor;
-  /* a table on it the same: what a table draws in the accent (the marks of yes and partial, a
-     highlight, a highlighted column's header) in its text colour, its header in that colour
-     dimmed as its muted text is (a theme may give the header the text's or the accent's colour,
-     made for --ar-bg), and its bands, made from the page's text colour elsewhere, a tint of its
-     own. All of them from currentColor, resolved where they are drawn: an elevated table lies on
-     a sheet of the theme's background in the theme's text colour (--ar-elevated-surface: none on
-     a slide in the theme's colours), and they follow it there */
-  --ar-table-head-color: color-mix(in srgb, currentColor 85%, transparent);
-  --ar-table-yes: currentColor;
-  --ar-table-partial: currentColor;
-  --ar-table-highlight: color-mix(in srgb, currentColor 16%, transparent);
-  --ar-table-highlight-color: currentColor;
-  --ar-table-stripe: color-mix(in srgb, currentColor 8%, transparent);
-  --ar-elevated-surface: var(--_ar-theme-bg);
-  /* its muted text (.muted, and whatever reads --ar-muted in it: a table's head) is its text
-     colour dimmed, as overlay's is: the theme's --ar-muted is a grey made for --ar-bg, illegible
-     on the accent. At 85 % it keeps 4.5:1 on every built-in theme whose own text on its section
-     does (all but default, whose white on its blue is 4.1:1), and 3.4:1 on default (3:1: large
-     text's). Its colour, not currentColor, so muted inside muted is no dimmer. A theme still sets
-     it for .layout-section */
-  --ar-muted: color-mix(in srgb, var(--_ar-section-fg) 85%, transparent);
-  /* cards and badges on it (utilities.css) are drawn in its text colour where they would be in the
-     accent, which is its background (an accent card's heading, edge and fill, the Icon first in a
-     card, an accent badge's fill, an outlined accent badge's edge and text), and an accent badge's
-     text, on that colour, is its background. A card (raised by default) or an elevated table
-     keeps the theme's colours, on a sheet of the theme's background (--ar-elevated-surface,
-     above). A theme still sets them for .layout-section: one whose sections show a picture or a
-     gradient over their background sets the badge's text (aurora) */
-  --ar-card-accent: var(--_ar-section-fg);
-  --ar-badge-accent: var(--_ar-section-fg);
-  --ar-badge-accent-color: var(--_ar-section-bg);
-  /* its background is the slide's here: what is drawn on the slide's background (a solid badge's
-     words, a pinned badge's backing, on a card laid flat by --ar-elevation: off) is drawn on its
-     own, legible on it; a raised card takes the theme's again (utilities.css, Elevation) */
-  --ar-bg: var(--_ar-section-bg);
-  /* a kicker on it (utilities.css) takes its text colour (its line follows it): the accent it is
-     drawn in elsewhere is the section's background */
+  /* a kicker on it (utilities.css) is part of its header, as its title: its text colour (its
+     line follows it) */
   --ar-kicker-color: currentColor;
+  /* its muted text (.muted, and whatever reads --ar-muted in it) is its text colour dimmed, as
+     overlay's is: the theme's --ar-muted is a grey made for --ar-bg, illegible on the accent. At
+     85 % it keeps 4.5:1 on every built-in theme whose own text on its section does (all but
+     default, whose white on its blue is 4.1:1), and 3.4:1 on default (3:1: large text's). Its
+     colour, not currentColor, so muted inside muted is no dimmer */
+  --ar-muted: color-mix(in srgb, var(--_ar-section-fg) 85%, transparent);
+  /* its background is the slide's */
+  --ar-bg: var(--_ar-section-bg);
   /* no header band on a section: its title is part of the centred group */
   --ar-header-height: auto;
-}
-
-/* What is raised on it (a card, a StatCard, a Callout, a table or a block with .elevated, not a
-   Stat or a Snippet: utilities.css, Elevation) lies on a sheet of the theme's background, in the
-   theme's text colour, its muted text and its accents for cards and badges (Elevation sets those
-   back on every raised element).
-   The rest of what the section sets above for what is drawn on the accent is set back there too,
-   as the theme has it (--_ar-theme-*, tokens.css: unset where the theme sets none, so its
-   default, read where it is drawn, follows): what is in it is drawn as on any slide, a Stat's
-   delta in its tone, a Callout's type in its colour with its tint, a timeline's dots, a pro's
-   check, a table's marks, a kicker, a rule in the accent. Its sheet is its own: the surface
-   (--ar-elevated-surface, the theme's background here) is set back for what is in it, not for
-   it, so that what is raised inside it lies on it as on any slide. Laid flat (--ar-elevation:
-   off, read on its parent and in its own style attribute, as Elevation reads it), nothing is set
-   back: it is drawn in the section's colours. Of no specificity: a theme's rule for them
-   (.layout-section .card), or a style on the element, wins.
-   A token written on a block between the slide and a raised element does not reach inside it
-   (it is set back there): write it on the element itself. */
-@container not style(--ar-elevation: off) {
-  :where(.layout-section) :where(.card, .ar-callout, .elevated:not(.ar-stat, .ar-snippet)):where(:not([style*="--ar-elevation: off"], [style*="--ar-elevation:off"])) {
-    --ar-stat-good: var(--_ar-theme-stat-good);
-    --ar-stat-bad: var(--_ar-theme-stat-bad);
-    --ar-stat-rule-color: var(--_ar-theme-stat-rule-color);
-    --ar-rule-color: var(--_ar-theme-rule-color);
-    --ar-callout-note: var(--_ar-theme-callout-note);
-    --ar-callout-tip: var(--_ar-theme-callout-tip);
-    --ar-callout-key: var(--_ar-theme-callout-key);
-    --ar-callout-warning: var(--_ar-theme-callout-warning);
-    --ar-callout-danger: var(--_ar-theme-callout-danger);
-    --ar-callout-tint: var(--_ar-theme-callout-tint);
-    --ar-timeline-color: var(--_ar-theme-timeline-color);
-    --ar-process-color: var(--_ar-theme-process-color);
-    --ar-process-number-color: var(--_ar-theme-process-number-color);
-    --ar-pros-color: var(--_ar-theme-pros-color);
-    --ar-cons-color: var(--_ar-theme-cons-color);
-    --ar-agenda-number-color: var(--_ar-theme-agenda-number-color);
-    --ar-agenda-current-color: var(--_ar-theme-agenda-current-color);
-    --ar-agenda-done-color: var(--_ar-theme-agenda-done-color);
-    --ar-agenda-done-number-color: var(--_ar-theme-agenda-done-number-color);
-    --ar-table-head-color: var(--_ar-theme-table-head-color);
-    --ar-table-yes: var(--_ar-theme-table-yes);
-    --ar-table-partial: var(--_ar-theme-table-partial);
-    --ar-table-highlight: var(--_ar-theme-table-highlight);
-    --ar-table-highlight-color: var(--_ar-theme-table-highlight-color);
-    --ar-table-stripe: var(--_ar-theme-table-stripe);
-    --ar-kicker-color: var(--_ar-theme-kicker-color);
-  }
-  :where(.layout-section) :where(.card, .ar-callout, .elevated:not(.ar-stat, .ar-snippet)) > * {
-    --ar-elevated-surface: var(--_ar-theme-elevated-surface);
-  }
 }
 
 /* the header and the body as tall and as wide as their content, the two of them centred both

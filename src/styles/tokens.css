@@ -51,8 +51,11 @@
   --ar-bg: #f6f3ec;                  /* slide background */
   --ar-fg: #1b2a3a;                  /* text */
   --ar-muted: #5b6b7b;               /* secondary text: .muted, the slide number, the footer */
-  --ar-accent: #2a7de1;              /* h2, cover bar, section background (layouts/), progress, highlights */
-  --ar-accent-fg: #fff;              /* text on the accent (section slides, layouts/section.css) */
+  --ar-accent: #2a7de1;              /* h2, cover bar, section background (layouts/), progress,
+                                        highlights; the accent tone of the palette (below) */
+  --ar-accent-fg: #fff;              /* text on the accent, the accent tone's on-colour: a solid
+                                        accent badge's words, a process's numbers, compare's
+                                        marker, a section's text (layouts/section.css) */
   --ar-on-image: #fff;               /* text over a picture (overlay slides, layouts/overlay.css) */
   --ar-scrim: #000;                  /* the shade laid over a picture to keep the text on it legible
                                         (overlay's scrim: its strength is the layout's) */
@@ -70,19 +73,41 @@
   --ar-radius: 4px;                  /* the theme's corner radius: the steps every component reads
                                         are made of it (--ar-radius-sm, -md, -lg: below) */
   --ar-radius-pill: 999px;           /* the step of what is always round, whatever its size: a
-                                        badge, a badge's dot, a timeline's dots, a rule's ends,
-                                        a Stat's delta, compare's marker (a theme may square
-                                        them: terminal) */
+                                        badge (and its dot), a timeline's dots, a rule's ends,
+                                        a Stat's delta, compare's marker, the cover's bar (a
+                                        theme may square them: terminal) */
   /* --ar-radius-sm, --ar-radius-md, --ar-radius-lg: below (their defaults are --ar-radius's) */
-  --ar-success: color-mix(in oklab, #1f7a4d 68%, currentColor);
-                                     /* good news (a success badge): a green mixed with the text
-                                        colour, so it is dark on a light slide and light on a dark
-                                        one */
-  --ar-warning: color-mix(in oklab, #b86e00 68%, currentColor);
-                                     /* a caution (a warning badge): an amber, mixed the same way */
-  --ar-danger: color-mix(in oklab, #c0282d 68%, currentColor);
-                                     /* bad news (a danger badge): a red, mixed the same way */
   --ar-placeholder: currentColor;    /* the missing picture or icon box (the text colour where drawn) */
+
+  /* ---- the tones: six meanings, one palette (what a badge, a Callout, a Stat's delta, a
+     table's marks, pros and cons are drawn in). Each tone has a colour (its text, its icon, its
+     mark, a solid fill), a tint (a soft background: the fill of a soft badge, of a Callout, of an
+     accent card) and an on-colour (text on the colour itself: a solid badge's words). A theme
+     sets the palette once; each component's own tokens (--ar-stat-good, --ar-callout-tip-color,
+     --ar-table-yes…) default to it, for a tweak of one component alone.
+       neutral  a label with no meaning of its own, a change that is neither good nor bad
+       accent   the theme's accent: what stands out (--ar-accent, --ar-accent-fg: above)
+       info     something to know (a note)
+       success  good news, done, a gain
+       warning  a caution, a risk, in part
+       danger   bad news, what breaks, a cost
+     The colours with a literal default are here; neutral's (--ar-muted), every tint and every
+     on-colour default to other tokens, in the :where(*) block below. The status defaults are a
+     hue mixed with the text colour, so they are dark on a light slide and light on a dark one;
+     each built-in theme sets its own, tuned against its accent (themes/). */
+  --ar-info-color: color-mix(in oklab, #6a5be0 68%, currentColor);     /* an indigo */
+  --ar-success-color: color-mix(in oklab, #1f7a4d 68%, currentColor);  /* a green */
+  --ar-warning-color: color-mix(in oklab, #b86e00 68%, currentColor);  /* an amber */
+  --ar-danger-color: color-mix(in oklab, #c0282d 68%, currentColor);   /* a red */
+  /* --ar-neutral-color, --ar-<tone>-tint, --ar-<tone>-on-color: below */
+
+  /* ---- labels: small text set apart above or over something (a kicker, a table's header, a
+     badge, compare's h4). Each of those has its own tokens, which default to these (below) ---- */
+  --ar-label-size: .7em;             /* em: of the text around it */
+  --ar-label-case: uppercase;        /* a text-transform: uppercase | none | capitalize */
+  --ar-label-tracking: .1em;         /* its letter-spacing */
+  --ar-label-weight: 600;
+  /* --ar-label-color: below (its default is --ar-accent) */
 
   /* ---- the slide: spacing ---- */
   --ar-pad-y: 110px;                 /* slide padding, the safe margin: top and bottom */
@@ -111,13 +136,11 @@
   --ar-subtitle-gap: .2em;           /* above the subtitle, under the title (em: its own size) */
   /* --ar-subtitle-size, --ar-subtitle-color: below */
   /* the kicker, a line above the title (.kicker: utilities.css; in the header: Slide.vue) */
-  --ar-kicker-size: .7em;            /* its size (em: of the text around it, the slide's in the header) */
-  --ar-kicker-case: uppercase;       /* its text-transform: uppercase | none | capitalize */
-  --ar-kicker-tracking: .12em;       /* its letter-spacing */
   --ar-kicker-gap: .5em;             /* under it, above the title (em: its own size) */
   --ar-kicker-line-width: 1.6em;     /* .line's rule: its length (em: the kicker's size) */
   --ar-kicker-line-color: currentColor; /* .line's rule: its text's colour */
-  /* --ar-kicker-color: below */
+  /* --ar-kicker-size, --ar-kicker-case, --ar-kicker-tracking, --ar-kicker-weight,
+     --ar-kicker-color: below (the label's) */
   --ar-footer-height: 88px;
   --ar-footer-size: 24px;
   --ar-footer-align: space-between;
@@ -152,14 +175,12 @@
   --ar-table-pad: .5em .8em;         /* cell padding */
   --ar-table-compact-pad: .22em .6em;  /* cell padding of table.compact */
   --ar-table-head-bg: none;          /* the header cells' background (thead th) */
-  --ar-table-head-size: .72em;       /* their size (em: of the table's text) */
-  --ar-table-head-case: uppercase;   /* their text-transform: uppercase | none | capitalize */
-  --ar-table-head-tracking: .06em;   /* their letter-spacing */
   --ar-table-border: none;           /* a line between body rows, a CSS border (none: the bands
                                         alone tell the rows apart) */
-  /* --ar-table-head-color, --ar-table-head-rule, --ar-table-stripe, --ar-table-radius,
-     --ar-table-highlight, --ar-table-highlight-color, --ar-table-yes, --ar-table-no,
-     --ar-table-partial: below (their defaults are other tokens) */
+  /* --ar-table-head-color, --ar-table-head-size, --ar-table-head-case,
+     --ar-table-head-tracking, --ar-table-head-weight, --ar-table-head-rule, --ar-table-stripe,
+     --ar-table-radius, --ar-table-highlight, --ar-table-highlight-color, --ar-table-yes,
+     --ar-table-no, --ar-table-partial: below (their defaults are other tokens) */
 
   /* ---- code windows (Snippet.vue) ---- */
   --ar-code-theme: github-light;     /* the Shiki theme (read by script) */
@@ -172,7 +193,7 @@
   --ar-code-muted: #8b95a1;          /* line numbers */
   --ar-code-title: #3b4048;          /* the file name in the title bar */
   --ar-code-title-size: 34px;
-  --ar-code-radius: 14px;
+  /* --ar-code-radius: below (the large radius step) */
   --ar-code-shadow: 0 30px 70px rgba(0, 0, 0, .35), 0 8px 20px rgba(0, 0, 0, .2),
     inset 0 0 0 1px rgba(255, 255, 255, .06);
   --ar-code-shadow-room: 70px;       /* room kept beside the window in a column, a side of split or
@@ -203,15 +224,15 @@
                                         its text) */
   /* --ar-stat-good, --ar-stat-bad, --ar-stat-neutral, --ar-stat-rule-color: below */
 
-  /* ---- callouts (Callout.vue): a boxed note, one colour per type ---- */
+  /* ---- callouts (Callout.vue): a boxed note, one tone per type ---- */
   --ar-callout-pad: .55em;           /* its padding, a length: at its top and bottom; at its sides
                                         .25em more (em: of its text, so Slide.fit, the scales and a
                                         text-* class on it size it with the rest) */
-  --ar-callout-tint: 7%;             /* how much of its type's colour fills it */
   --ar-callout-icon-align: center;   /* its icon beside its content: center, in the middle of its
                                         height; start, on its first line */
-  /* --ar-callout-note, --ar-callout-tip, --ar-callout-key, --ar-callout-warning,
-     --ar-callout-danger, --ar-callout-radius: below */
+  /* --ar-callout-note-color, --ar-callout-tip-color, --ar-callout-important-color,
+     --ar-callout-warning-color, --ar-callout-caution-color, --ar-callout-tint,
+     --ar-callout-radius: below */
 
   /* ---- elevation and rules (utilities.css: .card, a Callout, .elevated; .rule, .rule-top, .rule-right,
      .rule-bottom, .rule-left) ---- */
@@ -220,8 +241,7 @@
                                         :root, a slide, a block around it, the element's own
                                         style; read on the element's parent and in its style
                                         attribute, so a rule that sets it on the element itself
-                                        reaches only what is inside it): no sheet, no shadow,
-                                        each element as it is without it */
+                                        reaches only what is inside it): no shadow */
   --ar-elevated-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 16px 22px -16px rgba(0, 0, 0, .4);
                                      /* .elevated's shadow: below it, hardly to its sides (a blur
                                         little more than the spread it is pulled in by), so that a
@@ -233,7 +253,7 @@
                                         corners; short, a short rounded bar at the side's start */
   --ar-rule-side: left;              /* the side of a .rule that names none: top | right | bottom |
                                         left (a rule-top, rule-right… class names its own) */
-  /* --ar-elevated-surface, --ar-rule-color: below */
+  /* --ar-rule-color: below */
 
   /* ---- addons ---- */
   --ar-progress-height: 8px;         /* ProgressBar */
@@ -252,13 +272,12 @@
   --ar-card-border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
                                      /* .card.outlined's edge, a CSS border */
   /* --ar-card-radius, --ar-card-accent, --ar-card-accent-bg, --ar-card-accent-border: below */
-  --ar-badge-size: .65em;            /* a badge's text (em: of the text around it, a heading's in
-                                        a heading) */
   --ar-badge-pad: .4em .7em;         /* its padding around its words, from the top of their
                                         capitals to their baseline: the same above and below
                                         keeps them in the middle (em: of its own text) */
-  --ar-badge-tint: 14%;              /* how much of its tone fills a soft badge (the default style) */
-  --ar-badge-pin-x: .5;              /* a pinned badge (.badge.pin, first in a card) across the
+  /* --ar-badge-size, --ar-badge-case, --ar-badge-tracking, --ar-badge-weight (the label's),
+     --ar-badge-tint, --ar-badge-radius: below */
+  --ar-badge-pin-x: .5;            /* a pinned badge (.badge.pin, first in a card) across the
                                         card's edge: 0 at its content's start, .5 in the middle, 1
                                         at its end (a fraction) */
   --ar-badge-pin-y: 0;               /* and down: 0 on its top edge, 1 on its bottom one (past
@@ -268,7 +287,6 @@
   --ar-badge-pin-shadow: 0 1px 2px rgba(0, 0, 0, .14), 0 4px 10px -4px rgba(0, 0, 0, .35);
                                      /* its lift above the card, a CSS box-shadow (none: flat;
                                         --ar-elevation: off lays it flat too) */
-  /* --ar-badge-radius, --ar-badge-accent, --ar-badge-accent-color: below */
 
   /* ---- the deck's own interface, outside the canvas, in window px ---- */
   --ar-ui-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -375,67 +393,16 @@
   --ar-accent-fg: var(--_ar-root-accent-fg);
 }
 
-/* the slide's colours as the theme has them, for what shows them inside a layout that changes
-   them (a card, an elevated table, a Callout, utilities.css: a sheet of the theme's own colours on
-   a section's accent or over an overlay's picture). Declared on the element that wears the theme
-   (the audience's viewport, each Stage, the export's book, a thumbnail), they are resolved there,
-   with the theme's rules and the project's :root ones over the defaults, and nothing inside it
-   changes them (a layout's --ar-muted, a section's accents for cards and badges, a slide's
-   style); at the root too, for what sits in no theme. Unlike --_ar-root-* above, which skip the
-   theme.
-   The first six: the sheet's own colours, set back on every raised element (utilities.css,
-   Elevation). The rest: the tokens a layout that changes the colours sets for what is drawn on
-   it (a Stat's delta, a Callout's colours, a timeline's dots, a table's marks, a kicker…:
-   layouts/section.css, overlay.css), as the theme has them, which that layout sets back inside
-   what is raised on it, so that a card, a Callout or an elevated table there draws what is in it
-   as on any slide. Each one as the theme sets it, or unset where it sets none (a var() of an
-   unset token, with no fallback: set back, the token is unset again, and its default, read
-   where it is drawn, follows) */
-:where(:root, [data-theme]) {
-  --_ar-theme-bg: var(--ar-bg);
-  --_ar-theme-fg: var(--ar-fg);
-  --_ar-theme-muted: var(--ar-muted);
-  --_ar-theme-card-accent: var(--ar-card-accent, var(--ar-accent));
-  --_ar-theme-badge-accent: var(--ar-badge-accent, var(--ar-accent));
-  --_ar-theme-badge-accent-color: var(--ar-badge-accent-color, var(--ar-accent-fg));
-  --_ar-theme-stat-good: var(--ar-stat-good);
-  --_ar-theme-stat-bad: var(--ar-stat-bad);
-  --_ar-theme-stat-rule-color: var(--ar-stat-rule-color);
-  --_ar-theme-rule-color: var(--ar-rule-color);
-  --_ar-theme-callout-note: var(--ar-callout-note);
-  --_ar-theme-callout-tip: var(--ar-callout-tip);
-  --_ar-theme-callout-key: var(--ar-callout-key);
-  --_ar-theme-callout-warning: var(--ar-callout-warning);
-  --_ar-theme-callout-danger: var(--ar-callout-danger);
-  --_ar-theme-callout-tint: var(--ar-callout-tint);
-  --_ar-theme-timeline-color: var(--ar-timeline-color);
-  --_ar-theme-process-color: var(--ar-process-color);
-  --_ar-theme-process-number-color: var(--ar-process-number-color);
-  --_ar-theme-pros-color: var(--ar-pros-color);
-  --_ar-theme-cons-color: var(--ar-cons-color);
-  --_ar-theme-agenda-number-color: var(--ar-agenda-number-color);
-  --_ar-theme-agenda-current-color: var(--ar-agenda-current-color);
-  --_ar-theme-agenda-done-color: var(--ar-agenda-done-color);
-  --_ar-theme-agenda-done-number-color: var(--ar-agenda-done-number-color);
-  --_ar-theme-table-head-color: var(--ar-table-head-color);
-  --_ar-theme-table-yes: var(--ar-table-yes);
-  --_ar-theme-table-partial: var(--ar-table-partial);
-  --_ar-theme-table-highlight: var(--ar-table-highlight);
-  --_ar-theme-table-highlight-color: var(--ar-table-highlight-color);
-  --_ar-theme-table-stripe: var(--ar-table-stripe);
-  --_ar-theme-kicker-color: var(--ar-kicker-color);
-  --_ar-theme-elevated-surface: var(--ar-elevated-surface);
-}
-
 /* Defaults that are other tokens, resolved on every element (see above). Each line: the private
    token the components read, the public one it follows, and the default.
      --ar-title-size, --ar-title-color, --ar-title-gap: the slide's title (Slide.vue), whatever its
        tag; the gap, under the header, counts in the title's size
      --ar-subtitle-size, --ar-subtitle-color: its subtitle
-     --ar-kicker-color: a kicker's colour
      --ar-highlight: the marker behind .highlight text (utilities.css), a CSS background
      --ar-table-*: a table's (Slide.vue, and its classes in utilities.css):
-       head-color    the header cells' text: --ar-muted
+       head-color    the header cells' text: the label's colour (--ar-label-color)
+       head-size, head-case, head-tracking, head-weight   their size, text-transform,
+                     letter-spacing and weight: the label's
        head-rule     the strong line under the header and over a tfoot, a CSS border: 2px of the
                      header's colour
        stripe        the band of every other body row: the text colour at 5 %
@@ -444,19 +411,42 @@
        highlight     a highlighted row, column or cell (.highlight, table.highlight-<n>): the
                      accent at 13 %
        highlight-color   a highlighted column's header: --ar-accent
-       yes, no, partial   the marks of td.yes (--ar-accent), td.no (--ar-muted), td.partial
-                     (--ar-accent) */
+       yes, no, partial   the marks of td.yes (the success tone), td.no (danger), td.partial
+                     (warning) */
 :where(*) {
+  /* the tones (above, at the root): neutral's colour, --ar-muted; each tone's tint, its colour
+     at 12 % over transparent (a soft background, translucent: it takes the colour of what is under
+     it too); each tone's on-colour, the slide's background (--ar-bg), but the accent's, which is
+     --ar-accent-fg (at the root). A colour mixed with the text colour (the status defaults) is
+     worked out where it is drawn, its tint too */
+  --_ar-neutral-color: var(--ar-neutral-color, var(--ar-muted));
+  --_ar-neutral-tint: var(--ar-neutral-tint, color-mix(in srgb, var(--_ar-neutral-color) 12%, transparent));
+  --_ar-neutral-on-color: var(--ar-neutral-on-color, var(--ar-bg));
+  --_ar-accent-tint: var(--ar-accent-tint, color-mix(in srgb, var(--ar-accent) 12%, transparent));
+  --_ar-info-tint: var(--ar-info-tint, color-mix(in srgb, var(--ar-info-color) 12%, transparent));
+  --_ar-info-on-color: var(--ar-info-on-color, var(--ar-bg));
+  --_ar-success-tint: var(--ar-success-tint, color-mix(in srgb, var(--ar-success-color) 12%, transparent));
+  --_ar-success-on-color: var(--ar-success-on-color, var(--ar-bg));
+  --_ar-warning-tint: var(--ar-warning-tint, color-mix(in srgb, var(--ar-warning-color) 12%, transparent));
+  --_ar-warning-on-color: var(--ar-warning-on-color, var(--ar-bg));
+  --_ar-danger-tint: var(--ar-danger-tint, color-mix(in srgb, var(--ar-danger-color) 12%, transparent));
+  --_ar-danger-on-color: var(--ar-danger-on-color, var(--ar-bg));
+  /* labels (above): their colour, the accent */
+  --_ar-label-color: var(--ar-label-color, var(--ar-accent));
   --_ar-footer-color: var(--ar-footer-color, var(--ar-muted));
-  --_ar-table-head-color: var(--ar-table-head-color, var(--ar-muted));
+  --_ar-table-head-color: var(--ar-table-head-color, var(--_ar-label-color));
+  --_ar-table-head-size: var(--ar-table-head-size, var(--ar-label-size));
+  --_ar-table-head-case: var(--ar-table-head-case, var(--ar-label-case));
+  --_ar-table-head-tracking: var(--ar-table-head-tracking, var(--ar-label-tracking));
+  --_ar-table-head-weight: var(--ar-table-head-weight, var(--ar-label-weight));
   --_ar-table-head-rule: var(--ar-table-head-rule, 2px solid var(--_ar-table-head-color));
   --_ar-table-stripe: var(--ar-table-stripe, color-mix(in srgb, var(--ar-fg) 5%, transparent));
   --_ar-table-radius: var(--ar-table-radius, var(--_ar-radius-lg));
   --_ar-table-highlight: var(--ar-table-highlight, color-mix(in srgb, var(--ar-accent) 13%, transparent));
   --_ar-table-highlight-color: var(--ar-table-highlight-color, var(--ar-accent));
-  --_ar-table-yes: var(--ar-table-yes, var(--ar-accent));
-  --_ar-table-no: var(--ar-table-no, var(--ar-muted));
-  --_ar-table-partial: var(--ar-table-partial, var(--ar-accent));
+  --_ar-table-yes: var(--ar-table-yes, var(--ar-success-color));
+  --_ar-table-no: var(--ar-table-no, var(--ar-danger-color));
+  --_ar-table-partial: var(--ar-table-partial, var(--ar-warning-color));
   --_ar-code-hl: var(--ar-code-hl, var(--ar-accent));
   --_ar-code-hl-line: var(--ar-code-hl-bg, color-mix(in srgb, var(--_ar-code-hl) 14%, transparent));
   --_ar-code-hl-word: var(--ar-code-hl-bg, color-mix(in srgb, var(--_ar-code-hl) 22%, transparent));
@@ -466,7 +456,8 @@
        --ar-radius-sm   half of it: the marker behind .highlight text
        --ar-radius-md   --ar-radius itself: a Callout, Img rounded, the missing picture, grid's
                         cards
-       --ar-radius-lg   twice it: a card (a StatCard too), a table, compare's panels
+       --ar-radius-lg   twice it: a card (a StatCard too), a table, a code window (Snippet),
+                        compare's panels
      (--ar-radius-pill, what is always round, a badge too, is at the root: its default is no
      other token.)
      Corners inside corners: a surface (a card, a Callout, compare's panel) gives what is inside it the corners left inside
@@ -481,32 +472,32 @@
   --_ar-radius-sm: var(--ar-radius-sm, calc(var(--ar-radius) * .5));
   --_ar-radius-md: var(--ar-radius-md, var(--ar-radius));
   --_ar-radius-lg: var(--ar-radius-lg, calc(var(--ar-radius) * 2));
-  /* a Stat's (Stat.vue): a change for the better, --ar-success; for the worse, --ar-danger; one
-     that is neither (flat, no trend, good="none"), --ar-muted; its rule, --ar-stat-rule-color,
-     else --ar-rule-color, else --ar-accent (on a section, its text colour: layouts/section.css) */
-  --_ar-stat-good: var(--ar-stat-good, var(--ar-success));
-  --_ar-stat-bad: var(--ar-stat-bad, var(--ar-danger));
-  --_ar-stat-neutral: var(--ar-stat-neutral, var(--ar-muted));
+  /* a code window's corners (Snippet.vue): the large step */
+  --_ar-code-radius: var(--ar-code-radius, var(--_ar-radius-lg));
+  /* a Stat's (Stat.vue): a change for the better, the success tone; for the worse, danger; one
+     that is neither (flat, no trend, good="none"), neutral; its rule, --ar-stat-rule-color,
+     else --ar-rule-color, else --ar-accent */
+  --_ar-stat-good: var(--ar-stat-good, var(--ar-success-color));
+  --_ar-stat-bad: var(--ar-stat-bad, var(--ar-danger-color));
+  --_ar-stat-neutral: var(--ar-stat-neutral, var(--_ar-neutral-color));
   --_ar-stat-rule-color: var(--ar-stat-rule-color, var(--ar-rule-color, var(--ar-accent)));
-  /* a Callout's (Callout.vue): a note's colour, --ar-muted; a tip's, --ar-success; a key's,
-     --ar-accent mixed with the text colour (the accent alone is under 4.5:1 on some themes'
-     backgrounds, for its title); a warning's, --ar-warning; a danger's, --ar-danger; its corners,
-     the middle step. On a section, every type's is its text colour (layouts/section.css) */
-  --_ar-callout-note: var(--ar-callout-note, color-mix(in oklab, var(--ar-muted) 80%, currentColor));
-  --_ar-callout-tip: var(--ar-callout-tip, var(--ar-success));
-  --_ar-callout-key: var(--ar-callout-key, color-mix(in oklab, var(--ar-accent) 70%, currentColor));
-  --_ar-callout-warning: var(--ar-callout-warning, var(--ar-warning));
-  --_ar-callout-danger: var(--ar-callout-danger, var(--ar-danger));
+  /* a Callout's (Callout.vue), its type's tone: a note's colour, info; a tip's, success; an
+     important one's, the accent; a warning's, warning; a caution's, danger; its fill, its tone's
+     tint (--ar-callout-tint, set, for every type: Callout.vue); its corners, the middle step */
+  --_ar-callout-note-color: var(--ar-callout-note-color, var(--ar-info-color));
+  --_ar-callout-tip-color: var(--ar-callout-tip-color, var(--ar-success-color));
+  --_ar-callout-important-color: var(--ar-callout-important-color, var(--ar-accent));
+  --_ar-callout-warning-color: var(--ar-callout-warning-color, var(--ar-warning-color));
+  --_ar-callout-caution-color: var(--ar-callout-caution-color, var(--ar-danger-color));
   --_ar-callout-radius: var(--ar-callout-radius, var(--_ar-radius-md));
   /* timelines and processes (utilities.css):
        --ar-timeline-color          a timeline's dots, its line up to the current item, and that
-                                    item's label: --ar-accent (on a section, its text colour:
-                                    layouts/section.css)
+                                    item's label: --ar-accent
        --ar-timeline-upcoming-color the items still to come: their text, their hollow dot: --ar-muted
        --ar-process-color           a process's arrows, the pointer under its current step, that
-                                    step's title: --ar-accent (on a section, its text colour)
-       --ar-process-number-color    the numbers in the arrows: --ar-accent-fg (on a section, its
-                                    background)
+                                    step's title: --ar-accent
+       --ar-process-number-color    the numbers in the arrows: --ar-accent-fg (the accent's
+                                    on-colour)
        --ar-process-upcoming-color  the steps still to come: their text, their number, their faint
                                     arrow: --ar-muted */
   --_ar-timeline-color: var(--ar-timeline-color, var(--ar-accent));
@@ -514,53 +505,48 @@
   --_ar-process-color: var(--ar-process-color, var(--ar-accent));
   --_ar-process-number: var(--ar-process-number-color, var(--ar-accent-fg));
   --_ar-process-upcoming: var(--ar-process-upcoming-color, var(--ar-muted));
-  /* pros and cons (utilities.css): a pro's check, --ar-success; a con's cross, --ar-danger (the
-     Stat's good and bad and the badges' tones are the same pair). On a section or an overlay
-     slide, its text colour (layouts/section.css, overlay.css) */
-  --_ar-pros-color: var(--ar-pros-color, var(--ar-success));
-  --_ar-cons-color: var(--ar-cons-color, var(--ar-danger));
-  /* elevation and rules (utilities.css):
-       --ar-elevated-surface  the sheet of a card and of .elevated, under the element's own look:
-                              none on a slide in the theme's colours, so that what is raised keeps
-                              the colour it has without it (a card its fill, a table its bands over
-                              the slide, a gradient or a picture as they show through it); the
-                              theme's background (--_ar-theme-bg) on a section and over an
-                              overlay's picture (their layouts set it), which change the colours
-                              around it, the element keeping the theme's
+  /* pros and cons (utilities.css): a pro's check, the success tone; a con's cross, danger (the
+     Stat's good and bad, a table's yes and no, are the same pair) */
+  --_ar-pros-color: var(--ar-pros-color, var(--ar-success-color));
+  --_ar-cons-color: var(--ar-cons-color, var(--ar-danger-color));
+  /* rules (utilities.css):
        --ar-rule-color        a rule's colour, wherever it is set (the theme, the project's
                               :root, a slide, a block around it, the element itself): unset, a
                               plain block's rule is in --ar-accent, a card's in its accent, a
                               Callout's in its type's colour; a Stat's own token,
-                              --ar-stat-rule-color, wins over it; on a section, its text
-                              colour (layouts/section.css) */
-  --_ar-elevated-surface: var(--ar-elevated-surface, transparent);
+                              --ar-stat-rule-color, wins over it */
   --_ar-rule-color: var(--ar-rule-color, var(--ar-accent));
   --_ar-title-size: var(--ar-title-size, calc(var(--ar-title) * .6));
   --_ar-title-color: var(--ar-title-color, var(--ar-accent));
   --_ar-title-gap: var(--ar-title-gap, calc(var(--_ar-title-size) * .6));
   --_ar-subtitle-size: var(--ar-subtitle-size, calc(var(--ar-title) * .45));
   --_ar-subtitle-color: var(--ar-subtitle-color, var(--ar-muted));
-  /* the kicker (utilities.css): its colour, the accent (on a section and an overlay, the slide's
-     text colour: their layouts) */
-  --_ar-kicker-color: var(--ar-kicker-color, var(--ar-accent));
+  /* the kicker (utilities.css): a label, its size, case, tracking, weight and colour the label's
+     (on a section and an overlay, its colour is the slide's text colour, as the title's: their
+     layouts) */
+  --_ar-kicker-size: var(--ar-kicker-size, var(--ar-label-size));
+  --_ar-kicker-case: var(--ar-kicker-case, var(--ar-label-case));
+  --_ar-kicker-tracking: var(--ar-kicker-tracking, var(--ar-label-tracking));
+  --_ar-kicker-weight: var(--ar-kicker-weight, var(--ar-label-weight));
+  --_ar-kicker-color: var(--ar-kicker-color, var(--_ar-label-color));
   --_ar-highlight: var(--ar-highlight, color-mix(in srgb, var(--ar-accent) 25%, transparent));
   /* cards and badges (utilities.css):
        --ar-card-radius         a card's corners: the large step
        --ar-card-accent         a card's accent: the Icon first in it, an accent card's heading,
-                                its rule, and the two below: --ar-accent (on a section, its text
-                                colour: layouts/section.css)
-       --ar-card-accent-bg      .card.accent's fill: --ar-card-accent, faint
+                                its rule and its edge: --ar-accent
+       --ar-card-accent-bg      .card.accent's fill: the accent's tint (--ar-accent-tint)
        --ar-card-accent-border  its edge, a CSS border: 2px of --ar-card-accent
-       --ar-badge-accent        .badge.accent's tone: --ar-accent (on a section, its text colour)
-       --ar-badge-accent-color  .badge.accent.solid's text, on --ar-badge-accent: --ar-accent-fg
-                                (on a section, its background)
-       --ar-badge-radius        a badge's corners: round, the pill step */
+       --ar-badge-size, -case, -tracking, -weight   a badge's text: the label's
+       --ar-badge-tint          a soft badge's fill: its tone's tint (Badges)
+       --ar-badge-radius        a badge's corners (its dot's too): round, the pill step */
   --_ar-card-radius: var(--ar-card-radius, var(--_ar-radius-lg));
   --_ar-card-accent: var(--ar-card-accent, var(--ar-accent));
-  --_ar-card-accent-bg: var(--ar-card-accent-bg, color-mix(in srgb, var(--_ar-card-accent) 12%, transparent));
+  --_ar-card-accent-bg: var(--ar-card-accent-bg, var(--_ar-accent-tint));
   --_ar-card-accent-border: var(--ar-card-accent-border, 2px solid var(--_ar-card-accent));
-  --_ar-badge-accent: var(--ar-badge-accent, var(--ar-accent));
-  --_ar-badge-accent-color: var(--ar-badge-accent-color, var(--ar-accent-fg));
+  --_ar-badge-size: var(--ar-badge-size, var(--ar-label-size));
+  --_ar-badge-case: var(--ar-badge-case, var(--ar-label-case));
+  --_ar-badge-tracking: var(--ar-badge-tracking, var(--ar-label-tracking));
+  --_ar-badge-weight: var(--ar-badge-weight, var(--ar-label-weight));
   --_ar-badge-radius: var(--ar-badge-radius, var(--ar-radius-pill));
 }
 /* docked in the presenter view, the controls sit in no theme, so they have no accent to take:
