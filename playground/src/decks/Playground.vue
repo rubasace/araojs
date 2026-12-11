@@ -64,7 +64,9 @@ Deck
   Slide.center
     Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
 
+  //- a Statement names no slide: the hidden h2 is its name in the jump menu
   Slide.center
+    h2.visually-hidden The shape of a talk
     Statement(value="90 %") of the slides of a talk are a title and three points
 
   Slide(layout="overlay" position="top-right")
@@ -515,16 +517,15 @@ Deck
   Slide
     h2 Our method
     Process
-      ProcessStep(v-for="(s, i) in method" :key="s.name" v-step="i + 1")
-        strong {{ s.name }}
+      ProcessStep(v-for="(s, i) in method" :key="s.name" :title="s.name" v-step="i + 1")
         p {{ s.what }}
 
-  //- bound to the slide's step: a step further at each step
+  //- bound to the slide's step: a step further at each step. A bound Process adds no step: the
+  //- slide's four come from the v-step on the line under it
   Slide(v-slot="{ step }")
     h2 Where we are
     Process(:current="step")
-      ProcessStep(v-for="s in method" :key="s.name")
-        strong {{ s.name }}
+      ProcessStep(v-for="s in method" :key="s.name" :title="s.name")
         p {{ s.what }}
     p.muted(v-step="4") The current step follows the slide's.
 
