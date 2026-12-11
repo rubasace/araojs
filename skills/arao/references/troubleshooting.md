@@ -52,14 +52,7 @@ The modifiers of araojs 0.5 and older, renamed or gone, none of them warning on 
 `StatCard`, a `Callout`, a table, a block `.elevated`): on a `Stat` it draws nothing and the layout
 lint says so, put it on its `StatCard`; `--ar-stat-rule-color` does nothing. `table.highlight-3`
 is `th.highlight` on that column's header, in the thead. A kicker is a line by default:
-`p.kicker.line` is `p.kicker` (`.line` does nothing; `kicker-plain` for none). The classes
-`card` and `badge` are gone: a card is the `Card` component (`.card.accent` is
-`Card(tone="accent")`, `.card.outlined` `Card(look="outlined")`, `.card.flat` a `Card` with no
-tone), a badge the `Badge` component (`span.badge.success.solid.dot` is
-`Badge(tone="success" look="solid" dot)`; `.pin` is `pin`, and `pin-start pin-top` is
-`pin="top-start"`, and so on); their modifiers stay classes (`Card.rule-start`); a pinned badge
-is no longer only first in a card: anywhere in a surface. The tokens `--ar-card-accent-bg` and
-`--ar-card-accent-border` are `--ar-card-tint` and `--ar-card-tone-border`, for every tone. `--ar-elevation` is the shadow itself now: `off` is `none`, and a theme's
+`p.kicker.line` is `p.kicker` (`.line` does nothing; `kicker-plain` for none). `--ar-elevation` is the shadow itself now: `off` is `none`, and a theme's
 `--ar-elevated-shadow` is its `--ar-elevation` (`on` is no value: drop it). Tables are raised now,
 as cards are: `--ar-table-elevation: none` lays them flat.
 
@@ -282,9 +275,9 @@ as cards are: `--ar-table-elevation: none` lays them flat.
 | `[arao] v-step outside a Slide` / `Notes outside a Slide` | directive or notes outside any `Slide` | move it inside the slide |
 | `[arao] Agenda's current="…" names no section …` | `current` is no section's place (1 to their count) nor any section's title | a place in range, or the title as the jump menu (`g`) shows it |
 | `[arao] Stat "…": its delta "…" has no sign, and its trend is up …` (or `… says up and its trend down …`, `… says up and its trend flat …`) | `trend` given, and the delta does not say the same: its mark alone (decorative, no text) would show it, or contradict it | write the sign in `delta` (`+12 pts`, `−3`; none, or `±`, for `flat`), or drop `trend` (the sign is the trend) |
-| `[arao] Stat "…": trend="…" is none of up, down, flat, none` (or `good="…" is none of up, down, none`, `place="…" is none of below, top-end, bottom-end`) | a value the prop does not take | `trend`: `up`, `down`, `flat`, `none`; `good`: `up`, `down`, `none`; `place`: `below`, `top-end`, `bottom-end` |
+| `[arao] Stat "…": trend="…" is none of up, down, flat, none` (or `good="…" is none of up, down, none`) | a value the prop does not take | `trend`: `up`, `down`, `flat`, `none`; `good`: `up`, `down`, `none` |
 | `[arao] Stat "…": .elevated on a Stat raises nothing …` | a box asked of a Stat, which draws none | `StatCard(…)` (a card with the Stat in it, raised as every card), or a `Card` around the Stat |
-| `[arao] Card tone="…" is none of …` (or `look="…"`; `Badge tone="…"`, `look="…"`, `pin="…"`) | a value the prop does not take (an old class name as a value: `look="flat"`) | `tone`: `neutral`, `accent`, `info`, `success`, `warning`, `danger`; a card's `look`: `soft`, `outlined`; a badge's: `soft`, `solid`, `outlined`; `pin`: alone, or `top-start`, `top`, `top-end`, `bottom-start`, `bottom`, `bottom-end` |
+| `[arao] Card tone="…" is none of …` (or `look="…"`; `Badge tone="…"`, `look="…"`, `pin="…"`) | a value the prop does not take | `tone`: `neutral`, `accent`, `info`, `success`, `warning`, `danger`; a card's `look`: `soft`, `outlined`; a badge's: `soft`, `solid`, `outlined`; `pin`: alone, or `top-start`, `top`, `top-end`, `bottom-start`, `bottom`, `bottom-end` |
 | `[arao] Callout type="…" is none of note, tip, important, warning, caution` | a type the component does not know (`info`, or `key` and `danger`, the names of araojs 0.5 and older): it draws a note | `note`, `tip`, `important` (was `key`), `warning` or `caution` (was `danger`) |
 | `[arao] layout: …` | it fits, but wraps or misaligns: a title on 3+ lines, an element marked `data-ar-nowrap` on more lines, a line that fits by a few px (fragile), cards side by side that do not line up; or a rule class on what is no surface (`Stat.rule-top`, a plain `div.rule`), which draws nothing | fix the slide, or mark what is meant `data-ar-wrap-ok`: [verify.md](verify.md#layout-warnings) |
 | `[arao] Deck themes: no theme …` | theme name no source gives | fix the name or add its source |

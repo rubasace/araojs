@@ -44,12 +44,18 @@
 //   - pin: a pinned Badge (ar-badge-pin: components/Badge.vue) that is not on the edge of its
 //     surface, the nearest element around it that names itself one (--_ar-surface, set on itself
 //     by a Card, a Callout, a table, a block .elevated makes one: never inherited): with no
-//     surface around it, it is not pinned (drawn where it is written); with a box positioned
-//     itself between it and its surface (a ruled table's rows, which draw the rule; a list of
-//     pros' items; the deck's own position: relative), it is pinned to that box, its containing
-//     block (offsetParent), not to the surface; on a table's edge on its caption's side (its
-//     middle in that half of the table's box, the caption's side its caption-side), it is on the
-//     caption's edge, not on its rows': a table's box holds its caption.
+//     surface around it, it is not pinned (drawn where it is written); with a box between it and
+//     its surface that is the containing block of what is fixed in it (transformed, filtered,
+//     contained, a size container: a Snippet; the badge is fixed, and its surface such a box:
+//     Badge.vue), with a surface that is not one (a translate: none of the deck's), or not fixed
+//     (a position of the deck's on it), it is placed against another box, not on the surface's
+//     edge (the box found by walking up from it, as the browser does: a fixed element's
+//     offsetParent is null in the standard, that box in Chromium alone); on a surface whose
+//     overflow is not visible (a class of the deck's that clips or scrolls: the pin's own makes it
+//     visible, under any class of the deck's), it is cut by the surface's edge; on a table's edge
+//     on its caption's side (its middle in that half of the table's box, the caption's side its
+//     caption-side), it is on the caption's edge, not on its rows': a table's box holds its
+//     caption.
 // Not checked: what an element marked data-ar-wrap-ok holds, or is (the element, or any element
 // around it: on a slide, the whole slide; on the deck, every slide). The lint is read by eye: a
 // finding is a slide to look at, then fix or mark as meant.
@@ -305,8 +311,20 @@ function surfaceOf(el: Element): Element | null {
   return null
 }
 
+// whether an element is the containing block of what is fixed in it (CSS: a transform of any
+// kind, a filter, a perspective, layout or paint containment, a size container, what will-change
+// names of those), so of a pinned Badge in it
+const HOLDS_FIXED_CHANGE = /transform|translate|rotate|scale|perspective|filter|contain/
+function holdsFixed(cs: CSSStyleDeclaration): boolean {
+  return cs.transform !== 'none' || cs.translate !== 'none' || cs.rotate !== 'none' || cs.scale !== 'none'
+    || cs.perspective !== 'none' || cs.filter !== 'none' || cs.backdropFilter !== 'none'
+    || cs.transformStyle === 'preserve-3d'
+    || /layout|paint|strict|content/.test(cs.contain) || (cs.containerType || 'normal') !== 'normal'
+    || cs.contentVisibility === 'auto' || HOLDS_FIXED_CHANGE.test(cs.willChange)
+}
+
 // a pinned Badge not on its surface's edge: no surface around it, another box its containing
-// block, or a table's edge on its caption's side
+// block, a surface that clips it, or a table's edge on its caption's side
 function checkPin(el: Element, cs: CSSStyleDeclaration, w: Walk) {
   if (!el.classList.contains('ar-badge-pin')) return
   const surface = surfaceOf(el)
@@ -314,9 +332,25 @@ function checkPin(el: Element, cs: CSSStyleDeclaration, w: Walk) {
     w.found.push({ kind: 'pin', box: what(el, w), text: 'is pinned, but in no surface (a Card, a StatCard, a Callout, a table, a block .elevated makes one): it is drawn where it is written (write it in the surface it belongs to)' })
     return
   }
-  const box = cs.position === 'absolute' ? (el as HTMLElement).offsetParent : null
+  if (cs.position !== 'fixed') {
+    w.found.push({ kind: 'pin', box: what(el, w), text: `is pinned, but a position of the deck's or the theme's on it (${cs.position}) takes it off its surface's edge (drop that position)` })
+    return
+  }
+  // the box it is placed against: the first around it, up to its surface, that holds what is fixed
+  let box: Element | null = null
+  for (let e = el.parentElement; e; e = e.parentElement) {
+    if (holdsFixed(getComputedStyle(e))) { box = e; break }
+    if (e === surface) break
+  }
   if (box !== surface) {
-    w.found.push({ kind: 'pin', box: what(el, w), text: `is pinned, but to ${box ? `a ${named(box)}` : 'no box'}, positioned between it and its surface (a ${named(surface)}), not to that surface's edge (a ruled table's rows, a list of pros' items or a position of the deck's own are positioned: write it outside them, or drop their position)` })
+    w.found.push({ kind: 'pin', box: what(el, w), text: box
+      ? `is pinned, but to a ${named(box)} between it and its surface (a ${named(surface)}), not to that surface's edge: a box transformed, filtered or contained (a Snippet is: a size container) is the one a pin is placed against (write it outside that box)`
+      : `is pinned, but its surface (a ${named(surface)}) is not the box it is placed against: a translate: none of the deck's or the theme's on it undoes the translate that makes it one (drop it, or use another value)` })
+    return
+  }
+  const scs = getComputedStyle(surface)
+  if (scs.overflowX !== 'visible' || scs.overflowY !== 'visible') {
+    w.found.push({ kind: 'pin', box: what(el, w), text: `is pinned on a ${named(surface)} that clips what overflows it (overflow: ${scs.overflowX} ${scs.overflowY}, a rule of the deck's or the theme's: a pin makes its surface's overflow visible, under any class of the deck's), so the half of the badge outside its edge is cut (drop that overflow, or the pin)` })
     return
   }
   const caption = surface instanceof HTMLTableElement ? surface.caption : null

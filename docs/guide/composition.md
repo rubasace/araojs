@@ -93,8 +93,7 @@ Deck
   Stats side by side keep it level, and one without a delta leaves the row empty, so their
   figures and labels still line up. `--ar-stat-delta-place` moves it to another fixed place,
   `top-end` (above the figure, at its end) or `bottom-end` (at the foot, at its end), for every
-  Stat where it is set (a theme, a slide, the columns around them); `place="top-end"` on one Stat
-  sets it for that one. Stats of one row may each have their own: their figures, labels and
+  Stat where it is set (a theme, a slide, the columns around them, or one Stat's `style`). Stats of one row may each have their own: their figures, labels and
   captions still line up, each delta where its place says. `--ar-stat-delta-size` makes it larger
   or smaller than the label (`1.2`).
 - A Stat never draws a box, nor a rule: the figure on the slide; on a card, a `StatCard`
@@ -186,8 +185,7 @@ makes one. Cards and badges are components, `Card` and `Badge` ([Cards and badge
   Pygments' `.highlight` around code pasted as HTML) gets their style there too. An accepted
   trade-off, for names an author can type and an agent can guess; outside the slides (the
   presenter view, the list of decks) nothing is touched. A card and a badge are
-  components, their classes Arao's own (`ar-card`, `ar-badge`): Bootstrap's and daisyUI's
-  `.card` and `.badge` are not Arao's.
+  components, `Card` and `Badge`, never a class written by hand.
 
 ## Cards and badges
 
@@ -292,7 +290,7 @@ StatCard(value="98.6%" label="Uptime")
   for it: nest them.
 - A card's or a badge's tone is not text in that colour, as `.accent` is on any other element: a
   card keeps its text's colour (its heading takes the tone), a badge's words are in its tone on a
-  tint of it, or, solid, on it in the tone's on-colour (the accent's, `--ar-accent-fg`).
+  tint of it, or, solid, on it in black or white, whichever reads better on it.
 - A badge's tone and its dot are colour: its words say what it is (Shipped, At risk).
 - A badge is a word or two on one line: one that wraps (too long for its cell or its card) gets a
   layout warning, as an element marked `data-ar-nowrap` does ([When it fits, but wraps or
@@ -317,11 +315,14 @@ StatCard(value="98.6%" label="Uptime")
   (`Card(style="--ar-elevation: none")`). `--ar-card-elevation` is the cards' own (a shadow, or
   `none`), over `--ar-elevation`: a theme that sets it keeps its cards raised where
   `--ar-elevation: none` is set, so set the card's token there too.
-- A pinned badge is placed against its surface, which is positioned: a box positioned between
-  them (a ruled table's rows, a `.pros` list's items, a `position: relative` of the deck's) takes
-  it instead, a badge pinned outside any surface is drawn where it is written, and a table's
-  caption is part of its box (a pin on the caption's side sits on the caption); the layout lint
-  says each ([Badge](../reference/components.md#badge)).
+- A pinned badge is placed against its surface, whatever is positioned between them (a ruled
+  table's rows, a `.pros` list's items, a `Timeline`'s or a `Process`'s, a `position` of the
+  deck's); a box between them that is transformed, filtered or contained (a `Snippet`) takes it
+  instead, a badge pinned outside any surface is drawn where it is written, a surface's own
+  overflow of the deck's (a class that clips or scrolls) cuts it, and a table's caption is part of
+  its box (a pin on the caption's side sits on the caption); the layout lint says each
+  ([Badge](../reference/components.md#badge)). A pin makes its surface's overflow visible: what
+  spills out of that surface shows.
 - Both are text and boxes, nothing drawn: a screen reader reads a badge as written, the PDF's text
   has it, and in a heading it is part of the heading (so of the slide's name in the jump menu,
   `Release 2.0 New`).

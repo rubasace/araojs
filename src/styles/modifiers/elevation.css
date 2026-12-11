@@ -61,13 +61,12 @@
 /* A surface names itself one, on itself: --_ar-surface (not inherited: only the surface has it),
    which the layout lint reads (core/lint.ts: the surface a pinned Badge belongs to). A Card, a
    Callout and a table set it in their own CSS (Card.vue, Callout.vue, utilities.css: Tables); a
-   block .elevated makes a surface sets it here, and is positioned, as each surface is: the box a
-   rule is drawn in and a pinned Badge is placed in (Badge.vue), its content's start and end its
-   own edges (--_ar-pin-inset: none; its padding is its own, unknown). Not a list item, a cell, a
+   block .elevated makes a surface sets it here: a pinned Badge in it sits on its edge (Badge.vue),
+   its content's start and end its own edges (--_ar-pin-inset: none; its padding is its own,
+   unknown), and a rule draws on it (rule.css, which positions it). Not a list item, a cell, a
    Stat, a Snippet, a kicker or a badge, which .elevated raises and no more. Zero specificity: any
    rule of the deck's wins */
 @property --_ar-surface { syntax: '*'; inherits: false; }
 :where(.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) {
   --_ar-surface: block; --_ar-pin-inset: 0px;
-  position: relative;
 }

@@ -98,15 +98,28 @@
    12 %, so that a muted kicker is on a muted pill, and one in a section's header on a tint of the
    section's text), round (the pill step), as wide as its words (a block as wide as its content,
    so that its gap under it still applies), never wider than its container. Its words in its
-   middle whatever the font, as a badge's (Badge.vue): its line trimmed to its
-   capitals' height (text-box), the padding the same above and below; a browser without text-box
-   gets a line as tall as its capitals. Twice: for the class, and for the theme's look */
+   middle whatever the font, as a badge's (Badge.vue): its line trimmed (text-box) to the height
+   of its short letters (the x-height), from their top to the baseline, so the padding, the same
+   above and below, is all there is around them (within a pixel of each other on average:
+   scripts/smoke.mjs checks it); in capitals, to their height instead. In capitals: its case
+   (--_ar-kicker-case: --ar-kicker-case, else the label's, uppercase unless a theme says) read on
+   its parent (a style query, as its look), or .upper on it; words typed in capitals in a kicker
+   whose case is none are centred as short letters (a class has no script to read its words).
+   The edge, ex or cap, and its height (--_ar-kicker-edge, -band: two private tokens). A browser
+   without text-box gets a line as tall as the band (the ex or the cap unit, its own rule), its
+   words where the font's own room puts them in it. Twice: for the class, and for the theme's
+   look */
+.ar-slide .kicker { --_ar-kicker-edge: ex; --_ar-kicker-band: 1ex; }
+.ar-slide .kicker.upper { --_ar-kicker-edge: cap; --_ar-kicker-band: 1cap; }
+@container style(--_ar-kicker-case: uppercase) {
+  .ar-slide .kicker { --_ar-kicker-edge: cap; --_ar-kicker-band: 1cap; }
+}
 .ar-slide .kicker.kicker-pill {
   width: fit-content; max-width: 100%; box-sizing: border-box;
   padding: var(--ar-kicker-pill-pad);
   border-radius: var(--_ar-kicker-pill-radius);
   background: var(--_ar-kicker-pill-tint);
-  line-height: .7; line-height: 1cap;
+  line-height: 1; text-box: trim-both var(--_ar-kicker-edge) alphabetic;
 }
 @container style(--ar-kicker-look: pill) {
   .ar-slide .kicker:not(.kicker-line, .kicker-plain) {
@@ -114,13 +127,13 @@
     padding: var(--ar-kicker-pill-pad);
     border-radius: var(--_ar-kicker-pill-radius);
     background: var(--_ar-kicker-pill-tint);
-    line-height: .7; line-height: 1cap;
+    line-height: 1; text-box: trim-both var(--_ar-kicker-edge) alphabetic;
   }
 }
-@supports (text-box: trim-both cap alphabetic) {
-  .ar-slide .kicker.kicker-pill { line-height: 1; text-box: trim-both cap alphabetic; }
+@supports not (text-box: trim-both ex alphabetic) {
+  .ar-slide .kicker.kicker-pill { line-height: var(--_ar-kicker-band); }
   @container style(--ar-kicker-look: pill) {
-    .ar-slide .kicker:not(.kicker-line, .kicker-plain) { line-height: 1; text-box: trim-both cap alphabetic; }
+    .ar-slide .kicker:not(.kicker-line, .kicker-plain) { line-height: var(--_ar-kicker-band); }
   }
 }
 /* where its words would be: a box as wide as its words sits at the start of its line, so the

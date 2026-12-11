@@ -1,13 +1,13 @@
 <!-- A key figure on a card: a Card with a Stat in it, in one tag. It takes a Stat's props (value,
-     unit, label, delta, trend, good, place) and its default slot (the caption), which it passes to
+     unit, label, delta, trend, good) and its default slot (the caption), which it passes to
      the Stat, and a Card's (tone, look), which it passes to the Card; its classes and its style
      are the card's (its root is the Card), so every modifier of a card is written on it as on any
      card: rule, rule-top (or another side: styles/modifiers/rule.css), elevated; it is a surface,
      raised as every card is (--ar-card-elevation: styles/modifiers/elevation.css), and a token in
-     its style reaches the Stat (style="--ar-stat-delta-place: top-end", as place="top-end"). A
+     its style reaches the Stat (style="--ar-stat-delta-place: top-end"). A
      Stat takes no rule: a rule on a key figure is its StatCard's.
        StatCard(value="€1.2M" label="Saved this year" delta="+18%") Finance, Q3 report
-       StatCard.rule-start(value="64" unit="%" label="Gross margin" place="top-end" tone="accent")
+       StatCard.rule-start(value="64" unit="%" label="Gross margin" tone="accent" style="--ar-stat-delta-place: top-end")
        StatCard(value="98.6%" label="Uptime")
          Badge(tone="success" pin) Live
      It has no slot of its own for anything else: a pinned Badge written in its default slot (the

@@ -117,12 +117,13 @@ finding means:
   list item, a cell or a badge, even `.elevated`). Put it on the
   surface around it (a card, a `StatCard`, a `Callout`, a table, an `.elevated` block): a
   `Stat`'s on its `StatCard`;
-- `a span.ar-badge … is pinned, but in no surface …`, `… is pinned, but to a tbody, positioned
-  between it and its surface …`, `… is pinned to the bottom edge of a table with its caption on
-  that side …`: a `Badge(pin)` that is not on its surface's edge. Write it inside the surface it
-  belongs to (a `Card`, a `StatCard`, a `Callout`, a table, an `.elevated` block), outside a box
-  positioned in it (a ruled table's rows, a `.pros` list's items, a `position: relative` of the
-  deck's), or pin it to the edge away from a table's caption.
+- `a span.ar-badge … is pinned, but in no surface …`, `… is pinned, but to a div between it and
+  its surface …`, `… is pinned on a div.ar-card that clips what overflows it …`, `… is pinned to
+  the bottom edge of a table with its caption on that side …`: a `Badge(pin)` that is not on its
+  surface's edge. Write it inside the surface it belongs to (a `Card`, a `StatCard`, a `Callout`,
+  a table, an `.elevated` block), outside a box in it that is transformed, filtered or contained
+  (a `Snippet`), drop the overflow of the deck's on its surface, or pin it to the edge away from a
+  table's caption.
 
 For each: fix the slide, or, when the wrap or the difference is what you want, mark it as meant
 with `data-ar-wrap-ok` on the element (or on the slide, for all of it). Do not mark warnings away

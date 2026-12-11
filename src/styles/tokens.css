@@ -53,8 +53,7 @@
   --ar-muted: #5b6b7b;               /* secondary text: .muted, the slide number, the footer */
   --ar-accent: #2a7de1;              /* h2, cover bar, section background (layouts/), progress,
                                         highlights; the accent tone of the palette (below) */
-  --ar-accent-fg: #fff;              /* text on the accent, the accent tone's on-colour: a solid
-                                        accent Badge's words, a process's numbers, compare's
+  --ar-accent-fg: #fff;              /* text on the accent: a process's numbers, compare's
                                         marker, a section's text (layouts/section.css) */
   --ar-on-image: #fff;               /* text over a picture (overlay slides, layouts/overlay.css) */
   --ar-scrim: #000;                  /* the shade laid over a picture to keep the text on it legible
@@ -83,11 +82,11 @@
      delta, a table's marks, pros and cons are drawn in). Each tone has a colour (its text, its
      icon, its mark, a solid fill, a toned card's edge), a tint (a soft background: the fill of a
      soft badge, of a Callout, of a toned card) and an on-colour (text on the colour itself: a solid
-     badge's words). A theme sets the palette once; each component's own tokens (--ar-stat-good,
-     --ar-callout-tip-color, --ar-card-tint, --ar-table-yes…) default to it, for a tweak of one
-     component alone.
+     badge's words, black or white, whichever reads better on it). A theme sets the palette once;
+     each component's own tokens (--ar-stat-good, --ar-callout-tip-color, --ar-card-tint,
+     --ar-table-yes…) default to it, for a tweak of one component alone.
        neutral  a label with no meaning of its own, a change that is neither good nor bad
-       accent   the theme's accent: what stands out (--ar-accent, --ar-accent-fg: above)
+       accent   the theme's accent: what stands out (--ar-accent: above)
        info     something to know (a note)
        success  good news, done, a gain
        warning  a caution, a risk, in part
@@ -101,6 +100,14 @@
   --ar-warning-color: color-mix(in oklab, #b86e00 68%, currentColor);  /* an amber */
   --ar-danger-color: color-mix(in oklab, #c0282d 68%, currentColor);   /* a red */
   /* --ar-neutral-color, --ar-<tone>-tint, --ar-<tone>-on-color: below */
+  /* the on-colour of whatever colour it is drawn on: black or white, whichever has the higher
+     contrast with the colour of the element it is used on (currentColor, worked out where it is
+     used: a solid badge's fill), by WCAG's relative luminance (its channels in linear sRGB: under
+     .1791 white wins, from there black). Opaque. No var() in it: declared once, here */
+  --_ar-on-auto: color(from currentColor srgb-linear
+    clamp(0, (.1791 - (.2126 * r + .7152 * g + .0722 * b)) * 1000000, 1)
+    clamp(0, (.1791 - (.2126 * r + .7152 * g + .0722 * b)) * 1000000, 1)
+    clamp(0, (.1791 - (.2126 * r + .7152 * g + .0722 * b)) * 1000000, 1) / 1);
 
   /* ---- labels: small text set apart above or over something (a kicker, a table's header, a
      badge, compare's h4). Each of those has its own tokens, which default to these (below), but
@@ -148,7 +155,8 @@
   --ar-kicker-line-width: 1.6em;     /* the line's rule: its length (em: the kicker's size) */
   --ar-kicker-line-color: currentColor; /* the line's rule: its text's colour */
   --ar-kicker-pill-pad: .4em .7em;   /* the pill's padding around its words, from the top of their
-                                        capitals to their baseline, as a badge's (em: of its text) */
+                                        short letters (in capitals, of their capitals) to their
+                                        baseline, as a badge's (em: of its text) */
   /* --ar-kicker-size, --ar-kicker-case, --ar-kicker-tracking, --ar-kicker-weight: below (the
      label's); --ar-kicker-color: below (the accent); --ar-kicker-pill-tint,
      --ar-kicker-pill-radius: below */
@@ -229,8 +237,17 @@
                                         top-end (above the figure, at the end), bottom-end (at the
                                         foot, at the end). Each a row of its own, kept by Stats
                                         side by side; any other word, or a browser without
-                                        container style queries, below. On one Stat: its place
-                                        prop, or this token in its style */
+                                        container style queries, below. On one Stat: this token
+                                        in its style */
+  /* the trend's mark before a delta's words, a CSS image each (url(), a data: URI): its shape
+     only, its alpha, drawn in the delta's colour, as large as fits a box as tall as the delta's
+     capitals and a little wider, in its middle. Decorative: the delta's sign is what is read */
+  --ar-stat-icon-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 106 100'%3E%3Cpath d='M53 0 106 100H0z'/%3E%3C/svg%3E");
+                                     /* a triangle up */
+  --ar-stat-icon-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 106 100'%3E%3Cpath d='M0 0h106L53 100z'/%3E%3C/svg%3E");
+                                     /* a triangle down */
+  --ar-stat-icon-flat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 106 100'%3E%3Cpath d='M0 36h106v28H0z'/%3E%3C/svg%3E");
+                                     /* a bar */
   --ar-stat-card-pad: .75em;         /* StatCard's padding (its card's --ar-card-pad), narrower
                                         than a card's: a figure in a third of the row fits (em: of
                                         its text) */
@@ -290,7 +307,8 @@
                                      /* an outlined card's edge with no tone, a CSS border */
   /* --ar-card-radius, --ar-card-accent, --ar-card-tint, --ar-card-tone-border: below */
   --ar-badge-pad: .4em .7em;         /* its padding around its words, from the top of their
-                                        capitals to their baseline: the same above and below
+                                        short letters (the x-height; in capitals, of their
+                                        capitals) to their baseline: the same above and below
                                         keeps them in the middle (em: of its own text) */
   --ar-badge-case: none;             /* its words as written (a text-transform: uppercase for
                                         capitals) */
@@ -403,17 +421,6 @@
   --_ar-root-accent-fg: var(--ar-accent-fg);
 }
 
-/* the page's colours, its background and its text, as the theme has them (the root's, outside
-   every theme): resolved on the element that wears the theme (or shows one apart) and inherited
-   from there, so that what changes --ar-bg or --ar-fg inside it (a rule for a layout, a slide's
-   style, a block's) does not reach them. The palette's on-colours default to the page's
-   background (below), and a solid Badge is drawn in them: its tone as on the page, its words in
-   that background (Badge.vue), the same on a section as on any slide */
-:where(:root, [data-theme], [data-ar-theme-root]) {
-  --_ar-page-bg: var(--ar-bg);
-  --_ar-page-fg: var(--ar-fg);
-}
-
 /* an element that shows a theme apart from the one around it (a theme's swatch): the root's
    colours, under its own [data-theme] rule (any theme rule wins over this one) */
 :where([data-ar-theme-root]) {
@@ -447,22 +454,21 @@
 :where(*) {
   /* the tones (above, at the root): neutral's colour, --ar-muted; each tone's tint, its colour
      at 12 % over transparent (a soft background, translucent: it takes the colour of what is under
-     it too); each tone's on-colour, the page's background as the theme has it (--_ar-page-bg, above: not
-     --ar-bg where it is drawn, which a section or a slide's style may change), but the accent's,
-     which is --ar-accent-fg (at the root). A colour mixed with the text colour (the status defaults) is
-     worked out where it is drawn, its tint too */
+     it too); each tone's on-colour, black or white by contrast with the colour it is drawn on
+     (--_ar-on-auto, at the root), never the background around it. A colour mixed with the text
+     colour (the status defaults) is worked out where it is drawn, its tint too */
   --_ar-neutral-color: var(--ar-neutral-color, var(--ar-muted));
   --_ar-neutral-tint: var(--ar-neutral-tint, color-mix(in srgb, var(--_ar-neutral-color) 12%, transparent));
-  --_ar-neutral-on-color: var(--ar-neutral-on-color, var(--_ar-page-bg));
+  --_ar-neutral-on-color: var(--ar-neutral-on-color, var(--_ar-on-auto));
   --_ar-accent-tint: var(--ar-accent-tint, color-mix(in srgb, var(--ar-accent) 12%, transparent));
   --_ar-info-tint: var(--ar-info-tint, color-mix(in srgb, var(--ar-info-color) 12%, transparent));
-  --_ar-info-on-color: var(--ar-info-on-color, var(--_ar-page-bg));
+  --_ar-info-on-color: var(--ar-info-on-color, var(--_ar-on-auto));
   --_ar-success-tint: var(--ar-success-tint, color-mix(in srgb, var(--ar-success-color) 12%, transparent));
-  --_ar-success-on-color: var(--ar-success-on-color, var(--_ar-page-bg));
+  --_ar-success-on-color: var(--ar-success-on-color, var(--_ar-on-auto));
   --_ar-warning-tint: var(--ar-warning-tint, color-mix(in srgb, var(--ar-warning-color) 12%, transparent));
-  --_ar-warning-on-color: var(--ar-warning-on-color, var(--_ar-page-bg));
+  --_ar-warning-on-color: var(--ar-warning-on-color, var(--_ar-on-auto));
   --_ar-danger-tint: var(--ar-danger-tint, color-mix(in srgb, var(--ar-danger-color) 12%, transparent));
-  --_ar-danger-on-color: var(--ar-danger-on-color, var(--_ar-page-bg));
+  --_ar-danger-on-color: var(--ar-danger-on-color, var(--_ar-on-auto));
   /* labels (above): their colour, the muted text colour */
   --_ar-label-color: var(--ar-label-color, var(--ar-muted));
   --_ar-footer-color: var(--ar-footer-color, var(--ar-muted));

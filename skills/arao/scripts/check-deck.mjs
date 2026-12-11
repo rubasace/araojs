@@ -254,9 +254,8 @@ const { removed, agendaHooks } = await page.evaluate((agendaGone) => {
 // components (Vue warns once and renders an element of that name, cols, rows, grid, center, that
 // lays nothing out), and the class small is text-sm. A slide's columns are its layout (split,
 // grid); inside a block, the utility classes (src/styles/utilities.css: npx arao layouts). Gone
-// later, the modifiers' classes rule-left, rule-right, table.highlight-1 … 6 and kicker.line, and
-// the classes card and badge (with their variants: card.flat, badge.pin…), each with what
-// replaces it.
+// later, the modifiers' classes rule-left, rule-right, table.highlight-1 … 6 and kicker.line,
+// each with what replaces it.
 // cols, rows and grid are no HTML elements: found, they are the removed components, and fail the
 // check. A center element may be HTML's own old <center>, and a class small (or one of the
 // modifiers') the deck's own: those are warnings, which do not fail it. So are the timeline and
@@ -273,8 +272,6 @@ const { gone, maybeGone } = await page.evaluate(() => {
     '.small': 'the class small: the removed one? (now text-sm)',
     ':is(.rule-left, .rule-right)': 'the class rule-left or rule-right: the removed ones? (now rule-start, rule-end; a rule is drawn on a surface: a card, a StatCard, a Callout, a table, a block .elevated)',
     'table:is(.highlight-1, .highlight-2, .highlight-3, .highlight-4, .highlight-5, .highlight-6)': 'table.highlight-1 … highlight-6: the removed column highlight? (now th.highlight on the column\'s header, in the thead)',
-    '.card': 'the class card: the removed one? (now the Card component: Card, Card(tone="accent"), Card(look="outlined"); a card.flat is a Card with no tone; a rule or a shadow is a class on it, Card.rule-start, Card.elevated)',
-    '.badge': 'the class badge: the removed one? (now the Badge component: Badge(tone="success"), look="solid" or "outlined", dot; badge.pin is Badge(pin), pin-start pin-top is pin="top-start", and so on)',
     '.kicker.line': 'the class line on a kicker: the removed one? (a kicker is a line by default: p.kicker; kicker-pill and kicker-plain its other looks)',
     ':is(ol, ul).timeline': 'ol.timeline or ul.timeline: the removed class? (now: Timeline, a TimelineItem(label="…") per li, its leading strong the label; .horizontal is direction="horizontal", li.current the Timeline\'s current="n" or v-step on the items)',
     ':is(ol, ul).process': 'ol.process or ul.process: the removed class? (now: Process, a ProcessStep(title="…") per li, its leading strong the title; li.current is the Process\'s current="n", or v-step on the steps)',

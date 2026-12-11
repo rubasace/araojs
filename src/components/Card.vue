@@ -30,10 +30,9 @@
      styles/modifiers/rule.css), elevated. A Badge with pin anywhere in it, its nearest surface,
      sits on its edge (Badge.vue). Its classes and its style are its root's (a div), so a placement
      class on it (row, stack, center, grow) and a token in its style (style="--ar-card-pad: .6em")
-     are the card's. Its parts, hooks for a theme's or a deck's CSS:
-       ar-card                  the box
-       ar-card-<look>           ar-card-soft, ar-card-outlined
-       ar-card-<tone>           ar-card-accent, ar-card-success…, when it has one
+     are the card's. It exists as the component: its classes (ar-card, ar-card-<look>,
+     ar-card-<tone>) are its own rendering, not written by hand, and not documented; a theme or a
+     deck changes its look through its tokens.
      In development it warns about a tone or a look it does not know (and draws none, soft). -->
 <template>
   <div :class="['ar-card', `ar-card-${shape}`, hue && ['ar-card-toned', `ar-card-${hue}`]]"><slot /></div>

@@ -38,8 +38,8 @@ start from one, copy it into `src/themes/` under another name.
    tones, Stat deltas, Callout types, table marks, pros and cons), hues no one mistakes for the
    accent (a green accent: a lime success; a red one: a wine danger), each at 4.5:1 on `--ar-bg`.
    Each tone has a tint (`--ar-<tone>-tint`, 12 % by default) and an on-colour
-   (`--ar-<tone>-on-color`, the theme's `--ar-bg`; the accent's is `--ar-accent-fg`): a solid
-   badge is drawn in them as on the page, on a section too. The neutral tone is
+   (`--ar-<tone>-on-color`: black or white by contrast with the tone, worked out from it; the
+   accent's too): a solid badge's words, on a section too. The neutral tone is
    `--ar-muted`. Labels (table head, compare's `h4`, kicker, badge): `--ar-label-size`, `-case`,
    `-tracking`, `-weight`, `-color` (the muted colour; a kicker is in the accent, a badge in its
    tone, its words as written: `--ar-badge-case`).
@@ -47,7 +47,8 @@ start from one, copy it into `src/themes/` under another name.
    `-head-color`, `-stripe`, `-head-case`, `-head-tracking`, `-border`), cards (`--ar-card-bg`,
    `-border`, `-accent`), badges (`--ar-badge-tint`, `--ar-badge-pin-x` / `-y`), `Stat`
    (`--ar-stat-value-color`, `-label-color`, `--ar-stat-good` / `-bad` / `-neutral`,
-   `--ar-stat-delta-place`, `--ar-stat-delta-size`), `Callout` (`--ar-callout-note-color` /
+   `--ar-stat-delta-place`, `--ar-stat-delta-size`, the trend's marks `--ar-stat-icon-up` /
+   `-down` / `-flat`, CSS images drawn as a mask in the delta's colour), `Callout` (`--ar-callout-note-color` /
    `-tip-color` / `-important-color` / `-warning-color` / `-caution-color`, each also moving its
    fill, at 12 %; `--ar-callout-tint`), process and timeline (`--ar-process-color`,
    `--ar-process-number-color`, `--ar-process-chevron-shade`, `--ar-process-chevron-gap` (a length),
@@ -72,7 +73,7 @@ start from one, copy it into `src/themes/` under another name.
 
 - `--ar-fg` and `--ar-muted` on the page; the accent as text (titles, kicker): a pale accent on a
   light page fails, so titles go to `--ar-fg`.
-- `--ar-accent-fg` on `--ar-accent`: a section's text, a solid accent badge's, a process's
+- `--ar-accent-fg` on `--ar-accent`: a section's text, a process's
   numbers (`--ar-process-number-color`), compare's marker (`--ar-layout-compare-accent-fg`), all
   from it. A light accent wants dark text there (`aurora`'s is its night).
 - The palette: each status colour on `--ar-bg` and on its own tint.

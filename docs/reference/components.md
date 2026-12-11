@@ -417,8 +417,7 @@ Slide(layout="split")
   name from elsewhere (`.row`, `.stack` of Bootstrap or daisyUI, Tailwind's `text-*`, Pygments'
   `.highlight` around code pasted as HTML) gets their style there too. An accepted trade-off;
   outside the slides (the presenter view, the list of decks) they touch nothing. A card and a
-  badge are components, their classes Arao's own (`ar-card`, `ar-badge`): Bootstrap's and
-  daisyUI's `.card` and `.badge` are no Arao classes.
+  badge are components, `Card` and `Badge`, never a class written by hand.
 
 ## Img
 
@@ -619,8 +618,7 @@ half of them), so that the two run alike.
       p.muted Platform lead
 ```
 
-- Its parts, hooks for a theme's or a deck's CSS: `ar-card`, its look `ar-card-soft` or
-  `ar-card-outlined`, and its tone `ar-card-<tone>` when it has one.
+- It exists as the component: written `Card`, never as a class by hand. Its look is its tokens.
 - Its tokens: [Cards and badges](theme-tokens.md#cards-and-badges).
 
 ## Badge
@@ -631,17 +629,20 @@ its default slot, set smaller than the text around it (`--ar-badge-size`: of a h
 heading) and bold, a label's size and weight ([Labels](theme-tokens.md#labels)); as written
 (`--ar-badge-case`), read as written by a screen reader and in the PDF's text, and part of the
 heading it is in. A pill (`--ar-badge-pad`, `--ar-badge-radius`: the pill radius step), its words
-in its middle whatever the font (its line trimmed to their capitals, from their top to the
-baseline, the same padding over and under them; a descender hangs into the padding, and a word of
-short letters alone, no capital, figure or tall letter in it (new, sale), sits a little low: the
-room over it is the capitals'; in a browser without CSS `text-box`, near the middle, where the
-font puts it); flat: one fill, no gradient, no shadow. `.muted` on it makes it quieter (a solid
-one, a pill of the muted colour), `.upper` sets it in capitals.
+in its middle whatever the font: its line trimmed to its short letters (the x-height: a, e, n, s),
+from their top to the baseline, the same padding over and under them, so a word of short letters
+(new, sale) is in the middle, and a capital or a tall letter rises into the padding above, a
+descender hangs into the one below; in capitals (its words as drawn have no small letter: `NEW`,
+`42`, `.upper`, `--ar-badge-case: uppercase`), trimmed to the capitals instead, so they are in
+the middle, the pill a little taller (the `Badge` reads its words and says so on itself,
+`data-ar-case="upper"`, again when they change); in a browser without CSS `text-box`, near the
+middle, where the font puts them; flat: one fill, no gradient, no shadow. `.muted` on it makes it
+quieter (a solid one, a pill of the muted colour), `.upper` sets it in capitals.
 
 | Prop | Type | Default | |
 |---|---|---|---|
 | `tone` | `neutral`, `accent`, `info`, `success`, `warning`, `danger` | `neutral` | what it means, one of the palette's six ([Palette](theme-tokens.md#palette)), its text's colour and its tint's: `--ar-<tone>-color` (the accent's `--ar-accent`; `neutral`'s, the muted text colour) |
-| `look` | `soft`, `solid`, `outlined` | `soft` | soft: its words in its tone, on its tone's tint (`--ar-<tone>-tint`; `--ar-badge-tint` for every tone); solid: on its tone as on the page, its words in the tone's on-colour (`--ar-<tone>-on-color`; the accent's `--ar-accent-fg`), the same on a section as on any slide; outlined: an edge and its words in its tone, no fill |
+| `look` | `soft`, `solid`, `outlined` | `soft` | soft: its words in its tone, on its tone's tint (`--ar-<tone>-tint`; `--ar-badge-tint` for every tone); solid: on its tone, its words black or white, whichever reads better on it (`--ar-<tone>-on-color`), on a section as on any slide; outlined: an edge and its words in its tone, no fill |
 | `dot` | Boolean | `false` | a status dot before its words, in its tone (on a solid one, in its words' colour) |
 | `pin` | Boolean, or `top-start`, `top`, `top-end`, `bottom-start`, `bottom`, `bottom-end` | `false` | on the edge of its surface (below): `pin` alone where the theme says (by default the middle of the top edge), a place where it says |
 
@@ -661,21 +662,31 @@ start or the end, clear of the corners. A bare `pin` is where `--ar-badge-pin-x`
 content start, 1 its end) and `--ar-badge-pin-y` (0 its top edge, 1 its bottom one) say; a place
 given is where it is, whatever they say; `--ar-badge-pin-dx` and `--ar-badge-pin-dy` nudge any (em
 of the badge). A value of your own goes in its `style`, its surface's or a block's around it
-([Theme tokens](theme-tokens.md#cards-and-badges)). `--ar-elevation: none` lays it flat. The
-surface that holds it does not clip (Safari clips a rounded box on both axes where one is asked,
-which would cut the badge's outer half): what is wider in it than it shows past its edge.
+([Theme tokens](theme-tokens.md#cards-and-badges)). `--ar-elevation: none` lays it flat.
 
-How it is placed: each surface is positioned (`position: relative`), so it is the pinned badge's
-containing block, and the badge is placed against it (`position: absolute`). So:
+How it is placed: the surface it is in is the box it is placed against (its containing block),
+whatever is positioned between them: the badge is `position: fixed`, and a surface with a pin in
+it gets `translate: 0`, which moves nothing and makes it the containing block of what is fixed
+in it (a `translate` of the deck's on it, any but `none`, keeps that). So:
 
-- A box positioned itself between the badge and its surface (a ruled table's rows, which draw its
-  rule; a `.pros` list's items; a `position: relative` of the deck's) is its containing block
-  instead: it pins to that box.
+- A ruled table's rows, a `.pros` list's items, a `Timeline`'s items, a `Process`'s steps and a
+  `position: relative` of the deck's, all positioned, do not take it: it stays on its surface's
+  edge.
+- A box between them that is transformed, filtered or contained (a `Snippet` is: a size
+  container) is the containing block of what is fixed in it: it pins to that box instead.
+- A surface with a pin does not clip: its overflow is visible (half of the badge is outside it,
+  and Safari clips a rounded box on both axes where one is asked), over the clip of a column of
+  `.cols` or a side of `split`; what spills out of the surface shows. An overflow of the deck's
+  own on it (a class that clips, or scrolls) wins, and cuts the badge.
+- A surface with a pin is a stacking context (its `translate`): the badge's `z-index` counts
+  inside it.
 - Outside any surface it is not pinned: it is drawn where it is written.
 - A table's box holds its caption: a pin on the edge on its caption's side (the bottom one, for a
   caption under it) sits on the caption, not on the rows.
 
-The layout lint says each of the three (`[arao] layout: … is pinned, but …`).
+The layout lint says when it is in no surface, taken by a box in between, cut by its surface's
+overflow, or on a table's caption (`[arao] layout: … is pinned, but …`, `… is pinned on a …
+that clips …`, `… is pinned to the bottom edge of a table …`).
 
 ```pug
 h2 Release notes #[Badge(tone="accent" look="solid") New]
@@ -693,8 +704,7 @@ h2 Release notes #[Badge(tone="accent" look="solid") New]
 
 - It is no surface: a rule on it draws nothing (the layout lint says so); `.elevated` on it gives
   it a shadow and no more. In a `.kicker` it is drawn at the kicker's size.
-- Its parts, hooks for a theme's or a deck's CSS: `ar-badge`, `ar-badge-<tone>`,
-  `ar-badge-<look>`, `ar-badge-dot`, `ar-badge-pin` and `ar-badge-pin-<place>`.
+- It exists as the component: written `Badge`, never as a class by hand. Its look is its tokens.
 - Its tokens: [Cards and badges](theme-tokens.md#cards-and-badges).
 
 ## Table
@@ -912,7 +922,6 @@ card, [`StatCard`](#statcard). A whole slide that is one figure and a line under
 | `delta` | String or Number | none | how it changed, as written (`"+12%"`, `"−42 ms"`, `"+0.4 pt vs Q2"`): its sign is its trend, and what a screen reader and the PDF's text say. A number is written with its sign (`:delta="12"` shows `+12`, `:delta="-3"` `−3`, `:delta="0"` `0`) |
 | `trend` | `up`, `down`, `flat`, `none` | the delta's sign | which way it went, for its mark: `+` up; `−`, `-` or `–` down; `±` flat; no sign, none. Given, it wins (`trend="flat"` for `"0.0 pt"`; `none` for no mark) |
 | `good` | `up`, `down`, `none` | `up` | which way is better, for its colour: `down` for a latency, a cost, an error rate; `none` for neither (a headcount) |
-| `place` | `below`, `top-end`, `bottom-end` | the token's (`below`) | where the delta is drawn ([below](#where-the-delta-is)). It only sets `--ar-stat-delta-place` on this Stat: the same as `style="--ar-stat-delta-place: top-end"` |
 
 The default slot is the caption: a source, a period, a footnote, small and muted under the rest
 (`Stat(value="€1.2M" label="Revenue") Finance, Q3 report`). It may hold markup (a link, an
@@ -929,7 +938,7 @@ reader, the delta comes right after the value, before the label, wherever it is 
 |---|---|---|
 | the figure | `ar-stat-value` | `--ar-stat-size`, in the figure's colour; its unit `ar-stat-unit`. Marked `data-ar-nowrap`: the layout lint says when it wraps |
 | the label | `ar-stat-label` | in the text colour (`--ar-stat-label-color`) |
-| the delta | `ar-stat-delta` | a [`Badge`](#badge), soft, of the tone its colour says (good `success`, bad `danger`, neutral `neutral`) in the Stat's own colours (`--ar-stat-good`, `-bad`, `-neutral`), at the label's size (times `--ar-stat-delta-size`), in a row of its own (`ar-stat-delta-row`); a mark before its words in it, `ar-stat-mark`, drawn in CSS: a triangle up or down, a bar for flat. One of `ar-stat-up`, `ar-stat-down`, `ar-stat-flat` (none without a trend), and one of `ar-stat-good`, `ar-stat-bad`, `ar-stat-neutral`, its colour |
+| the delta | `ar-stat-delta` | a [`Badge`](#badge), soft, of the tone its colour says (good `success`, bad `danger`, neutral `neutral`) in the Stat's own colours (`--ar-stat-good`, `-bad`, `-neutral`), at the label's size (times `--ar-stat-delta-size`), in a row of its own (`ar-stat-delta-row`); a mark before its words in it, `ar-stat-mark`, drawn in CSS: its trend's icon, a token (`--ar-stat-icon-up`, `-down`, `-flat`: a triangle up or down, a bar for flat, by default), in the delta's colour. One of `ar-stat-up`, `ar-stat-down`, `ar-stat-flat` (none without a trend), and one of `ar-stat-good`, `ar-stat-bad`, `ar-stat-neutral`, its colour |
 | the caption | `ar-stat-caption` | the default slot, small, in `--ar-muted` |
 
 The colour says better or worse, not up or down: a trend the way `good` says is good
@@ -943,14 +952,18 @@ in development and points to `StatCard`, and a rule class on it (`rule`, `rule-s
 nothing and gets a layout warning. A rule on a key figure is its `StatCard`'s
 (`StatCard.rule-start`).
 
-The delta is one piece, a badge (it never breaks inside). Its pill is trimmed to its capitals, and its
-trend mark is as tall as them, from the baseline up, as its figures are: its words and mark sit in
-the pill's middle whatever the theme's font.
+The delta is one piece, a badge (it never breaks inside). Its pill is trimmed to its capitals, whatever
+its words (a unit's small letters, `pt`, `ms`, too), and its trend mark is as tall as them, from the baseline up, as its figures are: its words and mark sit in
+the pill's middle whatever the theme's font. The mark's shape is a token per trend,
+`--ar-stat-icon-up`, `--ar-stat-icon-down` and `--ar-stat-icon-flat`: any CSS image (a
+`url()` of an SVG, a `data:` URI), drawn as a mask in the delta's colour (its alpha is the shape),
+as large as fits its box (a little wider than it is tall, as tall as the capitals), in the middle.
+A theme, a slide, a block or one Stat sets it, in CSS ([Stat tokens](theme-tokens.md#stat)).
 
 ### Where the delta is
 
 `--ar-stat-delta-place` (a theme, the project's `:root`, a slide, a block around the Stats, or one
-Stat's `style`; or the `place` prop, which sets it) picks one of three places. Each is a row of
+Stat's `style`: `Stat(style="--ar-stat-delta-place: top-end")`) picks one of three places. Each is a row of
 its own, so Stats side by side keep it level, and one without a delta keeps the row, empty:
 
 | Value | |
@@ -1009,8 +1022,8 @@ Slide(style="--ar-stat-delta-place: top-end")
   or fewer columns.
 - The mark is decorative (`aria-hidden`, no text in the PDF): the delta's sign says the trend.
   In development, a `trend` whose delta has no sign, or one that contradicts its sign (`up` or
-  `down` against the other sign, `flat` against a `+` or a `−`), warns, as do a `trend`, a `good`
-  or a `place` it does not know; a delta with no sign under `trend="flat"` (`"0.0 pt"`) is fine.
+  `down` against the other sign, `flat` against a `+` or a `−`), warns, as do a `trend` or a
+  `good` it does not know; a delta with no sign under `trend="flat"` (`"0.0 pt"`) is fine.
   The colour says better or worse to those who see it; the label and the sign say what changed
   and how, in text. A hyphen starting the value or the delta, before a figure or a currency sign,
   is drawn as a minus sign (`-42` shows `−42`, `-€3` `−€3`); before a word (`-n/a`) it stays a
@@ -1032,11 +1045,11 @@ Slide(style="--ar-stat-delta-place: top-end")
 
 A key figure on a card: a [`Card`](#card) with a [`Stat`](#stat) in it, in one tag, the same as
 writing the two (`Card: Stat(…)`). It takes a Stat's props (`value`, `unit`, `label`, `delta`,
-`trend`, `good`, `place`) and its default slot, the caption, and passes them to the Stat it holds;
+`trend`, `good`) and its default slot, the caption, and passes them to the Stat it holds;
 and a card's, `tone` and `look`, which it passes to its card. It has no slot of its own: a
 pinned [`Badge`](#badge) written in its caption sits on the card's edge, as in any surface.
 
-Its root is the card (`.ar-card.ar-stat-card`), so the classes written on it are the card's, as
+Its root is the card, so the classes written on it are the card's, as
 on any card: a rule (`StatCard.rule-start`, `rule-top`), `elevated`. It is a surface, raised as
 every card is ([Elevation](#utility-classes)): `--ar-card-elevation`, else `--ar-elevation`;
 `none` on it or around it lays it flat. A `Stat` takes no rule: a rule on a key figure is its

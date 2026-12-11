@@ -8,8 +8,8 @@
   --ar-fg: #f5f2ff;
   --ar-muted: #bdb5e6;
   --ar-accent: #ff7ac8;
-  --ar-accent-fg: #110d2b;           /* the night on the pink: white on it is too faint (a solid
-                                        accent badge, a process's numbers, compare's marker) */
+  --ar-accent-fg: #110d2b;           /* the night on the pink: white on it is too faint (a
+                                        process's numbers, compare's marker) */
   --ar-layout-section-fg: #ffffff;   /* a section's text: white, over its gradient (below), not
                                         on the pink */
   --ar-font-heading: "Sora", system-ui, sans-serif;

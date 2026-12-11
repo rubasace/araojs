@@ -131,18 +131,21 @@ choices, apart. Its `tone`, what it means: `neutral` by default, `accent`, `info
 `warning`, `danger` (the theme's palette). Its `look`, how loud: `soft` by default (a tint),
 `solid`, `outlined`. `dot` before the words for a status (`td: Badge(tone="success" dot)
 Shipped`). One line, a word or two, small and bold, its words as written (`.upper` on it for
-capitals; it never wraps: the layout lint says where it would).
+capitals; it never wraps: the layout lint says where it would), in its middle: on their short
+letters' height, or, in capitals (typed so, `.upper`), on the capitals' (the `Badge` reads them).
 
 `pin` puts it on the edge of its nearest surface (a `Card`, a `StatCard`, a `Callout`, a
 table, a block `.elevated`), wherever it is written in it: straight in a card, in a
 `StatCard`'s caption (`StatCard(value="98.6%" label="Uptime"): Badge(pin) SLA met`), in a
-`Callout`'s text, in a table's header cell. Out of the flow, it takes no room. `pin` alone:
+`Callout`'s text, in a table's header cell, in a list item, a `Timeline`'s item or a
+`Process`'s step. Out of the flow, it takes no room; its surface's overflow is visible (what spills
+out of it shows). `pin` alone:
 where the theme says (the middle of the top edge); `pin="top-start"`, `top`, `top-end`,
 `bottom-start`, `bottom`, `bottom-end`: there. `--ar-badge-pin-dx` / `-dy` nudge it. The
-layout lint warns when it is in no surface (drawn where written), when a box positioned between
-it and its surface takes it (a ruled table's rows, a `.pros` list's items, a deck's own
-`position: relative`: write it outside them), and on a table's caption side (a table's box holds
-its caption: pin it to the other edge).
+layout lint warns when it is in no surface (drawn where written), when a box between it and its
+surface takes it (one transformed, filtered or contained, a `Snippet`: write it outside that box),
+when its surface's own overflow (a class of the deck's that clips or scrolls) cuts it, and on a
+table's caption side (a table's box holds its caption: pin it to the other edge).
 
 ### Stat and StatCard
 
@@ -150,11 +153,12 @@ its caption: pin it to the other edge).
 big, the label under it, the delta under the label as a `Badge` (its tone from good or bad) at the label's size, the text after
 it a caption (its source). Props: `value` (required), `unit`, `label`, `delta` (write its sign:
 it is the trend), `trend` (`up`, `down`, `flat`, `none`: only to say what the sign does not),
-`good` (`up` by default; `down` where lower is better, `none` for neither), `place` (`below`,
-`top-end`, `bottom-end`: one Stat's delta; it sets `--ar-stat-delta-place` on it, and without it
-the Stat follows that token, `below` unless the theme, the slide or the columns set another). Larger delta: `--ar-stat-delta-size: 1.2`
+`good` (`up` by default; `down` where lower is better, `none` for neither). Where the delta is:
+`--ar-stat-delta-place` (`below` by default, `top-end`, `bottom-end`), a token, for a theme, a
+slide, the columns or one Stat's `style`. Its trend's mark: `--ar-stat-icon-up`, `-down`, `-flat`
+(a CSS image, its shape drawn in the delta's colour). Larger delta: `--ar-stat-delta-size: 1.2`
 (a ratio of the label). Two to four in `.cols` / `.cols-3` share their rows (figures, labels,
-deltas, captions level, whatever each one's `place`); four cards: `.cols-4.text-sm`; one alone: `Slide.center`, `.text-lg`,
+deltas, captions level, wherever each one's delta is); four cards: `.cols-4.text-sm`; one alone: `Slide.center`, `.text-lg`,
 `style="--ar-stat-size: 4.4em"`. A `Stat` never draws a box, nor a rule: on a card it is a `StatCard`, same
 props and caption, a real `Card` (raised; `tone` and `look` the card's, its classes the card's:
 `StatCard.rule-top`). It has no slot of its own: a `Badge(pin)` in its caption sits on the

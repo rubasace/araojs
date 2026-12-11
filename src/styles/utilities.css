@@ -330,15 +330,14 @@
    --ar-elevation; none: flat), read on the table, under its bands and its rules (the table's box,
    its caption out of it); its corners are its own, raised or not. Inside another surface (a card,
    a Callout, a block .elevated makes one, another table) it lies flat: shadows inside a shadow are noise; .elevated
-   on it raises it all the same (modifiers/elevation.css, later and as specific). Positioned: a
-   surface, the box a pinned Badge in it is placed in (Badge.vue: --_ar-pin-inset, its corners, so
-   that a pin at its start or end keeps clear of them); --_ar-surface names it one (the layout lint
-   reads it: core/lint.ts). Its box, the one it is placed in, holds its caption: a pin on its
-   bottom edge sits under the caption of a table that has one (the lint says so). Zero specificity: a rule of the
-   deck's wins */
+   on it raises it all the same (modifiers/elevation.css, later and as specific). A surface: a
+   pinned Badge in it sits on its edge (Badge.vue: --_ar-pin-inset, its corners, so that a pin at
+   its start or end keeps clear of them); --_ar-surface names it one (the layout lint reads it:
+   core/lint.ts). Its box, the one a pin is placed in, holds its caption: a pin on its bottom edge
+   sits under the caption of a table that has one (the lint says so). Zero specificity: a rule of
+   the deck's wins */
 :where(.ar-slide table) {
   --_ar-pin-inset: var(--_ar-table-corner); --_ar-surface: table;
-  position: relative;
   box-shadow: var(--_ar-table-elevation);
 }
 :where(.ar-slide :is(.ar-card, .ar-callout, .elevated, table) table) { box-shadow: none; }

@@ -25,7 +25,7 @@ Deck
     h2 Key figures
     .cols-3
       Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down") vs Q2
-      StatCard(:value="98.6" unit="%" delta="0.0 pt" trend="flat" place="top-end")
+      StatCard(:value="98.6" unit="%" delta="0.0 pt" trend="flat")
   Slide
     h2 Callouts
     Callout(type="tip" title="Tip") Run it with java Hello.java.
