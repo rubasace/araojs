@@ -148,10 +148,11 @@ the theme calls for it:
 | badge | `--ar-badge-tint` (a soft badge's fill, every tone), `--ar-badge-size` and `-weight` (the label's), `--ar-badge-case` (`none`: its words as written) and `-tracking`, where a pinned badge sits: `--ar-badge-pin-x`, `--ar-badge-pin-y` |
 | `Stat` | `--ar-stat-value-color`, `--ar-stat-label-color`, `--ar-stat-good`, `--ar-stat-bad`, `--ar-stat-neutral`, `--ar-stat-rule-color`; the delta's place, `--ar-stat-delta-place` (`below`, `top-end`, `bottom-end`), and size, `--ar-stat-delta-size` (a ratio of the label) |
 | `Callout` | one colour per type, `--ar-callout-note-color`, `-tip-color`, `-important-color`, `-warning-color`, `-caution-color` (its fill follows a colour set here, at 12 %); `--ar-callout-tint` (its fill, every type) |
-| timeline, process | `--ar-timeline-color`, `--ar-timeline-line`, `--ar-process-color`, `--ar-process-number-color`, `--ar-process-chevron-shade`, `--ar-process-chevron-gap` |
+| `Timeline`, `Process` | `--ar-timeline-color`, `--ar-timeline-line`, `--ar-process-color`, `--ar-process-number-color`, `--ar-process-chevron-shade`, `--ar-process-chevron-gap` (a length); each state's colour, opacity and weight, `--ar-timeline-done-color`, `--ar-process-upcoming-opacity`… |
 | rules | `--ar-rule-look` (`band`, `capsule`, `short`), `--ar-rule-side` (where a plain `.rule` goes), `--ar-rule-color`, `--ar-rule-width` |
 | kicker | `--ar-kicker-color` (the accent), `--ar-kicker-case`, `--ar-kicker-tracking`, `--ar-kicker-weight` (the label's by default), `--ar-kicker-line-color` |
-| `compare` | its marker's colours, `--ar-layout-compare-accent`, `--ar-layout-compare-accent-fg` |
+| `Compare` | its marker's colours, `--ar-compare-marker-bg-color`, `--ar-compare-marker-fg-color`; its line, `--ar-compare-divider` |
+| `Quote`, `Statement`, `Caption` | `--ar-quote-mark-color`, `--ar-quote-author-color`, `--ar-statement-value-color`, `--ar-statement-text-color`, `--ar-caption-color` |
 
 **Sections and overlays.** A section's background is `--ar-layout-section-bg` (the accent by
 default), its text `--ar-layout-section-fg` (`--ar-accent-fg`); a theme gives sections a gradient

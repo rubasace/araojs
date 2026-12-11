@@ -1,6 +1,5 @@
 <template lang="pug">
 Deck
-  Slide(layout="statement")
-    h2 90 %
-    p of our releases ship on a Friday
+  Slide.center
+    Statement(value="90 %") of our releases ship on a Friday
 </template>

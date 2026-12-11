@@ -5,7 +5,8 @@ Every component a deck writes: their props, slots and rules. Sizes are canvas px
 slots and directives work in an HTML template ([Pug or HTML](../guide/concepts.md#pug-or-html)).
 
 Globally registered: `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`,
-`Stat`, `StatCard`, `Callout`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
+`Timeline`, `TimelineItem`, `Process`, `ProcessStep`, `Stat`, `StatCard`, `Compare`, `CompareOption`,
+`Callout`, `Quote`, `Statement`, `Caption`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
 by hand from `'araojs'`: the [addons](#addons) (`ProgressBar`, `SlideNumber`) and the
 [composables](composables.md) (`useDeck`, `useSlide`).
 
@@ -21,7 +22,9 @@ it, `vue-tsc` and the editor skip Pug templates.
 
 Contents: [Deck](#deck) · [Slide](#slide) · [Background](#background) ·
 [Utility classes](#utility-classes) · [Img](#img) · [Icon](../guide/icons.md) · [Snippet](#snippet) ·
-[Notes](#notes) · [Agenda](#agenda) · [Stat](#stat) · [StatCard](#statcard) · [Callout](#callout) · [Addons](#addons)
+[Notes](#notes) · [Agenda](#agenda) · [Timeline](#timeline) · [Process](#process) · [Stat](#stat) ·
+[StatCard](#statcard) · [Compare](#compare) · [Callout](#callout) · [Quote](#quote) ·
+[Statement](#statement) · [Caption](#caption) · [Addons](#addons)
 
 ## Deck
 
@@ -158,11 +161,11 @@ file of the same name replaces it.
 | `section` | everything centred both ways, on `--ar-accent` in `--ar-accent-fg` (its own text: the title, its subtitle, the kicker in its header and the footer too; a `.muted` line straight on it that colour at 85 %); what is on it (a card, a badge, an [`Agenda`](#agenda), a table, a `Callout`, a kicker or a `.muted` line in a card) is drawn as on any slide, in the theme's palette and its muted colour; its title (an `h1`) at 1.4x `--ar-title`; no footer | default, `#title` |
 | `split` | the header across the top, then the body's two children side by side, its two sides, filling the rest; a side may start with an `h3` (after a badge or two, or a `.kicker`), its heading (`columns="2fr 1fr"`, `gap`, `divider="2px solid …"`; default `1fr 1fr`, no divider) | default, `#title` |
 | `grid` | each child of the body a block (a leading `Icon`/`Img`/`img`/`svg` at one size, an `h3`, a muted `p`), in rows balanced by their count (1-3 in a row, 4: 2+2, 5: 3+2, 6: 3+3, 7: 4+3, 8: 4+4, 9: 3+3+3, 10: 5+5, 11: 4+4+3, 12: 4x3, 13 and more at `max-columns`), the last one centred; the more blocks, the smaller their pictures, padding, gap and text (from 9, 11, 12 and 16 blocks), so that up to 20 fit, each a title and a one-line description; a block's parts found at any depth in it (`columns`, `rows`, `max-columns`, `gap`, `align`, `cards`, `icon-size`, `text-size`) | default, `#title` |
-| `compare` | each child of the body an option, the `h3` it starts with (after a `.badge` or two and a `.kicker`, if any: a kicker a line over it) its name, side by side in a column each, as tall as the tallest, from the top, a faint line between two (with three or more written, revealed or not, their text a step smaller); its content centred across (a list a block in the middle, its items at their start; a table or a card in its own alignment), `align="start"` at its start (one option: `style="--ar-layout-compare-align: start"`); compare draws no box and no mark of its own: what is in an option keeps its own look, and the one to pick is said by what is in it, as anywhere (a `.card.accent` as the option, a `span.badge.accent` over its name, or a `.badge.pin` on a card's edge); an `h4` in an option a small heading, a label ([Labels](theme-tokens.md#labels)); options that are `Stat`s or `StatCard`s share their rows; drawn left to right (`look`: `columns`, plain with a line between them, by default, or `panels`, each on a faint surface; `marker`, a sign in a disc of one size, centred on the gap and on the row of options, between two options shown, a CSS string, quotes written: `'vs'`, `'→'` an arrow; `columns`, `gap` (a length), `divider`, `accent`, `accent-fg`, `backdrop`, the marker's disc, its sign and its ring) | default, `#title` |
-| `quote` | a `blockquote` opened by a big mark, and its `cite` (small, muted), in the middle; also two `p` (`size`, `mark`, `mark-color`, `align`); the footer shown | default, `#title` |
-| `statement` | its title (an `h2`) huge in the accent, the rest small under it, in the middle; also a `p` first (`size`, `color`, `align`) | default, `#title` |
+| `compare` | superseded by the [`Compare`](#compare) component, which new slides write (this layout is to go): each child of the body an option, the `h3` it starts with (after a `.badge` or two and a `.kicker`, if any: a kicker a line over it) its name, side by side in a column each, as tall as the tallest, from the top, a faint line between two (with three or more written, revealed or not, their text a step smaller); its content centred across (a list a block in the middle, its items at their start; a table or a card in its own alignment), `align="start"` at its start (one option: `style="--ar-layout-compare-align: start"`); compare draws no box and no mark of its own: what is in an option keeps its own look, and the one to pick is said by what is in it, as anywhere (a `.card.accent` as the option, a `span.badge.accent` over its name, or a `.badge.pin` on a card's edge); an `h4` in an option a small heading, a label ([Labels](theme-tokens.md#labels)); options that are `Stat`s or `StatCard`s share their rows; drawn left to right (`look`: `columns`, plain with a line between them, by default, or `panels`, each on a faint surface; `marker`, a sign in a disc of one size, centred on the gap and on the row of options, between two options shown, a CSS string, quotes written: `'vs'`, `'→'` an arrow; `columns`, `gap` (a length), `divider`, `accent`, `accent-fg`, `backdrop`, the marker's disc, its sign and its ring) | default, `#title` |
+| `quote` | superseded by the [`Quote`](#quote) component in a `Slide.center` (this layout is to go): a `blockquote` opened by a big mark, and its `cite` (small, muted), in the middle; also two `p` (`size`, `mark`, `mark-color`, `align`); the footer shown | default, `#title` |
+| `statement` | superseded by the [`Statement`](#statement) component in a `Slide.center` (this layout is to go): its title (an `h2`) huge in the accent, the rest small under it, in the middle; also a `p` first (`size`, `color`, `align`) | default, `#title` |
 | `overlay` | for a slide with a `Background`: the title and the text, in `--ar-on-image` (white by default), in one of nine places (`position`: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left` by default, `bottom`, `bottom-right`), their lines aligned to that side, over a scrim (`--ar-scrim`, black by default) that darkens the picture from there (`scrim`: `0` to `1`, default `.6`; `color`); on Firefox < 151 and Safari < 18 every position falls back to the bottom left | default, `#title` |
-| `caption` | a `figure`: its `Img` as big as the space allows, whole, its `figcaption` small and centred under it; also an `Img` followed by a `p` (`caption-size`, `caption-align`) | default, `#title` |
+| `caption` | superseded by the [`Caption`](#caption) component (this layout is to go): a `figure`: its `Img` as big as the space allows, whole, its `figcaption` small and centred under it; also an `Img` followed by a `p` (`caption-size`, `caption-align`) | default, `#title` |
 | `image-left` / `image-right` | `#image` fills its side, full height and edge to edge (no padding); the other side is the text, padded like any slide: the header at the height of every other slide's title, then the body. The footer stays, over the picture. Widths: `columns="3fr 2fr"` (`--ar-layout-image-left-columns` / `--ar-layout-image-right-columns`), left to right (default `1fr 1fr`) | default (the text side), `#title`, `#image` |
 
 - A zone keeps its width: wider content is clipped at the zone's edge. Heights do not clip.
@@ -352,47 +355,8 @@ words say what it is.
 | `.upper` | text in capitals |
 | `.visually-hidden` | its text unseen and taking no room, still read by a screen reader: the words of a picture shown alone (a table's mark: `td.yes: span.visually-hidden Yes`, an `Icon`). Not drawn, so not in the PDF's text either |
 
-**Timelines** and **processes**: a plain list drawn as a sequence
-([Timelines and processes](../guide/composition.md#timelines-and-processes)). Each `li` is an item;
-its first element, if a `strong`, a `b`, a `time` or a heading, is its label (a process's title),
-bold on a line of its own at the list's size, and the rest its text, at 0.8x. What is drawn (a
-timeline's dots and line, a process's arrows, their numbers and the pointer under the current
-one) is the items' own `::before` and `::after`: the list keeps its semantics, and a process's
-numbers are the list's own count (`start`, `reversed` and `value` count). Sizes in `em` of the
-list's text, so `.text-*` on the list, `Slide.fit` and the scales size it whole; the look is
-`--ar-timeline-*` and `--ar-process-*` ([Theme tokens](theme-tokens.md#timelines-and-processes)),
-the same on any slide, a `section` included. How they lay out their items is
-their own, also as a side of `split` (whose margin and padding for its divider still apply).
-
-| Class | Effect |
-|---|---|
-| `.timeline` | on a list: milestones down the block, a dot beside each label (`--ar-timeline-dot-size`, round: the pill step), a line from dot to dot (`--ar-timeline-line`), its text from the start; in a centred block (`Slide.center`, `.center`), the list centred |
-| `.horizontal` | on a timeline: across the block, a column per item, of equal width, the dots on one line, each label and text centred under its dot; 3 to 6 items across the slide, 7 short ones at most |
-| `.process` | on an `ol`: the steps of a process across the block, a column per step under a band of arrows (`--ar-process-size` high, `--ar-process-color`), the step's number centred in its arrow (`01`, read as 1; `--ar-process-number-color`), each arrow shaded along the flow (`--ar-process-chevron-shade`), a narrow gap between two (`--ar-process-chevron-gap`), its title and text under it; one look, no variant; 3 to 6 steps across the slide, 7 short ones at most |
-| `.current` | on an item of either: the one the story is at, a timeline's dot ringed, a pointer under a process's arrow, its label in the accent (`--ar-timeline-color`, `--ar-process-color`); the items before it look done, those after it upcoming; with two current items, each looks current and those between them done |
-| `.done` | on an item: done, its marker (and a timeline's line up to it) in the accent; the look of an item before the current one |
-| `.upcoming` | on an item: still to come, a timeline's dot hollow, a process's arrow faint, its text muted (`--ar-timeline-upcoming-color`, `--ar-process-upcoming-color`); the look of an unmarked item after the last done or current one (one before a done item looks done) |
-
-```pug
-ol.timeline
-  li.done #[strong Q1] Discovery
-  li.current(aria-current="step") #[strong Q2] Private beta
-  li #[strong Q3] General availability
-ol.process
-  li #[strong Plan] Scope and budget
-  li.current #[strong Build] Two-week sprints
-  li #[strong Run] On call, measured
-```
-
-- A state is drawn, not said: a screen reader reads each item's words as written. Say it in the
-  words, or add `aria-current="step"` to the current item.
-- Reveal one item per step with `v-step` on each: a timeline's line to the last item shown waits
-  for the next one to show, and one to an item still hidden (revealed out of order) waits for
-  it; with `v-step.collapse`, the line goes to the next item shown. A process's arrow shows with
-  its step: with a plain `v-step` the hidden steps keep their columns, with `v-step.collapse` they
-  take none and the last arrow shown ends at its column.
-- A horizontal timeline and a process run left to right, their columns, lines and arrows,
-  whatever the page's `dir`.
+Timelines and processes are components: [`Timeline`](#timeline) and [`Process`](#process). The
+`ol.timeline` and `ol.process` classes of earlier versions draw nothing any more.
 
 **Tables**: a plain `table` (its header row in `thead`, a total in `tfoot`, its source in a
 `caption`) is set already: every other body row on a band (`--ar-table-stripe`), its corners
@@ -431,14 +395,14 @@ each item, an em of its text, beside the item's first line.
 - The mark is drawn, not written: a screen reader and the PDF's text have the items' words only,
   so the list says what it is in words, in a heading before it (`h3 Pros`, a side of `split`'s
   heading) or, where nothing on the slide says it, in its `aria-label`
-  (`ul.pros(aria-label="Pros")`: an option of `compare` holding both lists). Each item's words
+  (`ul.pros(aria-label="Pros")`: a `CompareOption` holding both lists). Each item's words
   carry its meaning.
 - Mixed with the text colour, the marks read on a light slide and on a dark one; they are the same
   on a `section` or an `overlay` (set the two tokens for `.layout-section` where they should read
   on its background: the two shapes still tell them apart). A theme sets the two tokens
   ([Theme tokens](theme-tokens.md#pros-and-cons)); one set on a list, or on an item, counts there.
 - Only the list's own items are marked: a list inside an item keeps its bullets. The mark sits in
-  its item's indent, so a list that is itself a side of `split` or an option of `compare` keeps
+  its item's indent, so a list that is itself a side of `split` keeps
   it inside the padding the layout gives it.
 
 ```pug
@@ -457,7 +421,7 @@ Slide(layout="split")
 **Kicker**: a short line above a title (a part, a category, a step). Right before the slide's
 title, it is part of the header, above the title, and the title still names the slide
 ([Kicker](../guide/slides-and-layouts.md#kicker)); anywhere else (above a side's or a card's `h3`,
-an option's name in `compare`) it looks the same. Its look is `!important` and weighs less than
+a `CompareOption`'s name) it looks the same. Its look is `!important` and weighs less than
 the marks', so `.muted`, `.accent` and `.text-*` on it win (its line follows its text's colour);
 its tokens are `--ar-kicker-*` ([Theme tokens](theme-tokens.md#kicker)). In the header its words
 are aligned as the title's (`--ar-title-align`). It is meant for one line: one that wraps gets a
@@ -676,13 +640,160 @@ Slide(layout="section")
   h1 What comes next
 ```
 
+## Timeline
+
+Milestones on a line, a dot for each: a roadmap, a migration plan, how we got here. It holds
+`TimelineItem`s, one per milestone, and draws the rest: a dot beside or over each label, a line
+from dot to dot. What is drawn is the items' own `::before` and `::after`, so the list keeps its
+semantics: an `ol`, an `li` per item. Guide:
+[Timelines and processes](../guide/composition.md#timelines-and-processes).
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `direction` | `vertical` or `horizontal` | `vertical` | `vertical`: the items down the block, a dot beside each label, the text from the start; in a centred block (`Slide.center`, `.center`) the list is centred, its text still from the start. `horizontal`: across the block, a column per item, of equal width, the dots on one line, each label and text centred under its dot (3 to 6 items, 7 short ones at most). Another value warns in development and is drawn vertical |
+| `current` | Number, a number in a String, or `false` | none | where the timeline stands ([Which item is current](#which-item-is-current)): the place of the current item, 1-based (`current="2"`, `:current="2"`, `:current="step"`); `false` (`:current="false"` or `current="false"`) none current, the items shown done. Unset: automatic when its items carry `v-step`. Any other value warns in development and counts as unset |
+
+### TimelineItem
+
+A milestone, written inside a `Timeline`. Its default slot is its text, a size down (0.8x): a few
+words, or a `p` or two.
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `label` | String | none | its label (a date, a quarter, a name), bold, on a line of its own over its text, at the list's size; none: its text alone |
+| `state` | `done`, `current` or `upcoming` | none | its own state, over the Timeline's ([below](#which-item-is-current)). Another value is refused by the type check and warns in development |
+
+One element, an `li`: the classes, the `style` (a token for that item alone) and the `v-step`
+written on it go on it. Outside a `Timeline` it warns in development, and has its own `state`
+only.
+
+```pug
+Timeline                             //- automatic: the last item shown is current
+  TimelineItem(label="Q1 · Discovery") Twelve customer interviews
+  TimelineItem(label="Q2 · Private beta" v-step="2") Three design partners
+  TimelineItem(label="Q3 · General availability" v-step="3") SLA, SSO and audit logs
+Timeline(direction="horizontal" current="2")
+  TimelineItem(label="2014") A script on one laptop
+  TimelineItem(label="2016") The first paying team
+  TimelineItem(label="2018") Open-sourced
+```
+
+| State | Its look |
+|---|---|
+| `done` | its dot filled (`--ar-timeline-color`), the line up to it in that colour |
+| `current` | its dot filled and ringed, its label in the timeline's colour; it also has `aria-current="step"` |
+| `upcoming` | its dot hollow, its text muted (`--ar-muted`) |
+| (none) | every dot filled, on a faint line (`--ar-timeline-line`) |
+
+- Its sizes are in `em` of its text: `.text-sm` or `.text-lg` on it make the whole of it smaller or
+  larger, and `Slide.fit` and the scales shrink it with the rest of the body. Its look is
+  `--ar-timeline-*`, a colour, an opacity and a weight per state among them
+  ([Timelines and processes](theme-tokens.md#timelines-and-processes)), set in a theme, on a
+  slide, on the `Timeline` or on one item.
+- `v-step` on an item reveals it: the line to the last item shown waits for the next one to show,
+  and a line to an item still hidden (revealed out of order) waits for it; with `v-step.collapse`,
+  the line goes to the next item shown.
+- A horizontal one runs left to right, its columns and its line, whatever the page's `dir`.
+- It is not raised: a line on the slide, the same on any slide. Put it in a card to raise it.
+
+## Process
+
+The steps of a method or a pipeline, across the block: a band of arrows (chevrons), one per
+`ProcessStep`, its number in it (`01`, `02`), its title and its text centred under it.
+Horizontal only: steps down the block are a [`Timeline`](#timeline)'s items. What is drawn (an
+arrow, its number, the pointer under the current one) is the steps' own `::before` and `::after`,
+so the list keeps its semantics: an `ol`, an `li` per step, its numbers the list's own count.
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `current` | Number, a number in a String, or `false` | none | where the process stands, as a Timeline's `current` ([Which item is current](#which-item-is-current)): a step's place in the list, whatever its number |
+| `start` | Number, or a number in a String | `1` | the first step's number, as an `ol`'s (`start="4"`: `04`, `05`…) |
+| `reversed` | Boolean | `false` | its numbers counting down, as an `ol`'s |
+
+### ProcessStep
+
+A step, written inside a `Process`. Its default slot holds its title and its text: its title is
+its first element, if a `strong`, a `b`, a `time` or a heading (bold, on a line of its own, at the
+list's size, whatever its tag), and the rest is its text, a size down. A step that starts with
+plain text has no title.
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `state` | `done`, `current` or `upcoming` | none | its own state, over the Process's |
+
+One element, an `li`, as a `TimelineItem`. Outside a `Process` it warns in development, and has
+its own `state` only.
+
+```pug
+Process(current="2")
+  ProcessStep #[strong Discover] Who needs it
+  ProcessStep #[strong Define] One problem worth solving
+  ProcessStep #[strong Build] The smallest fix
+  ProcessStep #[strong Measure] Then decide
+```
+
+| State | Its look |
+|---|---|
+| `done` | its arrow in the process's colour (`--ar-process-color`), its number in `--ar-process-number-color` |
+| `current` | the same, a pointer under its arrow, its title in the process's colour; it also has `aria-current="step"` |
+| `upcoming` | its arrow faint (its text's colour at 18 %), its number and its text muted |
+| (none) | every arrow in the process's colour |
+
+- 3 to 6 steps across the slide, 7 short ones at most (a column is then about 200 px wide); in a
+  side of `split`, 3 or 4 short ones. Its columns are of equal width, at most 8 `em` of its text:
+  two or three steps sit together in the middle of the block. A text that wraps makes its column
+  taller, never wider.
+- `v-step` on a step reveals its arrow with it: with a plain `v-step` the hidden steps keep their
+  columns, with `v-step.collapse` they take none, and the last arrow shown ends at its column.
+- Its sizes are in `em` of its text, as a Timeline's; its look is `--ar-process-*`, the arrows'
+  height, the gap between two (`--ar-process-chevron-gap`, a length), their shade, and a colour,
+  an arrow colour, a number colour, an opacity and a weight per state
+  ([Timelines and processes](theme-tokens.md#timelines-and-processes)).
+- It runs left to right, whatever the page's `dir`. It is not raised: a band on the slide.
+- A screen reader reads the list, and each step's number before its title (an arrow's `01` is
+  read as 1, where the browser supports alternative text for generated content).
+
+### Which item is current
+
+A `Timeline`'s items and a `Process`'s steps each carry one state, `done`, `current` or
+`upcoming`, or none. For each item, the first of these that applies:
+
+1. its own `state` (`TimelineItem(state="done")`);
+2. the list's `current`: the item at that place is current, those before it done, those after it
+   upcoming. `0` or less: all upcoming; past the last: all done. `false`: none current, the items
+   shown done, the hidden ones upcoming;
+3. automatic, when at least one of its items carries `v-step`: the last item shown is current,
+   those shown before it done, the others upcoming. Before any item shows, none is current. An
+   item hidden again (`v-step.only`) is not shown;
+4. none: no state, every marker in the colour.
+
+| `current` | Example | |
+|---|---|---|
+| fixed | `Timeline(current="3")` | the third item, at every step |
+| automatic | `TimelineItem(v-step="2")` on the items, no `current` | the last item revealed |
+| bound to the slide's step | `Slide(v-slot="{ step }")`, then `Process(:current="step")` | one step further at each step of the slide; any expression: `:current="step + 1"` starts with the first step done |
+| none | `Process(:current="false")` | nothing current; what shows is done |
+
+- Automatic is worked out from the items as they are drawn, in each drawing of the slide: the
+  audience's, the presenter view's slide and its preview of the next step, every page of the
+  export. The hidden items are upcoming, so their look only shows once they do; to show the
+  steps still to come, bind or fix `current` and leave the items without `v-step`.
+- The slot's `step` is the slide's own (absolute), not relative to a
+  [`v-step-from`](directives.md#v-step-from-relative-steps-for-reusable-components) around the
+  list: inside `v-step-from="n"`, the item revealed at its step `k` shows at the slide's step
+  `n + k − 1`.
+- The state is `data-ar-state` on the item (`done`, `current`, `upcoming`; none without one), a hook
+  for a theme's or a deck's CSS, and the current item has `aria-current="step"`, which a screen
+  reader announces. The rest of a state is drawn, not said: say it in the words too
+  (`Q2 · now`), when it matters.
+
 ## Stat
 
 A key figure, in a block of its own: the number set big, what it is under it, how it changed, and
 a source. One in any slide; a row of two to four in columns (`.cols`, `.cols-3`), the blocks of a
 `grid`, a stack on a side of `split`, or one alone in a centred slide. It never draws a box: on a
-card, [`StatCard`](#statcard). A whole slide that is one figure and a line under it is the
-`statement` layout instead ([Key figures](../guide/composition.md#key-figures)).
+card, [`StatCard`](#statcard). A whole slide that is one figure and a line under it is a
+[`Statement`](#statement) instead ([Key figures](../guide/composition.md#key-figures)).
 
 | Prop | Type | Default | |
 |---|---|---|---|
@@ -774,7 +885,7 @@ Slide(style="--ar-stat-delta-place: top-end")
   the rest of what they are on.
 - Stats side by side share their rows (CSS subgrid): in `.cols`, `.cols-2`, `.cols-3` and
   `.cols-4` (a Stat, or a block that holds a Stat alone, a `.card` or a `StatCard`), and in the
-  options of `compare` (an option that is a Stat or a `StatCard`, or holds one alone), each row is
+  options of a [`Compare`](#compare) (an option that is a Stat or a `StatCard`, or holds one alone), each row is
   as tall as its tallest part across them, so a label on two lines, or a delta or a caption one
   has and another has not, leaves the others level (and every card as tall as its neighbours).
   There the columns' rows have no gap between them: a row of Stats after the first is the gap
@@ -807,8 +918,8 @@ Slide(style="--ar-stat-delta-place: top-end")
   red are mixed with the light text colour, and read on the scrim.
 - Its parts are `div`s, never a heading: a Stat never names its slide (start the slide with its
   `h2`), and a layout's rule for the paragraphs of its blocks (a block of `grid`'s `p`) does not
-  restyle it. Not for the `statement` layout, which sets its first block as the statement: there,
-  write the figure as the slide's title.
+  restyle it. Not for the `statement` layout (superseded by [`Statement`](#statement)), which sets
+  its first block as the statement: there, write the figure as the slide's title.
 - No count-up, no animation: `v-step` on it reveals it like any block (`Stat(v-step="2")`).
 - Its tokens: [Stat](theme-tokens.md#stat).
 
@@ -836,11 +947,75 @@ Slide
     StatCard.outlined(value="31" label="Services moved" delta="+12") Since March
 ```
 
-- Side by side, in columns or in `compare`, its Stat shares its rows with its neighbours' (above),
+- Side by side, in columns or in a [`Compare`](#compare), its Stat shares its rows with its neighbours' (above),
   and every card is as tall as its neighbours.
 - Straight in the body of a `Slide.center`, it is as wide as its content, in the middle.
 - Its tokens: `--ar-stat-card-pad` ([Stat](theme-tokens.md#stat)) and a card's
   ([Cards and badges](theme-tokens.md#cards-and-badges)).
+
+## Compare
+
+Options to choose between, side by side: build or buy, A, B or C, a before and an after. It holds
+two to four `CompareOption`s, one column each, of equal width and as tall as the tallest, from
+the top, a faint line between two; with three or more written (revealed or not), their text a
+step smaller. Guide: [Options side by side](../guide/composition.md#options-side-by-side).
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `marker` | String | none | a sign between two options, in a disc of one size, centred on the gap and on the row of options whatever their heights: short words on one line, never wrapped (`vs`, `or`: two or three letters); `→` draws an arrow (drawn in CSS, not the font's), for a before and an after. `none`, or empty: no sign |
+| `divider` | Boolean | `true` | the faint line between two options; `:divider="false"` for none |
+
+### CompareOption
+
+An option, written inside a `Compare`: what it is, as anywhere. Its name is the `h3` it starts
+with (after a `.badge` or two and a `.kicker`, if any: a kicker a line over it); an `h4` in it is
+a small heading of its own, a label, as a table's header (`h4 Pros` before its `ul.pros`); then
+its text, its lists (`ul.pros`, `ul.cons`: [Pros and cons](#utility-classes)), a table, a card,
+a `StatCard`, a `Callout`. A block with `.bottom` in it sits at its bottom (a price under the
+text, level with the others'). No props: one element, a `div`; the classes, the `style` and the
+`v-step` written on it go on it. Outside a `Compare` it warns in development, and is a plain
+block.
+
+```pug
+Compare(marker="vs")
+  CompareOption
+    .card
+      h3 Build
+      ul.cons(aria-label="Cons")
+        li Six months to a first release
+  CompareOption(v-step="2")
+    .card.accent
+      span.badge.accent.pin Recommended
+      h3 Buy
+      ul.pros(aria-label="Pros")
+        li Live next quarter
+```
+
+- Its content is centred across (a list a block in the middle, its items at their start; a table
+  and a card in their own alignment); `--ar-compare-align: start` puts it at its start, on the
+  `Compare` or on one option (`CompareOption(style="--ar-compare-align: start")`).
+- Compare draws no box: an option that wants one holds a card. A card (a `StatCard`) or a
+  `Callout` that is all an option holds is as tall as the option, so the boxes of a row are as
+  tall as each other, and a card's content is laid out as an option's (its name, its labels, its
+  lists). The option to pick is said by what is in it, as anywhere: a `.card.accent`, a
+  `span.badge.accent` over its name, a `.badge.pin` on a card's edge. The words are the deck's.
+- Options that are a `Stat` or a `StatCard`, or hold one alone (a card with a Stat in it), share
+  their rows: their figures on one line, their labels on the next, then their deltas and their
+  captions, so a part one has and another has not leaves the rest level. An option beside them
+  that is no Stat, taller, makes the last row taller: a Stat's parts stay together at its top.
+- `v-step` on an option reveals it, and the marker and the line before it with it: they stand
+  between two options shown, so revealing out of order (the third before the second) shows no
+  sign beside an empty column. An option with `v-step.collapse` takes no column until it shows.
+- Its widths, its gap, its line and the marker's colours are tokens: `--ar-compare-columns`
+  (`2fr 1fr`), `--ar-compare-gap` (a length), `--ar-compare-divider`, `--ar-compare-marker-*`
+  ([Compare](theme-tokens.md#compare)). Over a `Background` picture, the ring that parts the
+  marker from the line (`--ar-compare-marker-ring-color`, the slide's background by default) is a
+  patch of that colour: give it a colour of the picture, or `transparent`.
+- A screen reader reads the options in order, and the marker's sign before the option it stands
+  beside ("vs"; the drawn arrow has no text).
+- It is drawn left to right, the marker and the line on an option's left edge. Its sizes are in
+  `em` of its text and from the theme's tokens: `Slide.fit` and the scales shrink it whole. The
+  same on any slide; `Slide.middle` centres it under the title.
 
 ## Callout
 
@@ -941,6 +1116,81 @@ Slide
 - Its parts are classes (hooks for a theme's or a deck's CSS): `ar-callout` and
   `ar-callout-<type>` (the box), `ar-callout-kind` (the hidden word), `ar-callout-inner`,
   `ar-callout-icon`, `ar-callout-content`, `ar-callout-title`.
+
+## Quote
+
+A quotation, big, opened by a large decorative mark, its author under it, small and muted after a
+dash. A block, in any slide; a quote that is the slide is a centred slide with a `Quote` in it.
+Its default slot is the quote's words (a sentence, or a `p` or two).
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `author` | String | none | who said it, under the quote |
+| `mark` | String | `“` | the decorative mark over its first line, in the accent (`mark="«"`); `none`, or empty, for none |
+
+```pug
+Slide.center
+  Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
+```
+
+- A `figure`: the quote a `blockquote`, its author the `figcaption`, so a screen reader reads the
+  quote and then who said it. The mark is drawn (`aria-hidden`): a screen reader reads the words
+  alone.
+- Its alignment is the block's it is in: centred in a centred slide, at the start elsewhere (a
+  side of `split`). The quote is at most 24 `em` of its own text wide.
+- Its size is a part of the title's token: `Slide.fit` and the scales shrink it as they shrink the
+  title. Its tokens: [Quote, Statement, Caption](theme-tokens.md#quote-statement-caption).
+
+## Statement
+
+One statement, huge: a figure (`90 %`) or a phrase to remember, in the accent, and what it means
+under it, small and muted. A block, in any slide; a statement that is the slide is a centred
+slide with a `Statement` in it.
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `value` | String or Number | required | the figure or the phrase, as written (`"90 %"`, `"Nothing ships without a test."`; `:value="n"`) |
+
+Its default slot is what explains it, under it: a few words, or a `p` or two; none, the value
+alone.
+
+```pug
+Slide.center
+  Statement(value="90 %") of our releases ship on a Friday
+```
+
+- Its parts are `div`s, never a heading (as a `Stat`'s): a Statement never names its slide. Its
+  slide's name in the jump menu is its first heading: an `h2` over it, or a visually hidden one
+  (`h2.visually-hidden Releases`).
+- Its alignment is the block's it is in, as a Quote's. Its size is a part of the title's token
+  (1.5x `--ar-title`): `Slide.fit` and the scales shrink it as they shrink the title.
+- A figure with its label, its change or its source is a [`Stat`](#stat).
+- Its tokens: [Quote, Statement, Caption](theme-tokens.md#quote-statement-caption).
+
+## Caption
+
+A picture with its caption under it: the picture as big as the room it is in allows, whole and
+undistorted, the caption small and centred under it. A block, in any slide; one picture that is
+the slide is a slide with a `Caption` in it, under its title.
+
+Its props are an [`Img`](#img)'s (`file` or `src`, `alt`, `fit`, `position`, `opacity`, `blur`,
+`rounded`), passed to the `Img` it holds; its default slot is the caption (none: the picture
+alone).
+
+```pug
+Slide
+  h2 The islands at dusk
+  Caption(file="cies.svg" alt="The Cíes islands at dusk") Drawn in flat bands, for the examples
+```
+
+- A `figure`: the picture, then the caption as its `figcaption`. Give the picture its `alt`, as
+  any `Img`'s: the caption is read after it.
+- It fills the room its container gives it (the body under the title, a side of `split`, a zone):
+  the picture takes what the caption leaves, `contain` by default (whole, with empty bands if the
+  shapes differ; `fit="cover"` fills it, cropped). In a block with no height to give (a `.stack`),
+  the picture is as tall as its shape makes it.
+- Its classes and its `style` go on the figure. Its tokens (the caption's size, colour and
+  alignment): [Quote, Statement, Caption](theme-tokens.md#quote-statement-caption).
 
 ## Addons
 
