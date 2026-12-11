@@ -109,8 +109,8 @@ export interface LibraryLayouts {
   /**
    * Options side by side, to choose between: two to four, each headed by its name.
    *
-   * Each child of the body is an option: the `h3` it starts with its name (after a `.badge`, if it
-   * has one), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
+   * Each child of the body is an option: the `h3` it starts with its name (after a `.badge` or a
+   * `.kicker`, if it has one: a kicker is a line over the name), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
    * against it, an `h4` before a list a small heading of its own). One column each, as tall as the
    * tallest, under the title (`Slide.middle` centres them in the space left), a faint line between
    * two; with three or more, their text is a step smaller (every option written counts, revealed or
@@ -179,8 +179,8 @@ export interface LibraryLayouts {
     /**
      * Options side by side, to choose between: two to four, each headed by its name.
      *
-     * Each child of the body is an option: the `h3` it starts with its name (after a `.badge`, if it
-     * has one), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
+     * Each child of the body is an option: the `h3` it starts with its name (after a `.badge` or a
+     * `.kicker`, if it has one: a kicker is a line over the name), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
      * against it, an `h4` before a list a small heading of its own). One column each, as tall as the
      * tallest, under the title (`Slide.middle` centres them in the space left), a faint line between
      * two; with three or more, their text is a step smaller (every option written counts, revealed or
@@ -878,8 +878,8 @@ export interface LibraryLayouts {
    * A divider between the parts of a talk.
    *
    * Its content centred both ways, on the accent; its title larger; the deck's footer hidden. Its
-   * title, its subtitle, its footer, an `Agenda` and what a table draws in the accent (its marks, a
-   * highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
+   * title, its subtitle, its footer, a `.kicker`, an `Agenda` and what a table draws in the accent
+   * (its marks, a highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
    * badges on it are drawn in its text colour where they would be in the accent, and so are a
    * `Stat`'s delta and rule, a `Callout`'s colours (with no tint), a timeline's or a process's
    * marks (a process's numbers in its background), and the checks and crosses of `ul.pros` and
@@ -896,6 +896,7 @@ export interface LibraryLayouts {
    * @example
    * ```pug
    * Slide(layout="section")
+   *   p.kicker.line Part 1
    *   h1 Why a framework?
    * ```
    */
@@ -904,8 +905,8 @@ export interface LibraryLayouts {
      * A divider between the parts of a talk.
      *
      * Its content centred both ways, on the accent; its title larger; the deck's footer hidden. Its
-     * title, its subtitle, its footer, an `Agenda` and what a table draws in the accent (its marks, a
-     * highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
+     * title, its subtitle, its footer, a `.kicker`, an `Agenda` and what a table draws in the accent
+     * (its marks, a highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
      * badges on it are drawn in its text colour where they would be in the accent, and so are a
      * `Stat`'s delta and rule, a `Callout`'s colours (with no tint), a timeline's or a process's
      * marks (a process's numbers in its background), and the checks and crosses of `ul.pros` and
@@ -922,6 +923,7 @@ export interface LibraryLayouts {
      * @example
      * ```pug
      * Slide(layout="section")
+     *   p.kicker.line Part 1
      *   h1 Why a framework?
      * ```
      */
@@ -956,10 +958,10 @@ export interface LibraryLayouts {
    * Two sides side by side, under the slide's title.
    *
    * The body's two first children are the two sides, left and right, filling the rest of the slide
-   * under the header; each may start with an `h3` (after a badge or two), its own heading. A side
-   * keeps its width: what is wider is clipped at its edge. Write each side as an element (a `div`, a
-   * `section`) holding its content; a third child and more are laid out in the same two columns, row
-   * after row.
+   * under the header; each may start with an `h3`, its own heading (after a badge or two, or a
+   * `.kicker`). A side keeps its width: what is wider is clipped at its edge. Write each side as an
+   * element (a `div`, a `section`) holding its content; a third child and more are laid out in the
+   * same two columns, row after row.
    *
    * Parameters (attributes):
    * - `columns`: the two sides' widths, left to right, as CSS grid columns (default `1fr 1fr`)
@@ -984,10 +986,10 @@ export interface LibraryLayouts {
      * Two sides side by side, under the slide's title.
      *
      * The body's two first children are the two sides, left and right, filling the rest of the slide
-     * under the header; each may start with an `h3` (after a badge or two), its own heading. A side
-     * keeps its width: what is wider is clipped at its edge. Write each side as an element (a `div`, a
-     * `section`) holding its content; a third child and more are laid out in the same two columns, row
-     * after row.
+     * under the header; each may start with an `h3`, its own heading (after a badge or two, or a
+     * `.kicker`). A side keeps its width: what is wider is clipped at its edge. Write each side as an
+     * element (a `div`, a `section`) holding its content; a third child and more are laid out in the
+     * same two columns, row after row.
      *
      * Parameters (attributes):
      * - `columns`: the two sides' widths, left to right, as CSS grid columns (default `1fr 1fr`)

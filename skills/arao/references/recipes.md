@@ -7,7 +7,7 @@ mental model in SKILL.md). Every prop and slot: `docs/reference/components.md`; 
 ## Contents
 
 - Skeleton (Pug and HTML)
-- Title slide, section divider
+- Title slide, section divider, a kicker above a title
 - Key figures (Stat): a row of KPIs, one hero figure, the delta's place
 - Bullet reveal, step variants, reusable steps
 - Code walkthrough, inline code
@@ -71,6 +71,24 @@ Slide(layout="cover")
 Slide(layout="section")
   h1 Why a framework?
 ```
+
+## A kicker above a title (a part, a category, a step)
+```pug
+Slide
+  p.kicker.line Part 2 · Architecture   //- right before the title: in the header, above it
+  h2 Three pillars                       //- still the slide's name
+  ul
+    li …
+
+Slide(layout="section")
+  p.kicker.line Part 2
+  h1 Architecture
+```
+One `p.kicker.line`, right before the heading, on one line; words in normal case (the capitals are
+its style). On a section or an overlay it takes the slide's text colour. Muted or in its own case:
+the theme's `--ar-kicker-*` tokens, or `p.kicker.line.muted` on one. A pill above a title is a
+badge in it (`p.kicker: span.badge.accent Case study`), drawn at the kicker's size. Above a
+side's, a card's or a compare option's `h3` it looks the same, and the `h3` stays their heading.
 
 ## Bullet reveal (4 steps)
 ```pug
@@ -353,8 +371,8 @@ Slide(layout="split")
     ul.cons
       li A platform team to run it
 ```
-Each child of the body is an option (2 to 4), the `h3` it starts with (after a badge or two)
-its name; plain columns with a faint line between them (`look="panels"`: a faint surface each).
+Each child of the body is an option (2 to 4), the `h3` it starts with (after a badge or two
+and a `.kicker`) its name; plain columns with a faint line between them (`look="panels"`: a faint surface each).
 Compare draws no box and no mark: what is in an option keeps its own look, and the option to pick
 is said by what is in it, in words you write in the talk's language: a `.card.accent` as the
 option, a `.badge.pin` on that card's edge, a `span.badge.accent` over its name. Content is

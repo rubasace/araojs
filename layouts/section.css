@@ -1,8 +1,8 @@
 /**
  * A divider between the parts of a talk.
  * Its content centred both ways, on the accent; its title larger; the deck's footer hidden. Its
- * title, its subtitle, its footer, an `Agenda` and what a table draws in the accent (its marks, a
- * highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
+ * title, its subtitle, its footer, a `.kicker`, an `Agenda` and what a table draws in the accent
+ * (its marks, a highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
  * badges on it are drawn in its text colour where they would be in the accent, and so are a
  * `Stat`'s delta and rule, a `Callout`'s colours (with no tint), a timeline's or a process's
  * marks (a process's numbers in its background), and the checks and crosses of `ul.pros` and
@@ -10,6 +10,7 @@
  * subtitle after it an `h2` or a plain `p`.
  * @example
  * Slide(layout="section")
+ *   p.kicker.line Part 1
  *   h1 Why a framework?
  * @param bg          the slide's background (default `--ar-accent`); the theme's default
  *                    background (`--ar-slide-bg-image`) is drawn over it
@@ -21,9 +22,10 @@
 /* Its tokens, --ar-layout-section-<thing>, each a @param above (a theme, the project's :root or
    one slide sets them, a slide also as attributes: Slide(layout="section" bg="#0b3d2e"); why each
    is resolved on the slide: cover.css).
-   Its title, its subtitle, its footer and an Agenda in it take its text colour, and its muted
-   text that colour dimmed (--ar-title-color, --ar-subtitle-color, --ar-footer-color, --ar-muted
-   and the --ar-agenda-* and --ar-table-* below, set for .layout-section in a theme, still win). Its
+   Its title, its subtitle, its footer, a kicker and an Agenda in it take its text colour, and its
+   muted text that colour dimmed (--ar-title-color, --ar-subtitle-color, --ar-footer-color,
+   --ar-muted and the --ar-agenda-*, --ar-table-* and --ar-kicker-* below, set for
+   .layout-section in a theme, still win). Its
    title (.ar-title, Slide.vue: an h1 or an h2, alike) is its own size, with its own leading, and
    the gap under it is in its size too (--ar-title-gap still wins). The theme's default
    background (--ar-slide-bg-image) is drawn over --ar-layout-section-bg, as on any slide: a
@@ -114,6 +116,9 @@
      words, a pinned badge's backing, on a card laid flat by --ar-elevation: off) is drawn on its
      own, legible on it; a raised card takes the theme's again (utilities.css, Elevation) */
   --ar-bg: var(--_ar-section-bg);
+  /* a kicker on it (utilities.css) takes its text colour (its line follows it): the accent it is
+     drawn in elsewhere is the section's background */
+  --ar-kicker-color: currentColor;
   /* no header band on a section: its title is part of the centred group */
   --ar-header-height: auto;
 }

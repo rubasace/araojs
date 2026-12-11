@@ -1,7 +1,7 @@
 /**
  * Options side by side, to choose between: two to four, each headed by its name.
- * Each child of the body is an option: the `h3` it starts with its name (after a `.badge`, if it
- * has one), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
+ * Each child of the body is an option: the `h3` it starts with its name (after a `.badge` or a
+ * `.kicker`, if it has one: a kicker is a line over the name), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
  * against it, an `h4` before a list a small heading of its own). One column each, as tall as the
  * tallest, under the title (`Slide.middle` centres them in the space left), a faint line between
  * two; with three or more, their text is a step smaller (every option written counts, revealed or
@@ -167,11 +167,11 @@
 :where(.layout-compare > .ar-body > :not([hidden], .card) > .badge:not(:last-child)) { margin-bottom: .6em; }
 :where(.layout-compare > .ar-body > :not([hidden]) > .card) { text-align: start; }
 
-/* its name: the h3 it starts with, after a .badge or two (utilities.css) if it has one (an h3
-   after a p is a heading of its text); an h4 a small
+/* its name: the h3 it starts with, after a .badge or two and a .kicker (utilities.css) if it has
+   them (an h3 after a plain p is a heading of its text); an h4 a small
    heading inside it (Pros, Cons); its lists closer to the text than the slide's are; no margin
    before its first line or after its last */
-.layout-compare > .ar-body > :not([hidden]) > h3:nth-child(1 of :not(.badge)) {
+.layout-compare > .ar-body > :not([hidden]) > h3:nth-child(1 of :not(.badge, .kicker)) {
   margin: 0 0 .4em;
   font-size: calc(var(--ar-title) * .5);
   line-height: 1.15;

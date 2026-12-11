@@ -96,10 +96,11 @@ slide takes its layout's, no other's ([Layout parameters](../guide/slides-and-la
 
 Slots, all with `{ step }` (the slide's current step) as slot props:
 - default: the header (the `h1`/`h2` it starts with, the title, and the headings right after it:
-  its subtitle, or more titles of the same tag, one per step) and the body (the rest). The title
-  looks the same whatever its tag ([Titles](../guide/slides-and-layouts.md#titles)).
-- `#title`: the header instead, for a header with more than a heading (a kicker line, a logo);
-  the whole default slot is then the body.
+  its subtitle, or more titles of the same tag, one per step; and a `.kicker` right before the
+  title, above it: [Kicker](../guide/slides-and-layouts.md#kicker)) and the body (the rest). The
+  title looks the same whatever its tag ([Titles](../guide/slides-and-layouts.md#titles)).
+- `#title`: the header instead, for a header with more than a kicker and a heading (a logo beside
+  the title); the whole default slot is then the body.
 - the layout's zones (`#image` on `image-*`, a project layout's own): each a column with the
   class `ar-zone-<name>`, which the layout's CSS places. Which zones a layout has, it says (its
   `@zone` tags and the `.ar-zone-<name>` its CSS styles: `npx arao layouts`); in a type-checked
@@ -155,9 +156,9 @@ file of the same name replaces it.
 | `default` | the header, then the body filling the rest, inside the slide's padding; the body from the top (`--ar-body-align`); the footer shown | default, `#title` |
 | `cover` | the header and the body as one group, centred vertically, left-aligned; its title (an `h1`) at 1.25x `--ar-title`, in the text colour; a `.bar` element draws a short bar in the accent; no footer | default, `#title` |
 | `section` | everything centred both ways, on `--ar-accent` in `--ar-accent-fg` (the title, its subtitle, the footer, an [`Agenda`](#agenda) and a table's marks and highlight too; `.muted` text that colour at 85 %; cards and badges in that colour where they would be in the accent); its title (an `h1`) at 1.4x `--ar-title`; no footer | default, `#title` |
-| `split` | the header across the top, then the body's two children side by side, its two sides, filling the rest; a side may start with an `h3` (after a badge or two), its heading (`columns="2fr 1fr"`, `gap`, `divider="2px solid …"`; default `1fr 1fr`, no divider) | default, `#title` |
+| `split` | the header across the top, then the body's two children side by side, its two sides, filling the rest; a side may start with an `h3` (after a badge or two, or a `.kicker`), its heading (`columns="2fr 1fr"`, `gap`, `divider="2px solid …"`; default `1fr 1fr`, no divider) | default, `#title` |
 | `grid` | each child of the body a block (a leading `Icon`/`Img`/`img`/`svg` at one size, an `h3`, a muted `p`), in rows balanced by their count (1-3 in a row, 4: 2+2, 5: 3+2, 6: 3+3, 7: 4+3, 8: 4+4, 9: 3+3+3, 10: 5+5, 11: 4+4+3, 12: 4x3, 13 and more at `max-columns`), the last one centred; the more blocks, the smaller their pictures, padding, gap and text (from 9, 11, 12 and 16 blocks), so that up to 20 fit, each a title and a one-line description; a block's parts found at any depth in it (`columns`, `rows`, `max-columns`, `gap`, `align`, `cards`, `icon-size`, `text-size`) | default, `#title` |
-| `compare` | each child of the body an option, the `h3` it starts with (after a `.badge` or two, if any) its name, side by side in a column each, as tall as the tallest, from the top, a faint line between two (with three or more written, revealed or not, their text a step smaller); its content centred across (a list a block in the middle, its items at their start; a table or a card in its own alignment), `align="start"` at its start (one option: `style="--ar-layout-compare-align: start"`); compare draws no box and no mark of its own: what is in an option keeps its own look, and the one to pick is said by what is in it, as anywhere (a `.card.accent` as the option, a `span.badge.accent` over its name, or a `.badge.pin` on a card's edge); an `h4` in an option a small heading; options that are `Stat`s or `StatCard`s share their rows; drawn left to right (`look`: `columns`, plain with a line between them, by default, or `panels`, each on a faint surface; `marker`, a sign in a disc of one size, centred on the gap and on the row of options, between two options shown, a CSS string, quotes written: `'vs'`, `'→'` an arrow; `columns`, `gap` (a length), `divider`, `accent`, `accent-fg`, `backdrop`, the marker's disc, its sign and its ring) | default, `#title` |
+| `compare` | each child of the body an option, the `h3` it starts with (after a `.badge` or two and a `.kicker`, if any: a kicker a line over it) its name, side by side in a column each, as tall as the tallest, from the top, a faint line between two (with three or more written, revealed or not, their text a step smaller); its content centred across (a list a block in the middle, its items at their start; a table or a card in its own alignment), `align="start"` at its start (one option: `style="--ar-layout-compare-align: start"`); compare draws no box and no mark of its own: what is in an option keeps its own look, and the one to pick is said by what is in it, as anywhere (a `.card.accent` as the option, a `span.badge.accent` over its name, or a `.badge.pin` on a card's edge); an `h4` in an option a small heading; options that are `Stat`s or `StatCard`s share their rows; drawn left to right (`look`: `columns`, plain with a line between them, by default, or `panels`, each on a faint surface; `marker`, a sign in a disc of one size, centred on the gap and on the row of options, between two options shown, a CSS string, quotes written: `'vs'`, `'→'` an arrow; `columns`, `gap` (a length), `divider`, `accent`, `accent-fg`, `backdrop`, the marker's disc, its sign and its ring) | default, `#title` |
 | `quote` | a `blockquote` opened by a big mark, and its `cite` (small, muted), in the middle; also two `p` (`size`, `mark`, `mark-color`, `align`); the footer shown | default, `#title` |
 | `statement` | its title (an `h2`) huge in the accent, the rest small under it, in the middle; also a `p` first (`size`, `color`, `align`) | default, `#title` |
 | `overlay` | for a slide with a `Background`: the title and the text, in `--ar-on-image` (white by default), in one of nine places (`position`: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left` by default, `bottom`, `bottom-right`), their lines aligned to that side, over a scrim (`--ar-scrim`, black by default) that darkens the picture from there (`scrim`: `0` to `1`, default `.6`; `color`); on Firefox < 151 and Safari < 18 every position falls back to the bottom left | default, `#title` |
@@ -446,6 +447,22 @@ Slide(layout="split")
     ul.cons
       li A platform team to run it
 ```
+
+**Kicker**: a short line above a title (a part, a category, a step). Right before the slide's
+title, it is part of the header, above the title, and the title still names the slide
+([Kicker](../guide/slides-and-layouts.md#kicker)); anywhere else (above a side's or a card's `h3`,
+an option's name in `compare`) it looks the same. Its look is `!important` and weighs less than
+the marks', so `.muted`, `.accent` and `.text-*` on it win (its line follows its text's colour);
+its tokens are `--ar-kicker-*` ([Theme tokens](theme-tokens.md#kicker)). In the header its words
+are aligned as the title's (`--ar-title-align`). It is meant for one line: one that wraps gets a
+layout warning, as a badge does.
+
+| Class | Effect |
+|---|---|
+| `.kicker` | a short line above a title: small (`--ar-kicker-size`, `.7em`), bold, spaced out, in capitals and in the accent; on a `section` or an `overlay`, the slide's text colour. Any element but a heading: `p.kicker` |
+| `.kicker.line` | a short rule before its words, in its text's colour (`--ar-kicker-line-width`, `--ar-kicker-line-color`) |
+
+A pill above a title is a badge in the kicker, drawn at the kicker's size: `p.kicker: span.badge Case study`.
 
 **On a `Slide`** itself:
 
