@@ -65,5 +65,7 @@ Slide
   Snippet(file="App.java" v-step-from="7" :highlights='{ "3": 2 }')    //- highlight at step 8
 ```
 
-Code highlights are steps too ([Code](code.md)), and a component of your own can add steps with
-`useSlide().requireSteps(n)` ([Extending](extending.md#changing-within-a-slide-useslide)).
+Code highlights are steps too ([Code](code.md)), and so are the items of a `Process` or a
+`Timeline` with `advance`, one step each, every item shown and the current one moving
+([Timelines and processes](composition.md#timelines-and-processes)). A component of your own can
+add steps with `useSlide().requireSteps(n)` ([Extending](extending.md#changing-within-a-slide-useslide)).

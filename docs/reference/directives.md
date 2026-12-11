@@ -18,9 +18,9 @@ Numbering rules:
 - Steps start at 1 and `n` is **absolute** within the slide (not relative to the previous
   element). Step 1 is what shows when the slide arrives; `v-step="1"` is always visible.
 - A slide's step count is the **largest** `n` over every `v-step` inside it (any depth, any
-  component) and every `useSlide().requireSteps(n)` (Snippet highlights use this). There is
-  nothing to declare. Gaps are allowed: a slide with only `v-step="3"` has 3 steps, and step 2
-  changes nothing.
+  component) and every `useSlide().requireSteps(n)` (Snippet highlights use this, and so does a
+  `Process` or `Timeline` with `advance`, a step per item). There is nothing to declare. Gaps
+  are allowed: a slide with only `v-step="3"` has 3 steps, and step 2 changes nothing.
 - A slide already passed shows its last step; a slide not reached yet shows step 1.
 - Several elements may share a number: they appear together.
 
@@ -45,5 +45,6 @@ at any point of any slide.
 - A `v-step` on the same element as `v-step-from` is **not** shifted by it (it places the element
   itself, relative to the outer scopes); its descendants are.
 - `useSlide()` inside a scope: `step` is relative (it can be ≤ 0 before the scope starts) and
-  `requireSteps(n)` declares `n` relative steps. Snippet highlights follow, since they use it.
+  `requireSteps(n)` declares `n` relative steps. Snippet highlights and an advancing `Process` or
+  `Timeline` follow, since they use it.
 - The slide's total is still the highest absolute step.

@@ -599,16 +599,18 @@ two), the same way. A process has one look, the arrows; a theme or a deck tunes 
 arrow, the gap between two).
 
 Each item is `done`, `current` or `upcoming`, or has no state. Where the list stands is its
-`current`, in one of three ways:
+`current`, in one of four ways:
 
 | `current` | Write | The current item |
 |---|---|---|
 | automatic | `v-step` on the items, no `current` | the last item revealed; those before it done |
+| advancing | `advance` on the list | one further at each step of the slide, every item shown from the start; those before it done, those after it upcoming |
 | fixed | `current="2"` | the second, at every step; those before it done, those after it upcoming |
-| bound | `Slide(v-slot="{ step }")`, then `:current="step"`; the slide's steps from a `v-step` on something else | one further at each step of the slide (any expression: `:current="step + 1"` starts with the first done) |
+| bound | `Slide(v-slot="{ step }")`, then `:current="…"`, an expression of `step` | the place the expression gives, at each step of the slide |
 
 `:current="false"` draws none current and what shows done. An item's own `state`
-(`TimelineItem(state="done")`) wins over the list's `current`, which wins over the automatic one.
+(`TimelineItem(state="done")`) wins over the list's `advance` and `current`, which win over the
+automatic one.
 
 | State | Its look |
 |---|---|
@@ -624,47 +626,51 @@ Timeline
   TimelineItem(label="Q2 · Private beta" v-step="2") Three design partners
   TimelineItem(label="Q3 · General availability" v-step="3") SLA, SSO and audit logs
 
-//- a method, every step on the slide, the current one a step further at each step;
-//- the slide's steps are the lines under it, one at a time
-Slide(v-slot="{ step }")
+//- a method, every step on the slide, the current one a step further at each step
+//- of the slide (four steps, one per ProcessStep); the line under it is step 5
+Slide
   h2 Where we are
   .stack
-    Process(:current="step")
+    Process(advance)
       ProcessStep(v-for="s in steps" :key="s.name" :title="s.name")
         p {{ s.what }}
-    p.muted(v-for="(s, i) in steps" :key="s.name" v-step.only.collapse="i + 1") {{ s.note }}
+    p(v-step="5") Then we start again
 ```
 
-- **Automatic or bound.** In automatic mode the items still to come are hidden by their `v-step`,
-  so the upcoming look never shows: what shows is done, and the last of it current. To show the
-  whole sequence with the steps still to come faint, bind `current` to the slide's step (or fix
-  it) and leave the items without `v-step`. Either way it is worked out in each drawing of the
-  slide: the audience's, the presenter view's slide and its preview, every page of the export.
-- **A bound list adds no step.** A slide has as many steps as the [`v-step`](steps.md)s on it
-  ask for: a `Process` or a `Timeline` bound to `step` asks for none. With nothing else on the
-  slide, `step` stays at 1 and the next key goes to the next slide. Give the slide its steps on
-  something else: a line per step, as above, or a last line at the last step
-  (`p(v-step="4")`).
+- **Automatic or advancing.** In automatic mode the items still to come are hidden by their
+  `v-step`, so the upcoming look never shows: what shows is done, and the last of it current. To
+  show the whole sequence from the start with the steps still to come faint, write `advance` on
+  the list and leave the items without `v-step`. Either way it is worked out in each drawing of
+  the slide: the audience's, the presenter view's slide and its preview, every page of the export
+  (a page per step).
+- **An advancing list gives the slide its steps.** One per item, numbered as a
+  [`v-step`](steps.md)'s: from the slide's step 1, among the slide's other steps. A
+  `p(v-step="5")` after a list of four is the slide's fifth step, every item done by then; a
+  `v-step="2"` elsewhere shows with the second item. To start it at a later step, put it in a
+  [`v-step-from`](steps.md#reusable-steps-v-step-from) block, or write it on the list:
+
+  ```pug
+  Slide
+    h2 This year
+    p One release a quarter
+    //- step 1: the line above, no quarter current yet; Q1 current at step 2, Q4 at step 5
+    Timeline(direction="horizontal" advance v-step-from="2")
+      TimelineItem(label="Q1") Interviews
+      TimelineItem(label="Q2") A private beta
+      TimelineItem(label="Q3") The public beta
+      TimelineItem(label="Q4") General availability
+  ```
+- **Bound.** `current` bound to the slide's `step` follows it as the expression says, for what
+  `advance` does not do (`:current="step - 1"`: none current at the slide's first step). It adds
+  no step to the slide: the slide's steps come from what else is on it (with nothing else,
+  `step` stays at 1 and the next key goes to the next slide). The slot's `step` is the slide's
+  own: inside a `v-step-from="n"` block, the block's step is `step - n + 1`. With both `advance`
+  and `current` on one list, `advance` wins, and a warning says so in development.
 - **Steps.** A timeline's line to the last item shown is drawn when one after it shows, so the
   line never runs to an empty place; revealed out of order, the line to an item still hidden
   waits for it too. A process's arrow comes with its step: with a plain `v-step` the hidden steps
   keep their columns, and the band grows into them; with `v-step.collapse` the shown steps take
   the middle of the block, wider as they come.
-- **In a `v-step-from` block.** The slot's `step` is the slide's own, not the block's: inside
-  [`v-step-from="n"`](steps.md), the block's step is `step - n + 1`. Bind
-  `:current="step - n + 1"` to follow the block's steps from its first item, or
-  `:current="step - n + 2"` to start with the first done (as `step + 1` does on a slide):
-
-  ```pug
-  Slide(v-slot="{ step }")
-    h2 Where we are
-    p(v-step="2") Two quarters in
-    //- the block's step 1 is the slide's step 3
-    .stack(v-step-from="3")
-      Process(:current="step - 3 + 1")
-        ProcessStep(v-for="s in steps" :key="s.name" :title="s.name") {{ s.what }}
-      p.muted(v-for="(s, i) in steps" :key="s.name" v-step.only.collapse="i + 1") {{ s.note }}
-  ```
 - **How many.** A vertical timeline takes 3 to 6 items with a label and a line of text under the
   title; 7 fit with `Slide(fit)` (at about 90 %). Across the slide, a horizontal timeline or a
   process takes 3 to 6 items, 7 short ones at most (a column is then about 200 px wide: a label
@@ -700,11 +706,6 @@ Slide(v-slot="{ step }")
   and the pointer are drawn: nothing to read. The current item has `aria-current="step"`, which a
   screen reader announces; the other states are drawn, not said: say them in the words when they
   matter (`Q2 · now`).
-- **From `ol.timeline` and `ol.process`.** The classes of earlier versions draw nothing any more,
-  on an `ol` or a `ul`: `ol.timeline` is a `Timeline` (`.horizontal`: `direction="horizontal"`),
-  `ol.process` a `Process`, each `li` a `TimelineItem` (its leading `strong` its `label`) or a
-  `ProcessStep` (its leading `strong` its `title`), and `li.current` the list's `current` (`li.done`,
-  `li.upcoming`: an item's `state`).
 
 Every prop: [Timeline](../reference/components.md#timeline),
 [Process](../reference/components.md#process); the tokens:
