@@ -37,7 +37,9 @@ writing simply never breaks it. No layout needs a named template but `image-*`.
 
 ### The kind of a slide
 
-A layout says how a slide looks; its `kind` says what it is in the deck: `cover`, its cover;
+A layout says how a slide looks; its `kind` says what it is in the deck: `cover`, its cover (the
+slide the [list of decks](project.md#the-list-of-decks) draws for it: its first of kind `cover`,
+else its first slide);
 `section`, the start of a part of the talk, which an [Agenda](#the-agenda) lists; `end`, its last
 slide (the thanks, the questions, where to find the talk). A slide with no kind is a slide.
 

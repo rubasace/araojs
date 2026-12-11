@@ -18,7 +18,8 @@
 // lists them; the second has a duration and lists its themes, the third neither: it gets every
 // theme there is; the fourth a file name and a cover heading far too long for its card, and THEME
 // first; the fifth lists first IMPORTED, the theme package's; the sixth opens on its Agenda; the
-// seventh, DENSE, holds crowded slides that must fit; the eighth, PLACED, Slide's own props).
+// seventh, DENSE, holds crowded slides that must fit; the eighth, PLACED, Slide's own props; the
+// ninth, LATE, has its cover after a first slide).
 // Then, in order:
 //   1. npm install
 //   2. vite build                      must pass, and write dist/404.html, a copy of index.html,
@@ -67,7 +68,8 @@
 //   4. the deck selector, under both servers: / lists every deck, each card with its cover drawn
 //      in it (a .ar-slide), its title the file name in words (TITLES) from the list's first
 //      render (recorded before any cover is drawn) and the same once the covers are in, the
-//      second and the fourth deck's cover heading under its title, its path as its link's
+//      second, the fourth and the ninth deck's cover heading under its title (the ninth's, its
+//      slide of kind cover, which its card draws, not its first slide), its path as its link's
 //      (decoded), every card as tall as the others, its title, cover heading and path on one line
 //      each (the fourth deck's cut), each cover in its deck's first theme (the fourth's THEME, the
 //      fifth's IMPORTED, the second's base, the others' meridian), and the page's URL left as it was; each link (the first
@@ -526,6 +528,19 @@ const places = ${JSON.stringify(PLACES).replace(/"/g, "'")}
 </script>
 `]
 
+// a ninth deck of the smoke project only: its cover (kind="cover", LATE_HEADING) after a first
+// slide, as a talk that opens on a notice; its card in the list draws that cover and shows its
+// heading, not its first slide (a deck with no cover, OUTLINE, shows its first)
+const LATE_HEADING = 'The cover after a notice'
+const LATE = ['LateCover.vue', `<template lang="pug">
+Deck
+  Slide
+    h2 Phones on silent
+  Slide(kind="cover")
+    h1 ${LATE_HEADING}
+</template>
+`]
+
 // a deck of a decks folder of its own (src/overflowing), for the overflow warnings: a footer, and
 // a list too long for its slide from step 2 on, alike at step 3 (what step 3 brings changes no
 // size: a word inside the first item); its second slide reaches past its box only by design (a
@@ -629,6 +644,7 @@ const TITLES = {
   Outline: 'Outline',
   Dense: 'Dense',
   Placed: 'Placed',
+  LateCover: 'Late Cover',
   [basename(LONG[0], '.vue')]: 'The Deck Whose File Name is so long that no card of the list could ever hold it on one line',
 }
 
@@ -733,6 +749,7 @@ try {
   await writeFile(join(project, 'src', 'decks', OUTLINE[0]), OUTLINE[1])
   await writeFile(join(project, 'src', 'decks', DENSE[0]), DENSE[1])
   await writeFile(join(project, 'src', 'decks', PLACED[0]), PLACED[1])
+  await writeFile(join(project, 'src', 'decks', LATE[0]), LATE[1])
   const decks = (await readdir(join(project, 'src', 'decks'))).filter((f) => f.endsWith('.vue')).map((f) => basename(f, '.vue'))
   if (decks.length < 2) throw new Error('the project needs two decks or more to test the selector')
   log(`decks: ${decks.join(', ')}`)
@@ -1285,12 +1302,19 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         return cards.length === n && cards.every((c) => c.querySelector('.ar-thumb .ar-slide'))
       }, decks.length, { timeout: 30_000 }).then(() => true, () => false)
       if (!drawn) complaints.push(`${where}: not every card has its cover drawn in it (.ar-thumb .ar-slide)`)
-      const headings = [MARK, LONG_HEADING]
+      const headings = [MARK, LONG_HEADING, LATE_HEADING]
       const titled = await page.waitForFunction((want) => {
         const shown = [...document.querySelectorAll('.ar-decks-sub')].map((t) => t.textContent.trim())
         return want.every((w) => shown.includes(w))
       }, headings, { timeout: 10_000 }).then(() => true, () => false)
       if (!titled) complaints.push(`${where}: not every cover heading of ${headings.map((h) => `"${h}"`).join(', ')} shows under its card's title (${(await page.locator('.ar-decks-sub').allTextContents()).join(', ')})`)
+      // the ninth deck's card draws its slide of kind cover (its second), not its first slide
+      const late = await page.evaluate((path) => {
+        const c = [...document.querySelectorAll('.ar-decks-card')].find((c) => c.querySelector('a')?.getAttribute('href')?.split('?')[0] === path)
+        const slides = [...(c?.querySelectorAll('.ar-thumb .ar-slide') ?? [])]
+        return slides.map((s, i) => `${i + 1}${s.querySelector(':scope > .ar-slide-bg') ? ' drawn' : ''}${s.style.display === 'none' ? ' hidden' : ''}`).join(', ')
+      }, `${site}${basename(LATE[0], '.vue').toLowerCase()}`)
+      if (late !== '1 hidden, 2 drawn') complaints.push(`${where}: the card of ${basename(LATE[0], '.vue')} draws its slides as "${late}", not "1 hidden, 2 drawn" (its cover, the second slide)`)
       const now = await page.locator('.ar-decks-card').evaluateAll((cs) => cs.map((c) => [c.querySelector('a')?.getAttribute('href'), c.querySelector('.ar-decks-title')?.textContent.trim() ?? null]))
       if (first && JSON.stringify(now) !== JSON.stringify(first.cards)) complaints.push(`${where}: the titles changed once the covers were drawn, from ${named(first.cards)} to ${named(now)}`)
       const long = `${site}${encodeURIComponent(basename(LONG[0], '.vue').toLowerCase())}`

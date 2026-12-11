@@ -59,7 +59,8 @@ Any other option, or a value that is none of these, warns in the console and is 
 ## The list of decks
 
 At `/` the app lists the decks: a card per deck, in alphabetical order, with the deck's cover
-(its first slide at step 1, in the first theme of its list: [Themes](themes.md)) drawn live and
+(its first slide of kind `cover`, else its first slide, at step 1, in the first theme of its list:
+[Themes](themes.md)) drawn live and
 small in it, its title and its path.
 
 - The title is the file name in words (`my-talk` → "My talk", `MyTalk` → "My Talk"), there from

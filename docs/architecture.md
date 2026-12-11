@@ -73,11 +73,12 @@ Thumbnail mode is not read from the URL: a `Deck` is a thumbnail when something 
 `provideThumbnail({ title })` (state/deck.ts). `DeckCover` does, once per card of the list, and
 then renders the deck's `.vue` file inside it (lazily, when the card nears the viewport). The
 deck reads nothing of the URL (its theme is the first of its list, resolved as any deck's:
-`meridian` when it names no theme), its stage is a follower that stands at slide 1, step 1, and it
-skips every effect: no hash route, no sync, no keys, no presenter window, no duration or themes
-warning; its face's actions are the preview's no-ops. Its slides other than the cover
-register (so the order is known) but draw no content (`drawn`, state/slide.ts), so a card mounts
-one slide's pictures and snippets, not the deck's. The deck fills `title` with its cover's first
+`meridian` when it names no theme), its stage is a follower that stands at its cover, step 1
+(its first slide of kind `cover`, else its first slide), and it skips every effect: no hash
+route, no sync, no keys, no presenter window, no duration or themes warning; its face's actions
+are the preview's no-ops. Its slides other than the cover register (so the order is known) but
+draw no content (`drawn`, state/slide.ts), so a card mounts one slide's pictures and snippets,
+not the deck's. The deck fills `title` with its cover's first
 heading (else its title prop), which the card shows under the deck's title (its file name in words).
 
 ## Interface language

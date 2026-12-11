@@ -40,7 +40,8 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
 
 - A deck is one file, `src/decks/<Name>.vue`, opened at `/<name>` (case-insensitive). How it
   shows is the query (`?presenter`, `?theme=acme`, `?export`), where it stands is the hash
-  (`#/5/2` = slide 5, step 2). `/` lists the project's decks, each with its cover drawn in a card.
+  (`#/5/2` = slide 5, step 2). `/` lists the project's decks, each with its cover drawn in a card
+  (its first `Slide(kind="cover")`, else its first slide).
 - **Templates are Pug or HTML.** `<template lang="pug">` is recommended (shorter; every recipe
   uses it). Plain HTML works the same, with the same components, props, slots and directives.
   Translate tag by tag: `Slide(kind="cover")` → `<Slide kind="cover">…</Slide>`,

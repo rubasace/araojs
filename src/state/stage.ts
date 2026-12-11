@@ -52,8 +52,9 @@ export type Stage = ReturnType<typeof createStage>
 //         | 'export' | 'thumbnail'          or its preview of the next step; the deck being printed
 //                                           (?export, core/exporter.ts: walked page by page, copied
 //                                           into a book); or a thumbnail of its cover (a follower
-//                                           that stands at the first slide; its slides other than
-//                                           that one draw nothing, state/slide.ts)
+//                                           that stands at its first slide of kind cover, else at
+//                                           its first slide; its other slides draw nothing,
+//                                           state/slide.ts)
 //   provideStage(stage)                     in the Stage part: what it draws belongs to this stage
 //   useStage()                              the stage the caller is drawn in, or null outside every
 //                                           Stage (the views' own UI: controls, presenter bar)
