@@ -94,10 +94,11 @@ Deck
   figures and labels still line up. `--ar-stat-delta-place` moves it to another fixed place,
   `top-end` (above the figure, at its end) or `bottom-end` (at the foot, at its end), for every
   Stat where it is set (a theme, a slide, the columns around them); `place="top-end"` on one Stat
-  sets it for that one. Give the Stats of a row one place. `--ar-stat-delta-size` makes it larger
+  sets it for that one. Stats of one row may each have their own: their figures, labels and
+  captions still line up, each delta where its place says. `--ar-stat-delta-size` makes it larger
   or smaller than the label (`1.2`).
 - A Stat never draws a box: the figure on the slide, `.rule` or `.rule-top` (or another side) a
-  line along that side in the accent; on a card, a `StatCard` (`outlined`, `accent`, `rule-left`
+  line along that side in the accent (`--ar-stat-rule-color`, or `--ar-rule-color`); on a card, a `StatCard` (`outlined`, `accent`, `rule-left`
   on it are the card's, and it is raised as every card is).
 - It is sized in `em`, as one piece: `Slide.fit` and the scales shrink it with the rest, and a
   `.text-*` class on it, or on the columns around several, makes it smaller or larger. Four
@@ -149,7 +150,7 @@ Deck
 | Alignment | `top`, `middle`, `bottom`, `center` (both ways, its text too) |
 | Cards | `card` (raised by default); on it, `flat` (the default look), `outlined`, and `accent` with either ([Cards and badges](#cards-and-badges)) |
 | Badges | `badge`; its tone `neutral` (the default), `accent`, `success`, `warning`, `danger`; its style `soft` (the default), `solid`, `outlined`; `dot`; `pin` on a card's edge |
-| Elevation | `elevated` on a table (a card, a `StatCard`, a `Callout` is raised without it): a shadow under it, its look as it is (`--ar-elevation: off` turns it off) |
+| Elevation | `elevated` on a table or any other block (a card, a `StatCard`, a `Callout` is raised without it): a shadow under it, its look as it is, no edge and no corners added (`--ar-elevation: off` turns it off) |
 | Rules | `rule` (its side from `--ar-rule-side`, the left by default), `rule-top`, `rule-right`, `rule-bottom`, `rule-left`: a bar along one side of a card, a `Stat` or a `Callout` |
 | Spacing | `gap-sm`, `gap`, `gap-lg` |
 | Timelines | `timeline` on a list, `horizontal` on it; `current`, `done`, `upcoming` on an item ([Timelines and processes](#timelines-and-processes)) |
@@ -239,14 +240,15 @@ corners as they are).
 | (none), `.flat` | a faint fill of its text colour, no edge: the default |
 | `.outlined` | an edge, no fill |
 | `.accent` | with either: the one that stands out (the recommended plan), an edge and its heading in the accent, and on a flat card a fill of it |
-| `.rule` (its side from `--ar-rule-side`, the left), `.rule-top` (or another side) | with any of them: a rule along that side in the card's accent, inside its rounded corners (on another block, in `--ar-rule-color`) |
+| `.rule` (its side from `--ar-rule-side`, the left), `.rule-top` (or another side) | with any of them: a rule along that side in the card's accent (`--ar-rule-color` on the card, or around it, changes it), inside its rounded corners (on another block, in `--ar-rule-color`, the accent by default) |
 
 A **badge** is a label on a pill: a word or two (New, Beta, Recommended, a status) in
 `span.badge`, inline in a heading, in text or in a table's cell, or straight in a card, above its
 heading. It is set smaller than the text around it, bold and flat, its words in its middle
 whatever the theme's font. It has a tone, what it means, and a style, how loud it is: one of
 each. First in a card, `.pin` sets it on the card's edge, raised and opaque, the "Most popular"
-tab: it takes no room in the card, whose text stays where it is without it.
+tab: on one line, as wide as its words, it takes no room in the card, whose text stays where it
+is without it.
 
 | On a badge | Its look |
 |---|---|
@@ -303,7 +305,8 @@ td: span.badge.success.dot Shipped
   (a column, a side of `split`) cuts nothing of it.
 - Reveal cards one at a time with `v-step` on each.
 - On a `section` slide, whose background is the accent, a raised card keeps the theme's colours
-  (below), so what it holds is drawn as on any slide. What lies straight on the section (a badge in
+  (below), so what it holds is drawn as on any slide (a Stat's delta in green or red, a timeline's
+  dots, a list of pros, a `Callout` in its type's colour). What lies straight on the section (a badge in
   its title, a card laid flat by `--ar-elevation: off`) draws in the section's text colour what it
   would draw in the accent: an accent card's heading, edge and fill, the
   `Icon` first in a card, an accent badge (a solid one's text then the section's background) and
@@ -314,10 +317,12 @@ td: span.badge.success.dot Shipped
   around it: on a section or over an overlay's picture it lies on a sheet of the theme's
   background, its text, its muted text and its badges the theme's, as on any slide. Set a token in
   its style to change one: `.card(style="--ar-muted: …")`.
-- `--ar-elevation: off` (a theme, the project's `:root`, a slide, a block around the cards) lays
-  them flat: no shadow, no sheet, a card a tint of the colours around it (on a section, its
-  text colour), a pinned badge flat on its edge. It is read on a card's parent, so write it on the
-  row or the column the card is in, not on the card: `.cols-3(style="--ar-elevation: off")`.
+- `--ar-elevation: off` (a theme, the project's `:root`, a slide, a block around the cards, a
+  card's own `style`) lays them flat: no shadow, no sheet, a card a tint of the colours around it
+  (on a section, its text colour), a pinned badge flat on its edge. Write it on the row or the
+  column the cards are in (`.cols-3(style="--ar-elevation: off")`), or on one card
+  (`.card(style="--ar-elevation: off")`). It is read on a card's parent and in its own `style`:
+  a rule of the deck that sets it on the card by its class lays flat only what is in the card.
 - Both are text and boxes, nothing drawn: a screen reader reads a badge as written, the PDF's text
   has it, and in a heading it is part of the heading (so of the slide's name in the jump menu,
   `Release 2.0 New`).
@@ -367,10 +372,11 @@ Deck
   browser says "Warning:" before its title. A title that starts with the word in that language
   (`title="Warning"`) says it already, and the hidden word is left out.
 - It has one look, the same on every slide: a faint tint, raised (`--ar-elevation: off` on a
-  block around it lays it flat). A rule is opt-in: `rule-left` (or `rule`, or another side)
+  block around it, or in its `style`, lays it flat). A rule is opt-in: `rule-left` (or `rule`, or another side)
   draws one down its side in its colour, inside its rounded corners.
-- On a `section` slide it takes the section's text colour, with no tint: raised, on a sheet of
-  the theme's background; laid flat, its icon and its text.
+- On a `section` slide, raised, it lies on a sheet of the theme's background and is drawn as on
+  any slide, its tint and its type's colour; laid flat, it takes the section's text colour, with
+  no tint: its icon and its text.
 - It is sized in `em`, as one piece: `Slide.fit` and the scales shrink it, and a `.text-*` class
   on it, or on the columns around several, makes it smaller or larger.
 - Its corners are the theme's middle radius step. A card or a table inside it takes the corners
@@ -701,12 +707,13 @@ Mark what must not wrap, or what may:
 | Attribute | On | Effect |
 |---|---|---|
 | `data-ar-nowrap` | any element | it must stay on one line: a warning when it takes more |
-| `data-ar-lines="N"` | any element, a heading | it may take N lines, no more (on the title: its own limit) |
+| `data-ar-lines="N"` | any element, a heading | it may take N lines, no more (on the title: its own limit; on a badge or a kicker, kept on one line otherwise, N) |
 | `data-ar-title-lines="N"` | a slide, a wrapper, the deck | the titles inside may take N lines (default 2) |
 | `data-ar-wrap-ok` | an element, a slide, the deck | what wraps, nearly wraps or misaligns in it is meant: no layout warning for it |
 
 A badge (`.badge`) and a kicker (`.kicker`) are checked as if marked `data-ar-nowrap`: a label or a
-kicker on two lines is a warning.
+kicker on two lines is a warning. `data-ar-lines="N"` on one of them wins: a kicker meant for two
+lines says so, `p.kicker(data-ar-lines="2")`.
 
 ```pug
 span.tag(data-ar-nowrap) In production

@@ -1,0 +1,121 @@
+// Checks of the runtime's decisions that need no browser, against tables of cases: how many lines
+// the lint lets an element take (src/core/lint.ts, lineLimit), and which values a layout parameter
+// that lists what it takes accepts, and what it says of the rest (src/core/layout-values.ts),
+// with what the library's own layouts' doc blocks list (compare's marker, quote's mark). The
+// modules are TypeScript and import Vite's virtual modules: a Vite server, with no config file and
+// no HTTP server, loads them, the layouts' values given as the plugin gives them. `npm test` runs
+// it, and `npm run build` runs that first, so CI does too; it exits 1 when a case disagrees,
+// listing every one that did.
+//   node scripts/core-test.mjs
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createServer } from 'vite'
+import { describeLayout, takes, valueSpec } from '../vite/layout-docs.js'
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+
+// what the plugin serves as virtual:arao/layout-tokens' layoutValues (vite/index.js, valuesOf),
+// for the library's layouts the cases name
+const values = Object.fromEntries(['compare', 'quote'].map((name) => {
+  const { params } = describeLayout(readFileSync(join(root, 'layouts', `${name}.css`), 'utf8'), name)
+  const listed = params.filter((p) => p.values.length)
+  return [name, Object.fromEntries(listed.map((p) => [p.thing, { ...valueSpec(p.values), takes: takes(p) }]))]
+}))
+const TOKENS = '\0virtual:arao/layout-tokens'
+const server = await createServer({
+  root,
+  configFile: false,
+  logLevel: 'error',
+  appType: 'custom',
+  server: { middlewareMode: true, hmr: false, ws: false },
+  plugins: [{
+    name: 'arao-core-test',
+    resolveId: (id) => (id === 'virtual:arao/layout-tokens' ? TOKENS : null),
+    load: (id) => (id === TOKENS ? `export const layoutTokens = {}\nexport const layoutValues = ${JSON.stringify(values)}` : null),
+  }],
+})
+
+const wrong = []
+let cases = 0
+try {
+  const { lineLimit, TITLE_LINES } = await server.ssrLoadModule('/src/core/lint.ts')
+  const { checkLayoutParam, takesValue } = await server.ssrLoadModule('/src/core/layout-values.ts')
+
+  // ---- lines: what an element may take, and why ----------------------------------------------
+  const said = (over) => ({ lines: null, nowrap: false, nowrapAttribute: false, title: false, titleLines: null, ...over })
+  const LINES = [
+    // [what, what is said of it, the limit (max, kind, why) or null]
+    ['a plain element', said({}), null],
+    ['a badge (the library keeps it on one line)', said({ nowrap: true }), [1, 'lines', 'the library keeps it on one line']],
+    ['data-ar-nowrap', said({ nowrap: true, nowrapAttribute: true }), [1, 'lines', 'data-ar-nowrap']],
+    ['a badge with data-ar-lines="2"', said({ nowrap: true, lines: '2' }), [2, 'lines', 'data-ar-lines="2"']],
+    ['a kicker with data-ar-lines="3"', said({ nowrap: true, lines: '3' }), [3, 'lines', 'data-ar-lines="3"']],
+    ['data-ar-nowrap and data-ar-lines="2"', said({ nowrap: true, nowrapAttribute: true, lines: '2' }), [2, 'lines', 'data-ar-lines="2"']],
+    ['a badge with data-ar-lines="0" (no count): one line', said({ nowrap: true, lines: '0' }), [1, 'lines', 'the library keeps it on one line']],
+    ['a badge with data-ar-lines="two" (no count): one line', said({ nowrap: true, lines: 'two' }), [1, 'lines', 'the library keeps it on one line']],
+    ['a plain element with data-ar-lines="2"', said({ lines: '2' }), [2, 'lines', 'data-ar-lines="2"']],
+    ['the title', said({ title: true }), [TITLE_LINES, 'title', 'a title; data-ar-title-lines changes it']],
+    ['the title, data-ar-title-lines="3" around it', said({ title: true, titleLines: '3' }), [3, 'title', 'a title; data-ar-title-lines changes it']],
+    ['the title with its own data-ar-lines="1"', said({ title: true, titleLines: '3', lines: '1' }), [1, 'lines', 'data-ar-lines="1"']],
+  ]
+  for (const [what, given, want] of LINES) {
+    cases++
+    const got = lineLimit(given)
+    const shown = got && [got.max, got.kind, got.why]
+    if (JSON.stringify(shown) !== JSON.stringify(want)) wrong.push(`lineLimit, ${what}: ${JSON.stringify(shown)}, not ${JSON.stringify(want)}`)
+  }
+  cases++
+  if (lineLimit(said({ title: true }), 4)?.max !== 4) wrong.push('lineLimit, the title with the walk\'s default of 4: not 4')
+
+  // ---- layout parameters: what each takes ------------------------------------------------------
+  const TAKES = [
+    // [layout, parameter, value, taken]
+    ['compare', 'marker', "'vs'", true],
+    ['compare', 'marker', '"vs"', true],
+    ['compare', 'marker', "'→'", true],
+    ['compare', 'marker', "'it\\'s'", true],
+    ['compare', 'marker', "''", true],
+    ['compare', 'marker', 'none', true],
+    ['compare', 'marker', ' none ', true],
+    ['compare', 'marker', 'vs', false],
+    ['compare', 'marker', '→', false],
+    ['compare', 'marker', "'vs", false],
+    ['compare', 'marker', "'a' 'b'", false],
+    ['compare', 'marker', '"vs\'', false],
+    ['quote', 'mark', "'«'", true],
+    ['quote', 'mark', 'none', true],
+    ['quote', 'mark', '«', false],
+  ]
+  for (const [layout, thing, value, want] of TAKES) {
+    cases++
+    const spec = values[layout]?.[thing]
+    if (!spec) { wrong.push(`${layout}'s doc block lists no values for ${thing}`); continue }
+    if (takesValue(spec, value) !== want) wrong.push(`${layout} ${thing}=${JSON.stringify(value)}: ${want ? 'refused' : 'taken'}`)
+  }
+
+  // what a slide sees in development: a warning for a value it does not take, once
+  const warnings = []
+  const warn = console.warn
+  console.warn = (...args) => warnings.push(args.join(' '))
+  try {
+    checkLayoutParam('compare', 'marker', "'vs'")
+    checkLayoutParam('compare', 'marker', 'none')
+    checkLayoutParam('compare', 'marker', 'vs')
+    checkLayoutParam('compare', 'marker', 'vs')
+    checkLayoutParam('compare', 'gap', 'anything')
+  } finally {
+    console.warn = warn
+  }
+  cases++
+  const said1 = `[arao] Slide(layout="compare") marker="vs": it takes a CSS string, its quotes written ('…'), or none (its doc block: npx arao layouts)`
+  if (JSON.stringify(warnings) !== JSON.stringify([said1])) wrong.push(`checkLayoutParam's warnings: ${JSON.stringify(warnings)}, not ${JSON.stringify([said1])}`)
+} finally {
+  await server.close()
+}
+
+if (wrong.length) {
+  console.error(`[arao] the runtime checks (src/core) disagree with ${wrong.length} case(s):\n${wrong.map((w) => `  - ${w}`).join('\n')}`)
+  process.exit(1)
+}
+console.log(`[arao] runtime checks: ${cases} cases`)

@@ -24,7 +24,7 @@ start from one, copy it into `src/themes/` under another name.
    theme file; system fonts need nothing.
 4. Corners: `--ar-radius` alone (the steps `-sm` / `-md` / `-lg` are made of it);
    `--ar-radius-pill: 0px` squares badges, dots, rules' ends, deltas too. Code: `--ar-code-radius`.
-5. Depth: `--ar-elevated-shadow` (cards, `StatCard`s, `Callout`s, `table.elevated`: one shadow),
+5. Depth: `--ar-elevated-shadow` (cards, `StatCard`s, `Callout`s, `.elevated`: one shadow),
    `--ar-elevation: off` for a flat look, `--ar-badge-pin-shadow`; code: `--ar-code-shadow` with
    `--ar-code-shadow-room` as wide as it reaches sideways.
 6. A dark page: the code window too (`--ar-code-theme`, a Shiki theme; `--ar-code-bg`, `-bar`,

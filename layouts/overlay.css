@@ -63,13 +63,31 @@
      theme still sets them for .layout-overlay) */
   --ar-pros-color: currentColor;
   --ar-cons-color: currentColor;
-  /* an elevated table, a card or a Callout over the picture keeps the theme's colours (utilities.css,
-     Elevation), on a sheet of the theme's background, where they are legible */
+  /* what is raised over the picture (a card, a Callout, a block with .elevated) keeps the theme's
+     colours (utilities.css, Elevation), on a sheet of the theme's background, where they are
+     legible */
   --ar-elevated-surface: var(--_ar-theme-bg);
   /* a kicker (utilities.css) in its text colour, as its title: the accent may be faint on the
      picture */
   --ar-kicker-color: currentColor;
   --ar-header-height: auto;
+}
+
+/* what is raised over the picture (a card, a Callout, an elevated table) lies on a sheet of the
+   theme's background in the theme's colours (utilities.css, Elevation), and what is in it is
+   drawn as on any slide: the pros' checks, the cons' crosses and a kicker set back as the theme
+   has them (--_ar-theme-*, tokens.css), and its sheet its own (what is raised inside it lies on
+   it, as on any slide). Laid flat (--ar-elevation: off), nothing is set back. As on a section
+   (section.css says how) */
+@container not style(--ar-elevation: off) {
+  :where(.layout-overlay) :where(.card, .ar-callout, .elevated:not(.ar-stat, .ar-snippet)):where(:not([style*="--ar-elevation: off"], [style*="--ar-elevation:off"])) {
+    --ar-pros-color: var(--_ar-theme-pros-color);
+    --ar-cons-color: var(--_ar-theme-cons-color);
+    --ar-kicker-color: var(--_ar-theme-kicker-color);
+  }
+  :where(.layout-overlay) :where(.card, .ar-callout, .elevated:not(.ar-stat, .ar-snippet)) > * {
+    --ar-elevated-surface: var(--_ar-theme-elevated-surface);
+  }
 }
 
 /* The three places across are the columns that start at the lines left, center and right, each as

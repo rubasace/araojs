@@ -218,9 +218,9 @@ a colour or type where no token reaches, never a size or a place): another look 
 | a label on a thing | `span.badge`: tone `.accent` / `.success` / `.warning` / `.danger`, style `.solid` / `.outlined`, `.dot`, `.pin` on a card's edge |
 | where the talk is, above the title | `p.kicker.line Part 2` right before the `h2` |
 
-- Cards, `StatCard`s and `Callout`s are raised (a shadow) by default; a table only with
-  `.elevated` (that class is for tables). `style="--ar-elevation: off"` on a block around them
-  lays them flat.
+- Cards, `StatCard`s and `Callout`s are raised (a shadow) by default; a table or another block
+  only with `.elevated` (a shadow, nothing else). `style="--ar-elevation: off"` on a block around
+  them, or on one of them, lays them flat.
 - Badge (soft, neutral by default) labels a thing; kicker labels the slide. A `Stat` never draws
   a box (`StatCard` does); its delta is a pill under the label: write its sign. A `Callout` has
   no rule unless `.rule-left`. `compare` draws plain columns and no "recommended": say the pick

@@ -12,7 +12,9 @@
 // visibility hidden; the background layer and the footer are no zone), in the slide's zones:
 //   - lines: an element marked data-ar-nowrap (one line) or data-ar-lines="N" (N lines at most)
 //     drawn on more lines than that. Components mark their own parts that must not wrap (a
-//     part that is only a class joins NOWRAP); a deck marks its own the same way;
+//     part that is only a class joins NOWRAP); a deck marks its own the same way. data-ar-lines
+//     on the element itself wins over the rest (a badge or a kicker meant for two lines:
+//     data-ar-lines="2"; lineLimit);
 //   - title: the slide's title (its .ar-title, an h1 or h2) on more lines than TITLE_LINES (2),
 //     or than its own data-ar-lines, or than the data-ar-title-lines of an element around it (the
 //     slide, a wrapper, the deck: data-ar-title-lines="3");
@@ -137,16 +139,36 @@ interface Walk { k: number; zone: Element; zoneName: string; found: Lint[]; titl
 // what an element is, for a message: the title, or a span.badge in the body
 const what = (el: Element, w: Walk) => (el.classList.contains('ar-title') ? 'the title' : `a ${named(el)} in ${w.zoneName}`)
 
+/**
+ * How many lines an element may be drawn on, and why, from what is said of it: its own
+ * data-ar-lines (a positive whole number, as written), whether it is marked to stay on one line
+ * (data-ar-nowrap, or a library class that joins NOWRAP: a badge, a kicker), whether it is the
+ * slide's title, and the data-ar-title-lines of the element around it nearest to it. An explicit
+ * data-ar-lines wins over everything: a badge or a kicker meant for two lines says so on itself
+ * (data-ar-lines="2"), and only its line count changes, every other check still made. null:
+ * nothing limits it.
+ */
+export function lineLimit(said: { lines: string | null; nowrap: boolean; nowrapAttribute: boolean; title: boolean; titleLines: string | null | undefined }, defaultTitleLines = TITLE_LINES): { max: number; kind: 'lines' | 'title'; why: string } | null {
+  const lines = count(said.lines)
+  if (lines != null) return { max: lines, kind: 'lines', why: `data-ar-lines="${lines}"` }
+  if (said.nowrap) return { max: 1, kind: 'lines', why: said.nowrapAttribute ? 'data-ar-nowrap' : 'the library keeps it on one line' }
+  if (said.title) return { max: count(said.titleLines) ?? defaultTitleLines, kind: 'title', why: 'a title; data-ar-title-lines changes it' }
+  return null
+}
+
 function checkLines(el: Element, w: Walk) {
-  const nowrap = el.matches(NOWRAP)
-  const marked = nowrap ? 1 : count(el.getAttribute('data-ar-lines'))
   const title = el.classList.contains('ar-title')
-  const max = marked ?? (title ? count(el.closest('[data-ar-title-lines]')?.getAttribute('data-ar-title-lines')) ?? w.titleLines : null)
-  if (max == null) return
+  const limit = lineLimit({
+    lines: el.getAttribute('data-ar-lines'),
+    nowrap: el.matches(NOWRAP),
+    nowrapAttribute: el.hasAttribute('data-ar-nowrap'),
+    title,
+    titleLines: title ? el.closest('[data-ar-title-lines]')?.getAttribute('data-ar-title-lines') : null,
+  }, w.titleLines)
+  if (limit == null) return
   const n = linesOf(el, true).lines.length
-  if (n <= max) return
-  const why = marked != null ? (nowrap ? (el.hasAttribute('data-ar-nowrap') ? 'data-ar-nowrap' : 'the library keeps it on one line') : `data-ar-lines="${max}"`) : 'a title; data-ar-title-lines changes it'
-  w.found.push({ kind: marked == null && title ? 'title' : 'lines', box: what(el, w), text: `wraps onto ${n} lines (${max} allowed: ${why})` })
+  if (n <= limit.max) return
+  w.found.push({ kind: limit.kind, box: what(el, w), text: `wraps onto ${n} lines (${limit.max} allowed: ${limit.why})` })
 }
 
 // Whether an element's width follows what it holds (shrink-to-fit) rather than the room around

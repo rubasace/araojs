@@ -5,7 +5,8 @@
        Stat(value="98.6%" label="Uptime" delta="+0.4 pt")
        Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down")
        StatCard(value="€1.2M" label="Saved this year") Finance, Q3 report
-     Its parts, in this order, each a class of its own (hooks for a theme's or a deck's CSS):
+     Its parts, in this order, each a class of its own (hooks for a theme's or a deck's CSS), in
+     ar-stat-inner (the room beside a rule is its padding: below):
        ar-stat-value     the figure (value), in the heading font, bold, with tabular figures; its
                          unit after it, smaller (ar-stat-unit). One line: data-ar-nowrap, so the
                          layout lint (core/lint.ts) says when it wraps
@@ -27,18 +28,21 @@
      place="below|top-end|bottom-end" sets --ar-stat-delta-place on it, nothing else (the same as
      style="--ar-stat-delta-place: top-end").
      A class on it: rule, rule-top (or another side, utilities.css, Rules) a line along that side,
-     in --ar-stat-rule-color. In development it warns about a trend, a good or a place it does not
+     in --ar-stat-rule-color (else --ar-rule-color, else the accent), drawn as --ar-rule-look says;
+     a plain rule's side is --ar-rule-side's, set on the Stat or around it. In development it warns about a trend, a good or a place it does not
      know, about a delta whose sign does not say its trend: none (the mark alone would show it, in
      no text) or another one (+ or − with trend="flat" too), and about .card or .elevated on it (a
      box: StatCard). -->
 <template>
   <div class="ar-stat" :style="place ? { '--ar-stat-delta-place': place } : undefined">
-    <div class="ar-stat-figure">
-      <div class="ar-stat-value" data-ar-nowrap>{{ minus(text(value)) }}<span class="ar-stat-unit" v-if="unit">{{ unit }}</span></div>
-      <div class="ar-stat-delta-row" v-if="hasDelta"><span :class="['ar-stat-delta', `ar-stat-${tone}`, direction && `ar-stat-${direction}`]"><span class="ar-stat-mark" v-if="direction" aria-hidden="true"></span>{{ change }}</span></div>
+    <div class="ar-stat-inner">
+      <div class="ar-stat-figure">
+        <div class="ar-stat-value" data-ar-nowrap>{{ minus(text(value)) }}<span class="ar-stat-unit" v-if="unit">{{ unit }}</span></div>
+        <div class="ar-stat-delta-row" v-if="hasDelta"><span :class="['ar-stat-delta', `ar-stat-${tone}`, direction && `ar-stat-${direction}`]"><span class="ar-stat-mark" v-if="direction" aria-hidden="true"></span>{{ change }}</span></div>
+      </div>
+      <div class="ar-stat-label" v-if="label">{{ label }}</div>
+      <div class="ar-stat-caption" v-if="$slots.default"><slot /></div>
     </div>
-    <div class="ar-stat-label" v-if="label">{{ label }}</div>
-    <div class="ar-stat-caption" v-if="$slots.default"><slot /></div>
   </div>
 </template>
 
@@ -144,31 +148,45 @@ if (import.meta.env.DEV) watchEffect(() => {
    (0,2,0) under .ar-slide: a theme's or a deck's rule as specific, loaded after this file, wins.
    It draws no box (no fill, no edge, no corners, no shadow): a box is a card's (StatCard). */
 :where(.ar-slide .ar-stat) { margin: 0 0 .6em; }
-/* a grid of four rows, one per part, each in its own whether the others are there or not: the
-   figure, the label, the delta, the caption (a part it has not leaves its row empty, of no
-   height). So Stats side by side can share their rows (below: in columns): each row as tall as
-   its tallest part across them. Its content from its top: a Stat as tall as its row (a card's)
-   has the room under it. The label's size, .8em of its text, is the delta's measure too
-   (--_ar-stat-label: an em length, worked out where it is used, on a part of the Stat, in the
-   Stat's em) */
+/* a grid of six rows, one per part and one per place of the delta, each in its own whether the
+   others are there or not: the delta above the figure (top-end), the figure, the label, the delta
+   under it (below), the caption, the delta at the foot (bottom-end). A part it has not, and the
+   delta's two rows its place does not use, are empty, of no height. So Stats side by side can
+   share their rows (below: in columns), whatever their places: each row as tall as its tallest
+   part across them, every figure on one row, every label on the next, every delta in its own
+   place's row. Its content from its top: a Stat as tall as its row (a card's) has the room under
+   it. The label's size, .8em of its text, is the delta's measure too (--_ar-stat-label: an em
+   length, worked out where it is used, on a part of the Stat, in the Stat's em) */
 .ar-slide .ar-stat {
   --_ar-stat-label: .8em;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: repeat(4, auto);
+  grid-template-rows: repeat(6, auto);
   align-content: start;
   box-sizing: border-box; min-width: 0;
   line-height: 1.25;
+}
+/* its parts in ar-stat-inner, which takes the Stat's six rows as its own (subgrid), so that each
+   part sits on the Stat's row, and the columns' (below), as if it were the Stat's own child. It is
+   there for its padding, the room beside a rule (below), which asks the Stat (a style query reads
+   the parent): the side written on the Stat itself is the side its room is on. A Stat that is not
+   a grid (a layout that makes its blocks flex columns, grid's) leaves it a grid of its own, its
+   rows as many as its parts ask */
+.ar-slide .ar-stat-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid; grid-row: 1 / -1; row-gap: 0;
+  min-width: 0;
 }
 /* the figure and the delta: the value, and the delta its first part in the page (read after the
    value, before the label, wherever it is drawn); laid out as the grid's own items (display:
    contents), the delta in its row under the label */
 .ar-slide .ar-stat-figure { display: contents; }
-.ar-slide .ar-stat-value { grid-row: 1; }
-.ar-slide .ar-stat-label { grid-row: 2; }
-.ar-slide .ar-stat-delta-row { grid-row: 3; }
-.ar-slide .ar-stat-caption { grid-row: 4; }
+.ar-slide .ar-stat-value { grid-row: 2; }
+.ar-slide .ar-stat-label { grid-row: 3; }
+.ar-slide .ar-stat-delta-row { grid-row: 4; }
+.ar-slide .ar-stat-caption { grid-row: 5; }
 /* the figure, one line: big, bold, its digits of one width (a row of figures lines up). It is
    not kept on its line by force (no nowrap): it is marked data-ar-nowrap, and the layout lint
    says when a figure with a space in it (1 234 567) wraps; one with none ("€14.3M") cannot wrap,
@@ -247,39 +265,38 @@ if (import.meta.env.DEV) watchEffect(() => {
 
 /* where the delta is: --ar-stat-delta-place (the place prop sets it on the Stat), a keyword read
    with a container style query, as --ar-rule-side is (utilities.css, Rules). The query asks the
-   part's parent (the Stat for the label and the caption, its figure for the value and the delta:
-   display: contents, but a container of styles all the same), which inherit the token from the
-   Stat. below, the default (and what any other word, or a browser without style queries,
-   draws): the rules before these. Each place is one of the four rows, so Stats side by side that share their rows
-   (below) keep the delta's row, and one without a delta leaves it empty at its height: give the
-   Stats of a row one place.
-   top-end: a row of its own above the figure (the first: the figure, the label a row down), the
-   pill at its end and at its foot (a card's top padding is in that row too, for a plain Stat
-   beside it), as far above the figure as below's is under the label */
+   delta row's parent (its figure: display: contents, but a container of styles all the same),
+   which inherits the token from the Stat. below, the default (and what any other word, or a
+   browser without style queries, draws): the rules before these, its row the fourth. Each place
+   is a row of its own (the figure, the label and the caption keep theirs), so Stats side by side
+   that share their rows (below) may each have their own place: their figures, their labels and
+   their captions still line up, and each delta is where its place says, next to its part. What
+   a Stat has not, and a neighbour has, is room it keeps level with it: above its figure, the
+   height of a neighbour's top-end delta; under its label, a neighbour's delta below it.
+   top-end: the first row, above the figure, the pill at its end and at its foot (a card's top
+   padding is in that row too, for a plain Stat beside it), as far above the figure as below's is
+   under the label */
 @container style(--ar-stat-delta-place: top-end) {
-  .ar-slide .ar-stat-value { grid-row: 2; }
-  .ar-slide .ar-stat-label { grid-row: 3; }
   .ar-slide .ar-stat-delta-row { grid-row: 1; justify-self: end; align-self: end; }
   .ar-slide .ar-stat-delta-row > .ar-stat-delta { margin: 0 0 .5em; }
 }
-/* bottom-end: a row of its own at the foot (the last: the caption a row up), the pill at its end
-   and at its top (a card's bottom padding is in that row too, for a plain Stat beside it) */
+/* bottom-end: the last row, at the foot, under the caption, the pill at its end and at its top
+   (a card's bottom padding is in that row too, for a plain Stat beside it) */
 @container style(--ar-stat-delta-place: bottom-end) {
-  .ar-slide .ar-stat-caption { grid-row: 3; }
-  .ar-slide .ar-stat-delta-row { grid-row: 4; justify-self: end; align-self: start; }
+  .ar-slide .ar-stat-delta-row { grid-row: 6; justify-self: end; align-self: start; }
   .ar-slide .ar-stat-delta-row > .ar-stat-delta { margin-top: .6em; }
 }
 
 /* Stats side by side share their rows: in columns (.cols, .cols-2, -3, -4) that hold a Stat, or
-   a block that holds one alone (a .card with a Stat in it), every child spans four rows of the
+   a block that holds one alone (a .card with a Stat in it), every child spans six rows of the
    columns, and a Stat, or the block that holds it, takes them as its own (grid-template-rows:
-   subgrid): its four parts each on its row of the columns. Each row is as tall as the tallest
+   subgrid): its parts each on its row of the columns. Each row is as tall as the tallest
    part in it across the row of Stats: one with a delta or a caption the others have not leaves
    theirs level, and every card (StatCard's) as tall as its neighbours'. Its own padding is room
    at the edges of the rows it spans (a subgrid's). The columns' rows are then their content's
    (grid-auto-rows auto, not cols-N's equal rows, which would make every part's row as tall as
-   the tallest; the fourth of each four 1fr, so that a block beside them that is not a Stat, as
-   tall as the four rows it spans, makes the last row taller, not every part's: its content as
+   the tallest; the last of each six 1fr, so that a block beside them that is not a Stat, as
+   tall as the six rows it spans, makes the last row taller, not every part's: its content as
    high as it needs, the room left under the Stat), with no gap between them (a gap would open
    between a Stat's parts, and wider where a row is empty): a row of Stats after the first is the gap apart by its own top margin
    (--ar-gap-md, or the gap-sm, gap or gap-lg class's). No bottom margin there: a subgrid's margin
@@ -288,11 +305,11 @@ if (import.meta.env.DEV) watchEffect(() => {
    options that are Stats (a StatCard, a Stat in a block) do the same (layouts/compare.css) */
 .ar-slide :is(.cols, .cols-2, .cols-3, .cols-4):has(> .ar-stat, > * > .ar-stat:only-child) {
   --_ar-stat-rows-gap: var(--ar-gap-md);
-  grid-auto-rows: auto auto auto 1fr; row-gap: 0;
+  grid-auto-rows: auto auto auto auto auto 1fr; row-gap: 0;
 }
 .ar-slide :is(.cols, .cols-2, .cols-3, .cols-4).gap-sm:has(> .ar-stat, > * > .ar-stat:only-child) { --_ar-stat-rows-gap: var(--ar-gap-sm); }
 .ar-slide :is(.cols, .cols-2, .cols-3, .cols-4).gap-lg:has(> .ar-stat, > * > .ar-stat:only-child) { --_ar-stat-rows-gap: var(--ar-gap-lg); }
-.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4):has(> .ar-stat, > * > .ar-stat:only-child) > * { grid-row: span 4; }
+.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4):has(> .ar-stat, > * > .ar-stat:only-child) > * { grid-row: span 6; }
 .ar-slide .cols-2:has(> .ar-stat, > * > .ar-stat:only-child) > :nth-child(n + 3),
 .ar-slide .cols-3:has(> .ar-stat, > * > .ar-stat:only-child) > :nth-child(n + 4),
 .ar-slide .cols-4:has(> .ar-stat, > * > .ar-stat:only-child) > :nth-child(n + 5) { margin-top: var(--_ar-stat-rows-gap); }
@@ -304,35 +321,37 @@ if (import.meta.env.DEV) watchEffect(() => {
 .layout-compare > .ar-body > .ar-stat,
 .layout-compare > .ar-body > * > .ar-stat:only-child,
 .layout-compare > .ar-body > * > :only-child > .ar-stat:only-child {
-  grid-template-rows: subgrid; grid-row: span 4; row-gap: 0;
+  grid-template-rows: subgrid; grid-row: span 6; row-gap: 0;
   margin-bottom: 0;
 }
 
-/* a rule on it (utilities.css, Rules): a line along that side (the band: a Stat has no corners),
-   in its colour, no edge; the room beside it its own (!important: over a layout's padding for
-   its blocks, grid's). A plain .rule's side is --ar-rule-side's: the bar asks the Stat, the
-   room here asks what it is in (a container style query reads the element's parent), so the
-   side is set around it (a theme, a slide, the block it is in) or named by a class (rule-top) */
+/* a rule on it (utilities.css, Rules): a line along that side, in its colour (--_ar-stat-rule-
+   color: its own token, else --ar-rule-color, else the accent: tokens.css), no edge, no corners
+   (a Stat has none), drawn as --ar-rule-look says (a band by default: the whole side). The room
+   beside it is ar-stat-inner's padding, on the side the bar is on: a side class's, or a plain
+   .rule's --ar-rule-side, which the bar reads on the Stat (its ::before asks it) and the room too
+   (ar-stat-inner asks its parent, the Stat), so the side may be set on the Stat itself or around
+   it (a theme, a slide, the block it is in). The Stat's own padding, a layout's for its blocks
+   (grid's), stays: the room is inside it */
 .ar-slide div.ar-stat {
   --_ar-rule: var(--_ar-stat-rule-color);
   --_ar-rule-edge: 0px;
   --_ar-rule-radius: 0px;
-  --ar-rule-look: band;
 }
-.ar-slide .ar-stat.rule:not(.rule-top, .rule-right, .rule-bottom, .rule-left) { padding-left: calc(var(--ar-rule-width) + .6em) !important; }
+.ar-slide .ar-stat.rule:not(.rule-top, .rule-right, .rule-bottom, .rule-left) > .ar-stat-inner { padding-left: calc(var(--ar-rule-width) + .6em); }
 @container style(--ar-rule-side: top) {
-  .ar-slide .ar-stat.rule:not(.rule-top, .rule-right, .rule-bottom, .rule-left) { padding-left: 0 !important; padding-top: calc(var(--ar-rule-width) + .4em) !important; }
+  .ar-slide .ar-stat.rule:not(.rule-top, .rule-right, .rule-bottom, .rule-left) > .ar-stat-inner { padding-left: 0; padding-top: calc(var(--ar-rule-width) + .4em); }
 }
 @container style(--ar-rule-side: right) {
-  .ar-slide .ar-stat.rule:not(.rule-top, .rule-right, .rule-bottom, .rule-left) { padding-left: 0 !important; padding-right: calc(var(--ar-rule-width) + .6em) !important; }
+  .ar-slide .ar-stat.rule:not(.rule-top, .rule-right, .rule-bottom, .rule-left) > .ar-stat-inner { padding-left: 0; padding-right: calc(var(--ar-rule-width) + .6em); }
 }
 @container style(--ar-rule-side: bottom) {
-  .ar-slide .ar-stat.rule:not(.rule-top, .rule-right, .rule-bottom, .rule-left) { padding-left: 0 !important; padding-bottom: calc(var(--ar-rule-width) + .4em) !important; }
+  .ar-slide .ar-stat.rule:not(.rule-top, .rule-right, .rule-bottom, .rule-left) > .ar-stat-inner { padding-left: 0; padding-bottom: calc(var(--ar-rule-width) + .4em); }
 }
-.ar-slide .ar-stat.rule-top { padding-top: calc(var(--ar-rule-width) + .4em) !important; }
-.ar-slide .ar-stat.rule-bottom { padding-bottom: calc(var(--ar-rule-width) + .4em) !important; }
-.ar-slide .ar-stat.rule-left { padding-left: calc(var(--ar-rule-width) + .6em) !important; }
-.ar-slide .ar-stat.rule-right { padding-right: calc(var(--ar-rule-width) + .6em) !important; }
+.ar-slide .ar-stat.rule-top > .ar-stat-inner { padding-top: calc(var(--ar-rule-width) + .4em); }
+.ar-slide .ar-stat.rule-bottom > .ar-stat-inner { padding-bottom: calc(var(--ar-rule-width) + .4em); }
+.ar-slide .ar-stat.rule-left > .ar-stat-inner { padding-left: calc(var(--ar-rule-width) + .6em); }
+.ar-slide .ar-stat.rule-right > .ar-stat-inner { padding-right: calc(var(--ar-rule-width) + .6em); }
 
 /* straight in a centred slide's body (Slide.center), as wide as its content, in the middle: a
    rule's line is the figure's, not the slide's width */
