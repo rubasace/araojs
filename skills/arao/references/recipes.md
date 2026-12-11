@@ -286,11 +286,13 @@ Slide
     TimelineItem(label="2024") Four offices
 Slide(v-slot="{ step }")
   h2 Our method
-  //- a band of arrows, the step's number in each; every step shown, one further at each step
-  Process(:current="step")
-    ProcessStep(v-for="s in steps" :key="s.name")
-      strong {{ s.name }}
-      p {{ s.what }}
+  //- a band of arrows, the step's number in each; every step shown, one further at each step.
+  //- A bound Process adds no step: the slide's steps are the lines under it, one at a time
+  .stack
+    Process(:current="step")
+      ProcessStep(v-for="s in steps" :key="s.name" :title="s.name")
+        p {{ s.what }}
+    p.muted(v-for="(s, i) in steps" :key="s.name" v-step.only.collapse="i + 1") {{ s.note }}
 ```
 `current` is a number or `false` (none current, what shows done); `state="done"` on one item wins.
 The current item gets `aria-current="step"`; the other states are drawn: say them in the words when

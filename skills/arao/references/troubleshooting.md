@@ -126,12 +126,14 @@ drawn in the theme's palette and muted colour, as on any slide; it dims only its
   `-weight` (a theme's `--ar-layout-agenda-<thing>` is `--ar-agenda-<thing>`). A hand-written
   `ol` on an `agenda` slide → `ol.agenda`, the same rows with no state.
 - **`ol.timeline` and `ol.process` are components now** (BREAKING, after 0.5): the classes draw
-  nothing; `check-deck.mjs` warns about them ("maybe removed"). `ol.timeline` → `Timeline`, each
-  `li` a `TimelineItem` whose leading `strong` is its `label` (`TimelineItem(label="Q1") Twelve
-  interviews`), `.horizontal` → `direction="horizontal"`; `ol.process` → `Process`, each `li` a
-  `ProcessStep` (its content unchanged). `li.current` → the list's `current="n"` (or `v-step` on
-  the items: the last shown is current); `li.done` / `li.upcoming` → an item's `state`. A theme's
-  `--ar-process-chevron-gap` is a length now: `.3` → `.3em`.
+  nothing, on an `ol` or a `ul`; `check-deck.mjs` warns about both ("maybe removed").
+  `ol.timeline` (or `ul.timeline`) → `Timeline`, each `li` a `TimelineItem` whose leading
+  `strong` is its `label` (`TimelineItem(label="Q1") Twelve interviews`), `.horizontal` →
+  `direction="horizontal"`; `ol.process` (or `ul.process`) → `Process`, each `li` a
+  `ProcessStep` whose leading `strong` is its `title` (`ProcessStep(title="Build") The smallest
+  fix`). `li.current` → the list's `current="n"` (or `v-step` on the items: the last shown is
+  current); `li.done` / `li.upcoming` → an item's `state`. A theme's `--ar-process-chevron-gap`
+  is a length now: `.3` → `.3em`.
 - **`compare`, `quote`, `statement` and `caption` are components now**: `Compare` /
   `CompareOption`, `Quote(author)`, `Statement(value)`, `Caption(file alt)` in any layout (a whole
   slide: `Slide.center`); the layouts still work, superseded.

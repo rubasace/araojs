@@ -214,7 +214,7 @@ a colour or type where no token reaches, never a size or a place): another look 
 | a few blocks of words: plans, features, people | `.card` in `.cols-3` (`.outlined`, `.accent` for the pick, `.rule`) |
 | one to four key figures | `Stat(value="120" unit="ms" label="p95" delta="−42 ms" good="down")` in `.cols-3`; on a card `StatCard` |
 | options to choose between; a before and an after | `Compare(marker="vs")`, a `CompareOption` per option (`marker="→"` for before and after) |
-| milestones; the steps of a method | `Timeline` of `TimelineItem(label="Q1")` (`direction="horizontal"`); `Process` of `ProcessStep` (chevrons); `current="2"`, or `v-step` on the items (the last shown is current) |
+| milestones; the steps of a method | `Timeline` of `TimelineItem(label="Q1")` (`direction="horizontal"`); `Process` of `ProcessStep(title="Build")` (chevrons); `current="2"`, or `v-step` on the items (the last shown is current) |
 | a quote; one figure or phrase as the slide; a picture and its caption | `Slide.center` + `Quote(author="…")`; `Slide.center` + `Statement(value="90 %")`; `Caption(file="…" alt="…") Its caption` |
 | the one message the slide lands | `Callout(type="important" title="Takeaway")`: `note`, `tip`, `important`, `warning`, `caution` (GitHub's alerts) |
 | for and against | `ul.pros`, `ul.cons` |

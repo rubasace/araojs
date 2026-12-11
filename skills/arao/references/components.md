@@ -154,19 +154,25 @@ cards beside them; one alone, `Slide.center`.
 `Timeline` holds `TimelineItem`s: `TimelineItem(label="Q1") Twelve interviews`, the label bold over
 the text. Down the block by default, `Timeline(direction="horizontal")` across (3 to 6 items).
 `Process` holds `ProcessStep`s: the numbered steps of a method, a band of chevrons (the number in
-each, from the list's own count), one look; a step's title is its first `strong` (or `b`,
-`time`, a heading): `ProcessStep #[strong Build] The smallest fix`. Where it stands is
+each, from the list's own count), one look; a step's title is its `title` prop, as an item's
+`label`: `ProcessStep(title="Build") The smallest fix`. Where it stands is
 `current`, a number or `false`, three ways:
 
 - automatic: `v-step` on each item (`v-step="i + 1"` in a `v-for`), no `current`: the last item
   shown is current, those before it done (the ones to come are hidden, so never drawn upcoming);
 - fixed: `current="2"` (before it done, after it upcoming, all shown);
-- bound: `Slide(v-slot="{ step }")` and `Process(:current="step")`, one further per step.
+- bound: `Slide(v-slot="{ step }")` and `Process(:current="step")`, one further per step. A
+  bound list adds no step to its slide: give the slide its steps with a `v-step` on something
+  else, or `step` stays 1 and the next key leaves the slide. A line per step:
+  `p.muted(v-for="(s, i) in steps" :key="s.name" v-step.only.collapse="i + 1") {{ s.note }}`
+  under the list, both in a `.stack`. Inside `v-step-from="n"`, `step` is still the slide's:
+  `:current="step - n + 1"` follows the block's steps from its first item, `step - n + 2` starts
+  with the first done.
 
 `:current="false"`: none current, what shows done. `state="done|current|upcoming"` on one item
-wins over all of it. `ol.timeline` / `ol.process` / `li.current` are gone: they draw nothing. In
-a side of `split`: a vertical timeline, or a process of 3 or 4 short steps. Nothing under it gets a
-margin from it: put it and the next block in a `.stack`.
+wins over all of it. `ol.timeline` / `ol.process` (on a `ul` too) / `li.current` are gone: they
+draw nothing. In a side of `split`: a vertical timeline, or a process of 3 or 4 short steps.
+Nothing under it gets a margin from it: put it and the next block in a `.stack`.
 
 ### Compare, pros and cons
 
