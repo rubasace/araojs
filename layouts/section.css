@@ -4,8 +4,9 @@
  * title, its subtitle, its footer, an `Agenda` and what a table draws in the accent (its marks, a
  * highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
  * badges on it are drawn in its text colour where they would be in the accent, and so are a
- * `Stat`'s delta and rule, and a `Callout`'s colours (with no tint). Its title is an `h1` (an `h2`
- * looks the same), a subtitle after it an `h2` or a plain `p`.
+ * `Stat`'s delta and rule, a `Callout`'s colours (with no tint), and a timeline's or a process's
+ * marks (a process's numbers in its background). Its title is an `h1` (an `h2` looks the same), a
+ * subtitle after it an `h2` or a plain `p`.
  * @example
  * Slide(layout="section")
  *   h1 Why a framework?
@@ -55,6 +56,15 @@
   --ar-callout-warning: currentColor;
   --ar-callout-danger: currentColor;
   --ar-callout-tint: 0%;
+  /* a timeline or a process on it (utilities.css) the same: what it draws in the accent (a
+     timeline's dots, its line up to the current item and that item's label, a process's arrows,
+     the pointer under its current step and that step's title) is in its text colour, a process's
+     numbers in its background, on the arrows. A timeline's line and the muted text and faint arrows
+     of what is still to come are tints of its text colour already. A theme still sets them for
+     .layout-section */
+  --ar-timeline-color: var(--_ar-section-fg);
+  --ar-process-color: var(--_ar-section-fg);
+  --ar-process-number-color: var(--_ar-section-bg);
   /* an Agenda on it (one on each section shows that section as current) takes its text colour
      too: the accent it is drawn in elsewhere is the section's background. The current part bold,
      the parts already given that colour made lighter, their numbers with them (80 %: at least
