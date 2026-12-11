@@ -28,8 +28,9 @@
 // It warns, without failing, about what may be gone or may be the deck's own: a center element
 // (the Center component, or HTML's old <center>), the class small (now text-sm, or a class of
 // the deck's), the modifier classes that are gone (rule-left and rule-right, now rule-start and
-// rule-end; table.highlight-1 … highlight-6, now th.highlight on the column's header; card.flat;
-// kicker.line, now the kicker's default), each of which may be the deck's own, and
+// rule-end; table.highlight-1 … highlight-6, now th.highlight on the column's header; kicker.line,
+// now the kicker's default; card and badge, now the Card and Badge components), each of which may
+// be the deck's own, and
 // layout="agenda" when a stylesheet styles .layout-agenda (a hook for a theme's rules, or the
 // removed layout). It also warns, without failing, about named templates that are no zone of their slide's layout
 // (the project's layouts and their zones from `arao layouts --json`, run in the project; not
@@ -252,8 +253,9 @@ const { removed, agendaHooks } = await page.evaluate((agendaGone) => {
 // components (Vue warns once and renders an element of that name, cols, rows, grid, center, that
 // lays nothing out), and the class small is text-sm. A slide's columns are its layout (split,
 // grid); inside a block, the utility classes (src/styles/utilities.css: npx arao layouts). Gone
-// later, the modifiers' classes rule-left, rule-right, table.highlight-1 … 6, card.flat and
-// kicker.line, each with what replaces it.
+// later, the modifiers' classes rule-left, rule-right, table.highlight-1 … 6 and kicker.line, and
+// the classes card and badge (with their variants: card.flat, badge.pin…), each with what
+// replaces it.
 // cols, rows and grid are no HTML elements: found, they are the removed components, and fail the
 // check. A center element may be HTML's own old <center>, and a class small (or one of the
 // modifiers') the deck's own: those are warnings, which do not fail it
@@ -268,7 +270,8 @@ const { gone, maybeGone } = await page.evaluate(() => {
     '.small': 'the class small: the removed one? (now text-sm)',
     ':is(.rule-left, .rule-right)': 'the class rule-left or rule-right: the removed ones? (now rule-start, rule-end; a rule is drawn on a surface: a card, a StatCard, a Callout, a table, a block .elevated)',
     'table:is(.highlight-1, .highlight-2, .highlight-3, .highlight-4, .highlight-5, .highlight-6)': 'table.highlight-1 … highlight-6: the removed column highlight? (now th.highlight on the column\'s header, in the thead)',
-    '.card.flat': 'the class flat on a card: the removed one? (a card with no variant has that look)',
+    '.card': 'the class card: the removed one? (now the Card component: Card, Card(tone="accent"), Card(look="outlined"); a card.flat is a Card with no tone; a rule or a shadow is a class on it, Card.rule-start, Card.elevated)',
+    '.badge': 'the class badge: the removed one? (now the Badge component: Badge(tone="success"), look="solid" or "outlined", dot; badge.pin is Badge(pin), pin-start pin-top is pin="top-start", and so on)',
     '.kicker.line': 'the class line on a kicker: the removed one? (a kicker is a line by default: p.kicker; kicker-pill and kicker-plain its other looks)',
   }
   const per = (table) => [...document.querySelectorAll('.ar-slide')].flatMap((slide, i) => {
