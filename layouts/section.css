@@ -1,11 +1,13 @@
 /**
  * A divider between the parts of a talk.
  * Its content centred both ways, on its own background (the accent by default) in its own text
- * colour; its title larger; the deck's footer hidden. Its title, its subtitle, its footer and a
- * `.kicker` take its text colour, and its muted text (`.muted`) that colour dimmed. It recolours
- * nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table, an `Agenda`,
- * a timeline…) is drawn exactly as on any slide, in the theme's palette, and its soft fills are
- * translucent, a tint of the section under them. A component in the accent on a section whose
+ * colour; its title larger; the deck's footer hidden. Its own text takes its text colour: its
+ * title, its subtitle, its footer, the `.kicker` in its header, the text straight on it, and a
+ * `.muted` line straight on it (in its header or its body, not in a block) that colour dimmed.
+ * It recolours nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table,
+ * an `Agenda`, a timeline…) is drawn exactly as on any slide, in the theme's palette and its
+ * muted colour (a kicker or a `.muted` line in a card too), and its soft fills are translucent, a
+ * tint of the section under them. A component in the accent on a section whose
  * background is the accent is the deck's call: give the slide a background of its own (`bg`), or
  * the component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a
  * subtitle after it an `h2` or a plain `p`.
@@ -24,12 +26,15 @@
    one slide sets them, a slide also as attributes: Slide(layout="section" bg="#0b3d2e"); why each
    is resolved on the slide: cover.css).
    It is a layout: it places its content and sets its own background and text colour, nothing
-   more. Its title, its subtitle, its footer and a kicker in it take its text colour, and its
-   muted text that colour dimmed (--ar-title-color, --ar-subtitle-color, --ar-footer-color,
-   --ar-kicker-color and --ar-muted, set for .layout-section in a theme, still win). Its
-   background is the slide's (--ar-bg): what is drawn in the slide's background colour (a solid
-   badge's words by default, a pinned badge's backing, compare's marker ring) is drawn in its
-   own. It sets no component's token: what is on it is drawn as on any slide. Its title
+   more. Its own text takes its text colour (the slide's color, which the text straight on it
+   inherits): its title, its subtitle and its footer through their tokens (--ar-title-color,
+   --ar-subtitle-color, --ar-footer-color: a theme's, set for .layout-section, still win), the
+   kicker in its header through --ar-kicker-color, set on the header alone (a theme sets it for
+   .layout-section > .ar-header), and a .muted line straight in its header, its body or a zone
+   that colour dimmed (below). It sets no other token, --ar-muted and --ar-bg included: what is
+   on it, a component, a kicker or a .muted line in a block, is drawn as on any slide, in the
+   theme's colours (a solid badge's words in the theme's background, a neutral badge, a Stat's
+   flat delta, an Agenda's done parts, a timeline's upcoming items in its muted colour). Its title
    (.ar-title, Slide.vue: an h1 or an h2, alike) is its own size, with its own leading, and the
    gap under it is in its size too (--ar-title-gap still wins). The theme's default background
    (--ar-slide-bg-image) is drawn over --ar-layout-section-bg, as on any slide: a theme can give
@@ -40,23 +45,22 @@
   --_ar-section-title: var(--ar-layout-section-title-size, calc(var(--ar-title) * 1.4));
   --_ar-section-gap: var(--ar-title-gap, calc(var(--_ar-section-title) * .4));
   --_ar-section-footer: var(--ar-layout-section-footer, none);
+  /* its own muted text (a .muted line straight on it: below) is its text colour dimmed, as
+     overlay's is: the theme's --ar-muted is a grey made for --ar-bg, illegible on the accent. At
+     85 % it keeps 4.5:1 on every built-in theme whose own text on its section does (all but
+     base, whose white on its blue is 4.1:1), and 3.4:1 on base (3:1: large text's). Its colour,
+     not currentColor, so muted inside muted is no dimmer */
+  --_ar-section-muted: color-mix(in srgb, var(--_ar-section-fg) 85%, transparent);
   --ar-title-color: currentColor;
   --ar-subtitle-color: currentColor;
   --ar-footer-color: currentColor;
-  /* a kicker on it (utilities.css) is part of its header, as its title: its text colour (its
-     line follows it) */
-  --ar-kicker-color: currentColor;
-  /* its muted text (.muted, and whatever reads --ar-muted in it) is its text colour dimmed, as
-     overlay's is: the theme's --ar-muted is a grey made for --ar-bg, illegible on the accent. At
-     85 % it keeps 4.5:1 on every built-in theme whose own text on its section does (all but
-     default, whose white on its blue is 4.1:1), and 3.4:1 on default (3:1: large text's). Its
-     colour, not currentColor, so muted inside muted is no dimmer */
-  --ar-muted: color-mix(in srgb, var(--_ar-section-fg) 85%, transparent);
-  /* its background is the slide's */
-  --ar-bg: var(--_ar-section-bg);
   /* no header band on a section: its title is part of the centred group */
   --ar-header-height: auto;
 }
+/* the kicker in its header (utilities.css) is part of it, as its title: its text colour (its line
+   follows it). On the header alone: a kicker further in (a card's, a side's) is in the accent, as
+   on any slide */
+:where(.layout-section > .ar-header) { --ar-kicker-color: currentColor; }
 
 /* the header and the body as tall and as wide as their content, the two of them centred both
    ways (a picture or a block of a fixed width stays in the middle too) */
@@ -68,3 +72,7 @@
 .layout-section > .ar-header { margin-bottom: var(--_ar-section-gap); }
 .layout-section > .ar-header > .ar-title { font-size: var(--_ar-section-title); line-height: 1.05; }
 .layout-section > .ar-footer { display: var(--_ar-section-footer); }
+/* its own muted text: a .muted line straight in its header, its body or a zone, its text colour
+   dimmed (over .muted's own colour, --ar-muted: utilities.css). One in a block or a component (a
+   card, a Callout, a table, a stack) keeps the theme's --ar-muted, as on any slide */
+.layout-section > :is(.ar-header, .ar-body, .ar-zone) > .muted { color: var(--_ar-section-muted) !important; }

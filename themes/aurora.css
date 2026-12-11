@@ -33,6 +33,7 @@
   --ar-title-color: var(--ar-fg);
 
   --ar-table-head-bg: rgb(255 255 255 / .06);
+  --ar-table-head-color: var(--ar-accent);
   --ar-table-stripe: rgb(255 255 255 / .03);
 
   --ar-code-theme: catppuccin-mocha;

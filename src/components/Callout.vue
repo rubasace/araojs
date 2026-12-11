@@ -128,7 +128,8 @@ if (import.meta.env.DEV) watchEffect(() => {
      --ar-callout-warning-color    a warning's (--ar-warning-color)
      --ar-callout-caution-color    a caution's (--ar-danger-color)
      --ar-callout-tint             its fill, a colour (its tone's tint: --ar-info-tint for a note,
-                                   --ar-success-tint for a tip…; transparent for none)
+                                   --ar-success-tint for a tip…; its own colour at 12 % where
+                                   that is set; transparent for none)
      --ar-callout-pad              its padding, a length: top and bottom; the sides .25em more
                                    (.55em)
      --ar-callout-radius           its corners (the middle step, --ar-radius-md; inside a card,
@@ -136,7 +137,8 @@ if (import.meta.env.DEV) watchEffect(() => {
      --ar-callout-icon-align       its icon in the middle of its content (center, the default) or
                                    on its first line (start)
    A type's colour is its icon, its title and a rule on it (--ar-rule-color, where it is set, wins
-   there); its fill is its tone's tint, translucent, so it reads on any background; its text
+   there); its fill is its tone's tint (its own colour's, where that is set), translucent, so it
+   reads on any background; its text
    keeps the text colour around it. The colours that are other tokens are read through a private
    --_ar-callout-… (tokens.css), and the type's own through --_ar-callout (its colour) and
    --_ar-callout-fill (its tint), set on the box. A colour mixed with currentColor (the palette's
@@ -151,11 +153,37 @@ if (import.meta.env.DEV) watchEffect(() => {
    sets it on a right-hand side: layouts/split.css). Its arrangement is on ar-callout-inner, which
    no layout styles, so the box may be laid out as a layout lays out its blocks (a flex column)
    and still look the same; and its display is not !important, so v-step.collapse still hides it. */
-.ar-slide .ar-callout-note { --_ar-callout: var(--_ar-callout-note-color); --_ar-callout-fill: var(--ar-callout-tint, var(--_ar-info-tint)); }
-.ar-slide .ar-callout-tip { --_ar-callout: var(--_ar-callout-tip-color); --_ar-callout-fill: var(--ar-callout-tint, var(--_ar-success-tint)); }
-.ar-slide .ar-callout-important { --_ar-callout: var(--_ar-callout-important-color); --_ar-callout-fill: var(--ar-callout-tint, var(--_ar-accent-tint)); }
-.ar-slide .ar-callout-warning { --_ar-callout: var(--_ar-callout-warning-color); --_ar-callout-fill: var(--ar-callout-tint, var(--_ar-warning-tint)); }
-.ar-slide .ar-callout-caution { --_ar-callout: var(--_ar-callout-caution-color); --_ar-callout-fill: var(--ar-callout-tint, var(--_ar-danger-tint)); }
+/* each type: its colour, and its fill. The fill is its tone's tint (--ar-<tone>-tint), unless its
+   colour is set (--ar-callout-<type>-color: a theme's, a slide's, one Callout's), and then that
+   colour at 12 %, so that the fill follows the colour it is given (a purple tip on a purple tint,
+   not on the success tone's green). --_ar-callout-own-fill is that tint, which exists only where
+   the colour is set: its var() has no fallback, so where the colour is unset it is invalid, and
+   the fill falls back to the tone's. --ar-callout-tint, set, is every type's fill */
+.ar-slide .ar-callout-note {
+  --_ar-callout: var(--_ar-callout-note-color);
+  --_ar-callout-own-fill: color-mix(in srgb, var(--ar-callout-note-color) 12%, transparent);
+  --_ar-callout-fill: var(--ar-callout-tint, var(--_ar-callout-own-fill, var(--_ar-info-tint)));
+}
+.ar-slide .ar-callout-tip {
+  --_ar-callout: var(--_ar-callout-tip-color);
+  --_ar-callout-own-fill: color-mix(in srgb, var(--ar-callout-tip-color) 12%, transparent);
+  --_ar-callout-fill: var(--ar-callout-tint, var(--_ar-callout-own-fill, var(--_ar-success-tint)));
+}
+.ar-slide .ar-callout-important {
+  --_ar-callout: var(--_ar-callout-important-color);
+  --_ar-callout-own-fill: color-mix(in srgb, var(--ar-callout-important-color) 12%, transparent);
+  --_ar-callout-fill: var(--ar-callout-tint, var(--_ar-callout-own-fill, var(--_ar-accent-tint)));
+}
+.ar-slide .ar-callout-warning {
+  --_ar-callout: var(--_ar-callout-warning-color);
+  --_ar-callout-own-fill: color-mix(in srgb, var(--ar-callout-warning-color) 12%, transparent);
+  --_ar-callout-fill: var(--ar-callout-tint, var(--_ar-callout-own-fill, var(--_ar-warning-tint)));
+}
+.ar-slide .ar-callout-caution {
+  --_ar-callout: var(--_ar-callout-caution-color);
+  --_ar-callout-own-fill: color-mix(in srgb, var(--ar-callout-caution-color) 12%, transparent);
+  --_ar-callout-fill: var(--ar-callout-tint, var(--_ar-callout-own-fill, var(--_ar-danger-tint)));
+}
 
 /* its box: its tint (--_ar-callout-fill), and the shadow elevation gives it (--_ar-lift:
    utilities.css, Elevation, which raises every Callout as it raises every card; none where

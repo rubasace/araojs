@@ -35,6 +35,8 @@
 
   --ar-slide-bg-image: radial-gradient(70% 70% at 50% 45%, rgb(78 240 138 / .07), transparent 75%);
 
+  --ar-table-head-color: var(--ar-accent);
+
   --ar-code-theme: everforest-dark;
   --ar-code-size: 38px;
   --ar-code-bg: #060a07;

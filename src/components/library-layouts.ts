@@ -723,10 +723,11 @@ export interface LibraryLayouts {
    * a side or in the centre (the bottom left by default), in the theme's text-on-a-picture colour
    * (`--ar-on-image`, white by default), over a scrim (`--ar-scrim`, black by default) that darkens
    * the picture from where the text is, which keeps them legible on any picture. The title is an
-   * `h2`, the text a `p` (or an `h3` subtitle) after it. Its title, its text, its footer and a
-   * `.kicker` take its text colour, its muted text that colour dimmed; it recolours nothing else: a
-   * component over the picture (a card, a badge, a `Callout`, a list of pros…) is drawn exactly as
-   * on any slide, its soft fills translucent over the picture.
+   * `h2`, the text a `p` (or an `h3` subtitle) after it. Its own text takes its text colour: its
+   * title, its text, its footer, the `.kicker` in its header, and a `.muted` line straight on it
+   * that colour dimmed; it recolours nothing else: a component over the picture (a card, a badge, a
+   * `Callout`, a list of pros…, a kicker or a `.muted` line in a card too) is drawn exactly as on
+   * any slide, in the theme's colours, its soft fills translucent over the picture.
    *
    * Parameters (attributes):
    * - `color`: the text's colour, its title's and its footer's (default `--ar-on-image`)
@@ -754,10 +755,11 @@ export interface LibraryLayouts {
      * a side or in the centre (the bottom left by default), in the theme's text-on-a-picture colour
      * (`--ar-on-image`, white by default), over a scrim (`--ar-scrim`, black by default) that darkens
      * the picture from where the text is, which keeps them legible on any picture. The title is an
-     * `h2`, the text a `p` (or an `h3` subtitle) after it. Its title, its text, its footer and a
-     * `.kicker` take its text colour, its muted text that colour dimmed; it recolours nothing else: a
-     * component over the picture (a card, a badge, a `Callout`, a list of pros…) is drawn exactly as
-     * on any slide, its soft fills translucent over the picture.
+     * `h2`, the text a `p` (or an `h3` subtitle) after it. Its own text takes its text colour: its
+     * title, its text, its footer, the `.kicker` in its header, and a `.muted` line straight on it
+     * that colour dimmed; it recolours nothing else: a component over the picture (a card, a badge, a
+     * `Callout`, a list of pros…, a kicker or a `.muted` line in a card too) is drawn exactly as on
+     * any slide, in the theme's colours, its soft fills translucent over the picture.
      *
      * Parameters (attributes):
      * - `color`: the text's colour, its title's and its footer's (default `--ar-on-image`)
@@ -886,11 +888,13 @@ export interface LibraryLayouts {
    * A divider between the parts of a talk.
    *
    * Its content centred both ways, on its own background (the accent by default) in its own text
-   * colour; its title larger; the deck's footer hidden. Its title, its subtitle, its footer and a
-   * `.kicker` take its text colour, and its muted text (`.muted`) that colour dimmed. It recolours
-   * nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table, an `Agenda`,
-   * a timeline…) is drawn exactly as on any slide, in the theme's palette, and its soft fills are
-   * translucent, a tint of the section under them. A component in the accent on a section whose
+   * colour; its title larger; the deck's footer hidden. Its own text takes its text colour: its
+   * title, its subtitle, its footer, the `.kicker` in its header, the text straight on it, and a
+   * `.muted` line straight on it (in its header or its body, not in a block) that colour dimmed.
+   * It recolours nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table,
+   * an `Agenda`, a timeline…) is drawn exactly as on any slide, in the theme's palette and its
+   * muted colour (a kicker or a `.muted` line in a card too), and its soft fills are translucent, a
+   * tint of the section under them. A component in the accent on a section whose
    * background is the accent is the deck's call: give the slide a background of its own (`bg`), or
    * the component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a
    * subtitle after it an `h2` or a plain `p`.
@@ -914,11 +918,13 @@ export interface LibraryLayouts {
      * A divider between the parts of a talk.
      *
      * Its content centred both ways, on its own background (the accent by default) in its own text
-     * colour; its title larger; the deck's footer hidden. Its title, its subtitle, its footer and a
-     * `.kicker` take its text colour, and its muted text (`.muted`) that colour dimmed. It recolours
-     * nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table, an `Agenda`,
-     * a timeline…) is drawn exactly as on any slide, in the theme's palette, and its soft fills are
-     * translucent, a tint of the section under them. A component in the accent on a section whose
+     * colour; its title larger; the deck's footer hidden. Its own text takes its text colour: its
+     * title, its subtitle, its footer, the `.kicker` in its header, the text straight on it, and a
+     * `.muted` line straight on it (in its header or its body, not in a block) that colour dimmed.
+     * It recolours nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table,
+     * an `Agenda`, a timeline…) is drawn exactly as on any slide, in the theme's palette and its
+     * muted colour (a kicker or a `.muted` line in a card too), and its soft fills are translucent, a
+     * tint of the section under them. A component in the accent on a section whose
      * background is the accent is the deck's call: give the slide a background of its own (`bg`), or
      * the component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a
      * subtitle after it an `h2` or a plain `p`.

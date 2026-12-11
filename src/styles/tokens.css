@@ -102,12 +102,14 @@
   /* --ar-neutral-color, --ar-<tone>-tint, --ar-<tone>-on-color: below */
 
   /* ---- labels: small text set apart above or over something (a kicker, a table's header, a
-     badge, compare's h4). Each of those has its own tokens, which default to these (below) ---- */
-  --ar-label-size: .7em;             /* em: of the text around it */
+     badge, compare's h4). Each of those has its own tokens, which default to these (below), but
+     a kicker's colour (the accent) and a badge's case and tracking (its words as written: below).
+     Their defaults are a table header's look, as it has always been ---- */
+  --ar-label-size: .72em;            /* em: of the text around it */
   --ar-label-case: uppercase;        /* a text-transform: uppercase | none | capitalize */
-  --ar-label-tracking: .1em;         /* its letter-spacing */
-  --ar-label-weight: 600;
-  /* --ar-label-color: below (its default is --ar-accent) */
+  --ar-label-tracking: .06em;        /* its letter-spacing */
+  --ar-label-weight: 700;
+  /* --ar-label-color: below (its default is --ar-muted) */
 
   /* ---- the slide: spacing ---- */
   --ar-pad-y: 110px;                 /* slide padding, the safe margin: top and bottom */
@@ -139,8 +141,8 @@
   --ar-kicker-gap: .5em;             /* under it, above the title (em: its own size) */
   --ar-kicker-line-width: 1.6em;     /* .line's rule: its length (em: the kicker's size) */
   --ar-kicker-line-color: currentColor; /* .line's rule: its text's colour */
-  /* --ar-kicker-size, --ar-kicker-case, --ar-kicker-tracking, --ar-kicker-weight,
-     --ar-kicker-color: below (the label's) */
+  /* --ar-kicker-size, --ar-kicker-case, --ar-kicker-tracking, --ar-kicker-weight: below (the
+     label's); --ar-kicker-color: below (the accent) */
   --ar-footer-height: 88px;
   --ar-footer-size: 24px;
   --ar-footer-align: space-between;
@@ -275,8 +277,10 @@
   --ar-badge-pad: .4em .7em;         /* its padding around its words, from the top of their
                                         capitals to their baseline: the same above and below
                                         keeps them in the middle (em: of its own text) */
-  /* --ar-badge-size, --ar-badge-case, --ar-badge-tracking, --ar-badge-weight (the label's),
-     --ar-badge-tint, --ar-badge-radius: below */
+  --ar-badge-case: none;             /* its words as written (a text-transform: uppercase for
+                                        capitals) */
+  --ar-badge-tracking: .02em;        /* its letter-spacing */
+  /* --ar-badge-size, --ar-badge-weight (the label's), --ar-badge-tint, --ar-badge-radius: below */
   --ar-badge-pin-x: .5;            /* a pinned badge (.badge.pin, first in a card) across the
                                         card's edge: 0 at its content's start, .5 in the middle, 1
                                         at its end (a fraction) */
@@ -431,8 +435,8 @@
   --_ar-warning-on-color: var(--ar-warning-on-color, var(--ar-bg));
   --_ar-danger-tint: var(--ar-danger-tint, color-mix(in srgb, var(--ar-danger-color) 12%, transparent));
   --_ar-danger-on-color: var(--ar-danger-on-color, var(--ar-bg));
-  /* labels (above): their colour, the accent */
-  --_ar-label-color: var(--ar-label-color, var(--ar-accent));
+  /* labels (above): their colour, the muted text colour */
+  --_ar-label-color: var(--ar-label-color, var(--ar-muted));
   --_ar-footer-color: var(--ar-footer-color, var(--ar-muted));
   --_ar-table-head-color: var(--ar-table-head-color, var(--_ar-label-color));
   --_ar-table-head-size: var(--ar-table-head-size, var(--ar-label-size));
@@ -521,31 +525,34 @@
   --_ar-title-gap: var(--ar-title-gap, calc(var(--_ar-title-size) * .6));
   --_ar-subtitle-size: var(--ar-subtitle-size, calc(var(--ar-title) * .45));
   --_ar-subtitle-color: var(--ar-subtitle-color, var(--ar-muted));
-  /* the kicker (utilities.css): a label, its size, case, tracking, weight and colour the label's
-     (on a section and an overlay, its colour is the slide's text colour, as the title's: their
-     layouts) */
+  /* the kicker (utilities.css): a label, its size, case, tracking and weight the label's, its
+     colour the accent (in the header of a section and of an overlay, the slide's text colour, as
+     the title's: their layouts) */
   --_ar-kicker-size: var(--ar-kicker-size, var(--ar-label-size));
   --_ar-kicker-case: var(--ar-kicker-case, var(--ar-label-case));
   --_ar-kicker-tracking: var(--ar-kicker-tracking, var(--ar-label-tracking));
   --_ar-kicker-weight: var(--ar-kicker-weight, var(--ar-label-weight));
-  --_ar-kicker-color: var(--ar-kicker-color, var(--_ar-label-color));
+  --_ar-kicker-color: var(--ar-kicker-color, var(--ar-accent));
   --_ar-highlight: var(--ar-highlight, color-mix(in srgb, var(--ar-accent) 25%, transparent));
   /* cards and badges (utilities.css):
        --ar-card-radius         a card's corners: the large step
        --ar-card-accent         a card's accent: the Icon first in it, an accent card's heading,
                                 its rule and its edge: --ar-accent
-       --ar-card-accent-bg      .card.accent's fill: the accent's tint (--ar-accent-tint)
+       --ar-card-accent-bg      .card.accent's fill: the accent's tint (--ar-accent-tint), or
+                                --ar-card-accent's, at 12 %, where that is set
        --ar-card-accent-border  its edge, a CSS border: 2px of --ar-card-accent
-       --ar-badge-size, -case, -tracking, -weight   a badge's text: the label's
+       --ar-badge-size, -weight a badge's text: the label's (its case and its tracking: above)
        --ar-badge-tint          a soft badge's fill: its tone's tint (Badges)
        --ar-badge-radius        a badge's corners (its dot's too): round, the pill step */
   --_ar-card-radius: var(--ar-card-radius, var(--_ar-radius-lg));
   --_ar-card-accent: var(--ar-card-accent, var(--ar-accent));
-  --_ar-card-accent-bg: var(--ar-card-accent-bg, var(--_ar-accent-tint));
+  /* an accent card's fill: the accent's tint, or, where its accent is set (--ar-card-accent), that
+     accent at 12 %, so that the fill follows it: --_ar-card-accent-own-tint exists only there (its
+     var() has no fallback: where the accent is unset it is invalid, and the fill falls back) */
+  --_ar-card-accent-own-tint: color-mix(in srgb, var(--ar-card-accent) 12%, transparent);
+  --_ar-card-accent-bg: var(--ar-card-accent-bg, var(--_ar-card-accent-own-tint, var(--_ar-accent-tint)));
   --_ar-card-accent-border: var(--ar-card-accent-border, 2px solid var(--_ar-card-accent));
   --_ar-badge-size: var(--ar-badge-size, var(--ar-label-size));
-  --_ar-badge-case: var(--ar-badge-case, var(--ar-label-case));
-  --_ar-badge-tracking: var(--ar-badge-tracking, var(--ar-label-tracking));
   --_ar-badge-weight: var(--ar-badge-weight, var(--ar-label-weight));
   --_ar-badge-radius: var(--ar-badge-radius, var(--ar-radius-pill));
 }

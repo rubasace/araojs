@@ -258,18 +258,18 @@
 /**
  * Badges: a small label on a pill, inline in a heading, in text, in a table's cell or on a card.
  * A `badge` is a word or two (New, Beta, Recommended, a status), a label: smaller than the text
- * around it, of a heading's size in a heading, in capitals, spaced out and bold (the label's
- * tokens: `--ar-badge-size`, `-case`, `-tracking`, `-weight`, which default to
- * `--ar-label-*`). Two choices, apart: its tone, what it means, one of the theme's six (`neutral`
+ * around it, of a heading's size in a heading, and bold (`--ar-badge-size` and `-weight`, which
+ * default to the label's, `--ar-label-*`), its words as written, a little spaced out
+ * (`--ar-badge-case`, none; `--ar-badge-tracking`). Two choices, apart: its tone, what it means, one of the theme's six (`neutral`
  * unless a class says: `accent`, `info`, `success`, `warning`, `danger`: the colours
  * `--ar-<tone>-color`, the accent's `--ar-accent`), and its style, how loud it is (`soft` unless a
  * class says: its tone's tint, `--ar-<tone>-tint`, its words in its tone; `solid`, on its tone, its
  * words in the tone's on-colour, `--ar-<tone>-on-color`, the accent's `--ar-accent-fg`;
  * `outlined`, an edge in it). `dot` puts a status dot before its words. It is text: read as
  * written, in the PDF's text too, and part of the heading it is in (so of the slide's name, in the
- * jump menu); its tone and its dot are colour, so its words say what it is. Write its words in their
- * normal case: the capitals are its style's (`--ar-badge-case: none` keeps them as written). It is
- * drawn the same on any slide, a section's too. Straight in a block
+ * jump menu); its tone and its dot are colour, so its words say what it is. Its words are as written
+ * (`.upper` on it, or `--ar-badge-case: uppercase`, sets them in capitals). It is drawn the same
+ * on any slide, a section's too. Straight in a block
  * that stacks its children (a card, a side of split) it keeps its width, at the start. It is round,
  * a pill (`--ar-badge-radius`, the pill step), wherever it is, its dot too. Its words sit in
  * the middle of the pill whatever the theme's font: the pill is as tall as their capitals, from
@@ -297,8 +297,8 @@
  * .card.accent
  *   span.badge.accent.pin Most popular
  *   h3 Team
- * @class badge     a small pill for a label: small, bold capitals (the label's tokens) on its
- *                  tone's tint, its words in its tone; neutral and soft unless a class says
+ * @class badge     a small pill for a label: small bold words (the label's size and weight), as
+ *                  written, on its tone's tint, in its tone; neutral and soft unless a class says
  * @class neutral   on a badge: the neutral tone (`--ar-neutral-color`, the muted text colour): the
  *                  tone of a badge with no tone
  * @class accent    on a badge: the accent's tone (`--ar-accent`)
@@ -333,7 +333,8 @@
    filled one's transparent, an outlined one's its tone; as wide as its words, also where a column
    would stretch it (a card, a side of split); its corners round, the pill step, inside a surface
    too (a capsule stays one: Cards, above). Flat: one fill, no image over it, no shadow. Its text
-   a label's (--ar-badge-size, -case, -tracking, -weight: the label's by default).
+   the label's size and weight (--ar-badge-size, -weight), its words as written (--ar-badge-case,
+   none; .upper on it sets them in capitals) and a little spaced (--ar-badge-tracking).
    Its words in the middle whatever the font: its line trimmed (text-box) to its capitals' height,
    from their top to the baseline, so the padding, the same above and below, is all there is around
    them; the font's own room above its capitals and under its baseline, which differs from font to
@@ -350,8 +351,8 @@
   background: var(--_ar-badge-fill) !important;
   color: var(--_ar-badge-tone) !important;
   font-family: var(--ar-font-sans); font-size: var(--_ar-badge-size) !important;
-  font-weight: var(--_ar-badge-weight) !important; text-transform: var(--_ar-badge-case) !important;
-  letter-spacing: var(--_ar-badge-tracking) !important;
+  font-weight: var(--_ar-badge-weight) !important; text-transform: var(--ar-badge-case) !important;
+  letter-spacing: var(--ar-badge-tracking) !important;
   font-style: normal; line-height: .7; line-height: 1cap;
   text-indent: 0; vertical-align: .12em;
 }
@@ -1404,9 +1405,10 @@
  * kicker. Only that element, the one right before the title, goes into the header: anything else
  * before the title makes the whole content the body, as it always has. Anywhere else (above a
  * side's `h3`, a card's, an option's name in compare) it looks the same. A label: small, bold,
- * spaced out and in capitals, in the label's colour, the accent (`--ar-kicker-*`, which default
- * to `--ar-label-*`: a theme may make it muted, or keep its case); on a section and an overlay,
- * in the slide's text colour, as the title. Write its words in their normal case:
+ * spaced out and in capitals (`--ar-kicker-*`, which default to `--ar-label-*`: a theme may keep
+ * its case), in the accent (`--ar-kicker-color`: a theme may make it muted); in the header of a
+ * section and of an overlay, in the slide's text colour, as the title (one further in, a card's,
+ * is in the accent, as on any slide). Write its words in their normal case:
  * the capitals are its style's, and a screen reader reads the words. `line` draws a short rule
  * before them, and says nothing: the words alone say what it is. A pill above a title is a badge
  * in the kicker (`p.kicker: span.badge Case study`), at the kicker's size. It is meant for one
@@ -1419,9 +1421,9 @@
  * Slide(layout="section")
  *   p.kicker.line Part 2
  *   h1 Architecture
- * @class kicker  a short line above a title: a label, small, bold, spaced out, in capitals and in
- *                the accent (`--ar-kicker-*`, the label's); right before the slide's title, part
- *                of its header
+ * @class kicker  a short line above a title: a label, small, bold, spaced out, in capitals
+ *                (`--ar-kicker-*`, the label's), in the accent; right before the slide's title,
+ *                part of its header
  * @class line    on a `kicker`: a short rule before its words, in its text's colour
  *                (`--ar-kicker-line-color`)
  */
