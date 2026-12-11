@@ -1,6 +1,6 @@
 <!-- For developing the library (npm run dev): one slide per moving part, every library layout
-     and component among them (compare, quote, statement and caption as their components). The
-     real decks live in the slides projects that use the library. -->
+     (default, cover, section, split, grid, image-left, image-right, full) and component among
+     them. The real decks live in the slides projects that use the library. -->
 <template lang="pug">
 Deck
   ProgressBar
@@ -35,11 +35,11 @@ Deck
     p.kicker.kicker-pill Part 1
     h1 Layouts
 
-  Slide.center
+  Slide(align="center")
     h2 A centred body
     h3 A subtitle: the h3 right after the title
-    p The body starts under the title on every slide; .center centres it both ways.
-    p.muted .bottom puts it at the bottom, .top back at the top.
+    p The body starts under the title on every slide; align="center" centres it both ways.
+    p.muted align="bottom" puts it at the bottom, top-start back at the top.
 
   Slide(layout="grid")
     h2 A grid of blocks
@@ -48,7 +48,7 @@ Deck
       h3 {{ f.name }}
       p {{ f.what }}
 
-  Slide(layout="split" divider="2px solid color-mix(in srgb, currentColor 20%, transparent)")
+  Slide(layout="split" layout-divider="2px solid color-mix(in srgb, currentColor 20%, transparent)")
     h2 Two sides
     div
       h3 #[Icon(name="lucide:git-fork")] Before
@@ -61,26 +61,29 @@ Deck
         li One starter for all
         li One version to bump
 
-  //- a quote and a statement: components, placed by the slide (a centred one: Slide.center)
-  Slide.center
+  //- a quote and a statement: components, placed by the slide (a centred one: align="center")
+  Slide(align="center")
     Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
 
-  //- a Statement names no slide: the hidden h2 is its name in the jump menu
-  Slide.center
+  //- a Statement names no slide: the hidden h2 is its name in the jump menu (a header with
+  //- nothing to show takes no room: the Statement in the middle, as on a slide with no title)
+  Slide(align="center")
     h2.visually-hidden The shape of a talk
     Statement(value="90 %") of the slides of a talk are a title and three points
 
-  Slide(layout="overlay" position="top-right")
-    Background(src="cies.svg")
+  //- text over a picture: any layout, a Background under it, its opacity and its blur keeping
+  //- the text legible (nothing recolours the text)
+  Slide(align="bottom-start")
+    Background(src="cies.svg" opacity="0.3" blur="2")
     h2 Text over a picture
-    p Nine places for the text, each with its own scrim.
+    p A Background under any layout; its opacity and blur keep the text legible.
 
   //- a picture and its caption: a Caption fills the room under the title
   Slide
     h2 A picture and its caption
     Caption(file="cies.svg" alt="The Cíes islands at dusk") The Cíes islands, drawn in flat bands
 
-  Slide(layout="image-right" columns="3fr 2fr")
+  Slide(layout="image-right" layout-columns="3fr 2fr")
     template(#image)
       Img(file="shapes.svg" alt="Shapes")
     h2 A picture
@@ -171,7 +174,7 @@ Deck
       p {{ m.role }}
 
   //- cards as split's sides (its divider gives way to them), an icon beside its text in a row
-  Slide(layout="split" divider="2px solid color-mix(in srgb, currentColor 20%, transparent)")
+  Slide(layout="split" layout-divider="2px solid color-mix(in srgb, currentColor 20%, transparent)")
     h2 Two cards side by side
     .card.outlined
       h3 Before
@@ -241,7 +244,7 @@ Deck
 
   //- a rule on each surface (a card, a StatCard, a Callout, a table, a block .elevated): on
   //- anything else it draws nothing, and the layout lint says so
-  Slide.fit
+  Slide(fit)
     h2 A rule on each surface
     .cols-2
       StatCard.rule-top(value="€14.3M" label="Revenue" delta="+18%")
@@ -264,7 +267,7 @@ Deck
   //- key figures (Stat): a row of three in columns, figures and labels on one line; each delta's
   //- colour says better or worse (a latency down is better: good="down"), its sign and mark which
   //- way it went; the caption is the default slot. The row alone on the slide: in the middle
-  Slide.middle
+  Slide(align="start")
     h2 Q3 in numbers
     .cols-3
       Stat(value="120" unit="ms" label="p95 latency, checkout" delta="−42 ms" good="down") vs Q2, at the edge
@@ -273,7 +276,7 @@ Deck
 
   //- one figure for the whole slide: a text-* class on the Stat sizes all of it, --ar-stat-size
   //- its figure alone
-  Slide.center
+  Slide(align="center")
     h2 Since the move to the platform
     Stat.text-lg(value="3×" label="faster from merge to production" delta="−18 min per deploy" good="down" style="--ar-stat-size: 4.4em")
 
@@ -302,7 +305,7 @@ Deck
       Stat(value="98.6%" label="Uptime" delta="+0.4 pt") Status page
 
   //- in a layout: a side of split, a stack of them beside the text, each on a card with a rule
-  Slide(layout="split" columns="3fr 2fr")
+  Slide(layout="split" layout-columns="3fr 2fr")
     h2 Where the money went
     div
       p The platform team moved every service to one runtime in two quarters.
@@ -509,13 +512,13 @@ Deck
     h2 A slide in a component
     p(v-step="2") It counts as a slide: its place, its title, its steps, its page.
 
-  Slide.no-footer(layout="grid" icon-size="120px")
+  Slide(layout="grid" :footer="false" layout-icon-size="120px")
     h2 #[Icon(name="lucide:shapes")] Icons
     div(v-for="(t, i) in tech" :key="t.icon" v-step="i + 1")
       Icon(:name="t.icon" :label="t.label")
       h3 {{ t.label }}
 
-  Slide(layout="epigraph" size="48px")
+  Slide(layout="epigraph" layout-size="48px")
     h2 A layout of the project's own
     blockquote A layout is a CSS file: this one is src/layouts/epigraph.css.
     p The playground
@@ -608,7 +611,7 @@ Deck
       CompareOption: StatCard(value="€3.6k" label="Hybrid, a month" delta="−14%" good="down")
 
   //- pros and cons in the two sides of a split, each side's heading saying which
-  Slide(layout="split" divider="2px solid color-mix(in srgb, currentColor 20%, transparent)")
+  Slide(layout="split" layout-divider="2px solid color-mix(in srgb, currentColor 20%, transparent)")
     h2 Kubernetes, honestly
     div
       h3 Pros
@@ -623,7 +626,18 @@ Deck
         li A lot to learn
         li Overkill for three services
 
-  Slide.with-footer(layout="section")
+  //- the whole canvas for one picture: no padding, no header drawn (the h2 still names the
+  //- slide), no footer
+  Slide(layout="full")
+    h2 The Cíes islands
+    Img(file="cies.svg" alt="The Cíes islands at dusk, drawn in flat bands")
+
+  //- a slide's body at a percentage of its size: scale="120" enlarges it, scale="80" shrinks it
+  Slide(scale="120")
+    h2 A body at 120%
+    p Everything in the body, its text and its gaps, a fifth larger; the title as it is.
+
+  Slide(layout="section" footer)
     h1 The end
 </template>
 
