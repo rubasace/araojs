@@ -256,8 +256,9 @@
                                         (a blur little more than the spread it is pulled in by), so
                                         that a box around it that clips its sides (a column, a side
                                         of split) cuts nothing that shows. Set on an element (its
-                                        style) or any block around it: none lays flat what is there,
-                                        a Snippet's window and a pinned badge too */
+                                        style) or any block around it: none lays flat the surfaces
+                                        there; a Snippet's window and a pinned badge keep their own
+                                        shadows (--ar-code-shadow, --ar-badge-pin-shadow) */
   --ar-rule-width: .22em;            /* a rule's thickness (em: of the text of what it is on) */
   --ar-rule-look: band;              /* how a rule is drawn: band, the whole side, its ends cut by
                                         the rounded corners; capsule, a rounded bar inset from the

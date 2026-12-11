@@ -867,7 +867,7 @@
  * each `tbody`), its corners rounded (`--ar-table-radius`). It is a surface: raised above the
  * slide by default, a shadow under it (`--ar-table-elevation`, else `--ar-elevation`; `none` on
  * it or around it lays it flat), but inside another surface (a card, a `Callout`, an `elevated`
- * block), where it lies flat unless `elevated` raises it; a rule (`rule-start`, `rule-top`…) draws
+ * block, another table), where it lies flat unless `elevated` raises it; a rule (`rule-start`, `rule-top`…) draws
  * a bar along a side of it. On the table, `compact` tightens its cells. `highlight` marks a row,
  * a cell, or, on a header cell, its whole column (Highlight). `accent` and `muted` colour a row
  * or a cell as any text.
@@ -975,11 +975,11 @@
 /* raised: a surface, its shadow its elevation (--ar-table-elevation, else the system's
    --ar-elevation; none: flat), read on the table, under its bands and its rules (the table's box,
    its caption out of it); its corners are its own, raised or not. Inside another surface (a card,
-   a Callout, a block .elevated makes one) it lies flat: shadows inside a shadow are noise; .elevated
+   a Callout, a block .elevated makes one, another table) it lies flat: shadows inside a shadow are noise; .elevated
    on it raises it all the same (modifiers/elevation.css, later and as specific). Zero specificity:
    a rule of the deck's wins */
 :where(.ar-slide table) { box-shadow: var(--_ar-table-elevation); }
-:where(.ar-slide :is(.card, .ar-callout, .elevated) table) { box-shadow: none; }
+:where(.ar-slide :is(.card, .ar-callout, .elevated, table) table) { box-shadow: none; }
 :where(.ar-slide table.compact) { --_ar-table-pad: var(--ar-table-compact-pad); }
 /* figures: right-aligned, and of one width (tabular, lining), so that they line up; only there:
    some fonts' tabular figures widen a hyphen too. The cells of a column of figures, which Slide

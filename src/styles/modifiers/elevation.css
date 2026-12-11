@@ -17,13 +17,15 @@
  * (`--ar-table-elevation: none`). A surface's own token wins over the system's
  * wherever that one is set: a theme that sets `--ar-card-elevation` keeps its cards raised in a
  * block set `--ar-elevation: none` (set the card's token there instead). A table inside another
- * surface (a card, a `Callout`, an `elevated` block) lies flat: a shadow inside a shadow is noise.
+ * surface (a card, a `Callout`, an `elevated` block, another table) lies flat: a shadow inside a
+ * shadow is noise.
  * `elevated` raises an element with `--ar-elevation`, whatever its surface's own token says (a
  * table in a card, a card a theme lays flat), and makes any other block a surface (a rule draws
- * on it: Rules). A `Stat` has no box to raise (`elevated` on it warns in development, and raises
- * nothing): `StatCard` is the card. What is no surface keeps its own shadow, which
- * `--ar-elevation` leaves: a `Snippet`'s window (`--ar-code-shadow`), a pinned badge
- * (`--ar-badge-pin-shadow`).
+ * on it: Rules); a list item, a table's cell, a kicker or a badge it raises, and no more (no block:
+ * its marks are its own, and a rule draws nothing there). A `Stat` has no box to raise
+ * (`elevated` on it warns in development, and raises nothing): `StatCard` is the card. What is no
+ * surface keeps its own shadow, which `--ar-elevation` leaves: a `Snippet`'s window
+ * (`--ar-code-shadow`), a pinned badge (`--ar-badge-pin-shadow`).
  * @example
  * .cols-2
  *   .card

@@ -180,7 +180,7 @@ export type SlideComponent = new <L extends keyof SlideLayouts = 'default'>(prop
 </script>
 
 <script setup lang="ts">
-import { Comment, Fragment, Text, camelize, cloneVNode, h, normalizeClass, onMounted, onUpdated, ref, shallowRef, useAttrs, useSlots, watch, type FunctionalComponent, type PropType, type StyleValue, type VNode } from 'vue'
+import { Comment, Fragment, Text, camelize, cloneVNode, h, normalizeClass, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, useAttrs, useSlots, watch, type FunctionalComponent, type PropType, type StyleValue, type VNode } from 'vue'
 import { layoutTokens } from 'virtual:arao/layout-tokens'
 import { checkLayoutParam } from '../core/layout-values'
 import { markColumns } from '../core/figures'
@@ -237,9 +237,22 @@ const { id, index, active, drawn, step, steps, still, role, total, footer: foote
 // their cells data-ar-highlight, which styles/modifiers/highlight.css tints: once mounted and after
 // every render, before the browser paints, and before the slide is measured (these hooks are
 // registered before useOverflow's). Reads text and classes only, no layout.
+// A table a component inside the slide draws renders on its own: when a class in a table changes
+// (th.highlight moved by the component's own state, a .num, a row a step shows) and the slide does
+// not render, a MutationObserver on the slide's classes marks it again, before the paint. The marks
+// are attributes, no class, so marking does not wake it; a class changed outside every table, and a
+// table's text or rows changed by a component alone, do not mark (the slide's next render does).
 const columns = () => { if (el.value) markColumns(el.value) }
-onMounted(columns)
+const inTable = (r: MutationRecord) => (r.target as Element).closest?.('table') != null
+let classes: MutationObserver | undefined
+onMounted(() => {
+  columns()
+  if (!el.value) return
+  classes = new MutationObserver((records) => { if (records.some(inTable)) columns() })
+  classes.observe(el.value, { subtree: true, attributes: true, attributeFilter: ['class'] })
+})
 onUpdated(columns)
+onBeforeUnmount(() => classes?.disconnect())
 
 // ---- what does not fit ---------------------------------------------------------------------------
 // Slide.fit (the class fit: its body shrunk until it fits) and, in development, a warning

@@ -36,9 +36,11 @@
 //     does not stretch;
 //   - modifier: a rule (rule, rule-start, rule-end, rule-top, rule-bottom: styles/modifiers/
 //     rule.css) on what is no surface (a card, a StatCard, a Callout, a table, a block .elevated
-//     makes one): the stylesheet draws it on a surface only, so there it draws nothing. Read from
-//     what is drawn, as the stylesheet says it: the element's ::before (a table's, its row
-//     groups') has no content.
+//     makes one; not a list item, a cell, a kicker or a badge, whose ::before is a mark of its
+//     own): the stylesheet draws it on a surface only, so there it draws nothing. Asked of the
+//     stylesheet, the one place that says what a surface is: its rule's ::before (a table's, its
+//     row groups') carries --_ar-rule-drawn, which no other ::before does; a ::before of the
+//     element's own (a kicker's line, a pro's check) is no rule.
 // Not checked: what an element marked data-ar-wrap-ok holds, or is (the element, or any element
 // around it: on a slide, the whole slide; on the deck, every slide). The lint is read by eye: a
 // finding is a slide to look at, then fix or mark as meant.
@@ -270,17 +272,18 @@ function checkRow(el: Element, cs: CSSStyleDeclaration, w: Walk) {
 }
 
 // the rule's classes (styles/modifiers/rule.css), and where a table draws its rule: its row groups,
-// and the rows written straight in it
+// and the rows written straight in it; a ::before is the rule's when it carries --_ar-rule-drawn
+// (set by rule.css on a surface's alone: another ::before, an element's own mark, is not)
 const RULES = ['rule', 'rule-start', 'rule-end', 'rule-top', 'rule-bottom']
 const PIECES = ':scope > :is(thead, tbody, tfoot, tr)'
-const drawn = (el: Element) => !/^(none|normal)$/.test(getComputedStyle(el, '::before').content)
+const ruled = (el: Element) => getComputedStyle(el, '::before').getPropertyValue('--_ar-rule-drawn').trim() !== ''
 
 // a rule class on what draws no rule (not a surface): it is drawn nowhere
 function checkRule(el: Element, w: Walk) {
   const named = RULES.filter((r) => el.classList.contains(r))
   if (!named.length) return
-  if (el.localName === 'table' ? [...el.querySelectorAll(PIECES)].some(drawn) : drawn(el)) return
-  w.found.push({ kind: 'modifier', box: what(el, w), text: `has ${named.join(', ')}, a rule, which is drawn on a surface only (a card, a StatCard, a Callout, a table, a block .elevated makes one): here nothing is drawn (put it on the surface around it; a Stat's on its StatCard)` })
+  if (el.localName === 'table' ? [...el.querySelectorAll(PIECES)].some(ruled) : ruled(el)) return
+  w.found.push({ kind: 'modifier', box: what(el, w), text: `has ${named.join(', ')}, a rule, which is drawn on a surface only (a card, a StatCard, a Callout, a table, a block .elevated makes one; not a list item, a cell, a kicker or a badge): here nothing is drawn (put it on the surface around it; a Stat's on its StatCard)` })
 }
 
 function walk(el: Element, w: Walk) {
