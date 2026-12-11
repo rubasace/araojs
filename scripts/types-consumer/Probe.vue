@@ -19,6 +19,20 @@
     <!-- @vue-expect-error current is a section's place or its title -->
     <Agenda :current="true" />
     <Agenda :current="false" />
+    <!-- a key figure: its value a string or a number, its trend, good and place from their words -->
+    <StatCard value="98.6%" label="Uptime" delta="+0.4 pt" class="rule-top" place="top-end">Status page</StatCard>
+    <Stat :value="120" unit="ms" delta="−42 ms" good="down" trend="down" v-step="2" />
+    <Stat value="31" :delta="12" class="rule" place="bottom-end" />
+    <!-- @vue-expect-error trend is up, down, flat or none -->
+    <Stat value="1" trend="sideways" />
+    <!-- @vue-expect-error good is up, down or none -->
+    <Stat value="1" good="higher" />
+    <!-- @vue-expect-error place is below, top-end or bottom-end -->
+    <Stat value="1" place="beside" />
+    <!-- @vue-expect-error value is required -->
+    <Stat label="Uptime" />
+    <!-- @vue-expect-error a StatCard's props are a Stat's: good is up, down or none -->
+    <StatCard value="1" good="higher" />
     <!-- @vue-expect-error width is a number -->
     <Deck :width="'wide'" />
     <!-- @vue-expect-error layout is a name, not a number -->

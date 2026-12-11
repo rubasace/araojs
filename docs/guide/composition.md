@@ -49,8 +49,66 @@ const pillars = [
 | a picture beside the text | `image-left`, `image-right` |
 | a picture and its caption | `caption` |
 | text over a picture | `overlay` |
-| a quote; one phrase or figure | `quote`; `statement` |
+| a quote; one phrase or figure | `quote`; `statement` ([Key figures](#key-figures)) |
 | one thing in the middle | `Slide.center`, or `statement` |
+
+## Key figures
+
+A figure a talk lives on ("98.6 % uptime", "−42 % p95 latency", "€1.2M saved") is a `Stat`: the
+number set big, what it is under it, how it changed, in a colour that says better or worse, and
+where it comes from.
+
+<!-- example:stat -->
+
+```vue
+<template lang="pug">
+Deck
+  Slide.middle
+    h2 Q3 in numbers
+    .cols-3
+      Stat(value="120" unit="ms" label="p95 latency, checkout" delta="−42 ms" good="down") vs Q2, at the edge
+      Stat(value="€1.2M" label="Revenue" delta="+12%") Finance, Q3 report
+      Stat(value="98.6%" label="Uptime" delta="0.0 pt" trend="flat") Status page, last 90 days
+</template>
+```
+
+<!-- /example -->
+
+![The stat example](../assets/shots/stat.png)
+
+| The slide says | Write |
+|---|---|
+| one figure or phrase, and a line under it | `statement`: the figure is the slide's title (`h2 90 %`), the line a `p` after it |
+| one figure, with its label, its change or its source | `Slide.center` and one `Stat`; larger: `.text-lg` on it, and `--ar-stat-size` in its `style` for the figure alone |
+| two to four figures side by side | a `Stat` each, in `.cols` or `.cols-3`: they share their rows, the figures on one line, the labels on another, then the deltas and the captions; `Slide.middle` when they are all the slide says |
+| figures on cards | a `StatCard` each, in `.cols-3`: a `.card` with a `Stat` in it, raised as every card, its classes the card's (`StatCard.rule-left`) |
+| figures beside the text that explains them | `split`, a `.stack` of `Stat`s as one side |
+| figures as blocks, each with its icon | `grid`, a `div` per figure: its `Icon`, then its `Stat` |
+
+- The delta's sign is its trend (`+12%` up, `−42 ms` down), and its colour follows from `good`,
+  which way is better: up by default, `good="down"` for a latency, a cost, an error rate,
+  `good="none"` for neither. A flat change is `trend="flat"`, in the muted colour.
+- The delta is a pill of its colour under the label, at the label's size, in a row of its own:
+  Stats side by side keep it level, and one without a delta leaves the row empty, so their
+  figures and labels still line up. `--ar-stat-delta-place` moves it to another fixed place,
+  `top-end` (above the figure, at its end) or `bottom-end` (at the foot, at its end), for every
+  Stat where it is set (a theme, a slide, the columns around them); `place="top-end"` on one Stat
+  sets it for that one. Give the Stats of a row one place. `--ar-stat-delta-size` makes it larger
+  or smaller than the label (`1.2`).
+- A Stat never draws a box: the figure on the slide, `.rule` or `.rule-top` (or another side) a
+  line along that side in the accent; on a card, a `StatCard` (`outlined`, `accent`, `rule-left`
+  on it are the card's, and it is raised as every card is).
+- It is sized in `em`, as one piece: `Slide.fit` and the scales shrink it with the rest, and a
+  `.text-*` class on it, or on the columns around several, makes it smaller or larger. Four
+  `StatCard`s in a row: `.cols-4.text-sm`. A figure stays on one line: the overflow warning says
+  when one is wider than its column, the layout lint when one would wrap.
+- A `StatCard`'s corners are a card's, the theme's large radius step; inside a card, the corners
+  left inside it, so that they run alike with the card's ([Corners](themes.md#corners)).
+- No count-up: a figure is there or not. `v-step` reveals one at a time.
+
+Every prop, its parts and their classes: [Stat](../reference/components.md#stat) and
+[StatCard](../reference/components.md#statcard); its tokens:
+[Stat](../reference/theme-tokens.md#stat).
 
 ## Inside a block: utility classes
 
@@ -90,8 +148,8 @@ Deck
 | Alignment | `top`, `middle`, `bottom`, `center` (both ways, its text too) |
 | Cards | `card` (raised by default); on it, `flat` (the default look), `outlined`, and `accent` with either ([Cards and badges](#cards-and-badges)) |
 | Badges | `badge`; its tone `neutral` (the default), `accent`, `success`, `warning`, `danger`; its style `soft` (the default), `solid`, `outlined`; `dot`; `pin` on a card's edge |
-| Elevation | `elevated` on a table (a card is raised without it): a shadow under it, its look as it is (`--ar-elevation: off` turns it off) |
-| Rules | `rule` (its side from `--ar-rule-side`, the left by default), `rule-top`, `rule-right`, `rule-bottom`, `rule-left`: a bar along one side of a card |
+| Elevation | `elevated` on a table (a card, a `StatCard` too, is raised without it): a shadow under it, its look as it is (`--ar-elevation: off` turns it off) |
+| Rules | `rule` (its side from `--ar-rule-side`, the left by default), `rule-top`, `rule-right`, `rule-bottom`, `rule-left`: a bar along one side of a card or a `Stat` |
 | Spacing | `gap-sm`, `gap`, `gap-lg` |
 | Size | `grow`, `text-sm`, `text-lg`, `text-xl` |
 | Colour and marks | `accent`, `muted`, `highlight`, `upper`, `visually-hidden` (read by a screen reader, not seen) |

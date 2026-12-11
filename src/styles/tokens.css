@@ -70,8 +70,8 @@
   --ar-radius: 4px;                  /* the theme's corner radius: the steps every component reads
                                         are made of it (--ar-radius-sm, -md, -lg: below) */
   --ar-radius-pill: 999px;           /* the step of what is always round, whatever its size: a
-                                        badge, a badge's dot, a rule's ends (a theme may square
-                                        them: terminal) */
+                                        badge, a badge's dot, a rule's ends, a Stat's delta (a
+                                        theme may square them: terminal) */
   /* --ar-radius-sm, --ar-radius-md, --ar-radius-lg: below (their defaults are --ar-radius's) */
   --ar-success: color-mix(in oklab, #1f7a4d 68%, currentColor);
                                      /* good news (a success badge): a green mixed with the text
@@ -151,6 +151,24 @@
   --ar-code-light-3: #28c840;
   --ar-code-duration: .3s;           /* lines and words dimming and lighting up */
   /* --ar-code-hl, --ar-code-hl-bg: below */
+
+  /* ---- key figures (Stat.vue, StatCard.vue) ---- */
+  --ar-stat-size: 2.6em;             /* the figure's size (em: of the Stat's text, so a text-* class
+                                        on it, Slide.fit and the scales size it with the rest) */
+  --ar-stat-value-color: currentColor;   /* the figure's colour */
+  --ar-stat-label-color: currentColor;   /* the label's, under it */
+  --ar-stat-delta-size: 1;           /* the delta's size, a ratio of the label's (a number: 1 the
+                                        label's size, 1.2 a fifth larger) */
+  --ar-stat-delta-place: below;      /* where the delta is, a keyword: below (under the label),
+                                        top-end (above the figure, at the end), bottom-end (at the
+                                        foot, at the end). Each a row of its own, kept by Stats
+                                        side by side; any other word, or a browser without
+                                        container style queries, below. On one Stat: its place
+                                        prop, or this token in its style */
+  --ar-stat-card-pad: .75em;         /* StatCard's padding (its card's --ar-card-pad), narrower
+                                        than a card's: a figure in a third of the row fits (em: of
+                                        its text) */
+  /* --ar-stat-good, --ar-stat-bad, --ar-stat-neutral, --ar-stat-rule-color: below */
 
   /* ---- elevation and rules (utilities.css: .card, .elevated; .rule, .rule-top, .rule-right,
      .rule-bottom, .rule-left) ---- */
@@ -365,7 +383,7 @@
      multiple of its own (a theme sets --ar-radius, and a step where its look asks):
        --ar-radius-sm   half of it: the marker behind .highlight text
        --ar-radius-md   --ar-radius itself: Img rounded, the missing picture, grid's cards
-       --ar-radius-lg   twice it: a card, a table
+       --ar-radius-lg   twice it: a card (a StatCard too), a table
      (--ar-radius-pill, what is always round, a badge too, is at the root: its default is no
      other token.)
      Corners inside corners: a surface (a card) gives what is inside it the corners left inside
@@ -379,6 +397,13 @@
   --_ar-radius-sm: var(--ar-radius-sm, calc(var(--ar-radius) * .5));
   --_ar-radius-md: var(--ar-radius-md, var(--ar-radius));
   --_ar-radius-lg: var(--ar-radius-lg, calc(var(--ar-radius) * 2));
+  /* a Stat's (Stat.vue): a change for the better, --ar-success; for the worse, --ar-danger; one
+     that is neither (flat, no trend, good="none"), --ar-muted; its rule, --ar-accent (on a
+     section, its text colour: layouts/section.css) */
+  --_ar-stat-good: var(--ar-stat-good, var(--ar-success));
+  --_ar-stat-bad: var(--ar-stat-bad, var(--ar-danger));
+  --_ar-stat-neutral: var(--ar-stat-neutral, var(--ar-muted));
+  --_ar-stat-rule-color: var(--ar-stat-rule-color, var(--ar-accent));
   /* elevation and rules (utilities.css):
        --ar-elevated-surface  the sheet of a card and of .elevated, under the element's own look:
                               none on a slide in the theme's colours, so that what is raised keeps
@@ -387,8 +412,8 @@
                               theme's background (--_ar-theme-bg) on a section and over an
                               overlay's picture (their layouts set it), which change the colours
                               around it, the element keeping the theme's
-       --ar-rule-color        a rule's colour: --ar-accent (a card's, its accent; on a section,
-                              its text colour) */
+       --ar-rule-color        a rule's colour: --ar-accent (a card's, its accent; a Stat's,
+                              --ar-stat-rule-color; on a section, its text colour) */
   --_ar-elevated-surface: var(--ar-elevated-surface, transparent);
   --_ar-rule-color: var(--ar-rule-color, var(--ar-accent));
   --_ar-title-size: var(--ar-title-size, calc(var(--ar-title) * .6));

@@ -3,8 +3,9 @@
  * Its content centred both ways, on the accent; its title larger; the deck's footer hidden. Its
  * title, its subtitle, its footer, an `Agenda` and what a table draws in the accent (its marks, a
  * highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
- * badges on it are drawn in its text colour where they would be in the accent. Its title is an
- * `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
+ * badges on it are drawn in its text colour where they would be in the accent, and so are a
+ * `Stat`'s delta and rule. Its title is an `h1` (an `h2` looks the same), a subtitle after it
+ * an `h2` or a plain `p`.
  * @example
  * Slide(layout="section")
  *   h1 Why a framework?
@@ -34,6 +35,12 @@
   --ar-title-color: currentColor;
   --ar-subtitle-color: currentColor;
   --ar-footer-color: currentColor;
+  /* a Stat on it (Stat.vue) the same: a green or a red for its delta, and the accent for a rule
+     on it (.rule-top), are illegible on the accent, so they are its text colour (the delta's sign and
+     its mark still say which way it went; a theme still sets them for .layout-section) */
+  --ar-stat-good: currentColor;
+  --ar-stat-bad: currentColor;
+  --ar-stat-rule-color: currentColor;
   /* an Agenda on it (one on each section shows that section as current) takes its text colour
      too: the accent it is drawn in elsewhere is the section's background. The current part bold,
      the parts already given that colour made lighter, their numbers with them (80 %: at least

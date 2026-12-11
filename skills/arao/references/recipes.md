@@ -8,6 +8,7 @@ mental model in SKILL.md). Every prop and slot: `docs/reference/components.md`; 
 
 - Skeleton (Pug and HTML)
 - Title slide, section divider
+- Key figures (Stat): a row of KPIs, one hero figure, the delta's place
 - Bullet reveal, step variants, reusable steps
 - Code walkthrough, inline code
 - Image + text, background image, plain colour
@@ -154,6 +155,34 @@ Slide                           //- the section slides' titles, done / current /
 //- Agenda(:current="false") keeps the seen ones marked, no current highlighted;
 //- Agenda(:highlight="false") marks no state
 ```
+
+## Key figures: a row of KPIs, one hero figure (Stat)
+```pug
+Slide.middle                    //- the row alone on the slide: in the middle
+  h2 Q3 in numbers
+  .cols-3                       //- they share rows: figures, labels, deltas, captions level
+    Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down") vs Q2
+    Stat(value="€1.2M" label="Revenue" delta="+12%" v-step="2") Finance, Q3 report
+    Stat(value="98.6%" label="Uptime" delta="0.0 pt" trend="flat" v-step="3") Status page
+Slide.center
+  h2 Since the move to the platform
+  Stat.text-lg(value="3×" label="faster from merge to production" style="--ar-stat-size: 4.4em")
+Slide(style="--ar-stat-delta-place: top-end")   //- every delta above its figure, at the end
+  h2 Cost
+  .cols-4.text-sm               //- four cards: a size smaller, or the figures do not fit
+    StatCard(value="€84k" label="Cloud, a month" delta="−9%" good="down")
+    StatCard(value="31" label="Services moved" delta="+12")
+    StatCard(value="4" label="Teams")           //- no delta: its row stays, empty
+    StatCard.rule-top(value="€1.2M" label="Saved" delta="+€300k vs plan")
+```
+The delta's sign is its trend (`+` up, `−` down; its mark is decorative); `good="down"` makes a
+fall green, `good="none"` neither. A `Stat` never draws a box: `.rule` or `.rule-top` (or
+another side) a line on it; on a card, `StatCard` (a `.card` with the `Stat` in it, raised as
+every card, its classes the card's: `outlined`, `accent`, `rule-top`). The delta is a pill of
+its colour under the label, at the label's size (`--ar-stat-delta-size`, a ratio of it);
+`--ar-stat-delta-place`: `below` (default), `top-end`, `bottom-end`, on the slide or the
+columns (`place="bottom-end"` on one Stat). A figure and a line as the whole slide: the
+`statement` layout.
 
 ## Three columns: the grid layout
 When columns are the whole slide, that is a layout: `split` for two sides, `grid` for blocks.
