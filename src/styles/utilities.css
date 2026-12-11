@@ -781,7 +781,9 @@
    label and text centred under its marker (its grid its own, as above). A column is at most 8em
    of the list's text wide (a step's measure): items enough to fill the row share it, fewer (two
    or three across a slide) sit together in its middle, not spread out with long lines or wide
-   arrows; in a narrower block they share it again */
+   arrows; in a narrower block they share it again. Left to right whatever the page's dir: their
+   lines and arrows point right, so their columns run that way too (Arao has no right-to-left
+   mode) */
 .ar-slide :is(.ar-body, .ar-zone) :is(ol, ul):is(.timeline.horizontal, .process) { display: grid; }
 .ar-slide :is(ol, ul).timeline.horizontal,
 .ar-slide :is(ol, ul).process {
@@ -789,6 +791,7 @@
   justify-content: center;
   column-gap: var(--_ar-seq-gap);
   text-align: center;
+  direction: ltr;
 }
 /* a horizontal timeline's dot centred at the top of its column, the line from dot to dot across
    the gap */
@@ -931,13 +934,14 @@
 /* revealed by steps, a timeline's line only to an item shown: that of the last item shown goes,
    until one after it shows, and so does one to an item still hidden (steps out of order: 1 and 3
    shown, 2 not yet). To the next item laid out: one collapsed by v-step.collapse (or hidden)
-   takes no place, and the line goes past it to the one after (past two at most, to one hidden).
+   takes no place, and the line goes past it to the one after (past three at most, to one hidden).
    A process's arrows are each its step's, shown and hidden with it */
 .ar-slide :is(ol, ul).timeline > li:is(
   :not(:has(~ li:not(.ar-step-hidden, .ar-step-collapsed, [hidden]))),
   :has(+ .ar-step-hidden),
   :has(+ :is(.ar-step-collapsed, [hidden]) + .ar-step-hidden),
-  :has(+ :is(.ar-step-collapsed, [hidden]) + :is(.ar-step-collapsed, [hidden]) + .ar-step-hidden)
+  :has(+ :is(.ar-step-collapsed, [hidden]) + :is(.ar-step-collapsed, [hidden]) + .ar-step-hidden),
+  :has(+ :is(.ar-step-collapsed, [hidden]) + :is(.ar-step-collapsed, [hidden]) + :is(.ar-step-collapsed, [hidden]) + .ar-step-hidden)
 )::after {
   opacity: 0;
 }

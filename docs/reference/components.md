@@ -388,8 +388,8 @@ ol.process
   it; with `v-step.collapse`, the line goes to the next item shown. A process's arrow shows with
   its step: with a plain `v-step` the hidden steps keep their columns, with `v-step.collapse` they
   take none and the last arrow shown ends at its column.
-- A horizontal timeline and a process are drawn left to right, their lines and arrows pointing
-  right, whatever the page's `dir`.
+- A horizontal timeline and a process run left to right, their columns, lines and arrows,
+  whatever the page's `dir`.
 
 **Tables**: a plain `table` (its header row in `thead`, a total in `tfoot`, its source in a
 `caption`) is set already: every other body row on a band (`--ar-table-stripe`), its corners

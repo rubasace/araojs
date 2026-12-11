@@ -474,9 +474,8 @@ ol.process
   waits for it too. A process's arrow comes with its step: with a plain `v-step` the hidden steps
   keep their columns, and the band grows into them; with `v-step.collapse` the shown steps take
   the middle of the block, wider as they come, the last arrow shown ending at its column.
-- **Direction.** A horizontal timeline and a process are drawn for text that runs left to right:
-  their lines and arrows point right, whatever the page's `dir` (Arao has no right-to-left
-  mode).
+- **Direction.** A horizontal timeline and a process run left to right: their columns, lines and
+  arrows, whatever the page's `dir` (Arao has no right-to-left mode).
 - **Where.** In the body, a side of `split` (the list itself can be the side: its layout is its
   own, and split's divider still goes beside it), a block of `.cols`, a card, a zone, a
   `section` slide. On a section, whose background is the accent, what they draw in the accent is
