@@ -38,7 +38,7 @@ src/
   composables/      the effects (internal): useDeckSync, usePresenterWindow, useShortcuts, useSlideNumber, useKeyboard, useTouchGestures, useAutoHide, useFullscreen
   core/             plain modules: sync, exporter, image, icons, flip, shortcuts
   views/            full screens: AudienceView, PresenterView, ExportView; DeckSelectorView (createDeckApp's list of decks)
-  components/       what authors write: Deck, Slide, Background, Img, Icon, Snippet, Notes, Agenda
+  components/       what authors write: Deck, Slide, Background, Img, Icon, Snippet, Notes, Agenda, Stat, StatCard
     internal/       the engine's components, which no author names: Stage (the scaled canvas), Controls, PresenterBar, Thumbnail, DeckCover (a deck's cover in the list)
   directives/       v-step and v-step-from (step.ts)
   addons/           ProgressBar, SlideNumber: things drawn over every slide

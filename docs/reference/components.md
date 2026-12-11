@@ -5,7 +5,7 @@ Every component a deck writes: their props, slots and rules. Sizes are canvas px
 slots and directives work in an HTML template ([Pug or HTML](../guide/concepts.md#pug-or-html)).
 
 Globally registered: `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`,
-and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
+`Stat`, `StatCard`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
 by hand from `'araojs'`: the [addons](#addons) (`ProgressBar`, `SlideNumber`) and the
 [composables](composables.md) (`useDeck`, `useSlide`).
 
@@ -21,7 +21,7 @@ it, `vue-tsc` and the editor skip Pug templates.
 
 Contents: [Deck](#deck) · [Slide](#slide) · [Background](#background) ·
 [Utility classes](#utility-classes) · [Img](#img) · [Icon](../guide/icons.md) · [Snippet](#snippet) ·
-[Notes](#notes) · [Agenda](#agenda) · [Addons](#addons)
+[Notes](#notes) · [Agenda](#agenda) · [Stat](#stat) · [StatCard](#statcard) · [Addons](#addons)
 
 ## Deck
 
@@ -320,21 +320,21 @@ half): what is wider in that card than the card shows past its edge.
 ```
 
 **Elevation**: something raised above the slide, a shadow under it ([Theme
-tokens](theme-tokens.md#elevation-and-rules)). A card is raised without a class; a table is raised
-by `.elevated`:
+tokens](theme-tokens.md#elevation-and-rules)). A card is raised without a class (a `StatCard` too: it is a
+card); a table is raised by `.elevated`:
 
 | Class | Effect |
 |---|---|
-| `.elevated` | on a table: lifted, a shadow under it (`--ar-elevated-shadow`), nothing else: it keeps the colour it has without it (its bands) and its corners. A card is lifted the same way without it (on a card the class changes nothing). On a `section` and an `overlay`, which change the colours around it, a raised element keeps the theme's own (`--ar-bg`, `--ar-fg`, `--ar-muted` and the card and badge accents as the theme sets them on the deck), on a sheet of the theme's background (`--ar-elevated-surface`: none on a slide in the theme's colours), legible there. `--ar-elevation: off` (a theme, the project's `:root`, a slide, a block around it) turns it off inside: a card lies flat on the slide, in the colours around it. It is read on the element's parent: to lay one card flat, write it on a block around the card |
+| `.elevated` | on a table: lifted, a shadow under it (`--ar-elevated-shadow`), nothing else: it keeps the colour it has without it (its bands) and its corners. A card is lifted the same way without it (on a card the class changes nothing). On a `Stat`, which has no box, it raises nothing and warns in development (`StatCard` is the card). On a `section` and an `overlay`, which change the colours around it, a raised element keeps the theme's own (`--ar-bg`, `--ar-fg`, `--ar-muted` and the card and badge accents as the theme sets them on the deck), on a sheet of the theme's background (`--ar-elevated-surface`: none on a slide in the theme's colours), legible there. `--ar-elevation: off` (a theme, the project's `:root`, a slide, a block around it) turns it off inside: a card lies flat on the slide, in the colours around it. It is read on the element's parent: to lay one card flat, write it on a block around the card |
 
-**Rules**: a bar along one side of a card, inside its box: it takes no room, and its rounded
-corners stay round ([Theme tokens](theme-tokens.md#elevation-and-rules)). It is drawn: the card's
+**Rules**: a bar along one side of a card or a `Stat`, inside its box: it takes no room, and its
+rounded corners stay round ([Theme tokens](theme-tokens.md#elevation-and-rules)). It is drawn: the
 words say what it is.
 
 | Class | Effect |
 |---|---|
 | `.rule` | a rule on the side `--ar-rule-side` names (`top`, `right`, `bottom`, `left`; the left by default), set by a theme, a slide or the element's `style`; a side class with it wins |
-| `.rule-top`, `.rule-right`, `.rule-bottom`, `.rule-left` | a rule along that side (`--ar-rule-width`, `--ar-rule-look`: `band`, the default, `capsule` or `short`), in the card's accent (`--ar-card-accent`) or, on another block, `--ar-rule-color` |
+| `.rule-top`, `.rule-right`, `.rule-bottom`, `.rule-left` | a rule along that side (`--ar-rule-width`, `--ar-rule-look`: `band`, the default, `capsule` or `short`), in the card's accent (`--ar-card-accent`), a Stat's rule colour (`--ar-stat-rule-color`: on a plain Stat, a line, padded from it) or, on another block, `--ar-rule-color` |
 
 **Spacing**, **size** and **colour**:
 
@@ -575,6 +575,165 @@ Slide
 Slide(layout="section")
   h1 What comes next
 ```
+
+## Stat
+
+A key figure, in a block of its own: the number set big, what it is under it, how it changed, and
+a source. One in any slide; a row of two to four in columns (`.cols`, `.cols-3`), the blocks of a
+`grid`, a stack on a side of `split`, or one alone in a centred slide. It never draws a box: on a
+card, [`StatCard`](#statcard). A whole slide that is one figure and a line under it is the
+`statement` layout instead ([Key figures](../guide/composition.md#key-figures)).
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `value` | String or Number | required | the figure, as written (`"98.6%"`, `"€1.2M"`, `"3×"`; `:value="n"` for a number): big, bold, in the heading font, its digits of one width (tabular) and of capital height (lining) |
+| `unit` | String | none | a unit after it, at half its size, on its baseline (`unit="ms"`, `unit="%"`, `unit="k"`); written in `value` instead, it is the figure's size |
+| `label` | String | none | what it is, under it |
+| `delta` | String or Number | none | how it changed, as written (`"+12%"`, `"−42 ms"`, `"+0.4 pt vs Q2"`): its sign is its trend, and what a screen reader and the PDF's text say. A number is written with its sign (`:delta="12"` shows `+12`, `:delta="-3"` `−3`, `:delta="0"` `0`) |
+| `trend` | `up`, `down`, `flat`, `none` | the delta's sign | which way it went, for its mark: `+` up; `−`, `-` or `–` down; `±` flat; no sign, none. Given, it wins (`trend="flat"` for `"0.0 pt"`; `none` for no mark) |
+| `good` | `up`, `down`, `none` | `up` | which way is better, for its colour: `down` for a latency, a cost, an error rate; `none` for neither (a headcount) |
+| `place` | `below`, `top-end`, `bottom-end` | the token's (`below`) | where the delta is drawn ([below](#where-the-delta-is)). It only sets `--ar-stat-delta-place` on this Stat: the same as `style="--ar-stat-delta-place: top-end"` |
+
+The default slot is the caption: a source, a period, a footnote, small and muted under the rest
+(`Stat(value="€1.2M" label="Revenue") Finance, Q3 report`). It may hold markup (a link, an
+`em`); a slot, not a prop, for that.
+
+Its parts, top to bottom, each with a class of its own (`ar-stat-…`, hooks for a theme's or a
+deck's CSS). It is a grid of four rows, one per part, each part in its own row whether the others
+are there or not (one it has not leaves its row empty, of no height); in the page, and to a screen
+reader, the delta comes right after the value, before the label, wherever it is drawn:
+
+| Part | Class | |
+|---|---|---|
+| the figure | `ar-stat-value` | `--ar-stat-size`, in the figure's colour; its unit `ar-stat-unit`. Marked `data-ar-nowrap`: the layout lint says when it wraps |
+| the label | `ar-stat-label` | in the text colour (`--ar-stat-label-color`) |
+| the delta | `ar-stat-delta` | a pill of its colour, tinted, at the label's size (times `--ar-stat-delta-size`), semibold, in a row of its own (`ar-stat-delta-row`); a mark before its words, `ar-stat-mark`, drawn in CSS: a triangle up or down, a bar for flat. One of `ar-stat-up`, `ar-stat-down`, `ar-stat-flat` (none without a trend), and one of `ar-stat-good`, `ar-stat-bad`, `ar-stat-neutral`, its colour |
+| the caption | `ar-stat-caption` | the default slot, small, in `--ar-muted` |
+
+The colour says better or worse, not up or down: a trend the way `good` says is good
+(`--ar-stat-good`, `--ar-success`), the other way bad (`--ar-stat-bad`, `--ar-danger`); flat, no
+trend, or `good="none"`, neutral (`--ar-stat-neutral`, the muted colour). A latency that went
+down: `Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down")`, in green.
+
+A class on it (it draws no box, so no fill, edge, corners or shadow: `.card` or `.elevated` on a
+Stat warns in development and points to `StatCard`):
+
+| Class | |
+|---|---|
+| none | the figure and its label on the slide, nothing around them, the delta under the label |
+| `rule`, `rule-top` (or another side) | a line along that side ([Rules](#utility-classes)), in `--ar-stat-rule-color` (the band look: a Stat has no corners), the Stat padded from it. A plain `rule` takes its side from `--ar-rule-side` set around it (a theme, a slide, the block it is in), or from a side class: its padding reads the token on what the Stat is in. Not `bar`: in a `cover` slide, `.bar` is the cover's accent pill |
+
+The delta is one piece (it never breaks inside). Its pill is trimmed to its capitals, and its
+trend mark is as tall as them, from the baseline up, as its figures are: its words and mark sit in
+the pill's middle whatever the theme's font.
+
+### Where the delta is
+
+`--ar-stat-delta-place` (a theme, the project's `:root`, a slide, a block around the Stats, or one
+Stat's `style`; or the `place` prop, which sets it) picks one of three places. Each is a row of
+its own, so Stats side by side keep it level, and one without a delta keeps the row, empty:
+
+| Value | |
+|---|---|
+| `below` (default) | under the label, where the text is aligned: at the start, centred in a centred slide, at the end in text aligned there |
+| `top-end` | above the figure, at its end (flush right in a left-to-right deck), the figure a row down |
+| `bottom-end` | at the foot, under the caption, at its end |
+
+It is read with a container style query: any other value, or a browser without style queries,
+draws `below`. Give the Stats of one row the same place (on the block around them, or the
+slide): a row mixing places shares its rows part by part, and its parts no longer line up.
+
+```pug
+Slide.middle
+  h2 Q3 in numbers
+  .cols-3
+    Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down") vs Q2
+    Stat(value="€1.2M" label="Revenue" delta="+12%" v-step="2") Finance, Q3 report
+    Stat(value="98.6%" label="Uptime" delta="0.0 pt" trend="flat" v-step="3") Status page
+
+Slide.center
+  h2 Since the move to the platform
+  Stat.text-lg(value="3×" label="faster from merge to production" style="--ar-stat-size: 4.4em")
+
+Slide(style="--ar-stat-delta-place: top-end")
+  h2 Cost
+  .cols-3
+    Stat(value="€84k" label="Cloud, a month" delta="−9%" good="down")
+    Stat.rule-top(value="€1.2M" label="Saved this year" delta="+€300k vs plan")
+    Stat.rule-top(value="31" label="Services moved")
+```
+
+- Every size in it is in `em`, of its own text (the text of the block it is in): it is one piece.
+  A `.text-sm`, `.text-lg` or `.text-xl` on it makes all of it smaller or larger; `--ar-stat-size`
+  in its `style` makes the figure alone larger (a hero figure, above), `--ar-stat-delta-size` the
+  delta alone (`1.2`: a fifth larger than the label). `Slide.fit` and the scales shrink it with
+  the rest of what they are on.
+- Stats side by side share their rows (CSS subgrid): in `.cols`, `.cols-2`, `.cols-3` and
+  `.cols-4` (a Stat, or a block that holds a Stat alone, a `.card` or a `StatCard`), each row is
+  as tall as its tallest part across them, so a label on two lines, or a delta or a caption one
+  has and another has not, leaves the others level (and every card as tall as its neighbours).
+  There the columns' rows have no gap between them: a row of Stats after the first is the gap
+  apart by its own top margin (`--ar-gap-md`, or `.gap-sm`'s, `.gap-lg`'s). The `grid` layout's
+  blocks do not share them, nor a `.row`, which centres its children top to bottom: use `.cols`.
+  Alone in the body of a `Slide.center`, it is as wide as its content, in the middle (a rule's
+  line is its, not the slide's).
+- A figure is one line. One with no space in it (`"€14.3M"`) cannot wrap: wider than its column,
+  it is cut at the column's edge, and the overflow warning says so; one with a space
+  (`"1 234 567"`) would wrap, and the layout lint says so (`[arao] layout: … wraps onto 2 lines`).
+  Three in a row hold figures of six characters (`"€12.4M"`, `"99.95%"`), four (`.cols-4`) of
+  five (`"98.6%"`, `"€1.2M"`); four `StatCard`s leave less room: `.cols-4.text-sm` makes the four
+  a size smaller, and they hold five again. Longer: `Slide.fit`, a unit (`value="12.4" unit="M"`),
+  or fewer columns.
+- The mark is decorative (`aria-hidden`, no text in the PDF): the delta's sign says the trend.
+  In development, a `trend` whose delta has no sign, or one that contradicts its sign (`up` or
+  `down` against the other sign, `flat` against a `+` or a `−`), warns, as do a `trend`, a `good`
+  or a `place` it does not know; a delta with no sign under `trend="flat"` (`"0.0 pt"`) is fine.
+  The colour says better or worse to those who see it; the label and the sign say what changed
+  and how, in text. A hyphen starting the value or the delta, before a figure or a currency sign,
+  is drawn as a minus sign (`-42` shows `−42`, `-€3` `−€3`); before a word (`-n/a`) it stays a
+  hyphen, and is no sign.
+- In its text the figure and its unit are one word (`120ms`), as in `value="120ms"`: a unit a
+  listener should hear as a word (`users`, `days`) reads better in the label.
+- On a `section`, whose background is the accent, the delta and the rule take the section's text
+  colour (a green, a red or the accent would not read there): the sign and the mark still say
+  which way it went. Over a picture (`overlay`), the green and the red are mixed with the light
+  text colour, and read on the scrim.
+- Its parts are `div`s, never a heading: a Stat never names its slide (start the slide with its
+  `h2`), and a layout's rule for the paragraphs of its blocks (a block of `grid`'s `p`) does not
+  restyle it. Not for the `statement` layout, which sets its first block as the statement: there,
+  write the figure as the slide's title.
+- No count-up, no animation: `v-step` on it reveals it like any block (`Stat(v-step="2")`).
+- Its tokens: [Stat](theme-tokens.md#stat).
+
+## StatCard
+
+A key figure on a card: a `.card` with a [`Stat`](#stat) in it, in one tag, the same as writing
+the two (`.card: Stat(…)`). It takes a Stat's props (`value`, `unit`, `label`, `delta`, `trend`,
+`good`, `place`) and its default slot, the caption, and passes them to the Stat it holds.
+
+Its root is the card (`.card.ar-stat-card`), so the classes written on it are the card's, as on
+any card ([Cards](#utility-classes)): `outlined`, `accent`, `rule`, `rule-top` (or another side).
+It is raised as every card is ([Elevation](#utility-classes)); `--ar-elevation: off` on a block
+around it lays it flat. Its look is the card's alone; its padding is `--ar-stat-card-pad`
+(`.75em`, narrower than a card's: a figure in a third of the row fits), and
+`style="--ar-card-pad: 1em"` on it still sets its own. A token in its `style` reaches the Stat in
+it (`style="--ar-stat-delta-place: top-end"`). Its corners are a card's (inside another card, the
+corners left inside it).
+
+```pug
+Slide
+  h2 Cost
+  .cols-3
+    StatCard(value="€84k" label="Cloud, a month" delta="−9%" good="down")
+    StatCard.rule-left(value="64" unit="%" label="Gross margin" delta="+3 pt")
+    StatCard.outlined(value="31" label="Services moved" delta="+12") Since March
+```
+
+- Side by side, in columns, its Stat shares its rows with its neighbours' (above), and every card
+  is as tall as its neighbours.
+- Straight in the body of a `Slide.center`, it is as wide as its content, in the middle.
+- Its tokens: `--ar-stat-card-pad` ([Stat](theme-tokens.md#stat)) and a card's
+  ([Cards and badges](theme-tokens.md#cards-and-badges)).
 
 ## Addons
 

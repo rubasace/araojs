@@ -57,8 +57,8 @@ layout at once.
 | `--ar-radius` | `4px` | the theme's corner radius: the three steps below are made of it ([Corners](../guide/themes.md#corners)) |
 | `--ar-radius-sm` | half `--ar-radius` | the small step: the marker behind `.highlight` text |
 | `--ar-radius-md` | `--ar-radius` | the middle step: `Img rounded`, the missing-picture box, `grid`'s cards |
-| `--ar-radius-lg` | twice `--ar-radius` | the large step: a card (`--ar-card-radius`), a table (`--ar-table-radius`) |
-| `--ar-radius-pill` | `999px` | the step of what is always round, whatever its size: a badge (`--ar-badge-radius`), a badge's dot, a rule's ends (terminal squares them: `0px`) |
+| `--ar-radius-lg` | twice `--ar-radius` | the large step: a card (`--ar-card-radius`; a `StatCard` too), a table (`--ar-table-radius`) |
+| `--ar-radius-pill` | `999px` | the step of what is always round, whatever its size: a badge (`--ar-badge-radius`), a badge's dot, a rule's ends, a Stat's delta (terminal squares them: `0px`) |
 | `--ar-gap-sm` / `-md` / `-lg` | `24px` / `48px` / `80px` | `.gap-sm`, `.gap`, `.gap-lg`; `md` is the gap of `.cols`, `.rows`, `.stack` and `.row`; `lg` between `split`'s sides; `sm` between `grid`'s blocks and the footer's children |
 
 Inside what `Slide.fit` and the scales shrink (the body of a slide with `.fit` or a `.scale-*`, a
@@ -168,13 +168,14 @@ tr(style="--ar-table-pad: .2em .8em")
 ## Elevation and rules
 
 A card is raised above the slide by default, and `.elevated` raises a table; `.rule` and
-`.rule-top` / `-right` / `-bottom` / `-left` draw a bar along one side of a card
+`.rule-top` / `-right` / `-bottom` / `-left` draw a bar along one side of a card or a `Stat`
 ([utility classes](components.md#utility-classes)). A raised element is lifted, a shadow under it,
 and nothing else: it keeps the colour and the corners it has without it. It keeps the theme's own
 colours, as the theme sets them on the deck (`--ar-bg`, `--ar-fg`, `--ar-muted`, the card's and
 the badge's accents), so on a section's accent and over an overlay's picture, which change them
 around it, it lies on a sheet of the theme's background and reads there. A rule is drawn inside the
-element's box, its rounded corners kept; its colour is a card's accent or `--ar-rule-color`.
+element's box, its rounded corners kept; its colour is a card's accent, a Stat's
+`--ar-stat-rule-color` or `--ar-rule-color`.
 
 | Token | Default | Meaning |
 |---|---|---|
@@ -184,7 +185,7 @@ element's box, its rounded corners kept; its colour is a card's accent or `--ar-
 | `--ar-rule-width` | `.22em` | a rule's thickness, of the element's text |
 | `--ar-rule-look` | `band` | how a rule is drawn: `band`, the whole side, its ends cut by the rounded corners; `capsule`, a rounded bar inset from the corners; `short`, a short rounded bar at the side's start |
 | `--ar-rule-side` | `left` | the side of a `.rule` that names none: `top`, `right`, `bottom` or `left` (a `rule-*` class on it wins); read on the element, so a theme, a slide or the element's `style` sets it |
-| `--ar-rule-color` | `--ar-accent` | a rule's colour where the element has none of its own (a card's is its accent) |
+| `--ar-rule-color` | `--ar-accent` | a rule's colour where the element has none of its own (a card's is its accent, a Stat's `--ar-stat-rule-color`) |
 
 `--ar-rule-look` and `--ar-rule-side` are read with a container style query; a browser without
 them draws a band, and a plain `.rule` on the left.
@@ -347,6 +348,48 @@ them for one badge; a value of your own goes in the card's `style`
 ```pug
 //- one card a little tighter
 .card(style="--ar-card-pad: .6em")
+```
+
+## Stat
+
+[`Stat`](components.md#stat)'s look, in any slide, and [`StatCard`](components.md#statcard)'s.
+Set them in a theme, at the project's `:root`, on one slide, on a block around some Stats, or on
+one Stat, in its `style` (`Stat(style="--ar-stat-size: 4em")`). Its sizes are in `em`, of the
+Stat's text, so a `.text-*` class on it, `Slide.fit` and the scales size it whole; a length in px
+stays as given. On a `section` slide, whose background is the accent, the section sets
+`--ar-stat-good`, `--ar-stat-bad` and `--ar-stat-rule-color` to its text colour (a green, a red or
+the accent would not read there; the delta's sign and mark still say which way it went): change
+them for `.layout-section`, as `--ar-title-color`.
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-stat-size` | `2.6em` | the figure's size (its unit is half of it) |
+| `--ar-stat-value-color` | `currentColor` (the text's) | the figure's colour |
+| `--ar-stat-label-color` | `currentColor` | the label's |
+| `--ar-stat-delta-size` | `1` | the delta's size, a ratio of the label's, a plain number: `1` the label's size, `1.2` a fifth larger, `.9` a tenth smaller |
+| `--ar-stat-delta-place` | `below` | where the delta is, a keyword: `below` (under the label, where the text is aligned), `top-end` (above the figure, at its end) or `bottom-end` (at the foot, under the caption, at its end). Each is a row of its own that Stats side by side keep level. Any other value, or a browser without container style queries, `below`. One Stat's: its `place` prop, which sets this |
+| `--ar-stat-good` | `--ar-success` | a change for the better: dark on a light slide, light on a dark one |
+| `--ar-stat-bad` | `--ar-danger` | a change for the worse, mixed the same way |
+| `--ar-stat-neutral` | `--ar-muted` | a change that is neither: flat, no trend, `good="none"` |
+| `--ar-stat-card-pad` | `.75em` | [`StatCard`](components.md#statcard)'s padding, its card's `--ar-card-pad`: at its top and bottom, its sides .1em more; narrower than a card's, so that a figure in a third of the row fits. Its fill, edge, corners and lift are the card's ([Cards and badges](#cards-and-badges)) |
+| `--ar-stat-rule-color` | `--ar-accent` (on a section, its text colour) | a rule's colour on it (`.rule`, `.rule-top`: [Elevation and rules](#elevation-and-rules)) |
+
+`--ar-stat-delta-place` is read with a container style query, as `--ar-rule-side` is: on the
+Stat's own parts, from the Stat, so it may be set on the Stat itself, or anywhere around it.
+
+```css
+[data-theme="venue"] {
+  --ar-stat-value-color: var(--ar-accent);   /* the figures in the accent */
+  --ar-stat-label-color: var(--ar-muted);
+  --ar-stat-good: #0b7a4b;                   /* a brand's own green and red */
+  --ar-stat-bad: #b42318;
+  --ar-stat-delta-place: top-end;            /* every delta above its figure */
+}
+```
+
+```pug
+//- one slide's deltas a little larger, at the foot
+Slide(style="--ar-stat-delta-size: 1.2; --ar-stat-delta-place: bottom-end")
 ```
 
 ## Interface

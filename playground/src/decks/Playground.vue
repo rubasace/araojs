@@ -225,6 +225,56 @@ Deck
         h3 {{ r }}
         p.text-sm A bar along one side of the card, inside it
 
+  //- key figures (Stat): a row of three in columns, figures and labels on one line; each delta's
+  //- colour says better or worse (a latency down is better: good="down"), its sign and mark which
+  //- way it went; the caption is the default slot. The row alone on the slide: in the middle
+  Slide.middle
+    h2 Q3 in numbers
+    .cols-3
+      Stat(value="120" unit="ms" label="p95 latency, checkout" delta="−42 ms" good="down") vs Q2, at the edge
+      Stat(value="€1.2M" label="Revenue" delta="+12%" v-step="2") Finance, Q3 report
+      Stat(value="98.6%" label="Uptime" delta="0.0 pt" trend="flat" v-step="3") Status page, 90 days
+
+  //- one figure for the whole slide: a text-* class on the Stat sizes all of it, --ar-stat-size
+  //- its figure alone
+  Slide.center
+    h2 Since the move to the platform
+    Stat.text-lg(value="3×" label="faster from merge to production" delta="−18 min per deploy" good="down" style="--ar-stat-size: 4.4em")
+
+  //- on cards (StatCard: a .card with the Stat in it, raised as every card); one without a delta
+  //- keeps its row, so the figures and labels stay level. Below, the default place of the delta
+  Slide
+    h2 Cost, on cards
+    .cols-3
+      StatCard(value="€14.3M" label="Revenue, this year" delta="+18%") Finance
+      StatCard.rule-left(value="64" unit="%" label="Gross margin")
+      StatCard(value="€84k" label="Cloud, a month" delta="−9%" good="down") Billing
+
+  //- the delta's other places, a token for the slide (--ar-stat-delta-place): top-end, above
+  //- the figure, and bottom-end, at the foot, each in a row of its own; plain Stats with a rule
+  Slide(style="--ar-stat-delta-place: top-end")
+    h2 The delta above, at the end
+    .cols-3
+      StatCard(value="99.95%" label="Availability" delta="+0.02 pt")
+      StatCard(value="1.2k" label="Incidents" delta="−12%" good="down") Since March
+      StatCard(value="38" label="Teams on the platform")
+  Slide(style="--ar-stat-delta-place: bottom-end")
+    h2 The delta at the foot, at the end
+    .cols-3
+      Stat.rule(value="€14.3M" label="Revenue" delta="+18%") Finance, Q3 report
+      Stat.rule(value="72" unit="ms" label="p95 latency")
+      Stat.rule(value="98.6%" label="Uptime" delta="+0.4 pt") Status page
+
+  //- in a layout: a side of split, a stack of them beside the text
+  Slide(layout="split" columns="3fr 2fr")
+    h2 Where the money went
+    div
+      p The platform team moved every service to one runtime in two quarters.
+      p.muted Cloud spend fell while traffic grew: the cost per request is a third of what it was.
+    .stack
+      Stat.rule(value="−31%" label="cloud spend" delta="−€26k a month" good="down")
+      Stat.rule(value="2.4M" label="requests a day" delta="+48%" v-step="2")
+
   Slide
     h2 A table
     table

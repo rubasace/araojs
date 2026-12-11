@@ -76,7 +76,7 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
   layouts` prints the layouts, then every class, each described. One class it does not print,
   being `Agenda`'s: `ol.agenda`, a hand-written agenda in `Agenda`'s big numbered rows, with
   no state.
-- Global in templates: `Deck Slide Background Img Icon Snippet Notes Agenda`, `v-step`,
+- Global in templates: `Deck Slide Background Img Icon Snippet Notes Agenda Stat StatCard`, `v-step`,
   `v-step-from`. Addons (`ProgressBar`, `SlideNumber`) and composables (`useDeck`, `useSlide`)
   are imported from `'araojs'` in `<script setup>`.
 
@@ -119,6 +119,23 @@ Do:
   `--ar-agenda-*` tokens). `Agenda(:current="2")` or `Agenda(current="<title>")` forces the
   current one (announcing the next part); `Agenda(:current="false")` keeps the seen ones marked but highlights none as current; `Agenda(:highlight="false")` marks none (bound: Pug
   drops `highlight=false`). A hand-written one: `ol.agenda`, the same rows with no state.
+- A key figure ("98.6% uptime", "−42 ms p95", "€1.2M saved") is a `Stat`:
+  `Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down") vs Q2` (the text
+  after it is its caption, a source). Write the sign in `delta`: it is the trend (its mark is
+  decorative) and what the PDF's text says; `good="down"` when lower is better (latency, cost),
+  so the colour means better or worse; `trend="flat"` for no change. Two to four in `.cols` /
+  `.cols-3` (they share their rows: figures, labels, deltas and captions line up; four cards:
+  `.cols-4.text-sm`), a `.stack` of them as a side of `split`, one per block of `grid`, one alone
+  in `Slide.center` (larger: `.text-lg`, and `style="--ar-stat-size: 4.4em"` for the figure). A
+  `Stat` never draws a box: on a card it is a `StatCard` (same props and caption; its classes the
+  card's, raised as every card: `StatCard.rule-left(value="64" unit="%" label="Gross margin")`;
+  never `Stat.card` or `.elevated`). On a `Stat`, `.rule` / `.rule-top` is a line. The delta
+  is a pill under the label, in a row of its own; `--ar-stat-delta-place: top-end` (above the
+  figure, at its end) or `bottom-end` (at the foot, at its end) on the slide or the columns moves
+  every delta there (`place="top-end"` for one Stat; one place per row), and
+  `--ar-stat-delta-size: 1.2` makes it larger than the label (a ratio). A figure stays on one
+  line: an overflow or a layout warning on it means fewer columns, `.text-sm`, or a unit. A
+  figure and one line as the whole slide stays `statement` (never a `Stat` in it).
 - Start every slide with its heading (`h2`): the first heading names the slide in the jump
   menu, presenter view and notes pages, and there is no other way to name it. Something before it
   (a kicker line) makes it body: use `template(#title)` for a richer header.

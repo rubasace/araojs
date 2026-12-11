@@ -9,9 +9,8 @@
 //   the views (through Deck), then Snippet, Img (and Background, which uses it), Slide, Icon, Stat,
 //   StatCard (after Stat, which it holds), Notes, Agenda, then utilities.css: Img before the
 //   utility classes (the children of their columns clip overflow-x), Slide before them (the table
-//   classes vary a plain table's look at its zero specificity), Stat before them (a .card around
-//   a Stat, StatCard's, is the utility class's); base.css last (its step fade wins over Snippet's
-//   own transitions).
+//   classes vary a plain table's look at its zero specificity); base.css last (its step fade wins
+//   over Snippet's own transitions).
 //   The layouts (the library's layouts/ and the project's) and then the themes come after all of
 //   the engine's CSS: index.ts imports them last (the build checks it).
 // The library build checks three of them in dist/arao.css (vite.config.js, CSS_ORDER): the
