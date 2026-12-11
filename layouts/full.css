@@ -1,0 +1,30 @@
+/**
+ * The whole canvas for one thing: a picture, a video, a chart, a page of the project's own.
+ * Its body takes the whole slide, edge to edge: no padding, no header, no footer. What fills a
+ * body fills it: an `Img`, an `img` or a `video` covers the canvas (`fit="contain"` keeps a
+ * picture whole), a `Snippet` or an element with `.grow` fills it; anything else sits at its top
+ * start (the slide's `align` places it). A heading it starts with is still its title, for the
+ * jump menu, the presenter view and a screen reader, but is not drawn: a title the slide shows is
+ * part of the content. The deck's footer is hidden (a slide's `footer` prop shows it, over the
+ * content).
+ * @example
+ * Slide(layout="full")
+ *   h2 The city at night
+ *   Img(file="city.jpg" alt="The city at night, from the hill")
+ */
+
+/* A layout that places one thing: no tokens, no parameters, nothing drawn. It takes the slide's
+   padding away (the footer's band with it: no footer keeps the content from the bottom), and the
+   header out of the flow, as big as the slide and clipped to nothing: still read (a screen
+   reader reads its title; state/stage.ts names the slide by it), never seen, never in the way
+   (no pointer). The body has the whole canvas; a Background is drawn under it as on any slide. */
+.layout-full { padding: 0; }
+.layout-full > .ar-header {
+  position: absolute; inset: 0; margin: 0;
+  overflow: hidden; clip-path: inset(50%); pointer-events: none;
+}
+/* what fills a body fills the canvas: a picture or a video covers it, as in image-left's zone (an
+   Img fills a body already; its fit="contain" is its own style, and wins) */
+.layout-full > .ar-body > :is(img, video, picture, svg, canvas, iframe) { display: block; flex: 1 1 0; min-height: 0; width: 100%; object-fit: cover; }
+.layout-full > .ar-body > .ar-img > img { object-fit: cover; }
+.layout-full > .ar-footer { display: none; }
