@@ -134,11 +134,11 @@
  * scales shrink it with the text (its edge, corners and shadow stay as the theme sets them). Its
  * corners are the theme's large step (`--ar-radius-lg`); what is rounded inside it (a card, a
  * `Callout`, a table) takes the corners left inside it, the card's less its padding, so that the two run
- * alike. It is drawn the same on any slide (a `section`'s, an `overlay`'s too): its fill is
- * translucent, a tint of what is under it. It keeps
+ * alike. It is drawn the same on any slide (a `section`'s, one over a `Background` too): its
+ * fill is translucent, a tint of what is under it. It keeps
  * its own box wherever it is (set it through its tokens: `style="--ar-card-pad: .6em"`): a
- * layout's padding, background or divider for its blocks gives way to it (grid's `cards`,
- * split's `divider`), but its heading there is the layout's (a side's; in grid, its text too).
+ * layout's padding or divider for its blocks gives way to it (split's `divider`), but its
+ * heading there is the layout's (a side's; in grid, its text too).
  * @example
  * .cols-3
  *   .card

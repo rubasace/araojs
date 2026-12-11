@@ -48,11 +48,13 @@
   row-gap: var(--ar-gap-md);
 }
 /* a side: a column of its own, its content placed top to bottom where --ar-body-align says (the
-   top; the slide's align, Slide.vue) */
+   top; the slide's align, Slide.vue), at no specificity: a class on the side (.top, .middle,
+   .bottom, .center: styles/utilities.css) places it instead */
 .layout-split > .ar-body > :not([hidden]) {
-  display: flex; flex-direction: column; justify-content: safe var(--ar-body-align);
+  display: flex; flex-direction: column;
   min-width: 0; min-height: 0; overflow-x: clip;
 }
+:where(.layout-split > .ar-body > :not([hidden])) { justify-content: safe var(--ar-body-align); }
 /* the divider: on the left edge of every right-hand side, in the middle of the gap */
 .layout-split > .ar-body > :nth-child(2n of :not([hidden])) {
   border-left: var(--_ar-split-divider);

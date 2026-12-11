@@ -85,7 +85,7 @@
    above it), its ends the pill step's (--ar-radius-pill: round, square where a theme squares
    what is round, terminal). Its gap is the title's size too, not --ar-title-gap: a theme's gap of 0
    would glue it to the title, and one in em would be read in the bar's own font size. In the
-   body, the title's size times the factor Slide.fit and the scales draw it at (--_ar-zoom) */
+   body, the title's size times the factor Slide(fit) and scale draw it at (--_ar-zoom) */
 .layout-cover .bar {
   --_ar-cover-bar-unit: calc(var(--_ar-cover-title) * var(--_ar-zoom, 1));
   width: calc(var(--_ar-cover-bar-unit) * 4 / 3); height: calc(var(--_ar-cover-bar-unit) / 12);

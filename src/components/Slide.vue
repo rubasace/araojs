@@ -605,9 +605,10 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
    its bottom padding, with the slide's side padding, its children in a row (--ar-footer-align:
    space-between puts one at the start, two at both ends), above the content. A layout hides it
    with a token of its own (cover, section) or its own rule (full); the slide's footer prop wins
-   over both (data-ar-footer, below). The slide's bottom padding is always at least the band
-   (.ar-slide), so the content never sits under it; a layout that pads its zones itself instead
-   of the slide (image-*) does the same for them, with the same max(). */
+   over both (data-ar-footer, below). The slide's bottom padding is at least the band (.ar-slide),
+   so the content never sits under it; a layout that pads its zones itself instead of the slide
+   (image-*) does the same for them, with the same max(). A layout that takes the slide's padding
+   away (full) takes the band with it: a footer shown there is drawn over the content. */
 .ar-footer {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
   box-sizing: border-box; height: var(--ar-footer-height);

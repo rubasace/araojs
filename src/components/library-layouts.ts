@@ -121,8 +121,8 @@ export interface LibraryLayouts {
    * The whole canvas for one thing: a picture, a video, a chart, a page of the project's own.
    *
    * Its body takes the whole slide, edge to edge: no padding, no header, no footer. What fills a
-   * body fills it: an `Img`, an `img` or a `video` covers the canvas (`fit="contain"` keeps a
-   * picture whole), a `Snippet` or an element with `.grow` fills it; anything else sits at its top
+   * body fills it: an `Img`, an `img`, a `picture` or a `video` covers the canvas (`fit="contain"`
+   * keeps a picture whole), a `Snippet` or an element with `.grow` fills it; anything else sits at its top
    * start (the slide's `align` places it). A heading it starts with is still its title, for the
    * jump menu, the presenter view and a screen reader, but is not drawn: a title the slide shows is
    * part of the content. The deck's footer is hidden (a slide's `footer` prop shows it, over the
@@ -140,8 +140,8 @@ export interface LibraryLayouts {
      * The whole canvas for one thing: a picture, a video, a chart, a page of the project's own.
      *
      * Its body takes the whole slide, edge to edge: no padding, no header, no footer. What fills a
-     * body fills it: an `Img`, an `img` or a `video` covers the canvas (`fit="contain"` keeps a
-     * picture whole), a `Snippet` or an element with `.grow` fills it; anything else sits at its top
+     * body fills it: an `Img`, an `img`, a `picture` or a `video` covers the canvas (`fit="contain"`
+     * keeps a picture whole), a `Snippet` or an element with `.grow` fills it; anything else sits at its top
      * start (the slide's `align` places it). A heading it starts with is still its title, for the
      * jump menu, the presenter view and a screen reader, but is not drawn: a title the slide shows is
      * part of the content. The deck's footer is hidden (a slide's `footer` prop shows it, over the
