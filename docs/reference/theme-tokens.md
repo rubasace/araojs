@@ -93,7 +93,7 @@ and a badge's tones are the palette's: a tone of your own for them is its `--ar-
 
 ## Labels
 
-The small, bold, spaced-out capitals of a label: a table's header, `compare`'s headings, a
+The small, bold, spaced-out capitals of a label: a table's header, a `CompareOption`'s `h4`, a
 kicker, a badge. Each of them has its own tokens, which default to these, a table header's look,
 but for two: a kicker is in the accent (`--ar-kicker-color`), and a badge keeps its words as
 written, a little spaced (`--ar-badge-case`, `--ar-badge-tracking`).
@@ -104,7 +104,7 @@ written, a little spaced (`--ar-badge-case`, `--ar-badge-tracking`).
 | `--ar-label-case` | `uppercase` | its `text-transform`: `uppercase`, `none`, `capitalize` (a badge's is its own) |
 | `--ar-label-tracking` | `.06em` | its `letter-spacing` (a theme that drops the capitals sets it to `0`; a badge's is its own) |
 | `--ar-label-weight` | `700` | its weight |
-| `--ar-label-color` | `--ar-muted` | its colour: a table header's, `compare`'s headings' (a kicker is in the accent, a badge in its tone) |
+| `--ar-label-color` | `--ar-muted` | its colour: a table header's, a `CompareOption`'s `h4`'s (a kicker is in the accent, a badge in its tone) |
 
 ```css
 [data-theme="venue"] { --ar-label-case: none; --ar-label-tracking: 0; --ar-label-color: var(--ar-accent); }
@@ -120,7 +120,7 @@ written, a little spaced (`--ar-badge-case`, `--ar-badge-tracking`).
 | `--ar-radius-sm` | half `--ar-radius` | the small step: the marker behind `.highlight` text |
 | `--ar-radius-md` | `--ar-radius` | the middle step: a `Callout` (`--ar-callout-radius`), `Img rounded`, the missing-picture box, `grid`'s cards |
 | `--ar-radius-lg` | twice `--ar-radius` | the large step: a card (`--ar-card-radius`; a `StatCard` too), a table (`--ar-table-radius`), `compare`'s panels (`look="panels"`), the code window (`--ar-code-radius`) |
-| `--ar-radius-pill` | `999px` | the step of what is always round, whatever its size: a badge (`--ar-badge-radius`), a badge's dot, a timeline's dots, a rule's ends, a Stat's delta, `compare`'s marker, the cover's `.bar` (terminal squares them: `0px`) |
+| `--ar-radius-pill` | `999px` | the step of what is always round, whatever its size: a badge (`--ar-badge-radius`), a badge's dot, a timeline's dots, a rule's ends, a Stat's delta, a `Compare`'s marker, the cover's `.bar` (terminal squares them: `0px`) |
 | `--ar-gap-sm` / `-md` / `-lg` | `24px` / `48px` / `80px` | `.gap-sm`, `.gap`, `.gap-lg`; `md` is the gap of `.cols`, `.rows`, `.stack` and `.row`; `lg` between `split`'s sides; `sm` between `grid`'s blocks and the footer's children |
 
 Inside what `Slide.fit` and the scales shrink (the body of a slide with `.fit` or a `.scale-*`, a
@@ -314,6 +314,11 @@ draws with, are the tokens above or proportions of them, never literals
 ([Its values](../guide/slides-and-layouts.md#its-values)): a theme that changes `--ar-accent`,
 `--ar-title` or `--ar-on-image` changes the layouts with it.
 
+The `compare`, `quote`, `statement` and `caption` layouts are superseded by components, whose
+tokens are their own ([Compare](#compare), [Quote, Statement, Caption](#quote-statement-caption)):
+the `--ar-layout-compare-*`, `-quote-*`, `-statement-*` and `-caption-*` tokens below reach the
+layouts only.
+
 | Token | Attribute | Default | Meaning |
 |---|---|---|---|
 | `--ar-layout-cover-title-size` | `title-size` | 1.25x `--ar-title` | the cover's title size (its `h1`), and its `.bar`'s in proportion |
@@ -391,40 +396,50 @@ draws with, are the tokens above or proportions of them, never literals
 
 ## Timelines and processes
 
-The look of the [utility classes](components.md#utility-classes) `.timeline` and `.process`
+The look of [`Timeline`](components.md#timeline) and [`Process`](components.md#process)
 ([Timelines and processes](../guide/composition.md#timelines-and-processes)). Their sizes are in
-`em` of the list's text (resolved on the list, so the items, their text a size down, share them):
-`Slide.fit`, the scales and a `.text-*` class on the list shrink or grow them with it. A
+`em` of the list's text (worked out on the list, so the items, their text a size down, share
+them): `Slide.fit`, the scales and a `.text-*` class on the list shrink or grow them with it. A
 timeline's line, the muted text of what is still to come and its faint arrows are tints of the
 text colour (`currentColor`, `--ar-muted`), so they read on any background. They are drawn the
 same on every slide, a `section` included, in the theme's colours, its muted one too: on one
-whose background is the accent, set `--ar-timeline-color`, `--ar-timeline-upcoming-color`,
-`--ar-process-color`, `--ar-process-number-color` and `--ar-process-upcoming-color` for
-`.layout-section`, as `--ar-title-color`. Set them in a theme, at the project's `:root`, on one
-slide or on the list itself, in its `style`.
+whose background is the accent, set their colours for `.layout-section`, as `--ar-title-color`.
+Set them in a theme, at the project's `:root`, on one slide, on the list in its `style`, or on one
+item (the colours and each state's tokens are read on the item).
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-timeline-color` | `--ar-accent` | a timeline's dots, its line up to the current or last done item, the current item's label and the ring around its dot |
+| `--ar-timeline-color` | `--ar-accent` | a timeline's dots, its line up to the last done or current item, the current item's label and the ring around its dot |
 | `--ar-timeline-line` | the text colour at 25 % over transparent | the line from dot to dot (a CSS colour) |
 | `--ar-timeline-dot-size` | `.55em` | the dots' size (round: `--ar-radius-pill`, square in `terminal`) |
 | `--ar-timeline-gap` | `.8em` | the space between items: down a vertical timeline, across a horizontal one |
-| `--ar-timeline-upcoming-color` | `--ar-muted` | an item still to come (`.upcoming`, or unmarked after the last done or current one): its text and its hollow dot |
+| `--ar-timeline-done-color` / `-dot-color` / `-opacity` / `-weight` | `currentColor` / `--ar-timeline-color` / `1` / `400` | an item done: its text (its label and the rest), its dot, its opacity, its text's weight (its label stays bold) |
+| `--ar-timeline-current-color` / `-dot-color` / `-opacity` / `-weight` | `currentColor` / `--ar-timeline-color` / `1` / `400` | the current item; unset, its label is in `--ar-timeline-color`, set, in this colour too |
+| `--ar-timeline-upcoming-color` / `-dot-color` / `-opacity` / `-weight` | `--ar-muted` / its colour / `1` / `400` | an item still to come: its text, its hollow dot's ring |
 | `--ar-process-color` | `--ar-accent` | a process's arrows, the pointer under the current step, that step's title |
 | `--ar-process-number-color` | `--ar-accent-fg` | the numbers in the arrows |
 | `--ar-process-size` | `1.6em` | the arrows' height (their numbers are 0.42x, their points 0.4x deep) |
 | `--ar-process-gap` | `1em` | the space between the steps' columns |
-| `--ar-process-chevron-gap` | `.3` | the gap between two arrows, along their edge: a number, in `em` of the list's text |
+| `--ar-process-chevron-gap` | `.3em` | the gap between two arrows, along their edge: a length (`em`: of the list's text); one that is no length is `0` |
 | `--ar-process-chevron-shade` | `linear-gradient(to right, rgb(0 0 0 / .08), rgb(255 255 255 / .08))` | a CSS image laid over each arrow's fill, darker at its start and lighter at its point; `none`: flat arrows |
-| `--ar-process-upcoming-color` | `--ar-muted` | a step still to come: its text, its number, and its arrow's fill (this colour at 18 %) |
+| `--ar-process-done-color` / `-chevron-color` / `-number-color` / `-opacity` / `-weight` | `currentColor` / `--ar-process-color` / `--ar-process-number-color` / `1` / `400` | a step done: its text (its title and the rest), its arrow's fill, its number, its opacity, its text's weight (its title stays bold) |
+| `--ar-process-current-color` / `-chevron-color` / `-number-color` / `-opacity` / `-weight` | `currentColor` / `--ar-process-color` / `--ar-process-number-color` / `1` / `400` | the current step (its arrow's colour is its pointer's too); unset, its title is in `--ar-process-color`, set, in this colour too |
+| `--ar-process-upcoming-color` / `-chevron-color` / `-number-color` / `-opacity` / `-weight` | `--ar-muted` / its colour at 18 % / its colour / `1` / `400` | a step still to come: its text, its faint arrow, its number |
+
+An item with no state (a list with no `current`, no `v-step` and no `state`) is drawn in
+`--ar-timeline-color` and `--ar-process-color`, its text in the text colour.
 
 ```css
 [data-theme="venue"] {
   --ar-timeline-dot-size: .7em;
   --ar-process-chevron-shade: none;    /* flat arrows */
-  --ar-process-chevron-gap: .2;
+  --ar-process-chevron-gap: .2em;
+  --ar-process-done-opacity: .6;       /* the steps done, dimmed */
 }
 ```
+
+Earlier versions took a number for `--ar-process-chevron-gap` (`.3`, in `em`): write it as a length
+now (`.3em`).
 
 ## Pros and cons
 
@@ -579,6 +594,25 @@ Stat's own parts, from the Stat, so it may be set on the Stat itself, or anywher
 Slide(style="--ar-stat-delta-size: 1.2; --ar-stat-delta-place: bottom-end")
 ```
 
+## Compare
+
+[`Compare`](components.md#compare)'s look, in any slide. Set them in a theme, at the project's
+`:root`, on one slide, or on the `Compare` in its `style`; `--ar-compare-align` on one
+`CompareOption` too.
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-compare-columns` | one equal column per option | the options' widths, left to right, as CSS grid columns (`2fr 1fr`) |
+| `--ar-compare-gap` | 1.5 times `--ar-gap-lg`, room for the marker on the line | the space between them, a length (not a percentage: the marker and the line, placed from an option, would read it as a share of the option's width) |
+| `--ar-compare-divider` | `.05em solid` the text colour at 22 % | the line between two options, a CSS border (`Compare(:divider="false")` for none) |
+| `--ar-compare-align` | `center` | an option's content across: `center` (a list a block in the middle, its items at their start; a table or a card in its own alignment) or `start` |
+| `--ar-compare-marker-bg-color` | `--ar-accent` | the marker's disc |
+| `--ar-compare-marker-fg-color` | `--ar-accent-fg` | its sign, on the disc |
+| `--ar-compare-marker-ring-color` | `--ar-bg` | the ring that parts the marker from the line; over a `Background` picture, a colour of it, or `transparent` |
+
+The marker's sign is `--ar-compare-marker-fg-color` on `--ar-compare-marker-bg-color`: a theme
+whose `--ar-accent-fg` is faint on its accent sets the first.
+
 ## Callout
 
 [`Callout`](components.md#callout)'s look, in any slide. Set them in a theme, at the project's
@@ -619,6 +653,25 @@ too (its icon needs 3:1).
   --ar-callout-icon-align: start;             /* the icon on the first line */
 }
 ```
+
+## Quote, Statement, Caption
+
+[`Quote`](components.md#quote), [`Statement`](components.md#statement) and
+[`Caption`](components.md#caption), in any slide. Set them in a theme, at the project's `:root`,
+on one slide, or on the component in its `style`. The sizes from `--ar-title` are parts of the
+title's token, so `Slide.fit` and the scales shrink them as they shrink the title.
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-quote-size` | 0.8x `--ar-title` | the quote's size |
+| `--ar-quote-mark-color` | `--ar-accent` | its decorative mark (the mark itself is the `mark` prop) |
+| `--ar-quote-author-color` | `--ar-muted` | its author, under it |
+| `--ar-statement-size` | 1.5x `--ar-title` | the statement's figure or phrase |
+| `--ar-statement-value-color` | `--ar-accent` | its colour |
+| `--ar-statement-text-color` | `--ar-muted` | what explains it, under it (at the text's size) |
+| `--ar-caption-size` | `--ar-text-small` | a Caption's text, under its picture |
+| `--ar-caption-color` | `--ar-muted` | its colour |
+| `--ar-caption-align` | `center` | its alignment: `center`, `start` or `end` |
 
 ## Interface
 

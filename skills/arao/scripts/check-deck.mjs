@@ -30,15 +30,16 @@
 // the deck's), the modifier classes that are gone (rule-left and rule-right, now rule-start and
 // rule-end; table.highlight-1 … highlight-6, now th.highlight on the column's header; kicker.line,
 // now the kicker's default; card and badge, now the Card and Badge components), each of which may
-// be the deck's own, and
-// layout="agenda" when a stylesheet styles .layout-agenda (a hook for a theme's rules, or the
-// removed layout). It also warns, without failing, about named templates that are no zone of their slide's layout
-// (the project's layouts and their zones from `arao layouts --json`, run in the project; not
-// checked when that fails, as with an older araojs): the layout's CSS does not place them, but a
-// theme or the deck's own CSS may (.ar-zone-<name>), and then the type check needs them declared
-// (ProjectLayoutZones: docs/guide/slides-and-layouts.md). And about a slide whose header has an h3
-// subtitle (the h3 right after its title) while its body goes on with h3 headings: the first one
-// was most likely meant as a heading of the body too.
+// be the deck's own, a timeline or process class on a list, ol or ul (now Timeline and Process),
+// and layout="agenda" when a stylesheet styles .layout-agenda (a hook for a theme's rules, or the
+// removed layout). It also
+// warns, without failing, about named templates that are no zone of their slide's layout (the
+// project's layouts and their zones from `arao layouts --json`, run in the project; not checked
+// when that fails, as with an older araojs): the layout's CSS does not place them, but a theme or
+// the deck's own CSS may (.ar-zone-<name>), and then the type check needs them declared
+// (ProjectLayoutZones: docs/guide/slides-and-layouts.md). And about a slide whose header has an
+// h3 subtitle (the h3 right after its title) while its body goes on with h3 headings: the first
+// one was most likely meant as a heading of the body too.
 import { spawnSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -258,7 +259,9 @@ const { removed, agendaHooks } = await page.evaluate((agendaGone) => {
 // replaces it.
 // cols, rows and grid are no HTML elements: found, they are the removed components, and fail the
 // check. A center element may be HTML's own old <center>, and a class small (or one of the
-// modifiers') the deck's own: those are warnings, which do not fail it
+// modifiers') the deck's own: those are warnings, which do not fail it. So are the timeline and
+// process classes on an ol or a ul (both styled up to araojs 0.5, gone since: the Timeline and
+// Process components), which may be the deck's own classes too
 const { gone, maybeGone } = await page.evaluate(() => {
   const now = {
     cols: 'Cols (now: Slide(layout="split") for two sides, layout="grid" for blocks; inside a block, .cols, uneven with style="--ar-cols: 2fr 1fr")',
@@ -273,6 +276,8 @@ const { gone, maybeGone } = await page.evaluate(() => {
     '.card': 'the class card: the removed one? (now the Card component: Card, Card(tone="accent"), Card(look="outlined"); a card.flat is a Card with no tone; a rule or a shadow is a class on it, Card.rule-start, Card.elevated)',
     '.badge': 'the class badge: the removed one? (now the Badge component: Badge(tone="success"), look="solid" or "outlined", dot; badge.pin is Badge(pin), pin-start pin-top is pin="top-start", and so on)',
     '.kicker.line': 'the class line on a kicker: the removed one? (a kicker is a line by default: p.kicker; kicker-pill and kicker-plain its other looks)',
+    ':is(ol, ul).timeline': 'ol.timeline or ul.timeline: the removed class? (now: Timeline, a TimelineItem(label="…") per li, its leading strong the label; .horizontal is direction="horizontal", li.current the Timeline\'s current="n" or v-step on the items)',
+    ':is(ol, ul).process': 'ol.process or ul.process: the removed class? (now: Process, a ProcessStep(title="…") per li, its leading strong the title; li.current is the Process\'s current="n", or v-step on the steps)',
   }
   const per = (table) => [...document.querySelectorAll('.ar-slide')].flatMap((slide, i) => {
     const found = Object.keys(table).filter((sel) => slide.querySelector(sel)).map((sel) => table[sel])

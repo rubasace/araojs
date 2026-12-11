@@ -39,21 +39,11 @@
   <div :class="['ar-card', `ar-card-${shape}`, hue && ['ar-card-toned', `ar-card-${hue}`]]"><slot /></div>
 </template>
 
-<script lang="ts">
-// said once per page in development, whichever Card says it: the presenter view and the export
-// draw each slide again (one Card each), and each would say it again
-const said = new Set<string>()
-const warn = (message: string) => {
-  if (said.has(message)) return
-  said.add(message)
-  console.warn(`[arao] ${message}`)
-}
-</script>
-
 <script setup lang="ts">
 import { computed, watchEffect } from 'vue'
 import { CARD_LOOKS, cardProps } from './card-props'
 import { TONES } from './tone'
+import { warnOnce as warn } from './warn-once'
 
 defineOptions({ name: 'Card' })
 

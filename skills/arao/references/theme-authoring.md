@@ -49,12 +49,13 @@ start from one, copy it into `src/themes/` under another name.
    `--ar-stat-delta-place`, `--ar-stat-delta-size`), `Callout` (`--ar-callout-note-color` /
    `-tip-color` / `-important-color` / `-warning-color` / `-caution-color`, each also moving its
    fill, at 12 %; `--ar-callout-tint`), process and timeline (`--ar-process-color`,
-   `--ar-process-number-color`, `--ar-process-chevron-shade`, `--ar-process-chevron-gap`,
-   `--ar-timeline-color`), rules (`--ar-rule-look`, `--ar-rule-side`, `--ar-rule-color`; one
-   surface's: `--ar-card-rule-color`, `--ar-callout-rule-color`, `--ar-table-rule-color`), kicker
+   `--ar-process-number-color`, `--ar-process-chevron-shade`, `--ar-process-chevron-gap` (a length),
+   `--ar-timeline-color`, each state's `--ar-process-done-color`, `--ar-timeline-upcoming-opacity`…),
+   rules (`--ar-rule-look`, `--ar-rule-side`, `--ar-rule-color`; one surface's:
+   `--ar-card-rule-color`, `--ar-callout-rule-color`, `--ar-table-rule-color`), kicker
    (`--ar-kicker-color`, `-case`, `-tracking`, `-weight`, `--ar-kicker-look`: `line`, `pill`,
-   `plain`), compare's marker
-   (`--ar-layout-compare-accent`, `-accent-fg`).
+   `plain`), `Compare`'s marker (`--ar-compare-marker-bg-color`, `-fg-color`), `Quote` and
+   `Statement` (`--ar-quote-mark-color`, `--ar-statement-value-color`).
 9. Sections and overlays: `--ar-layout-section-bg` / `-fg`, a gradient with
    `[data-theme="acme"] .layout-section { --ar-slide-bg-image: … }`; `--ar-on-image`, `--ar-scrim`.
    A section recolours its own text only (its title, the kicker in its header, its `.muted` lines

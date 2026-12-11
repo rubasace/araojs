@@ -9,9 +9,12 @@ slide's attributes too ([Layout parameters](#layout-parameters)). Every prop and
 ## Layouts
 
 `default` (a content slide), `cover`, `section`, `split` (two sides under the title), `grid`
-(blocks in balanced rows: features, pillars, logos), `compare` (two to four options side by side,
-to choose between; a before and an after), `quote`, `statement` (one phrase or figure, huge), `overlay` (text over a full-slide `Background`), `caption` (one picture and its caption)
-and `image-left` / `image-right` (a full-height, edge-to-edge picture beside the text). Each is
+(blocks in balanced rows: features, pillars, logos), `overlay` (text over a full-slide
+`Background`) and `image-left` / `image-right` (a full-height, edge-to-edge picture beside the
+text). Options side by side, a quote, a statement and a picture with its caption are components,
+in any layout: [`Compare`](composition.md#options-side-by-side), and [`Quote`, `Statement` and
+`Caption`](composition.md#a-quote-a-statement-a-picture); the `compare`, `quote`, `statement`
+and `caption` layouts they supersede are still there, to be removed. Each layout is
 one CSS file of the library; the full table, and the tokens each one reads:
 [Layouts](../reference/components.md#layouts). A name with no CSS behind it is the `default`
 layout, its slides carrying the class `layout-<name>` for a theme or a deck to style. In a
@@ -122,145 +125,10 @@ Deck
 
 ![The grid example](../assets/shots/features.png)
 
-Options to choose between, side by side: in a `compare` slide each child of the body is an option,
-the `h3` it starts with its name, then what it is (a `p`, a list: `ul.pros` and `ul.cons`, a
-check or a cross before each item, [Pros and cons](../reference/components.md#utility-classes)).
-Two to four, one column each, as tall as the tallest, from the top under the title, a faint line
-between two; with three or more their text is a step smaller. An option's content is centred
-across (a list a block in the middle, its items at their start; a table or a card in its own
-alignment); `align="start"` puts it at its start, for lists and tables (one option alone:
-`style="--ar-layout-compare-align: start"`). Compare draws no box and no mark of its own: what is in
-an option keeps its own look, so a card, a `StatCard`, a `Callout` or a table is written in it, or
-as it, as anywhere. The option to pick is said the same way: a `Card(tone="accent")` as the option, a
-[`Badge(tone="accent")`](composition.md#cards-and-badges) over its name (`Badge(tone="accent")
-Recommended`, in its flow, aligned as its content), a `Badge(pin)` on a card's edge. The words are
-the deck's, in the talk's language: the layout writes none. A
-[`.kicker`](composition.md#a-kicker-above-the-title) before its name is a line over it. `marker`
-draws a sign between two options, in a disc of one size, centred on the gap and on the row of
-options whatever their heights: a CSS string, its quotes inside the attribute's (`marker="'vs'"`;
-default `none`); with three options, between each two. `marker="vs"`, without them, is no CSS
-string: it draws nothing, warns in development, and the type check refuses it.
-
-<!-- example:compare -->
-
-```vue
-<template lang="pug">
-Deck
-  Slide(layout="compare" marker="'vs'")
-    h2 Build or buy
-    Card
-      h3 Build
-      p.muted In-house, on our own stack
-      ul.pros(aria-label="Pros")
-        li Fits our process exactly
-      ul.cons(aria-label="Cons")
-        li Six months to a first release
-        li A team to keep it running
-    Card(tone="accent" v-step="2")
-      Badge(tone="accent" pin) Recommended
-      h3 Buy
-      p.muted A product, configured for us
-      ul.pros(aria-label="Pros")
-        li Live next quarter
-        li Upgrades are the vendor's
-      ul.cons(aria-label="Cons")
-        li A licence per seat
-</template>
-```
-
-<!-- /example -->
-
-![The compare example, at its last step](../assets/shots/compare.png)
-
-A before and an after is two options and an arrow, `marker="'→'"` (drawn in CSS, not a character
-of the theme's font): no other layout. The marker's text is one line, never wrapped (two or three
-letters), trimmed to its letters' height, so it sits in the middle of the disc in any theme's font.
-`look="panels"` puts each option on a faint surface of its own instead of the line (`divider`, a
-CSS border, changes the line; `none` for none). The look and the drawn arrow are read with CSS
-container style queries: a browser without them (Firefox before 151) draws `panels` as columns
-and the arrow as the font's `→`. `columns` sets their widths (`2fr 1fr`), `gap`
-the space between them (a length: `96px`, `3em`, not a percentage, which the marker and the line,
-placed from an option, would read as a share of its width), `accent` the marker's disc (default
-`--ar-accent`), `accent-fg` its sign. `backdrop` fills the ring that parts the marker from the
-line and the panels: the slide's background, `--ar-bg`, by default; over a `Background` picture it
-would be a patch of that colour, so give it a colour of the picture, or `transparent`.
-
-```pug
-Slide(layout="compare" marker="'→'")
-  h2 The migration
-  div
-    Badge Today
-    h3 One monolith
-    ul
-      li One deploy a week, all of it
-      li Forty minutes to build
-  div(v-step="2")
-    Badge(tone="accent") Next year
-    h3 Twelve services
-    ul
-      li Each team ships on its own
-      li Five minutes to build
-```
-
-- An option is any element (a `div`, a `section`). Its name is the `h3` it starts with, after
-  a badge or two and a kicker: an `h3` after a plain `p` is a heading of its text. An `h4` in
-  it is a small heading of its own, a label, as a table's header (`h4 Pros` before its `ul.pros`), and a block with `.bottom` in
-  it sits at its bottom (a price under the text, level with the others').
-- `v-step` on an option reveals it, the marker before it with it. The marker, and the line, stand
-  between two options shown: while the option before one waits for its step, they wait too, so
-  revealing out of order (the third before the second) shows no sign beside an empty column. An
-  option with `v-step.collapse` takes no column until it shows, and the first option shown draws
-  none. How many options make the text smaller counts every option written, shown or not: the
-  size stays the same from step to step.
-- Options that are `Stat`s or `StatCard`s (or hold one alone) share their rows: their figures on
-  one line, their labels on the next, then their deltas and captions, so that a line one has and
-  another has not leaves the rest level. An option beside them that is no Stat, taller, makes
-  the last row taller: a Stat's parts stay together at its top, the room under them. The options
-  are then as tall as their rows, placed where the slide's body goes (`Slide.middle` centres them).
-- An option that is itself a rule (`Card.rule-start`, `StatCard.rule-top`) has no marker before
-  it: the rule is drawn where the marker would be. Put the card in a `div`: the `div` is the
-  option, and has both.
-- What says the pick is text: a screen reader and the PDF's text read a badge's words; a screen
-  reader reads the marker's sign too, before the option it stands beside ("vs"; the arrow, drawn,
-  has no text). The marker's sign is `accent-fg` on `accent`: a theme whose `--ar-accent-fg` is
-  faint on its accent sets `--ar-layout-compare-accent-fg` (`aurora` does).
-- `Slide.fit` and the scales shrink it whole, the gap and the marker with the text.
-  `Slide.middle` centres the options in the space under the title.
-- It is drawn left to right, as `split`'s divider is: the marker and the line on an option's left
-  edge.
-
-A quotation (two `p`, the quote then its author, work too) and a statement, a phrase or a figure
-that is the slide (a `p` first works too, without a name in the jump menu):
-
-<!-- example:quote -->
-
-```vue
-<template lang="pug">
-Deck
-  Slide(layout="quote")
-    blockquote Simplicity is prerequisite for reliability.
-    cite Edsger W. Dijkstra
-</template>
-```
-
-<!-- /example -->
-
-![The quote example](../assets/shots/quote.png)
-
-<!-- example:statement -->
-
-```vue
-<template lang="pug">
-Deck
-  Slide(layout="statement")
-    h2 90 %
-    p of our releases ship on a Friday
-</template>
-```
-
-<!-- /example -->
-
-![The statement example](../assets/shots/statement.png)
+Options to choose between, side by side, are a [`Compare`](composition.md#options-side-by-side);
+a quote, a statement (a phrase or a figure that is the slide) and a picture with its caption are
+a [`Quote`, a `Statement` and a `Caption`](composition.md#a-quote-a-statement-a-picture):
+components, placed by the slide like any block.
 
 Text over a picture, at the bottom left unless `position` names another of nine places
 (`top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`,
@@ -269,7 +137,7 @@ Text over a picture, at the bottom left unless `position` names another of nine 
 `Slide(layout="overlay" position="top-right" scrim=".4")`. Its title and its paragraphs align to
 that side. Their colour is the theme's `--ar-on-image` (white by default) and the scrim's its
 `--ar-scrim` (black by default). On Firefox before 151 and Safari before 18 every position falls back to the bottom
-left. And one picture with its caption (an `Img` followed by a `p` works too):
+left.
 
 <!-- example:overlay -->
 
@@ -286,23 +154,6 @@ Deck
 <!-- /example -->
 
 ![The overlay example](../assets/shots/overlay.png)
-
-<!-- example:caption -->
-
-```vue
-<template lang="pug">
-Deck
-  Slide(layout="caption")
-    h2 The islands at dusk
-    figure
-      Img(file="cies.svg" alt="The Cíes islands at dusk")
-      figcaption Drawn in flat bands, for the examples
-</template>
-```
-
-<!-- /example -->
-
-![The caption example](../assets/shots/caption.png)
 
 ### Layout parameters
 

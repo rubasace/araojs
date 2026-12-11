@@ -65,15 +65,6 @@ export type BadgePin = 'top-start' | 'top' | 'top-end' | 'bottom-start' | 'botto
 const LOOKS: readonly string[] = ['soft', 'solid', 'outlined']
 const PINS: readonly string[] = ['top-start', 'top', 'top-end', 'bottom-start', 'bottom', 'bottom-end']
 
-// said once per page in development, whichever Badge says it: the presenter view and the export
-// draw each slide again (one Badge each), and each would say it again
-const said = new Set<string>()
-const warn = (message: string) => {
-  if (said.has(message)) return
-  said.add(message)
-  console.warn(`[arao] ${message}`)
-}
-
 export const badgeProps = {
   // neutral (the default), accent, info, success, warning or danger
   tone: { type: String as PropType<Tone>, default: 'neutral' },
@@ -89,6 +80,7 @@ export const badgeProps = {
 <script setup lang="ts">
 import { computed, watchEffect } from 'vue'
 import { TONES } from './tone'
+import { warnOnce as warn } from './warn-once'
 
 defineOptions({ name: 'Badge' })
 

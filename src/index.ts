@@ -28,6 +28,15 @@ export { default as Table } from './components/Table.vue'
 export { default as Stat } from './components/Stat.vue'
 export { default as StatCard } from './components/StatCard.vue'
 export { default as Callout } from './components/Callout.vue'
+export { default as Process } from './components/Process.vue'
+export { default as ProcessStep } from './components/ProcessStep.vue'
+export { default as Timeline } from './components/Timeline.vue'
+export { default as TimelineItem } from './components/TimelineItem.vue'
+export { default as Compare } from './components/Compare.vue'
+export { default as CompareOption } from './components/CompareOption.vue'
+export { default as Quote } from './components/Quote.vue'
+export { default as Statement } from './components/Statement.vue'
+export { default as Caption } from './components/Caption.vue'
 export { default as step, stepFrom } from './directives/step'
 export { useDeck } from './state/deck'
 export { useSlide } from './state/slide'
@@ -39,6 +48,7 @@ export type { Command, ShortcutMap } from './core/shortcuts'
 export type { DeckAppOptions } from './app'
 export type { DeckFace } from './state/deck'
 export type { SlideControls } from './state/slide'
+export type { SequenceCurrent, SequenceState } from './core/sequence'
 export type { SlideLayouts, SlideLayoutZones, ProjectLayouts, ProjectLayoutZones } from './components/Slide.vue'
 export type { DeckSlide, Role } from './state/stage'
 export type { Timer } from './state/timer'
@@ -58,6 +68,15 @@ import type TableComponent from './components/Table.vue'
 import type StatComponent from './components/Stat.vue'
 import type StatCardComponent from './components/StatCard.vue'
 import type CalloutComponent from './components/Callout.vue'
+import type ProcessComponent from './components/Process.vue'
+import type ProcessStepComponent from './components/ProcessStep.vue'
+import type TimelineComponent from './components/Timeline.vue'
+import type TimelineItemComponent from './components/TimelineItem.vue'
+import type CompareComponent from './components/Compare.vue'
+import type CompareOptionComponent from './components/CompareOption.vue'
+import type QuoteComponent from './components/Quote.vue'
+import type StatementComponent from './components/Statement.vue'
+import type CaptionComponent from './components/Caption.vue'
 import type { default as StepDirective, stepFrom as StepFromDirective } from './directives/step'
 declare module 'vue' {
   export interface GlobalComponents {
@@ -75,6 +94,15 @@ declare module 'vue' {
     Stat: typeof StatComponent
     StatCard: typeof StatCardComponent
     Callout: typeof CalloutComponent
+    Process: typeof ProcessComponent
+    ProcessStep: typeof ProcessStepComponent
+    Timeline: typeof TimelineComponent
+    TimelineItem: typeof TimelineItemComponent
+    Compare: typeof CompareComponent
+    CompareOption: typeof CompareOptionComponent
+    Quote: typeof QuoteComponent
+    Statement: typeof StatementComponent
+    Caption: typeof CaptionComponent
   }
   export interface GlobalDirectives {
     vStep: typeof StepDirective

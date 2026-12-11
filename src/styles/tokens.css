@@ -158,7 +158,7 @@
   /* --ar-footer-color: below */
   --ar-list-gap: 0;                  /* between list items */
 
-  /* ---- timelines and processes (utilities.css: ol.timeline, ol.process) ---- */
+  /* ---- timelines and processes (Timeline.vue, Process.vue) ---- */
   --ar-timeline-dot-size: .55em;     /* a timeline's dots (em: of the list's text, as every size
                                         below, so Slide.fit and the scales shrink them with it) */
   --ar-timeline-gap: .8em;           /* between its items: down a vertical one, across a
@@ -168,16 +168,17 @@
                                         reads on any background, a section's too */
   --ar-process-size: 1.6em;          /* the height of a process's arrows */
   --ar-process-gap: 1em;             /* between its steps' columns */
-  --ar-process-chevron-gap: .3;      /* the gap between two arrows, in em of the list's text (a
-                                        number) */
+  --ar-process-chevron-gap: .3em;    /* the gap between two arrows, a length (em: of the list's
+                                        text: it is worked out on the list, registered there,
+                                        Process.vue; one that is no length is 0) */
   --ar-process-chevron-shade: linear-gradient(to right, rgb(0 0 0 / .08), rgb(255 255 255 / .08));
                                      /* a CSS image laid over each arrow's fill (none: flat): by
                                         default a little darker at its start and lighter at its
                                         point, along the flow; white or black at a few percent, so
                                         it shades whatever the fill is (the accent, a faint
                                         upcoming one) */
-  /* --ar-timeline-color, --ar-timeline-upcoming-color, --ar-process-color,
-     --ar-process-number-color, --ar-process-upcoming-color: below */
+  /* --ar-timeline-color, --ar-process-color, --ar-process-number-color and each state's
+     tokens: below (their defaults are other tokens) */
 
   /* ---- pros and cons (utilities.css: ul.pros, ul.cons) ---- */
   /* --ar-pros-color, --ar-cons-color: below */
@@ -507,21 +508,7 @@
   --_ar-callout-warning-color: var(--ar-callout-warning-color, var(--ar-warning-color));
   --_ar-callout-caution-color: var(--ar-callout-caution-color, var(--ar-danger-color));
   --_ar-callout-radius: var(--ar-callout-radius, var(--_ar-radius-md));
-  /* timelines and processes (utilities.css):
-       --ar-timeline-color          a timeline's dots, its line up to the current item, and that
-                                    item's label: --ar-accent
-       --ar-timeline-upcoming-color the items still to come: their text, their hollow dot: --ar-muted
-       --ar-process-color           a process's arrows, the pointer under its current step, that
-                                    step's title: --ar-accent
-       --ar-process-number-color    the numbers in the arrows: --ar-accent-fg (the accent's
-                                    on-colour)
-       --ar-process-upcoming-color  the steps still to come: their text, their number, their faint
-                                    arrow: --ar-muted */
-  --_ar-timeline-color: var(--ar-timeline-color, var(--ar-accent));
-  --_ar-timeline-upcoming: var(--ar-timeline-upcoming-color, var(--ar-muted));
-  --_ar-process-color: var(--ar-process-color, var(--ar-accent));
-  --_ar-process-number: var(--ar-process-number-color, var(--ar-accent-fg));
-  --_ar-process-upcoming: var(--ar-process-upcoming-color, var(--ar-muted));
+  /* timelines and processes: on their items, below */
   /* pros and cons (utilities.css): a pro's check, the success tone; a con's cross, danger (the
      Stat's good and bad, a table's yes and no, are the same pair) */
   --_ar-pros-color: var(--ar-pros-color, var(--ar-success-color));
@@ -574,6 +561,127 @@
   --_ar-badge-weight: var(--ar-badge-weight, var(--ar-label-weight));
   --_ar-badge-radius: var(--ar-badge-radius, var(--ar-radius-pill));
 }
+/* Components whose defaults are other tokens, resolved on their own elements only (not on every
+   element, as the block above: they are read nowhere else). Each line, as above: the private
+   token the component reads, the public one it follows, and the default. A public one set
+   anywhere above the element (a theme, a slide, a block around it, the element's own style)
+   reaches it.
+   A timeline's items (Timeline.vue), each read on the item, so that one set on an item counts:
+     --ar-timeline-color          its dots, its line up to the current item, the current item's
+                                  label: --ar-accent
+     and each state's, as an Agenda's (done, current, upcoming: Agenda.vue):
+     --ar-timeline-<state>-color  the item's text, its label and its text: the text colour
+                                  (currentColor), upcoming --ar-muted. Unset, the current item's
+                                  label is in --ar-timeline-color; set, it is that colour too
+     --ar-timeline-<state>-dot-color   its dot: --ar-timeline-color; upcoming, the hollow dot's
+                                  ring, its text's colour
+     --ar-timeline-<state>-opacity     its opacity: 1
+     --ar-timeline-<state>-weight      its text's weight: 400 (its label is bold) */
+:where(.ar-timeline-item) {
+  --_ar-timeline-color: var(--ar-timeline-color, var(--ar-accent));
+  --_ar-timeline-done-color: var(--ar-timeline-done-color, currentColor);
+  --_ar-timeline-done-dot-color: var(--ar-timeline-done-dot-color, var(--_ar-timeline-color));
+  --_ar-timeline-done-opacity: var(--ar-timeline-done-opacity, 1);
+  --_ar-timeline-done-weight: var(--ar-timeline-done-weight, 400);
+  --_ar-timeline-current-color: var(--ar-timeline-current-color, currentColor);
+  --_ar-timeline-current-label-color: var(--ar-timeline-current-color, var(--_ar-timeline-color));
+  --_ar-timeline-current-dot-color: var(--ar-timeline-current-dot-color, var(--_ar-timeline-color));
+  --_ar-timeline-current-opacity: var(--ar-timeline-current-opacity, 1);
+  --_ar-timeline-current-weight: var(--ar-timeline-current-weight, 400);
+  --_ar-timeline-upcoming-color: var(--ar-timeline-upcoming-color, var(--ar-muted));
+  --_ar-timeline-upcoming-dot-color: var(--ar-timeline-upcoming-dot-color, var(--_ar-timeline-upcoming-color));
+  --_ar-timeline-upcoming-opacity: var(--ar-timeline-upcoming-opacity, 1);
+  --_ar-timeline-upcoming-weight: var(--ar-timeline-upcoming-weight, 400);
+}
+/* A process's steps (Process.vue), each read on the step:
+     --ar-process-color           its arrows, the pointer under the current step, that step's
+                                  title: --ar-accent
+     --ar-process-number-color    the numbers in the arrows: --ar-accent-fg (the accent's
+                                  on-colour)
+     and each state's:
+     --ar-process-<state>-color   the step's text, its title and its text: the text colour
+                                  (currentColor), upcoming --ar-muted. Unset, the current step's
+                                  title is in --ar-process-color; set, it is that colour too
+     --ar-process-<state>-chevron-color   its arrow's fill (and the current one's pointer):
+                                  --ar-process-color; upcoming, its text's colour at 18 % (faint)
+     --ar-process-<state>-number-color    its number: --ar-process-number-color; upcoming, its
+                                  text's colour
+     --ar-process-<state>-opacity  its opacity: 1
+     --ar-process-<state>-weight   its text's weight: 400 (its title is bold) */
+:where(.ar-process-step) {
+  --_ar-process-color: var(--ar-process-color, var(--ar-accent));
+  --_ar-process-number-color: var(--ar-process-number-color, var(--ar-accent-fg));
+  --_ar-process-done-color: var(--ar-process-done-color, currentColor);
+  --_ar-process-done-chevron-color: var(--ar-process-done-chevron-color, var(--_ar-process-color));
+  --_ar-process-done-number-color: var(--ar-process-done-number-color, var(--_ar-process-number-color));
+  --_ar-process-done-opacity: var(--ar-process-done-opacity, 1);
+  --_ar-process-done-weight: var(--ar-process-done-weight, 400);
+  --_ar-process-current-color: var(--ar-process-current-color, currentColor);
+  --_ar-process-current-title-color: var(--ar-process-current-color, var(--_ar-process-color));
+  --_ar-process-current-chevron-color: var(--ar-process-current-chevron-color, var(--_ar-process-color));
+  --_ar-process-current-number-color: var(--ar-process-current-number-color, var(--_ar-process-number-color));
+  --_ar-process-current-opacity: var(--ar-process-current-opacity, 1);
+  --_ar-process-current-weight: var(--ar-process-current-weight, 400);
+  --_ar-process-upcoming-color: var(--ar-process-upcoming-color, var(--ar-muted));
+  --_ar-process-upcoming-chevron-color: var(--ar-process-upcoming-chevron-color, color-mix(in srgb, var(--_ar-process-upcoming-color) 18%, transparent));
+  --_ar-process-upcoming-number-color: var(--ar-process-upcoming-number-color, var(--_ar-process-upcoming-color));
+  --_ar-process-upcoming-opacity: var(--ar-process-upcoming-opacity, 1);
+  --_ar-process-upcoming-weight: var(--ar-process-upcoming-weight, 400);
+}
+/* Compare (Compare.vue), read on the Compare (its options inherit them), but its options'
+   alignment, read on each option:
+     --ar-compare-gap            the space between its options, a length (not a percentage: the
+                                 marker and the line, placed from an option, would read it as a
+                                 share of the option's width): 1.5 times --ar-gap-lg, room for the
+                                 marker on the line
+     --ar-compare-columns        their widths, left to right, as CSS grid columns: none, one equal
+                                 column each
+     --ar-compare-divider        the line between two, a CSS border: .05em, the text colour at 22 %
+     --ar-compare-marker-bg-color    the marker's disc: --ar-accent
+     --ar-compare-marker-fg-color    its sign, on the disc: --ar-accent-fg
+     --ar-compare-marker-ring-color  the ring around it, that parts it from the line: --ar-bg (over
+                                 a Background picture, a colour of it, or transparent)
+     --ar-compare-align          an option's content across: center, or start */
+:where(.ar-compare) {
+  --_ar-compare-gap: var(--ar-compare-gap, calc(var(--ar-gap-lg) * 1.5));
+  --_ar-compare-columns: var(--ar-compare-columns, none);
+  --_ar-compare-divider: var(--ar-compare-divider, .05em solid color-mix(in srgb, currentColor 22%, transparent));
+  --_ar-compare-marker-bg-color: var(--ar-compare-marker-bg-color, var(--ar-accent));
+  --_ar-compare-marker-fg-color: var(--ar-compare-marker-fg-color, var(--ar-accent-fg));
+  --_ar-compare-marker-ring-color: var(--ar-compare-marker-ring-color, var(--ar-bg));
+}
+:where(.ar-compare-option) {
+  --_ar-compare-align: var(--ar-compare-align, center);
+}
+/* Quote (Quote.vue):
+     --ar-quote-size          the quote's size: 0.8x --ar-title (from the title's token, so
+                              Slide.fit and the scales shrink it as they shrink the title's)
+     --ar-quote-mark-color    its decorative mark: --ar-accent
+     --ar-quote-author-color  its author, under it: --ar-muted
+   Statement (Statement.vue):
+     --ar-statement-size        its figure or phrase: 1.5x --ar-title
+     --ar-statement-value-color its colour: --ar-accent
+     --ar-statement-text-color  what explains it, under it: --ar-muted
+   Caption (Caption.vue):
+     --ar-caption-size    its text, under its picture: --ar-text-small
+     --ar-caption-color   its colour: --ar-muted
+     --ar-caption-align   its alignment: center (start, end) */
+:where(.ar-quote) {
+  --_ar-quote-size: var(--ar-quote-size, calc(var(--ar-title) * .8));
+  --_ar-quote-mark-color: var(--ar-quote-mark-color, var(--ar-accent));
+  --_ar-quote-author-color: var(--ar-quote-author-color, var(--ar-muted));
+}
+:where(.ar-statement) {
+  --_ar-statement-size: var(--ar-statement-size, calc(var(--ar-title) * 1.5));
+  --_ar-statement-value-color: var(--ar-statement-value-color, var(--ar-accent));
+  --_ar-statement-text-color: var(--ar-statement-text-color, var(--ar-muted));
+}
+:where(.ar-caption) {
+  --_ar-caption-size: var(--ar-caption-size, var(--ar-text-small));
+  --_ar-caption-color: var(--ar-caption-color, var(--ar-muted));
+  --_ar-caption-align: var(--ar-caption-align, center);
+}
+
 /* docked in the presenter view, the controls sit in no theme, so they have no accent to take:
    their accent defaults to their text colour. On them and inside them (each element resolves
    the private token again), after the block above, which it overrides; --ar-controls-accent set

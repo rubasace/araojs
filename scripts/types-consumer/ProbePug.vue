@@ -48,6 +48,28 @@ Deck
   Card(look="solid")
   <!-- @vue-expect-error pin is a boolean or one of six places -->
   Badge(pin="middle")
+  Slide(v-slot="{ step }")
+    h2 Sequences
+    Timeline(direction="horizontal")
+      TimelineItem(label="Q1") Discovery
+      TimelineItem(label="Q2" v-step="2" state="current") A private beta
+    Process(:current="step + 1")
+      ProcessStep(title="Build") The smallest fix
+  <!-- @vue-expect-error direction is vertical or horizontal -->
+  Timeline(direction="across")
+  Slide
+    h2 Options
+    Compare(marker="→" divider)
+      CompareOption: StatCard(value="1")
+      CompareOption(v-step="2") After
+  Slide.center
+    Quote(author="Grace Hopper" mark="none") A ship in port is safe.
+  Slide.center
+    Statement(value="90 %") of our releases ship on a Friday
+  Slide
+    Caption(file="city.jpg" alt="The city") At night
+  <!-- @vue-expect-error value is required -->
+  Statement
   Slide(layout="callout" size="80px")
     blockquote Make it work.
     template(#author) Kent Beck

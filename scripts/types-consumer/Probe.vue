@@ -65,6 +65,42 @@
     <Callout type="caution" icon="none" class="rule-start" />
     <!-- @vue-expect-error type is note, tip, important, warning or caution: key and danger are gone -->
     <Callout type="danger" />
+    <!-- a timeline, a process: current a place (a number, or one written) or false; a direction
+         and an item's state from their words; a process numbered from 4 -->
+    <Timeline current="2" direction="horizontal">
+      <TimelineItem label="Q1" state="done">Discovery</TimelineItem>
+      <TimelineItem label="Q2" v-step="2">A private beta</TimelineItem>
+    </Timeline>
+    <Timeline :current="false" />
+    <Process :current="2" start="4">
+      <ProcessStep title="Build" state="current">The smallest fix</ProcessStep>
+      <ProcessStep v-step="3" />
+    </Process>
+    <!-- @vue-expect-error direction is vertical or horizontal -->
+    <Timeline direction="diagonal" />
+    <!-- @vue-expect-error current is a place or false, not true -->
+    <Process :current="true" />
+    <!-- @vue-expect-error an item's state is done, current or upcoming -->
+    <TimelineItem state="later" />
+    <!-- @vue-expect-error a step's state is done, current or upcoming -->
+    <ProcessStep state="now" />
+    <!-- @vue-expect-error a step's title is a string -->
+    <ProcessStep :title="3" />
+    <!-- options side by side; a quote, a statement, a picture and its caption -->
+    <Compare marker="vs" :divider="false">
+      <CompareOption><h3>Build</h3></CompareOption>
+      <CompareOption v-step="2" style="--ar-compare-align: start"><StatCard value="1" /></CompareOption>
+    </Compare>
+    <!-- @vue-expect-error divider is a boolean: bound, :divider="false" -->
+    <Compare divider="no" />
+    <Quote author="Edsger W. Dijkstra" mark="«">Simplicity is prerequisite for reliability.</Quote>
+    <Statement value="90 %">of our releases ship on a Friday</Statement>
+    <Statement :value="3" />
+    <!-- @vue-expect-error value is required -->
+    <Statement />
+    <Caption file="city.jpg" alt="The city" fit="cover">The city at night</Caption>
+    <!-- @vue-expect-error a Caption's props are an Img's: fit is cover or contain -->
+    <Caption file="city.jpg" fit="fill" />
     <!-- @vue-expect-error width is a number -->
     <Deck :width="'wide'" />
     <!-- @vue-expect-error layout is a name, not a number -->
