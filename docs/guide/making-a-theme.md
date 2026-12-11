@@ -29,7 +29,7 @@ changes: the same deck wears any theme.
    already reads as yours.
 4. **The fonts**: `--ar-font-heading`, `--ar-font-sans`, `--ar-font-mono` (the build fetches them:
    [Fonts](themes.md#fonts)).
-5. **Corners and depth**: `--ar-radius`, then `--ar-elevated-shadow`.
+5. **Corners and depth**: `--ar-radius`, then `--ar-elevation`.
 6. **The code window**, if the page is dark: its defaults are a light window (`--ar-code-*`).
 7. **The palette** where your colours call for it: `--ar-info-color`, `--ar-success-color`,
    `--ar-warning-color`, `--ar-danger-color`, hues no one mistakes for your accent; then a
@@ -56,7 +56,7 @@ Or start from a built-in theme: copy its file into `src/themes/` under another n
   --ar-font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   --ar-radius: 8px;
-  --ar-elevated-shadow: 0 1px 2px rgb(29 36 51 / .12), 0 18px 24px -18px rgb(29 36 51 / .45);
+  --ar-elevation: 0 1px 2px rgb(29 36 51 / .12), 0 18px 24px -18px rgb(29 36 51 / .45);
 
   --ar-table-head-bg: rgb(180 35 47 / .08);
   --ar-table-head-color: var(--ar-fg);
@@ -114,12 +114,12 @@ one may wrap in another, so check every deck in the theme.
 `terminal` does ([Corners](themes.md#corners)). The code window reads the large step
 (`--ar-code-radius` sets its own).
 
-**Depth.** A card, a `StatCard` and a `Callout` are raised by default (a table, or any other
-block, with `.elevated`): `--ar-elevated-shadow` is that shadow, one for all of them. Keep its blur close to the spread it is
+**Depth.** A card, a `StatCard`, a `Callout` and a table are raised by default (any other block
+with `.elevated`): `--ar-elevation` is that shadow, one for all of them (a surface's own,
+`--ar-card-elevation`, `--ar-callout-elevation`, `--ar-table-elevation`, sets one kind apart). Keep its blur close to the spread it is
 pulled in by, so it falls under the element and a column that clips its sides cuts none of it.
-`--ar-elevation: off` lays flat everything that is raised (a `Snippet`'s window too), for a theme
-whose look is flat;
-`--ar-badge-pin-shadow` is a pinned badge's lift. The code window's shadow is `--ar-code-shadow`,
+`--ar-elevation: none` lays flat every surface, for a theme whose look is flat (its pinned badges
+and code windows too: set theirs to `none` as well); `--ar-badge-pin-shadow` is a pinned badge's lift. The code window's shadow is `--ar-code-shadow`,
 with `--ar-code-shadow-room` as wide as it reaches sideways.
 
 **Backgrounds and textures.** `--ar-slide-bg-image` (a gradient, or `url(…)` relative to the theme
@@ -146,11 +146,11 @@ the theme calls for it:
 |---|---|
 | card | `--ar-card-bg`, `--ar-card-border`, `--ar-card-accent`, `--ar-card-accent-bg`, `--ar-card-accent-border` |
 | badge | `--ar-badge-tint` (a soft badge's fill, every tone), `--ar-badge-size` and `-weight` (the label's), `--ar-badge-case` (`none`: its words as written) and `-tracking`, where a pinned badge sits: `--ar-badge-pin-x`, `--ar-badge-pin-y` |
-| `Stat` | `--ar-stat-value-color`, `--ar-stat-label-color`, `--ar-stat-good`, `--ar-stat-bad`, `--ar-stat-neutral`, `--ar-stat-rule-color`; the delta's place, `--ar-stat-delta-place` (`below`, `top-end`, `bottom-end`), and size, `--ar-stat-delta-size` (a ratio of the label) |
+| `Stat` | `--ar-stat-value-color`, `--ar-stat-label-color`, `--ar-stat-good`, `--ar-stat-bad`, `--ar-stat-neutral`; the delta's place, `--ar-stat-delta-place` (`below`, `top-end`, `bottom-end`), and size, `--ar-stat-delta-size` (a ratio of the label) |
 | `Callout` | one colour per type, `--ar-callout-note-color`, `-tip-color`, `-important-color`, `-warning-color`, `-caution-color` (its fill follows a colour set here, at 12 %); `--ar-callout-tint` (its fill, every type) |
 | timeline, process | `--ar-timeline-color`, `--ar-timeline-line`, `--ar-process-color`, `--ar-process-number-color`, `--ar-process-chevron-shade`, `--ar-process-chevron-gap` |
-| rules | `--ar-rule-look` (`band`, `capsule`, `short`), `--ar-rule-side` (where a plain `.rule` goes), `--ar-rule-color`, `--ar-rule-width` |
-| kicker | `--ar-kicker-color` (the accent), `--ar-kicker-case`, `--ar-kicker-tracking`, `--ar-kicker-weight` (the label's by default), `--ar-kicker-line-color` |
+| rules | `--ar-rule-look` (`band`, `capsule`, `short`), `--ar-rule-side` (where a plain `.rule` goes), `--ar-rule-color` (or one surface's: `--ar-card-rule-color`, `--ar-callout-rule-color`, `--ar-table-rule-color`), `--ar-rule-width` |
+| kicker | `--ar-kicker-color` (the accent), `--ar-kicker-case`, `--ar-kicker-tracking`, `--ar-kicker-weight` (the label's by default), `--ar-kicker-look` (`line`, `pill`, `plain`), `--ar-kicker-line-color`, `--ar-kicker-pill-tint` |
 | `compare` | its marker's colours, `--ar-layout-compare-accent`, `--ar-layout-compare-accent-fg` |
 
 **Sections and overlays.** A section's background is `--ar-layout-section-bg` (the accent by

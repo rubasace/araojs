@@ -17,7 +17,7 @@
  * heights and the theme's font: a CSS string, its quotes inside the attribute's (`marker="'vs'"`;
  * `marker="vs"` is no string, draws nothing, and warns in development), short (two or three
  * letters, on one line: it never wraps); `'→'` draws an arrow, for a before and an after, on every pair with three. An
- * option that is itself a rule (`.card.rule-left`, `StatCard.rule-top`) has no marker before it:
+ * option that is itself a rule (`.card.rule-start`, `StatCard.rule-top`) has no marker before it:
  * the rule takes its place (a `div` around the card has both).
  * Options that are `Stat`s or `StatCard`s (or hold one alone) share their rows: their figures on
  * one line, their labels on the next, then their deltas and captions, so that a line one has and
@@ -168,7 +168,7 @@
 :where(.layout-compare > .ar-body > :not([hidden], .card) > .badge:not(:last-child)) { margin-bottom: .6em; }
 :where(.layout-compare > .ar-body > :not([hidden]) > .card) { text-align: start; }
 
-/* its name: the h3 it starts with, after a .badge or two and a .kicker (utilities.css) if it has
+/* its name: the h3 it starts with, after a .badge or two and a .kicker (styles/modifiers/kicker.css) if it has
    them (an h3 after a plain p is a heading of its text); an h4 a small
    heading inside it (Pros, Cons), a label (--ar-label-size, -case, -tracking, -weight and
    -color: tokens.css); its lists closer to the text than the slide's are; no margin before its
@@ -208,13 +208,13 @@
    the middle of the disc whatever the theme's font (align-content, on its block); a browser
    without text-box centres the line (flex). none draws nothing. Never on more than one line
    (white-space: nowrap; a pseudo-element, which the layout lint cannot see: a sign too long for
-   the disc runs out of it). An option that is itself a rule (.rule, .rule-left…: utilities.css,
-   Rules, drawn by its ::before) draws no marker: the ::before is its rule's (the doc block says
+   the disc runs out of it). An option that is itself a rule (.rule, .rule-start…:
+   styles/modifiers/rule.css, drawn by its ::before) draws no marker: the ::before is its rule's (the doc block says
    so: put the rule on a block inside the option) */
 .layout-compare > .ar-body > :not([hidden]) {
   --_ar-compare-disc: 2.1em;
 }
-.layout-compare > .ar-body > :nth-child(n + 2 of :not([hidden], .ar-step-collapsed)):not(.rule, .rule-top, .rule-right, .rule-bottom, .rule-left)::before {
+.layout-compare > .ar-body > :nth-child(n + 2 of :not([hidden], .ar-step-collapsed)):not(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)::before {
   content: var(--_ar-compare-marker);
   position: absolute; z-index: 2;
   top: 50%; right: 100%;
@@ -236,7 +236,7 @@
   transition: opacity var(--ar-step-duration) ease;
 }
 @supports (text-box: trim-both ex alphabetic) {
-  .layout-compare > .ar-body > :nth-child(n + 2 of :not([hidden], .ar-step-collapsed)):not(.rule, .rule-top, .rule-right, .rule-bottom, .rule-left)::before {
+  .layout-compare > .ar-body > :nth-child(n + 2 of :not([hidden], .ar-step-collapsed)):not(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)::before {
     display: block; align-content: center;
     text-box: trim-both ex alphabetic;
   }
@@ -249,7 +249,7 @@
    geometry. Read with a style query on the marker's value (an option asks the body, which
    inherits it); a browser without style queries draws the font's → instead (the docs say so) */
 @container style(--ar-layout-compare-marker: '→') {
-  .layout-compare > .ar-body > :nth-child(n + 2 of :not([hidden], .ar-step-collapsed)):not(.rule, .rule-top, .rule-right, .rule-bottom, .rule-left)::before {
+  .layout-compare > .ar-body > :nth-child(n + 2 of :not([hidden], .ar-step-collapsed)):not(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)::before {
     --_u: calc(var(--_ar-compare-glyph) / 24);
     --_h: calc(var(--_u) * 1.25);
     --_o: calc((var(--_ar-compare-disc) - var(--_ar-compare-glyph)) / 2);

@@ -1,10 +1,10 @@
-// The figures of tables (src/core/figures.ts), against a table of cases: which cell texts are
+// The columns of tables (src/core/figures.ts), against a table of cases: which cell texts are
 // figures, and in what unit; which columns hold figures; where a row group's cells sit once colspan
-// and rowspan are counted. `npm test` runs it, and `npm run build` runs that first, so CI does
+// and rowspan are counted; which columns a header highlights, and which cells lie in them. `npm test` runs it, and `npm run build` runs that first, so CI does
 // too; it exits 1 at the first table that disagrees, listing every case that did. It imports the
 // TypeScript module itself: Node 22.18 or newer (as the build).
 //   node scripts/figures-test.mjs
-import { blankCell, figureColumn, figureUnit, placeCells } from '../src/core/figures.ts'
+import { blankCell, figureColumn, figureUnit, litColumns, placeCells, spansLit } from '../src/core/figures.ts'
 
 /**
  * A cell's text, and what figureUnit must say of it: null (no figure), '' (a figure in no unit of
@@ -156,17 +156,30 @@ const COLUMNS = [
 ]
 
 /**
- * A row group, each row its cells' [colspan, rowspan], and the column placeCells must give each
- * cell, row by row (-1: a cell over several columns).
- * @type {[string, [number, number][][], number[][]][]}
+ * A row group, each row its cells' [colspan, rowspan], and where placeCells must put each cell,
+ * row by row: its first column, or "<first column>+<columns it spans>" for one over several.
+ * @type {[string, [number, number][][], (number | string)[][]][]}
  */
 const GRIDS = [
   ['plain', [[[1, 1], [1, 1]], [[1, 1], [1, 1]]], [[0, 1], [0, 1]]],
   ['a rowspan in the first column', [[[1, 2], [1, 1], [1, 1]], [[1, 1], [1, 1]]], [[0, 1, 2], [1, 2]]],
   ['a rowspan in the middle', [[[1, 1], [1, 3], [1, 1]], [[1, 1], [1, 1]], [[1, 1], [1, 1]]], [[0, 1, 2], [0, 2], [0, 2]]],
-  ['a colspan', [[[2, 1], [1, 1]], [[1, 1], [1, 1], [1, 1]]], [[-1, 2], [0, 1, 2]]],
+  ['a colspan', [[[2, 1], [1, 1]], [[1, 1], [1, 1], [1, 1]]], [['0+2', 2], [0, 1, 2]]],
+  ['a colspan in the middle', [[[1, 1], [2, 1]], [[1, 1], [1, 1], [1, 1]]], [[0, '1+2'], [0, 1, 2]]],
   ['rowspan 0: to the group\'s end', [[[1, 0], [1, 1]], [[1, 1]], [[1, 1]]], [[0, 1], [1], [1]]],
-  ['a rowspan and a colspan', [[[2, 2], [1, 1]], [[1, 1]], [[1, 1], [1, 1], [1, 1]]], [[-1, 2], [2], [0, 1, 2]]],
+  ['a rowspan and a colspan', [[[2, 2], [1, 1]], [[1, 1]], [[1, 1], [1, 1], [1, 1]]], [['0+2', 2], [2], [0, 1, 2]]],
+]
+
+/**
+ * A head (each row its cells' [colspan, rowspan, highlighted]), the columns it highlights, and
+ * whether cells placed at [column, span] lie in them only.
+ * @type {[string, [number, number, boolean][][], number[], [number, number, boolean][]][]}
+ */
+const LIT = [
+  ['none', [[[1, 1, false], [1, 1, false]]], [], [[0, 1, false], [1, 1, false]]],
+  ['one column', [[[1, 1, false], [1, 1, true], [1, 1, false]]], [1], [[1, 1, true], [0, 1, false], [0, 2, false], [1, 2, false]]],
+  ['a header over two columns', [[[1, 2, false], [2, 1, true]], [[1, 1, false], [1, 1, false]]], [1, 2], [[1, 1, true], [2, 1, true], [1, 2, true], [0, 2, false], [3, 1, false]]],
+  ['a header under one over two columns', [[[1, 2, false], [2, 1, false]], [[1, 1, false], [1, 1, true]]], [2], [[1, 1, false], [2, 1, true], [1, 2, false]]],
 ]
 
 const wrong = []
@@ -186,8 +199,20 @@ for (const [what, cells, want] of COLUMNS) {
 for (const [what, rows, want] of GRIDS) {
   const group = rows.map((cells) => ({ cells: cells.map(([colSpan, rowSpan]) => ({ colSpan, rowSpan })) }))
   const placed = placeCells(group)
-  const got = group.map((row) => row.cells.map((cell) => placed.find(([c]) => c === cell)?.[1]))
+  const got = group.map((row) => row.cells.map((cell) => {
+    const [, col, span] = placed.find(([c]) => c === cell) ?? []
+    return span === 1 ? col : `${col}+${span}`
+  }))
   if (show(got) !== show(want)) wrong.push(`placeCells, ${what}: ${show(got)}, not ${show(want)}`)
+}
+for (const [what, rows, want, cells] of LIT) {
+  const group = rows.map((cells) => ({ cells: cells.map(([colSpan, rowSpan, lit]) => ({ colSpan, rowSpan, lit })) }))
+  const columns = litColumns(placeCells(group), (cell) => cell.lit)
+  const got = [...columns].sort((a, b) => a - b)
+  if (show(got) !== show(want)) wrong.push(`litColumns, ${what}: ${show(got)}, not ${show(want)}`)
+  for (const [col, span, inside] of cells) {
+    if (spansLit(col, span, columns) !== inside) wrong.push(`spansLit(${col}, ${span}), ${what}: ${!inside}, not ${inside}`)
+  }
 }
 
 // a runtime that cannot list the ISO currencies (no Intl.supportedValuesOf): symbols still count,

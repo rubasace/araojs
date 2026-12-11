@@ -90,9 +90,9 @@ footer, too wide): the slides that overflow are listed at the end, each with wha
 by how much, and how to fix it; a warning (exit 0), unless --strict.
 Then the layout lint: what fits but wraps (a title on 3 lines, an element marked data-ar-nowrap
 on 2), fills its line so tightly that another font or engine may wrap it, or does not line up
-with its neighbours (cards stretched side by side, one shorter): listed after it, each slide with
-what was found; a warning (exit 0), unless --strict-layout. Fix it, or mark what is meant
-data-ar-wrap-ok.
+with its neighbours (cards stretched side by side, one shorter), or a modifier that draws nothing
+there (a rule on what is no surface): listed after it, each slide with what was found; a
+warning (exit 0), unless --strict-layout. Fix it, or mark what is meant data-ar-wrap-ok.
 Chromium: npx playwright-core install chromium, or ARAO_CHROMIUM=/path/to/chrome.`
 
 const root = process.cwd()

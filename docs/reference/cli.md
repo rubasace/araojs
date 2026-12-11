@@ -2,7 +2,7 @@
 
 The `arao` command, run in the slides project (its folder is the current directory): `arao export`
 prints decks to PDF, `arao layouts` lists the layouts a slide can name, each with its doc, then the
-utility classes. Each
+utility classes and the modifiers. Each
 command reads the project the way its build does: its Vite config, and the options it gives the
 `arao()` plugin (its folders, its layouts folder among them). `arao --help` lists the commands,
 `arao <command> --help` a command's options.
@@ -97,7 +97,7 @@ size.
 
 Lists every layout a slide of the project can name, with what each one says of itself: what it is
 for, an example, its zones and its parameters, each described; then the
-[utility classes](components.md#utility-classes), by group, each described. For a person by
+[utility classes](components.md#utility-classes) and the modifiers, by group, each described. For a person by
 default; `--json` for a program, an agent learning the project's layouts and classes without
 reading their CSS.
 
@@ -145,10 +145,12 @@ quote (project, src/layouts/quote.css)
 ```
 
 After the layouts, a block per group of utility classes (`Placement`, `Alignment`, `Cards`,
-`Badges`, `Elevation`, `Rules`, `Spacing`, `Timelines`, `Processes`, `Size`, `Colour and marks`,
-`Tables`, `Pros and cons`, `On a Slide`, `Kicker`): what they do, an example, and each class described.
-They are the library's, read from the doc comments of its stylesheet (`src/styles/utilities.css` in the
-package); a project adds none.
+`Badges`, `Spacing`, `Timelines`, `Processes`, `Size`, `Colour and marks`, `Tables`,
+`Pros and cons`, `On a Slide`), then one per group of modifiers, visual extras written on a
+surface or any element (`Elevation`, `Highlight`, `Kicker`, `Rules`): what they do, an example,
+and each class described. They are the library's, read from the doc comments of its stylesheets
+(`src/styles/utilities.css` and each modifier's file in `src/styles/modifiers/`, in the package);
+a project adds none.
 
 `--json` prints one object, `{ "version": "…", "layouts": [ … ], "classGroups": [ … ] }`:
 `version` is the araojs that printed it; `classGroups` a member per group, in the order above,

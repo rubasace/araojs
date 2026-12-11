@@ -67,7 +67,7 @@
   --_ar-overlay-muted: color-mix(in srgb, var(--_ar-overlay-color) 80%, transparent);
   --ar-header-height: auto;
 }
-/* the kicker in its header (utilities.css) in its text colour, as its title: the accent may be
+/* the kicker in its header (styles/modifiers/kicker.css) in its text colour, as its title: the accent may be
    faint on the picture. On the header alone: one further in (a card's) is in the accent */
 :where(.layout-overlay > .ar-header) { --ar-kicker-color: currentColor; }
 

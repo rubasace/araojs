@@ -2,10 +2,12 @@
      unit, label, delta, trend, good, place) and its default slot (the caption), and passes them to
      the Stat; its classes and its style are the card's (the root is the .card), so every look and
      modifier of a card is written on it as on any card: outlined, accent, rule, rule-top (or
-     another side); it is raised as every card is (utilities.css, Elevation), and a token in its
-     style reaches the Stat (style="--ar-stat-delta-place: top-end", as place="top-end").
+     another side: styles/modifiers/rule.css); it is a surface, raised as every card is
+     (--ar-card-elevation: styles/modifiers/elevation.css), and a token in its style reaches the
+     Stat (style="--ar-stat-delta-place: top-end", as place="top-end"). A Stat takes no rule: a
+     rule on a key figure is its StatCard's.
        StatCard(value="€1.2M" label="Saved this year" delta="+18%") Finance, Q3 report
-       StatCard.rule-left(value="64" unit="%" label="Gross margin" place="top-end")
+       StatCard.rule-start(value="64" unit="%" label="Gross margin" place="top-end")
      It is the same as writing the two (.card: Stat(…)): its look is the card's alone (utilities.css,
      Cards), its padding --ar-stat-card-pad (.75em: a figure in a third of the row fits; a card's,
      --ar-card-pad, is wider). Side by side, in columns, its Stat shares its rows with its

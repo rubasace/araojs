@@ -1,0 +1,59 @@
+/* The highlight modifier: a word marked, a row, a cell or a column of a table highlighted
+   (highlight). One of the modifiers (styles/modifiers/, one file each: rule, elevation,
+   highlight, kicker), documented and checked as the utility classes are (utilities.css's header;
+   the library build checks this file with them, vite.config.js). Imported after utilities.css and
+   Slide.vue (src/plugin.ts), whose plain table it marks. */
+
+/**
+ * Highlight: a word marked in text, or a row, a cell or a whole column of a table highlighted.
+ * Its meaning depends on where it is. In text (a `span`, a `strong`, any element but a table's
+ * row or cell) it is a marker behind the words (`--ar-highlight`, the accent, light), its ends
+ * rounded a little, broken across lines as the words are. In a table it is a tint behind the
+ * cells (`--ar-table-highlight`, the accent at 13 %, fainter than the marker: behind a whole row
+ * or column, a light one reads): on a row (`tr.highlight`), every cell of it; on a cell
+ * (`td.highlight`, a row's header `th.highlight` in the body), that cell; on a header cell of the
+ * table's head (`thead th.highlight`), its whole column, from the header down, the total
+ * (`tfoot`) included, the header's words in the accent (`--ar-table-highlight-color`). A header
+ * over several columns (`colspan`) highlights every column under it; a cell over several columns
+ * is highlighted when every column it spans is (a label across the total row is not).
+ * It is colour: say in words what is marked (the slide's title, the text), as a screen reader and
+ * the PDF's text have the words only.
+ * @example
+ * p Ship #[span.highlight on Fridays], with one command.
+ * @example
+ * table
+ *   thead
+ *     tr
+ *       th Region
+ *       th 2024
+ *       th.highlight 2025
+ *   tbody
+ *     tr
+ *       td EMEA
+ *       td 4.1
+ *       td 5.3
+ *     tr.highlight
+ *       td Americas
+ *       td 6.0
+ *       td 7.2
+ * @class highlight  in text: a marker behind the words (`--ar-highlight`); on a table's row or
+ *                   cell: a tint behind it (`--ar-table-highlight`); on a header cell of the
+ *                   table's head: its whole column, the total included, its header in the accent
+ */
+/* in text: the marker, its look (so !important, as the marks of utilities.css), a little room
+   at its ends, its corners the small step, each line's piece drawn whole (box-decoration-break) */
+.ar-slide .highlight:not(tr, th, td) {
+  background: var(--_ar-highlight) !important;
+  padding: 0 .15em; border-radius: var(--_ar-radius-sm);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+/* in a table: a row's cells, a cell, and a column's cells. A column is the head's: Slide marks
+   every cell under a thead th.highlight data-ar-highlight, its header and its total included
+   (core/figures.ts, markColumns: the columns a header cell spans counted, as the figures' are;
+   CSS cannot find a cell's column). The look, so !important, as the marker's */
+.ar-slide :is(tr.highlight > *, td.highlight, th.highlight, :is(td, th)[data-ar-highlight]) {
+  background: var(--_ar-table-highlight) !important;
+}
+/* a highlighted column's header cells in the accent (--ar-table-highlight-color; not !important:
+   accent and muted still win) */
+.ar-slide thead :is(th.highlight, :is(td, th)[data-ar-highlight]) { color: var(--_ar-table-highlight-color); }

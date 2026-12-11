@@ -51,7 +51,7 @@ export interface ExportOptions { perStep: boolean; notes: boolean }
 // (Slide.fit, on a slide with the class fit), then measured, then copied.
 // layout: the pages where the layout lint finds something (core/lint.ts: what fits but wraps,
 // nearly wraps or misaligns), { slide, step, steps, title, what, kinds }: as overflow's, what it
-// found in words and the kinds found (lines, title, tight, row: core/lint.ts LintKind).
+// found in words and the kinds found (lines, title, tight, row, modifier: core/lint.ts LintKind).
 // Content that arrives late marks itself with the attribute data-ar-busy while it does (Snippet
 // until its colours are in, Img until its picture has loaded or failed); a page is copied once
 // its slide and the addons have none left. Any component may do the same:

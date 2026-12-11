@@ -26,7 +26,7 @@
    no mark: its @param says so, and Slide warns in development).
    The semantic form, blockquote then cite; the plain one, a first p (the quote) and a p after it
    (its author): the quote is the body's first child that is not hidden (a Background's anchor
-   is) nor a kicker (utilities.css: a line above it), its author what follows it. A title, if the slide has one, stays where every slide's is,
+   is) nor a kicker (styles/modifiers/kicker.css: a line above it), its author what follows it. A title, if the slide has one, stays where every slide's is,
    above.
    Slide.fit and the scales shrink the quote too (styles/utilities.css): its size is worked out
    here, at full size (registered: in em, the slide's text), and drawn times their factor
@@ -70,7 +70,7 @@
   text-box: trim-both cap text;
   color: var(--_ar-quote-mark-color);
 }
-/* a kicker over the quote (utilities.css): room under it for the mark, which may rise past the
+/* a kicker over the quote (styles/modifiers/kicker.css): room under it for the mark, which may rise past the
    cap height it is trimmed to (in the quote's size, as the mark is) */
 .layout-quote > .ar-body > .kicker { margin-bottom: calc(var(--_ar-quote-size) * .5 * var(--_ar-zoom, 1)); }
 /* its author: cite, or the plain form's p after the quote */

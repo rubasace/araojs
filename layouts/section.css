@@ -13,7 +13,7 @@
  * subtitle after it an `h2` or a plain `p`.
  * @example
  * Slide(layout="section")
- *   p.kicker.line Part 1
+ *   p.kicker Part 1
  *   h1 Why a framework?
  * @param bg          the slide's background (default `--ar-accent`); the theme's default
  *                    background (`--ar-slide-bg-image`) is drawn over it
@@ -57,10 +57,13 @@
   /* no header band on a section: its title is part of the centred group */
   --ar-header-height: auto;
 }
-/* the kicker in its header (utilities.css) is part of it, as its title: its text colour (its line
+/* the kicker in its header (styles/modifiers/kicker.css) is part of it, as its title: its text colour (its line
    follows it). On the header alone: a kicker further in (a card's, a side's) is in the accent, as
    on any slide */
 :where(.layout-section > .ar-header) { --ar-kicker-color: currentColor; }
+/* the kicker in its header centred, as its title: a kicker as wide as its words (a pill:
+   styles/modifiers/kicker.css) in the middle, not at the header's start */
+.layout-section > .ar-header > .kicker { margin-inline: auto; }
 
 /* the header and the body as tall and as wide as their content, the two of them centred both
    ways (a picture or a block of a fixed width stays in the middle too) */

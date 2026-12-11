@@ -5,7 +5,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
-import { describeClasses } from './vite/class-docs.js'
+import { MODIFIERS, describeSheets, readClassSheets } from './vite/class-docs.js'
 import arao from './vite/index.js'
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url))
@@ -134,21 +134,29 @@ function catalogues() {
   }
 }
 
-// The utility classes document themselves, in full: every group of src/styles/utilities.css with
-// its summary and its example, every class described, every class a rule names documented and
-// every documented one in a rule (vite/class-docs.js reads them, and `arao layouts` prints them).
-const UTILITIES = here('src/styles/utilities.css')
+// The utility classes and the modifiers document themselves, in full: every group of
+// src/styles/utilities.css and of each file of src/styles/modifiers/ with its summary and its
+// example, every class described, every class a rule names documented and every documented one in
+// a rule, the files taken together (vite/class-docs.js reads them, and `arao layouts` prints them).
+// Each modifier's file is imported by src/plugin.ts, which is what puts it in the library's CSS.
+const STYLES = here('src/styles/')
+const PLUGIN = here('src/plugin.ts')
 function utilityDocs() {
   return {
     name: 'arao:utility-docs',
     async buildStart() {
-      const { groups, problems } = describeClasses(await readFile(UTILITIES, 'utf8'))
+      const sheets = readClassSheets(STYLES)
+      const { groups, problems } = describeSheets(sheets)
       for (const g of groups) {
         if (!g.example) problems.push(`${g.name || 'a group'}: no @example`)
         for (const c of g.classes) if (!c.description) problems.push(`${g.name}: @class ${c.name} has no description`)
       }
       if (!groups.length) problems.push('no group of classes documented')
-      if (problems.length) this.error(`utility classes: src/styles/utilities.css is not documented as it must be:\n  ${problems.join('\n  ')}`)
+      const plugin = await readFile(PLUGIN, 'utf8')
+      for (const { name } of sheets) {
+        if (name.startsWith(`${MODIFIERS}/`) && !plugin.includes(`import './styles/${name}'`)) problems.push(`${name} is not imported by src/plugin.ts: its classes are in no CSS`)
+      }
+      if (problems.length) this.error(`utility classes: src/styles/utilities.css and src/styles/${MODIFIERS}/ are not documented as they must be:\n  ${problems.join('\n  ')}`)
     },
   }
 }

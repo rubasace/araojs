@@ -25,8 +25,10 @@ start from one, copy it into `src/themes/` under another name.
 4. Corners: `--ar-radius` alone (the steps `-sm` / `-md` / `-lg` are made of it);
    `--ar-radius-pill: 0px` squares badges, dots, rules' ends, deltas, the cover's bar too. The code
    window reads the large step (`--ar-code-radius` sets its own).
-5. Depth: `--ar-elevated-shadow` (cards, `StatCard`s, `Callout`s, `.elevated`: one shadow),
-   `--ar-elevation: off` for a flat look, `--ar-badge-pin-shadow`; code: `--ar-code-shadow` with
+5. Depth: `--ar-elevation` (cards, `StatCard`s, `Callout`s, tables, `.elevated`: one shadow; one
+   kind apart: `--ar-card-elevation`, `--ar-callout-elevation`, `--ar-table-elevation`),
+   `--ar-elevation: none` for a flat look (the pin's and the code window's shadows are their own:
+   `none` too), `--ar-badge-pin-shadow`; code: `--ar-code-shadow` with
    `--ar-code-shadow-room` as wide as it reaches sideways.
 6. A dark page: the code window too (`--ar-code-theme`, a Shiki theme; `--ar-code-bg`, `-bar`,
    `-fg`, `-muted`, `-title`): the defaults are a light window. The highlight follows the accent
@@ -48,8 +50,10 @@ start from one, copy it into `src/themes/` under another name.
    `-tip-color` / `-important-color` / `-warning-color` / `-caution-color`, each also moving its
    fill, at 12 %; `--ar-callout-tint`), process and timeline (`--ar-process-color`,
    `--ar-process-number-color`, `--ar-process-chevron-shade`, `--ar-process-chevron-gap`,
-   `--ar-timeline-color`), rules (`--ar-rule-look`, `--ar-rule-side`, `--ar-rule-color`), kicker
-   (`--ar-kicker-color`, `-case`, `-tracking`, `-weight`), compare's marker
+   `--ar-timeline-color`), rules (`--ar-rule-look`, `--ar-rule-side`, `--ar-rule-color`; one
+   surface's: `--ar-card-rule-color`, `--ar-callout-rule-color`, `--ar-table-rule-color`), kicker
+   (`--ar-kicker-color`, `-case`, `-tracking`, `-weight`, `--ar-kicker-look`: `line`, `pill`,
+   `plain`), compare's marker
    (`--ar-layout-compare-accent`, `-accent-fg`).
 9. Sections and overlays: `--ar-layout-section-bg` / `-fg`, a gradient with
    `[data-theme="acme"] .layout-section { --ar-slide-bg-image: … }`; `--ar-on-image`, `--ar-scrim`.

@@ -45,6 +45,18 @@ nothing). A `section` no longer recolours the cards, badges, Callouts, Stats, ta
 timelines, pros and cons and agendas on it, nor a kicker or a `.muted` line in a card: they are
 drawn in the theme's palette and muted colour, as on any slide; it dims only its own text.
 
+The modifiers of araojs 0.5 and older, renamed or gone, none of them warning on its own (only
+`check-deck.mjs` says, without failing, where a removed class is left): `rule-left` and
+`rule-right` are `rule-start` and `rule-end`, and `--ar-rule-side` takes `start`, `end`, `top`,
+`bottom` (`left` and `right` draw at the start). A rule is drawn on a surface only (a card, a
+`StatCard`, a `Callout`, a table, a block `.elevated`): on a `Stat` it draws nothing and the layout
+lint says so, put it on its `StatCard`; `--ar-stat-rule-color` does nothing. `table.highlight-3`
+is `th.highlight` on that column's header, in the thead. A kicker is a line by default:
+`p.kicker.line` is `p.kicker` (`.line` does nothing; `kicker-plain` for none). `.card.flat` is a
+card with no variant. `--ar-elevation` is the shadow itself now: `off` is `none`, and a theme's
+`--ar-elevated-shadow` is its `--ar-elevation` (`on` is no value: drop it). Tables are raised now,
+as cards are: `--ar-table-elevation: none` lays them flat.
+
 `Slide` has one prop, `layout`. What a deck for araojs 0.4 or older wrote:
 - **A removed prop is silently an HTML attribute on the slide**, no warning: `title`, `align`,
   `footer`, `ratio`, `bg`, `bg-opacity`, `bg-position`, `bg-blur`, `bg-fit` do nothing (a
@@ -186,7 +198,7 @@ drawn in the theme's palette and muted colour, as on any slide; it dims only its
 - **`compare` draws no marker**: `marker="vs"` is no CSS string (in development the console says
   `[arao] Slide(layout="compare") marker="vs": it takes a CSS string …`); write its quotes,
   `marker="'vs'"` (`'→'` for the arrow). Between two options it shows only while both do, and an
-  option that is itself a rule (`.card.rule-left`, `StatCard.rule-top`) has none before it (its
+  option that is itself a rule (`.card.rule-start`, `StatCard.rule-top`) has none before it (its
   rule is drawn there): put the card in a `div`.
 - **A colour or size class beats an inline style on the same element**: `.accent`, `.muted`,
   `.text-*`, `.highlight` and `.upper` are `!important`. Drop the class, or change the theme's
@@ -223,7 +235,7 @@ drawn in the theme's palette and muted colour, as on any slide; it dims only its
 - **The slide's name (jump menu, presenter, notes pages) is its first heading**, never one inside a
   `Background` or the footer. A slide with no heading has no name: give it one.
 - A content slide with something before its heading has no header: a line above the title is a
-  `p.kicker.line` (one, right before the heading, and no heading itself: an `h3.kicker` stays
+  `p.kicker` (one, right before the heading, and no heading itself: an `h3.kicker` stays
   body); anything more, `template(#title)`.
 - **The list of decks (`/`) draws each deck's cover.** Its card is titled by the file name in
   words (`my-talk.vue` → "My talk"), with the cover's `h1` under it. A deck's code that runs when
@@ -254,7 +266,7 @@ drawn in the theme's palette and muted colour, as on any slide; it dims only its
 | `[arao] Stat "…": trend="…" is none of up, down, flat, none` (or `good="…" is none of up, down, none`, `place="…" is none of below, top-end, bottom-end`) | a value the prop does not take | `trend`: `up`, `down`, `flat`, `none`; `good`: `up`, `down`, `none`; `place`: `below`, `top-end`, `bottom-end` |
 | `[arao] Stat "…": .card on a Stat …` (or `.elevated on a Stat raises nothing …`) | a box asked of a Stat, which draws none | `StatCard(…)` (a card with the Stat in it, raised as every card), or `.card` around the Stat |
 | `[arao] Callout type="…" is none of note, tip, important, warning, caution` | a type the component does not know (`info`, or `key` and `danger`, the names of araojs 0.5 and older): it draws a note | `note`, `tip`, `important` (was `key`), `warning` or `caution` (was `danger`) |
-| `[arao] layout: …` | it fits, but wraps or misaligns: a title on 3+ lines, an element marked `data-ar-nowrap` on more lines, a line that fits by a few px (fragile), cards side by side that do not line up | fix the slide, or mark what is meant `data-ar-wrap-ok`: [verify.md](verify.md#layout-warnings) |
+| `[arao] layout: …` | it fits, but wraps or misaligns: a title on 3+ lines, an element marked `data-ar-nowrap` on more lines, a line that fits by a few px (fragile), cards side by side that do not line up; or a rule class on what is no surface (`Stat.rule-top`, a plain `div.rule`), which draws nothing | fix the slide, or mark what is meant `data-ar-wrap-ok`: [verify.md](verify.md#layout-warnings) |
 | `[arao] Deck themes: no theme …` | theme name no source gives | fix the name or add its source |
 | `[arao] … duration …` | `Deck(duration)` not a length | `duration="30m"`, `"1h30"`, `"45:00"` |
 | `[arao] src/layouts/x.css: --ar-layout-x-title is no attribute of Slide…` | a layout token named as an attribute a slide already has (`title`, `id`…) or not lower-case kebab-case | rename it (`--ar-layout-x-title-size`); until then it works in `style` and themes only |

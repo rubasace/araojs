@@ -75,19 +75,21 @@ Slide(layout="section")
 ## A kicker above a title (a part, a category, a step)
 ```pug
 Slide
-  p.kicker.line Part 2 · Architecture   //- right before the title: in the header, above it
+  p.kicker Part 2 · Architecture        //- right before the title: in the header, above it
   h2 Three pillars                       //- still the slide's name
   ul
     li …
 
 Slide(layout="section")
-  p.kicker.line Part 2
+  p.kicker.kicker-pill Part 2            //- on a pill, centred as the title
   h1 Architecture
 ```
-One `p.kicker.line`, right before the heading, on one line; words in normal case (the capitals are
-its style). On a section or an overlay it takes the slide's text colour. Muted or in its own case:
-the theme's `--ar-kicker-*` tokens, or `p.kicker.line.muted` on one. A pill above a title is a
-badge in it (`p.kicker: span.badge.accent Case study`), drawn at the kicker's size. Above a
+One `p.kicker`, right before the heading, on one line; words in normal case (the capitals are
+its style). A short rule before its words; `.kicker-pill` puts them on a soft pill of its colour,
+`.kicker-plain` leaves them alone; a theme sets the default (`--ar-kicker-look`). On a section or
+an overlay it takes the slide's text colour. Muted or in its own case: the theme's
+`--ar-kicker-*` tokens, or `p.kicker.muted` on one. A badge in it
+(`p.kicker.kicker-plain: span.badge.success Shipped`) is drawn at the kicker's size. Above a
 side's, a card's or a compare option's `h3` it looks the same, and the `h3` stays their heading.
 
 ## Bullet reveal (4 steps)
@@ -492,11 +494,12 @@ one slide. A theme moves and colours it with tokens: `--ar-footer-align: flex-en
 Figures: a column of them is right-aligned on its own, digits of one width, header and total
 included (every non-blank body cell a figure: `4.2`, `€29`, `12.5%`, `1.2M`; write no class); a
 total in `tfoot` (bold, under a strong rule); the source in `caption` (a small line under it);
-`table.highlight-<n>` (1 to 6) and `tr.highlight` mark the column and the row the slide is about.
+`th.highlight` on a column's header (in the `thead`) and `tr.highlight` mark the column and the row
+the slide is about.
 ```pug
 Slide
   h2 Revenue by region
-  table.highlight-5
+  table
     caption Source: finance close, unaudited. € millions.
     thead
       tr
@@ -504,7 +507,7 @@ Slide
         th Q1
         th Q2
         th Q3
-        th Q4
+        th.highlight Q4
     tbody
       tr(v-for="r in rows" :key="r.region" :class="{ highlight: r.region === 'Americas' }")
         th {{ r.region }}
@@ -521,12 +524,12 @@ which a screen reader and the PDF's text get; for the mark alone, `td.yes: span.
 ```pug
 Slide
   h2 Plans compared
-  table.elevated.highlight-3
+  table
     thead
       tr
         th Feature
         th Starter
-        th Team
+        th.highlight Team
         th Enterprise
     tbody
       tr
@@ -540,13 +543,14 @@ Slide
         td.partial 30 days
         td.yes Yes
 ```
-- A plain table has bands on every other body row and rounded corners. On the table, `compact`
-  for more rows and `elevated` to raise it (a shadow under it), alone or together.
+- A plain table has bands on every other body row and rounded corners, and is raised (a shadow
+  under it; inside a card or a `Callout` it lies flat unless `table.elevated`). On the table,
+  `compact` for more rows.
 - A column that is figures in words (`120 ms`, `Custom` among prices): `th.num` on its header
   cell (or `col.num`). One whose numbers are names (ports, codes, years as labels): `th.text`. A
   cell: `td.num`, `td.text`. What a figure is: `docs/guide/slides-and-layouts.md#figures`.
 - `td.muted`, `tr.accent` colour a cell or a row as any text;
-  `td.highlight` tints one cell (also for a column past the sixth, or rows with `colspan`).
+  `td.highlight` tints one cell; a `th.highlight` over several columns (`colspan`) highlights each.
 - Rows revealed one by one: `tr(v-for="(r, i) in rows" v-step="i + 1")`.
 - Too many rows: `table.compact`, then `Slide.fit`; past that, two slides.
 - A line between rows instead of the bands: `--ar-table-border` (a CSS border) and
