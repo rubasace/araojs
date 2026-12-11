@@ -10,10 +10,13 @@
 // it; the script waits on every step, so each is measured), the layout lint's findings (Arao's
 // "[arao] layout: …" warnings, as many: what fits but wraps, nearly wraps or misaligns without
 // being meant to), Slide API that is gone (a removed
-// prop is no error in Vue: it lands on the slide as a plain HTML attribute and does nothing; the
-// agenda layout, gone too, when neither araojs nor the project has one), components that are
-// gone (Cols, Rows, Grid: Vue renders an element of that name that lays nothing out), each with its
-// replacement, and saves a screenshot of every step in outDir (default ./deck-check), named
+// prop is no error in Vue: it lands on the slide as a plain HTML attribute and does nothing; a
+// slide class that is a prop now, top, middle, center, bottom, fit, no-footer, with-footer and
+// scale-90/80/70, does nothing either; a layout parameter written without its layout- prefix,
+// columns="…", is a plain attribute; the agenda, compare, quote, statement, caption and overlay
+// layouts, gone too, when neither araojs nor the project has one; grid's cards), components that
+// are gone (Cols, Rows, Grid: Vue renders an element of that name that lays nothing out), each
+// with its replacement, and saves a screenshot of every step in outDir (default ./deck-check), named
 // s<slide>-<step>.png. Exit code 1 if any warning, error, overflow, removed Slide API or
 // component, quirks mode (no <!doctype html>) or no slide rendered. The layout lint's findings
 // are read, not counted: they leave the exit code alone, unless --strict-layout.
@@ -31,7 +34,9 @@
 // rule-end; table.highlight-1 … highlight-6, now th.highlight on the column's header; card.flat;
 // kicker.line, now the kicker's default), each of which may be the deck's own, a timeline or
 // process class on a list, ol or ul (now Timeline and Process), and layout="agenda" when a
-// stylesheet styles .layout-agenda (a hook for a theme's rules, or the removed layout). It also
+// stylesheet styles .layout-agenda (a hook for a theme's rules, or the removed layout). As a hint,
+// it says which slides look like a section (layout="section") and are none (no role: an Agenda
+// lists only the slides of role section). It also
 // warns, without failing, about named templates that are no zone of their slide's layout (the
 // project's layouts and their zones from `arao layouts --json`, run in the project; not checked
 // when that fails, as with an older araojs): the layout's CSS does not place them, but a theme or
@@ -79,18 +84,27 @@ if (!url) {
 mkdirSync(outDir, { recursive: true })
 
 
-// the zones of each layout the project has (name → zone names), from the araojs it has installed:
-// null when that cannot be asked (an araojs without arao layouts, a config that does not load)
-const zonesOf = (() => {
+// the layouts the project has, from the araojs it has installed: null when that cannot be asked
+// (an araojs without arao layouts, a config that does not load)
+const layoutsJson = (() => {
   try {
     const bin = join(dirname(require.resolve('araojs/package.json')), 'bin', 'arao.js')
     const run = spawnSync(process.execPath, [bin, 'layouts', '--json'], { encoding: 'utf8' })
     if (run.status !== 0) return null
-    return Object.fromEntries(JSON.parse(run.stdout).layouts.map((l) => [l.name, l.zones.map((z) => z.name)]))
+    return JSON.parse(run.stdout).layouts
   } catch {
     return null
   }
 })()
+// each layout's zones (name → zone names)
+const zonesOf = layoutsJson && Object.fromEntries(layoutsJson.map((l) => [l.name, l.zones.map((z) => z.name)]))
+// each layout's parameters, the attributes a slide of it takes (name → their names)
+const paramsOf = layoutsJson && Object.fromEntries(layoutsJson.map((l) => [l.name, l.params.map((p) => p.name)]))
+// whether that araojs has Slide's props and role (align, footer, fit, scale, role) and names a
+// layout's parameters layout-<thing>: what the checks of the slide classes, the parameters
+// without their prefix and the role rely on (an older araojs has those classes, and its
+// parameters have no prefix)
+const propsApi = paramsOf != null && Object.values(paramsOf).flat().some((n) => n.startsWith('layout-'))
 
 // ---- one walk: a theme in an engine -------------------------------------------------------
 // the deck's URL in a theme (null: as the URL has it), at its first slide
@@ -213,17 +227,38 @@ if (!themes.length) themes.push(null) // a page without the deck's viewport: as 
 // known (arao layouts --json) and none is agenda: not its own src/layouts/agenda.css, nor the
 // library's of an older araojs. And only as a warning, which does not fail the check, when a
 // stylesheet of the page names .layout-agenda (a theme's [data-theme="x"] .layout-agenda h2, the
-// deck's own): the name may be kept on purpose, as a hook for those rules
+// deck's own): the name may be kept on purpose, as a hook for those rules.
+// Gone later (with Slide's props, propsApi): the slide classes that are props now (top, middle,
+// center, bottom, fit, no-footer, with-footer, scale-90/80/70: classes of the section, which no
+// rule styles any more), a layout parameter written without its prefix (an attribute of the
+// section named as a parameter of its layout, columns for layout-columns), grid's cards, and the
+// compare, quote, statement, caption and overlay layouts when the project has none of that name
+// (the slide is of the default layout, its parameters plain attributes). And, as a hint, a slide
+// of the section layout with no role: it looks like a section and is none (no Agenda lists it)
 const agendaGone = zonesOf != null && !Object.hasOwn(zonesOf, 'agenda')
-const { removed, agendaHooks } = await page.evaluate((agendaGone) => {
+const goneLayouts = zonesOf == null ? [] : ['compare', 'quote', 'statement', 'caption', 'overlay'].filter((n) => !Object.hasOwn(zonesOf, n))
+const { removed, agendaHooks, roleless } = await page.evaluate(({ agendaGone, goneLayouts, propsApi, paramsOf }) => {
   const now = {
     bg: 'Background(src="…") inside the slide, or style="background: …" for a colour',
     bgopacity: 'Background(opacity)', bgposition: 'Background(position)', bgblur: 'Background(blur)', bgfit: 'Background(fit)',
-    ratio: 'columns="2fr 1fr", a parameter of image-left, image-right and split',
-    align: 'the classes top, center, bottom (the body starts at the top by default)',
-    footer: 'the classes no-footer, with-footer',
+    ratio: 'layout-columns="2fr 1fr", a parameter of image-left, image-right and split',
     title: "the slide's first heading, which names it",
   }
+  // the slide classes that are props now, each with the prop
+  const classes = {
+    top: 'align="top-start"', middle: 'align="start"', center: 'align="center"', bottom: 'align="bottom-start"',
+    fit: 'fit, a prop: Slide(fit)', 'no-footer': ':footer="false"', 'with-footer': 'footer, a prop: Slide(footer)',
+    'scale-90': 'scale="90"', 'scale-80': 'scale="80"', 'scale-70': 'scale="70"',
+  }
+  // the layouts that are components now, or a Background
+  const layouts = {
+    compare: 'the Compare component, a CompareOption per option, in any layout',
+    quote: 'the Quote component, in Slide(align="center")',
+    statement: 'the Statement component, in any layout',
+    caption: 'the Caption component, in any layout',
+    overlay: 'any layout and a Background(src, opacity, blur) inside the slide; align="bottom-start" for the text\'s place',
+  }
+  const roleless = []
   // a rule of a stylesheet of the page that names .layout-agenda (its cssText holds the rules
   // nested in it, @media, @layer…; a sheet of another origin, unreadable, names nothing)
   const styled = agendaGone && [...document.styleSheets].some((sheet) => {
@@ -235,7 +270,11 @@ const { removed, agendaHooks } = await page.evaluate((agendaGone) => {
   })
   const agendaHooks = []
   const removed = [...document.querySelectorAll('.ar-slide')].flatMap((slide, i) => {
-    const found = [...slide.attributes].map((a) => a.name).filter((n) => now[n.replace(/-/g, '')])
+    // the layout it is drawn with, and its parameters: an attribute named as one of them, without
+    // its prefix, is said as that (below), not as an older prop of that name (a section's bg)
+    const layout = [...slide.classList].find((c) => c.startsWith('layout-'))?.slice('layout-'.length) ?? 'default'
+    const params = propsApi ? (paramsOf[layout] ?? []).filter((p) => p.startsWith('layout-')).map((p) => p.slice('layout-'.length)) : []
+    const found = [...slide.attributes].map((a) => a.name).filter((n) => now[n.replace(/-/g, '')] && !params.includes(n))
       .map((n) => `${n} (now ${now[n.replace(/-/g, '')]})`)
     if (slide.querySelector(':scope > .ar-zone-background')) found.push('template(#background) (now Background inside the slide)')
     if (slide.matches('.layout-split') && slide.querySelector(':scope > :is(.ar-zone-left, .ar-zone-right)'))
@@ -244,10 +283,18 @@ const { removed, agendaHooks } = await page.evaluate((agendaGone) => {
       if (styled) agendaHooks.push(`slide ${i + 1}`)
       else found.push('layout="agenda" (now a Slide with Agenda in it, which has its own look; its parameters are --ar-agenda-* tokens, style="--ar-agenda-done-opacity: 1"; a hand-written ol is ol.agenda)')
     }
+    for (const name of goneLayouts) if (slide.matches(`.layout-${name}`)) found.push(`layout="${name}" (now ${layouts[name]})`)
+    if (propsApi) {
+      for (const [c, prop] of Object.entries(classes)) if (slide.classList.contains(c)) found.push(`the class ${c} (now ${prop})`)
+      for (const p of params.filter((p) => slide.hasAttribute(p))) found.push(`${p}="…" (now layout-${p}="…", a parameter of ${layout})`)
+      if (slide.matches('.layout-grid') && (slide.hasAttribute('cards') || slide.hasAttribute('layout-cards')))
+        found.push('grid\'s cards (gone: a .card per block for a box, the grid only places them)')
+      if (slide.matches('.layout-section') && !slide.hasAttribute('data-ar-role')) roleless.push(`slide ${i + 1}`)
+    }
     return found.length ? [`slide ${i + 1}: ${found.join('; ')}`] : []
   })
-  return { removed, agendaHooks }
-}, agendaGone)
+  return { removed, agendaHooks, roleless }
+}, { agendaGone, goneLayouts, propsApi, paramsOf: paramsOf ?? {} })
 
 // components and classes that are gone (araojs 0.5): Cols, Rows, Grid and Center are no
 // components (Vue warns once and renders an element of that name, cols, rows, grid, center, that
@@ -264,7 +311,7 @@ const { gone, maybeGone } = await page.evaluate(() => {
   const now = {
     cols: 'Cols (now: Slide(layout="split") for two sides, layout="grid" for blocks; inside a block, .cols, uneven with style="--ar-cols: 2fr 1fr")',
     rows: 'Rows (now: .stack, with .grow on what fills; or .rows, style="--ar-rows: auto 1fr")',
-    grid: 'Grid (now: Slide(layout="grid"), a div per block, columns="3", cards="…"; inside a block, .cols-2, .cols-3, .cols-4)',
+    grid: 'Grid (now: Slide(layout="grid"), a div per block, layout-columns="3", a .card per block for boxes; inside a block, .cols-2, .cols-3, .cols-4)',
   }
   const maybe = {
     center: 'a center element: the removed Center? (now: .center.grow; .stack.center.grow around a picture with a size; nothing around a Snippet)',
@@ -363,6 +410,7 @@ if (opts.values.webkit) {
 }
 if (several) console.log('')
 list('removed Slide API (slides)', removed)
+if (roleless.length) console.log(`hint: these slides look like a section (layout="section") and are none: no Agenda lists them. If one starts a section, write Slide(role="section") (its layout follows); if it is only the look, leave it (${roleless.length} slides):\n  ${roleless.join(', ')}`)
 if (agendaHooks.length) console.log(`warning: layout="agenda" is no layout any more, but a stylesheet of the page styles .layout-agenda: kept as a hook for it? If not, a Slide with Agenda in it (its look is its own; the layout's parameters are --ar-agenda-* tokens; a hand-written ol is ol.agenda) (${agendaHooks.length} slides; troubleshooting.md, decks written for an older Arao):\n  ${agendaHooks.join(', ')}`)
 if (gone.length) console.log(`removed components (${gone.length} slides; troubleshooting.md, decks written for an older Arao):\n  ${gone.join('\n  ')}`)
 if (maybeGone.length) console.log(`warning: maybe removed, maybe the deck's own (${maybeGone.length} slides; troubleshooting.md, decks written for an older Arao):\n  ${maybeGone.join('\n  ')}`)
