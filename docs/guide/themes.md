@@ -191,7 +191,7 @@ other: `[data-theme="venue"] { --ar-layout-section-bg: #0b3d2e; --ar-layout-cove
 ([Layout tokens](../reference/theme-tokens.md#layouts)); on one slide each is also an attribute
 (`Slide(role="section" layout-bg="#0b3d2e")`: [Layout parameters](slides-and-layouts.md#layout-parameters)).
 So is where a slide's body sits top to bottom:
-`--ar-body-align: center` centres every body, as decks used to by default; a slide's `align`
+`--ar-body-align: center` centres every body; a slide's `align`
 wins over it ([Placing the content](slides-and-layouts.md#placing-the-content)).
 
 Their colours and sizes default to the design-system tokens above (the section's background is

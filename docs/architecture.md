@@ -286,9 +286,11 @@ rules read, and a theme, the project's `:root` or one slide sets the public ones
 layout shares is the engine's: where the body sits (`--ar-body-align`, which the slide's `align`
 sets on one slide, with `--_ar-align-x` across, which `cover`, `section` and `grid` read to move
 their group or rows), and the slide's `footer`, which wins over a layout's own footer token. The slide's
-bottom padding is always at least the footer's band
+bottom padding is at least the footer's band
 (`max(var(--ar-pad-y), var(--ar-footer-height))`), footer or not, so nothing needs to know
-whether the footer shows. A slide's background is a component, `Background`, which renders a hidden element where it is
+whether the footer shows; a layout that takes the slide's padding away (`full`, `padding: 0`)
+takes the band with it, and a footer shown there (`Slide(layout="full" footer)`) is drawn over
+its content. A slide's background is a component, `Background`, which renders a hidden element where it is
 written (what `v-step` applies to) and teleports what it draws into the slide's background layer
 (`useSlideLayer()`), where a CSS rule hides the theme's default background behind it; the drawn
 layer follows the step classes of that element and of the elements around it, and stacks in their

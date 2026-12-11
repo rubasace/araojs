@@ -939,22 +939,3 @@ their own (side by side, their heights are invisible), and what is not shown (a 
 yet, hidden elements). The tight-fit finding depends on the fonts and the browser: the skill's
 `check-deck` script can repeat its walk in every theme of the deck and in WebKit (Safari's engine)
 to see what differs.
-
-## From Cols, Rows, Grid and Center
-
-These four components are gone: a slide's columns are a layout, and what was inside a block is a
-class.
-
-| Before | Now |
-|---|---|
-| `Cols` of two sides, the whole slide | `Slide(layout="split")`, a `div` per side; `ratio="2 1"` → `layout-columns="2fr 1fr"`; `gap` → `layout-gap="…"` |
-| `Cols` of three or more columns of text, the whole slide | `Slide(layout="grid" align="top-start" layout-align="start" layout-text-size="1em")`, a `div` per column: `align="top-start"` keeps them under the title (grid centres its rows otherwise), `layout-text-size="1em"` keeps the slide's text size (a block's `p` is a small caption otherwise) |
-| `Cols` of three or more blocks with an icon or a picture, the whole slide | `Slide(layout="grid")`, a `div` per block (an icon, an `h3`, a `p`) |
-| `Grid(cols="3")` / `Grid(ratio="2:1")` of cards or icons, the whole slide | `Slide(layout="grid")` (rows balanced by count, last one centred); `layout-columns="3"`; a `div.card` per block for a box; an icon's `size` → `layout-icon-size="140px"` |
-| `Cols` inside a block | `.cols`; `ratio="2 1"` → `style="--ar-cols: 2fr 1fr"` (whole `fr`: shares were proportions, `fr` that add up to less than 1 fill only that part: `.3fr .2fr` fills half) |
-| `Grid(cols="3")` inside a block | `.cols-3` (`cols-2`, `cols-4`) |
-| `Rows(ratio="auto 1")` | `.stack` with `.grow` on what fills, or `.rows(style="--ar-rows: auto 1fr")` with a height (`.grow`) |
-| `Center` | `.center.grow`: `Center` filled the space left, `.grow` does that (in a cell of `.cols` it fills anyway); around a picture with a size, `.stack.center.grow`; around a `Snippet`, nothing (it fills and centres its window) |
-| `align="start"` / `"center"` / `"end"` | `.top` / `.middle` / `.bottom` on the columns (or on a side of `split`) |
-| `gap="sm"` / `"md"` / `"lg"` | `.gap-sm` / `.gap` / `.gap-lg` (the classes' gap is `md`) |
-| `.small` | `.text-sm` |

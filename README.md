@@ -76,7 +76,7 @@ createDeckApp().mount('#app')
 <!-- src/decks/Hello.vue: a deck is one file -->
 <template lang="pug">
 Deck
-  Slide(layout="cover")
+  Slide(role="cover")
     h1 Hello, Arao
 </template>
 ```
