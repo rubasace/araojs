@@ -294,7 +294,7 @@ Deck
       li Twelve teams, twelve ways to deploy
       li Every incident started with "which version?"
       li Onboarding took three weeks
-    Callout(type="key" title="Takeaway" v-step="2") One starter, one version, one way to ship.
+    Callout(type="important" title="Takeaway" v-step="2") One starter, one version, one way to ship.
 
   //- the five types: one look (a faint tint, raised like a card), the icon centred beside the
   //- text; a rule is opt-in (the last one, .rule-left)
@@ -303,9 +303,9 @@ Deck
     .stack.gap-sm.text-sm
       Callout(type="note" title="Note") The old pipeline stays read-only until March.
       Callout(type="tip" title="Tip") Run the checker before you push: it takes ten seconds.
-      Callout(type="key" title="Key point") One starter, one version, one way to ship.
+      Callout(type="important" title="Important") One starter, one version, one way to ship.
       Callout(type="warning" title="Warning") The free tier stops at 10k requests a day.
-      Callout.rule-left(type="danger" title="Danger") Dropping the old schema cannot be undone.
+      Callout.rule-left(type="caution" title="Caution") Dropping the old schema cannot be undone.
 
   //- beside cards in columns, as tall as they are (no margin as a cell of a row); one inside a
   //- card, its corners the corners left inside it
@@ -675,7 +675,7 @@ const statuses = [
   { name: 'Slide sorter', status: 'Dropped', look: 'danger' },
 ]
 
-const badgeTones = ['neutral', 'accent', 'success', 'warning', 'danger']
+const badgeTones = ['neutral', 'accent', 'info', 'success', 'warning', 'danger']
 const ruleSides = ['rule', 'rule-top', 'rule-right', 'rule-bottom']
 </script>
 

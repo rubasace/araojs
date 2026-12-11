@@ -71,7 +71,7 @@ export default {
 
   calloutNote: '注記：',
   calloutTip: 'ヒント：',
-  calloutKey: '要点：',
+  calloutImportant: '重要：',
   calloutWarning: '警告：',
-  calloutDanger: '危険：',
+  calloutCaution: '注意：',
 } satisfies Catalogue

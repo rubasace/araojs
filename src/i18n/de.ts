@@ -71,7 +71,7 @@ export default {
 
   calloutNote: 'Hinweis:',
   calloutTip: 'Tipp:',
-  calloutKey: 'Kernaussage:',
+  calloutImportant: 'Wichtig:',
   calloutWarning: 'Warnung:',
-  calloutDanger: 'Gefahr:',
+  calloutCaution: 'Vorsicht:',
 } satisfies Catalogue

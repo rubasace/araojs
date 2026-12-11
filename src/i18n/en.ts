@@ -79,9 +79,9 @@ const en = {
   // language (components/Callout.vue): visually hidden, it says what its colour and its icon show
   calloutNote: 'Note:',
   calloutTip: 'Tip:',
-  calloutKey: 'Key point:',
+  calloutImportant: 'Important:',
   calloutWarning: 'Warning:',
-  calloutDanger: 'Danger:',
+  calloutCaution: 'Caution:',
 }
 
 export default en
