@@ -158,6 +158,7 @@ Deck
 | Colour and marks | `accent`, `muted`, `highlight`, `upper`, `visually-hidden` (read by a screen reader, not seen) |
 | Tables | on a `table`: `compact`, `elevated`, `num`, `highlight-1` … `highlight-6`; on a row or a cell: `highlight`, `num`, `yes`, `no`, `partial` ([Tables](slides-and-layouts.md#tables)) |
 | Pros and cons | `pros`, `cons` (on a `ul`: a check, a cross before each item; a heading or an `aria-label` says which) |
+| Kicker | `kicker`, and on it `line` (a line above a title; a pill is a badge in it: [below](#a-kicker-above-the-title)) |
 
 Each one, and the classes of a `Slide` itself (`top`, `middle`, `center`, `bottom`,
 `no-footer`, `with-footer`): [Utility classes](../reference/components.md#utility-classes).
@@ -503,6 +504,68 @@ ol.process
 
 Every class: [Utility classes](../reference/components.md#utility-classes); the tokens: [Timelines and processes](../reference/theme-tokens.md#timelines-and-processes).
 
+### A kicker above the title
+
+A kicker is a short line above a title that says where the talk is: a part, a category, a step.
+Written right before the slide's title, a `p.kicker.line` is part of the header, and the title
+still names the slide ([Kicker](slides-and-layouts.md#kicker)); anywhere else, above a block's,
+a side's or an option's `h3`, it looks the same (a side of `split` and an option of `compare`
+still take the `h3` after it as their heading).
+
+<!-- example:kicker -->
+
+```vue
+<template lang="pug">
+Deck
+  Slide(layout="grid" align="start")
+    p.kicker.line Part 2 · Architecture
+    h2 Say where the talk is
+    div
+      p.kicker.line Step 1
+      h3 Ingest
+      p Every event lands in one queue
+    div
+      p.kicker.line Step 2
+      h3 Enrich
+      p Each event gets its customer
+    div
+      p.kicker.line Step 3
+      h3 Serve
+      p One API answers them all
+</template>
+```
+
+<!-- /example -->
+
+![The kicker example: one in the header, above the title, and one above each block's heading](../assets/shots/kicker.png)
+
+| Class | Look |
+|---|---|
+| `kicker` | small, bold, spaced out, in capitals and in the accent; on a `section` or an `overlay`, in the slide's text colour |
+| `kicker.line` | a short rule before its words, in its text's colour: the kicker's look |
+
+- A pill above a title is a badge in the kicker (`p.kicker: span.badge Case study`): the badge
+  drawn at the kicker's size, not a size smaller as in other text, in its own tone and style.
+- Its size is in `em`, of the text around it (`.7em`: the slide's text in the header), so it
+  shrinks with the body under `Slide.fit` and the scales, and stays whole in the header.
+- In the header, its words are aligned as the title's: as the slide's text, or where a theme's
+  `--ar-title-align` puts the titles (a `statement` places it as its statement).
+- Its look is `!important`, as the other marks', but weighs less than them: `p.kicker.muted`,
+  `.accent` and `.text-*` on it win, and its line follows its text's colour
+  (`p.kicker.line.muted` is muted, rule and all). A theme changes it through its tokens
+  (`--ar-kicker-*`: [Theme tokens](../reference/theme-tokens.md#kicker)): muted instead of the
+  accent, its own case.
+- It is one line: one that wraps gets a layout warning, as a badge does
+  ([When it fits, but wraps or misaligns](#when-it-fits-but-wraps-or-misaligns)).
+- Its contrast: it is the accent on the page (on a `section`, the section's text colour on the
+  accent, as its title). At its default size, 29 px and bold with the slide's text around it (the
+  header, a body at full size), it is large text, for which 3:1 is enough; smaller (`Slide.fit`,
+  the scales, a smaller text around it) it needs 4.5:1: where the theme's accent is lighter than
+  that, use `.muted` or a darker `--ar-kicker-color`.
+- Write its words in their normal case: the capitals are its style's, and a screen reader reads
+  the words. The line is drawn and says nothing; a badge's words are text.
+- In a `.stack` or a `.row`, their gap stands instead of the kicker's own.
+
 ## When it does not fit
 
 The canvas has a fixed size, so too much on a slide does not scroll: it is cut off at the bottom,
@@ -642,7 +705,8 @@ Mark what must not wrap, or what may:
 | `data-ar-title-lines="N"` | a slide, a wrapper, the deck | the titles inside may take N lines (default 2) |
 | `data-ar-wrap-ok` | an element, a slide, the deck | what wraps, nearly wraps or misaligns in it is meant: no layout warning for it |
 
-A badge (`.badge`) is checked as one marked `data-ar-nowrap`: a label on two lines is a warning.
+A badge (`.badge`) and a kicker (`.kicker`) are checked as if marked `data-ar-nowrap`: a label or a
+kicker on two lines is a warning.
 
 ```pug
 span.tag(data-ar-nowrap) In production

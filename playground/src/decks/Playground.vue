@@ -28,7 +28,9 @@ Deck
     h2 Agenda
     Agenda
 
+  //- a kicker right before the title is the header's (utilities.css): the title still names the slide
   Slide(layout="section")
+    p.kicker.line Part 1
     h1 Layouts
 
   Slide.center
@@ -83,12 +85,21 @@ Deck
     p It fills its side edge to edge, top to bottom; the footer stays, over it.
 
   Slide(layout="section")
+    p.kicker.line Part 2
     h1 Building blocks
 
   //- after the second section: the first done, the second current, the third upcoming
   Slide
     h2 Where we are
     Agenda
+
+  //- a kicker: the line right before the title, in the header with it, above the title
+  Slide
+    p.kicker.line Part 2 · Building blocks
+    h2 A kicker above the title
+    h3 Where the talk is, in a word or two
+    p The line right before the title is part of the header; the title still names the slide.
+    p.muted Anything else before the title makes the whole slide its body, as it always has.
 
   Slide
     h2 A snippet

@@ -1341,3 +1341,64 @@
   --ar-gap-lg: calc(var(--_ar-gap-lg-full) * var(--_ar-zoom));
   --ar-text-base: calc(var(--_ar-text-base-full) * var(--_ar-zoom));
 }
+
+/**
+ * Kicker: a short line above a title, saying where the talk is: a part, a category, a step.
+ * Written right before the slide's title, a `p.kicker` is part of its header, above the title;
+ * the title still names the slide (the jump menu, the presenter view, the notes pages), never the
+ * kicker. Only that element, the one right before the title, goes into the header: anything else
+ * before the title makes the whole content the body, as it always has. Anywhere else (above a
+ * side's `h3`, a card's, an option's name in compare) it looks the same. Small, bold, spaced out
+ * and in capitals, in the accent (`--ar-kicker-*`: a theme may make it muted, or keep its case);
+ * on a section and an overlay, in the slide's text colour. Write its words in their normal case:
+ * the capitals are its style's, and a screen reader reads the words. `line` draws a short rule
+ * before them, and says nothing: the words alone say what it is. A pill above a title is a badge
+ * in the kicker (`p.kicker: span.badge Case study`), at the kicker's size. It is meant for one
+ * line: where one wraps, the layout lint says so (it joins NOWRAP, src/core/lint.ts).
+ * @example
+ * Slide
+ *   p.kicker.line Part 2 · Architecture
+ *   h2 Three pillars
+ * @example
+ * Slide(layout="section")
+ *   p.kicker.line Part 2
+ *   h1 Architecture
+ * @class kicker  a short line above a title: small, bold, spaced out, in capitals and in the
+ *                accent (`--ar-kicker-*`); right before the slide's title, part of its header
+ * @class line    on a `kicker`: a short rule before its words, in its text's colour
+ *                (`--ar-kicker-line-color`)
+ */
+/* its gap to the title under it (in a stack or a row, theirs instead), and its look: !important
+   as the other marks', of no more weight than the slide's (:where), so that a class of the
+   marks' or the sizes' on it wins (p.kicker.muted, p.kicker.text-lg). Its size is in em, of the
+   text around it: the slide's in the header (a cover's, a section's alike), the body's with
+   Slide.fit and the scales */
+/* a block of its own, whatever its element (a span.kicker too), so that its gap and its alignment
+   apply; of no weight, so that a layout class on it (div.kicker.row) still lays it out */
+:where(.ar-slide .kicker) { display: block; }
+.ar-slide .kicker { margin: 0 0 var(--ar-kicker-gap); line-height: 1.2; }
+.ar-slide :is(.stack, .row) > .kicker { margin-block: 0; }
+.ar-slide :where(.kicker) {
+  font-family: var(--ar-font-heading, inherit) !important;
+  font-size: var(--ar-kicker-size) !important;
+  font-weight: 600 !important;
+  letter-spacing: var(--ar-kicker-tracking) !important;
+  text-transform: var(--ar-kicker-case) !important;
+  color: var(--_ar-kicker-color) !important;
+}
+/* in the header, its text aligned as the title's is (--ar-title-align: start, center, end; its
+   default, match-parent, as the slide's text, as the title) */
+.ar-slide > .ar-header > .kicker { text-align: var(--ar-title-align); }
+/* a badge in it (a pill above a title): at its size, not a size smaller as in other text */
+.ar-slide .kicker > .badge { font-size: 1em !important; }
+/* the line: a rule before its first word, --ar-kicker-line-width long, on the middle of its
+   capitals; a line box's piece of text, it follows the text's alignment. In its text's colour
+   (--ar-kicker-line-color: currentColor, read on the rule, whose colour is the kicker's), so that
+   p.kicker.line.muted is muted, rule and all */
+.ar-slide .kicker.line::before {
+  content: "";
+  display: inline-block; vertical-align: .3em;
+  width: var(--ar-kicker-line-width); height: .12em;
+  margin-inline-end: .6em;
+  background: var(--ar-kicker-line-color);
+}

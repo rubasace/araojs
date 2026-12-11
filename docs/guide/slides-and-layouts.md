@@ -134,10 +134,12 @@ an option keeps its own look, so a card, a `StatCard`, a `Callout` or a table is
 as it, as anywhere. The option to pick is said the same way: a `.card.accent` as the option, a
 [`span.badge.accent`](composition.md#cards-and-badges) over its name (`span.badge.accent
 Recommended`, in its flow, aligned as its content), a `.badge.pin` on a card's edge. The words are
-the deck's, in the talk's language: the layout writes none. `marker` draws a sign between two
-options, in a disc of one size, centred on the gap and on the row of options whatever their
-heights: a CSS string, its quotes inside the attribute's (`marker="'vs'"`; default `none`); with
-three options, between each two. `marker="vs"`, without them, is no CSS string, and draws nothing.
+the deck's, in the talk's language: the layout writes none. A
+[`.kicker`](composition.md#a-kicker-above-the-title) before its name is a line over it. `marker`
+draws a sign between two options, in a disc of one size, centred on the gap and on the row of
+options whatever their heights: a CSS string, its quotes inside the attribute's (`marker="'vs'"`;
+default `none`); with three options, between each two. `marker="vs"`, without them, is no CSS
+string, and draws nothing.
 
 <!-- example:compare -->
 
@@ -201,9 +203,9 @@ Slide(layout="compare" marker="'→'")
 ```
 
 - An option is any element (a `div`, a `section`). Its name is the `h3` it starts with, after
-  a badge or two: an `h3` after a `p` is a heading of its text. An `h4` in it is a small
-  heading of its own (`h4 Pros` before its `ul.pros`), and a block with `.bottom` in it sits at
-  its bottom (a price under the text, level with the others').
+  a badge or two and a kicker: an `h3` after a plain `p` is a heading of its text. An `h4` in
+  it is a small heading of its own (`h4 Pros` before its `ul.pros`), and a block with `.bottom` in
+  it sits at its bottom (a price under the text, level with the others').
 - `v-step` on an option reveals it, the marker before it with it. The marker, and the line, stand
   between two options shown: while the option before one waits for its step, they wait too, so
   revealing out of order (the third before the second) shows no sign beside an empty column. An
@@ -355,11 +357,13 @@ Slide
   and goes into the header; headings right after it go there too: one of the same tag is a title
   too (one title per step: `h2(v-step.only.collapse="1") …`, `h2(v-step.only.collapse="2") …`),
   any other is its subtitle. Comments, `v-if`s that render nothing, `Notes` and `Background`
-  before it do not count. A `#title` slot, when given, is the header instead, for headers with
-  more than a heading (a kicker line, a logo); its first `h1`/`h2` is the title. A slide that
-  starts with anything else has no header: the body takes the slide. The title carries the class
-  `ar-title`, a subtitle `ar-subtitle` ([Titles](#titles)); with `--ar-header-height` the header
-  is a band of that height with the title centred in it
+  before it do not count. A **kicker** right before it goes into the header too, above the
+  title: one element with the class `kicker` that is no heading (`p.kicker.line Part 2`:
+  [Kicker](#kicker)). A `#title` slot, when given, is the header instead, for headers with more
+  than that (a logo beside the title); its first `h1`/`h2` is the title. A slide that starts
+  with anything else (a plain `p`, two kickers) has no header: the body takes the slide. The
+  title carries the class `ar-title`, a subtitle `ar-subtitle` ([Titles](#titles)); with
+  `--ar-header-height` the header is a band of that height with the title centred in it
   ([Theme tokens](../reference/theme-tokens.md#slide-zones-and-content)). The slide's first
   heading is also its name in the jump menu, the presenter view and the notes pages. A slide
   written in a component of the project's (a `MySlide.vue` that renders a `Slide` and passes its
@@ -422,6 +426,46 @@ muted and smaller, even when the slide's later `h3` are headings of the body. A 
 its body with a heading (`h2 Pillars`, then `h3 Logging`, `p …`, `h3 Metrics`) needs something
 before that first `h3` (a `p`) or its header in `template(#title)`, else "Logging" is the
 subtitle. The skill's `check-deck` script warns about such a slide.
+
+### Kicker
+
+A kicker is a short line above the title that says where the talk is: a part, a category, a step
+("Part 2 · Architecture", "Case study", "Q3 results"). Write it as a `p.kicker.line` right before
+the title: it is part of the header, above the title, on any layout (a cover, a section, `split`,
+`grid`, a header band, `Slide.center`, `Slide.fit`, whose body shrinks and leaves the header
+whole).
+
+```pug
+Slide
+  p.kicker.line Part 2 · Architecture   //- the kicker: in the header, above the title
+  h2 Three pillars                       //- the title: it names the slide
+  ul …
+```
+
+- The title still names the slide (the jump menu, the presenter view, the notes pages, an
+  `Agenda`'s sections), never the kicker: it is a `p`, not a heading. Any element with the class
+  works but a heading (a `div.kicker` around an icon and a word too): an `h3.kicker` before the
+  title is a heading of the body, as before.
+- Only that one element, the first thing the slide shows (`Notes`, `Background` and a `v-if`
+  that renders nothing aside), goes into the header. Anything else before the title still makes
+  the whole slot the body, as it always has: a plain `p`, a cover's `.bar` (`.bar`, then a kicker,
+  then the `h1`: the cover styles its title in the body, the kicker with it), two kickers. More
+  than a kicker and a heading is a `#title` slot.
+- It counts in the header's height: the title is that much lower, and the body that much shorter,
+  on a slide with one; a header band (`--ar-header-height`) centres the kicker and the title in
+  it together. Its words are aligned as the title's: as the slide's text, or where a theme's
+  `--ar-title-align` puts the titles.
+- Its look: a short rule (`.line`) before words that are small, bold, spaced out, in capitals and
+  in the accent; on a `section` and an `overlay`, in the slide's text colour. `.kicker` without
+  `.line` is the words alone. A pill above a title is a badge in the kicker, drawn at the
+  kicker's size: `p.kicker: span.badge Case study`. Its tokens (`--ar-kicker-*`:
+  [Theme tokens](../reference/theme-tokens.md#kicker)) make it muted or keep its case, and a mark
+  on it wins (`p.kicker.line.muted`). The class and its variant:
+  [Composition](composition.md#a-kicker-above-the-title).
+- It is one line: one that wraps gets a layout warning
+  ([When it fits, but wraps or misaligns](composition.md#when-it-fits-but-wraps-or-misaligns)).
+- Write its words in their normal case (`Part 2`, not `PART 2`): the capitals are its style's, and
+  a screen reader reads the words. The line is drawn and says nothing; a badge's words are text.
 
 ### Placing the body
 

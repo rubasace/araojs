@@ -1,10 +1,10 @@
 /**
  * Two sides side by side, under the slide's title.
  * The body's two first children are the two sides, left and right, filling the rest of the slide
- * under the header; each may start with an `h3` (after a badge or two), its own heading. A side
- * keeps its width: what is wider is clipped at its edge. Write each side as an element (a `div`, a
- * `section`) holding its content; a third child and more are laid out in the same two columns, row
- * after row.
+ * under the header; each may start with an `h3`, its own heading (after a badge or two, or a
+ * `.kicker`). A side keeps its width: what is wider is clipped at its edge. Write each side as an
+ * element (a `div`, a `section`) holding its content; a third child and more are laid out in the
+ * same two columns, row after row.
  * @example
  * Slide(layout="split")
  *   h2 Before and after
@@ -67,9 +67,10 @@
    border, none, win over the divider's): it starts at its column, the whole gap before it, and draws no
    divider (its edge is the line). Inside a div side, the divider is drawn as on any side */
 .layout-split > .ar-body > .ar-callout:nth-child(2n of :not([hidden])) { margin-left: 0; }
-/* a side's heading: an h3 its content starts with, after the badges that may come first (a card
-   that is a side: span.badge.accent Recommended, then its h3) */
-.layout-split > .ar-body > :not([hidden]) > h3:nth-child(1 of :not(.badge)) {
+/* a side's heading: an h3 its content starts with, after the badges and the kicker that may come
+   first (utilities.css: a card that is a side, span.badge.accent Recommended then its h3; a
+   p.kicker above it) */
+.layout-split > .ar-body > :not([hidden]) > h3:nth-child(1 of :not(.badge, .kicker)) {
   margin: 0 0 .5em;
   font-size: calc(var(--ar-title) * .45);
   line-height: 1.2;

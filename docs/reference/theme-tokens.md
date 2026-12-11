@@ -165,6 +165,34 @@ table.dense(style="--ar-table-pad: 12px 20px")
 tr(style="--ar-table-pad: .2em .8em")
 ```
 
+## Kicker
+
+The `.kicker` line above a title, and its `.line`
+([Kicker](../guide/slides-and-layouts.md#kicker)). Its line follows its text's colour
+(`currentColor`), so a mark on it (`p.kicker.line.muted`, `.accent`) recolours it too. On a
+`section`, whose background is the accent, the section sets its colour to its text colour
+(`currentColor`); on an `overlay`, to the overlay's text colour (the accent may be faint on a
+picture): change them for `.layout-section` or `.layout-overlay`, as `--ar-title-color`. A pill
+above a title is a badge in the kicker (`p.kicker: span.badge Case study`), drawn at the kicker's
+size with the badge's tokens ([Cards and badges](#cards-and-badges)).
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-kicker-size` | `.7em` (of the text around it: the slide's, in the header) | its font size |
+| `--ar-kicker-color` | `--ar-accent` (on a section and an overlay: their text colour) | its colour (`--ar-muted` for a quieter one) |
+| `--ar-kicker-case` | `uppercase` | its `text-transform`: `uppercase`, `none`, `capitalize` |
+| `--ar-kicker-tracking` | `.12em` | its `letter-spacing` (a smaller one, `0`, reads better with `--ar-kicker-case: none`) |
+| `--ar-kicker-gap` | `.5em` (of its own size) | the space under it, above the title |
+| `--ar-kicker-line-width` | `1.6em` (of its size) | `.line`'s rule: its length |
+| `--ar-kicker-line-color` | its text's colour (`currentColor`) | `.line`'s rule: its colour |
+
+Its font is the heading font (`--ar-font-heading`, else the slide's), and its weight 600.
+
+```css
+/* quieter kickers: muted, in their own case */
+[data-theme="venue"] { --ar-kicker-color: var(--ar-muted); --ar-kicker-case: none; --ar-kicker-tracking: 0; }
+```
+
 ## Elevation and rules
 
 A card is raised above the slide by default, a `Callout` too, and `.elevated` raises a table; `.rule` and
