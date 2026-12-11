@@ -118,9 +118,10 @@
 //      pictures are given 300px (icon-size), neither of which fits without the class, and fit
 //      shrinks what is not in em too: the Agenda's rows and the pictures are --_ar-fit of their size
 //   4g. an Agenda and a muted line on a section slide, under both servers, on the sixth deck, in
-//      every built-in theme: done, current and upcoming, each item's text and number, and the
-//      p.muted, at 3:1 at least against the section's background (the accent it draws in
-//      elsewhere, not the --ar-bg the theme's --ar-muted is made for), measured on the pixels
+//      every built-in theme: done, current and upcoming, each item's text and number (in the
+//      section's text colour by the tokens the deck sets on it: a section recolours no component),
+//      and the p.muted (the section's own), at 3:1 at least against the section's background
+//      (not the --ar-bg the theme's --ar-muted is made for), measured on the pixels
 //   5. useDeck()'s face, under the dev server, on the second deck: frozen, its refs read-only all
 //      the way down, setTheme refuses a name the deck has not (one [arao] warning), and in the
 //      presenter view's preview no function acts
@@ -368,11 +369,15 @@ Deck(:themes="['${IMPORTED}', 'base']")
 // but their titles (OUTLINE_ITEMS); its second a hand-written ol.agenda, which looks like it,
 // with no state; then two of its three sections, each with an Agenda too, as a talk shows its
 // progress on each (the second one's, done, current and upcoming, and its muted line, legible in
-// every built-in theme: OUTLINE_SECTION); after them, an Agenda on a slide after the second
-// section (done, current, upcoming), one whose current is forced by its title and one by its
+// every built-in theme: OUTLINE_SECTION). A section recolours no component (its title, its kicker
+// and its text only): an Agenda on it is drawn in the accent, as on any slide, which on a section
+// whose background is the accent does not read, so the deck gives its sections the Agenda's
+// tokens, in their text colour, as the docs say (SECTION_AGENDA, in each one's style); after
+// them, an Agenda on a slide after the second section (done, current, upcoming), one whose current is forced by its title and one by its
 // place as Pug writes it (current="1", a string), one with :highlight="false" (no state); then
 // the third section. Each Agenda's states, in order, are OUTLINE_STATES. No theme listed: it
 // offers every built-in one
+const SECTION_AGENDA = '--ar-agenda-number-color: currentColor; --ar-agenda-current-color: currentColor; --ar-agenda-done-color: color-mix(in srgb, currentColor 80%, transparent); --ar-agenda-done-number-color: currentColor'
 const OUTLINE = ['Outline.vue', `<template lang="pug">
 Deck
   Slide
@@ -383,10 +388,10 @@ Deck
     ol.agenda
       li Part one
       li Part two
-  Slide(layout="section")
+  Slide(layout="section" style="${SECTION_AGENDA}")
     h1 Part one
     Agenda
-  Slide(layout="section")
+  Slide(layout="section" style="${SECTION_AGENDA}")
     h1 #[Icon(name="lucide:rocket")] Part two
     p.muted The middle of the talk
     Agenda
@@ -402,7 +407,7 @@ Deck
   Slide
     h2 The plain list
     Agenda(:highlight="false")
-  Slide(layout="section")
+  Slide(layout="section" style="${SECTION_AGENDA}")
     h1 Part three
     Agenda
 </template>
@@ -1743,7 +1748,8 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
   }
 
   // an Agenda and a muted line on a section slide (header, 4g), whose background is the accent the
-  // Agenda draws in elsewhere, not the --ar-bg the theme's --ar-muted is made for: on the
+  // Agenda draws in elsewhere (so the deck sets its tokens there, SECTION_AGENDA: a section
+  // recolours no component), not the --ar-bg the theme's --ar-muted is made for: on the
   // outline's second section (done, current, upcoming, and its p.muted), in every built-in theme,
   // each item's text and its number, and the muted line, keep SECTION_CONTRAST against the
   // background beside them. Measured on the pixels of a screenshot (the section's background may

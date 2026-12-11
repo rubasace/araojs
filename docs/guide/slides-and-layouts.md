@@ -204,7 +204,7 @@ Slide(layout="compare" marker="'→'")
 
 - An option is any element (a `div`, a `section`). Its name is the `h3` it starts with, after
   a badge or two and a kicker: an `h3` after a plain `p` is a heading of its text. An `h4` in
-  it is a small heading of its own (`h4 Pros` before its `ul.pros`), and a block with `.bottom` in
+  it is a small heading of its own, a label, as a table's header (`h4 Pros` before its `ul.pros`), and a block with `.bottom` in
   it sits at its bottom (a price under the text, level with the others').
 - `v-step` on an option reveals it, the marker before it with it. The marker, and the line, stand
   between two options shown: while the option before one waits for its step, they wait too, so
@@ -455,8 +455,10 @@ Slide
   on a slide with one; a header band (`--ar-header-height`) centres the kicker and the title in
   it together. Its words are aligned as the title's: as the slide's text, or where a theme's
   `--ar-title-align` puts the titles.
-- Its look: a short rule (`.line`) before words that are small, bold, spaced out, in capitals and
-  in the accent; on a `section` and an `overlay`, in the slide's text colour. `.kicker` without
+- Its look: a short rule (`.line`) before words that are a label (small, bold, spaced out, in
+  capitals: [Labels](../reference/theme-tokens.md#labels)), in the accent; in the header of a
+  `section` and of an `overlay`, in the slide's text colour, as the title (in a card on one, in
+  the accent). `.kicker` without
   `.line` is the words alone. A pill above a title is a badge in the kicker, drawn at the
   kicker's size: `p.kicker: span.badge Case study`. Its tokens (`--ar-kicker-*`:
   [Theme tokens](../reference/theme-tokens.md#kicker)) make it muted or keep its case, and a mark
@@ -826,8 +828,8 @@ declare module 'araojs' {
 
 - Lists: `--ar-list-gap` is the space between items (default `0`).
 - Pros and cons: `ul.pros` puts a check before each item, `ul.cons` a cross, in the status green
-  and red (`--ar-pros-color`, `--ar-cons-color`, by default `--ar-success` and `--ar-danger`; on a
-  section or an overlay slide its text colour, but in a card raised there, as on any slide). The mark is drawn, the words carry the meaning: put
+  and red (`--ar-pros-color`, `--ar-cons-color`, by default `--ar-success-color` and
+  `--ar-danger-color`, the same on any slide). The mark is drawn, the words carry the meaning: put
   a heading before the list that says what it is ("Pros", "Cons"), or an `aria-label` on it
   (`ul.pros(aria-label="Pros")`) where nothing on the slide says it
   ([Utility classes](../reference/components.md#utility-classes)).
@@ -894,8 +896,9 @@ A table with no class:
   cell pads that one);
 - has its corners rounded (`--ar-table-radius`: the large [radius step](themes.md#corners), never
   more than a line of its text), so that its header's background and its bands keep to them;
-- its header, each `th` of its `thead`, is small (`--ar-table-head-size`), in capitals
-  (`--ar-table-head-case`), spaced (`--ar-table-head-tracking`), bold, in `--ar-table-head-color`
+- its header, each `th` of its `thead`, is a label: small (`--ar-table-head-size`), in capitals
+  (`--ar-table-head-case`), spaced (`--ar-table-head-tracking`), bold (`--ar-table-head-weight`),
+  muted (`--ar-table-head-color`), each by default a [label token](../reference/theme-tokens.md#labels),
   on `--ar-table-head-bg`, over a strong rule (`--ar-table-head-rule`: 2px of the header's colour);
 - a `th` in a body row is that row's header: in the text colour, bold, as written;
 - a `tfoot` (a total, a summary) is bold, under the same strong rule;
@@ -927,7 +930,7 @@ The marks, on a row, a cell, or the table:
 | `text` | the table | no column of figures is looked for (`num` on a column still makes one) |
 | `highlight` | a row, a cell | a tint behind it (`--ar-table-highlight`: the accent, light) |
 | `highlight-1` … `highlight-6` | the table | that column highlighted, its header (in the accent) and its total included |
-| `yes`, `no`, `partial` | a cell | a check mark (`--ar-table-yes`, the accent), a cross (`--ar-table-no`, muted), a half-filled circle (`--ar-table-partial`, the accent), before the cell's words (`td.yes Yes`, `td.partial 30 days`) |
+| `yes`, `no`, `partial` | a cell | a check mark (`--ar-table-yes`, the success tone), a cross (`--ar-table-no`, the danger tone), a half-filled circle (`--ar-table-partial`, the warning tone), before the cell's words (`td.yes Yes`, `td.partial 30 days`) |
 | `accent`, `muted` | a row, a cell | its text in the accent, muted ([Utility classes](../reference/components.md#utility-classes)) |
 
 <!-- example:matrix -->
@@ -1056,9 +1059,9 @@ slide at or before the agenda's slide:
 
 So an agenda on the opening slides lists the talk with no part marked, and the same `Agenda`
 written again after each section slide (or on every section slide) shows the talk's progress
-there; in the presenter view and the export too. On a section slide, whose background is the
-accent, it takes the section's text colour, as the title does: the current part bold, the ones
-already given lighter.
+there; in the presenter view and the export too. It is drawn the same on a section slide: on one
+whose background is the accent, set its colours for `.layout-section` in the theme
+([Agenda tokens](../reference/theme-tokens.md#agenda)), or give the section a `bg` of its own.
 
 <!-- example:agenda -->
 

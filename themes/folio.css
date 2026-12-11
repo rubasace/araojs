@@ -17,6 +17,13 @@
   --ar-radius: 2px;
   --ar-list-gap: .2em;
 
+  /* the palette's status tones, inks on paper: danger a wine red, apart from the vermilion
+     accent; each at least 4.5:1 on the page */
+  --ar-info-color: #2b5797;
+  --ar-success-color: #2f6b3a;
+  --ar-warning-color: #8a5a12;
+  --ar-danger-color: #8a1538;
+
   --ar-title-color: var(--ar-fg);
 
   --ar-table-head-color: var(--ar-fg);
@@ -30,14 +37,10 @@
   --ar-code-hl: #9a6700;
   --ar-code-hl-bg: #fdf4dc;          /* a pale marker: every code colour keeps 4.5:1 on it */
   --ar-code-title: #4a4236;
-  --ar-code-radius: 6px;
   --ar-code-shadow: 0 24px 60px rgb(60 40 20 / .16), 0 2px 6px rgb(60 40 20 / .1), inset 0 0 0 1px rgb(31 27 22 / .1);
   --ar-code-light-1: #d6cdbd;
   --ar-code-light-2: #d6cdbd;
   --ar-code-light-3: #d6cdbd;
-
-  /* a danger callout in a wine red: the vermilion is the accent, a key callout's colour */
-  --ar-callout-danger: color-mix(in oklab, #8a1538 68%, currentColor);
 
   /* the controls are dark glass: the red is lightened there */
   --ar-controls-accent: #ff8f78;

@@ -213,9 +213,9 @@ a colour or type where no token reaches, never a size or a place): another look 
 | one to four key figures | `Stat(value="120" unit="ms" label="p95" delta="−42 ms" good="down")` in `.cols-3`; on a card `StatCard` |
 | options to choose between; a before and an after | `Slide(layout="compare" marker="'vs'")`, an option per child (`marker="'→'"` for before and after) |
 | milestones; the steps of a method | `ol.timeline` (`.horizontal`); `ol.process` (chevrons); `li.current` |
-| the one message the slide lands | `Callout(type="key" title="Takeaway")`: `note`, `tip`, `key`, `warning`, `danger` |
+| the one message the slide lands | `Callout(type="important" title="Takeaway")`: `note`, `tip`, `important`, `warning`, `caution` (GitHub's alerts) |
 | for and against | `ul.pros`, `ul.cons` |
-| a label on a thing | `span.badge`: tone `.accent` / `.success` / `.warning` / `.danger`, style `.solid` / `.outlined`, `.dot`, `.pin` on a card's edge |
+| a label on a thing | `span.badge`: tone `.neutral` / `.accent` / `.info` / `.success` / `.warning` / `.danger`, style `.solid` / `.outlined`, `.dot`, `.pin` on a card's edge |
 | where the talk is, above the title | `p.kicker.line Part 2` right before the `h2` |
 
 - Cards, `StatCard`s and `Callout`s are raised (a shadow) by default; a table or another block

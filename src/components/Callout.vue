@@ -4,11 +4,13 @@
      element.
        Callout Every service logs to stdout.
        Callout(type="warning" title="Watch the quota") The free tier stops at 10k requests a day.
-       Callout(type="key" title="Decision") We move to Postgres in Q3.
+       Callout(type="important" title="Decision") We move to Postgres in Q3.
        Callout(type="tip" icon="lucide:rocket") …
      Its content is the default slot: a sentence, a list, paragraphs, a Snippet. Its props:
-       type    note (the default), tip, key, warning or danger: its colour (a token each,
-               --ar-callout-<type>), its icon and the word a screen reader says first
+       type    note (the default), tip, important, warning or caution (GitHub's alerts): its
+               tone (info, success, accent, warning, danger: its colour, a token each,
+               --ar-callout-<type>-color, and its tint), its icon and the word a screen reader
+               says first
        title   a line over its content, bold, in its colour (none by default: a deck says it in
                its own words and language)
        icon    an Icon's name ("lucide:rocket") instead of its type's, or none for no icon
@@ -23,14 +25,15 @@
      Each type's icon is written out in vite/callout-types.js, which the Vite plugin builds in
      whatever the project's source says. Its parts, each a class of its own (hooks for a theme's
      or a deck's CSS):
-       ar-callout, ar-callout-<type>   the box (its type: ar-callout-note, -tip, -key, -warning,
-                                       -danger)
+       ar-callout, ar-callout-<type>   the box (its type: ar-callout-note, -tip, -important,
+                                       -warning, -caution)
        ar-callout-kind                 the type's word, visually hidden
        ar-callout-inner                its icon beside its content
        ar-callout-icon                 the icon, in its colour
        ar-callout-content              its title (ar-callout-title) and the default slot
-     It has one look: a faint tint of its colour, raised above the slide as a card is (a sheet and a
-     shadow: utilities.css, Elevation; --ar-elevation: off on a block around it lays it flat). A
+     It has one look: its tone's tint, raised above the slide as a card is (a shadow:
+     utilities.css, Elevation; --ar-elevation: off on a block around it lays it flat), the same on
+     any slide (a section's, an overlay's: its tint is translucent, over what is under it). A
      rule is opt-in, the shared modifier (utilities.css, Rules): rule-left (or rule, or another
      side), a bar in its colour (in --ar-rule-color where that is set), inside its rounded corners. Its icon is centred beside its
      content, or on its first line (--ar-callout-icon-align: start). In development it warns about
@@ -68,7 +71,7 @@ import Icon from './Icon.vue'
 defineOptions({ name: 'Callout' })
 
 const props = defineProps({
-  // note (the default), tip, key, warning or danger
+  // note (the default), tip, important, warning or caution
   type: { type: String as PropType<CalloutType>, default: 'note' },
   // a line over its content, bold, in its colour
   title: String,
@@ -80,9 +83,9 @@ const props = defineProps({
 const WORDS: Record<CalloutType, MessageKey> = {
   note: 'calloutNote',
   tip: 'calloutTip',
-  key: 'calloutKey',
+  important: 'calloutImportant',
   warning: 'calloutWarning',
-  danger: 'calloutDanger',
+  caution: 'calloutCaution',
 }
 
 // a type it does not know is drawn as a note (and warns, below)
@@ -112,34 +115,35 @@ if (import.meta.env.DEV) watchEffect(() => {
 </script>
 
 <style>
-/* Its look, in any slide: a box in its type's colour, its icon beside its content, its title over
+/* Its look, in any slide: a box in its type's tone, its icon beside its content, its title over
    it. Every size is in em, of its text (the block's it is in), so it is one piece: a text-* class
    on it makes all of it larger or smaller, and Slide.fit and the scales shrink it with the rest of
-   what they are on (its icon is 1.1em wide and a line tall, no px). Tokens (tokens.css), each
-   with its default (a theme sets them, the project's :root, a slide or one Callout in its style):
-     --ar-callout-note          a note's colour (--ar-muted)
-     --ar-callout-tip           a tip's (--ar-success)
-     --ar-callout-key           a key's (--ar-accent mixed with the text colour)
-     --ar-callout-warning       a warning's (--ar-warning)
-     --ar-callout-danger        a danger's (--ar-danger)
-     --ar-callout-pad           its padding, a length: top and bottom; the sides .25em more (.55em)
-     --ar-callout-radius        its corners (the middle step, --ar-radius-md; inside a card, the
-                                corners left inside it where those are smaller)
-     --ar-callout-tint          how much of its colour fills it (7%)
-     --ar-callout-icon-align    its icon in the middle of its content (center, the default) or on
-                                its first line (start)
-   A type's colour is its icon, its title, its tint (that colour over transparent, so it reads on
-   any background) and a rule on it (--ar-rule-color, where it is set, wins there); its text
-   keeps the text colour around it. The colours that
-   are other tokens are read through a private --_ar-callout-… (tokens.css), and the type's own
-   through --_ar-callout, set on the box. A colour mixed with currentColor is worked out where it
-   is drawn: dark on a light slide, light on a dark one. On a section, whose background is the
-   accent, the section sets every type's colour to its text colour, and its tint to none: any
-   tint of that colour over the accent would bring its text closer to its background
-   (layouts/section.css). That is for one laid flat there (--ar-elevation: off), whose icon and
-   text are then what show it, its icon and its type's word still saying which it is. Raised (the
-   default) it lies on a sheet of the theme's background, and the section sets its colours back
-   inside it: drawn as on any slide, its type's colour and its tint.
+   what they are on (its icon is 1.1em wide and a line tall, no px). Its type is a tone of the
+   theme's palette (tokens.css): note info, tip success, important the accent, warning warning,
+   caution danger. Tokens (tokens.css), each with its default (a theme sets them, the project's
+   :root, a slide or one Callout in its style):
+     --ar-callout-note-color       a note's colour (--ar-info-color)
+     --ar-callout-tip-color        a tip's (--ar-success-color)
+     --ar-callout-important-color  an important one's (--ar-accent)
+     --ar-callout-warning-color    a warning's (--ar-warning-color)
+     --ar-callout-caution-color    a caution's (--ar-danger-color)
+     --ar-callout-tint             its fill, a colour (its tone's tint: --ar-info-tint for a note,
+                                   --ar-success-tint for a tip…; its own colour at 12 % where
+                                   that is set; transparent for none)
+     --ar-callout-pad              its padding, a length: top and bottom; the sides .25em more
+                                   (.55em)
+     --ar-callout-radius           its corners (the middle step, --ar-radius-md; inside a card,
+                                   the corners left inside it where those are smaller)
+     --ar-callout-icon-align       its icon in the middle of its content (center, the default) or
+                                   on its first line (start)
+   A type's colour is its icon, its title and a rule on it (--ar-rule-color, where it is set, wins
+   there); its fill is its tone's tint (its own colour's, where that is set), translucent, so it
+   reads on any background; its text
+   keeps the text colour around it. The colours that are other tokens are read through a private
+   --_ar-callout-… (tokens.css), and the type's own through --_ar-callout (its colour) and
+   --_ar-callout-fill (its tint), set on the box. A colour mixed with currentColor (the palette's
+   status defaults) is worked out where it is drawn: dark on a light slide, light on a dark one.
+   It is drawn the same on any slide: a section or an overlay sets none of its tokens.
    (0,2,0) under .ar-slide: a theme's or a deck's rule as specific, loaded after this file, wins,
    but not over its surface (padding, border, corners, fill, shadow), which is the look and
    !important: a theme or a deck changes that through the tokens (or with an !important rule of
@@ -149,15 +153,41 @@ if (import.meta.env.DEV) watchEffect(() => {
    sets it on a right-hand side: layouts/split.css). Its arrangement is on ar-callout-inner, which
    no layout styles, so the box may be laid out as a layout lays out its blocks (a flex column)
    and still look the same; and its display is not !important, so v-step.collapse still hides it. */
-.ar-slide .ar-callout-note { --_ar-callout: var(--_ar-callout-note); }
-.ar-slide .ar-callout-tip { --_ar-callout: var(--_ar-callout-tip); }
-.ar-slide .ar-callout-key { --_ar-callout: var(--_ar-callout-key); }
-.ar-slide .ar-callout-warning { --_ar-callout: var(--_ar-callout-warning); }
-.ar-slide .ar-callout-danger { --_ar-callout: var(--_ar-callout-danger); }
+/* each type: its colour, and its fill. The fill is its tone's tint (--ar-<tone>-tint), unless its
+   colour is set (--ar-callout-<type>-color: a theme's, a slide's, one Callout's), and then that
+   colour at 12 %, so that the fill follows the colour it is given (a purple tip on a purple tint,
+   not on the success tone's green). --_ar-callout-own-fill is that tint, which exists only where
+   the colour is set: its var() has no fallback, so where the colour is unset it is invalid, and
+   the fill falls back to the tone's. --ar-callout-tint, set, is every type's fill */
+.ar-slide .ar-callout-note {
+  --_ar-callout: var(--_ar-callout-note-color);
+  --_ar-callout-own-fill: color-mix(in srgb, var(--ar-callout-note-color) 12%, transparent);
+  --_ar-callout-fill: var(--ar-callout-tint, var(--_ar-callout-own-fill, var(--_ar-info-tint)));
+}
+.ar-slide .ar-callout-tip {
+  --_ar-callout: var(--_ar-callout-tip-color);
+  --_ar-callout-own-fill: color-mix(in srgb, var(--ar-callout-tip-color) 12%, transparent);
+  --_ar-callout-fill: var(--ar-callout-tint, var(--_ar-callout-own-fill, var(--_ar-success-tint)));
+}
+.ar-slide .ar-callout-important {
+  --_ar-callout: var(--_ar-callout-important-color);
+  --_ar-callout-own-fill: color-mix(in srgb, var(--ar-callout-important-color) 12%, transparent);
+  --_ar-callout-fill: var(--ar-callout-tint, var(--_ar-callout-own-fill, var(--_ar-accent-tint)));
+}
+.ar-slide .ar-callout-warning {
+  --_ar-callout: var(--_ar-callout-warning-color);
+  --_ar-callout-own-fill: color-mix(in srgb, var(--ar-callout-warning-color) 12%, transparent);
+  --_ar-callout-fill: var(--ar-callout-tint, var(--_ar-callout-own-fill, var(--_ar-warning-tint)));
+}
+.ar-slide .ar-callout-caution {
+  --_ar-callout: var(--_ar-callout-caution-color);
+  --_ar-callout-own-fill: color-mix(in srgb, var(--ar-callout-caution-color) 12%, transparent);
+  --_ar-callout-fill: var(--ar-callout-tint, var(--_ar-callout-own-fill, var(--_ar-danger-tint)));
+}
 
-/* its box: its tint (--_ar-callout-tinted) over the sheet elevation gives it, and the shadow
-   (--_ar-sheet, --_ar-lift: utilities.css, Elevation, which raises every Callout as it raises
-   every card; neither where --ar-elevation: off). Its corners (--_ar-callout-corner): its own
+/* its box: its tint (--_ar-callout-fill), and the shadow elevation gives it (--_ar-lift:
+   utilities.css, Elevation, which raises every Callout as it raises every card; none where
+   --ar-elevation: off). Its corners (--_ar-callout-corner): its own
    (the middle step), or the corners left inside the surface it is in (a card: --_ar-radius-in,
    utilities.css, Cards) where those are smaller. No border: what a rule on it reads (utilities.css,
    Rules) is its colour, its corners, its padding (one length, at its top and bottom; .25em more
@@ -168,7 +198,6 @@ if (import.meta.env.DEV) watchEffect(() => {
 :where(.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4, .rows, .row) > .ar-callout) { margin: 0; }
 .ar-slide .ar-callout {
   --_ar-callout-corner: min(var(--_ar-callout-radius), var(--_ar-radius-in, var(--_ar-callout-radius)));
-  --_ar-callout-tinted: color-mix(in srgb, var(--_ar-callout) var(--ar-callout-tint), transparent);
   --_ar-rule: var(--ar-rule-color, var(--_ar-callout));
   --_ar-rule-edge: 0px;
   --_ar-rule-radius: var(--_ar-callout-corner);
@@ -179,7 +208,7 @@ if (import.meta.env.DEV) watchEffect(() => {
   padding: var(--ar-callout-pad) calc(var(--ar-callout-pad) + .25em) !important;
   border: none !important;
   border-radius: var(--_ar-callout-corner) !important;
-  background: linear-gradient(var(--_ar-callout-tinted), var(--_ar-callout-tinted)) var(--_ar-sheet, transparent) !important;
+  background: var(--_ar-callout-fill) !important;
   box-shadow: var(--_ar-lift, none) !important;
 }
 

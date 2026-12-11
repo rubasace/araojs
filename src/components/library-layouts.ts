@@ -723,7 +723,11 @@ export interface LibraryLayouts {
    * a side or in the centre (the bottom left by default), in the theme's text-on-a-picture colour
    * (`--ar-on-image`, white by default), over a scrim (`--ar-scrim`, black by default) that darkens
    * the picture from where the text is, which keeps them legible on any picture. The title is an
-   * `h2`, the text a `p` (or an `h3` subtitle) after it.
+   * `h2`, the text a `p` (or an `h3` subtitle) after it. Its own text takes its text colour: its
+   * title, its text, its footer, the `.kicker` in its header, and a `.muted` line straight on it
+   * that colour dimmed; it recolours nothing else: a component over the picture (a card, a badge, a
+   * `Callout`, a list of pros…, a kicker or a `.muted` line in a card too) is drawn exactly as on
+   * any slide, in the theme's colours, its soft fills translucent over the picture.
    *
    * Parameters (attributes):
    * - `color`: the text's colour, its title's and its footer's (default `--ar-on-image`)
@@ -751,7 +755,11 @@ export interface LibraryLayouts {
      * a side or in the centre (the bottom left by default), in the theme's text-on-a-picture colour
      * (`--ar-on-image`, white by default), over a scrim (`--ar-scrim`, black by default) that darkens
      * the picture from where the text is, which keeps them legible on any picture. The title is an
-     * `h2`, the text a `p` (or an `h3` subtitle) after it.
+     * `h2`, the text a `p` (or an `h3` subtitle) after it. Its own text takes its text colour: its
+     * title, its text, its footer, the `.kicker` in its header, and a `.muted` line straight on it
+     * that colour dimmed; it recolours nothing else: a component over the picture (a card, a badge, a
+     * `Callout`, a list of pros…, a kicker or a `.muted` line in a card too) is drawn exactly as on
+     * any slide, in the theme's colours, its soft fills translucent over the picture.
      *
      * Parameters (attributes):
      * - `color`: the text's colour, its title's and its footer's (default `--ar-on-image`)
@@ -879,16 +887,17 @@ export interface LibraryLayouts {
   /**
    * A divider between the parts of a talk.
    *
-   * Its content centred both ways, on the accent; its title larger; the deck's footer hidden. Its
-   * title, its subtitle, its footer, a `.kicker`, an `Agenda` and what a table draws in the accent
-   * (its marks, a highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
-   * badges on it are drawn in its text colour where they would be in the accent, and so are a
-   * `Stat`'s delta, a rule, a `Callout`'s colours (with no tint), a timeline's or a process's
-   * marks (a process's numbers in its background), and the checks and crosses of `ul.pros` and
-   * `ul.cons`. What is raised on it (a card, a `StatCard`, a `Callout`, a table or a block with
-   * `.elevated`) lies on a sheet of the theme's background, in the theme's colours, and what is in
-   * it is drawn as on any slide; laid flat (`--ar-elevation: off`), in the section's. Its title is
-   * an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
+   * Its content centred both ways, on its own background (the accent by default) in its own text
+   * colour; its title larger; the deck's footer hidden. Its own text takes its text colour: its
+   * title, its subtitle, its footer, the `.kicker` in its header, the text straight on it, and a
+   * `.muted` line straight on it (in its header or its body, not in a block) that colour dimmed.
+   * It recolours nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table,
+   * an `Agenda`, a timeline…) is drawn exactly as on any slide, in the theme's palette and its
+   * muted colour (a kicker or a `.muted` line in a card too), and its soft fills are translucent, a
+   * tint of the section under them. A component in the accent on a section whose
+   * background is the accent is the deck's call: give the slide a background of its own (`bg`), or
+   * the component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a
+   * subtitle after it an `h2` or a plain `p`.
    *
    * Parameters (attributes):
    * - `bg`: the slide's background (default `--ar-accent`); the theme's default background
@@ -908,16 +917,17 @@ export interface LibraryLayouts {
     /**
      * A divider between the parts of a talk.
      *
-     * Its content centred both ways, on the accent; its title larger; the deck's footer hidden. Its
-     * title, its subtitle, its footer, a `.kicker`, an `Agenda` and what a table draws in the accent
-     * (its marks, a highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
-     * badges on it are drawn in its text colour where they would be in the accent, and so are a
-     * `Stat`'s delta, a rule, a `Callout`'s colours (with no tint), a timeline's or a process's
-     * marks (a process's numbers in its background), and the checks and crosses of `ul.pros` and
-     * `ul.cons`. What is raised on it (a card, a `StatCard`, a `Callout`, a table or a block with
-     * `.elevated`) lies on a sheet of the theme's background, in the theme's colours, and what is in
-     * it is drawn as on any slide; laid flat (`--ar-elevation: off`), in the section's. Its title is
-     * an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
+     * Its content centred both ways, on its own background (the accent by default) in its own text
+     * colour; its title larger; the deck's footer hidden. Its own text takes its text colour: its
+     * title, its subtitle, its footer, the `.kicker` in its header, the text straight on it, and a
+     * `.muted` line straight on it (in its header or its body, not in a block) that colour dimmed.
+     * It recolours nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table,
+     * an `Agenda`, a timeline…) is drawn exactly as on any slide, in the theme's palette and its
+     * muted colour (a kicker or a `.muted` line in a card too), and its soft fills are translucent, a
+     * tint of the section under them. A component in the accent on a section whose
+     * background is the accent is the deck's call: give the slide a background of its own (`bg`), or
+     * the component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a
+     * subtitle after it an `h2` or a plain `p`.
      *
      * Parameters (attributes):
      * - `bg`: the slide's background (default `--ar-accent`); the theme's default background

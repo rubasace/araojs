@@ -135,14 +135,14 @@ if (import.meta.env.DEV) watchEffect(() => {
      --ar-stat-label-color  the label's (currentColor)
      --ar-stat-delta-size   the delta's size, a ratio of the label's (1: the label's)
      --ar-stat-delta-place  where the delta is: below, top-end, bottom-end (below)
-     --ar-stat-good         a change for the better (--ar-success)
-     --ar-stat-bad          a change for the worse (--ar-danger)
-     --ar-stat-neutral      neither: flat, no trend, good="none" (--ar-muted)
+     --ar-stat-good         a change for the better (the success tone, --ar-success-color)
+     --ar-stat-bad          a change for the worse (the danger tone, --ar-danger-color)
+     --ar-stat-neutral      neither: flat, no trend, good="none" (the neutral tone,
+                            --ar-neutral-color)
      --ar-stat-rule-color   a rule's colour on it (--ar-accent)
      --ar-stat-card-pad     StatCard's padding (StatCard.vue), the card's --ar-card-pad (.75em)
-   The colours that are other tokens are read through a private --_ar-stat-… (tokens.css). On a
-   section, whose background is the accent, the section sets good, bad and the rule to its text
-   colour (layouts/section.css): the delta's sign and its mark still say which way it went.
+   The colours that are other tokens are read through a private --_ar-stat-… (tokens.css). It is
+   drawn the same on any slide: a section or an overlay sets none of them.
    The parts are divs, never a p or a heading: a layout's rule for the paragraphs of its blocks
    (grid's) does not reach them, and a Stat never names the slide (its first heading does).
    (0,2,0) under .ar-slide: a theme's or a deck's rule as specific, loaded after this file, wins.

@@ -483,9 +483,10 @@ watch([deck.theme, () => props.layout], readTokens, { flush: 'post' })
      --ar-table-stripe       the band of every other body row (default the text colour at 5 %)
      --ar-table-border       a line between body rows (default none)
      --ar-table-head-bg      the header cells' background (default none)
-     --ar-table-head-color   their text (default --ar-muted)
-     --ar-table-head-size, --ar-table-head-case, --ar-table-head-tracking
-                             their size, text-transform, letter-spacing (.72em, uppercase, .06em)
+     --ar-table-head-color   their text (default the label's colour, --ar-label-color)
+     --ar-table-head-size, --ar-table-head-case, --ar-table-head-tracking, --ar-table-head-weight
+                             their size, text-transform, letter-spacing and weight (a label's:
+                             --ar-label-size, -case, -tracking, -weight)
      --ar-table-head-rule    the line under the header and over a tfoot (default 2px, the
                              header's colour)
    The classes that vary it are utilities.css's (Tables): compact sets on the table what the
@@ -520,10 +521,10 @@ watch([deck.theme, () => props.layout], readTokens, { flush: 'post' })
 :where(.ar-slide thead th) {
   background: var(--ar-table-head-bg);
   color: var(--_ar-table-head-color);
-  font-size: var(--ar-table-head-size);
-  text-transform: var(--ar-table-head-case);
-  letter-spacing: var(--ar-table-head-tracking);
-  font-weight: 700;
+  font-size: var(--_ar-table-head-size);
+  text-transform: var(--_ar-table-head-case);
+  letter-spacing: var(--_ar-table-head-tracking);
+  font-weight: var(--_ar-table-head-weight);
   vertical-align: bottom;
   border-bottom: var(--_ar-table-head-rule);
 }

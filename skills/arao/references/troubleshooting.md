@@ -33,6 +33,18 @@ rename its selector to `base`. A plain `:root { --ar-… }` rule of the project'
 reaches a deck that wears meridian where meridian sets the token: write
 `:root, [data-theme] { … }`, or list `base`.
 
+A `Callout`'s types are GitHub's alerts now: `type="key"` is `type="important"`, and
+`type="danger"` is `type="caution"` (the old names warn and draw a note). A theme's
+`--ar-success`, `--ar-warning`, `--ar-danger` are `--ar-success-color`, `--ar-warning-color`,
+`--ar-danger-color`. A `Callout`'s colour tokens take `-color`, and the two renamed types their
+new names: `--ar-callout-note` is `--ar-callout-note-color`, `--ar-callout-tip` is
+`--ar-callout-tip-color`, `--ar-callout-warning` is `--ar-callout-warning-color`,
+`--ar-callout-key` is `--ar-callout-important-color` and `--ar-callout-danger` is
+`--ar-callout-caution-color` (`--ar-callout-key-color` and `--ar-callout-danger-color` do
+nothing). A `section` no longer recolours the cards, badges, Callouts, Stats, tables,
+timelines, pros and cons and agendas on it, nor a kicker or a `.muted` line in a card: they are
+drawn in the theme's palette and muted colour, as on any slide; it dims only its own text.
+
 `Slide` has one prop, `layout`. What a deck for araojs 0.4 or older wrote:
 - **A removed prop is silently an HTML attribute on the slide**, no warning: `title`, `align`,
   `footer`, `ratio`, `bg`, `bg-opacity`, `bg-position`, `bg-blur`, `bg-fit` do nothing (a
@@ -241,7 +253,7 @@ reaches a deck that wears meridian where meridian sets the token: write
 | `[arao] Stat "…": its delta "…" has no sign, and its trend is up …` (or `… says up and its trend down …`, `… says up and its trend flat …`) | `trend` given, and the delta does not say the same: its mark alone (decorative, no text) would show it, or contradict it | write the sign in `delta` (`+12 pts`, `−3`; none, or `±`, for `flat`), or drop `trend` (the sign is the trend) |
 | `[arao] Stat "…": trend="…" is none of up, down, flat, none` (or `good="…" is none of up, down, none`, `place="…" is none of below, top-end, bottom-end`) | a value the prop does not take | `trend`: `up`, `down`, `flat`, `none`; `good`: `up`, `down`, `none`; `place`: `below`, `top-end`, `bottom-end` |
 | `[arao] Stat "…": .card on a Stat …` (or `.elevated on a Stat raises nothing …`) | a box asked of a Stat, which draws none | `StatCard(…)` (a card with the Stat in it, raised as every card), or `.card` around the Stat |
-| `[arao] Callout type="…" is none of note, tip, key, warning, danger` | a type the component does not know (`info`, `caution`…): it draws a note | `note`, `tip`, `key`, `warning` or `danger` |
+| `[arao] Callout type="…" is none of note, tip, important, warning, caution` | a type the component does not know (`info`, or `key` and `danger`, the names of araojs 0.5 and older): it draws a note | `note`, `tip`, `important` (was `key`), `warning` or `caution` (was `danger`) |
 | `[arao] layout: …` | it fits, but wraps or misaligns: a title on 3+ lines, an element marked `data-ar-nowrap` on more lines, a line that fits by a few px (fragile), cards side by side that do not line up | fix the slide, or mark what is meant `data-ar-wrap-ok`: [verify.md](verify.md#layout-warnings) |
 | `[arao] Deck themes: no theme …` | theme name no source gives | fix the name or add its source |
 | `[arao] … duration …` | `Deck(duration)` not a length | `duration="30m"`, `"1h30"`, `"45:00"` |

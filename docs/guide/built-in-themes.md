@@ -143,6 +143,18 @@ code highlights included), at each slide's last step. The lowest ratio of each k
 | line numbers | **3.0** | 6.1 | 7.3 | 5.5 | 5.0 | 6.3 |
 | code window title | 8.3 | 10.8 | 10.4 | 7.9 | 7.5 | 7.9 |
 
+The palette's tones as text, on the theme's background (`--ar-bg`) and on their own tint (a soft
+badge, a `Callout`), the lower of the two, rounded down (a badge's words and a `Callout`'s title are large text at the default sizes, bold and 29 px or more):
+
+| | base | aurora | carbon | folio | meridian | terminal |
+|---|---|---|---|---|---|---|
+| neutral | 4.2 (large) | 7.9 | 6.6 | 5.0 | 4.8 | 7.2 |
+| accent | 3.2 (large) | 6.6 | 10.4 | 5.1 | 4.6 | 10.3 |
+| info | 5.4 | 8.1 | 7.3 | 5.6 | 4.7 | 8.5 |
+| success | 5.6 | 9.1 | 7.2 | 5.0 | 4.9 | 11.3 |
+| warning | 4.6 | 9.5 | 7.3 | 4.6 | 4.5 | 9.1 |
+| danger | 5.9 | 5.7 | 5.7 | 7.0 | 5.0 | 6.0 |
+
 `base` is the defaults as they have always been: its footer, where a code window's shadow
 reaches it, and its line numbers fall short of 4.5:1, and its blue titles and sections pass as large
 text only.

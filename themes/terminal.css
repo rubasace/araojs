@@ -26,6 +26,13 @@
                                         screen */
   --ar-list-gap: .3em;
 
+  /* the palette's status tones, against the green accent: success a lime, so that it never reads
+     as the accent; each at least 4.5:1 on the screen */
+  --ar-info-color: #6cc8ff;
+  --ar-success-color: #c6ef5a;
+  --ar-warning-color: #ffb84d;
+  --ar-danger-color: #ff6b6b;
+
   --ar-slide-bg-image: radial-gradient(70% 70% at 50% 45%, rgb(78 240 138 / .07), transparent 75%);
 
   --ar-table-head-color: var(--ar-accent);
@@ -39,7 +46,6 @@
   --ar-code-title: #8cb894;
   --ar-code-hl: #4ef08a;
   --ar-code-hl-bg: rgb(78 240 138 / .1);
-  --ar-code-radius: 0px;
   --ar-code-shadow: 0 0 0 2px rgb(78 240 138 / .45), 0 0 60px rgb(78 240 138 / .12);
   --ar-code-light-1: #2f5a3a;
   --ar-code-light-2: #2f5a3a;
@@ -47,9 +53,9 @@
 
   --ar-progress-height: 6px;
 }
-/* the section slides: a darker screen, its heading glowing in the accent. The section's own text
-   and background colours, not --ar-accent-fg (text on the accent): what is drawn in them there
-   (its muted text, a badge, a component in its colours) gets the screen's */
+/* the section slides: a darker screen, its heading glowing in the accent: the section's own text
+   and background colours, not the accent and --ar-accent-fg (text on the accent), so that what
+   is drawn on it, as on any slide, is on a screen too */
 [data-theme="terminal"] .layout-section {
   --ar-layout-section-bg: #060b07;
   --ar-layout-section-fg: var(--ar-accent);

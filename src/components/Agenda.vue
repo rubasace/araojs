@@ -147,7 +147,17 @@ onMounted(async () => {
      --ar-agenda-done-number-color: var(--ar-accent);
      --ar-agenda-current-color: currentColor;
      --ar-agenda-current-weight: 400;
-   A section (layouts/section.css) sets them for its slides: there the accent is the background.
+   It is drawn the same on any slide: a section sets none of them, so on a section whose
+   background is the accent its numbers and its current part (in the accent) do not show, nor
+   may its parts already given (in the theme's muted colour, --ar-muted, which a section leaves
+   as it is). Set
+   them for the section's slides then, in a theme or the project's CSS (its text colour, and its
+   parts already given that colour made lighter):
+     [data-theme] .layout-section {
+       --ar-agenda-number-color: currentColor; --ar-agenda-current-color: currentColor;
+       --ar-agenda-done-color: color-mix(in srgb, currentColor 80%, transparent);
+       --ar-agenda-done-number-color: currentColor;
+     }
    A hand-written ol.agenda shares the rows and the numbers (its items have no state, as an
    Agenda's with :highlight="false" have none). The rules
    are under .ar-slide, (0,2,1) for the list: a rule for every list of a slide (.ar-slide ol,

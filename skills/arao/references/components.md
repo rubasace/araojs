@@ -56,13 +56,10 @@ Where each is described in full (read those, not the library's source):
 - **Raised by default**: a `.card`, a `StatCard` (it is a card) and a `Callout` sit above the
   slide, a shadow under them, their colours and corners as they are. A table, or any other block,
   is flat unless `.elevated` (`table.elevated`, `div.elevated`: a shadow only, no edge, no
-  corners added; on a section or an overlay, on a sheet of the theme's background). On a card it
+  corners added). On a card it
   changes nothing, on a `Stat` it warns. `--ar-elevation: off` on a block around them (a row, a
   slide, a theme) lays flat what is inside it; in an element's own `style`
   (`.card(style="--ar-elevation: off")`) it lays that one flat. A `Snippet`'s window follows it too.
-- **On a section** (and over an overlay's picture), what is raised keeps the theme's colours and
-  draws what is in it as on any slide (a Stat's delta, a timeline, pros and cons, a `Callout`);
-  laid flat, it takes the section's text colour.
 - **Rules**: `.rule` (a bar on the side `--ar-rule-side` names, the left by default) or
   `.rule-top`, `.rule-right`, `.rule-bottom`, `.rule-left`, on a card, a `StatCard`, a `Stat` or a
   `Callout`. Drawn inside the box: it takes no room, the rounded corners stay. A `Callout` has none
@@ -78,8 +75,12 @@ Where each is described in full (read those, not the library's source):
   its own; what is in an option keeps its own look. The option to pick is said by what is in it:
   a `.card.accent` with `span.badge.accent.pin Recommended` on its edge, or a `span.badge.accent`
   over its name, in the talk's language.
-- **On a section or an overlay slide** what a component draws in the accent takes the slide's
-  text colour, and what is raised lies on a sheet of the theme's background: no class to add.
+- **The same on every slide.** A component is drawn in the theme's palette (six tones: `neutral`,
+  `accent`, `info`, `success`, `warning`, `danger`) on a section or an overlay too; its soft fills
+  are translucent, and its muted colour is the theme's. A section recolours only its own text (its
+  title, the kicker in its header, a `.muted` line straight on it): an accent badge or card on a
+  section whose background is the accent does not stand out, nor does a neutral badge in the
+  theme's grey read, so pick another tone there, or give the slide a `bg` of its own.
 - **They shrink with the slide.** Their sizes are in `em`: `Slide.fit`, `.scale-*` and `.text-sm`
   on them or around them size them whole.
 
@@ -97,7 +98,8 @@ say it instead: on a column's header cell (`thead th.num`, `th.text`) or its `co
 column (`th.num` for `120 ms`, `th.text` for ports, codes, years as labels); on a cell, that cell;
 on the table, `num` every column but the first, `text` none. On the table: `compact` (more rows),
 `elevated` (raised), `highlight-1` … `highlight-6` (a column). On a row or a cell: `highlight`,
-`accent`, `muted`; the marks `yes`, `no`, `partial`, drawn before the cell's words, which are
+`accent`, `muted`; the marks `yes`, `no`, `partial` (green, red, amber: the success, danger and
+warning tones), drawn before the cell's words, which are
 what is read (`td.yes Yes`; the mark alone: `td.yes: span.visually-hidden Yes`). Too many rows:
 `table.compact`, then `Slide.fit`, then two slides.
 
@@ -112,11 +114,12 @@ the default look. `.rule`, `.rule-top`…: a bar on a side.
 ### Badges
 
 `span.badge Beta`: in a heading, in text, in a cell, or straight in a card above its heading. Two
-choices, apart. Its tone, what it means: neutral by default, `.accent`, `.success`, `.warning`,
-`.danger`. Its style, how loud: soft by default (a tint), `.solid`, `.outlined`. `.dot` before
+choices, apart. Its tone, what it means: neutral by default, `.accent`, `.info`, `.success`,
+`.warning`, `.danger` (the theme's palette). Its style, how loud: soft by default (a tint), `.solid`, `.outlined`. `.dot` before
 the words for a status (`td: span.badge.success.dot Shipped`). `.pin` on a badge first in a card
 puts it on the card's top edge, out of its flow (it takes no room; `.pin-start`, `.pin-center`,
-`.pin-end`, `.pin-top`, `.pin-bottom` move it; it never wraps). One line, a word or two.
+`.pin-end`, `.pin-top`, `.pin-bottom` move it; it never wraps). One line, a word or two, small
+and bold, its words as written (`.upper` on it for capitals).
 
 ### Stat and StatCard
 
@@ -135,8 +138,9 @@ props and caption, a real `.card` (raised; its classes the card's: `StatCard.rul
 
 ### Callout
 
-`Callout(type="key" title="Takeaway") One starter, one way to ship.` Types: `note` (default),
-`tip`, `key`, `warning`, `danger` (its colour, its icon and the word a screen reader says). No
+`Callout(type="important" title="Takeaway") One starter, one way to ship.` Types, GitHub's
+alerts: `note` (default), `tip`, `important`, `warning`, `caution` (its colour, its icon and the
+word a screen reader says). `key` and `danger` are gone: `important` and `caution`. No
 title unless `title="…"`, in the deck's language. `icon="lucide:…"` another icon, `icon="none"`
 none. One look: a faint tint of its type's colour, no border, its icon centred beside the
 content, raised. A rule is opt-in: `Callout.rule-left`. One per slide, after the list it
@@ -168,7 +172,8 @@ a check / a cross before each item, in the status green and red; anywhere, not o
 ### Kicker
 
 `p.kicker.line Part 2 · Architecture` right before the slide's `h1`/`h2`: in the header, above the
-title, which still names the slide. Small tracked capitals in the accent, a short rule before
+title, which still names the slide. Small tracked capitals in the accent (in a section's or an
+overlay's header, the slide's text colour), a short rule before
 them (`.line`, the look to write). One line, its words in normal case (the capitals are its
 style). One kicker, and nothing else before the title (else it all becomes body:
 `template(#title)` for a richer header). Above an `h3` (a side, a card, a compare option) it looks

@@ -4,7 +4,11 @@
  * a side or in the centre (the bottom left by default), in the theme's text-on-a-picture colour
  * (`--ar-on-image`, white by default), over a scrim (`--ar-scrim`, black by default) that darkens
  * the picture from where the text is, which keeps them legible on any picture. The title is an
- * `h2`, the text a `p` (or an `h3` subtitle) after it.
+ * `h2`, the text a `p` (or an `h3` subtitle) after it. Its own text takes its text colour: its
+ * title, its text, its footer, the `.kicker` in its header, and a `.muted` line straight on it
+ * that colour dimmed; it recolours nothing else: a component over the picture (a card, a badge, a
+ * `Callout`, a list of pros…, a kicker or a `.muted` line in a card too) is drawn exactly as on
+ * any slide, in the theme's colours, its soft fills translucent over the picture.
  * @example
  * Slide(layout="overlay" position="top-right")
  *   Background(src="city.jpg")
@@ -30,9 +34,12 @@
    last in the background layer (Slide.vue's .ar-slide-bg, behind the content), over the
    Background and the theme's own background, darkest where the text is. The colour is the
    text's, its title's, its subtitle's and its footer's (--ar-title-color, --ar-subtitle-color and
-   --ar-footer-color, set for .layout-overlay in a theme, still win), and the muted text's a
-   lighter shade of it (--ar-muted); a kicker's is the text's too (--ar-kicker-color). No header
-   band: the title is part of the group. */
+   --ar-footer-color, set for .layout-overlay in a theme, still win), a .muted line's straight on
+   it a lighter shade of it (below), and the kicker's in its header the text's too
+   (--ar-kicker-color, set on the header alone). It sets no other token, --ar-muted included:
+   what is over the picture, a component, a kicker or a .muted line in a block, is drawn as on
+   any slide. No header band: the
+   title is part of the group. */
 :where(.layout-overlay) {
   --_ar-overlay-scrim: clamp(0, var(--ar-layout-overlay-scrim, .6), 1);
   --_ar-overlay-color: var(--ar-layout-overlay-color, var(--ar-on-image));
@@ -56,39 +63,13 @@
   --ar-title-color: currentColor;
   --ar-subtitle-color: color-mix(in srgb, currentColor 80%, transparent);
   --ar-footer-color: color-mix(in srgb, currentColor 80%, transparent);
-  --ar-muted: color-mix(in srgb, var(--_ar-overlay-color) 80%, transparent);
-  /* a ul.pros or a ul.cons on it (utilities.css): its green checks and red crosses, mixed with
-     the text colour, are lighter than the text and may not read over the picture where the text
-     does, so they are its text colour, the two shapes telling them apart (as on a section; a
-     theme still sets them for .layout-overlay) */
-  --ar-pros-color: currentColor;
-  --ar-cons-color: currentColor;
-  /* what is raised over the picture (a card, a Callout, a block with .elevated) keeps the theme's
-     colours (utilities.css, Elevation), on a sheet of the theme's background, where they are
-     legible */
-  --ar-elevated-surface: var(--_ar-theme-bg);
-  /* a kicker (utilities.css) in its text colour, as its title: the accent may be faint on the
-     picture */
-  --ar-kicker-color: currentColor;
+  /* its own muted text (a .muted line straight on it: below), its text colour dimmed */
+  --_ar-overlay-muted: color-mix(in srgb, var(--_ar-overlay-color) 80%, transparent);
   --ar-header-height: auto;
 }
-
-/* what is raised over the picture (a card, a Callout, an elevated table) lies on a sheet of the
-   theme's background in the theme's colours (utilities.css, Elevation), and what is in it is
-   drawn as on any slide: the pros' checks, the cons' crosses and a kicker set back as the theme
-   has them (--_ar-theme-*, tokens.css), and its sheet its own (what is raised inside it lies on
-   it, as on any slide). Laid flat (--ar-elevation: off), nothing is set back. As on a section
-   (section.css says how) */
-@container not style(--ar-elevation: off) {
-  :where(.layout-overlay) :where(.card, .ar-callout, .elevated:not(.ar-stat, .ar-snippet)):where(:not([style*="--ar-elevation: off"], [style*="--ar-elevation:off"])) {
-    --ar-pros-color: var(--_ar-theme-pros-color);
-    --ar-cons-color: var(--_ar-theme-cons-color);
-    --ar-kicker-color: var(--_ar-theme-kicker-color);
-  }
-  :where(.layout-overlay) :where(.card, .ar-callout, .elevated:not(.ar-stat, .ar-snippet)) > * {
-    --ar-elevated-surface: var(--_ar-theme-elevated-surface);
-  }
-}
+/* the kicker in its header (utilities.css) in its text colour, as its title: the accent may be
+   faint on the picture. On the header alone: one further in (a card's) is in the accent */
+:where(.layout-overlay > .ar-header) { --ar-kicker-color: currentColor; }
 
 /* The three places across are the columns that start at the lines left, center and right, each as
    wide as what is in it (none: no width), the two between them sharing what is left: a column at
@@ -183,6 +164,10 @@
 .layout-overlay > .ar-body { grid-row: 2 var(--_ar-overlay-y); }
 .layout-overlay > .ar-header > .ar-title { max-width: 18em; }
 .layout-overlay > .ar-body > p { max-width: 36em; }
+/* its own muted text: a .muted line straight in its header, its body or a zone, its text colour
+   dimmed (over .muted's own, --ar-muted: utilities.css); one in a block or a component keeps the
+   theme's, as on any slide */
+.layout-overlay > :is(.ar-header, .ar-body, .ar-zone) > .muted { color: var(--_ar-overlay-muted) !important; }
 /* the scrim, over the picture and under the text: above every Background (each stacked by a
    z-index of its order among them, Background.vue) */
 .layout-overlay > .ar-slide-bg::after {

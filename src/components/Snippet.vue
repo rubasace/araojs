@@ -248,7 +248,7 @@ const vars = computed(() => {
   --sn-fg: var(--ar-code-fg);
   --sn-muted: var(--ar-code-muted);
   --sn-hl: var(--_ar-code-hl);
-  --sn-radius: var(--ar-code-radius);
+  --sn-radius: var(--_ar-code-radius);
   --sn-size-std: var(--sn-size, var(--ar-code-size));
   /* window box: fixed shape, as large as fits (cq units resolve against this element: they are
      substituted where used, in its children) */

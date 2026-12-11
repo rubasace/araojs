@@ -29,10 +29,10 @@ Deck
   Slide
     h2 Callouts
     Callout(type="tip" title="Tip") Run it with java Hello.java.
-    Callout.rule(type="key" icon="lucide:flag" v-step="2")
+    Callout.rule(type="important" icon="lucide:flag" v-step="2")
       ul
         li One starter
-  <!-- @vue-expect-error type is note, tip, key, warning or danger -->
+  <!-- @vue-expect-error type is note, tip, important, warning or caution -->
   Callout(type="info")
   Slide(layout="callout" size="80px")
     blockquote Make it work.
