@@ -56,7 +56,7 @@ Deck
 
   Slide(layout="grid" cards="color-mix(in srgb, var(--ar-fg) 7%, var(--ar-bg))")
     h2 What it brings
-    .card(v-for="c in cards" :key="c")
+    Card.tile(v-for="c in cards" :key="c")
       span {{ c }}
 
   Slide(layout="split")
@@ -98,9 +98,8 @@ const cards = ['Logging', 'Metrics', 'Tracing', 'Clients', 'Errors', 'Security']
 </script>
 
 <style scoped>
-/* a block of the grid as a tile: tall, its word in the middle, an accent edge (the layout gives it
-   its padding, its background, cards, and its radius) */
-.card {
+/* a block of the grid as a tile, on a Card: tall, its word in the middle */
+.tile {
   min-height: 330px; justify-content: center;
   border-left: 8px solid var(--ar-accent);
   font-size: 40px;
