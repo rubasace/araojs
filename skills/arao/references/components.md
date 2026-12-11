@@ -1,9 +1,9 @@
 # Visual components
 
 The library's visual components are one system: each does one job, has one look (the theme's),
-and holds the others without drawing over them. Write the HTML and the classes below; never CSS
-on them, never a look of your own. A different look is a theme's tokens
-([theme-authoring.md](theme-authoring.md)), not a class.
+and holds the others without drawing over them. Write the HTML and the classes below, and no CSS
+of your own in the deck to restyle them. A different look is a theme's
+([theme-authoring.md](theme-authoring.md)): its tokens, not a class.
 
 Where each is described in full (read those, not the library's source):
 `npx arao layouts` (every class, each described), `docs/reference/components.md` (`Stat`,
@@ -57,7 +57,7 @@ Where each is described in full (read those, not the library's source):
   warns. `--ar-elevation: off` on a block around them (a row, a slide, a theme) lays flat what is
   inside it; it is read on the parent, so on a card it lays flat what is in the card, not the card.
 - **Rules**: `.rule` (a bar on the side `--ar-rule-side` names, the left by default) or
-  `.rule-top` / `-right` / `-bottom` / `-left`, on a card, a `StatCard`, a `Stat` or a
+  `.rule-top`, `.rule-right`, `.rule-bottom`, `.rule-left`, on a card, a `StatCard`, a `Stat` or a
   `Callout`. Drawn inside the box: it takes no room, the rounded corners stay. A `Callout` has none
   unless you add it.
 - **Corners** come from the theme's `--ar-radius` and its steps (`-sm`, `-md`, `-lg`, `-pill`);
@@ -111,9 +111,9 @@ puts it on the card's top edge, out of its flow (it takes no room; `.pin-start`,
 big, the label under it, the delta under the label as a pill at the label's size, the text after
 it a caption (its source). Props: `value` (required), `unit`, `label`, `delta` (write its sign:
 it is the trend), `trend` (`up`, `down`, `flat`, `none`: only to say what the sign does not),
-`good` (`up` by default; `down` where lower is better, `none` for neither), `place` (`below` by
-default, `top-end`, `bottom-end`: one Stat's delta; for all of them,
-`--ar-stat-delta-place` on the slide or the columns). Larger delta: `--ar-stat-delta-size: 1.2`
+`good` (`up` by default; `down` where lower is better, `none` for neither), `place` (`below`,
+`top-end`, `bottom-end`: one Stat's delta; it sets `--ar-stat-delta-place` on it, and without it
+the Stat follows that token, `below` unless the theme, the slide or the columns set another). Larger delta: `--ar-stat-delta-size: 1.2`
 (a ratio of the label). Two to four in `.cols` / `.cols-3` share their rows (figures, labels,
 deltas, captions level); four cards: `.cols-4.text-sm`; one alone: `Slide.center`, `.text-lg`,
 `style="--ar-stat-size: 4.4em"`. A `Stat` never draws a box: on a card it is a `StatCard`, same
@@ -145,8 +145,8 @@ the next block in a `.stack`.
 
 `Slide(layout="compare")`: each child of the body an option (2 to 4), its first `h3` (after a
 badge or a kicker) its name. Default: plain columns, a faint line between them, content centred.
-Its parameters (attributes): `marker="'vs'"` or `'→'` (a CSS string, quotes written; an arrow for a
-before and an after), `look="panels"` (a faint surface per option), `align="start"` (lists and
+Its parameters (attributes): `marker="'vs'"` or `marker="'→'"` (a CSS string, quotes written; the
+arrow for a before and an after), `look="panels"` (a faint surface per option), `align="start"` (lists and
 tables), `columns`, `gap` (a length), `divider` (`none`), `accent`, `accent-fg`, `backdrop` (the
 marker's disc, its sign, its ring); `npx arao layouts` describes each. An option that is itself
 a rule (`StatCard.rule-top`) has no marker before it: wrap it in a `div`. `ul.pros` / `ul.cons`:

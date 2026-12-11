@@ -30,7 +30,7 @@ changes: the same deck wears any theme.
 4. **The fonts**: `--ar-font-heading`, `--ar-font-sans`, `--ar-font-mono` (the build fetches them:
    [Fonts](themes.md#fonts)).
 5. **Corners and depth**: `--ar-radius`, then `--ar-elevated-shadow`.
-6. **The code window**, if the page is dark: its defaults are light (`--ar-code-*`).
+6. **The code window**, if the page is dark: its defaults are a light window (`--ar-code-*`).
 7. **The status colours and what is drawn in the accent** where your colours call for it:
    `--ar-success`, `--ar-warning`, `--ar-danger`, then a component's own token where one needs
    another colour.
@@ -105,14 +105,16 @@ pulled in by, so it falls under the element and a column that clips its sides cu
 with `--ar-code-shadow-room` as wide as it reaches sideways.
 
 **Backgrounds and textures.** `--ar-slide-bg-image` (a gradient, or `url(…)` relative to the theme
-file) over every slide, or over one layout's (`[data-theme="acme"] .layout-cover { … }`, as
+file) over every slide but one with a `Background` of its own, or over one layout's (`[data-theme="acme"] .layout-cover { … }`, as
 `meridian`'s and `aurora`'s covers and sections); `--ar-process-chevron-shade`, the gradient over a
 process's arrows (`none`: flat ones).
 
 **The code window.** `--ar-code-theme` (a Shiki theme), `--ar-code-bg`, `--ar-code-bar`,
 `--ar-code-fg`, `--ar-code-muted`, `--ar-code-title`, `--ar-code-hl` and `--ar-code-hl-bg` (the
-highlight: keep every colour of the code theme legible on it), `--ar-code-light-1` / `-2` / `-3`. A
-dark theme sets them all: the defaults are a light window.
+highlight: keep every colour of the code theme legible on it), `--ar-code-light-1` / `-2` / `-3`. The
+defaults are a light window: a dark theme sets the theme, the window's colours and its title's;
+the highlight follows the accent (`--ar-code-hl`, and `--ar-code-hl-bg` from it) unless the code
+theme's colours need another.
 
 **Tables.** `--ar-table-head-bg`, `--ar-table-head-color`, `--ar-table-stripe` (the bands),
 `--ar-table-head-case` with `--ar-table-head-tracking` (a header without capitals: `none` and `0`),
@@ -172,7 +174,10 @@ and for marks and icons.
 
 **A theme changes how things look, never where they go or how much room they take.** The test for
 any token: *could changing it make a slide that fits overflow, or a line that fits wrap?* If so, it
-is not the theme's: a slide written and checked in one theme must fit in every other.
+is not the theme's. The one exception is the type itself (its families and its scale) and the
+safe margins, which every theme has to choose and which do change the room: those it sets with
+care, and checks on every deck it is for (below), since a slide that fits in one theme is not
+sure to fit in another.
 
 A theme may set:
 
@@ -185,8 +190,8 @@ A theme may set:
 - **corners**: `--ar-radius` and its steps;
 - **depth**: the shadows, `--ar-elevation`;
 - **textures and gradients**: `--ar-slide-bg-image`, `--ar-process-chevron-shade`;
-- **small spacing in `em`**, within what the built-in themes do: `--ar-list-gap` (they set `.2em`
-  to `.3em`), `--ar-process-chevron-gap`;
+- **small spacing in `em`**, within what the built-in themes do: `--ar-list-gap` (`0` in `base`,
+  `.2em` to `.3em` in the others), `--ar-process-chevron-gap`;
 - **a closed set of fixed places**: where something goes, when every place is a slot the
   component already reserves, the same room in each: a `Stat`'s delta (`--ar-stat-delta-place`:
   `below`, `top-end`, `bottom-end`, each a row of its own), the side of a plain `.rule`
@@ -202,8 +207,10 @@ A theme does not set:
 - **which variant a component has**: a theme does not make cards outlined by default, badges
   solid, or a process another shape; there is one look per component, and the classes a deck
   writes (`.outlined`, `.solid`) are the deck's;
-- **anything by CSS other than tokens**: a theme that styles `.card` or `.ar-stat-value` itself
-  breaks with the next version of the engine, and may break the rule above without knowing it.
+- **what tokens do not reach, past the same limit**: a theme's CSS may style a component's own
+  parts where no token covers it (a `Stat`'s and a `Callout`'s parts are classes for that,
+  `ar-stat-value`, `ar-callout-title`…), for its colour, type or depth only, never its size,
+  place or room. Tokens first: they are what every component and every deck reads.
 
 ## Check a theme
 

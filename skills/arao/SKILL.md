@@ -201,7 +201,7 @@ Don't:
 ## Visual components
 
 One system: each does one job, has one look (the theme's), and holds the others without drawing
-over them. No CSS on them and no look of your own: another look is a theme
+over them. No CSS of your own in the deck to restyle them: another look is a theme
 ([theme-authoring.md](references/theme-authoring.md)). Syntax, defaults and when to use which:
 [references/components.md](references/components.md); whole slides: [recipes.md](references/recipes.md).
 
@@ -210,7 +210,7 @@ over them. No CSS on them and no look of your own: another look is a theme
 | figures across rows and columns | `table` (plain HTML; on it `.compact`, `.elevated`, `.num`, `.highlight-3`; cells `td.yes Yes`) |
 | a few blocks of words: plans, features, people | `.card` in `.cols-3` (`.outlined`, `.accent` for the pick, `.rule`) |
 | one to four key figures | `Stat(value="120" unit="ms" label="p95" delta="−42 ms" good="down")` in `.cols-3`; on a card `StatCard` |
-| options to choose between; a before and an after | `Slide(layout="compare" marker="'vs'")`, an option per child (`'→'` for before and after) |
+| options to choose between; a before and an after | `Slide(layout="compare" marker="'vs'")`, an option per child (`marker="'→'"` for before and after) |
 | milestones; the steps of a method | `ol.timeline` (`.horizontal`); `ol.process` (chevrons); `li.current` |
 | the one message the slide lands | `Callout(type="key" title="Takeaway")`: `note`, `tip`, `key`, `warning`, `danger` |
 | for and against | `ul.pros`, `ul.cons` |

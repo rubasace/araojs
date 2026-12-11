@@ -27,8 +27,9 @@ start from one, copy it into `src/themes/` under another name.
 5. Depth: `--ar-elevated-shadow` (cards, `StatCard`s, `Callout`s, `table.elevated`: one shadow),
    `--ar-elevation: off` for a flat look, `--ar-badge-pin-shadow`; code: `--ar-code-shadow` with
    `--ar-code-shadow-room` as wide as it reaches sideways.
-6. A dark page: every `--ar-code-*` colour too (`--ar-code-theme`, a Shiki theme; `-bg`, `-bar`,
-   `-fg`, `-muted`, `-title`, `-hl`, `-hl-bg`): the defaults are a light window.
+6. A dark page: the code window too (`--ar-code-theme`, a Shiki theme; `--ar-code-bg`, `-bar`,
+   `-fg`, `-muted`, `-title`): the defaults are a light window. The highlight follows the accent
+   (`--ar-code-hl`, `-hl-bg` from it) unless the code theme's colours need another.
 7. Status colours `--ar-success`, `--ar-warning`, `--ar-danger` (badge tones, Stat deltas, Callout
    types, pros and cons). Keep the default's form, a hue mixed with the text colour,
    `color-mix(in oklab, #1f7a4d 68%, currentColor)`, so it reads on light, dark and section slides.
@@ -68,19 +69,22 @@ start from one, copy it into `src/themes/` under another name.
 
 **A theme changes how things look, never where they go or how much room they take.** Test for any
 token: *could changing it make a slide that fits overflow, or a line that fits wrap?* Then it is
-not the theme's.
+not the theme's, but for the type (families, scale) and the safe margins, which every theme
+chooses: set them with care and check every deck the theme is for.
 
 - Allowed: colour; typography with care (families, case, tracking; `--ar-text-base` and
-  `--ar-title` change the room every slide has: the built-ins keep 34 to 42 px and 88 to 104 px);
+  `--ar-title` and the margins `--ar-pad-x` / `-y` change the room every slide has: the
+  built-ins keep 34 to 42 px and 88 to 104 px);
   radius; depth (shadows, `--ar-elevation`); textures and gradients (`--ar-slide-bg-image`,
-  `--ar-process-chevron-shade`); small `em` spacing within what the built-ins do (`--ar-list-gap`,
+  `--ar-process-chevron-shade`); small `em` spacing within what the built-ins do (`--ar-list-gap` `0` to `.3em`,
   `--ar-process-chevron-gap`); closed sets of fixed slots, each reserving the same room:
   `--ar-stat-delta-place` (`below`, `top-end`, `bottom-end`), `--ar-rule-side`,
   `--ar-badge-pin-x` / `-y`.
 - Not allowed: composition (compare's `look` and `align`, grid's `columns`, `rows`, `align`, the
   columns of `split` and the image layouts, overlay's `position`: the deck's, per slide); which
   variant a component has (one look each: no outlined-by-default cards, no solid-by-default
-  badges); CSS other than tokens (`.card { … }` in a theme).
+  badges); CSS that changes a component's size, place or room (a part's class, `ar-stat-value`,
+  `ar-callout-title`, may be styled where no token reaches, for colour, type or depth only).
 
 ## Check it
 
