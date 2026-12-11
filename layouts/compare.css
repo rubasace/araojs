@@ -293,20 +293,24 @@
    that is an option itself is a grid again (the option rule above makes options flex columns,
    which would put its delta before its label: the DOM order). An option collapsed until a later
    step does not turn the rows on */
-.layout-compare > .ar-body:has(> .ar-stat:not([hidden], .ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > .ar-stat:only-child, > :not([hidden], .ar-step-collapsed) > :only-child > .ar-stat:only-child) {
+.layout-compare > .ar-body:has(> .ar-stat:not([hidden], .ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > :only-child:not(.ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed)) {
   flex: 0 1 auto;
   grid-auto-rows: auto auto auto 1fr; row-gap: 0;
 }
 @container style(--ar-body-align: center) {
-  .layout-compare > .ar-body:has(> .ar-stat:not([hidden], .ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > .ar-stat:only-child, > :not([hidden], .ar-step-collapsed) > :only-child > .ar-stat:only-child) { margin-block: auto; }
+  .layout-compare > .ar-body:has(> .ar-stat:not([hidden], .ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > :only-child:not(.ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed)) { margin-block: auto; }
 }
+/* the same from the classes that set it (Slide.middle, .center, .bottom: utilities.css), for a
+   browser without style queries */
+.layout-compare:is(.middle, .center) > .ar-body:has(> .ar-stat:not([hidden], .ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > :only-child:not(.ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed)) { margin-block: auto; }
+.layout-compare.bottom > .ar-body:has(> .ar-stat:not([hidden], .ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > :only-child:not(.ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed)) { margin-top: auto; }
 @container style(--ar-body-align: end) {
-  .layout-compare > .ar-body:has(> .ar-stat:not([hidden], .ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > .ar-stat:only-child, > :not([hidden], .ar-step-collapsed) > :only-child > .ar-stat:only-child) { margin-top: auto; }
+  .layout-compare > .ar-body:has(> .ar-stat:not([hidden], .ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > :only-child:not(.ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed)) { margin-top: auto; }
 }
-.layout-compare > .ar-body:has(> .ar-stat:not([hidden], .ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > .ar-stat:only-child, > :not([hidden], .ar-step-collapsed) > :only-child > .ar-stat:only-child) > :not([hidden]) {
+.layout-compare > .ar-body:has(> .ar-stat:not([hidden], .ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed), > :not([hidden], .ar-step-collapsed) > :only-child:not(.ar-step-collapsed) > .ar-stat:only-child:not(.ar-step-collapsed)) > :not([hidden]) {
   grid-row: span 4;
 }
-.layout-compare > .ar-body > .ar-stat:not([hidden]),
+.layout-compare > .ar-body > .ar-stat:not([hidden], .ar-step-collapsed),
 .layout-compare > .ar-body > :not([hidden]):has(> .ar-stat:only-child, > :only-child > .ar-stat:only-child),
 .layout-compare > .ar-body > :not([hidden]) > :only-child:has(> .ar-stat:only-child) {
   display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 4; row-gap: 0;
