@@ -3396,6 +3396,10 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       const list = await context.newPage()
       for (const how of ['opened', 'reloaded']) {
         await (how === 'opened' ? list.goto(base) : list.reload())
+        // a cover is drawn once its card comes near the screen (DeckCover), and stays: every card
+        // scrolled to, the list being taller than the window
+        await list.locator('.ar-decks-card').nth(decks.length - 1).waitFor({ state: 'attached', timeout: 30_000 }).catch(() => {})
+        for (const card of await list.locator('.ar-decks-card').all()) await card.scrollIntoViewIfNeeded()
         const drawn = await list.waitForFunction((n) => {
           const cards = [...document.querySelectorAll('.ar-decks-card')]
           return cards.length === n && cards.every((c) => c.querySelector('.ar-thumb .ar-slide'))
