@@ -130,7 +130,7 @@
   --ar-body-align: start;            /* the body's place, top to bottom: start | center | end (a
                                         slide's align prop sets it on one slide: Slide.vue) */
   --ar-header-height: auto;          /* a length: the header is a band that tall (read by script too) */
-  --ar-title-align: match-parent;    /* the slide title and subtitle: start | center | end */
+  --ar-title-align: match-parent;    /* the slide title and subtitle: start | center | end (a slide's align sets it on that slide) */
   /* --ar-title-size, --ar-title-color, --ar-title-gap: below (their defaults are other tokens) */
   --ar-subtitle-gap: .2em;           /* above the subtitle, under the title (em: its own size) */
   /* --ar-subtitle-size, --ar-subtitle-color: below */

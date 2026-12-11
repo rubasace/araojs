@@ -166,7 +166,7 @@ text colour; on a `full` slide the title is read, not drawn.
 |---|---|---|
 | `--ar-title-size` | 0.6x `--ar-title` | the title's font size, whatever its tag |
 | `--ar-title-color` | `--ar-accent` | the title's colour |
-| `--ar-title-align` | `match-parent` (as the slide's text) | `start`, `center`, `end`: the title's and its subtitle's |
+| `--ar-title-align` | `match-parent` (as the slide's text) | `start`, `center`, `end`: the title's and its subtitle's, on the slides that give no `align` (a slide's `align` sets it on that slide) |
 | `--ar-title-gap` | 0.6x the title's size | space under the header (the title and its subtitle), before the body; a length (em there is the slide's text size) |
 | `--ar-subtitle-size` | 0.45x `--ar-title` | the subtitle's font size |
 | `--ar-subtitle-color` | `--ar-muted` (on a section: its text colour) | the subtitle's colour |

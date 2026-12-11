@@ -757,8 +757,8 @@ Deck
   style.
 - Its size is in `em`, of the text around it (`.72em`: the slide's text in the header), so it
   shrinks with the body under `Slide(fit)` and the scales, and stays whole in the header.
-- In the header, its words are aligned as the title's: as the slide's text, or where a theme's
-  `--ar-title-align` puts the titles.
+- In the header, its words are aligned as the title's: where the slide's `align` puts them, else
+  where a theme's `--ar-title-align` puts the titles, else as the slide's text.
 - Its look is `!important`, as the other marks', but weighs less than them: `p.kicker.muted`,
   `.accent` and `.text-*` on it win, and its line follows its text's colour, its pill too
   (`p.kicker.muted` is muted, rule and all). A theme changes it through its tokens

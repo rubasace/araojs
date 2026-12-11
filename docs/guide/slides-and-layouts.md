@@ -350,8 +350,8 @@ Slide
   than a kicker and a heading is a `#title` slot.
 - It counts in the header's height: the title is that much lower, and the body that much shorter,
   on a slide with one; a header band (`--ar-header-height`) centres the kicker and the title in
-  it together. Its words are aligned as the title's: as the slide's text (the slide's `align`
-  across), or where a theme's `--ar-title-align` puts the titles.
+  it together. Its words are aligned as the title's: where the slide's `align` puts them across,
+  else where a theme's `--ar-title-align` puts the titles, else as the slide's text.
 - Its look: a short rule before words that are a label (small, bold, spaced out, in
   capitals: [Labels](../reference/theme-tokens.md#labels)), in the accent; in the header of a
   `section`, in the slide's text colour, as the title (in a card on one, in the accent).
@@ -389,8 +389,8 @@ whatever the theme and the layout say, at one of nine points, the same words as 
 - Top to bottom, the body moves in the space under the header (the header stays at the top);
   on a `cover` and a `section`, which place their header and body as one group, the group moves;
   in `split`, each side's content; in `grid`, its rows.
-- Across, the slide's text is aligned, its title's too (unless the theme aligns titles itself,
-  `--ar-title-align`), and so is a kicker. A block keeps its width, its text aligned; a `Stat`, a
+- Across, the slide's text is aligned, its title's too (over a theme's `--ar-title-align`,
+  which aligns the titles of the slides that give no `align`), and so is a kicker. A block keeps its width, its text aligned; a `Stat`, a
   `StatCard`, a `Callout` and a vertical `Timeline` straight in the body sit in the middle (or at
   the end), as wide as their content. A `cover` or a `section` moves its group, a `grid` its
   rows.

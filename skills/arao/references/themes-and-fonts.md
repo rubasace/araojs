@@ -60,8 +60,9 @@ A theme is a `[data-theme="<name>"] { --ar-…: …; }` block in a CSS file of `
   light page, Gelasio, a blue accent), list `base`: `Deck(:themes="['base']")`. No built-in
   theme is named `default` (that look's name in araojs 0.5 and older): unless a project theme
   takes the name, `'default'` in a list, or `?theme=default`, warns and is no theme.
-- Title colour, size and gap, list spacing, table look, footer position: tokens
-  (`--ar-title-*`, `--ar-list-gap`, `--ar-table-*`, `--ar-footer-*`), set in the theme.
+- Title colour, size, alignment and gap, list spacing, table look, footer position: tokens
+  (`--ar-title-*`, `--ar-list-gap`, `--ar-table-*`, `--ar-footer-*`), set in the theme. A slide's
+  `align` wins over `--ar-title-align` on that slide.
 - Where the body sits on every slide: `--ar-body-align` (`start`, the default: right under the
   title; `center`; `end`). A slide's `align` wins over it.
 - Each layout has tokens of its own, `--ar-layout-<name>-<thing>`, each described by

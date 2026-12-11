@@ -71,9 +71,10 @@
      the top, centred across, start the middle, at the start. Top to bottom it sets
      --ar-body-align (the body under the header; in cover and section, which place their header
      and body as one group, the group; in split, each side's content). Across it aligns the
-     slide's text, its title's too (unless the theme aligns titles itself, --ar-title-align), and
-     moves what a layout places as one group (cover, section) or in rows (grid); a block keeps its
-     width, its text aligned, as a centred block's. The section carries it as data-ar-align-y
+     slide's text and its title's (--ar-title-align on the slide: it wins over a theme's, which
+     aligns the titles of the slides that give no align), and moves what a layout places as one
+     group (cover, section) or in rows (grid); a block keeps its width, its text aligned, as a
+     centred block's. The section carries it as data-ar-align-y
      (start, center, end) and data-ar-align-x (the same), what the CSS below and the layouts read;
      without the prop, neither: the layout's and the theme's own placement.
        Slide(align="center")
@@ -584,17 +585,19 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
 /* The align prop (the header above: Align), as the section carries it, its two axes apart:
    data-ar-align-y top to bottom, data-ar-align-x across, each start, center or end. Top to bottom,
    --ar-body-align, which the body reads (above) and the layouts that place their content
-   otherwise (cover, section, split, grid). Across, the slide's text (its title's, whose
-   --ar-title-align is, by default, as the slide's text), and --_ar-align-x for the layouts that
-   place a group or rows across (cover, section, grid: align-items, justify-content). A block
-   keeps its width. One class and an attribute: over a layout's own placement (.layout-section,
-   :where(.layout-grid)), and under a theme's rule written for these attributes. */
+   otherwise (cover, section, split, grid). Across, the slide's text and its title's (and the
+   subtitle's and kicker's): --ar-title-align is set on the slide, so what the author wrote on it
+   wins over a theme's --ar-title-align, set on the deck (a theme aligns the titles of the slides
+   that give no align); and --_ar-align-x for the layouts that place a group or rows across
+   (cover, section, grid: align-items, justify-content). A block keeps its width. One class and an
+   attribute: over a layout's own placement (.layout-section, :where(.layout-grid)), and under a
+   theme's rule written for these attributes. */
 .ar-slide[data-ar-align-y="start"] { --ar-body-align: start; }
 .ar-slide[data-ar-align-y="center"] { --ar-body-align: center; }
 .ar-slide[data-ar-align-y="end"] { --ar-body-align: end; }
-.ar-slide[data-ar-align-x="start"] { --_ar-align-x: start; text-align: start; }
-.ar-slide[data-ar-align-x="center"] { --_ar-align-x: center; text-align: center; }
-.ar-slide[data-ar-align-x="end"] { --_ar-align-x: end; text-align: end; }
+.ar-slide[data-ar-align-x="start"] { --_ar-align-x: start; text-align: start; --ar-title-align: start; }
+.ar-slide[data-ar-align-x="center"] { --_ar-align-x: center; text-align: center; --ar-title-align: center; }
+.ar-slide[data-ar-align-x="end"] { --_ar-align-x: end; text-align: end; --ar-title-align: end; }
 
 /* A zone, one per named slot (template(#image) → .ar-zone-image): a column, placed by the
    layout's CSS (a slide whose layout places none shows them below the body). It keeps its width:
@@ -641,7 +644,8 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
    a section, h3 a subtitle or a heading inside); the headings of the body keep the rules above.
      --ar-title-size       its font size (default 0.6x --ar-title)
      --ar-title-color      its colour (default --ar-accent)
-     --ar-title-align      start | center | end, the subtitle's too (default: as the slide's text)
+     --ar-title-align      start | center | end, the subtitle's too (default: as the slide's text;
+                           a slide's align sets it on that slide, over a theme's)
      --ar-title-gap        the space under the header, before the body (default 0.6x the title's
                            size; em there is the slide's text size)
      --ar-subtitle-size    the subtitle's font size (default 0.45x --ar-title)
