@@ -46,7 +46,7 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "vue-tsc --noEmit",
-    "test": "node scripts/layout-literals-test.mjs",
+    "test": "node scripts/layout-literals-test.mjs && node scripts/core-test.mjs",
     "build": "npm test && node scripts/layout-types.mjs && vue-tsc --noEmit && vite build && vue-tsc -p tsconfig.build.json && node scripts/bundle-types.mjs",
     "prepack": "npm run build",
     "smoke": "node scripts/smoke.mjs",

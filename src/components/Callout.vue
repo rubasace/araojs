@@ -32,7 +32,7 @@
      It has one look: a faint tint of its colour, raised above the slide as a card is (a sheet and a
      shadow: utilities.css, Elevation; --ar-elevation: off on a block around it lays it flat). A
      rule is opt-in, the shared modifier (utilities.css, Rules): rule-left (or rule, or another
-     side), a bar in its colour, inside its rounded corners. Its icon is centred beside its
+     side), a bar in its colour (in --ar-rule-color where that is set), inside its rounded corners. Its icon is centred beside its
      content, or on its first line (--ar-callout-icon-align: start). In development it warns about
      a type it does not know (and draws a note), once per page. -->
 <template>
@@ -129,15 +129,17 @@ if (import.meta.env.DEV) watchEffect(() => {
      --ar-callout-icon-align    its icon in the middle of its content (center, the default) or on
                                 its first line (start)
    A type's colour is its icon, its title, its tint (that colour over transparent, so it reads on
-   any background) and a rule on it; its text keeps the text colour around it. The colours that
+   any background) and a rule on it (--ar-rule-color, where it is set, wins there); its text
+   keeps the text colour around it. The colours that
    are other tokens are read through a private --_ar-callout-… (tokens.css), and the type's own
    through --_ar-callout, set on the box. A colour mixed with currentColor is worked out where it
    is drawn: dark on a light slide, light on a dark one. On a section, whose background is the
    accent, the section sets every type's colour to its text colour, and its tint to none: any
    tint of that colour over the accent would bring its text closer to its background
-   (layouts/section.css). Raised, it lies there on a sheet of the theme's background, in the
-   theme's text colour; laid flat (--ar-elevation: off), its icon and its text are what show it.
-   Its icon and its type's word still say which it is.
+   (layouts/section.css). That is for one laid flat there (--ar-elevation: off), whose icon and
+   text are then what show it, its icon and its type's word still saying which it is. Raised (the
+   default) it lies on a sheet of the theme's background, and the section sets its colours back
+   inside it: drawn as on any slide, its type's colour and its tint.
    (0,2,0) under .ar-slide: a theme's or a deck's rule as specific, loaded after this file, wins,
    but not over its surface (padding, border, corners, fill, shadow), which is the look and
    !important: a theme or a deck changes that through the tokens (or with an !important rule of
@@ -167,7 +169,7 @@ if (import.meta.env.DEV) watchEffect(() => {
 .ar-slide .ar-callout {
   --_ar-callout-corner: min(var(--_ar-callout-radius), var(--_ar-radius-in, var(--_ar-callout-radius)));
   --_ar-callout-tinted: color-mix(in srgb, var(--_ar-callout) var(--ar-callout-tint), transparent);
-  --_ar-rule: var(--_ar-callout);
+  --_ar-rule: var(--ar-rule-color, var(--_ar-callout));
   --_ar-rule-edge: 0px;
   --_ar-rule-radius: var(--_ar-callout-corner);
   --_ar-rule-from: var(--ar-callout-pad); --_ar-rule-start: calc(var(--ar-callout-pad) + .25em);

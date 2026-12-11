@@ -54,14 +54,20 @@ Where each is described in full (read those, not the library's source):
 - **One look each, from the theme.** No class or prop picks another look but those listed below.
   A deck that wants another look for one talk wants a theme.
 - **Raised by default**: a `.card`, a `StatCard` (it is a card) and a `Callout` sit above the
-  slide, a shadow under them, their colours and corners as they are. A table is flat unless
-  `table.elevated`. `.elevated` is for a table only: on a card it changes nothing, on a `Stat` it
-  warns. `--ar-elevation: off` on a block around them (a row, a slide, a theme) lays flat what is
-  inside it; it is read on the parent, so on a card it lays flat what is in the card, not the card.
+  slide, a shadow under them, their colours and corners as they are. A table, or any other block,
+  is flat unless `.elevated` (`table.elevated`, `div.elevated`: a shadow only, no edge, no
+  corners added; on a section or an overlay, on a sheet of the theme's background). On a card it
+  changes nothing, on a `Stat` it warns. `--ar-elevation: off` on a block around them (a row, a
+  slide, a theme) lays flat what is inside it; in an element's own `style`
+  (`.card(style="--ar-elevation: off")`) it lays that one flat. A `Snippet`'s window follows it too.
+- **On a section** (and over an overlay's picture), what is raised keeps the theme's colours and
+  draws what is in it as on any slide (a Stat's delta, a timeline, pros and cons, a `Callout`);
+  laid flat, it takes the section's text colour.
 - **Rules**: `.rule` (a bar on the side `--ar-rule-side` names, the left by default) or
   `.rule-top`, `.rule-right`, `.rule-bottom`, `.rule-left`, on a card, a `StatCard`, a `Stat` or a
   `Callout`. Drawn inside the box: it takes no room, the rounded corners stay. A `Callout` has none
-  unless you add it.
+  unless you add it. Its colour: the card's accent, the `Callout`'s type, the accent; `--ar-rule-color`
+  on the element or around it changes it (a Stat's `--ar-stat-rule-color` wins over that).
 - **Corners** come from the theme's `--ar-radius` and its steps (`-sm`, `-md`, `-lg`, `-pill`);
   what is rounded inside a card (a table, a `Callout`, a card) takes the corners left inside it.
 - **Colour never says it alone.** A status is in the words: a badge's words, a delta's sign, a
@@ -105,7 +111,7 @@ choices, apart. Its tone, what it means: neutral by default, `.accent`, `.succes
 `.danger`. Its style, how loud: soft by default (a tint), `.solid`, `.outlined`. `.dot` before
 the words for a status (`td: span.badge.success.dot Shipped`). `.pin` on a badge first in a card
 puts it on the card's top edge, out of its flow (it takes no room; `.pin-start`, `.pin-center`,
-`.pin-end`, `.pin-top`, `.pin-bottom` move it). One line, a word or two.
+`.pin-end`, `.pin-top`, `.pin-bottom` move it; it never wraps). One line, a word or two.
 
 ### Stat and StatCard
 
@@ -117,7 +123,7 @@ it is the trend), `trend` (`up`, `down`, `flat`, `none`: only to say what the si
 `top-end`, `bottom-end`: one Stat's delta; it sets `--ar-stat-delta-place` on it, and without it
 the Stat follows that token, `below` unless the theme, the slide or the columns set another). Larger delta: `--ar-stat-delta-size: 1.2`
 (a ratio of the label). Two to four in `.cols` / `.cols-3` share their rows (figures, labels,
-deltas, captions level); four cards: `.cols-4.text-sm`; one alone: `Slide.center`, `.text-lg`,
+deltas, captions level, whatever each one's `place`); four cards: `.cols-4.text-sm`; one alone: `Slide.center`, `.text-lg`,
 `style="--ar-stat-size: 4.4em"`. A `Stat` never draws a box: on a card it is a `StatCard`, same
 props and caption, a real `.card` (raised; its classes the card's: `StatCard.rule-top`,
 `.outlined`, `.accent`). Not `Stat.card`, not `.elevated` (both warn).
@@ -147,8 +153,8 @@ the next block in a `.stack`.
 
 `Slide(layout="compare")`: each child of the body an option (2 to 4), its first `h3` (after a
 badge or a kicker) its name. Default: plain columns, a faint line between them, content centred.
-Its parameters (attributes): `marker="'vs'"` or `marker="'→'"` (a CSS string, quotes written; the
-arrow for a before and an after), `look="panels"` (a faint surface per option), `align="start"` (lists and
+Its parameters (attributes): `marker="'vs'"` or `marker="'→'"` (a CSS string, quotes written:
+`marker="vs"` draws nothing and warns; the arrow for a before and an after), `look="panels"` (a faint surface per option), `align="start"` (lists and
 tables), `columns`, `gap` (a length), `divider` (`none`), `accent`, `accent-fg`, `backdrop` (the
 marker's disc, its sign, its ring); `npx arao layouts` describes each. An option that is itself
 a rule (`StatCard.rule-top`) has no marker before it: wrap it in a `div`. `ul.pros` / `ul.cons`:

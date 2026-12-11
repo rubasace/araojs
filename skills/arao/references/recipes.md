@@ -351,7 +351,7 @@ Slide(layout="split")
 ```
 Each child of the body is an option (2 to 4), its `h3` its name. Compare draws no box and no mark:
 the pick is said by what is in it (`.card.accent`, a `.badge.pin` on its edge), in the talk's
-language. `marker` is a CSS string, quotes written (`marker="vs"` draws nothing). An option that
+language. `marker` is a CSS string, quotes written (`marker="vs"` draws nothing, and warns). An option that
 is itself a rule (`StatCard.rule-top`) has no marker before it: wrap it in a `div`. Every
 parameter: [components.md](components.md#compare-pros-and-cons) and `npx arao layouts`.
 

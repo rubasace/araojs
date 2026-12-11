@@ -48,6 +48,10 @@ Deck
       h3 After
   <!-- @vue-expect-error compare's look is columns or panels -->
   Slide(layout="compare" look="cards")
+  Slide(layout="compare" marker="none")
+  Slide(layout="quote" mark='"«"')
+  <!-- @vue-expect-error compare's marker is a CSS string, its quotes written ('vs'), or none -->
+  Slide(layout="compare" marker="vs")
   <!-- @vue-expect-error position is one of nine places -->
   Slide(layout="overlay" position="start end")
   <!-- @vue-expect-error columns is image-right's parameter, not cover's -->

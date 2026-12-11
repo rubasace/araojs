@@ -124,8 +124,8 @@ export interface LibraryLayouts {
    * edge: `.badge.pin`), in words of the talk's language. Between two options, `marker` draws a
    * sign in a disc of one size, centred on the gap and on the row of options, whatever their
    * heights and the theme's font: a CSS string, its quotes inside the attribute's (`marker="'vs'"`;
-   * `marker="vs"` is no string, and draws nothing), short (two or three letters, on one line: it
-   * never wraps); `'→'` draws an arrow, for a before and an after, on every pair with three. An
+   * `marker="vs"` is no string, draws nothing, and warns in development), short (two or three
+   * letters, on one line: it never wraps); `'→'` draws an arrow, for a before and an after, on every pair with three. An
    * option that is itself a rule (`.card.rule-left`, `StatCard.rule-top`) has no marker before it:
    * the rule takes its place (a `div` around the card has both).
    * Options that are `Stat`s or `StatCard`s (or hold one alone) share their rows: their figures on
@@ -154,8 +154,8 @@ export interface LibraryLayouts {
    * - `look`: one of `columns`, `panels`: how the options are drawn: `columns`, plain columns
    *   with a line between them (default; any other value too), or `panels`, each on a faint
    *   surface
-   * - `marker`: a sign between two options, in a disc: a CSS string, quotes written
-   *   (`marker="'vs'"`; `marker="'→'"` an arrow; default `none`)
+   * - `marker`: a CSS string, its quotes written (`'…'`), or `none`: a sign between two options,
+   *   in a disc (`marker="'vs'"`; `marker="'→'"` an arrow; default `none`)
    *
    * @example
    * ```pug
@@ -195,8 +195,8 @@ export interface LibraryLayouts {
      * edge: `.badge.pin`), in words of the talk's language. Between two options, `marker` draws a
      * sign in a disc of one size, centred on the gap and on the row of options, whatever their
      * heights and the theme's font: a CSS string, its quotes inside the attribute's (`marker="'vs'"`;
-     * `marker="vs"` is no string, and draws nothing), short (two or three letters, on one line: it
-     * never wraps); `'→'` draws an arrow, for a before and an after, on every pair with three. An
+     * `marker="vs"` is no string, draws nothing, and warns in development), short (two or three
+     * letters, on one line: it never wraps); `'→'` draws an arrow, for a before and an after, on every pair with three. An
      * option that is itself a rule (`.card.rule-left`, `StatCard.rule-top`) has no marker before it:
      * the rule takes its place (a `div` around the card has both).
      * Options that are `Stat`s or `StatCard`s (or hold one alone) share their rows: their figures on
@@ -225,8 +225,8 @@ export interface LibraryLayouts {
      * - `look`: one of `columns`, `panels`: how the options are drawn: `columns`, plain columns
      *   with a line between them (default; any other value too), or `panels`, each on a faint
      *   surface
-     * - `marker`: a sign between two options, in a disc: a CSS string, quotes written
-     *   (`marker="'vs'"`; `marker="'→'"` an arrow; default `none`)
+     * - `marker`: a CSS string, its quotes written (`'…'`), or `none`: a sign between two options,
+     *   in a disc (`marker="'vs'"`; `marker="'→'"` an arrow; default `none`)
      *
      * @example
      * ```pug
@@ -303,12 +303,12 @@ export interface LibraryLayouts {
      */
     look?: 'columns' | 'panels'
     /**
-     * a sign between two options, in a disc: a CSS string, quotes written (`marker="'vs'"`;
-     * `marker="'→'"` an arrow; default `none`)
+     * a CSS string, its quotes written (`'…'`), or `none`: a sign between two options, in a disc
+     * (`marker="'vs'"`; `marker="'→'"` an arrow; default `none`)
      *
      * `--ar-layout-compare-marker`
      */
-    marker?: string
+    marker?: `'${string}'` | `"${string}"` | 'none'
   }
   /**
    * The deck's opening slide (and its closing one).
@@ -806,8 +806,8 @@ export interface LibraryLayouts {
    * Parameters (attributes):
    * - `align`: `center` or `start`: the quote and its author, across the slide (default
    *   `center`)
-   * - `mark`: the decorative mark: a character, as a CSS string, its quotes written
-   *   (`mark="'«'"`; default `'“'`)
+   * - `mark`: a CSS string, its quotes written (`'…'`), or `none`: the decorative mark, a
+   *   character (`mark="'«'"`; default `'“'`; `none` for none)
    * - `mark-color`: its colour (default `--ar-accent`)
    * - `size`: the quote's size (default 0.8 x `--ar-title`)
    *
@@ -833,8 +833,8 @@ export interface LibraryLayouts {
      * Parameters (attributes):
      * - `align`: `center` or `start`: the quote and its author, across the slide (default
      *   `center`)
-     * - `mark`: the decorative mark: a character, as a CSS string, its quotes written
-     *   (`mark="'«'"`; default `'“'`)
+     * - `mark`: a CSS string, its quotes written (`'…'`), or `none`: the decorative mark, a
+     *   character (`mark="'«'"`; default `'“'`; `none` for none)
      * - `mark-color`: its colour (default `--ar-accent`)
      * - `size`: the quote's size (default 0.8 x `--ar-title`)
      *
@@ -857,12 +857,12 @@ export interface LibraryLayouts {
      */
     align?: string
     /**
-     * the decorative mark: a character, as a CSS string, its quotes written (`mark="'«'"`; default
-     * `'“'`)
+     * a CSS string, its quotes written (`'…'`), or `none`: the decorative mark, a character
+     * (`mark="'«'"`; default `'“'`; `none` for none)
      *
      * `--ar-layout-quote-mark`
      */
-    mark?: string
+    mark?: `'${string}'` | `"${string}"` | 'none'
     /**
      * its colour (default `--ar-accent`)
      *
@@ -883,10 +883,12 @@ export interface LibraryLayouts {
    * title, its subtitle, its footer, a `.kicker`, an `Agenda` and what a table draws in the accent
    * (its marks, a highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
    * badges on it are drawn in its text colour where they would be in the accent, and so are a
-   * `Stat`'s delta and rule, a `Callout`'s colours (with no tint), a timeline's or a process's
+   * `Stat`'s delta, a rule, a `Callout`'s colours (with no tint), a timeline's or a process's
    * marks (a process's numbers in its background), and the checks and crosses of `ul.pros` and
-   * `ul.cons`. Its title is an `h1` (an `h2` looks the same), a
-   * subtitle after it an `h2` or a plain `p`.
+   * `ul.cons`. What is raised on it (a card, a `StatCard`, a `Callout`, a table or a block with
+   * `.elevated`) lies on a sheet of the theme's background, in the theme's colours, and what is in
+   * it is drawn as on any slide; laid flat (`--ar-elevation: off`), in the section's. Its title is
+   * an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
    *
    * Parameters (attributes):
    * - `bg`: the slide's background (default `--ar-accent`); the theme's default background
@@ -910,10 +912,12 @@ export interface LibraryLayouts {
      * title, its subtitle, its footer, a `.kicker`, an `Agenda` and what a table draws in the accent
      * (its marks, a highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
      * badges on it are drawn in its text colour where they would be in the accent, and so are a
-     * `Stat`'s delta and rule, a `Callout`'s colours (with no tint), a timeline's or a process's
+     * `Stat`'s delta, a rule, a `Callout`'s colours (with no tint), a timeline's or a process's
      * marks (a process's numbers in its background), and the checks and crosses of `ul.pros` and
-     * `ul.cons`. Its title is an `h1` (an `h2` looks the same), a
-     * subtitle after it an `h2` or a plain `p`.
+     * `ul.cons`. What is raised on it (a card, a `StatCard`, a `Callout`, a table or a block with
+     * `.elevated`) lies on a sheet of the theme's background, in the theme's colours, and what is in
+     * it is drawn as on any slide; laid flat (`--ar-elevation: off`), in the section's. Its title is
+     * an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
      *
      * Parameters (attributes):
      * - `bg`: the slide's background (default `--ar-accent`); the theme's default background

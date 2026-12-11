@@ -172,7 +172,7 @@ The `.kicker` line above a title, and its `.line`
 (`currentColor`), so a mark on it (`p.kicker.line.muted`, `.accent`) recolours it too. On a
 `section`, whose background is the accent, the section sets its colour to its text colour
 (`currentColor`); on an `overlay`, to the overlay's text colour (the accent may be faint on a
-picture): change them for `.layout-section` or `.layout-overlay`, as `--ar-title-color`. A pill
+picture), not in what is raised there ([Elevation and rules](#elevation-and-rules)): change them for `.layout-section` or `.layout-overlay`, as `--ar-title-color`. A pill
 above a title is a badge in the kicker (`p.kicker: span.badge Case study`), drawn at the kicker's
 size with the badge's tokens ([Cards and badges](#cards-and-badges)).
 
@@ -195,25 +195,33 @@ Its font is the heading font (`--ar-font-heading`, else the slide's), and its we
 
 ## Elevation and rules
 
-A card is raised above the slide by default, a `Callout` too, and `.elevated` raises a table; `.rule` and
+A card is raised above the slide by default, a `Callout` too, and `.elevated` raises a table or any
+other block; `.rule` and
 `.rule-top` / `-right` / `-bottom` / `-left` draw a bar along one side of a card, a `Stat` or a `Callout`
 ([utility classes](components.md#utility-classes)). A raised element is lifted, a shadow under it,
-and nothing else: it keeps the colour and the corners it has without it. It keeps the theme's own
+and nothing else: it keeps the colour and the corners it has without it (`.elevated` adds no
+edge and rounds nothing). It keeps the theme's own
 colours, as the theme sets them on the deck (`--ar-bg`, `--ar-fg`, `--ar-muted`, the card's and
 the badge's accents), so on a section's accent and over an overlay's picture, which change them
-around it, it lies on a sheet of the theme's background and reads there. A rule is drawn inside the
-element's box, its rounded corners kept; its colour is a card's accent, a `Callout`'s type
-colour, a Stat's `--ar-stat-rule-color` or `--ar-rule-color`.
+around it, it lies on a sheet of the theme's background and reads there; and what is in it is
+drawn as on any slide: the layout sets back, inside it, the tokens it changes for what lies on it
+(a `Stat`'s delta, a `Callout`'s colours, a timeline's and a process's marks, pros and cons, a
+table's marks, a kicker, a rule), to what the theme has. A token written on a block between the
+slide and a raised element does not reach inside it there: write it on the element. A rule is
+drawn inside the element's box, its rounded corners kept; its colour is `--ar-rule-color` where
+it is set (the theme, the project's `:root`, a slide, a block around it, the element's `style`),
+else a card's accent, a `Callout`'s type colour, the accent; a Stat's own
+`--ar-stat-rule-color` wins over it.
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-elevation` | `on` | `off` lays flat what is raised inside where it is set (a theme, the project's `:root`, a slide, a block around it): no sheet, no shadow, each element as it is without it (a card or a `Callout` in the colours around it); a pinned badge lies flat too. Read on the element's parent: on a card it lays flat what is in the card, not the card |
+| `--ar-elevation` | `on` | `off` lays flat what is raised inside where it is set (a theme, the project's `:root`, a slide, a block around it, the element's own `style`): no sheet, no shadow, each element as it is without it (a card or a `Callout` in the colours around it); a pinned badge lies flat too, and a `Snippet`'s window has no shadow. Read on the element's parent and in its own `style` attribute (`.card(style="--ar-elevation: off")`): a rule that sets it on a card by its class lays flat what is in the card, not the card |
 | `--ar-elevated-surface` | none on a slide in the theme's colours; on a `section` and an `overlay`, the theme's background (their layouts set it) | the sheet, under the element's own look; its text is `--ar-fg` |
 | `--ar-elevated-shadow` | a hairline shadow and a soft one under it | its `box-shadow`; keep its blur not much more than the spread it is pulled in by, so it falls under the element and a box that clips its sides (a column, a side of `split`) cuts none of it |
 | `--ar-rule-width` | `.22em` | a rule's thickness, of the element's text |
 | `--ar-rule-look` | `band` | how a rule is drawn: `band`, the whole side, its ends cut by the rounded corners; `capsule`, a rounded bar inset from the corners; `short`, a short rounded bar at the side's start |
-| `--ar-rule-side` | `left` | the side of a `.rule` that names none: `top`, `right`, `bottom` or `left` (a `rule-*` class on it wins); read on the element, so a theme, a slide or the element's `style` sets it (a `Stat`'s padding reads it on what the Stat is in: set it around a Stat, or use a side class) |
-| `--ar-rule-color` | `--ar-accent` | a rule's colour where the element has none of its own (a card's is its accent, a `Callout`'s its type's colour, a Stat's `--ar-stat-rule-color`) |
+| `--ar-rule-side` | `left` | the side of a `.rule` that names none: `top`, `right`, `bottom` or `left` (a `rule-*` class on it wins); read on the element, so a theme, a slide or the element's `style` sets it (a `Stat`'s too: its rule and the room beside it) |
+| `--ar-rule-color` | unset: the element's own colour | a rule's colour, set anywhere (a theme, the project's `:root`, a slide, a block around it, the element's `style`): over a card's accent and a `Callout`'s type colour; unset, those, and `--ar-accent` on another block. A Stat's `--ar-stat-rule-color`, where set, wins. On a `section`, its text colour (a raised card's and `Callout`'s: as on any slide) |
 
 `--ar-rule-look` and `--ar-rule-side` are read with a container style query; a browser without
 them draws a band, and a plain `.rule` on the left.
@@ -255,7 +263,7 @@ draws with, are the tokens above or proportions of them, never literals
 | `--ar-layout-compare-gap` | `gap` | 1.5 times `--ar-gap-lg`, room for the marker on the line (`--ar-gap-lg` in `panels`) | the space between them, a length (not a percentage: the marker and the line, placed from an option, would read it as a share of the option's width) |
 | `--ar-layout-compare-divider` | `divider` | `.05em solid` the text colour at 22 % | in `columns`, the line between them, as a CSS border; `none` for none |
 | `--ar-layout-compare-align` | `align` | `center` | an option's content across: `center` (a list a block in the middle, its items at their start; a table or a card in its own alignment) or `start`; one option's own in its `style` |
-| `--ar-layout-compare-marker` | `marker` | `none` | a sign in a disc of one size between two options, centred on the gap and on the row of options, a CSS string, quotes written (`marker="'vs'"`; `'→'` an arrow, drawn in CSS; `marker="vs"` is no string, and draws nothing); one line, never wrapped: two or three letters |
+| `--ar-layout-compare-marker` | `marker` | `none` | a sign in a disc of one size between two options, centred on the gap and on the row of options, a CSS string, quotes written (`marker="'vs'"`; `'→'` an arrow, drawn in CSS; `marker="vs"` is no string: it draws nothing, and warns in development); one line, never wrapped: two or three letters |
 | `--ar-layout-compare-accent` | `accent` | `--ar-accent` | the marker's disc |
 | `--ar-layout-compare-accent-fg` | `accent-fg` | `--ar-accent-fg` (`aurora`: its `--ar-bg`) | the marker's sign, on the disc |
 | `--ar-layout-compare-backdrop` | `backdrop` | `--ar-bg` | the ring that parts the marker from the line and the panels; over a `Background` picture, a colour of it, or `transparent` |
@@ -315,7 +323,7 @@ timeline's line, the muted text of what is still to come and its faint arrows ar
 text colour (`currentColor`, `--ar-muted`), so they read on any background. On a `section` slide,
 whose background is the accent, the section sets the accent of both to its text colour
 (`--ar-timeline-color`, `--ar-process-color`) and the numbers to its background
-(`--ar-process-number-color`): change them for `.layout-section`, as `--ar-title-color`. Set them
+(`--ar-process-number-color`), not in what is raised there ([Elevation and rules](#elevation-and-rules)): change them for `.layout-section`, as `--ar-title-color`. Set them
 in a theme, at the project's `:root`, on one slide or on the list itself, in its `style`.
 
 | Token | Default | Meaning |
@@ -348,7 +356,7 @@ the status colours (`--ar-success`, `--ar-danger`: [Colours and type](#colours-a
 same pair a success or danger badge and a `Stat`'s delta use: a colour mixed with the text colour
 (`currentColor`, where the mark is drawn), so the same green or red is darker on a light slide and
 lighter on a dark one. On a `section` slide, whose background is the accent, and on an `overlay`
-one, over a picture, the layout sets both to its text colour (change them for `.layout-section` or
+one, over a picture, the layout sets both to its text colour, not in what is raised there ([Elevation and rules](#elevation-and-rules)) (change them for `.layout-section` or
 `.layout-overlay`, as `--ar-title-color`). Set them in a theme, at the project's `:root`, on one
 slide, or on the list.
 
@@ -454,8 +462,10 @@ one Stat, in its `style` (`Stat(style="--ar-stat-size: 4em")`). Its sizes are in
 Stat's text, so a `.text-*` class on it, `Slide.fit` and the scales size it whole; a length in px
 stays as given. `--ar-stat-delta-size` is the one that is no length: a plain number (a length there
 is ignored, and the delta keeps the label's size). On a `section` slide, whose background is the accent, the section sets
-`--ar-stat-good`, `--ar-stat-bad` and `--ar-stat-rule-color` to its text colour (a green, a red or
-the accent would not read there; the delta's sign and mark still say which way it went): change
+`--ar-stat-good` and `--ar-stat-bad` to its text colour, and a rule's (`--ar-rule-color`, unsetting
+`--ar-stat-rule-color`, which a theme sets for every slide): a green, a red or the accent would not
+read there, and the delta's sign and mark still say which way it went. Not in what is raised there
+([Elevation and rules](#elevation-and-rules)). Change
 them for `.layout-section`, as `--ar-title-color`.
 
 | Token | Default | Meaning |
@@ -469,7 +479,7 @@ them for `.layout-section`, as `--ar-title-color`.
 | `--ar-stat-bad` | `--ar-danger` | a change for the worse, mixed the same way |
 | `--ar-stat-neutral` | `--ar-muted` | a change that is neither: flat, no trend, `good="none"` |
 | `--ar-stat-card-pad` | `.75em` | [`StatCard`](components.md#statcard)'s padding, its card's `--ar-card-pad`: at its top and bottom, its sides .1em more; narrower than a card's, so that a figure in a third of the row fits. Its fill, edge, corners and lift are the card's ([Cards and badges](#cards-and-badges)) |
-| `--ar-stat-rule-color` | `--ar-accent` (on a section, its text colour) | a rule's colour on it (`.rule`, `.rule-top`: [Elevation and rules](#elevation-and-rules)) |
+| `--ar-stat-rule-color` | `--ar-rule-color`, else `--ar-accent` (on a section, its text colour) | a rule's colour on it (`.rule`, `.rule-top`: [Elevation and rules](#elevation-and-rules)) |
 
 `--ar-stat-delta-place` is read with a container style query, as `--ar-rule-side` is: on the
 Stat's own parts, from the Stat, so it may be set on the Stat itself, or anywhere around it.
@@ -496,10 +506,12 @@ Slide(style="--ar-stat-delta-size: 1.2; --ar-stat-delta-place: bottom-end")
 A type's colour is its icon, its title, its tint (that colour over transparent) and a rule on it;
 its text keeps the text colour. Its sizes are in `em`, of its text, so `Slide.fit`, the scales and
 a `.text-*` class on it size it whole; a length in px stays as given. It is raised as a card is
-([Elevation and rules](#elevation-and-rules)): `--ar-elevation: off` around it lays it flat. On a
+([Elevation and rules](#elevation-and-rules)): `--ar-elevation: off` around it, or in its `style`,
+lays it flat. On a
 `section` slide, whose background is the accent, the section sets the five colours to its text
 colour, and `--ar-callout-tint` to `0%` (a tint of its text colour over the accent would lower its
-text's contrast): change them for `.layout-section`, as `--ar-title-color`. A theme whose accent
+text's contrast), for one laid flat there (raised, the default, it is drawn as on any slide, on
+a sheet of the theme's background): change them for `.layout-section`, as `--ar-title-color`. A theme whose accent
 is close to one of the fixed hues changes that type's colour (`folio`, whose accent is a
 vermilion, draws `danger` in a wine red).
 
@@ -517,8 +529,8 @@ vermilion, draws `danger` in a wine red).
 
 The defaults keep its title at 4.5:1 or more on its box in every built-in theme; a colour of your
 own should too (its icon needs 3:1). On a `section`, with no tint, its title and text have the
-section's own contrast, its text colour on the accent (raised, the theme's text colour on the
-theme's background).
+section's own contrast, its text colour on the accent (raised, its colours and its tint as on
+any slide, on the theme's background).
 
 ```css
 [data-theme="venue"] {

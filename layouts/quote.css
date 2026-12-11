@@ -12,8 +12,8 @@
  *   p Make it work, make it right, make it fast.
  *   p Kent Beck
  * @param size        the quote's size (default 0.8 x `--ar-title`)
- * @param mark        the decorative mark: a character, as a CSS string, its quotes written
- *                    (`mark="'«'"`; default `'“'`)
+ * @param mark        {<string>|none} the decorative mark, a character (`mark="'«'"`; default
+ *                    `'“'`; `none` for none)
  * @param mark-color  its colour (default `--ar-accent`)
  * @param align       `center` or `start`: the quote and its author, across the slide (default
  *                    `center`)
@@ -23,7 +23,7 @@
    slide sets them, a slide also as attributes: Slide(layout="quote" size="80px"); why each is
    resolved on the slide: cover.css). The mark is what its ::before's content says, so it is a
    CSS string, quotes and all (a value is set as it is written: mark="«" would be no string, and
-   no mark).
+   no mark: its @param says so, and Slide warns in development).
    The semantic form, blockquote then cite; the plain one, a first p (the quote) and a p after it
    (its author): the quote is the body's first child that is not hidden (a Background's anchor
    is) nor a kicker (utilities.css: a line above it), its author what follows it. A title, if the slide has one, stays where every slide's is,

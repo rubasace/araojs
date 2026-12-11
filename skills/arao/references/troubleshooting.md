@@ -171,7 +171,8 @@ reaches a deck that wears meridian where meridian sets the token: write
   element inside the side. Gaps, sizes and colours do work on them, alignment on a side of
   `split`; a block of `grid` takes `.top` / `.middle` / `.bottom`, but across it follows grid's
   `align` (`.center` on it centres top to bottom only).
-- **`compare` draws no marker**: `marker="vs"` is no CSS string; write its quotes,
+- **`compare` draws no marker**: `marker="vs"` is no CSS string (in development the console says
+  `[arao] Slide(layout="compare") marker="vs": it takes a CSS string …`); write its quotes,
   `marker="'vs'"` (`'→'` for the arrow). Between two options it shows only while both do, and an
   option that is itself a rule (`.card.rule-left`, `StatCard.rule-top`) has none before it (its
   rule is drawn there): put the card in a `div`.

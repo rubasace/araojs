@@ -31,15 +31,19 @@
 //     takes only some values says which, in braces, before its description:
 //       @param position {top|center|bottom}  where the text sits (default `bottom`)
 //       @param strength {0..1|none}          how strong (default `.6`)
+//       @param marker {<string>|none}         a sign (default `none`)
 //     separated by |, each a word (letters, digits, -, _, . and %, a letter or a digit among
-//     them: a CSS keyword, a number) or a range of numbers, a..b (any number from a to b); two
-//     or more of them, or a range alone. Its type is then those words, and a number written as
-//     a string for a range (position?: 'top' | 'center' | 'bottom', strength?: `${number}` |
-//     'none'), not any string; what describes it lists them (takes(), paramText()), and the
-//     Vite plugin gives them to Slide, which warns in development about a value it does not
-//     take (src/core/layout-values.ts). Braces that hold anything else are a problem: one word
-//     alone, a type's name as JSDoc writes it ({string}: without braces a parameter takes any
-//     value), a word twice, a range from more to less.
+//     them: a CSS keyword, a number), a range of numbers, a..b (any number from a to b), or
+//     <string>, a CSS string, its quotes written ('vs', "vs": what content reads; a value is
+//     set as it is written, so vs without them is no string); two or more of them, or a range
+//     or <string> alone. Its type is then those words, a number written as a string for a
+//     range, a string in quotes for <string> (position?: 'top' | 'center' | 'bottom',
+//     strength?: `${number}` | 'none', marker?: `'${string}'` | `"${string}"` | 'none'),
+//     not any string; what describes it lists them (takes(), paramText()), and the Vite plugin
+//     gives them to Slide, which warns in development about a value it does not take
+//     (src/core/layout-values.ts). Braces that hold anything else are a problem: one word alone,
+//     a type's name as JSDoc writes it ({string}: without braces a parameter takes any value), a
+//     word twice, a range from more to less.
 // A file with no doc block is a layout all the same, with nothing said of it.
 // Its zones: those its @zone tags name, in their order, then any other its CSS styles,
 // .ar-zone-<name> (in its code: not in a comment or a string), by name: in a selector that names
@@ -192,8 +196,10 @@ function readDoc(block) {
 }
 
 // a parameter's values: braces its description starts with, {a|b|0..1}; each one a word
-// (letters, digits, -, _, . and %, a letter or a digit among them) or a range of numbers, a..b
+// (letters, digits, -, _, . and %, a letter or a digit among them), a range of numbers, a..b, or
+// STRING, a CSS string
 const VALUES = /^\{([^}]*)\}\s*/
+const STRING = '<string>'
 const WORD = /^[\w.%-]*[A-Za-z0-9][\w.%-]*$/
 const NUMBER = '[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)'
 const RANGE = new RegExp(`^(${NUMBER})\\.\\.(${NUMBER})$`)
@@ -201,22 +207,24 @@ const RANGE = new RegExp(`^(${NUMBER})\\.\\.(${NUMBER})$`)
 const TYPES = ['string', 'number', 'boolean', 'bigint', 'symbol', 'object', 'function', 'array', 'any', 'unknown', 'never', 'void', 'null', 'undefined']
 
 /**
- * A parameter's values, as its doc block writes them, read: its words, and its ranges of numbers
- * ([from, to]).
+ * A parameter's values, as its doc block writes them, read: its words, its ranges of numbers
+ * ([from, to]), and whether it takes a CSS string (<string>).
  * @param {string[]} values
- * @returns {{ words: string[], ranges: [number, number][] }}
+ * @returns {{ words: string[], ranges: [number, number][], string: boolean }}
  */
 export function valueSpec(values) {
   /** @type {string[]} */
   const words = []
   /** @type {[number, number][]} */
   const ranges = []
+  let string = false
   for (const v of values) {
     const range = v.match(RANGE)
     if (range) ranges.push([Number(range[1]), Number(range[2])])
+    else if (v === STRING) string = true
     else words.push(v)
   }
-  return { words, ranges }
+  return { words, ranges, string }
 }
 
 /**
@@ -233,13 +241,13 @@ function paramDoc(thing, text, problems) {
   if (!braces) return { thing, values: [], description: text }
   const description = text.slice(braces[0].length)
   const values = braces[1].split('|').map((v) => v.trim())
-  const { ranges } = valueSpec(values)
+  const { ranges, string } = valueSpec(values)
   const type = values.find((v) => TYPES.includes(v.toLowerCase()))
   const wrong = type != null ? `${type} is a type, no value: without braces a parameter takes any value`
-    : values.some((v) => !RANGE.test(v) && !WORD.test(v)) ? 'each value is a word (letters, digits, -, _, . and %, a letter or a digit among them) or a range of numbers (0..1)'
+    : values.some((v) => !RANGE.test(v) && !WORD.test(v) && v !== STRING) ? `each value is a word (letters, digits, -, _, . and %, a letter or a digit among them), a range of numbers (0..1) or ${STRING} (a CSS string)`
       : new Set(values).size < values.length ? 'a value is there twice'
         : ranges.some(([from, to]) => from > to) ? 'a range goes from less to more (0..1)'
-          : values.length < 2 && !ranges.length ? 'braces list two values or more (or a range of numbers, 0..1)'
+          : values.length < 2 && !ranges.length && !string ? `braces list two values or more (or a range of numbers, 0..1, or ${STRING})`
             : null
   if (!wrong) return { thing, values, description }
   problems.push(`@param ${thing} {${braces[1]}}: ${wrong}`)
@@ -248,15 +256,17 @@ function paramDoc(thing, text, problems) {
 
 /**
  * What a parameter that lists its values takes, in words: "one of a, b", "a number from 0 to 1,
- * or none"; '' for one that takes any value. code: how a value is written (backticks in a doc).
+ * or none", "a CSS string, its quotes written ('…'), or none"; '' for one that takes any value.
+ * code: how a value is written (backticks in a doc).
  * @param {{ values: string[] }} param
  * @param {(value: string) => string} [code]
  */
 export function takes({ values }, code = (v) => v) {
-  const { words, ranges } = valueSpec(values)
+  const { words, ranges, string } = valueSpec(values)
   const numbers = ranges.map(([from, to]) => `a number from ${code(String(from))} to ${code(String(to))}`)
+  const strings = string ? [`a CSS string, its quotes written (${code("'…'")})`] : []
   const list = words.length > 1 ? `one of ${words.map(code).join(', ')}` : words.map(code).join('')
-  return [...numbers, list].filter(Boolean).join(', or ')
+  return [...numbers, ...strings, list].filter(Boolean).join(', or ')
 }
 
 /**
@@ -271,13 +281,18 @@ export function paramText(param) {
 
 /**
  * A parameter's type in TypeScript: the union of what it lists (a word as itself, a range as a
- * number written as a string, `${number}`), or string when it lists nothing.
+ * number written as a string, `${number}`, a CSS string as a string in quotes,
+ * `'${string}'` | `"${string}"`), or string when it lists nothing.
  * @param {{ values: string[] }} param
  */
 export function paramType({ values }) {
-  const { words, ranges } = valueSpec(values)
+  const { words, ranges, string } = valueSpec(values)
   // a value is a word (paramDoc): no quote to escape
-  const union = [...(ranges.length ? ['`${number}`'] : []), ...words.map((w) => `'${w}'`)]
+  const union = [
+    ...(ranges.length ? ['`${number}`'] : []),
+    ...(string ? ["`'${string}'`", '`"${string}"`'] : []),
+    ...words.map((w) => `'${w}'`),
+  ]
   return union.length ? union.join(' | ') : 'string'
 }
 
