@@ -305,8 +305,8 @@ fills and edges are tints of the text colour (`currentColor`) where they are not
 they read on any background, a section's or a picture's too. On a `section` slide, whose
 background is the accent, the section sets their accent to its text colour (`--ar-card-accent`,
 `--ar-badge-accent`) and an accent badge's text to its background (`--ar-badge-accent-color`):
-change them for `.layout-section`, as `--ar-title-color`. A card, raised, keeps the theme's own
-colours there ([Elevation and rules](#elevation-and-rules)); its shadow is `--ar-elevated-shadow`.
+change them for `.layout-section`, as `--ar-title-color`. These reach a badge straight on the
+section and a card laid flat; a card, raised (the default), keeps the theme's own colours there ([Elevation and rules](#elevation-and-rules)); its shadow is `--ar-elevated-shadow`.
 
 | Token | Default | Meaning |
 |---|---|---|

@@ -240,8 +240,9 @@ A `.card` goes where a block goes: straight in columns (as tall as its row), in 
 content is a column, its first heading straight in it the card's own (bold, 1.15 times its text,
 in its text colour, whatever its tag; in a `.card.row` or the first `.row` in it, the first in
 the text beside the icon; not one further in), an `Icon` first in it in the accent. It is raised
-above the slide by default, a shadow under it (Elevation, below). On a `section` its accent
-is the section's text colour (`--ar-card-accent`, set by the layout). Its box is the look, so
+above the slide by default, a shadow under it (Elevation, below), in the theme's colours on a
+`section` too; laid flat there (`--ar-elevation: off`), its accent is the section's text colour
+(`--ar-card-accent`, set by the layout). Its box is the look, so
 `!important` as the classes' sizes and colours are: its padding, edge, fill, corners and shadow
 win over a layout's rules for its blocks (grid's padding and `cards`, split's divider), and it has
 no side margin; change them through its tokens (`.card(style="--ar-card-pad: .6em")`). The heading
@@ -285,8 +286,8 @@ A badge has a tone and a style, one of each. Its tone is its colour, its text's 
 Its tone and its dot are colour: its words say what it is.
 
 A badge first in a `.card` can sit on the card's edge, the "Most popular" tab: `.pin` on it takes
-it out of the card's flow, raised (`--ar-badge-pin-shadow`), opaque (its tint over the slide's
-background). It takes no room in the card: what is in the card stays where it is without it,
+it out of the card's flow, raised (`--ar-badge-pin-shadow`), opaque (its tint over `--ar-bg`, the
+theme's background on a raised card). It takes no room in the card: what is in the card stays where it is without it,
 wherever it is pinned. On an edge, half of it lies in the card's padding, clear of the card's
 first and last line; pinned further in (a `--ar-badge-pin-y` between 0 and 1), it covers what is
 there. Where on the edge is the theme's (`--ar-badge-pin-x`, `--ar-badge-pin-y`, fractions, nudged

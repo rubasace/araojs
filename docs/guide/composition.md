@@ -176,7 +176,7 @@ corners as they are).
 | (none), `.flat` | a faint fill of its text colour, no edge: the default |
 | `.outlined` | an edge, no fill |
 | `.accent` | with either: the one that stands out (the recommended plan), an edge and its heading in the accent, and on a flat card a fill of it |
-| `.rule` (its side from `--ar-rule-side`, the left), `.rule-top` (or another side) | with any of them: a rule along that side in the card's accent, inside its rounded corners |
+| `.rule` (its side from `--ar-rule-side`, the left), `.rule-top` (or another side) | with any of them: a rule along that side in the card's accent, inside its rounded corners (on another block, in `--ar-rule-color`) |
 
 A **badge** is a label on a pill: a word or two (New, Beta, Recommended, a status) in
 `span.badge`, inline in a heading, in text or in a table's cell, or straight in a card, above its
@@ -239,8 +239,10 @@ td: span.badge.success.dot Shipped
   `.card(style="--ar-card-pad: .6em")`. Its shadow falls under it, so a box that clips its sides
   (a column, a side of `split`) cuts nothing of it.
 - Reveal cards one at a time with `v-step` on each.
-- On a `section` slide, whose background is the accent, what a card or a badge draws in the accent
-  is drawn in the section's text colour instead: an accent card's heading, edge and fill, the
+- On a `section` slide, whose background is the accent, a raised card keeps the theme's colours
+  (below), so what it holds is drawn as on any slide. What lies straight on the section (a badge in
+  its title, a card laid flat by `--ar-elevation: off`) draws in the section's text colour what it
+  would draw in the accent: an accent card's heading, edge and fill, the
   `Icon` first in a card, an accent badge (a solid one's text then the section's background) and
   an outlined accent one (`--ar-card-accent`, `--ar-badge-accent`, `--ar-badge-accent-color`,
   which `section` sets; a theme tunes them for `.layout-section`).

@@ -216,6 +216,8 @@
 /* its padding is the room around its content: the first and last children's own margins go */
 .ar-slide .card > :first-child { margin-top: 0; }
 .ar-slide .card > :last-child { margin-bottom: 0; }
+/* a pinned badge first in it is out of its flow (Badges, below): what follows it is first */
+.ar-slide .card > .badge.pin:first-child + * { margin-top: 0; }
 /* its heading: the first heading straight in it (after a badge or an Icon), whatever its tag, or,
    where its content is a row (an icon beside the text: the card itself, or the first .row in it),
    the first heading in the row's text; never one further in (a column's in it, a card's in it).
@@ -453,6 +455,8 @@
   color: var(--ar-fg) !important;
 }
 .ar-slide .card.accent { color: var(--ar-fg) !important; }
+/* a muted card is in its muted colour (the theme's, raised; the one around it, flat) */
+.ar-slide .card.muted { color: var(--ar-muted) !important; }
 /* --ar-elevation: off where it is (tokens.css), read on the element's parent (a style query: the
    token is inherited): what elevation gives goes, its colours back to the ones around it (the
    parent's, which it would have inherited, its text's too), no sheet, no shadow. Later and as
@@ -465,6 +469,7 @@
     color: inherit !important;
   }
   .ar-slide .card.accent { color: inherit !important; }
+  .ar-slide .card.muted { color: var(--ar-muted) !important; }
   /* a pinned badge (Badges) lies flat on its card's edge */
   .ar-slide .card > .badge.pin:first-child::after { box-shadow: none; }
 }
