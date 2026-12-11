@@ -11,12 +11,13 @@ mental model in SKILL.md). Every prop and slot: `docs/reference/components.md`; 
 - Key figures (Stat): a row of KPIs, one hero figure, the delta's place
 - Bullet reveal, step variants, reusable steps
 - Code walkthrough, inline code
-- Image + text, background image, plain colour
+- Image + text, the whole canvas, background image, text over a picture, plain colour
 - Two columns, three columns, grids; cards and badges; callouts; a timeline, a process; options
   to compare, pros and cons; inside a block: utility classes; a crowded slide that must fit
+  (`fit`, `scale`)
 - Icons
 - Speaker notes
-- Body placement
+- Placing the content (`align`)
 - Footer with slide number
 - Table: figures, a total, a feature matrix, variants
 - A layout of your own
@@ -58,19 +59,26 @@ The same template in HTML (same `<script setup>`):
 The slide number goes in the footer (`{{ number }} / {{ total }}`). The `SlideNumber` addon also
 exists, for a deck without a footer; don't use both.
 
-## Title slide
+## Title slide, closing slide
 ```pug
-Slide(layout="cover")
+Slide(role="cover")                  //- the deck's cover: drawn with the cover layout
   .bar
   h1 Building a framework
   p.muted Jane Doe · DevConf 2026
+
+Slide(role="end")                    //- the deck's last slide: the cover layout too
+  h1 Thank you
+  p.muted jane@example.com
 ```
 
 ## Section divider
 ```pug
-Slide(layout="section")
+Slide(role="section")                //- starts a section: what Agenda lists; drawn with the section layout
   h1 Why a framework?
 ```
+Role says what the slide is, layout how it looks: each role draws with its layout unless the
+slide names another (`Slide(role="section" layout="full")` still starts a section). A
+`Slide(layout="section")` with no role is only the look: no `Agenda` lists it.
 
 ## A kicker above a title (a part, a category, a step)
 ```pug
@@ -80,17 +88,17 @@ Slide
   ul
     li …
 
-Slide(layout="section")
+Slide(role="section")
   p.kicker.kicker-pill Part 2            //- on a pill, centred as the title
   h1 Architecture
 ```
 One `p.kicker`, right before the heading, on one line; words in normal case (the capitals are
 its style). A short rule before its words; `.kicker-pill` puts them on a soft pill of its colour,
-`.kicker-plain` leaves them alone; a theme sets the default (`--ar-kicker-look`). On a section or
-an overlay it takes the slide's text colour. Muted or in its own case: the theme's
+`.kicker-plain` leaves them alone; a theme sets the default (`--ar-kicker-look`). On a section it
+takes the slide's text colour. Muted or in its own case: the theme's
 `--ar-kicker-*` tokens, or `p.kicker.muted` on one. A badge in it
 (`p.kicker.kicker-plain: span.badge.success Shipped`) is drawn at the kicker's size. Above a
-side's, a card's or a compare option's `h3` it looks the same, and the `h3` stays their heading.
+side's, a card's or a `CompareOption`'s `h3` it looks the same, and the `h3` stays their heading.
 
 ## Bullet reveal (4 steps)
 ```pug
@@ -119,16 +127,29 @@ Keys: `"4"`, `"4-7"`, `"1,10-14"`, optionally `:word+++word`. Inline code:
 
 ## Image + text
 ```pug
-Slide(layout="image-right" columns="3fr 2fr")
+Slide(layout="image-right" layout-columns="3fr 2fr")
   template(#image)
     Img(file="demo/landscape.svg" alt="A landscape")
   h2 One picture, one idea
   p The picture fills its side, full height, edge to edge.
   p(v-step="2") The text side is padded like any slide.
 ```
-`image-left` mirrors it. The widths are a parameter, `columns` (`--ar-layout-image-right-columns`,
-text then picture; `--ar-layout-image-left-columns`, picture then text; default `1fr 1fr`). The footer
-shows over the picture: `.no-footer` hides it on one slide.
+`image-left` mirrors it. The widths are a parameter, `layout-columns`
+(`--ar-layout-image-right-columns`, text then picture; `--ar-layout-image-left-columns`, picture
+then text; default `1fr 1fr`). The footer shows over the picture: `Slide(:footer="false")` hides
+it on one slide.
+
+## The whole canvas (a picture, a video, a page of your own)
+```pug
+Slide(layout="full")
+  h2 The city at night               //- names the slide (jump menu, presenter, screen reader); not drawn
+  Img(file="city.jpg" alt="The city at night, from the hill")
+```
+`full`'s body is the whole slide, edge to edge: no padding, no header drawn, no footer
+(`Slide(layout="full" footer)` shows it, over the content). An `Img`, an
+`img` or a `video` covers the canvas (`fit="contain"` keeps a picture whole); a `Snippet` or an
+element with `.grow` fills it; anything else sits at the top start (`align` places it). A title
+the slide shows is part of its content.
 
 ## Two sides with a header
 ```pug
@@ -141,8 +162,9 @@ Slide(layout="split")
     h3 After
     p One starter, one version.
 ```
-The body's two children are the sides. Uneven: `columns="2fr 1fr"`; `gap="96px"`; a line
-between them: `divider="2px solid currentColor"`.
+The body's two children are the sides. Uneven: `layout-columns="2fr 1fr"`;
+`layout-gap="96px"`; a line between them: `layout-divider="2px solid currentColor"`. A side's
+content starts at its top: `align="start"` puts it in the middle of the side.
 
 ## Features, a quote, a figure, an agenda
 The other library layouts read plain HTML; `npx arao layouts` shows each one's form and
@@ -154,18 +176,18 @@ Slide(layout="grid")            //- each div a block; rows balanced by count
     Icon(name="lucide:monitor")
     h3 Any screen
     p One canvas, scaled
-Slide.center                    //- a quote, a statement: components, in a centred slide
+Slide(align="center")           //- a quote, a statement: components, in a centred slide
   Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
-Slide.center
+Slide(align="center")
   h2.visually-hidden Releases     //- a Statement is no heading: this names the slide
   Statement(value="90 %") of our releases ship on a Friday
-Slide(layout="overlay")
-  Background(src="city.jpg")
+Slide(align="bottom-start")      //- text over a picture: any layout and a Background
+  Background(src="city.jpg" opacity="0.3" blur="2")
   h2 Built for the city
 Slide                           //- a picture and its caption, filling the room under the title
   h2 The city
   Caption(file="city.jpg" alt="The city at night, from the hill") The city at night
-Slide                           //- the section slides' titles, done / current / upcoming
+Slide                           //- the titles of the slides of role section, done / current / upcoming
   h2 Agenda
   Agenda                        //- no layout: its look is its own (by hand: ol.agenda)
 //- current: the last section slide at or before it (none on the opening slides: all upcoming).
@@ -176,13 +198,13 @@ Slide                           //- the section slides' titles, done / current /
 
 ## Key figures: a row of KPIs, one hero figure (Stat)
 ```pug
-Slide.middle                    //- the row alone on the slide: in the middle
+Slide(align="start")            //- the row alone on the slide: in the middle, top to bottom
   h2 Q3 in numbers
   .cols-3                       //- they share rows: figures, labels, deltas, captions level
     Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down") vs Q2
     Stat(value="€1.2M" label="Revenue" delta="+12%" v-step="2") Finance, Q3 report
     Stat(value="98.6%" label="Uptime" delta="0.0 pt" trend="flat" v-step="3") Status page
-Slide.center
+Slide(align="center")
   h2 Since the move to the platform
   Stat.text-lg(value="3×" label="faster from merge to production" style="--ar-stat-size: 4.4em")
 Slide(style="--ar-stat-delta-place: top-end")   //- every delta above its figure, at the end
@@ -199,7 +221,7 @@ a card, `StatCard`. Every prop, the delta's places and sizes: [components.md](co
 ## Three columns: the grid layout
 When columns are the whole slide, that is a layout: `split` for two sides, `grid` for blocks.
 ```pug
-Slide.top(layout="grid" align="start" text-size="1em")
+Slide(layout="grid" align="top-start" layout-align="start" layout-text-size="1em")
   h2 Three pillars
   div
     h3 Logging
@@ -211,12 +233,14 @@ Slide.top(layout="grid" align="start" text-size="1em")
     h3 Clients
     p RestTemplate, WebClient
 ```
-Columns of text: `align="start"` (left-aligned), `text-size="1em"` (the slide's text size; a
-block's `p` is a small muted caption by default) and `.top` (under the title; the rows are centred
-otherwise). `grid` balances its rows by the number of blocks (5 → 3 + 2, the last row centred);
-`columns="4"` fixes the count, `cards="color-mix(in srgb, var(--ar-fg) 6%, var(--ar-bg))"` gives
-each block a background, `icon-size="96px"` sizes a block's leading icon. Two uneven sides:
-`Slide(layout="split" columns="2fr 1fr")`.
+Columns of text: `layout-align="start"` (each block's text left-aligned), `layout-text-size="1em"`
+(the slide's text size; a block's `p` is a caption's size by default) and the slide's
+`align="top-start"` (the rows under the title, at the start; they sit in the middle otherwise).
+`grid` balances its rows by the number of blocks (5 → 3 + 2, the last row centred);
+`layout-columns="4"` fixes the count, `layout-icon-size="96px"` sizes a block's leading icon. It
+places and sizes its blocks and colours nothing: an icon and a `p` are in the text's colour
+(`Icon.accent`, `p.muted` to colour them), and a box per block is a `div.card` as the block. Two
+uneven sides: `Slide(layout="split" layout-columns="2fr 1fr")`.
 
 ## Cards and badges (plans, features, people; labels)
 ```pug
@@ -262,7 +286,7 @@ Slide
       h3 Team
       p Shared themes
     Callout(type="tip" title="Not sure?") Start with Starter: it moves up with you.
-Slide.center
+Slide(align="center")
   h2 The decision
   Callout(type="important" title="Decision") We move to Postgres in Q3.
 ```
@@ -300,7 +324,7 @@ Slide(v-slot="{ step }")
 The current item gets `aria-current="step"`; the other states are drawn: say them in the words when
 they matter. `.text-sm` on the list makes all of it smaller; it is drawn the same on a section (its
 accent there is the section's background: set `--ar-timeline-color` / `--ar-process-color` for
-`.layout-section`, or pick a slide `bg`). More: [components.md](components.md#timeline-and-process).
+`.layout-section`, or give the slide a `layout-bg` of its own). More: [components.md](components.md#timeline-and-process).
 
 ## Options to choose between, pros and cons (Compare)
 ```pug
@@ -386,12 +410,18 @@ layouts` describes every one.
 ```pug
 //- its body shrinks just enough to fit (down to 60%), only when it overflows: the text and
 //- everything inside with it (headings, gaps, an Agenda, icons)
-Slide.fit
+Slide(fit)
   h2 Everything we shipped
   ul
     li(v-for="item in shipped") {{ item }}
 
-//- a fixed step down, on one block (or on the slide: Slide.scale-80)
+//- the body at a fixed size, any percentage: 80 shrinks it, 120 enlarges a sparse one
+Slide(scale="80")
+  h2 Every region, every quarter
+  table
+    …
+
+//- a fixed step down on one block: .scale-90, .scale-80, .scale-70
 Slide(layout="split")
   h2 Before and after
   div.scale-80
@@ -400,20 +430,22 @@ Slide(layout="split")
   div
     p …
 ```
-Cut first (fewer blocks, two slides); `fit` and the scales shrink what is in em (most text), not
-sizes in px. `npm run export` and the dev console say which slides still overflow.
+Cut first (fewer blocks, two slides); `fit`, `scale` and the scale classes size what is in em
+(most text), not sizes in px, and never the header. A scale is no fit: what does not fit at it
+still warns (with both, `fit` shrinks the scaled body further). `npm run export` and the dev
+console say which slides still overflow.
 
 ## Icons (in text: as tall as the text; alone: `size` px)
 ```pug
-Slide(layout="grid" icon-size="120px")
+Slide(layout="grid" layout-icon-size="120px")
   h2 #[Icon(name="lucide:rocket")] Getting started
   div(v-for="(t, i) in tech" :key="t.icon" v-step="i + 1")
     Icon(:name="t.icon" :label="t.label")
     h3 {{ t.label }}
 ```
 with `const tech = [{ icon: 'simple-icons:vuedotjs', label: 'Vue' }, { icon: 'simple-icons:kubernetes', label: 'Kubernetes' }, { icon: 'simple-icons:openjdk', label: 'Java' }]`
-in `<script setup>`. `grid` draws a block's leading icon at its `icon-size`, in the accent. Accent
-colour elsewhere: `Icon.accent(name="lucide:flame")`.
+in `<script setup>`. `grid` draws a block's leading icon at its `layout-icon-size`, in the text's
+colour. In the accent, there or anywhere: `Icon.accent(name="lucide:flame")`.
 
 ## Background image with opacity
 ```pug
@@ -425,6 +457,18 @@ Slide
 `Background` goes anywhere in the slide and draws behind everything, edge to edge. `src` is a
 file of `src/images/` or a URL. Also `position="center 30%"`, `blur="4"`, `fit="contain"`.
 It replaces the theme's default background on that slide.
+
+## Text over a picture (any layout and a Background)
+```pug
+Slide(align="bottom-start")
+  Background(src="city.jpg" opacity="0.3" blur="2")
+  h2 Built for the city
+  p Every line drawn on the map
+```
+No layout recolours the text: it keeps the slide's colours, so the picture is faded (`opacity`)
+and softened (`blur`) until the text reads over it, in every theme the deck offers. `align`
+places the text (`bottom-start`, `center`…); a picture that should stay vivid goes beside the
+text instead (`image-left`, `image-right`) or alone (`full`).
 
 Layered: give it content instead of `src`; each element covers the slide, in order.
 ```pug
@@ -456,21 +500,31 @@ Slide
     p(v-step="2") Tiers: say why there are exactly three.
 ```
 
-## Body placement (from the top by default; the heading always stays on top)
+## Placing the content (`align`: from the top by default; the heading always stays on top)
 ```pug
 Slide
   h2 A long list
   ul
     li Read from the top, right under the title…
 
-Slide.center
+Slide(align="center")
   h2 One idea
   p.lead Centred both ways under the title, no CSS.
+
+Slide(align="bottom-start")
+  h2 Last words
+  p At the bottom, at the start.
 ```
-`.bottom` puts the body at the bottom, `.middle` centres it top to bottom (its text as it is),
-`.top` back at the top (when a theme centres it with `--ar-body-align`). On a block inside the
-slide (a side of `split`, a column of `.cols`) the same classes place its content within it;
-`.center` also centres its text.
+`align` is one of nine points: `top-start`, `top`, `top-end`, `start`, `center`, `end`,
+`bottom-start`, `bottom`, `bottom-end`. The first word is top to bottom (`top`, `bottom`; none:
+the middle), the last across (`start`, `end`; none: the centre): `start` is the middle top to
+bottom, at the start (its text as it is); `top` the top, centred across; `top-start` the top, at
+the start (where the body starts anyway, unless a theme moves it with `--ar-body-align`). Across,
+it aligns the text, the title's too; a block keeps its width. In `cover` and `section` it moves
+their one group (centred top to bottom without it), in `grid` its rows, in `split` each side's
+content. Without it, the layout's placement. On a block inside the slide (a side of `split`, a
+column of `.cols`) the classes `.top`, `.middle`, `.bottom`, `.center` place its content within
+it; `.center` also centres its text.
 
 ## Footer on every slide, with the slide number
 ```pug
@@ -479,14 +533,15 @@ Deck
     span ACME · DevConf 2026
     span {{ number }} / {{ total }}
 
-  Slide.with-footer(layout="cover")
+  Slide(role="cover" footer)
     h1 Shown on this cover too
-  Slide.no-footer
+  Slide(:footer="false")
     h2 Not on this one
 ```
-Each layout decides whether it shows (covers and sections hide it, by a token:
-`--ar-layout-cover-footer: flex` shows it on every cover); `.with-footer` and `.no-footer` win on
-one slide. A theme moves and colours it with tokens: `--ar-footer-align: flex-end`,
+Each layout decides whether it shows (covers, sections and `full` hide it, by a token:
+`--ar-layout-cover-footer: flex` shows it on every cover); the slide's `footer` prop wins on one
+slide: `Slide(footer)` shows it, `Slide(:footer="false")` hides it (bound: Pug drops
+`footer=false`). A theme moves and colours it with tokens: `--ar-footer-align: flex-end`,
 `--ar-footer-color`, `--ar-footer-size`, `--ar-footer-height`.
 
 ## Table (plain HTML; the theme's `--ar-table-*` tokens style it, a class varies it)
@@ -551,7 +606,7 @@ Slide
 - `td.muted`, `tr.accent` colour a cell or a row as any text;
   `td.highlight` tints one cell; a `th.highlight` over several columns (`colspan`) highlights each.
 - Rows revealed one by one: `tr(v-for="(r, i) in rows" v-step="i + 1")`.
-- Too many rows: `table.compact`, then `Slide.fit`; past that, two slides.
+- Too many rows: `table.compact`, then `Slide(fit)`; past that, two slides.
 - A line between rows instead of the bands: `--ar-table-border` (a CSS border) and
   `--ar-table-stripe: none`, on the table or the deck.
 
@@ -560,10 +615,13 @@ Slide
 the library's layouts and before the themes; one named like a library layout (`cover.css`)
 replaces it. Follow the library's convention (`node_modules/araojs/layouts/cover.css`): tokens
 named `--ar-layout-<name>-<thing>`, each resolved with its default on the slide. Each token is
-an attribute of the layout's slides, `<thing>` (below: `size`, `footer`); a `<thing>` a slide already
-has as an attribute (`title`, `id`, `hidden`, `lang`, `class`, `style`, `key`, `layout`, `on-…`,
-`data-…`, `aria-…`) is none and Vite warns: name it `title-size`, say. A file replacing a library
-layout replaces its parameters too.
+an attribute of the layout's slides, `layout-<thing>` (below: `layout-size`, `layout-footer`),
+whatever `<thing>` is (`title`, `footer`, `align`: the prefix keeps it apart from the slide's own
+props); a `<thing>` not in lower-case kebab-case (`titleSize`) is none and Vite warns. A file
+replacing a library layout replaces its parameters too. A footer token is the layout's default:
+the slide's `footer` prop wins over it. The slide's `align` sets `--ar-body-align` (top to bottom)
+and `data-ar-align-x` (`start`, `center`, `end`) on the section: a layout that places a group of
+its own reads them.
 It starts with its doc block (always): the first line says what the layout is for, then
 `@example` (a slide of it, in Pug), `@zone <name> <description>` per named template it places
 (`.ar-zone-<name>`), `@param <thing> <description>` per token, its default said (`@param <thing>
@@ -584,12 +642,13 @@ numbers, `fr` tracks, strings, durations are fine. Vite warns about each literal
 /**
  * A slide that opens on an epigraph: a short quotation on the right, its source under it.
  * @example
- * Slide(layout="epigraph" size="48px")
+ * Slide(layout="epigraph" layout-size="48px")
  *   h2 Why we test
  *   blockquote Testing shows the presence of bugs, never their absence.
  *   p Edsger W. Dijkstra
  * @param size    the epigraph's size (default .45 x `--ar-title`)
- * @param footer  the deck's footer: `none` hides it, `flex` shows it (default `none`)
+ * @param footer  the deck's footer: `none` hides it, `flex` shows it (default `none`); a
+ *                slide's `footer` prop wins over it
  */
 :where(.layout-epigraph) {
   --_ar-epigraph-size: var(--ar-layout-epigraph-size, calc(var(--ar-title) * .45));
@@ -603,7 +662,7 @@ numbers, `fr` tracks, strings, durations are fine. Vite warns about each literal
 .layout-epigraph > .ar-footer { display: var(--_ar-epigraph-footer); }
 ```
 ```pug
-Slide(layout="epigraph" size="48px")
+Slide(layout="epigraph" layout-size="48px")
   h2 Why we test
   blockquote Testing shows the presence of bugs, never their absence.
   p Edsger W. Dijkstra

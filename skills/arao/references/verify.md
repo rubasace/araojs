@@ -37,15 +37,31 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
   - Arao's, prefixed `[arao]`: missing files or icons, values it cannot use (`duration`),
     `v-step`, `Notes` or `Background` outside a slide, a path that names no deck, an unknown
     theme name;
-- reports "removed Slide API": a slide carrying a prop older Arao had (`title`, `align`,
-  `footer`, `ratio`, `bg`, `bg-*`), which is now a plain HTML attribute that does nothing, or a
-  leftover `template(#background)` (a `.ar-zone-background` zone), or `layout="agenda"` (gone:
-  `Agenda` in any slide); and "removed components":
-  `Cols`, `Rows`, `Grid` (rendered as plain elements of those names), each with its replacement.
-  It warns, without failing, about a `center` element (the removed `Center`, or HTML's old
-  `<center>`), the class `.small` (now `.text-sm`, unless it is the deck's own) and
-  `layout="agenda"` when a stylesheet styles `.layout-agenda` (maybe a hook kept on purpose);
-  the fixes:
+- reports "removed Slide API", each with its replacement, and fails:
+  - a prop older Arao had (`title`, `ratio`, `bg`, `bg-*`), now a plain HTML attribute that does
+    nothing;
+  - a slide class that is a prop now: `top` (→ `align="top-start"`), `middle` (→
+    `align="start"`), `center` (→ `align="center"`), `bottom` (→ `align="bottom-start"`), `fit`
+    (→ `fit`), `no-footer` (→ `:footer="false"`), `with-footer` (→ `footer`), `scale-90` /
+    `scale-80` / `scale-70` (→ `scale="90"`…);
+  - a layout parameter written without its prefix: an attribute of the slide named as a
+    parameter of its layout (as `npx arao layouts --json` lists them), `columns="2fr 1fr"` on a
+    `split` (→ `layout-columns`);
+  - `layout="compare"`, `"quote"`, `"statement"`, `"caption"` or `"overlay"` when neither araojs
+    nor the project has a layout of that name (→ `Compare`, `Quote`, `Statement`, `Caption` in
+    any layout; for `overlay`, any layout and a `Background`);
+  - grid's `cards` (`cards` or `layout-cards` on a `grid` slide: → a `.card` per block);
+  - a leftover `template(#background)` (a `.ar-zone-background` zone), or `layout="agenda"`
+    (gone: `Agenda` in any slide);
+
+  and "removed components": `Cols`, `Rows`, `Grid` (rendered as plain elements of those names),
+  each with its replacement. It warns, without failing, about a `center` element (the removed
+  `Center`, or HTML's old `<center>`), the class `.small` (now `.text-sm`, unless it is the deck's
+  own), `layout="agenda"` when a stylesheet styles `.layout-agenda` (maybe a hook kept on
+  purpose), and, as a hint, a slide with `layout="section"` and no `role`: only a look, so add
+  `role="section"` if it starts a section (an `Agenda` lists only those). An older deck's
+  `align="end"` (0.4: the bottom) or grid's `align="start"` (0.5: its blocks' text) is a valid
+  point now, and nothing reports it: read the old→new table. The fixes:
   [troubleshooting.md](troubleshooting.md#decks-written-for-an-older-arao);
 - warns (without failing) about named templates that are no zone of their slide's layout
   (`template(#image)` on a `split`): its CSS does not place them. Fix the name, unless a theme or
@@ -139,15 +155,16 @@ the total, with what overflows and by how many px:
 2 slides do not fit (a warning: --strict makes it an error):
   mytalk, slide 7 "Twelve pillars", steps 3-4 of 4: the body overflows by 46px at the bottom, under the footer
   mytalk, slide 9 "The config": block 2 of the body (div) overflows by 120px at the right, cut off at its edge
-  To fit it: Slide.fit (shrinks the body just enough), a .scale-90, .scale-80 or .scale-70 class on the slide or on a block, or fewer blocks.
+  To fit it: Slide(fit) (shrinks the body just enough), Slide(scale="80") (any percentage), a .scale-90, .scale-80 or .scale-70 class on a block, or fewer blocks.
 ```
 
 Fix every one, then export again, until no such lines are left. In order of preference: cut
-(fewer blocks, shorter text, two slides: one idea per slide); `Slide.fit` on the slide (its
-body shrinks just enough, down to 60%: the text and everything inside with it, headings, gaps,
-an `Agenda`, a layout's sizes, icons); `.scale-90` / `.scale-80` / `.scale-70` on the slide or on
-the block that overflows. "Slide.fit shrank its body to 60%, its floor" means it cannot fit:
-split it. "Slide.fit cannot shrink it" means what overflows is sized in px by hand (a width in a
+(fewer blocks, shorter text, two slides: one idea per slide); `Slide(fit)` (its body shrinks
+just enough, down to 60%: the text and everything inside with it, headings, gaps, an `Agenda`, a
+layout's sizes, icons); `Slide(scale="80")` (its body at a fixed size, any percentage: what
+still does not fit warns); `.scale-90` / `.scale-80` / `.scale-70` on the block that overflows.
+"Slide(fit) shrank its body to 60%, its floor" means it cannot fit: split it. "Slide(fit) cannot
+shrink it" means what overflows is sized in px by hand (a width in a
 style) or transformed: make it smaller, or size it in em. Overflow at the top or the left was put there (a negative margin, a
 transform): if it is meant to reach past its box (a decoration), `position: absolute` or
 `data-ar-bleed` on it; else move it back in. The export's exit code stays 0 with overflow;

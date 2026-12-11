@@ -63,16 +63,13 @@ A theme is a `[data-theme="<name>"] { --ar-…: …; }` block in a CSS file of `
 - Title colour, size and gap, list spacing, table look, footer position: tokens
   (`--ar-title-*`, `--ar-list-gap`, `--ar-table-*`, `--ar-footer-*`), set in the theme.
 - Where the body sits on every slide: `--ar-body-align` (`start`, the default: right under the
-  title; `center`; `end`).
+  title; `center`; `end`). A slide's `align` wins over it.
 - Each layout has tokens of its own, `--ar-layout-<name>-<thing>`, each described by
   `npx arao layouts` (its parameters): `--ar-layout-cover-title-size`,
   `--ar-layout-section-bg`, `--ar-layout-image-right-columns`, `--ar-layout-cover-footer: flex` (a
   footer on every cover), `--ar-layout-image-right-footer-bg` (a backdrop that keeps the footer
   legible over photos)… Set them in the theme like any token; on one slide they are attributes
-  too (`Slide(layout="section" bg="#0b3d2e")`).
-- Text over a picture and the shade behind it: `--ar-on-image` (white) and `--ar-scrim` (black),
-  the `overlay` layout's text colour and its scrim's; a theme for dark text on pale photos swaps
-  them.
+  too, prefixed `layout-` (`Slide(role="section" layout-bg="#0b3d2e")`).
 - A token whose default is another token follows it (`--ar-footer-color` defaults to
   `--ar-muted`): change the base one unless you mean to split them.
 - The library ships six themes: `meridian` (what a deck that lists none wears), `base`,
