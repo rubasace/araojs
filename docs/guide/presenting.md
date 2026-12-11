@@ -24,8 +24,16 @@ Built into `Deck`; nothing to add. A floating panel at the bottom centre of the 
   number that is no slide does nothing; `Backspace` deletes the last digit; `Esc`, any other key,
   or 2 s without a key clears what was typed. The digits are read by their physical key too, so
   the number row works on an AZERTY keyboard without Shift.
-- **Jump menu** (`g` or the counter): a search box over the slide list; a number filters by slide
-  number prefix, text by title (the slide's first heading). `↑`/`↓`, `Enter`, `Esc`.
+- **Jump menu** (`g` or the counter): a search box over the slide list, by sections: each
+  `Slide(kind="section")` heads the slides after it, nested under it up to the next section, a
+  cover or an end; the slides that are in no section (before the first one, the cover, the end,
+  what comes after the end) are at the top, and the cover and the end say so beside their title
+  ([The kind of a slide](slides-and-layouts.md#the-kind-of-a-slide)). The slide on screen is marked. A number filters
+  by slide number prefix, text by title (the slide's first heading); a section that does not
+  match stays, dimmed, as the heading of its slides that do. `↑`/`↓` move through the slides
+  that match, `Enter` goes to the selected one, `Esc` closes. For a screen reader each section's
+  slides are a list of their own, named by the section's title, and the slide on screen is the
+  current page (`aria-current="page"`).
 - **Theme picker**: the deck's `themes`, each with a swatch of its background and accent, as the
   deck would wear them (`base`'s: the defaults with the project's `:root` rules over them).
 - Its look is the `--ar-controls-*` tokens ([Interface](../reference/theme-tokens.md#interface)).

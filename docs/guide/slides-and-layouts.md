@@ -55,6 +55,25 @@ slide (the thanks, the questions, where to find the talk). A slide with no kind 
   (`[data-ar-kind="end"] h2`), and `useDeck().slides` gives each slide's `kind`, `null` for none
   ([Composables](../reference/composables.md#usedeck)). A kind it does not take warns in
   development, once, and the slide has none.
+- The kinds are how the deck is navigated. A section is a slide of kind `section` and the slides
+  after it, up to the next slide with a kind: the next section starts another one, and a cover or
+  an end closes it (a deck's end is no part of its last section). The slides before the first
+  section, a cover, an end and the slides after an end (backup slides) belong to none. The
+  [jump menu](presenting.md#controls) lists the deck so, each section's slides nested under it and
+  the others at the top, and so do the bookmarks of the PDF that
+  [`arao export`](export.md#bookmarks) writes:
+
+```pug
+Slide(kind="cover")     //- at the top
+Slide                   //- at the top: before the first section
+Slide(kind="section")   //- a section…
+Slide                   //- …and its slides
+Slide
+Slide(kind="section")   //- the next one
+Slide
+Slide(kind="end")       //- at the top: an end closes the section
+Slide                   //- at the top: after the end
+```
 
 A cover:
 
