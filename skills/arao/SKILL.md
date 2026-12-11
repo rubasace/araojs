@@ -13,7 +13,7 @@ Arao way and how to check them.
 `src/shortcuts.ts`, `Background`, layouts as CSS files, `Slide` with `layout` as its only prop and
 its layout's tokens as attributes, self-documented layouts and `arao layouts`, utility classes
 instead of `Cols`, `Rows`, `Grid` and `Center`, overflow warnings in dev and in the export,
-`Slide.fit` and `.scale-*`). The visual components (the table classes, cards, badges, `Stat`,
+`Slide.fit` and `.scale-*`). The visual components (tables, `Card`, `Badge`, `Stat`,
 `StatCard`, `Callout`, timelines and processes, the `compare` layout, the kicker), `meridian` as
 the default theme and the layout lint need an araojs newer than 0.5.0.
 With an older araojs in the project, upgrade it (`npm install araojs@latest`, then fix the deck:
@@ -79,7 +79,7 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
   layouts` prints the layouts, then every class, each described. One class it does not print,
   being `Agenda`'s: `ol.agenda`, a hand-written agenda in `Agenda`'s big numbered rows, with
   no state.
-- Global in templates: `Deck Slide Background Img Icon Snippet Notes Agenda Stat StatCard Callout`, `v-step`,
+- Global in templates: `Deck Slide Background Img Icon Snippet Notes Agenda Card Badge Table Stat StatCard Callout`, `v-step`,
   `v-step-from`. Addons (`ProgressBar`, `SlideNumber`) and composables (`useDeck`, `useSlide`)
   are imported from `'araojs'` in `<script setup>`.
 
@@ -103,7 +103,7 @@ Do:
   `.text-sm` / `.text-lg` / `.text-xl`, `.accent`, `.muted`, `.highlight`. A `Snippet` (or an `Img`
   that should fill) inside columns needs `.grow` on them: they are as tall as their content.
 - Say figures, options, steps, labels and takeaways with the library's components (a `table`,
-  `.card`, `Stat`, `compare`, `ol.timeline` / `ol.process`, `Callout`, `.badge`, `p.kicker`:
+  `Card`, `Stat`, `compare`, `ol.timeline` / `ol.process`, `Callout`, `Badge`, `p.kicker`:
   [Visual components](#visual-components) below), never with boxes of your own.
 - Give a slide only its layout's zones as named templates (`template(#image)` on `image-*`;
   `#title` on any): another name is not placed, and fails `vue-tsc`. The other layouts read the
@@ -157,7 +157,7 @@ Do:
 - Read the layout warnings too (`[arao] layout: …` in dev and in `check-deck.mjs`, "slides have
   layout warnings" at the end of the export): what fits but wraps or misaligns without being
   meant to. A title on 3+ lines; an element marked `data-ar-nowrap` (or `data-ar-lines="N"`) on
-  more lines (a `.badge`, a `.kicker` and a `Stat`'s figure are marked already); a line that fits by a few px ("fragile": another font or browser wraps it); cards
+  more lines (a `Badge`, a `.kicker` and a `Stat`'s figure are marked already); a line that fits by a few px ("fragile": another font or browser wraps it); cards
   stretched side by side that do not line up. They do not fail anything: **read each one and
   either fix the slide** (shorter text, more room, a smaller size, the same margin on every card)
   **or mark the wrap as meant** with `data-ar-wrap-ok` on the element (or the slide). Mark your
@@ -209,24 +209,26 @@ a colour or type where no token reaches, never a size or a place): another look 
 
 | The slide has | Use |
 |---|---|
-| figures across rows and columns | `table` (plain HTML; columns of figures right-aligned on their own, `th.num`/`th.text` on a column's header to say otherwise; on it `.compact`; `th.highlight` on a column's header highlights the column; cells `td.yes Yes`) |
-| a few blocks of words: plans, features, people | `.card` in `.cols-3` (`.outlined`, `.accent` for the pick, `.rule`) |
+| figures across rows and columns | `table` or `Table` (plain HTML rows; columns of figures right-aligned on their own, `th.num`/`th.text` on a column's header to say otherwise; on it `.compact`, `Table(compact)`; `th.highlight` on a column's header highlights the column; cells `td.yes Yes`) |
+| a few blocks of words: plans, features, people | `Card` in `.cols-3` (`look="outlined"`, `tone="accent"` for the pick, `Card.rule-start`) |
 | one to four key figures | `Stat(value="120" unit="ms" label="p95" delta="−42 ms" good="down")` in `.cols-3`; on a card `StatCard` |
 | options to choose between; a before and an after | `Slide(layout="compare" marker="'vs'")`, an option per child (`marker="'→'"` for before and after) |
 | milestones; the steps of a method | `ol.timeline` (`.horizontal`); `ol.process` (chevrons); `li.current` |
 | the one message the slide lands | `Callout(type="important" title="Takeaway")`: `note`, `tip`, `important`, `warning`, `caution` (GitHub's alerts) |
 | for and against | `ul.pros`, `ul.cons` |
-| a label on a thing | `span.badge`: tone `.neutral` / `.accent` / `.info` / `.success` / `.warning` / `.danger`, style `.solid` / `.outlined`, `.dot`, `.pin` on a card's edge |
+| a label on a thing | `Badge`: `tone="neutral"` / `accent` / `info` / `success` / `warning` / `danger`, `look="solid"` / `outlined`, `dot`; `pin` (or `pin="top-end"`…) on the edge of the surface it is in |
 | where the talk is, above the title | `p.kicker Part 2` right before the `h2` |
 
-- Cards, `StatCard`s, `Callout`s and tables are surfaces, raised (a shadow) by default (a table
+- `Card`s, `StatCard`s, `Callout`s and tables are surfaces, raised (a shadow) by default (a table
   inside another surface lies flat); another block only with `.elevated` (a shadow, nothing
   else). `style="--ar-elevation: none"` on a block around them, or on one of them, lays them flat.
   A rule (`.rule`, `.rule-start`, `.rule-top`…) is drawn on a surface only.
 - Badge (soft, neutral by default) labels a thing; kicker labels the slide. A `Stat` never draws
-  a box (`StatCard` does); its delta is a pill under the label: write its sign; it takes no rule
+  a box (`StatCard` does); its delta is a `Badge` under the label: write its sign; it takes no rule
   (`StatCard.rule-start` does). A `Callout` has no rule unless `.rule-start`. `compare` draws plain columns and no "recommended": say the pick
-  with a `.card.accent` and a `span.badge.accent.pin Recommended`.
+  with a `Card(tone="accent")` and a `Badge(tone="accent" pin) Recommended` in it. A pinned
+  badge sits on its nearest surface's edge wherever it is written in it (a `StatCard`'s caption
+  too); outside a surface it is not pinned, and the layout lint says so.
 - Status is never colour alone: the badge's words, the delta's sign, the Callout's type, `td.yes
   Yes`, a heading before `ul.pros`.
 

@@ -102,21 +102,27 @@ finding means:
 - `a span.tag in the body wraps onto 2 lines (1 allowed: data-ar-nowrap)`: an element marked to
   stay on one line (`data-ar-nowrap`, or `data-ar-lines="N"` for N lines) takes more. Shorten it
   or give it room;
-- `a span.badge … wraps onto 2 lines (1 allowed: the library keeps it on one line)`: a badge and a
+- `a span.ar-badge … wraps onto 2 lines (1 allowed: the library keeps it on one line)`: a badge and a
   kicker (`p.kicker`) are kept on one line by the library, a `Stat`'s figure too (its message says
   `data-ar-nowrap`). Shorten the words; for a figure, fewer columns, `.text-sm` or a unit (`€1.2M`);
 - `a p in the body fills its line to within 2.5px of its box: another font or engine may wrap it
   (fragile)`: it fits, but by less than 4px (or 1% of its box): in another theme, in Safari, or
   after a one-letter edit, a word drops to a new line. Give it a little room (a few letters
   less, a wider column) so it fits either way, or let it wrap on purpose;
-- `a div.cols-3 in the body stretches its children to one height, but child 2 (div.card) ends
+- `a div.cols-3 in the body stretches its children to one height, but child 2 (div.ar-card) ends
   22px above the row's bottom`: cards side by side that should match do not (usually a margin on
   one of them). Remove the margin, or give every card the same one;
 - `a … in the body has rule-top, a rule, which is drawn on a surface only (…): here nothing is
   drawn`: a rule class on what is no surface (a `Stat`, a paragraph, a plain `div`; a kicker, a
   list item, a cell or a badge, even `.elevated`). Put it on the
   surface around it (a card, a `StatCard`, a `Callout`, a table, an `.elevated` block): a
-  `Stat`'s on its `StatCard`.
+  `Stat`'s on its `StatCard`;
+- `a span.ar-badge … is pinned, but in no surface …`, `… is pinned, but to a tbody, positioned
+  between it and its surface …`, `… is pinned to the bottom edge of a table with its caption on
+  that side …`: a `Badge(pin)` that is not on its surface's edge. Write it inside the surface it
+  belongs to (a `Card`, a `StatCard`, a `Callout`, a table, an `.elevated` block), outside a box
+  positioned in it (a ruled table's rows, a `.pros` list's items, a `position: relative` of the
+  deck's), or pin it to the edge away from a table's caption.
 
 For each: fix the slide, or, when the wrap or the difference is what you want, mark it as meant
 with `data-ar-wrap-ok` on the element (or on the slide, for all of it). Do not mark warnings away

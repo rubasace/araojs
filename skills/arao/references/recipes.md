@@ -89,7 +89,7 @@ its style). A short rule before its words; `.kicker-pill` puts them on a soft pi
 `.kicker-plain` leaves them alone; a theme sets the default (`--ar-kicker-look`). On a section or
 an overlay it takes the slide's text colour. Muted or in its own case: the theme's
 `--ar-kicker-*` tokens, or `p.kicker.muted` on one. A badge in it
-(`p.kicker.kicker-plain: span.badge.success Shipped`) is drawn at the kicker's size. Above a
+(`p.kicker.kicker-plain: Badge(tone="success") Shipped`) is drawn at the kicker's size. Above a
 side's, a card's or a compare option's `h3` it looks the same, and the `h3` stays their heading.
 
 ## Bullet reveal (4 steps)
@@ -105,7 +105,7 @@ Slide
 Variants: `v-step.only="n"` (only at step n), `v-step.collapse="n"` (takes no space while hidden).
 
 Reusable steps: inside a component, number steps from 1 (`v-step="i + 1"`) and place it in the
-slide with `v-step-from`: `Card(v-step-from="5")` shows its step 1 at slide step 5. Works for
+slide with `v-step-from`: `StepList(v-step-from="5")` (a component of the deck's) shows its step 1 at slide step 5. Works for
 `useSlide()` (and so Snippet highlights) too; scopes nest and add up.
 
 ## Code walkthrough with highlights per step (3 steps: plain, line 2, then words on lines 8-10)
@@ -223,21 +223,25 @@ each block a background, `icon-size="96px"` sizes a block's leading icon. Two un
 ## Cards and badges (plans, features, people; labels)
 ```pug
 Slide
-  h2 Plans #[span.badge Billed yearly]
+  h2 Plans #[Badge Billed yearly]
   .cols-3
-    .card
+    Card
       h3 Starter
       p #[span.text-xl $0] #[br] #[span.text-sm.muted forever]
-    .card.accent(v-step="2")
-      span.badge.accent.solid.pin Recommended
+    Card(tone="accent" v-step="2")
+      Badge(tone="accent" look="solid" pin) Recommended
       h3 Team
       p #[span.text-xl $12] #[br] #[span.text-sm.muted a seat, a month]
-    .card.outlined(v-step="3")
+    Card(look="outlined" v-step="3")
       h3 Enterprise
       p #[span.text-xl Custom]
+  .cols-3
+    StatCard(value="98.6%" label="Uptime")
+      Badge(tone="success" pin="top-end") SLA met   //- in its caption, pinned to the card
 ```
-Cards go straight in `.cols-3` (as tall as each other), raised by default; `.accent` for the
-pick, its badge pinned on its edge. Every look, tone and style: [components.md](components.md#cards).
+Cards go straight in `.cols-3` (as tall as each other), raised by default; `tone="accent"` for
+the pick, its badge pinned on its edge (`pin` on a `Badge` anywhere in a surface: a card, a
+`StatCard`, a `Callout`, a table). Every look, tone and place: [components.md](components.md#card).
 
 ## Callouts: a takeaway after a list, a warning beside code (Callout)
 ```pug
@@ -257,10 +261,10 @@ Slide
 Slide
   h2 Plans
   .cols-3                                         //- one height: the Callout as tall as the cards
-    .card
+    Card
       h3 Starter
       p One deck, a PDF
-    .card
+    Card
       h3 Team
       p Shared themes
     Callout(type="tip" title="Not sure?") Start with Starter: it moves up with you.
@@ -311,14 +315,14 @@ smaller; it is drawn the same on a section (its accent there is the section's ba
 ```pug
 Slide(layout="compare" marker="'vs'")
   h2 Build or buy
-  .card
+  Card
     h3 Build
     ul.pros(aria-label="Pros")
       li Fits our process exactly
     ul.cons(aria-label="Cons")
       li Six months to a first release
-  .card.accent(v-step="2")
-    span.badge.accent.pin Recommended   //- the pick, said in words, on the card's edge
+  Card(tone="accent" v-step="2")
+    Badge(tone="accent" pin) Recommended   //- the pick, said in words, on the card's edge
     h3 Buy
     ul.pros(aria-label="Pros")
       li Live next quarter
@@ -328,11 +332,11 @@ Slide(layout="compare" marker="'vs'")
 Slide(layout="compare" marker="'→'")
   h2 The migration
   div
-    span.badge Today
+    Badge Today
     h3 One monolith
     p One deploy a week
   div(v-step="2")
-    span.badge.accent Next year
+    Badge(tone="accent") Next year
     h3 Twelve services
     p Each team ships on its own
 
@@ -353,7 +357,7 @@ Slide(layout="split")
       li A platform team to run it
 ```
 Each child of the body is an option (2 to 4), its `h3` its name. Compare draws no box and no mark:
-the pick is said by what is in it (`.card.accent`, a `.badge.pin` on its edge), in the talk's
+the pick is said by what is in it (`Card(tone="accent")`, a `Badge(pin)` on its edge), in the talk's
 language. `marker` is a CSS string, quotes written (`marker="vs"` draws nothing, and warns). An option that
 is itself a rule (`StatCard.rule-top`) has no marker before it: wrap it in a `div`. Every
 parameter: [components.md](components.md#compare-pros-and-cons) and `npx arao layouts`.
