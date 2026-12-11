@@ -170,9 +170,19 @@
                                         its text) */
   /* --ar-stat-good, --ar-stat-bad, --ar-stat-neutral, --ar-stat-rule-color: below */
 
-  /* ---- elevation and rules (utilities.css: .card, .elevated; .rule, .rule-top, .rule-right,
+  /* ---- callouts (Callout.vue): a boxed note, one colour per type ---- */
+  --ar-callout-pad: .55em;           /* its padding, a length: at its top and bottom; at its sides
+                                        .25em more (em: of its text, so Slide.fit, the scales and a
+                                        text-* class on it size it with the rest) */
+  --ar-callout-tint: 7%;             /* how much of its type's colour fills it */
+  --ar-callout-icon-align: center;   /* its icon beside its content: center, in the middle of its
+                                        height; start, on its first line */
+  /* --ar-callout-note, --ar-callout-tip, --ar-callout-key, --ar-callout-warning,
+     --ar-callout-danger, --ar-callout-radius: below */
+
+  /* ---- elevation and rules (utilities.css: .card, a Callout, .elevated; .rule, .rule-top, .rule-right,
      .rule-bottom, .rule-left) ---- */
-  --ar-elevation: on;                /* off: a card, and .elevated, raise nothing inside where it is
+  --ar-elevation: on;                /* off: a card, a Callout and .elevated raise nothing inside where it is
                                         set (a theme, the project's :root, a slide, a block around
                                         it; read on the element's parent, so not on the element
                                         itself): no sheet, no shadow, each element as it is without
@@ -382,16 +392,17 @@
   /* the radius steps, made of the theme's --ar-radius: every component reads one, never a
      multiple of its own (a theme sets --ar-radius, and a step where its look asks):
        --ar-radius-sm   half of it: the marker behind .highlight text
-       --ar-radius-md   --ar-radius itself: Img rounded, the missing picture, grid's cards
+       --ar-radius-md   --ar-radius itself: a Callout, Img rounded, the missing picture, grid's
+                        cards
        --ar-radius-lg   twice it: a card (a StatCard too), a table
      (--ar-radius-pill, what is always round, a badge too, is at the root: its default is no
      other token.)
-     Corners inside corners: a surface (a card) gives what is inside it the corners left inside
+     Corners inside corners: a surface (a card, a Callout) gives what is inside it the corners left inside
      it: its corners less its padding, never less than half its corners (a step down: a card's
      large step gives the middle one), worked out on it (in its em) and set on its children as
-     --_ar-radius-in, which their content inherits (utilities.css, Cards). Not declared here:
+     --_ar-radius-in, which their content inherits (utilities.css, Cards; Callout.vue). Not declared here:
      declared on every element, it would reach no further than the children. What is rounded
-     inside a surface (a card, a table) takes the smaller of its own corners and those, so that
+     inside a surface (a card, a Callout, a table) takes the smaller of its own corners and those, so that
      the two run alike, the inner a padding inside the outer. Not what is round (a badge, the
      pill step): a capsule stays a capsule wherever it is */
   --_ar-radius-sm: var(--ar-radius-sm, calc(var(--ar-radius) * .5));
@@ -404,6 +415,16 @@
   --_ar-stat-bad: var(--ar-stat-bad, var(--ar-danger));
   --_ar-stat-neutral: var(--ar-stat-neutral, var(--ar-muted));
   --_ar-stat-rule-color: var(--ar-stat-rule-color, var(--ar-accent));
+  /* a Callout's (Callout.vue): a note's colour, --ar-muted; a tip's, --ar-success; a key's,
+     --ar-accent mixed with the text colour (the accent alone is under 4.5:1 on some themes'
+     backgrounds, for its title); a warning's, --ar-warning; a danger's, --ar-danger; its corners,
+     the middle step. On a section, every type's is its text colour (layouts/section.css) */
+  --_ar-callout-note: var(--ar-callout-note, color-mix(in oklab, var(--ar-muted) 80%, currentColor));
+  --_ar-callout-tip: var(--ar-callout-tip, var(--ar-success));
+  --_ar-callout-key: var(--ar-callout-key, color-mix(in oklab, var(--ar-accent) 70%, currentColor));
+  --_ar-callout-warning: var(--ar-callout-warning, var(--ar-warning));
+  --_ar-callout-danger: var(--ar-callout-danger, var(--ar-danger));
+  --_ar-callout-radius: var(--ar-callout-radius, var(--_ar-radius-md));
   /* elevation and rules (utilities.css):
        --ar-elevated-surface  the sheet of a card and of .elevated, under the element's own look:
                               none on a slide in the theme's colours, so that what is raised keeps
@@ -412,7 +433,8 @@
                               theme's background (--_ar-theme-bg) on a section and over an
                               overlay's picture (their layouts set it), which change the colours
                               around it, the element keeping the theme's
-       --ar-rule-color        a rule's colour: --ar-accent (a card's, its accent; a Stat's,
+       --ar-rule-color        a rule's colour: --ar-accent (a card's, its accent; a Callout's, its
+                              type's; a Stat's,
                               --ar-stat-rule-color; on a section, its text colour) */
   --_ar-elevated-surface: var(--ar-elevated-surface, transparent);
   --_ar-rule-color: var(--ar-rule-color, var(--ar-accent));

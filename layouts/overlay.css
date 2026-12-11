@@ -56,8 +56,8 @@
   --ar-subtitle-color: color-mix(in srgb, currentColor 80%, transparent);
   --ar-footer-color: color-mix(in srgb, currentColor 80%, transparent);
   --ar-muted: color-mix(in srgb, var(--_ar-overlay-color) 80%, transparent);
-  /* an elevated table over the picture keeps the theme's colours (utilities.css, Elevation), on a
-     sheet of the theme's background, where they are legible */
+  /* an elevated table, a card or a Callout over the picture keeps the theme's colours (utilities.css,
+     Elevation), on a sheet of the theme's background, where they are legible */
   --ar-elevated-surface: var(--_ar-theme-bg);
   --ar-header-height: auto;
 }

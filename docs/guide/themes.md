@@ -222,11 +222,11 @@ fonts: a venue-specific look is a new theme, not edits to slides.
 ## Corners
 
 A theme sets one radius, `--ar-radius`, and every rounded thing Arao draws reads a step made of
-it: `--ar-radius-sm`, half of it (the `.highlight` marker); `--ar-radius-md`, itself (`Img
-rounded`, grid's cards); `--ar-radius-lg`, twice it (a card, a `StatCard`, a table); and `--ar-radius-pill`,
+it: `--ar-radius-sm`, half of it (the `.highlight` marker); `--ar-radius-md`, itself (a
+`Callout`, `Img rounded`, grid's cards); `--ar-radius-lg`, twice it (a card, a `StatCard`, a table); and `--ar-radius-pill`,
 round whatever the size (a badge, a badge's dot, a rule's ends, a Stat's delta). What is rounded inside a card (a
-table, another card, a `StatCard`) takes the corners left inside it, the card's less its padding, so that the
-two run alike. So `--ar-radius: 12px` makes the whole deck rounder or sharper at once. Set a
+table, another card, a `StatCard`, a `Callout`) takes the corners left inside it, the card's less its padding, so that the
+two run alike; inside a `Callout`, the same. So `--ar-radius: 12px` makes the whole deck rounder or sharper at once. Set a
 step only where the theme's look sets one thing apart:
 
 ```css

@@ -34,7 +34,7 @@ Every prop, slot, token, option and URL, exactly.
 
 | Page | What it lists |
 |---|---|
-| [Components](reference/components.md) | `Deck`, `Slide` and its layouts, `Background`, the utility classes, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`, `Stat`, `StatCard`, the addons |
+| [Components](reference/components.md) | `Deck`, `Slide` and its layouts, `Background`, the utility classes, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`, `Stat`, `StatCard`, `Callout`, the addons |
 | [Directives](reference/directives.md) | `v-step`, `v-step-from` |
 | [Composables](reference/composables.md) | `useDeck()`, `useSlide()` |
 | [Theme tokens](reference/theme-tokens.md) | every `--ar-*` token and its default, the layouts' included |

@@ -68,4 +68,10 @@ export default {
 
   fromStep: (n) => `Dal passo ${n}`,
   atStep: (n) => `Al passo ${n}`,
+
+  calloutNote: 'Nota:',
+  calloutTip: 'Suggerimento:',
+  calloutKey: 'Punto chiave:',
+  calloutWarning: 'Avvertenza:',
+  calloutDanger: 'Pericolo:',
 } satisfies Catalogue

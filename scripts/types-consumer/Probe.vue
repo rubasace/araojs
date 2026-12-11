@@ -33,6 +33,13 @@
     <Stat label="Uptime" />
     <!-- @vue-expect-error a StatCard's props are a Stat's: good is up, down or none -->
     <StatCard value="1" good="higher" />
+    <!-- a callout: its type from its words, a title, an icon of its own or none; content in its slot -->
+    <Callout>Every service logs to stdout.</Callout>
+    <Callout type="warning" title="Watch the quota" v-step="2">10k a day.</Callout>
+    <Callout type="key" icon="lucide:rocket" />
+    <Callout type="danger" icon="none" class="rule-left" />
+    <!-- @vue-expect-error type is note, tip, key, warning or danger -->
+    <Callout type="caution" />
     <!-- @vue-expect-error width is a number -->
     <Deck :width="'wide'" />
     <!-- @vue-expect-error layout is a name, not a number -->

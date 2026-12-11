@@ -337,4 +337,10 @@ const vars = computed(() => {
 .ar-note .ar-snippet { container-type: inline-size; flex: none; margin: .4em 0 .8em; }
 .ar-note .ar-snippet-window { width: 100%; height: auto; }
 .ar-note .ar-snippet-code { font-size: var(--sn-size-std); }
+/* in a Callout (Callout.vue), a box with no height of its own too, on the slide: the window takes
+   its natural height and the callout's width (up to --ar-code-width), its code at its size, smaller
+   only if its longest line would not fit that width ("fit" still hugs the code) */
+.ar-callout .ar-snippet { container-type: inline-size; flex: none; margin: .4em 0; --sn-w: min(100cqw, var(--ar-code-width)); }
+.ar-callout .ar-snippet-window { height: auto; }
+.ar-callout .ar-snippet-code { font-size: min(var(--sn-size-std), calc((var(--sn-w) - 76px) / (var(--sn-cols) * 0.61))); }
 </style>

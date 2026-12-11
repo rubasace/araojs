@@ -148,8 +148,8 @@ Deck
 | Alignment | `top`, `middle`, `bottom`, `center` (both ways, its text too) |
 | Cards | `card` (raised by default); on it, `flat` (the default look), `outlined`, and `accent` with either ([Cards and badges](#cards-and-badges)) |
 | Badges | `badge`; its tone `neutral` (the default), `accent`, `success`, `warning`, `danger`; its style `soft` (the default), `solid`, `outlined`; `dot`; `pin` on a card's edge |
-| Elevation | `elevated` on a table (a card, a `StatCard` too, is raised without it): a shadow under it, its look as it is (`--ar-elevation: off` turns it off) |
-| Rules | `rule` (its side from `--ar-rule-side`, the left by default), `rule-top`, `rule-right`, `rule-bottom`, `rule-left`: a bar along one side of a card or a `Stat` |
+| Elevation | `elevated` on a table (a card, a `StatCard`, a `Callout` is raised without it): a shadow under it, its look as it is (`--ar-elevation: off` turns it off) |
+| Rules | `rule` (its side from `--ar-rule-side`, the left by default), `rule-top`, `rule-right`, `rule-bottom`, `rule-left`: a bar along one side of a card, a `Stat` or a `Callout` |
 | Spacing | `gap-sm`, `gap`, `gap-lg` |
 | Size | `grow`, `text-sm`, `text-lg`, `text-xl` |
 | Colour and marks | `accent`, `muted`, `highlight`, `upper`, `visually-hidden` (read by a screen reader, not seen) |
@@ -316,6 +316,66 @@ td: span.badge.success.dot Shipped
 - Both are text and boxes, nothing drawn: a screen reader reads a badge as written, the PDF's text
   has it, and in a heading it is part of the heading (so of the slide's name in the jump menu,
   `Release 2.0 New`).
+
+## Callouts
+
+The one message a slide lands, set apart from the rest of it ("Takeaway", "Watch out", "Decision")
+is a `Callout`: a box tinted with its type's colour, raised above the slide as a card is, its icon centred
+beside its text, a title over it if you give one.
+
+<!-- example:callout -->
+
+```vue
+<template lang="pug">
+Deck
+  Slide
+    h2 Why one platform
+    ul
+      li Twelve teams, twelve ways to deploy
+      li Every incident started with “which version?”
+      li Onboarding took three weeks
+    .cols-2.gap-sm
+      Callout(type="key" title="Takeaway") One starter, one version, one way to ship.
+      Callout(type="warning" title="Watch out") The last three teams need a quarter to move.
+</template>
+```
+
+<!-- /example -->
+
+![The callout example](../assets/shots/callout.png)
+
+| The slide says | Write |
+|---|---|
+| a point to remember after a list or a paragraph | `Callout(type="key" title="Takeaway")` after it, `v-step` to give it its moment |
+| a risk, a pitfall, what breaks | `type="warning"`; `type="danger"` for what cannot be undone |
+| a better way, an aside | `type="tip"`; `type="note"` (the default) |
+| one message as the whole slide | `Slide.center` and one `Callout`; larger: `.text-lg` on it |
+| two or three side by side | `.cols-2` / `.cols-3`, one `Callout` each (one height in a row, beside cards too) |
+| a remark beside code | `.cols.grow` with the `Snippet` and a `.stack` of callouts |
+
+- Its type gives its colour, its icon and the word a screen reader says first; it shows no word of
+  its own: a `title` says it in the deck's language. `icon` picks another `Icon`, `icon="none"`
+  none.
+- That word is in the engine's language, not the deck's: the language of the browser that shows
+  the deck, or of the machine that runs `arao export` for the PDF's text
+  ([Interface language](presenting.md#interface-language)). A deck in Spanish read in an English
+  browser says "Warning:" before its title. A title that starts with the word in that language
+  (`title="Warning"`) says it already, and the hidden word is left out.
+- It has one look, the same on every slide: a faint tint, raised (`--ar-elevation: off` on a
+  block around it lays it flat). A rule is opt-in: `rule-left` (or `rule`, or another side)
+  draws one down its side in its colour, inside its rounded corners.
+- On a `section` slide it takes the section's text colour, with no tint: raised, on a sheet of
+  the theme's background; laid flat, its icon and its text.
+- It is sized in `em`, as one piece: `Slide.fit` and the scales shrink it, and a `.text-*` class
+  on it, or on the columns around several, makes it smaller or larger.
+- Its corners are the theme's middle radius step. A card or a table inside it takes the corners
+  left inside it, its corners less its padding; inside a card, it takes the card's
+  ([Corners](themes.md#corners)).
+- One per slide is a callout; three on every slide is a second body. A slide that is all warnings
+  is a list.
+
+Every prop, the types and their parts: [Callout](../reference/components.md#callout); its tokens:
+[Callout](../reference/theme-tokens.md#callout).
 
 ## When it does not fit
 

@@ -36,6 +36,9 @@
   --ar-code-light-2: #d6cdbd;
   --ar-code-light-3: #d6cdbd;
 
+  /* a danger callout in a wine red: the vermilion is the accent, a key callout's colour */
+  --ar-callout-danger: color-mix(in oklab, #8a1538 68%, currentColor);
+
   /* the controls are dark glass: the red is lightened there */
   --ar-controls-accent: #ff8f78;
 }

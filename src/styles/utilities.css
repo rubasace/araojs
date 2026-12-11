@@ -130,7 +130,7 @@
  * the one that stands out (the recommended plan). Every look is a `--ar-card-*` token, so a theme restyles it; its padding is in em, so `Slide.fit` and the
  * scales shrink it with the text (its edge, corners and shadow stay as the theme sets them). Its
  * corners are the theme's large step (`--ar-radius-lg`); what is rounded inside it (a card, a
- * table) takes the corners left inside it, the card's less its padding, so that the two run
+ * `Callout`, a table) takes the corners left inside it, the card's less its padding, so that the two run
  * alike. On
  * a `section`, whose background is the accent, its accent is the section's text colour. It keeps
  * its own box wherever it is (set it through its tokens: `style="--ar-card-pad: .6em"`): a
@@ -197,7 +197,7 @@
    less its padding (never less than half its corners, a step down, however wide its padding:
    tokens.css),
    worked out on it, in its em (registered: a length, inherited as one), and set on its children
-   as --_ar-radius-in, which their content inherits: a card or a table inside takes the smaller of
+   as --_ar-radius-in, which their content inherits: a card, a Callout or a table inside takes the smaller of
    its own corners and those (what is round, a badge, stays round). Its corners as they are, so a
    third level follows the second (a card in a card in a card). A card straight in a card would read its own (its
    children's --_ar-radius-in is its own --_ar-card-inner, which it declares too) and loop: it
@@ -401,20 +401,20 @@
   pointer-events: none;
 }
 /**
- * Elevation: a card or a table raised above the slide.
- * A `card` is raised by default (a `StatCard` too: it is a card), and `elevated` raises a table: a
- * shadow under it
+ * Elevation: a card, a Callout or a table raised above the slide.
+ * A `card` is raised by default (a `StatCard` too: it is a card), a `Callout` too, and `elevated`
+ * raises a table: a shadow under it
  * (`--ar-elevated-shadow`). It changes nothing else: the element keeps the colour it has without
- * it (a card its fill, `table.elevated` its bands) and its corners. In a layout that changes the
- * slide's colours (a section's accent, an overlay's picture) it keeps the theme's own (`--ar-fg`,
- * `--ar-muted`, its accents for cards and badges), on a sheet of the theme's background
- * (`--ar-elevated-surface`), legible there. A card inside a raised one is a card, raised too; a
- * table inside it is not, unless it says. `--ar-elevation: off` (a theme, the project's `:root`, a
- * slide, a block around it) turns it off inside: each element as without it, a card flat on the
- * slide. It is read on the element's parent, so written on a card it lays flat what is inside the
- * card, not the card: write it on a block around the card (its row, its column) instead, and
- * drop the class from a table. A `Stat` has no box to raise (`.elevated` on it warns in
- * development): `StatCard` is the card.
+ * it (a card its fill, a Callout its tint, `table.elevated` its bands) and its corners. In a layout
+ * that changes the slide's colours (a section's accent, an overlay's picture) it keeps the theme's
+ * own (`--ar-fg`, `--ar-muted`, its accents for cards and badges), on a sheet of the theme's
+ * background (`--ar-elevated-surface`), legible there. A card inside a raised one is a card, raised
+ * too (a Callout too); a table inside it is not, unless it says. `--ar-elevation: off` (a theme,
+ * the project's `:root`, a slide, a block around it) turns it off inside: each element as without
+ * it, a card or a Callout flat on the slide. It is read on the element's parent, so written on a
+ * card it lays flat what is inside the card, not the card: write it on a block around the card (its
+ * row, its column) instead, and drop the class from a table. A `Stat` has no box to raise
+ * (`.elevated` on it warns in development): `StatCard` is the card.
  * @example
  * .cols-2
  *   .card
@@ -435,19 +435,21 @@
  *     h3 Flat on the slide
  * @class elevated  on a table: lifted, a shadow under it (`--ar-elevated-shadow`), its look and
  *                  its colour as without it; off where `--ar-elevation: off`. A card is lifted
- *                  without it, a StatCard too (on a card, it changes nothing)
+ *                  without it, a StatCard and a Callout too (on a card, it changes nothing)
  */
 /* what it gives the element, which draws it (its background over --_ar-sheet, its box-shadow
-   --_ar-lift: the card's, Cards above; the table's, Tables below): not inherited, so an element
+   --_ar-lift: the card's, Cards above; the table's, Tables below; a Callout's, Callout.vue): not
+   inherited, so an element
    inside is not raised with it. The sheet is of the theme's own colours (--_ar-theme-*,
    tokens.css: its background, its text and muted text, its accents for cards and badges, as the
    theme sets them on the deck), legible wherever it lies (on a section's accent, over an
    overlay's picture, which change them around it); its tokens set in its own style still win.
-   A card is given it with no class (what sits above the slide is raised by default); an accent
+   A card and a Callout are given it with no class (what sits above the slide is raised by
+   default); an accent
    card's text too (Cards gives it the colour around it, over .accent's) */
 @property --_ar-sheet { syntax: '*'; inherits: false; }
 @property --_ar-lift { syntax: '*'; inherits: false; }
-.ar-slide :is(.elevated, .card) {
+.ar-slide :is(.elevated, .card, .ar-callout) {
   --ar-bg: var(--_ar-theme-bg); --ar-fg: var(--_ar-theme-fg); --ar-muted: var(--_ar-theme-muted);
   --ar-card-accent: var(--_ar-theme-card-accent);
   --ar-badge-accent: var(--_ar-theme-badge-accent);
@@ -464,7 +466,7 @@
    parent's, which it would have inherited, its text's too), no sheet, no shadow. Later and as
    specific: it wins */
 @container style(--ar-elevation: off) {
-  .ar-slide :is(.elevated, .card) {
+  .ar-slide :is(.elevated, .card, .ar-callout) {
     --ar-bg: inherit; --ar-fg: inherit; --ar-muted: inherit;
     --ar-card-accent: inherit; --ar-badge-accent: inherit; --ar-badge-accent-color: inherit;
     --_ar-sheet: initial; --_ar-lift: initial;
@@ -477,12 +479,13 @@
 }
 
 /**
- * Rules: a bar along one side of a card or a Stat.
+ * Rules: a bar along one side of a card, a Stat or a Callout.
  * `rule-top`, `rule-right`, `rule-bottom` or `rule-left` draws a bar on that side; `rule` alone
  * on the side `--ar-rule-side` says (the left unless a theme, a slide or the element says: `top`,
  * `right`, `bottom`, `left`), a side class on it winning. In the accent (`--ar-rule-color`; a
- * card's in its accent, a `Stat`'s in `--ar-stat-rule-color`), `--ar-rule-width` thick, inside
- * its box: it takes no room, and its rounded corners stay round (`--ar-rule-look`: by default a
+ * card's in its accent, a `Stat`'s in `--ar-stat-rule-color`, a `Callout`'s in its type's colour),
+ * `--ar-rule-width` thick, inside its box: it takes no room, and its rounded corners stay round
+ * (`--ar-rule-look`: by default a
  * band, the whole side, whose ends the corners cut; a capsule inset from the corners; a short bar
  * at the side's start). On a `Stat`, which has no corners, a line along the side, the Stat padded
  * from it (a plain `rule`'s side set around the Stat, or a side class: its padding reads the token
@@ -494,12 +497,13 @@
  * @example
  * .card.rule-top
  *   h3 Revenue
- * @class rule         on a card or a Stat: a bar along the side `--ar-rule-side` names (the left by
+ * @class rule         on a card, a Stat or a Callout: a bar along the side `--ar-rule-side` names
+ *                     (the left by
  *                     default; `--ar-rule-color`, `--ar-rule-width`, `--ar-rule-look`)
- * @class rule-top     on a card or a Stat: a bar along its top
- * @class rule-right   on a card or a Stat: a bar along its right side
- * @class rule-bottom  on a card or a Stat: a bar along its bottom
- * @class rule-left    on a card or a Stat: a bar along its left side
+ * @class rule-top     on a card, a Stat or a Callout: a bar along its top
+ * @class rule-right   on a card, a Stat or a Callout: a bar along its right side
+ * @class rule-bottom  on a card, a Stat or a Callout: a bar along its bottom
+ * @class rule-left    on a card, a Stat or a Callout: a bar along its left side
  */
 /* drawn by its ::before, placed in the element (positioned, of no specificity: any element; the
    card is already), which says how: --_ar-rule its colour (default --ar-rule-color),

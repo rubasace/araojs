@@ -76,7 +76,7 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
   layouts` prints the layouts, then every class, each described. One class it does not print,
   being `Agenda`'s: `ol.agenda`, a hand-written agenda in `Agenda`'s big numbered rows, with
   no state.
-- Global in templates: `Deck Slide Background Img Icon Snippet Notes Agenda Stat StatCard`, `v-step`,
+- Global in templates: `Deck Slide Background Img Icon Snippet Notes Agenda Stat StatCard Callout`, `v-step`,
   `v-step-from`. Addons (`ProgressBar`, `SlideNumber`) and composables (`useDeck`, `useSlide`)
   are imported from `'araojs'` in `<script setup>`.
 
@@ -136,6 +136,15 @@ Do:
   `--ar-stat-delta-size: 1.2` makes it larger than the label (a ratio). A figure stays on one
   line: an overflow or a layout warning on it means fewer columns, `.text-sm`, or a unit. A
   figure and one line as the whole slide stays `statement` (never a `Stat` in it).
+- The one message a slide lands, set apart (a takeaway, a warning, a decision) is a `Callout`:
+  `Callout(type="key" title="Takeaway") One starter, one way to ship.` after the list, `v-step` to
+  reveal it. `type`: `note` (default), `tip`, `key`, `warning`, `danger` (its colour, its icon, and
+  the word a screen reader says: never colour alone). It writes no title of its own: give
+  `title="…"` in the deck's language. `icon="lucide:…"` another icon, `icon="none"` none. One look
+  (a faint tint, raised like a card, its icon centred): no class for another; a rule is opt-in
+  (`Callout.rule-left`). Two or three side by side: `.cols-2` / `.cols-3` (as tall as cards
+  beside them); one as the whole slide: `Slide.center`. In a card its corners follow the card's.
+  One per slide, not a second body.
 - Start every slide with its heading (`h2`): the first heading names the slide in the jump
   menu, presenter view and notes pages, and there is no other way to name it. Something before it
   (a kicker line) makes it body: use `template(#title)` for a richer header.
