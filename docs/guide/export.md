@@ -37,7 +37,7 @@ A warning too, which `--strict` leaves alone: `--strict-layout` makes it exit 1.
 
 ```
 1 slide has layout warnings (a warning: --strict-layout makes it an error):
-  mytalk, slide 4 "Our platform": a div.cols-3 in the body stretches its children to one height, but child 2 (div.card) ends 22px above the row's bottom: their boxes do not line up
+  mytalk, slide 4 "Our platform": a div.cols-3 in the body stretches its children to one height, but child 2 (div.ar-card) ends 22px above the row's bottom: their boxes do not line up
   Fix the slide (shorter text, more room, a smaller size), or, if it is meant, mark it data-ar-wrap-ok.
 ```
 

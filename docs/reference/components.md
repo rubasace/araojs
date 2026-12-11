@@ -5,7 +5,7 @@ Every component a deck writes: their props, slots and rules. Sizes are canvas px
 slots and directives work in an HTML template ([Pug or HTML](../guide/concepts.md#pug-or-html)).
 
 Globally registered: `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`,
-`Stat`, `StatCard`, `Callout`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
+`Card`, `Badge`, `Table`, `Stat`, `StatCard`, `Callout`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
 by hand from `'araojs'`: the [addons](#addons) (`ProgressBar`, `SlideNumber`) and the
 [composables](composables.md) (`useDeck`, `useSlide`).
 
@@ -21,7 +21,8 @@ it, `vue-tsc` and the editor skip Pug templates.
 
 Contents: [Deck](#deck) · [Slide](#slide) · [Background](#background) ·
 [Utility classes](#utility-classes) · [Img](#img) · [Icon](../guide/icons.md) · [Snippet](#snippet) ·
-[Notes](#notes) · [Agenda](#agenda) · [Stat](#stat) · [StatCard](#statcard) · [Callout](#callout) · [Addons](#addons)
+[Notes](#notes) · [Agenda](#agenda) · [Card](#card) · [Badge](#badge) · [Table](#table) ·
+[Stat](#stat) · [StatCard](#statcard) · [Callout](#callout) · [Addons](#addons)
 
 ## Deck
 
@@ -158,7 +159,7 @@ file of the same name replaces it.
 | `section` | everything centred both ways, on `--ar-accent` in `--ar-accent-fg` (its own text: the title, its subtitle, the kicker in its header and the footer too; a `.muted` line straight on it that colour at 85 %); what is on it (a card, a badge, an [`Agenda`](#agenda), a table, a `Callout`, a kicker or a `.muted` line in a card) is drawn as on any slide, in the theme's palette and its muted colour; its title (an `h1`) at 1.4x `--ar-title`; no footer | default, `#title` |
 | `split` | the header across the top, then the body's two children side by side, its two sides, filling the rest; a side may start with an `h3` (after a badge or two, or a `.kicker`), its heading (`columns="2fr 1fr"`, `gap`, `divider="2px solid …"`; default `1fr 1fr`, no divider) | default, `#title` |
 | `grid` | each child of the body a block (a leading `Icon`/`Img`/`img`/`svg` at one size, an `h3`, a muted `p`), in rows balanced by their count (1-3 in a row, 4: 2+2, 5: 3+2, 6: 3+3, 7: 4+3, 8: 4+4, 9: 3+3+3, 10: 5+5, 11: 4+4+3, 12: 4x3, 13 and more at `max-columns`), the last one centred; the more blocks, the smaller their pictures, padding, gap and text (from 9, 11, 12 and 16 blocks), so that up to 20 fit, each a title and a one-line description; a block's parts found at any depth in it (`columns`, `rows`, `max-columns`, `gap`, `align`, `cards`, `icon-size`, `text-size`) | default, `#title` |
-| `compare` | each child of the body an option, the `h3` it starts with (after a `.badge` or two and a `.kicker`, if any: a kicker a line over it) its name, side by side in a column each, as tall as the tallest, from the top, a faint line between two (with three or more written, revealed or not, their text a step smaller); its content centred across (a list a block in the middle, its items at their start; a table or a card in its own alignment), `align="start"` at its start (one option: `style="--ar-layout-compare-align: start"`); compare draws no box and no mark of its own: what is in an option keeps its own look, and the one to pick is said by what is in it, as anywhere (a `.card.accent` as the option, a `span.badge.accent` over its name, or a `.badge.pin` on a card's edge); an `h4` in an option a small heading, a label ([Labels](theme-tokens.md#labels)); options that are `Stat`s or `StatCard`s share their rows; drawn left to right (`look`: `columns`, plain with a line between them, by default, or `panels`, each on a faint surface; `marker`, a sign in a disc of one size, centred on the gap and on the row of options, between two options shown, a CSS string, quotes written: `'vs'`, `'→'` an arrow; `columns`, `gap` (a length), `divider`, `accent`, `accent-fg`, `backdrop`, the marker's disc, its sign and its ring) | default, `#title` |
+| `compare` | each child of the body an option, the `h3` it starts with (after a `Badge` or two and a `.kicker`, if any: a kicker a line over it) its name, side by side in a column each, as tall as the tallest, from the top, a faint line between two (with three or more written, revealed or not, their text a step smaller); its content centred across (a list a block in the middle, its items at their start; a table or a card in its own alignment), `align="start"` at its start (one option: `style="--ar-layout-compare-align: start"`); compare draws no box and no mark of its own: what is in an option keeps its own look, and the one to pick is said by what is in it, as anywhere (a `Card(tone="accent")` as the option, a `Badge(tone="accent")` over its name, or a `Badge(pin)` on a card's edge); an `h4` in an option a small heading, a label ([Labels](theme-tokens.md#labels)); options that are `Stat`s or `StatCard`s share their rows; drawn left to right (`look`: `columns`, plain with a line between them, by default, or `panels`, each on a faint surface; `marker`, a sign in a disc of one size, centred on the gap and on the row of options, between two options shown, a CSS string, quotes written: `'vs'`, `'→'` an arrow; `columns`, `gap` (a length), `divider`, `accent`, `accent-fg`, `backdrop`, the marker's disc, its sign and its ring) | default, `#title` |
 | `quote` | a `blockquote` opened by a big mark, and its `cite` (small, muted), in the middle; also two `p` (`size`, `mark`, `mark-color`, `align`); the footer shown | default, `#title` |
 | `statement` | its title (an `h2`) huge in the accent, the rest small under it, in the middle; also a `p` first (`size`, `color`, `align`) | default, `#title` |
 | `overlay` | for a slide with a `Background`: the title and the text, in `--ar-on-image` (white by default), in one of nine places (`position`: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left` by default, `bottom`, `bottom-right`), their lines aligned to that side, over a scrim (`--ar-scrim`, black by default) that darkens the picture from there (`scrim`: `0` to `1`, default `.6`; `color`); on Firefox < 151 and Safari < 18 every position falls back to the bottom left | default, `#title` |
@@ -214,8 +215,8 @@ whole slide, write `split` or `grid` ([Composition](../guide/composition.md)). `
 lists them, after the layouts, from their stylesheets' own docs (`src/styles/utilities.css` in the
 package), then the modifiers: visual extras written on a surface or on any element, a rule,
 elevation, highlight and the kicker (`src/styles/modifiers/`, one file each). A surface is what
-content sits on: a card (a `StatCard` too), a `Callout`, a table, or a block `.elevated` makes
-one.
+content sits on: a [`Card`](#card) (a `StatCard` too), a `Callout`, a table (a [`Table`](#table)
+or a plain `table`), or a block `.elevated` makes one.
 
 **Placement**: arrange a block's children. Each is as tall as its content (`grow` fills), its
 children `--ar-gap-md` apart.
@@ -239,90 +240,9 @@ default); in a `.stack`, its children.
 | `.bottom` | at the bottom |
 | `.center` | centred both ways: top to bottom, and across (its text centred) |
 
-**Cards**: a surface for one block ([Cards and badges](../guide/composition.md#cards-and-badges)).
-A `.card` goes where a block goes: straight in columns (as tall as its row), in a `.stack` or a
-`.row`, as a side of `split` (its `divider` gives way to it), as a block of `grid`, in a zone. Its
-content is a column, its first heading straight in it the card's own (bold, 1.15 times its text,
-in its text colour, whatever its tag; in a `.card.row` or the first `.row` in it, the first in
-the text beside the icon; not one further in), an `Icon` first in it in the accent. It is a surface,
-raised above the slide by default, a shadow under it (Elevation, below), and drawn the same on any slide,
-a `section` included (its fill translucent, a tint of what is under it). Its box is the look, so
-`!important` as the classes' sizes and colours are: its padding, edge, fill, corners and shadow
-win over a layout's rules for its blocks (grid's padding and `cards`, split's divider), and it has
-no side margin; change them through its tokens (`.card(style="--ar-card-pad: .6em")`). The heading
-and the text of a side of `split` or a block of `grid` stay the layout's. One look, and `.accent`
-and a rule (Rules, below) with either:
-
-| Class | Effect |
-|---|---|
-| `.card` | padded (`--ar-card-pad`), rounded (`--ar-card-radius`: the large radius step; inside another card, the corners left inside it), raised, its content a column; a faint fill of its text colour (`--ar-card-bg`), no edge, unless a variant says |
-| `.outlined` | on a card: an edge (`--ar-card-border`), no fill |
-| `.accent` | on a card: the one that stands out: an edge (`--ar-card-accent-border`) and its heading in the card's accent (`--ar-card-accent`), and on a filled card a fill of it (`--ar-card-accent-bg`); its text keeps its colour |
-
-What is rounded inside a card (a card, a `Callout`, a table) takes the corners left inside it, the card's less
-its padding (inside a `Callout` or a panel of `compare`, the same) (never less than half of them), so that the two run alike.
-
-**Badges**: a small label on a pill, in a heading, in text, in a table's cell, or straight in a
-card (there as wide as its words, at the start). Text set smaller than the text around it
-(`--ar-badge-size`: of a heading's size in a heading) and bold, a label's size and weight
-([Labels](theme-tokens.md#labels)); its words as written (`--ar-badge-case`); read as written, by
-a screen reader and in the PDF's text, and part of the heading it is in.
-
-| Class | Effect |
-|---|---|
-| `.badge` | a pill (`--ar-badge-pad`, `--ar-badge-radius`: the pill radius step, round wherever it is), its words in its middle whatever the font (its line trimmed to their capitals, from their top to the baseline; a descender hangs into the padding); flat: one fill, no gradient, no shadow; `.muted` makes it quieter, `.upper` sets it in capitals |
-
-A badge has a tone and a style, one of each. Its tone is one of the palette's six
-([Palette](theme-tokens.md#palette)), its text's colour and its tint's:
-
-| Class | Tone |
-|---|---|
-| `.neutral` | the neutral tone (`--ar-neutral-color`, the muted text colour): the tone of a badge with none, kept whatever the default becomes |
-| `.accent` | the accent (`--ar-accent`) |
-| `.info`, `.success`, `.warning`, `.danger` | a status: `--ar-info-color`, `--ar-success-color`, `--ar-warning-color`, `--ar-danger-color` |
-
-| Class | Style |
-|---|---|
-| (none), `.soft` | soft: its words in its tone, on its tone's tint (`--ar-<tone>-tint`; `--ar-badge-tint` for every tone) |
-| `.solid` | on its tone, its words in the tone's on-colour (`--ar-<tone>-on-color`: the theme's background; the accent's, `--ar-accent-fg`) |
-| `.outlined` | an edge and its words in its tone, no fill |
-| `.dot` | with any: a status dot before its words, in its tone (on a solid one, in its words' colour) |
-
-Its tone and its dot are colour: its words say what it is.
-
-A badge first in a `.card` can sit on the card's edge, the "Most popular" tab: `.pin` on it takes
-it out of the card's flow, raised (`--ar-badge-pin-shadow`), opaque (its tint over `--ar-bg`, the
-theme's background on a raised card). It takes no room in the card: what is in the card stays where it is without it,
-wherever it is pinned. It is one line, as wide as its words: it never wraps, wherever it is. On an edge, half of it lies in the card's padding, clear of the card's
-first and last line; pinned further in (a `--ar-badge-pin-y` between 0 and 1), it covers what is
-there. Where on the edge is the theme's (`--ar-badge-pin-x`, `--ar-badge-pin-y`, fractions, nudged
-by `--ar-badge-pin-dx` and `--ar-badge-pin-dy`: [Theme tokens](theme-tokens.md#cards-and-badges)),
-or a class on the badge; a value of your own goes in the card's `style`. `--ar-elevation: none`
-lays it flat. The card that holds it does not clip at its sides as a column's child otherwise does
-(Safari clips a rounded box on both axes where one is asked, which would cut the badge's outer
-half): what is wider in that card than the card shows past its edge.
-
-| Class | Effect |
-|---|---|
-| `.pin` | on a badge first in a card: on the card's edge, raised, on one line, where the theme says (by default the middle of its top edge) |
-| `.pin-start`, `.pin-center`, `.pin-end` | on a pinned badge: at the start of the card's content, in the middle, at its end |
-| `.pin-top`, `.pin-bottom` | on a pinned badge: on the card's top edge, on its bottom edge |
-
-```pug
-.cols-3
-  .card
-    h3 Starter
-    p One deck, a PDF
-  .card.accent
-    span.badge.accent.solid.pin Most popular
-    h3 Team
-    p Every deck, one theme
-  .card.row
-    Icon.accent(name="lucide:users" size="96")
-    .grow
-      h3 Ana Ruiz #[span.badge.success.dot Lead]
-      p.muted Platform lead
-```
+**Cards and badges** are components: [`Card`](#card) and [`Badge`](#badge), a pinned badge
+the tab on a surface's edge. The modifiers below are classes on them, as on any element
+(`Card.rule-start`, `Card.elevated`).
 
 **Elevation**, a modifier: a surface raised above the slide, a shadow under it ([Theme
 tokens](theme-tokens.md#elevation-and-rules)). A card is raised without a class (a `StatCard` too: it is a
@@ -345,7 +265,7 @@ is drawn: the words say what it is.
 | Class | Effect |
 |---|---|
 | `.rule` | a rule on the side `--ar-rule-side` names (`start`, `end`, `top`, `bottom`; the start by default), set by a theme, a slide or the element's `style`; a side class with it wins |
-| `.rule-start`, `.rule-end`, `.rule-top`, `.rule-bottom` | a rule along that side (start is the left, end the right; `--ar-rule-width`, `--ar-rule-look`: `band`, the default, `capsule` or `short`), in its surface's own token where it is set (`--ar-card-rule-color`, `--ar-callout-rule-color`, `--ar-table-rule-color`), else `--ar-rule-color` (a theme, a slide, a block around it, the element's `style`), else the card's accent (`--ar-card-accent`), a `Callout`'s type colour or, on a table or an `.elevated` block, the accent |
+| `.rule-start`, `.rule-end`, `.rule-top`, `.rule-bottom` | a rule along that side (start is the left, end the right; `--ar-rule-width`, `--ar-rule-look`: `band`, the default, `capsule` or `short`), in its surface's own token where it is set (`--ar-card-rule-color`, `--ar-callout-rule-color`, `--ar-table-rule-color`), else `--ar-rule-color` (a theme, a slide, a block around it, the element's `style`), else a `Card`'s tone (with none, `--ar-card-accent`), a `Callout`'s type colour or, on a table or an `.elevated` block, the accent |
 
 **Spacing**, **size** and **colour**:
 
@@ -402,7 +322,7 @@ ol.process
 - A horizontal timeline and a process run left to right, their columns, lines and arrows,
   whatever the page's `dir`.
 
-**Tables**: a plain `table` (its header row in `thead`, a total in `tfoot`, its source in a
+**Tables**: a plain `table`, or a [`Table`](#table) (its header row in `thead`, a total in `tfoot`, its source in a
 `caption`) is set already: every other body row on a band (`--ar-table-stripe`), its corners
 rounded (`--ar-table-radius`, the large radius step, never more than a line of its text), its
 caption plain text under it, and a column of figures right-aligned (logical `end`), its digits of
@@ -480,7 +400,7 @@ layout warning, as a badge does.
 | `.kicker-pill` | on a kicker: its words on a soft pill of its colour (`--ar-kicker-pill-tint`, `--ar-kicker-pill-pad`, `--ar-kicker-pill-radius`), as wide as its words |
 | `.kicker-plain` | on a kicker: its words alone, no line and no pill |
 
-A badge in a kicker is drawn at the kicker's size: `p.kicker.kicker-plain: span.badge.success Shipped`, a pill of another tone.
+A badge in a kicker is drawn at the kicker's size: `p.kicker.kicker-plain: Badge(tone="success") Shipped`, a pill of another tone.
 
 **On a `Slide`** itself:
 
@@ -531,10 +451,9 @@ Slide(layout="split")
 - The names are short and common, and apply to any element inside a slide: a class of the same
   name from elsewhere (`.row`, `.stack` of Bootstrap or daisyUI, Tailwind's `text-*`, Pygments'
   `.highlight` around code pasted as HTML) gets their style there too. An accepted trade-off;
-  outside the slides (the presenter view, the list of decks) they touch nothing. `.card` and
-  `.badge`, Bootstrap's and daisyUI's names too, collide harder: their box, size and fill are
-  `!important`, so one of those components inside a slide takes Arao's look, and only an
-  `!important` rule of the deck's, more specific, gives it back.
+  outside the slides (the presenter view, the list of decks) they touch nothing. A card and a
+  badge are components, their classes Arao's own (`ar-card`, `ar-badge`): Bootstrap's and
+  daisyUI's `.card` and `.badge` are no Arao classes.
 
 ## Img
 
@@ -688,6 +607,163 @@ Slide(layout="section")
   h1 What comes next
 ```
 
+## Card
+
+A surface for one block: a feature, a plan, a person, a figure ([Cards and
+badges](../guide/composition.md#cards-and-badges)). It goes where a block goes: straight in columns
+(as tall as its row), in a `.stack` or a `.row`, as a side of `split` (its `divider` gives way to
+it), as a block of `grid`, in a zone.
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `tone` | `neutral`, `accent`, `info`, `success`, `warning`, `danger` | none | what it means, one of the palette's six ([Palette](theme-tokens.md#palette)): the one that stands out (the recommended plan) in `accent`. An edge and its heading in the tone's colour (`--ar-<tone>-color`, the accent's `--ar-accent`), its first `Icon` and its rule too, and, soft, a fill of the tone's tint (`--ar-<tone>-tint`; `--ar-card-tint` for every tone); its text keeps its colour. None: a card of no tone, its `Icon` and its rule in `--ar-card-accent` |
+| `look` | `soft`, `outlined` | `soft` | soft: a faint fill of its text colour (`--ar-card-bg`), no edge unless it has a tone (`--ar-card-tone-border`); outlined: an edge (`--ar-card-border`, or its tone's), no fill |
+
+Its content is the default slot, a column: its first heading straight in it (after a `Badge` or an
+`Icon`), whatever its tag, is the card's (bold, 1.15 times its text, in its text colour, in its
+tone's with one; in a `Card.row` or the first `.row` in it, the first in the text beside the icon;
+not one further in), an `Icon` first in it in its accent, or its tone. It is a surface, raised
+above the slide by default, a shadow under it ([Elevation](#utility-classes)), and drawn the same
+on any slide, a `section` included (its fill translucent, a tint of what is under it). Its box is
+the look, so `!important` as the classes' sizes and colours are: its padding, edge, fill, corners
+and shadow win over a layout's rules for its blocks (grid's padding and `cards`, split's divider),
+and it has no side margin; change them through its tokens (`Card(style="--ar-card-pad: .6em")`).
+The heading and the text of a side of `split` or a block of `grid` stay the layout's. Its class
+and its style are its root's (a `div`): a placement class (`Card.row`, `Card.center`), a modifier
+(`Card.rule-start`, `Card.elevated`, [Rules](#utility-classes)) and a token in its `style` are the
+card's. In development it warns about a `tone` or a `look` it does not know, and draws it with
+none, soft.
+
+What is rounded inside a card (a card, a `Callout`, a table) takes the corners left inside it, the
+card's less its padding (inside a `Callout` or a panel of `compare`, the same) (never less than
+half of them), so that the two run alike.
+
+```pug
+.cols-3
+  Card
+    h3 Starter
+    p One deck, a PDF
+  Card(tone="accent")
+    Badge(tone="accent" look="solid" pin) Most popular
+    h3 Team
+    p Every deck, one theme
+  Card.row(look="outlined")
+    Icon(name="lucide:users" size="96")
+    .grow
+      h3 Ana Ruiz #[Badge(tone="success" dot) Lead]
+      p.muted Platform lead
+```
+
+- Its parts, hooks for a theme's or a deck's CSS: `ar-card`, its look `ar-card-soft` or
+  `ar-card-outlined`, and its tone `ar-card-<tone>` when it has one.
+- Its tokens: [Cards and badges](theme-tokens.md#cards-and-badges).
+
+## Badge
+
+A small label on a pill: a word or two (New, Beta, Recommended, a status), in a heading, in text,
+in a table's cell, or straight in a card (there as wide as its words, at the start). Its words are
+its default slot, set smaller than the text around it (`--ar-badge-size`: of a heading's size in a
+heading) and bold, a label's size and weight ([Labels](theme-tokens.md#labels)); as written
+(`--ar-badge-case`), read as written by a screen reader and in the PDF's text, and part of the
+heading it is in. A pill (`--ar-badge-pad`, `--ar-badge-radius`: the pill radius step), its words
+in its middle whatever the font (its line trimmed to their capitals; a descender hangs into the
+padding); flat: one fill, no gradient, no shadow. `.muted` on it makes it quieter, `.upper` sets it
+in capitals.
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `tone` | `neutral`, `accent`, `info`, `success`, `warning`, `danger` | `neutral` | what it means, one of the palette's six ([Palette](theme-tokens.md#palette)), its text's colour and its tint's: `--ar-<tone>-color` (the accent's `--ar-accent`; `neutral`'s, the muted text colour) |
+| `look` | `soft`, `solid`, `outlined` | `soft` | soft: its words in its tone, on its tone's tint (`--ar-<tone>-tint`; `--ar-badge-tint` for every tone); solid: on its tone, its words in the tone's on-colour (`--ar-<tone>-on-color`; the accent's `--ar-accent-fg`); outlined: an edge and its words in its tone, no fill |
+| `dot` | Boolean | `false` | a status dot before its words, in its tone (on a solid one, in its words' colour) |
+| `pin` | Boolean, or `top-start`, `top`, `top-end`, `bottom-start`, `bottom`, `bottom-end` | `false` | on the edge of its surface (below): `pin` alone where the theme says (by default the middle of the top edge), a place where it says |
+
+Its tone and its dot are colour: its words say what it is. It is one line, as wide as its words:
+where it would wrap (too long for its cell) the layout lint says so (`Badge(data-ar-lines="2")`
+allows two). In development it warns about a `tone`, a `look` or a `pin` it does not know, and
+draws it neutral, soft, where the theme pins.
+
+**Pinned**, the "Most popular" tab: it sits on the edge of its nearest surface (a `Card`, a
+`StatCard`, a `Callout`, a table, a block `.elevated`), wherever it is written in it: straight in a
+card, in a heading, in a `StatCard`'s caption (its default slot), in a `Callout`'s text, in a
+table's header cell. Out of the flow, it takes no room: what is in the surface stays where it is
+without it. Raised (`--ar-badge-pin-shadow`), opaque (its tint over `--ar-bg`), at the size it has
+straight in its surface wherever it is written (no larger in a heading, no smaller in a caption).
+On an edge, half of it lies in the surface's padding, clear of its first and last line; at the
+start or the end, clear of the corners. A bare `pin` is where `--ar-badge-pin-x` (0 the surface's
+content start, 1 its end) and `--ar-badge-pin-y` (0 its top edge, 1 its bottom one) say; a place
+given is where it is, whatever they say; `--ar-badge-pin-dx` and `--ar-badge-pin-dy` nudge any (em
+of the badge). A value of your own goes in its `style`, its surface's or a block's around it
+([Theme tokens](theme-tokens.md#cards-and-badges)). `--ar-elevation: none` lays it flat. The
+surface that holds it does not clip (Safari clips a rounded box on both axes where one is asked,
+which would cut the badge's outer half): what is wider in it than it shows past its edge.
+
+How it is placed: each surface is positioned (`position: relative`), so it is the pinned badge's
+containing block, and the badge is placed against it (`position: absolute`). So:
+
+- A box positioned itself between the badge and its surface (a ruled table's rows, which draw its
+  rule; a `.pros` list's items; a `position: relative` of the deck's) is its containing block
+  instead: it pins to that box.
+- Outside any surface it is not pinned: it is drawn where it is written.
+- A table's box holds its caption: a pin on the edge on its caption's side (the bottom one, for a
+  caption under it) sits on the caption, not on the rows.
+
+The layout lint says each of the three (`[arao] layout: … is pinned, but …`).
+
+```pug
+h2 Release notes #[Badge(tone="accent" look="solid") New]
+.cols-3
+  Card(tone="accent")
+    Badge(tone="accent" look="solid" pin) Most popular
+    h3 Team
+    p Every deck, one theme
+  StatCard(value="98.6%" label="Uptime" delta="+0.4 pt")
+    Badge(tone="success" pin="top-end") SLA met
+  Callout(type="warning" title="Code freeze")
+    Badge(tone="warning" look="solid" pin="bottom-end") Friday
+    | No deploys after noon.
+```
+
+- It is no surface: a rule on it draws nothing (the layout lint says so); `.elevated` on it gives
+  it a shadow and no more. In a `.kicker` it is drawn at the kicker's size.
+- Its parts, hooks for a theme's or a deck's CSS: `ar-badge`, `ar-badge-<tone>`,
+  `ar-badge-<look>`, `ar-badge-dot`, `ar-badge-pin` and `ar-badge-pin-<place>`.
+- Its tokens: [Cards and badges](theme-tokens.md#cards-and-badges).
+
+## Table
+
+A table as a component: a plain `<table>`, its rows in its default slot, written as in HTML
+(`caption`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td`, `col`), its props the table's own
+classes: `Table(compact)` is `table.compact`. The same element, so the same look
+([Tables](#utility-classes)), the same columns of figures found, raised the same, and the same
+modifiers (`Table.rule-start`, `Table.elevated`). A plain `table` stays as good. There is no
+`data` or `columns` prop: its cells are what it says.
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `compact` | Boolean | `false` | tighter cells (`--ar-table-compact-pad`), for more rows |
+| `num` | Boolean | `false` | every column but the first (its labels) a column of figures, the header too |
+| `text` | Boolean | `false` | no column is found to hold figures |
+
+It is a surface: raised above the slide (`--ar-table-elevation`, else `--ar-elevation`), flat
+inside another surface; a pinned `Badge` in one of its cells sits on its edge. Its class and its
+style are its table's, so every other class of a table is written on it as on a table; on its
+rows and cells, as in any table (`th.highlight`, `td.num`, `td.yes`).
+
+```pug
+Table(compact)
+  caption Source: finance, unaudited
+  thead
+    tr
+      th Region
+      th 2024
+      th.highlight 2025
+  tbody
+    tr
+      td EMEA
+      td €4.1M
+      td €5.3M
+```
+
 ## Stat
 
 A key figure, in a block of its own: the number set big, what it is under it, how it changed, and
@@ -708,7 +784,8 @@ card, [`StatCard`](#statcard). A whole slide that is one figure and a line under
 
 The default slot is the caption: a source, a period, a footnote, small and muted under the rest
 (`Stat(value="€1.2M" label="Revenue") Finance, Q3 report`). It may hold markup (a link, an
-`em`); a slot, not a prop, for that.
+`em`); a slot, not a prop, for that. A pinned [`Badge`](#badge) in it sits on the edge of the
+surface around the Stat (a `StatCard`'s card); a caption of pinned badges alone draws no caption.
 
 Its parts, top to bottom, each with a class of its own (`ar-stat-…`, hooks for a theme's or a
 deck's CSS), in `ar-stat-inner` (which takes the Stat's rows as its own, a CSS subgrid). It is a grid of six rows, one per part and one more for each other
@@ -720,7 +797,7 @@ reader, the delta comes right after the value, before the label, wherever it is 
 |---|---|---|
 | the figure | `ar-stat-value` | `--ar-stat-size`, in the figure's colour; its unit `ar-stat-unit`. Marked `data-ar-nowrap`: the layout lint says when it wraps |
 | the label | `ar-stat-label` | in the text colour (`--ar-stat-label-color`) |
-| the delta | `ar-stat-delta` | a pill of its colour, tinted, at the label's size (times `--ar-stat-delta-size`), semibold, in a row of its own (`ar-stat-delta-row`); a mark before its words, `ar-stat-mark`, drawn in CSS: a triangle up or down, a bar for flat. One of `ar-stat-up`, `ar-stat-down`, `ar-stat-flat` (none without a trend), and one of `ar-stat-good`, `ar-stat-bad`, `ar-stat-neutral`, its colour |
+| the delta | `ar-stat-delta` | a [`Badge`](#badge), soft, of the tone its colour says (good `success`, bad `danger`, neutral `neutral`) in the Stat's own colours (`--ar-stat-good`, `-bad`, `-neutral`), at the label's size (times `--ar-stat-delta-size`), in a row of its own (`ar-stat-delta-row`); a mark before its words in it, `ar-stat-mark`, drawn in CSS: a triangle up or down, a bar for flat. One of `ar-stat-up`, `ar-stat-down`, `ar-stat-flat` (none without a trend), and one of `ar-stat-good`, `ar-stat-bad`, `ar-stat-neutral`, its colour |
 | the caption | `ar-stat-caption` | the default slot, small, in `--ar-muted` |
 
 The colour says better or worse, not up or down: a trend the way `good` says is good
@@ -729,12 +806,12 @@ flat, no trend, or `good="none"`, neutral (`--ar-stat-neutral`, `--ar-neutral-co
 colour). A latency that went
 down: `Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down")`, in green.
 
-It draws no box, so no fill, edge, corners, shadow or rule: `.card` or `.elevated` on a Stat warns
+It draws no box, so no fill, edge, corners, shadow or rule: `.elevated` on a Stat warns
 in development and points to `StatCard`, and a rule class on it (`rule`, `rule-start`…) draws
 nothing and gets a layout warning. A rule on a key figure is its `StatCard`'s
 (`StatCard.rule-start`).
 
-The delta is one piece (it never breaks inside). Its pill is trimmed to its capitals, and its
+The delta is one piece, a badge (it never breaks inside). Its pill is trimmed to its capitals, and its
 trend mark is as tall as them, from the baseline up, as its figures are: its words and mark sit in
 the pill's middle whatever the theme's font.
 
@@ -781,7 +858,7 @@ Slide(style="--ar-stat-delta-place: top-end")
   delta alone (`1.2`: a fifth larger than the label). `Slide.fit` and the scales shrink it with
   the rest of what they are on.
 - Stats side by side share their rows (CSS subgrid): in `.cols`, `.cols-2`, `.cols-3` and
-  `.cols-4` (a Stat, or a block that holds a Stat alone, a `.card` or a `StatCard`), and in the
+  `.cols-4` (a Stat, or a block that holds a Stat alone, a `Card` or a `StatCard`), and in the
   options of `compare` (an option that is a Stat or a `StatCard`, or holds one alone), each row is
   as tall as its tallest part across them, so a label on two lines, or a delta or a caption one
   has and another has not, leaves the others level (and every card as tall as its neighbours).
@@ -821,27 +898,31 @@ Slide(style="--ar-stat-delta-place: top-end")
 
 ## StatCard
 
-A key figure on a card: a `.card` with a [`Stat`](#stat) in it, in one tag, the same as writing
-the two (`.card: Stat(…)`). It takes a Stat's props (`value`, `unit`, `label`, `delta`, `trend`,
-`good`, `place`) and its default slot, the caption, and passes them to the Stat it holds.
+A key figure on a card: a [`Card`](#card) with a [`Stat`](#stat) in it, in one tag, the same as
+writing the two (`Card: Stat(…)`). It takes a Stat's props (`value`, `unit`, `label`, `delta`,
+`trend`, `good`, `place`) and its default slot, the caption, and passes them to the Stat it holds;
+and a card's, `tone` and `look`, which it passes to its card. It has no slot of its own: a
+pinned [`Badge`](#badge) written in its caption sits on the card's edge, as in any surface.
 
-Its root is the card (`.card.ar-stat-card`), so the classes written on it are the card's, as on
-any card ([Cards](#utility-classes)): `outlined`, `accent`, `rule`, `rule-top` (or another side).
-It is a surface, raised as every card is ([Elevation](#utility-classes)): `--ar-card-elevation`,
-else `--ar-elevation`; `none` on it or around it lays it flat. A `Stat` takes no rule: a rule
-on a key figure is its `StatCard`'s. Its look is the card's alone; its padding is `--ar-stat-card-pad`
-(`.75em`, narrower than a card's: a figure in a third of the row fits), and
-`style="--ar-card-pad: 1em"` on it still sets its own. A token in its `style` reaches the Stat in
-it (`style="--ar-stat-delta-place: top-end"`). Its corners are a card's (inside another card, the
+Its root is the card (`.ar-card.ar-stat-card`), so the classes written on it are the card's, as
+on any card: a rule (`StatCard.rule-start`, `rule-top`), `elevated`. It is a surface, raised as
+every card is ([Elevation](#utility-classes)): `--ar-card-elevation`, else `--ar-elevation`;
+`none` on it or around it lays it flat. A `Stat` takes no rule: a rule on a key figure is its
+`StatCard`'s. Its look is the card's alone; its padding is `--ar-stat-card-pad` (`.75em`, narrower
+than a card's: a figure in a third of the row fits), and `style="--ar-card-pad: 1em"` on it still
+sets its own. A token in its `style` reaches the Stat in it
+(`style="--ar-stat-delta-place: top-end"`). Its corners are a card's (inside another card, the
 corners left inside it).
 
 ```pug
 Slide
   h2 Cost
-  .cols-3
+  .cols-2
     StatCard(value="€84k" label="Cloud, a month" delta="−9%" good="down")
     StatCard.rule-start(value="64" unit="%" label="Gross margin" delta="+3 pt")
-    StatCard.outlined(value="31" label="Services moved" delta="+12") Since March
+    StatCard(value="31" label="Services moved" delta="+12" look="outlined") Since March
+    StatCard(value="98.6%" label="Uptime" tone="success")
+      Badge(tone="success" look="solid" pin) SLA met
 ```
 
 - Side by side, in columns or in `compare`, its Stat shares its rows with its neighbours' (above),

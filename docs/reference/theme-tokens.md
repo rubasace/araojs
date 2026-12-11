@@ -86,9 +86,10 @@ a section whose background is the accent), or a neutral one on a background it d
 on, is the deck's call: a `bg` of the slide's own, or another tone.
 
 A component's own colour moves its fill too: a `Callout`'s `--ar-callout-<type>-color`, where it
-is set, gives it a fill of that colour at 12 %, and `--ar-card-accent` an accent card's, so a
-purple tip is on a purple tint, not on the success tone's green. Its fill token
-(`--ar-callout-tint`, `--ar-card-accent-bg`), where it is set, still wins.
+is set, gives it a fill of that colour at 12 %, so a purple tip is on a purple tint, not on the
+success tone's green. Its fill token (`--ar-callout-tint`), where it is set, still wins. A card's
+and a badge's tones are the palette's: a tone of your own for them is its `--ar-<tone>-color`
+(and its tint), or their fill tokens (`--ar-card-tint`, `--ar-badge-tint`).
 
 ## Labels
 
@@ -241,7 +242,7 @@ set it on the header alone: a kicker further in (a card's, a side's) is in the a
 slide. Change the header's for `.layout-section > .ar-header` or `.layout-overlay > .ar-header`
 (a theme's `--ar-kicker-color` for `.layout-section` alone reaches the kickers in its cards, not
 its header's). A badge in
-the kicker (`p.kicker.kicker-plain: span.badge.success Shipped`, a pill of another tone) is drawn at
+the kicker (`p.kicker.kicker-plain: Badge(tone="success") Shipped`, a pill of another tone) is drawn at
 the kicker's size with the badge's tokens ([Cards and badges](#cards-and-badges)).
 
 | Token | Default | Meaning |
@@ -281,7 +282,7 @@ token, else `--ar-elevation`; a table inside another surface (a card, a `Callout
 `.elevated` block, another table) lies flat unless `.elevated` is on it. A rule is drawn inside the element's
 box, its rounded corners kept; its colour is its surface's own token, else `--ar-rule-color`,
 wherever either is set (the theme, the project's `:root`, a slide, a block around it, the
-element's `style`), else a card's accent, a `Callout`'s type colour, the accent on a table or an
+element's `style`), else a card's tone (its accent with none), a `Callout`'s type colour, the accent on a table or an
 `.elevated` block.
 
 | Token | Default | Meaning |
@@ -293,7 +294,7 @@ element's `style`), else a card's accent, a `Callout`'s type colour, the accent 
 | `--ar-rule-width` | `.22em` | a rule's thickness, of the element's text |
 | `--ar-rule-look` | `band` | how a rule is drawn: `band`, the whole side, its ends cut by the rounded corners; `capsule`, a rounded bar inset from the corners; `short`, a short rounded bar at the side's start |
 | `--ar-rule-side` | `start` | the side of a `.rule` that names none: `start` (the left), `end` (the right), `top` or `bottom` (a `rule-*` class on it wins); read on the element, so a theme, a slide or the element's `style` sets it |
-| `--ar-rule-color` | unset: the surface's own colour | a rule's colour, set anywhere (a theme, the project's `:root`, a slide, a block around it, the element's `style`): over a card's accent, a `Callout`'s type colour and the accent on a table or an `.elevated` block. A surface's own token, where set, wins |
+| `--ar-rule-color` | unset: the surface's own colour | a rule's colour, set anywhere (a theme, the project's `:root`, a slide, a block around it, the element's `style`): over a card's tone (its accent with none), a `Callout`'s type colour and the accent on a table or an `.elevated` block. A surface's own token, where set, wins |
 | `--ar-card-rule-color` | unset | a rule's colour on a card or a `StatCard`, over `--ar-rule-color` |
 | `--ar-callout-rule-color` | unset | a rule's colour on a `Callout`, over `--ar-rule-color` |
 | `--ar-table-rule-color` | unset | a rule's colour on a table, over `--ar-rule-color` |
@@ -485,7 +486,7 @@ state, whatever these say.
 
 ## Cards and badges
 
-The look of the [utility classes](components.md#utility-classes) `.card` and `.badge`
+The look of [`Card`](components.md#card) and [`Badge`](components.md#badge)
 ([Cards and badges](../guide/composition.md#cards-and-badges)). A card's padding and a badge's
 sizes are in `em`, of the card's text and of the badge's, so `Slide.fit` and the scales shrink them
 with it; a card's edge, corners and shadow are lengths (px, as a table's rules), which stay. Their
@@ -499,11 +500,11 @@ is the accent is the deck's call (another tone, or a `bg` of the slide's own). A
 |---|---|---|
 | `--ar-card-pad` | `.9em` | a card's padding, one length: at its top and bottom; its sides .1em more (one length, so that what is inside the card takes the corners left inside it) |
 | `--ar-card-radius` | `--ar-radius-lg`, the large step | its corners (inside another card, never more than the corners left inside it) |
-| `--ar-card-bg` | the text colour at 6 % over transparent | a card's fill (a card with no variant) |
-| `--ar-card-border` | `2px solid` the text colour at 22 % | an outlined card's edge, a CSS `border`; every card keeps its room, unseen on a filled one, so that the content of every card sits alike |
-| `--ar-card-accent` | `--ar-accent` | a card's accent: the `Icon` first in it, an accent card's heading, its rule, and the two below |
-| `--ar-card-accent-bg` | `--ar-accent-tint`; where `--ar-card-accent` is set, that colour at 12 % | an accent card's fill (a filled one: an outlined one has none) |
-| `--ar-card-accent-border` | `2px solid` `--ar-card-accent` | an accent card's edge, a CSS `border` |
+| `--ar-card-bg` | the text colour at 6 % over transparent | a soft card's fill, with no tone (the default look) |
+| `--ar-card-border` | `2px solid` the text colour at 22 % | an outlined card's edge, with no tone, a CSS `border`; every card keeps its room, unseen on a soft one with no tone, so that the content of every card sits alike |
+| `--ar-card-accent` | `--ar-accent` | the accent of a card with no tone: the `Icon` first in it, its rule (a toned card's are its tone's) |
+| `--ar-card-tint` | its tone's tint (`--ar-<tone>-tint`) | a toned soft card's fill, a colour, for every tone (an outlined one has none) |
+| `--ar-card-tone-border` | `2px solid` its tone's colour | a toned card's edge, a CSS `border`, for every tone |
 | `--ar-badge-size` | `--ar-label-size` (`.72em`) | a badge's text, of the text around it (of a heading's in a heading) |
 | `--ar-badge-weight` | `--ar-label-weight` (`700`) | its weight ([Labels](#labels)) |
 | `--ar-badge-case` | `none`: its words as written | its `text-transform` (`uppercase`: in capitals, as `.upper` does for one badge) |
@@ -511,19 +512,20 @@ is the accent is the deck's call (another tone, or a `bg` of the slide's own). A
 | `--ar-badge-pad` | `.4em .7em` | its padding, around its words from the top of their capitals to their baseline (its line is trimmed to them): the same above and below keeps them in the middle, whatever the font |
 | `--ar-badge-radius` | `--ar-radius-pill`, round | its corners (`terminal`: square, its pill step `0px`) |
 | `--ar-badge-tint` | its tone's tint (`--ar-<tone>-tint`) | a soft badge's fill (the default style), a colour, for every tone |
-| `--ar-badge-pin-x` | `.5` | a pinned badge (`.badge.pin`, first in a card) across the card's edge, a fraction: `0` at the start of the card's content, `.5` in the middle, `1` at its end |
-| `--ar-badge-pin-y` | `0` | and down: `0` on the card's top edge, `1` on its bottom one; between them inside the card, past them outside it |
+| `--ar-badge-pin-x` | `.5` | a pinned badge (`Badge(pin)`, anywhere in a surface) across its surface's edge, a fraction: `0` at the start of the surface's content, `.5` in the middle, `1` at its end |
+| `--ar-badge-pin-y` | `0` | and down: `0` on the surface's top edge, `1` on its bottom one; between them inside it, past them outside it |
 | `--ar-badge-pin-dx` / `--ar-badge-pin-dy` | `0em` | a nudge across and down, a length (in `em`, of the badge) |
-| `--ar-badge-pin-shadow` | a hairline shadow and a soft one under it | its lift above the card, a CSS `box-shadow` (`none`: flat; its own: `--ar-elevation` leaves it) |
+| `--ar-badge-pin-shadow` | a hairline shadow and a soft one under it | its lift above its surface, a CSS `box-shadow` (`none`: flat; its own: `--ar-elevation` leaves it) |
 
 A badge's tones are the palette's six ([Palette](#palette)): its words in the tone, on the tone's
 tint; a solid one on the tone, its words in the tone's on-colour (`--ar-<tone>-on-color`: the
 theme's background, `--ar-bg`, on a section too; the accent's, `--ar-accent-fg`).
 
 The pin's place is plain CSS maths: `--ar-badge-pin-x` and `--ar-badge-pin-y` are fractions, not
-percentages. The `.pin-start`, `.pin-center`, `.pin-end`, `.pin-top` and `.pin-bottom` classes set
-them for one badge; a value of your own goes in the card's `style`
-(`.card(style="--ar-badge-pin-x: .2")`). The pinned badge takes no room in the card, wherever it is.
+percentages. They place a bare `pin`; a place given (`pin="top-end"`) is where it is, whatever
+they say, and `--ar-badge-pin-dx` and `-dy` nudge either. A value of your own goes in the
+badge's `style`, or its surface's (`Card(style="--ar-badge-pin-x: .2")`). The pinned badge takes
+no room in its surface, wherever it is.
 
 ```css
 [data-theme="venue"] {
@@ -534,7 +536,7 @@ them for one badge; a value of your own goes in the card's `style`
 
 ```pug
 //- one card a little tighter
-.card(style="--ar-card-pad: .6em")
+Card(style="--ar-card-pad: .6em")
 ```
 
 ## Stat

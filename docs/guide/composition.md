@@ -44,7 +44,7 @@ const pillars = [
 | The slide is | Its layout |
 |---|---|
 | two sides, side by side (text and code, pros and cons) | `split`; uneven: `columns="2fr 1fr"` |
-| options to choose between, side by side (build or buy, A, B or C); a before and an after | `compare`; the pick said in it (a `.card.accent` option, a `span.badge.accent` over its name or pinned on the card), `marker="'vs'"` (`'→'` for before and after), `look="panels"`, `align="start"` |
+| options to choose between, side by side (build or buy, A, B or C); a before and an after | `compare`; the pick said in it (a `Card(tone="accent")` option, a `Badge(tone="accent")` over its name or pinned on the card), `marker="'vs'"` (`'→'` for before and after), `look="panels"`, `align="start"` |
 | blocks in rows: features, pillars, a team, logos, cards | `grid`; `columns`, `rows`, `cards`, `icon-size`, `align`, `text-size` |
 | columns of text | `Slide.top(layout="grid" align="start" text-size="1em")` |
 | a picture beside the text | `image-left`, `image-right` |
@@ -82,7 +82,7 @@ Deck
 | one figure or phrase, and a line under it | `statement`: the figure is the slide's title (`h2 90 %`), the line a `p` after it |
 | one figure, with its label, its change or its source | `Slide.center` and one `Stat`; larger: `.text-lg` on it, and `--ar-stat-size` in its `style` for the figure alone |
 | two to four figures side by side | a `Stat` each, in `.cols` or `.cols-3`: they share their rows, the figures on one line, the labels on another, then the deltas and the captions; `Slide.middle` when they are all the slide says |
-| figures on cards | a `StatCard` each, in `.cols-3`: a `.card` with a `Stat` in it, raised as every card, its classes the card's (`StatCard.rule-start`) |
+| figures on cards | a `StatCard` each, in `.cols-3`: a `Card` with a `Stat` in it, raised as every card, its classes the card's (`StatCard.rule-start`) |
 | figures beside the text that explains them | `split`, a `.stack` of `Stat`s as one side |
 | figures as blocks, each with its icon | `grid`, a `div` per figure: its `Icon`, then its `Stat` |
 
@@ -98,7 +98,7 @@ Deck
   captions still line up, each delta where its place says. `--ar-stat-delta-size` makes it larger
   or smaller than the label (`1.2`).
 - A Stat never draws a box, nor a rule: the figure on the slide; on a card, a `StatCard`
-  (`outlined`, `accent`, `rule-start` on it are the card's, and it is raised as every card is).
+  (`look="outlined"`, `tone="accent"`, `rule-start` on it are the card's, and it is raised as every card is).
   A rule class on a `Stat` draws nothing, and gets a layout warning: put it on its `StatCard`.
 - It is sized in `em`, as one piece: `Slide.fit` and the scales shrink it with the rest, and a
   `.text-*` class on it, or on the columns around several, makes it smaller or larger. Four
@@ -148,14 +148,12 @@ Deck
 |---|---|
 | Placement | `cols` (one column per child; uneven: `style="--ar-cols: 2fr 1fr"`), `cols-2`, `cols-3`, `cols-4` (filled row by row), `rows` (`--ar-rows`), `stack`, `row` |
 | Alignment | `top`, `middle`, `bottom`, `center` (both ways, its text too) |
-| Cards | `card` (a surface, raised by default); on it, `outlined`, and `accent` with or without it ([Cards and badges](#cards-and-badges)) |
-| Badges | `badge`; its tone `neutral` (the default), `accent`, `success`, `warning`, `danger`; its style `soft` (the default), `solid`, `outlined`; `dot`; `pin` on a card's edge |
 | Spacing | `gap-sm`, `gap`, `gap-lg` |
 | Timelines | `timeline` on a list, `horizontal` on it; `current`, `done`, `upcoming` on an item ([Timelines and processes](#timelines-and-processes)) |
 | Processes | `process` on an `ol` (a band of arrows); the same states on a step |
 | Size | `grow`, `text-sm`, `text-lg`, `text-xl` |
 | Colour and marks | `accent`, `muted`, `upper`, `visually-hidden` (read by a screen reader, not seen) |
-| Tables | on a `table`: `compact`, `elevated`, `num`; on a row or a cell: `highlight`, `num`, `yes`, `no`, `partial` ([Tables](slides-and-layouts.md#tables)) |
+| Tables | on a `table` (or a `Table`): `compact`, `elevated`, `num`; on a row or a cell: `highlight`, `num`, `yes`, `no`, `partial` ([Tables](slides-and-layouts.md#tables)) |
 | Pros and cons | `pros`, `cons` (on a `ul`: a check, a cross before each item; a heading or an `aria-label` says which) |
 | Elevation | `elevated` on any block (a card, a `StatCard`, a `Callout` and a table are raised without it): a surface, a shadow under it, its look as it is, no edge and no corners added (`--ar-elevation: none` lays flat what is there) |
 | Highlight | `highlight`: in text, a marker behind the words; on a table's row or cell, a tint behind it; on a header cell of its `thead`, its whole column |
@@ -163,8 +161,8 @@ Deck
 | Rules | `rule` (its side from `--ar-rule-side`, the start by default), `rule-start`, `rule-end`, `rule-top`, `rule-bottom`: a bar along one side of a surface (a card, a `StatCard`, a `Callout`, a table, an `elevated` block) |
 
 The last four are the modifiers, visual extras written on a surface or on any element; a surface
-is what content sits on, a card (a `StatCard` too), a `Callout`, a table, or a block `elevated`
-makes one. Each one, and the classes of a `Slide` itself (`top`, `middle`, `center`, `bottom`,
+is what content sits on, a `Card` (a `StatCard` too), a `Callout`, a table, or a block `elevated`
+makes one. Cards and badges are components, `Card` and `Badge` ([Cards and badges](#cards-and-badges)). Each one, and the classes of a `Slide` itself (`top`, `middle`, `center`, `bottom`,
 `no-footer`, `with-footer`): [Utility classes](../reference/components.md#utility-classes).
 
 - A placement class is as tall as its content; `grow` makes it fill the rest of its container. A
@@ -189,11 +187,9 @@ makes one. Each one, and the classes of a `Slide` itself (`top`, `middle`, `cent
   name from somewhere else (`.row` or `.stack` of Bootstrap or daisyUI, Tailwind's `text-*`,
   Pygments' `.highlight` around code pasted as HTML) gets their style there too. An accepted
   trade-off, for names an author can type and an agent can guess; outside the slides (the
-  presenter view, the list of decks) nothing is touched. `.card` and `.badge` are Bootstrap's
-  and daisyUI's names too, and collide harder: a card's box (its padding, edge, fill, corners and
-  shadow) and a badge's size and fill are `!important`, so one of their components set inside a
-  slide takes Arao's look over its own, and only a rule of the deck's that is `!important` and
-  more specific gives it back.
+  presenter view, the list of decks) nothing is touched. A card and a badge are
+  components, their classes Arao's own (`ar-card`, `ar-badge`): Bootstrap's and daisyUI's
+  `.card` and `.badge` are not Arao's.
 
 ## Cards and badges
 
@@ -203,10 +199,10 @@ makes one. Each one, and the classes of a `Slide` itself (`top`, `middle`, `cent
 <template lang="pug">
 Deck
   Slide
-    h2 Plans #[span.badge Billed yearly]
+    h2 Plans #[Badge Billed yearly]
     .cols-3
-      .card(v-for="(p, i) in plans" :key="p.name" :class="p.look" v-step="i + 1")
-        span.badge.accent.solid.pin(v-if="p.look === 'accent'") Recommended
+      Card(v-for="(p, i) in plans" :key="p.name" :tone="p.tone" :look="p.look" v-step="i + 1")
+        Badge(v-if="p.tone" :tone="p.tone" look="solid" pin) Recommended
         h3 {{ p.name }}
         p #[span.text-xl {{ p.price }}] #[br] #[span.text-sm.muted {{ p.per }}]
         ul.text-sm
@@ -215,8 +211,8 @@ Deck
 
 <script setup>
 const plans = [
-  { name: 'Starter', look: '', price: '$0', per: 'forever', features: ['One deck', 'PDF export'] },
-  { name: 'Team', look: 'accent', price: '$12', per: 'a seat, a month', features: ['Every deck', 'A theme of your own'] },
+  { name: 'Starter', price: '$0', per: 'forever', features: ['One deck', 'PDF export'] },
+  { name: 'Team', tone: 'accent', price: '$12', per: 'a seat, a month', features: ['Every deck', 'A theme of your own'] },
   { name: 'Enterprise', look: 'outlined', price: 'Custom', per: 'a yearly contract', features: ['Single sign-on', 'Support'] },
 ]
 </script>
@@ -227,74 +223,78 @@ const plans = [
 ![The cards example, at its last step](../assets/shots/cards.png)
 
 A **card** is a surface for one block: a feature, a plan, a person, a figure. Write it as a
-`div.card` where a block goes: straight in columns (`.cols`, `.cols-3`, where the cards of a row
+`Card` where a block goes: straight in columns (`.cols`, `.cols-3`, where the cards of a row
 are as tall as each other), in a `.stack` or a `.row`, as a side of `split`, as a block of `grid`,
 in a zone. Its content is a column (`.grow` on a child fills the rest, `.middle` or `.bottom` on
 the card places it), and its first heading straight in it (after a badge or an icon) is the
 card's own: bold, a size up from its text, in its text colour, whatever its tag. An `Icon` first
-in it is in the accent (give it a `size`); an icon beside its text is a `.row` inside it, or the
-card itself is one, `.card.row`, and then the card's heading is the first in the text beside the
+in it is in its accent (give it a `size`); an icon beside its text is a `.row` inside it, or the
+card itself is one, `Card.row`, and then the card's heading is the first in the text beside the
 icon. A heading further in (in columns inside the card, in a card inside it) keeps its own look.
 A card is a surface, raised above the slide: a shadow under it, nothing else (its fill, its edge
-and its corners as they are).
+and its corners as they are). It has a tone, what it means, or none, and a look, one of two:
 
 | On a card | Its look |
 |---|---|
-| (none) | a faint fill of its text colour, no edge: the default |
-| `.outlined` | an edge, no fill |
-| `.accent` | with either: the one that stands out (the recommended plan), an edge and its heading in the accent, and on a filled card a fill of it |
-| `.rule` (its side from `--ar-rule-side`, the start), `.rule-top` (or another side) | with any of them: a rule along that side in the card's accent (`--ar-card-rule-color` or `--ar-rule-color` on the card, or around it, changes it), inside its rounded corners |
+| (none), `look="soft"` | a faint fill of its text colour, no edge: the default |
+| `look="outlined"` | an edge, no fill |
+| `tone="accent"` (or `neutral`, `info`, `success`, `warning`, `danger`) | with either look: what it means, the one that stands out (the recommended plan) in the accent: an edge, its heading and its icon in the tone, and, soft, a fill of its tint |
+| `.rule` (its side from `--ar-rule-side`, the start), `.rule-top` (or another side) | with any of them: a rule along that side in the card's tone, its accent with none (`--ar-card-rule-color` or `--ar-rule-color` on the card, or around it, changes it), inside its rounded corners |
 
-A **badge** is a label on a pill: a word or two (New, Beta, Recommended, a status) in
-`span.badge`, inline in a heading, in text or in a table's cell, or straight in a card, above its
-heading. It is set smaller than the text around it, bold and flat, its words in its middle
-whatever the theme's font. It has a tone, what it means, and a style, how loud it is: one of
-each. First in a card, `.pin` sets it on the card's edge, raised and opaque, the "Most popular"
-tab: on one line, as wide as its words, it takes no room in the card, whose text stays where it
-is without it.
+A **badge** is a label on a pill: a word or two (New, Beta, Recommended, a status) in a `Badge`,
+inline in a heading, in text or in a table's cell, or straight in a card, above its heading. It is
+set smaller than the text around it, bold and flat, its words in its middle whatever the theme's
+font. It has a tone, what it means, and a look, how loud it is: one of each. `pin` sets it on the
+edge of its surface (a card, a `StatCard`, a `Callout`, a table), wherever it is written in it,
+raised and opaque, the "Most popular" tab: on one line, as wide as its words, it takes no room in
+the surface, whose text stays where it is without it.
 
 | On a badge | Its look |
 |---|---|
-| (none), `.neutral` | its tone, the neutral one, the muted text colour: the default |
-| `.accent`, `.info`, `.success`, `.warning`, `.danger` | its tone: the accent, a status colour |
-| (none), `.soft` | its style, soft: its words in its tone on a tint of it |
-| `.solid` | on its tone, its words the theme's background |
-| `.outlined` | an edge and its words in its tone, no fill |
-| `.dot` | a status dot before its words |
-| `.pin` | first in a card: on its edge, where the theme says (the middle of its top edge by default) |
-| `.pin-start`, `.pin-center`, `.pin-end`, `.pin-top`, `.pin-bottom` | on a pinned badge: at the start of the edge, its middle, its end; on the top edge, the bottom one |
+| (none), `tone="neutral"` | its tone, the neutral one, the muted text colour: the default |
+| `tone="accent"`, `"info"`, `"success"`, `"warning"`, `"danger"` | its tone: the accent, a status colour |
+| (none), `look="soft"` | its look, soft: its words in its tone on a tint of it |
+| `look="solid"` | on its tone, its words the theme's background |
+| `look="outlined"` | an edge and its words in its tone, no fill |
+| `dot` | a status dot before its words |
+| `pin` | on its surface's edge, where the theme says (the middle of its top edge by default) |
+| `pin="top-start"`, `"top"`, `"top-end"`, `"bottom-start"`, `"bottom"`, `"bottom-end"` | on that edge: at its start, its middle, its end |
 
 ```pug
 //- a person: an icon beside the text, the card a row
-.card.row
+Card.row
   Icon.accent(name="lucide:users" size="96")
   .grow
-    h3 Ana Ruiz #[span.badge.outlined.accent Lead]
+    h3 Ana Ruiz #[Badge(tone="accent" look="outlined") Lead]
     p.muted Platform lead
 
 //- a status in a table's cell
-td: span.badge.success.dot Shipped
+td: Badge(tone="success" dot) Shipped
 
 //- the plan to pick, its badge on the card's top edge
-.card.accent
-  span.badge.accent.solid.pin Most popular
+Card(tone="accent")
+  Badge(tone="accent" look="solid" pin) Most popular
   h3 Team
+
+//- a key figure, a badge on its card's corner: written in its caption, pinned to the card
+StatCard(value="98.6%" label="Uptime")
+  Badge(tone="success" pin="top-end") SLA met
 ```
 
 - Every look is a token, `--ar-card-*` and `--ar-badge-*`
   ([Theme tokens](../reference/theme-tokens.md#cards-and-badges)), so each theme restyles them. A
   card's padding and a badge's sizes are in `em`: `Slide.fit` and the scales shrink them with the
   text. A card's edge, corners and shadow are the theme's lengths (px, as a table's rules are), and
-  stay as they are when the text shrinks. `neutral` and `soft` name a badge's default look, so
-  that a deck can ask for it whatever the default becomes.
+  stay as they are when the text shrinks. `neutral` and `soft` name a badge's default look, and
+  `soft` a card's, so that a deck can ask for it whatever the default becomes.
 - Corners follow the theme's radius (`--ar-radius`): a card's are its large step, and a badge is
   round ([Corners](themes.md#corners)). What is rounded inside a card (a table, another card) takes
   the corners left inside it, the card's less its padding, never less than half the card's, so
   that the inner corners run alike with the card's; a badge stays round anywhere. Nothing to write
   for it: nest them.
-- `.accent` on a card or a badge is not text in the accent, as it is on any other element: a card
-  keeps its text's colour (its heading takes the accent), a badge's tone is the accent: its words in
-  it on a tint of it, or, solid, on it in the accent's on-colour (`--ar-accent-fg`).
+- A card's or a badge's tone is not text in that colour, as `.accent` is on any other element: a
+  card keeps its text's colour (its heading takes the tone), a badge's words are in its tone on a
+  tint of it, or, solid, on it in the tone's on-colour (the accent's, `--ar-accent-fg`).
 - A badge's tone and its dot are colour: its words say what it is (Shipped, At risk).
 - A badge is a word or two on one line: one that wraps (too long for its cell or its card) gets a
   layout warning, as an element marked `data-ar-nowrap` does ([When it fits, but wraps or
@@ -304,21 +304,26 @@ td: span.badge.success.dot Shipped
   `split`, the `divider` gives way to it. Its heading there is still the layout's (a side's
   heading; in `grid`, the text too, which gets smaller as blocks grow in number). Its box wins
   (`!important`, as the classes' look does), so change it through its tokens:
-  `.card(style="--ar-card-pad: .6em")`. Its shadow falls under it, so a box that clips its sides
+  `Card(style="--ar-card-pad: .6em")`. Its shadow falls under it, so a box that clips its sides
   (a column, a side of `split`) cuts nothing of it.
 - Reveal cards one at a time with `v-step` on each.
 - A card and a badge are drawn the same on every slide, a `section` or a picture included: their
   tones are the theme's palette, its muted colour and its background (a solid badge's words), their
   fills translucent, a tint of what is under them. On a section whose background is the accent,
   an accent card or badge does not stand out from it, and a neutral badge, in the theme's grey,
-  may not read: that is the deck's call, another tone (a status one, `.card` with no variant) or
+  may not read: that is the deck's call, another tone (a status one, a `Card` with no tone) or
   a `bg` of the slide's own.
 - `--ar-elevation: none` (a theme, the project's `:root`, a slide, a block around the cards, a
   card itself) lays them flat: no shadow (a pinned badge keeps its own, `--ar-badge-pin-shadow`). Write it on the row or the
   column the cards are in (`.cols-3(style="--ar-elevation: none")`), or on one card
-  (`.card(style="--ar-elevation: none")`). `--ar-card-elevation` is the cards' own (a shadow, or
+  (`Card(style="--ar-elevation: none")`). `--ar-card-elevation` is the cards' own (a shadow, or
   `none`), over `--ar-elevation`: a theme that sets it keeps its cards raised where
   `--ar-elevation: none` is set, so set the card's token there too.
+- A pinned badge is placed against its surface, which is positioned: a box positioned between
+  them (a ruled table's rows, a `.pros` list's items, a `position: relative` of the deck's) takes
+  it instead, a badge pinned outside any surface is drawn where it is written, and a table's
+  caption is part of its box (a pin on the caption's side sits on the caption); the layout lint
+  says each ([Badge](../reference/components.md#badge)).
 - Both are text and boxes, nothing drawn: a screen reader reads a badge as written, the PDF's text
   has it, and in a heading it is part of the heading (so of the slide's name in the jump menu,
   `Release 2.0 New`).
@@ -551,7 +556,7 @@ Deck
 | `kicker-pill` | on a kicker: its words on a soft pill of its colour, as wide as its words (in the middle of a centred header, of a `Slide.center`'s body or of a `.center` block) |
 | `kicker-plain` | on a kicker: its words alone, no line and no pill |
 
-- A badge in a kicker (`p.kicker.kicker-plain: span.badge.success Shipped`, a pill of another
+- A badge in a kicker (`p.kicker.kicker-plain: Badge(tone="success") Shipped`, a pill of another
   tone) is drawn at the kicker's size, not a size smaller as in other text, in its own tone and
   style.
 - Its size is in `em`, of the text around it (`.72em`: the slide's text in the header), so it
@@ -716,7 +721,7 @@ Mark what must not wrap, or what may:
 | `data-ar-title-lines="N"` | a slide, a wrapper, the deck | the titles inside may take N lines (default 2) |
 | `data-ar-wrap-ok` | an element, a slide, the deck | what wraps, nearly wraps or misaligns in it is meant: no layout warning for it |
 
-A badge (`.badge`) and a kicker (`.kicker`) are checked as if marked `data-ar-nowrap`: a label or a
+A `Badge` and a kicker (`.kicker`) are checked as if marked `data-ar-nowrap`: a label or a
 kicker on two lines is a warning. `data-ar-lines="N"` on one of them wins: a kicker meant for two
 lines says so, `p.kicker(data-ar-lines="2")`.
 

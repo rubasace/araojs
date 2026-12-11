@@ -87,7 +87,7 @@ Slide(layout="section")
 A grid of blocks: each child of the body is a block (a picture or an `Icon` first, drawn at one
 size, then its `h3` and a muted `p`), in rows balanced by how many there are (4 as 2 + 2, 5 as
 3 + 2, 7 as 4 + 3, 9 as 3 + 3 + 3…), the last one centred; `columns="4"` fixes the count,
-`rows="2"` the rows, `cards` gives each block a background (a block written as a `div.card` has a
+`rows="2"` the rows, `cards` gives each block a background (a block written as a `Card` has a
 card's look instead, its padding, edge or shadow: [Cards and badges](composition.md#cards-and-badges)),
 `align="start"` lines their content up on the left. A block's parts are found at any depth in it (a link around them, a component of
 your own), its picture when it comes first. Past
@@ -131,9 +131,9 @@ across (a list a block in the middle, its items at their start; a table or a car
 alignment); `align="start"` puts it at its start, for lists and tables (one option alone:
 `style="--ar-layout-compare-align: start"`). Compare draws no box and no mark of its own: what is in
 an option keeps its own look, so a card, a `StatCard`, a `Callout` or a table is written in it, or
-as it, as anywhere. The option to pick is said the same way: a `.card.accent` as the option, a
-[`span.badge.accent`](composition.md#cards-and-badges) over its name (`span.badge.accent
-Recommended`, in its flow, aligned as its content), a `.badge.pin` on a card's edge. The words are
+as it, as anywhere. The option to pick is said the same way: a `Card(tone="accent")` as the option, a
+[`Badge(tone="accent")`](composition.md#cards-and-badges) over its name (`Badge(tone="accent")
+Recommended`, in its flow, aligned as its content), a `Badge(pin)` on a card's edge. The words are
 the deck's, in the talk's language: the layout writes none. A
 [`.kicker`](composition.md#a-kicker-above-the-title) before its name is a line over it. `marker`
 draws a sign between two options, in a disc of one size, centred on the gap and on the row of
@@ -148,7 +148,7 @@ string: it draws nothing, warns in development, and the type check refuses it.
 Deck
   Slide(layout="compare" marker="'vs'")
     h2 Build or buy
-    .card
+    Card
       h3 Build
       p.muted In-house, on our own stack
       ul.pros(aria-label="Pros")
@@ -156,8 +156,8 @@ Deck
       ul.cons(aria-label="Cons")
         li Six months to a first release
         li A team to keep it running
-    .card.accent(v-step="2")
-      span.badge.accent.pin Recommended
+    Card(tone="accent" v-step="2")
+      Badge(tone="accent" pin) Recommended
       h3 Buy
       p.muted A product, configured for us
       ul.pros(aria-label="Pros")
@@ -189,13 +189,13 @@ would be a patch of that colour, so give it a colour of the picture, or `transpa
 Slide(layout="compare" marker="'→'")
   h2 The migration
   div
-    span.badge Today
+    Badge Today
     h3 One monolith
     ul
       li One deploy a week, all of it
       li Forty minutes to build
   div(v-step="2")
-    span.badge.accent Next year
+    Badge(tone="accent") Next year
     h3 Twelve services
     ul
       li Each team ships on its own
@@ -217,7 +217,7 @@ Slide(layout="compare" marker="'→'")
   another has not leaves the rest level. An option beside them that is no Stat, taller, makes
   the last row taller: a Stat's parts stay together at its top, the room under them. The options
   are then as tall as their rows, placed where the slide's body goes (`Slide.middle` centres them).
-- An option that is itself a rule (`.card.rule-start`, `StatCard.rule-top`) has no marker before
+- An option that is itself a rule (`Card.rule-start`, `StatCard.rule-top`) has no marker before
   it: the rule is drawn where the marker would be. Put the card in a `div`: the `div` is the
   option, and has both.
 - What says the pick is text: a screen reader and the PDF's text read a badge's words; a screen

@@ -50,8 +50,8 @@ decides where they land, so the same component (or the same "animation") is reus
 of any slide.
 
 ```pug
-//- src/slides/Card.vue — knows nothing about where it sits
-.card
+//- src/slides/StepCard.vue — knows nothing about where it sits
+Card
   h3 {{ title }}
   ul
     li(v-for="(item, i) in items" v-step="i + 1") {{ item }}
@@ -60,8 +60,8 @@ of any slide.
 Slide
   h2 Two cards, one after the other
   .cols
-    Card(title="A" :items="['One', 'Two', 'Three']" v-step-from="2")   //- steps 2, 3, 4
-    Card(title="B" :items="['Four', 'Five']" v-step-from="5")          //- steps 5, 6
+    StepCard(title="A" :items="['One', 'Two', 'Three']" v-step-from="2")   //- steps 2, 3, 4
+    StepCard(title="B" :items="['Four', 'Five']" v-step-from="5")          //- steps 5, 6
   Snippet(file="App.java" v-step-from="7" :highlights='{ "3": 2 }')    //- highlight at step 8
 ```
 
