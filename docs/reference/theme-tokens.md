@@ -58,7 +58,7 @@ layout at once.
 | `--ar-radius-sm` | half `--ar-radius` | the small step: the marker behind `.highlight` text |
 | `--ar-radius-md` | `--ar-radius` | the middle step: a `Callout` (`--ar-callout-radius`), `Img rounded`, the missing-picture box, `grid`'s cards |
 | `--ar-radius-lg` | twice `--ar-radius` | the large step: a card (`--ar-card-radius`; a `StatCard` too), a table (`--ar-table-radius`) |
-| `--ar-radius-pill` | `999px` | the step of what is always round, whatever its size: a badge (`--ar-badge-radius`), a badge's dot, a rule's ends, a Stat's delta (terminal squares them: `0px`) |
+| `--ar-radius-pill` | `999px` | the step of what is always round, whatever its size: a badge (`--ar-badge-radius`), a badge's dot, a timeline's dots, a rule's ends, a Stat's delta (terminal squares them: `0px`) |
 | `--ar-gap-sm` / `-md` / `-lg` | `24px` / `48px` / `80px` | `.gap-sm`, `.gap`, `.gap-lg`; `md` is the gap of `.cols`, `.rows`, `.stack` and `.row`; `lg` between `split`'s sides; `sm` between `grid`'s blocks and the footer's children |
 
 Inside what `Slide.fit` and the scales shrink (the body of a slide with `.fit` or a `.scale-*`, a
@@ -267,6 +267,42 @@ draws with, are the tokens above or proportions of them, never literals
 | `--ar-code-shadow-room` | `70px` | room kept on each side of the window in a column of `.cols`, `.cols-*` or `.rows`, a side of `split` or a zone (they clip what is wider than them), so its shadow is not cut: keep it at least the shadow's sideways reach, its blur + spread + x offset (the widest of its shadows; `aurora` sets `90px`, `carbon` `80px`). Only sideways: they clip no height |
 | `--ar-code-light-1` / `-2` / `-3` | `#ff5f57` / `#febc2e` / `#28c840` | the title bar's three lights, left to right |
 | `--ar-code-duration` | `.3s` | lines and words dimming and lighting up between steps |
+
+## Timelines and processes
+
+The look of the [utility classes](components.md#utility-classes) `.timeline` and `.process`
+([Timelines and processes](../guide/composition.md#timelines-and-processes)). Their sizes are in
+`em` of the list's text (resolved on the list, so the items, their text a size down, share them):
+`Slide.fit`, the scales and a `.text-*` class on the list shrink or grow them with it. A
+timeline's line, the muted text of what is still to come and its faint arrows are tints of the
+text colour (`currentColor`, `--ar-muted`), so they read on any background. On a `section` slide,
+whose background is the accent, the section sets the accent of both to its text colour
+(`--ar-timeline-color`, `--ar-process-color`) and the numbers to its background
+(`--ar-process-number-color`): change them for `.layout-section`, as `--ar-title-color`. Set them
+in a theme, at the project's `:root`, on one slide or on the list itself, in its `style`.
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-timeline-color` | `--ar-accent` (a section's text colour on one) | a timeline's dots, its line up to the current or last done item, the current item's label and the ring around its dot |
+| `--ar-timeline-line` | the text colour at 25 % over transparent | the line from dot to dot (a CSS colour) |
+| `--ar-timeline-dot-size` | `.55em` | the dots' size (round: `--ar-radius-pill`, square in `terminal`) |
+| `--ar-timeline-gap` | `.8em` | the space between items: down a vertical timeline, across a horizontal one |
+| `--ar-timeline-upcoming-color` | `--ar-muted` | an item still to come (`.upcoming`, or unmarked after the last done or current one): its text and its hollow dot |
+| `--ar-process-color` | `--ar-accent` (a section's text colour on one) | a process's arrows, the pointer under the current step, that step's title |
+| `--ar-process-number-color` | `--ar-accent-fg` (a section's background on one) | the numbers in the arrows (`aurora`: its night, which reads on its pink and, on a section, on the white arrows) |
+| `--ar-process-size` | `1.6em` | the arrows' height (their numbers are 0.42x, their points 0.4x deep) |
+| `--ar-process-gap` | `1em` | the space between the steps' columns |
+| `--ar-process-chevron-gap` | `.3` | the gap between two arrows, along their edge: a number, in `em` of the list's text |
+| `--ar-process-chevron-shade` | `linear-gradient(to right, rgb(0 0 0 / .08), rgb(255 255 255 / .08))` | a CSS image laid over each arrow's fill, darker at its start and lighter at its point; `none`: flat arrows |
+| `--ar-process-upcoming-color` | `--ar-muted` | a step still to come: its text, its number, and its arrow's fill (this colour at 18 %) |
+
+```css
+[data-theme="venue"] {
+  --ar-timeline-dot-size: .7em;
+  --ar-process-chevron-shade: none;    /* flat arrows */
+  --ar-process-chevron-gap: .2;
+}
+```
 
 ## Agenda
 

@@ -12,8 +12,8 @@ mental model in SKILL.md). Every prop and slot: `docs/reference/components.md`; 
 - Bullet reveal, step variants, reusable steps
 - Code walkthrough, inline code
 - Image + text, background image, plain colour
-- Two columns, three columns, grids; cards and badges; callouts; inside a block: utility classes; a crowded
-  slide that must fit
+- Two columns, three columns, grids; cards and badges; callouts; a timeline, a process; inside a
+  block: utility classes; a crowded slide that must fit
 - Icons
 - Speaker notes
 - Body placement
@@ -268,6 +268,45 @@ words). One look: a faint tint, raised like a card, its icon centred (no class f
 `--ar-elevation: off` on a block around it lays it flat). A rule is opt-in: `Callout.rule-left`.
 In a block of `grid`, a `p` in it is the block's small caption: write its text without `p`, or use
 `.cols-3`.
+
+## A timeline, a process (a roadmap, a history, a method)
+```pug
+Slide
+  h2 Roadmap
+  //- down the block: a dot per item, a line from dot to dot; an item's first element (strong,
+  //- time, a heading) is its label, the rest its text, a size down
+  ol.timeline
+    li.done
+      strong Q1 · Discovery
+      p Twelve interviews
+    li.current(v-step="2" aria-current="step")
+      strong Q2 · Private beta
+      p Three design partners
+    //- after the current one: upcoming (a hollow dot, muted)
+    li(v-step="3")
+      strong Q3 · General availability
+Slide
+  h2 How we got here
+  //- across the block: 3 to 6 items
+  ol.timeline.horizontal
+    li #[strong 2014] A script on one laptop
+    li #[strong 2018] Open-sourced
+    li #[strong 2024] Four offices
+Slide
+  h2 Our method
+  //- a band of arrows, the step's number in each; one step per reveal
+  ol.process
+    li(v-for="(s, i) in steps" :key="s.name" v-step="i + 1")
+      strong {{ s.name }}
+      p {{ s.what }}
+```
+`li.current` makes the items before it done and those after it upcoming (on a process: a pointer
+under its arrow, the arrows after it faint); `.done` and `.upcoming` mark one by hand. A state is
+drawn, not read: say it in the words or add `aria-current="step"`. A process has one look (no
+`.circles`, `.chevrons` or `.connected`: those are not classes). In a side of `split`, a vertical
+timeline (or a process of 3 or 4 short steps). `.text-sm` on the list makes all of it smaller;
+`Slide.fit` shrinks it with the rest. In a card it works as anywhere; on a section it takes the
+section's text colour.
 
 ## Inside a block: utility classes
 ```pug

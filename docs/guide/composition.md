@@ -151,6 +151,8 @@ Deck
 | Elevation | `elevated` on a table (a card, a `StatCard`, a `Callout` is raised without it): a shadow under it, its look as it is (`--ar-elevation: off` turns it off) |
 | Rules | `rule` (its side from `--ar-rule-side`, the left by default), `rule-top`, `rule-right`, `rule-bottom`, `rule-left`: a bar along one side of a card, a `Stat` or a `Callout` |
 | Spacing | `gap-sm`, `gap`, `gap-lg` |
+| Timelines | `timeline` on a list, `horizontal` on it; `current`, `done`, `upcoming` on an item ([Timelines and processes](#timelines-and-processes)) |
+| Processes | `process` on an `ol` (a band of arrows); the same states on a step |
 | Size | `grow`, `text-sm`, `text-lg`, `text-xl` |
 | Colour and marks | `accent`, `muted`, `highlight`, `upper`, `visually-hidden` (read by a screen reader, not seen) |
 | Tables | on a `table`: `compact`, `elevated`, `num`, `highlight-1` … `highlight-6`; on a row or a cell: `highlight`, `num`, `yes`, `no`, `partial` ([Tables](slides-and-layouts.md#tables)) |
@@ -376,6 +378,129 @@ Deck
 
 Every prop, the types and their parts: [Callout](../reference/components.md#callout); its tokens:
 [Callout](../reference/theme-tokens.md#callout).
+
+## Timelines and processes
+
+<!-- example:timeline -->
+
+```vue
+<template lang="pug">
+Deck
+  Slide
+    h2 From idea to launch
+    .stack.gap-lg
+      ol.timeline.horizontal
+        li.done #[strong Q1] Twelve customer interviews
+        li.current #[strong Q2] A private beta
+        li #[strong Q3] The public beta
+        li #[strong Q4] General availability
+      ol.process(v-step="2")
+        li #[strong Discover] Who needs it, and why
+        li.current #[strong Define] One problem worth solving
+        li #[strong Build] The smallest answer
+        li #[strong Measure] Then decide
+</template>
+```
+
+<!-- /example -->
+
+![The timeline example, at its last step](../assets/shots/timeline.png)
+
+A sequence is a plain list with a class: a roadmap, a migration plan, how a request flows, how we
+got here, a method in four steps. Each `li` is an item, and the list draws the rest: the line and
+the dots of a timeline, the arrows of a process and the numbers in them. Write the item's label
+(a timeline's) or title (a process's) as its **first element**, a `strong`, a date in a `time`,
+or a heading: it goes on a line of its own, bold, at the list's size, and the rest of the item is
+its text, a size down. An item that starts with plain text has no label (its text is all it
+shows), and so does one whose first element is something else: a `strong` that is the first
+element in a sentence (`li The #[strong beta] opens`) is taken for a label, so write such a
+sentence with its emphasis elsewhere, or with a label first.
+
+| On a list | What it draws |
+|---|---|
+| `ol.timeline` | milestones down the block: a dot beside each item's label, a line from dot to dot, the text from the start. In a centred block (`Slide.center`, a `.center` block) the list is centred, its text still from the start |
+| `ol.timeline.horizontal` | milestones across the block: a column per item, the dots on one line, each label and text centred under its dot |
+| `ol.process` | the steps across the block: a band of arrows (chevrons), the step's number in each (`01`, `02`), a little darker at its start and lighter at its point, a narrow gap between two; its title and text centred under it |
+
+A process has one look, the arrows; a theme or a deck tunes it through its tokens (its colour, the
+shade along each arrow, the gap between two), not through a class.
+
+Mark where the story is with a state on an item, as the [`Agenda`](../reference/components.md#agenda)
+does for the talk:
+
+| On an item | Its look |
+|---|---|
+| `.current` | the item the story is at: a timeline's dot ringed, a pointer under a process's arrow; its label in the accent. The items before it are done, those after it upcoming, unmarked |
+| `.done` | done: its marker in the accent (a timeline's line up to it too); the look of an item before the current one |
+| `.upcoming` | still to come: a timeline's dot hollow, a process's arrow faint, its text muted; the look of an unmarked item after the last done or current one |
+| (none, in a list with no state) | every marker in the accent (a timeline's on a faint line) |
+
+An unmarked item looks done when a done or a current item comes after it, and upcoming when one
+comes before it and none after: `li.done, li, li.done, li` draws the second item done and the
+fourth upcoming. Mark one item current: with two, each is drawn current, and the unmarked items
+between them done.
+
+```pug
+//- one current milestone, revealed one item per step
+ol.timeline
+  li.done
+    strong Q1 · Discovery
+    p Twelve customer interviews
+  li.current(v-step="2" aria-current="step")
+    strong Q2 · Private beta
+    p Three design partners
+  li(v-step="3")
+    strong Q3 · General availability
+    p SLA, SSO and audit logs
+
+//- a method, its steps from a list in the script, one per step
+ol.process
+  li(v-for="(s, i) in steps" :key="s.name" v-step="i + 1")
+    strong {{ s.name }}
+    p {{ s.what }}
+```
+
+- **How many.** A vertical timeline takes 3 to 6 items with a label and a line of text under the
+  title; 7 fit with `Slide.fit` (at about 90 %). Across the slide, a horizontal timeline or a
+  process takes 3 to 6 items, 7 short ones at most (a column is then about 200 px wide: a label
+  of a word or two, a text of a few words; a word longer than its column breaks). In a side of
+  `split`, write a vertical timeline, or a process of 3 or 4 short steps. The columns are always
+  of equal width, at most 8 `em` of the list's text: two or three steps sit together in the
+  middle of the block rather than spread across it. A text that wraps makes its column taller,
+  never wider.
+- **Steps.** Put `v-step` on each item to reveal one at a time. A timeline's line to the last
+  item shown is drawn when one after it shows, so the line never runs to an empty place;
+  revealed out of order (the third item before the second), the line to an item still hidden
+  waits for it too. A process's arrow comes with its step: with a plain `v-step` the hidden steps
+  keep their columns, and the band grows into them; with `v-step.collapse` the shown steps take
+  the middle of the block, wider as they come, the last arrow shown ending at its column.
+- **Direction.** A horizontal timeline and a process are drawn for text that runs left to right:
+  their lines and arrows point right, whatever the page's `dir` (Arao has no right-to-left
+  mode).
+- **Where.** In the body, a side of `split` (the list itself can be the side: its layout is its
+  own, and split's divider still goes beside it), a block of `.cols`, a card, a zone, a
+  `section` slide. On a section, whose background is the accent, what they draw in the accent is
+  drawn in its text colour, a process's numbers in its background. They are not raised: a
+  sequence is a line or a band on the slide, not a surface; put it in a card to raise it.
+- **Sizes.** Every size is in `em` of the list's text: `.text-sm` or `.text-lg` on the list make
+  the whole of it smaller or larger, and `Slide.fit` and the scales shrink it with the rest of the
+  body. The look is the theme's, `--ar-timeline-*` and `--ar-process-*`
+  ([Theme tokens](../reference/theme-tokens.md#timelines-and-processes)); set them on the list to
+  change one (`ol.timeline(style="--ar-timeline-dot-size: .8em")`,
+  `ol.process(style="--ar-process-chevron-shade: none")` for flat arrows).
+- **Corners.** None to set: a timeline's dots are round (the pill step, as a badge's dot; square
+  in `terminal`), a process's arrows are their points.
+- **Under it.** The list has no margin of its own: in a `.stack` (as above) the stack's gap sets
+  it apart from the next block; straight in the body, give the block after it room (`.stack`
+  around both, or a margin).
+- **What a screen reader reads.** The list, as an ordered one, and each item's words, as written.
+  A process's numbers are the list's own count (`ol(start="4")` starts at 4, `reversed` counts
+  down), and they are read before the step's title (an arrow's `01` is read as 1, where the
+  browser supports alternative text for generated content). The dots, the lines, the arrows and
+  the pointer are drawn: nothing to read. A state is drawn too, not said: say it in the words
+  (`Q2 · now`), or add `aria-current="step"` to the current item, which a screen reader announces.
+
+Every class: [Utility classes](../reference/components.md#utility-classes); the tokens: [Timelines and processes](../reference/theme-tokens.md#timelines-and-processes).
 
 ## When it does not fit
 
