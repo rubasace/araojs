@@ -3,8 +3,10 @@
 // follow), and the bookmarks bin/pdf-outline.js writes into a PDF, read back here on their own
 // (every object as the file's last definition of it has it, not through the module's reader): a
 // small PDF made here, its pages in a page tree of two levels whose object numbers are not in page
-// order, and a catalog and an info dictionary with nested dictionaries and strings; and the files
-// it must refuse (a cross-reference stream, encryption, a bookmark past the last page, no end).
+// order, and a catalog and an info dictionary with nested dictionaries and strings (and a comment
+// in its page tree, with a reference in it, that is no page); and the files it must refuse (a
+// cross-reference stream, encryption, a bookmark past the last page, a kid that is no reference,
+// no end).
 // Chromium's own PDFs are checked by the smoke test (npm run smoke, arao export). `npm test` runs
 // it, and `npm run build` runs that first, so CI does too; it exits 1 when a case disagrees,
 // listing every one that did. It imports the TypeScript module itself: Node 22.18 or newer.
@@ -50,18 +52,20 @@ const OBJECTS = {
   10: '<< /Creator (a (nested\\) string>>) /Producer <48656c6c6f> >>',
 }
 const PAGE_ORDER = [9, 5, 6, 7, 8]
-function makePdf({ trailer = '', xrefStream = false } = {}) {
+// objects: numbered 1 on, none missing
+function makePdf({ trailer = '', xrefStream = false, objects = OBJECTS } = {}) {
   let s = '%PDF-1.4\n%\xd3\xeb\xe9\xe1\n'
   const offsets = {}
-  for (const [n, body] of Object.entries(OBJECTS)) {
+  const size = Object.keys(objects).length + 1
+  for (const [n, body] of Object.entries(objects)) {
     offsets[n] = s.length
     s += `${n} 0 obj\n${body}\nendobj\n`
   }
   const xref = s.length
-  if (xrefStream) s += '11 0 obj\n<< /Type /XRef /Size 12 /Root 1 0 R >>\nstream\nendstream\nendobj\n'
+  if (xrefStream) s += `${size} 0 obj\n<< /Type /XRef /Size ${size + 1} /Root 1 0 R >>\nstream\nendstream\nendobj\n`
   else {
-    s += `xref\n0 11\n0000000000 65535 f \n${Object.values(offsets).map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`
-    s += `trailer\n<</Size 11\n/Root 1 0 R\n/Info 10 0 R${trailer}>>\n`
+    s += `xref\n0 ${size}\n0000000000 65535 f \n${Object.values(offsets).map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`
+    s += `trailer\n<</Size ${size}\n/Root 1 0 R\n/Info 10 0 R${trailer}>>\n`
   }
   return Buffer.from(`${s}startxref\n${xref}\n%%EOF`, 'latin1')
 }
@@ -161,11 +165,27 @@ try {
   check('bookmarks written twice', e.message, 'no error')
 }
 
+// a comment in the page tree is no kid, though a reference be written in it: here, object 11,
+// a page the tree leaves out (read as a kid, it would be page 4, and every later page one on)
+const COMMENTED = {
+  ...OBJECTS,
+  4: '<< /Type /Pages /Parent 2 0 R /Kids [6 0 R % 11 0 R, left out\n7 0 R 8 0 R] /Count 3 >>',
+  11: '<< /Type /Page /Parent 4 0 R /MediaBox [0 0 1440 810] >>',
+}
+try {
+  const { objects } = readBack(addOutline(makePdf({ objects: COMMENTED }), [{ title: 'Fourth', page: 4 }, { title: 'Fifth', page: 5 }]))
+  const tree = items(objects, num(objects[1], '/Outlines'), [])
+  check('a comment in /Kids: the pages its bookmarks open', tree.map((t) => `${t.title}:${t.page}`), ['Fourth:4', 'Fifth:5'])
+} catch (e) {
+  check('a comment in /Kids', e.message, 'no error')
+}
+
 // what it refuses, saying why
 const REFUSED = [
   ['a cross-reference stream', () => addOutline(makePdf({ xrefStream: true }), MARKS), /cross-reference stream/],
   ['an encrypted file', () => addOutline(makePdf({ trailer: '\n/Encrypt 12 0 R' }), MARKS), /encrypted/],
   ['a bookmark past the last page', () => addOutline(makePdf(), [{ title: 'Late', page: 6 }]), /"Late" is on page 6, and the file has 5/],
+  ['a page tree with a kid that is no reference', () => addOutline(makePdf({ objects: { ...OBJECTS, 4: '<< /Type /Pages /Parent 2 0 R /Kids [6 0 R (7 0 R) 8 0 R] /Count 3 >>' } }), MARKS), /a kid that is no reference \(object 4: \(7 0 R\)\)/],
   ['a file cut short', () => addOutline(makePdf().subarray(0, 300), MARKS), /startxref/],
 ]
 for (const [what, run, said] of REFUSED) {

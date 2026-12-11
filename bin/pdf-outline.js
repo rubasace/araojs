@@ -96,6 +96,20 @@ function entries(s, i) {
   return map
 }
 
+/** @param {string} array  an array as written, "[5 0 R 6 0 R]" → its elements as written, past comments: ["5 0 R", "6 0 R"] */
+function elements(array) {
+  /** @type {string[]} */
+  const list = []
+  let i = skip(array, 1)
+  while (array[i] !== ']') {
+    if (i >= array.length) throw new Error('an array in the file does not end')
+    const end = valueEnd(array, i)
+    list.push(array.slice(i, end))
+    i = skip(array, end)
+  }
+  return list
+}
+
 /** @param {string | undefined} raw  a reference, "12 0 R" → [12, 0], or null */
 function refOf(raw) {
   const m = /^(\d+)\s+(\d+)\s+R$/.exec(raw ?? '')
@@ -182,7 +196,12 @@ export function addOutline(pdf, bookmarks) {
     if (type === '/Page') return void pages.push(`${ref[0]} ${ref[1]} R`)
     const kids = node.get('/Kids')
     if (type !== '/Pages' || !kids?.startsWith('[')) throw new Error(`the file's page tree has a node that is neither /Pages with /Kids nor /Page (object ${ref[0]})`)
-    for (const [, n, g] of kids.matchAll(/(\d+)\s+(\d+)\s+R/g)) walk([Number(n), Number(g)], depth + 1)
+    // its kids as the file's tokens read (a comment is no kid, nor is a reference written in one)
+    for (const kid of elements(kids)) {
+      const kidRef = refOf(kid)
+      if (!kidRef) throw new Error(`the file's page tree has a kid that is no reference (object ${ref[0]}: ${kid.slice(0, 40)})`)
+      walk(kidRef, depth + 1)
+    }
   }
   walk(refOf(catalog.get('/Pages')), 0)
   /** @param {Mark} m */
