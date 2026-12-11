@@ -27,14 +27,15 @@
 // once, on the first walk.
 // It warns, without failing, about what may be gone or may be the deck's own: a center element
 // (the Center component, or HTML's old <center>), the class small (now text-sm, or a class of
-// the deck's), ol.timeline and ol.process (now Timeline and Process) and layout="agenda" when a stylesheet styles .layout-agenda (a hook for a theme's
-// rules, or the removed layout). It also warns, without failing, about named templates that are no zone of their slide's layout
-// (the project's layouts and their zones from `arao layouts --json`, run in the project; not
-// checked when that fails, as with an older araojs): the layout's CSS does not place them, but a
-// theme or the deck's own CSS may (.ar-zone-<name>), and then the type check needs them declared
-// (ProjectLayoutZones: docs/guide/slides-and-layouts.md). And about a slide whose header has an h3
-// subtitle (the h3 right after its title) while its body goes on with h3 headings: the first one
-// was most likely meant as a heading of the body too.
+// the deck's), a timeline or process class on a list, ol or ul (now Timeline and Process) and
+// layout="agenda" when a stylesheet styles .layout-agenda (a hook for a theme's rules, or the
+// removed layout). It also warns, without failing, about named templates that are no zone of
+// their slide's layout (the project's layouts and their zones from `arao layouts --json`, run in
+// the project; not checked when that fails, as with an older araojs): the layout's CSS does not
+// place them, but a theme or the deck's own CSS may (.ar-zone-<name>), and then the type check
+// needs them declared (ProjectLayoutZones: docs/guide/slides-and-layouts.md). And about a slide
+// whose header has an h3 subtitle (the h3 right after its title) while its body goes on with h3
+// headings: the first one was most likely meant as a heading of the body too.
 import { spawnSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -251,8 +252,9 @@ const { removed, agendaHooks } = await page.evaluate((agendaGone) => {
 // grid); inside a block, the utility classes (src/styles/utilities.css: npx arao layouts).
 // cols, rows and grid are no HTML elements: found, they are the removed components, and fail the
 // check. A center element may be HTML's own old <center>, and a class small the deck's own: those
-// two are warnings, which do not fail it. So are ol.timeline and ol.process (gone after araojs
-// 0.5: the Timeline and Process components), which may be the deck's own classes too
+// two are warnings, which do not fail it. So are the timeline and process classes on an ol or a
+// ul (both styled up to araojs 0.5, gone since: the Timeline and Process components), which may
+// be the deck's own classes too
 const { gone, maybeGone } = await page.evaluate(() => {
   const now = {
     cols: 'Cols (now: Slide(layout="split") for two sides, layout="grid" for blocks; inside a block, .cols, uneven with style="--ar-cols: 2fr 1fr")',
@@ -262,8 +264,8 @@ const { gone, maybeGone } = await page.evaluate(() => {
   const maybe = {
     center: 'a center element: the removed Center? (now: .center.grow; .stack.center.grow around a picture with a size; nothing around a Snippet)',
     '.small': 'the class small: the removed one? (now text-sm)',
-    'ol.timeline': 'ol.timeline: the removed class? (now: Timeline, a TimelineItem(label="…") per li; .horizontal is direction="horizontal", li.current the Timeline\'s current="n" or v-step on the items)',
-    'ol.process': 'ol.process: the removed class? (now: Process, a ProcessStep per li; li.current is the Process\'s current="n", or v-step on the steps)',
+    ':is(ol, ul).timeline': 'ol.timeline or ul.timeline: the removed class? (now: Timeline, a TimelineItem(label="…") per li, its leading strong the label; .horizontal is direction="horizontal", li.current the Timeline\'s current="n" or v-step on the items)',
+    ':is(ol, ul).process': 'ol.process or ul.process: the removed class? (now: Process, a ProcessStep(title="…") per li, its leading strong the title; li.current is the Process\'s current="n", or v-step on the steps)',
   }
   const per = (table) => [...document.querySelectorAll('.ar-slide')].flatMap((slide, i) => {
     const found = Object.keys(table).filter((sel) => slide.querySelector(sel)).map((sel) => table[sel])
