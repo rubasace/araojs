@@ -102,6 +102,9 @@ finding means:
 - `a span.tag in the body wraps onto 2 lines (1 allowed: data-ar-nowrap)`: an element marked to
   stay on one line (`data-ar-nowrap`, or `data-ar-lines="N"` for N lines) takes more. Shorten it
   or give it room;
+- `a span.badge … wraps onto 2 lines (1 allowed: the library keeps it on one line)`: a badge and a
+  kicker (`p.kicker`) are kept on one line by the library, a `Stat`'s figure too (its message says
+  `data-ar-nowrap`). Shorten the words; for a figure, fewer columns, `.text-sm` or a unit (`€1.2M`);
 - `a p in the body fills its line to within 2.5px of its box: another font or engine may wrap it
   (fragile)`: it fits, but by less than 4px (or 1% of its box): in another theme, in Safari, or
   after a one-letter edit, a word drops to a new line. Give it a little room (a few letters

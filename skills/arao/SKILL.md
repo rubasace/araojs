@@ -14,7 +14,7 @@ Arao way and how to check them.
 its layout's tokens as attributes, self-documented layouts and `arao layouts`, utility classes
 instead of `Cols`, `Rows`, `Grid` and `Center`, overflow warnings in dev and in the export,
 `Slide.fit` and `.scale-*`). The visual components (the table classes, cards, badges, `Stat`,
-`StatCard`, `Callout`, timelines and processes, `compare`'s options, the kicker), `meridian` as
+`StatCard`, `Callout`, timelines and processes, the `compare` layout, the kicker), `meridian` as
 the default theme and the layout lint need an araojs newer than 0.5.0.
 With an older araojs in the project, upgrade it (`npm install araojs@latest`, then fix the deck:
 [troubleshooting.md](references/troubleshooting.md#decks-written-for-an-older-arao)) or check its
@@ -264,6 +264,7 @@ More, with the fix for each: [references/troubleshooting.md](references/troubles
   files and `createDeckApp`: `guide/project.md`.
 - Guides: `guide/concepts.md`, `guide/slides-and-layouts.md`, `guide/steps.md`, `guide/code.md`,
   `guide/composition.md`, `guide/images-and-backgrounds.md`, `guide/icons.md`, `guide/themes.md`,
+  `guide/making-a-theme.md`,
   `guide/presenting.md`, `guide/export.md`, `guide/hosting.md`, `guide/extending.md`.
 - Working examples: `examples/` (small one-slide decks), the project's own decks, and
   `playground/` in the Arao repository.

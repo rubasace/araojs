@@ -17,13 +17,14 @@ How to do things, with examples.
 | [The project](guide/project.md) | the folders, the scripts, `createDeckApp`, the list of decks |
 | [Slides and layouts](guide/slides-and-layouts.md) | layouts (and writing your own), the header, body and footer zones, placing the body, lists and tables |
 | [Steps](guide/steps.md) | revealing a slide bit by bit, reusable steps |
-| [Composition](guide/composition.md) | a layout for the slide's structure, utility classes inside a block (`.cols`, `.row`, `.stack`…) |
+| [Composition](guide/composition.md) | a layout for the slide's structure, utility classes inside a block (`.cols`, `.row`, `.stack`…), the visual components (key figures, cards and badges, callouts, timelines and processes, a kicker), fitting a slide and the layout warnings |
 | [Code](guide/code.md) | `Snippet`: the code window and its highlights per step |
 | [Images and backgrounds](guide/images-and-backgrounds.md) | `Img`, `Background`, a slide's colour |
 | [Icons](guide/icons.md) | `Icon`: sets, how they get into the build, licences |
 | [Presenting](guide/presenting.md) | keys, controls, the interface language, speaker notes, the presenter view and its timer |
 | [Themes](guide/themes.md) | writing a theme, where themes are found, how tokens apply |
 | [Built-in themes](guide/built-in-themes.md) | the six themes the library ships: their character, fonts, colours and contrast |
+| [Making a theme](guide/making-a-theme.md) | a theme from scratch: the tokens to set first, contrast, what a theme must not change, checking it |
 | [Export to PDF](guide/export.md) | `arao export`, export mode, printing |
 | [Hosting](guide/hosting.md) | serving a built project, under any path |
 | [Extending](guide/extending.md) | your own components and addons, `useDeck`, `useSlide` |
