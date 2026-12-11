@@ -183,6 +183,7 @@ export type SlideComponent = new <L extends keyof SlideLayouts = 'default'>(prop
 import { Comment, Fragment, Text, camelize, cloneVNode, h, normalizeClass, onMounted, onUpdated, ref, shallowRef, useAttrs, useSlots, watch, type FunctionalComponent, type PropType, type StyleValue, type VNode } from 'vue'
 import { layoutTokens } from 'virtual:arao/layout-tokens'
 import { checkLayoutParam } from '../core/layout-values'
+import { markFigures } from '../core/figures'
 import { useDeck, useDeckName } from '../state/deck'
 import { createSlide } from '../state/slide'
 import { useOverflow } from '../composables/useOverflow'
@@ -228,6 +229,16 @@ const layer = shallowRef<HTMLElement | null>(null)
 // its place in the stage (with its layout, for useDeck().slides), its step; still: export mode or
 // a thumbnail, no transition; drawn: whether its content is (state/slide.ts)
 const { id, index, active, drawn, step, steps, still, role, total, footer: footerSlot } = createSlide({ el, layer, layout: () => props.layout })
+
+// ---- tables: their columns of figures ----------------------------------------------------------
+// Every table's columns of figures (amounts, counts, percentages) marked, each of their cells
+// data-ar-num, which utilities.css aligns at the end (core/figures.ts: what a figure is, and what
+// a class says instead): once mounted and after every render, before the browser paints, and
+// before the slide is measured (these hooks are registered before useOverflow's). Reads text only,
+// no layout.
+const figures = () => { if (el.value) markFigures(el.value) }
+onMounted(figures)
+onUpdated(figures)
 
 // ---- what does not fit ---------------------------------------------------------------------------
 // Slide.fit (the class fit: its body shrunk until it fits) and, in development, a warning
@@ -463,7 +474,9 @@ watch([deck.theme, () => props.layout], readTokens, { flush: 'post' })
    band, the header (the th of its thead) small, in capitals, over a strong rule, a tfoot (a total)
    bold under the same rule, a th elsewhere (a row's own header) in the text, bold, every cell
    centred top to bottom, a caption under it as a source line; its corners rounded
-   (utilities.css, Tables: the corner cells, and .elevated). Zero specificity: any rule of the
+   (utilities.css, Tables: the corner cells, and .elevated); a column of figures at the end, its
+   digits of one width (the script above marks its cells data-ar-num, core/figures.ts; their
+   look is utilities.css's, Tables, with .num and .text). Zero specificity: any rule of the
    deck's wins.
      --ar-table-pad          cell padding (default .5em .8em); on a row group, a row or a cell,
                              theirs, in their own em

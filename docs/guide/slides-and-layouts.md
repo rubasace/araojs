@@ -835,8 +835,8 @@ declare module 'araojs' {
 ### Tables
 
 A table is plain HTML: `table`, its header row in `thead`, its rows in `tbody`, a total in
-`tfoot`, its source in a `caption`. The theme sets it; a few classes vary it and mark its rows,
-columns and cells. No component, no CSS.
+`tfoot`, its source in a `caption`. The theme sets it, its columns of figures right-aligned on
+their own; a few classes vary it and mark its rows, columns and cells. No component, no CSS.
 
 <!-- example:table -->
 
@@ -845,7 +845,7 @@ columns and cells. No component, no CSS.
 Deck
   Slide
     h2 Revenue by region
-    table.num.highlight-5
+    table.highlight-5
       caption Source: finance close, unaudited. € millions.
       thead
         tr
@@ -900,7 +900,10 @@ A table with no class:
 - a `th` in a body row is that row's header: in the text colour, bold, as written;
 - a `tfoot` (a total, a summary) is bold, under the same strong rule;
 - a `caption` is a line under it, small and muted: its source, a footnote. It is plain text, off
-  the table's rounded surface.
+  the table's rounded surface;
+- a column of figures (amounts, counts, percentages) is right-aligned, at the end of its cells
+  (`end`: the left in a right-to-left page), its digits of one width (`tabular-nums`) so that
+  they line up, its header and its total too: [Figures](#figures), below.
 
 Two classes on the `table`, alone or together:
 
@@ -917,7 +920,11 @@ The marks, on a row, a cell, or the table:
 | Class | On | Effect |
 |---|---|---|
 | `num` | a cell (`td`, `th`) | a figure: right-aligned, its digits of one width, so that a column of them lines up |
-| `num` | the table | the same for every column but the first (its labels), the header included |
+| `num` | a column's header cell (`th` in the `thead`), its `col` | the whole column a column of figures, whatever its cells say (`120 ms`, `Custom`) |
+| `num` | the table | every column but the first (its labels) a column of figures, the header included |
+| `text` | a cell | text, at the start, in a column of figures too; it is no figure when its column is looked at |
+| `text` | a column's header cell, its `col` | the column text, though its cells look like figures (ports, codes, years as labels) |
+| `text` | the table | no column of figures is looked for (`num` on a column still makes one) |
 | `highlight` | a row, a cell | a tint behind it (`--ar-table-highlight`: the accent, light) |
 | `highlight-1` … `highlight-6` | the table | that column highlighted, its header (in the accent) and its total included |
 | `yes`, `no`, `partial` | a cell | a check mark (`--ar-table-yes`, the accent), a cross (`--ar-table-no`, muted), a half-filled circle (`--ar-table-partial`, the accent), before the cell's words (`td.yes Yes`, `td.partial 30 days`) |
@@ -968,8 +975,9 @@ Deck
 - A column is found by counting the cells of each row: in a row where a cell before it spans
   columns (`colspan`), or one from a row above spans into it (`rowspan`), the count is off. Mark
   that row's cells with `.highlight` instead, as for a column past the sixth. The same counting
-  finds `table.num`'s first column (mark such a row's figures `td.num`) and the corner cells that
-  carry the rounded corners (a `rowspan` down to the last row leaves its corner square).
+  finds the corner cells that carry the rounded corners (a `rowspan` down to the last row leaves
+  its corner square). A column of figures is not counted so: it is found as the table lays its
+  cells out, `colspan` and `rowspan` included (a cell over several columns is none's).
 - The bands count the rows of each `tbody`: write one `tbody` for one run of bands.
 - A mark is drawn, not written: a screen reader reads the cell's words, and the PDF's text (what
   is searched and copied) has only them. So write the words after the mark, as above. For the
@@ -979,14 +987,58 @@ Deck
   ```pug
   td.yes: span.visually-hidden Yes
   ```
-- Every cell is aligned as its column: a mark, a word or a figure at the start, unless `num` puts
-  it at the end, or `.center` (a utility class) centres it.
+- Every cell is aligned as its column: a mark or a word at the start, a figure at the end in a
+  column of figures, unless `.center` (a utility class) centres it.
 - A theme restyles all of it through the `--ar-table-*` tokens ([Theme tokens](../reference/theme-tokens.md#slide-zones-and-content));
   the classes are listed by `npx arao layouts` (group Tables). The plain look, `compact` and
   `elevated`'s shadow have zero specificity: any rule of the deck (`.my-table td { … }`) wins.
   The highlight is the look of its row or cell, `!important`, as the utility classes' look is.
 - On a slide with `fit` or a `.scale-*`, a table shrinks with the text: its padding and its
   header's size are in `em`.
+
+#### Figures
+
+A column whose body cells are all figures is a column of figures: right-aligned, its digits of one
+width, its header (the `thead`'s cell over it) and its total (the `tfoot`'s) too. Its body
+cells are its `tbody`'s (and rows written straight in the `table`); a blank one, `-` or `—`,
+says nothing either way, and at least one must be a figure. `Slide` looks at every table's
+columns when the slide is drawn and again after each of its renders, before the browser paints:
+nothing moves on screen, and the slide is measured with them aligned.
+
+A figure is a number, written as figures are:
+
+- digits, grouped by threes with one separator, the same throughout (`1,299`, `1.299`,
+  `1 299`, `1'299`), and decimals after `.` or `,` (`12.5`, `12,5`);
+- a sign before it (`+`, `-`, `−`, `±`), or an approximation (`~`, `≈`, `<`, `>`);
+- a currency before or after it: any currency symbol (Unicode's `\p{Sc}`: `€`, `$`, `£`,
+  `¥`, `₹`, `₿`…, and `US$`, `R$`), or an ISO 4217 code a space away (`EUR 40`, `40 USD`):
+  any code the browser knows as a currency (`Intl.supportedValuesOf('currency')`, so there is no
+  list to keep up to date; where a browser cannot say, a code counts as a unit, below). Currencies
+  may differ from cell to cell;
+- another code of two to five capitals, a space away (`0.5 BTC`, `ETH 2`, `3.2 GB`): a unit,
+  which counts only when every figure of the column is in it, so that `AB 12` and `CD 34`, names
+  rather than amounts, leave their column as text;
+- a magnitude right after it (`k`, `K`, `M`, `B`, `bn`: `1.2M`, `450 k€`, `$3bn`), on four
+  digits at most; or a percentage (`12.5%`, `40 %`);
+- then, if any, a period (`€29/mo`, `29 €/año`), a footnote's mark (`€29*`), and parentheses
+  around all of it (an accounting negative: `(1,200)`).
+
+What mixes letters and digits is no figure: `12345678Z`, `AB-123`, `v1.2`, `Q2`; nor is a date
+(`2024-05-01`, `05/01/2024`), a time, or a number with a word (`120 ms`, `3 items`). A column
+that holds such a cell is text: `th.num` over it, or its `col.num`, makes it a column of figures
+all the same.
+
+What the deck says wins, the closest to the cell first: a cell's `text` keeps it at the start
+(and, as no figure, makes its column text, unless the column says otherwise), a cell's `num`
+counts as a figure; then the column's header cell, `th.num` or `th.text`; then its `col`
+(`colgroup: col: col.num`); then the table, `table.num` (every column but the first) or
+`table.text` (none looked for). A column of numbers that are names (ports, codes, years as
+labels) takes `th.text`.
+
+The mark is `data-ar-num` on each cell of the column, at zero specificity: a rule of the deck's
+(`.my-table td { text-align: center }`) wins, as over the rest of a table's look. A table drawn by
+a component of the slide, and changed by that component without the slide drawing again, keeps the
+alignment of the slide's last drawing; `num` and `text` on its cells still apply.
 
 ### The agenda
 

@@ -89,11 +89,16 @@ Where each is described in full (read those, not the library's source):
 
 Plain `table` / `thead` / `tbody` (a total in `tfoot`, the source in `caption`, under it; a `th`
 first in a body row is its header). Default: full width, every other body row on a band, rounded
-corners, a small-capitals header over a strong rule. On the table: `compact` (more rows),
-`elevated` (raised), `num` (every column but the first right-aligned, digits of one width),
-`highlight-1` … `highlight-6` (a column). On a row or a cell: `highlight`, `num`, `accent`,
-`muted`; the marks `yes`, `no`, `partial`, drawn before the cell's words, which are what is read
-(`td.yes Yes`; the mark alone: `td.yes: span.visually-hidden Yes`). Too many rows:
+corners, a small-capitals header over a strong rule, and a column of figures right-aligned with
+digits of one width, header and total included: found on its own when every non-blank body cell
+is a figure (`€29`, `29 €`, `$1,299.00`, `EUR 40`, `12.5%`, `1.2M`, `-3`, `0.5 BTC` when the
+whole column is in BTC; never `12345678Z`, `AB-123`, `v1.2`, `Q2`, a date). `num` and `text`
+say it instead: on a column's header cell (`thead th.num`, `th.text`) or its `col`, the whole
+column (`th.num` for `120 ms`, `th.text` for ports, codes, years as labels); on a cell, that cell;
+on the table, `num` every column but the first, `text` none. On the table: `compact` (more rows),
+`elevated` (raised), `highlight-1` … `highlight-6` (a column). On a row or a cell: `highlight`,
+`accent`, `muted`; the marks `yes`, `no`, `partial`, drawn before the cell's words, which are
+what is read (`td.yes Yes`; the mark alone: `td.yes: span.visually-hidden Yes`). Too many rows:
 `table.compact`, then `Slide.fit`, then two slides.
 
 ### Cards

@@ -208,7 +208,7 @@ a colour or type where no token reaches, never a size or a place): another look 
 
 | The slide has | Use |
 |---|---|
-| figures across rows and columns | `table` (plain HTML; on it `.compact`, `.elevated`, `.num`, `.highlight-3`; cells `td.yes Yes`) |
+| figures across rows and columns | `table` (plain HTML; columns of figures right-aligned on their own, `th.num`/`th.text` on a column's header to say otherwise; on it `.compact`, `.elevated`, `.highlight-3`; cells `td.yes Yes`) |
 | a few blocks of words: plans, features, people | `.card` in `.cols-3` (`.outlined`, `.accent` for the pick, `.rule`) |
 | one to four key figures | `Stat(value="120" unit="ms" label="p95" delta="−42 ms" good="down")` in `.cols-3`; on a card `StatCard` |
 | options to choose between; a before and an after | `Slide(layout="compare" marker="'vs'")`, an option per child (`marker="'→'"` for before and after) |

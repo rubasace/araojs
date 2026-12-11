@@ -488,13 +488,14 @@ one slide. A theme moves and colours it with tokens: `--ar-footer-align: flex-en
 `--ar-footer-color`, `--ar-footer-size`, `--ar-footer-height`.
 
 ## Table (plain HTML; the theme's `--ar-table-*` tokens style it, a class varies it)
-Figures: `table.num` right-aligns every column but the first (labels) with digits of one width;
-a total in `tfoot` (bold, under a strong rule); the source in `caption` (a small line under it);
+Figures: a column of them is right-aligned on its own, digits of one width, header and total
+included (every non-blank body cell a figure: `4.2`, `€29`, `12.5%`, `1.2M`; write no class); a
+total in `tfoot` (bold, under a strong rule); the source in `caption` (a small line under it);
 `table.highlight-<n>` (1 to 6) and `tr.highlight` mark the column and the row the slide is about.
 ```pug
 Slide
   h2 Revenue by region
-  table.num.highlight-5
+  table.highlight-5
     caption Source: finance close, unaudited. € millions.
     thead
       tr
@@ -540,7 +541,10 @@ Slide
 ```
 - A plain table has bands on every other body row and rounded corners. On the table, `compact`
   for more rows and `elevated` to raise it (a shadow under it), alone or together.
-- `td.num` right-aligns one cell; `td.muted`, `tr.accent` colour a cell or a row as any text;
+- A column that is figures in words (`120 ms`, `Custom` among prices): `th.num` on its header
+  cell (or `col.num`). One whose numbers are names (ports, codes, years as labels): `th.text`. A
+  cell: `td.num`, `td.text`. What a figure is: `docs/guide/slides-and-layouts.md#figures`.
+- `td.muted`, `tr.accent` colour a cell or a row as any text;
   `td.highlight` tints one cell (also for a column past the sixth, or rows with `colspan`).
 - Rows revealed one by one: `tr(v-for="(r, i) in rows" v-step="i + 1")`.
 - Too many rows: `table.compact`, then `Slide.fit`; past that, two slides.

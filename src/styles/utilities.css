@@ -1078,13 +1078,20 @@
  * (bold, under a strong rule), its source in a `caption` (a small line under it); a `th` in a body
  * row is that row's header. Every other body row is on a band (`--ar-table-stripe`; counted in
  * each `tbody`), its corners rounded (`--ar-table-radius`). On the table, `compact` tightens its cells, and `elevated`
- * (Elevation, above) lifts it. `accent` and `muted` colour a row or a cell as any text. A mark
+ * (Elevation, above) lifts it. `accent` and `muted` colour a row or a cell as any text.
+ * A column of figures is found and aligned as such, at the end, its digits of one width, its header
+ * and its total too: one whose body cells (blank ones and `-`, `—` aside) are all figures:
+ * `€29`, `29 €`, `$1,299.00`, `EUR 40`, `12.5%`, `1.2M`, `-3`, `(1,200)`, `€9/mo`; a currency is any
+ * Unicode currency symbol or an ISO 4217 code the browser knows, and another code (`0.5 BTC`)
+ * counts when the whole column is in it. A name with digits is no figure (`12345678Z`, `AB-123`,
+ * `v1.2`, `Q2`), nor a date (`2024-05-01`). `num` and `text` say it instead, on a cell, on the
+ * column's header cell or its `col`, or on the table. A mark
  * (`yes`, `no`, `partial`) is drawn, not written: the cell's words, after it, are what a screen
  * reader reads and what the PDF's text has (`td.yes Yes`); for the mark alone, put them in a
  * `visually-hidden` (`td.yes: span.visually-hidden Yes`). Every look is a `--ar-table-*` token, so
  * a theme restyles them.
  * @example
- * table.num.highlight-3
+ * table.highlight-3
  *   caption Source: finance, unaudited
  *   thead
  *     tr
@@ -1123,8 +1130,14 @@
  *       td.yes Yes
  * @class compact      on a table: tighter cells (`--ar-table-compact-pad`), for more rows
  * @class num          on a cell (`td.num`, `th.num`): a figure, right-aligned, its digits of one
- *                     width so that a column of them lines up; on a table: every column but the
- *                     first (its labels), the header too
+ *                     width so that a column of them lines up; on a column's header cell (`th.num`
+ *                     in the `thead`) or its `col`: that whole column, whatever its cells say
+ *                     (`120 ms`, `Custom`); on a table: every column but the first (its labels)
+ * @class text         on a cell: text, at the start, in a column of figures too (and the column's
+ *                     other cells are no longer found to be figures); on a column's header cell
+ *                     (`th.text` in the `thead`) or its `col`: that column is text, though its
+ *                     cells look like figures (ports, years as labels, codes); on a table: no
+ *                     column is found to hold figures
  * @class highlight    on a row (`tr.highlight`) or a cell: a tint behind it (`--ar-table-highlight`,
  *                     default the accent, light)
  * @class highlight-1  on a table: its first column highlighted, header and total included
@@ -1176,12 +1189,17 @@
    under its bands and its rules; its corners are its own, raised or not */
 :where(.ar-slide table.elevated) { background: var(--_ar-sheet); box-shadow: var(--_ar-lift); }
 :where(.ar-slide table.compact) { --_ar-table-pad: var(--ar-table-compact-pad); }
-/* figures: right-aligned, in a cell or in every column but the first, and of one width (tabular,
-   lining), so that they line up; only there: some fonts' tabular figures widen a hyphen too */
-:where(.ar-slide table.num :is(td, th):not(:first-child)) {
+/* figures: right-aligned, and of one width (tabular, lining), so that they line up; only there:
+   some fonts' tabular figures widen a hyphen too. The cells of a column of figures, which Slide
+   marks data-ar-num (core/figures.ts: a column found to hold figures, or one that table.num, its
+   header cell's or its col's .num makes one; never a cell .text), at zero specificity, as a plain
+   table's look (a rule of the deck's wins); a cell .num, as the classes above; a cell .text at
+   the start, whatever its column (Slide leaves it unmarked) */
+:where(.ar-slide :is(td, th)[data-ar-num]) {
   text-align: end; font-variant-numeric: tabular-nums lining-nums;
 }
 .ar-slide :is(td, th).num { text-align: end; font-variant-numeric: tabular-nums lining-nums; }
+:where(.ar-slide :is(td, th).text) { text-align: start; }
 /* highlighted: a row's cells, a cell, a column's cells; the look, so !important, as .highlight's
    marker (above) */
 .ar-slide :is(tr.highlight > *, td.highlight, th.highlight),
