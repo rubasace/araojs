@@ -2,7 +2,7 @@
 Deck
   Slide
     h2 Revenue by region
-    table.num.highlight-5
+    table.highlight-5
       caption Source: finance close, unaudited. € millions.
       thead
         tr

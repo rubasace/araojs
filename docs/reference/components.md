@@ -396,19 +396,24 @@ ol.process
 **Tables**: a plain `table` (its header row in `thead`, a total in `tfoot`, its source in a
 `caption`) is set already: every other body row on a band (`--ar-table-stripe`), its corners
 rounded (`--ar-table-radius`, the large radius step, never more than a line of its text), its
-caption plain text under it ([Tables](../guide/slides-and-layouts.md#tables)). Two classes on the
-`table`, alone or together:
+caption plain text under it, and a column of figures right-aligned (logical `end`), its digits of
+one width (`tabular-nums`), its header and its total too: `Slide` finds one by its body cells,
+every one of them that is not blank (`-`, `—`) a figure (`€29`, `29 €`, `$1,299.00`, `EUR 40`,
+`12.5%`, `1.2M`, `-3`), and `.num` or `.text` say it instead, below
+([Figures](../guide/slides-and-layouts.md#figures): what a figure is). Two classes on the `table`,
+alone or together:
 
 | Class | Effect |
 |---|---|
 | `.compact` | tighter cells (`--ar-table-compact-pad`) |
 | `.elevated` | raised above the slide (Elevation, above), its bands and its corners as without it |
 
-On its rows and cells, and two more on the `table`:
+On its rows, its columns and its cells, and three more on the `table`:
 
 | Class | Effect |
 |---|---|
-| `.num` | on a cell: a figure, right-aligned, its digits of one width; on a table: every column but the first, the header too |
+| `.num` | on a cell: a figure, right-aligned, its digits of one width; on a column's header cell (`th.num` in the `thead`) or its `col`: that whole column, whatever its cells say (`120 ms`); on a table: every column but the first, the header too |
+| `.text` | on a cell: text, at the start, in a column of figures too (it is no figure when the column is looked at); on a column's header cell or its `col`: that column is text, though its cells look like figures (ports, codes, years as labels); on a table: no column is found to hold figures |
 | `.highlight` | on a row (`tr.highlight`) or a cell: a tint behind it, `--ar-table-highlight` (default the accent at 13 %) |
 | `.highlight-1` … `.highlight-6` | on a table: that column highlighted, its header (in the accent) and its total included |
 | `.yes`, `.no`, `.partial` | on a cell: a check mark (`--ar-table-yes`), a cross (`--ar-table-no`), a half-filled circle (`--ar-table-partial`), before its words (`td.yes Yes`); drawn, not text, so the words are what a screen reader and the PDF's text get (in a `.visually-hidden` for the mark alone) |
