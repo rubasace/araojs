@@ -291,7 +291,7 @@ td: span.badge.success.dot Shipped
   for it: nest them.
 - `.accent` on a card or a badge is not text in the accent, as it is on any other element: a card
   keeps its text's colour (its heading takes the accent), a badge's tone is the accent: its words in
-  it on a tint of it, or, solid, on it in the colour that reads there (`--ar-badge-accent-color`).
+  it on a tint of it, or, solid, on it in the accent's on-colour (`--ar-accent-fg`).
 - A badge's tone and its dot are colour: its words say what it is (Shipped, At risk).
 - A badge is a word or two on one line: one that wraps (too long for its cell or its card) gets a
   layout warning, as an element marked `data-ar-nowrap` does ([When it fits, but wraps or
@@ -304,22 +304,13 @@ td: span.badge.success.dot Shipped
   `.card(style="--ar-card-pad: .6em")`. Its shadow falls under it, so a box that clips its sides
   (a column, a side of `split`) cuts nothing of it.
 - Reveal cards one at a time with `v-step` on each.
-- On a `section` slide, whose background is the accent, a raised card keeps the theme's colours
-  (below), so what it holds is drawn as on any slide (a Stat's delta in green or red, a timeline's
-  dots, a list of pros, a `Callout` in its type's colour). What lies straight on the section (a badge in
-  its title, a card laid flat by `--ar-elevation: off`) draws in the section's text colour what it
-  would draw in the accent: an accent card's heading, edge and fill, the
-  `Icon` first in a card, an accent badge (a solid one's text then the section's background) and
-  an outlined accent one (`--ar-card-accent`, `--ar-badge-accent`, `--ar-badge-accent-color`,
-  which `section` sets; a theme tunes them for `.layout-section`).
-- A raised card keeps the theme's own colours (`--ar-bg`, `--ar-fg`, `--ar-muted`, its accents for
-  cards and badges, as the theme sets them on the deck), whatever the layout or the slide changes
-  around it: on a section or over an overlay's picture it lies on a sheet of the theme's
-  background, its text, its muted text and its badges the theme's, as on any slide. Set a token in
-  its style to change one: `.card(style="--ar-muted: …")`.
+- A card and a badge are drawn the same on every slide, a `section` or a picture included: their
+  tones are the theme's palette, their fills translucent, a tint of what is under them. On a
+  section whose background is the accent, an accent card or badge does not stand out from it:
+  that is the deck's call, another tone (`.badge.neutral`, `.card` with no variant) or a `bg` of
+  the slide's own.
 - `--ar-elevation: off` (a theme, the project's `:root`, a slide, a block around the cards, a
-  card's own `style`) lays them flat: no shadow, no sheet, a card a tint of the colours around it
-  (on a section, its text colour), a pinned badge flat on its edge. Write it on the row or the
+  card's own `style`) lays them flat: no shadow, a pinned badge flat on its edge. Write it on the row or the
   column the cards are in (`.cols-3(style="--ar-elevation: off")`), or on one card
   (`.card(style="--ar-elevation: off")`). It is read on a card's parent and in its own `style`:
   a rule of the deck that sets it on the card by its class lays flat only what is in the card.
@@ -345,7 +336,7 @@ Deck
       li Every incident started with “which version?”
       li Onboarding took three weeks
     .cols-2.gap-sm
-      Callout(type="key" title="Takeaway") One starter, one version, one way to ship.
+      Callout(type="important" title="Takeaway") One starter, one version, one way to ship.
       Callout(type="warning" title="Watch out") The last three teams need a quarter to move.
 </template>
 ```
@@ -356,8 +347,8 @@ Deck
 
 | The slide says | Write |
 |---|---|
-| a point to remember after a list or a paragraph | `Callout(type="key" title="Takeaway")` after it, `v-step` to give it its moment |
-| a risk, a pitfall, what breaks | `type="warning"`; `type="danger"` for what cannot be undone |
+| a point to remember after a list or a paragraph | `Callout(type="important" title="Takeaway")` after it, `v-step` to give it its moment |
+| a risk, a pitfall, what breaks | `type="warning"`; `type="caution"` for what cannot be undone |
 | a better way, an aside | `type="tip"`; `type="note"` (the default) |
 | one message as the whole slide | `Slide.center` and one `Callout`; larger: `.text-lg` on it |
 | two or three side by side | `.cols-2` / `.cols-3`, one `Callout` each (one height in a row, beside cards too) |
@@ -374,9 +365,9 @@ Deck
 - It has one look, the same on every slide: a faint tint, raised (`--ar-elevation: off` on a
   block around it, or in its `style`, lays it flat). A rule is opt-in: `rule-left` (or `rule`, or another side)
   draws one down its side in its colour, inside its rounded corners.
-- On a `section` slide, raised, it lies on a sheet of the theme's background and is drawn as on
-  any slide, its tint and its type's colour; laid flat, it takes the section's text colour, with
-  no tint: its icon and its text.
+- Its five types are GitHub's alerts (`note`, `tip`, `important`, `warning`, `caution`), their
+  colours the palette's tones ([Palette](../reference/theme-tokens.md#palette)). It is drawn the
+  same on a `section` slide: its type's colour and its tint, translucent.
 - It is sized in `em`, as one piece: `Slide.fit` and the scales shrink it, and a `.text-*` class
   on it, or on the columns around several, makes it smaller or larger.
 - Its corners are the theme's middle radius step. A card or a table inside it takes the corners
@@ -487,8 +478,9 @@ ol.process
   arrows, whatever the page's `dir` (Arao has no right-to-left mode).
 - **Where.** In the body, a side of `split` (the list itself can be the side: its layout is its
   own, and split's divider still goes beside it), a block of `.cols`, a card, a zone, a
-  `section` slide. On a section, whose background is the accent, what they draw in the accent is
-  drawn in its text colour, a process's numbers in its background. They are not raised: a
+  `section` slide, drawn there as on any slide: on a section whose background is the accent, set
+  `--ar-timeline-color` and `--ar-process-color` for `.layout-section` (or give the slide a `bg`).
+  They are not raised: a
   sequence is a line or a band on the slide, not a surface; put it in a card to raise it.
 - **Sizes.** Every size is in `em` of the list's text: `.text-sm` or `.text-lg` on the list make
   the whole of it smaller or larger, and `Slide.fit` and the scales shrink it with the rest of the
@@ -547,7 +539,7 @@ Deck
 
 | Class | Look |
 |---|---|
-| `kicker` | small, bold, spaced out, in capitals and in the accent; on a `section` or an `overlay`, in the slide's text colour |
+| `kicker` | a label: small, bold, spaced out, in capitals and in the accent; on a `section` or an `overlay`, part of the header, in the slide's text colour |
 | `kicker.line` | a short rule before its words, in its text's colour: the kicker's look |
 
 - A pill above a title is a badge in the kicker (`p.kicker: span.badge Case study`): the badge
@@ -559,8 +551,9 @@ Deck
 - Its look is `!important`, as the other marks', but weighs less than them: `p.kicker.muted`,
   `.accent` and `.text-*` on it win, and its line follows its text's colour
   (`p.kicker.line.muted` is muted, rule and all). A theme changes it through its tokens
-  (`--ar-kicker-*`: [Theme tokens](../reference/theme-tokens.md#kicker)): muted instead of the
-  accent, its own case.
+  (`--ar-kicker-*`: [Theme tokens](../reference/theme-tokens.md#kicker); `--ar-label-*` for every
+  label, a table's header, a badge and `compare`'s headings too): muted instead of the accent, its
+  own case.
 - It is one line: one that wraps gets a layout warning, as a badge does
   ([When it fits, but wraps or misaligns](#when-it-fits-but-wraps-or-misaligns)).
 - Its contrast: it is the accent on the page (on a `section`, the section's text colour on the

@@ -155,10 +155,10 @@ file of the same name replaces it.
 |---|---|---|
 | `default` | the header, then the body filling the rest, inside the slide's padding; the body from the top (`--ar-body-align`); the footer shown | default, `#title` |
 | `cover` | the header and the body as one group, centred vertically, left-aligned; its title (an `h1`) at 1.25x `--ar-title`, in the text colour; a `.bar` element draws a short bar in the accent; no footer | default, `#title` |
-| `section` | everything centred both ways, on `--ar-accent` in `--ar-accent-fg` (the title, its subtitle, the footer, an [`Agenda`](#agenda) and a table's marks and highlight too; `.muted` text that colour at 85 %; cards and badges in that colour where they would be in the accent); its title (an `h1`) at 1.4x `--ar-title`; no footer | default, `#title` |
+| `section` | everything centred both ways, on `--ar-accent` in `--ar-accent-fg` (the title, its subtitle, a kicker and the footer too; `.muted` text that colour at 85 %); what is on it (a card, a badge, an [`Agenda`](#agenda), a table, a `Callout`) is drawn as on any slide, in the theme's palette; its title (an `h1`) at 1.4x `--ar-title`; no footer | default, `#title` |
 | `split` | the header across the top, then the body's two children side by side, its two sides, filling the rest; a side may start with an `h3` (after a badge or two, or a `.kicker`), its heading (`columns="2fr 1fr"`, `gap`, `divider="2px solid …"`; default `1fr 1fr`, no divider) | default, `#title` |
 | `grid` | each child of the body a block (a leading `Icon`/`Img`/`img`/`svg` at one size, an `h3`, a muted `p`), in rows balanced by their count (1-3 in a row, 4: 2+2, 5: 3+2, 6: 3+3, 7: 4+3, 8: 4+4, 9: 3+3+3, 10: 5+5, 11: 4+4+3, 12: 4x3, 13 and more at `max-columns`), the last one centred; the more blocks, the smaller their pictures, padding, gap and text (from 9, 11, 12 and 16 blocks), so that up to 20 fit, each a title and a one-line description; a block's parts found at any depth in it (`columns`, `rows`, `max-columns`, `gap`, `align`, `cards`, `icon-size`, `text-size`) | default, `#title` |
-| `compare` | each child of the body an option, the `h3` it starts with (after a `.badge` or two and a `.kicker`, if any: a kicker a line over it) its name, side by side in a column each, as tall as the tallest, from the top, a faint line between two (with three or more written, revealed or not, their text a step smaller); its content centred across (a list a block in the middle, its items at their start; a table or a card in its own alignment), `align="start"` at its start (one option: `style="--ar-layout-compare-align: start"`); compare draws no box and no mark of its own: what is in an option keeps its own look, and the one to pick is said by what is in it, as anywhere (a `.card.accent` as the option, a `span.badge.accent` over its name, or a `.badge.pin` on a card's edge); an `h4` in an option a small heading; options that are `Stat`s or `StatCard`s share their rows; drawn left to right (`look`: `columns`, plain with a line between them, by default, or `panels`, each on a faint surface; `marker`, a sign in a disc of one size, centred on the gap and on the row of options, between two options shown, a CSS string, quotes written: `'vs'`, `'→'` an arrow; `columns`, `gap` (a length), `divider`, `accent`, `accent-fg`, `backdrop`, the marker's disc, its sign and its ring) | default, `#title` |
+| `compare` | each child of the body an option, the `h3` it starts with (after a `.badge` or two and a `.kicker`, if any: a kicker a line over it) its name, side by side in a column each, as tall as the tallest, from the top, a faint line between two (with three or more written, revealed or not, their text a step smaller); its content centred across (a list a block in the middle, its items at their start; a table or a card in its own alignment), `align="start"` at its start (one option: `style="--ar-layout-compare-align: start"`); compare draws no box and no mark of its own: what is in an option keeps its own look, and the one to pick is said by what is in it, as anywhere (a `.card.accent` as the option, a `span.badge.accent` over its name, or a `.badge.pin` on a card's edge); an `h4` in an option a small heading, a label ([Labels](theme-tokens.md#labels)); options that are `Stat`s or `StatCard`s share their rows; drawn left to right (`look`: `columns`, plain with a line between them, by default, or `panels`, each on a faint surface; `marker`, a sign in a disc of one size, centred on the gap and on the row of options, between two options shown, a CSS string, quotes written: `'vs'`, `'→'` an arrow; `columns`, `gap` (a length), `divider`, `accent`, `accent-fg`, `backdrop`, the marker's disc, its sign and its ring) | default, `#title` |
 | `quote` | a `blockquote` opened by a big mark, and its `cite` (small, muted), in the middle; also two `p` (`size`, `mark`, `mark-color`, `align`); the footer shown | default, `#title` |
 | `statement` | its title (an `h2`) huge in the accent, the rest small under it, in the middle; also a `p` first (`size`, `color`, `align`) | default, `#title` |
 | `overlay` | for a slide with a `Background`: the title and the text, in `--ar-on-image` (white by default), in one of nine places (`position`: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left` by default, `bottom`, `bottom-right`), their lines aligned to that side, over a scrim (`--ar-scrim`, black by default) that darkens the picture from there (`scrim`: `0` to `1`, default `.6`; `color`); on Firefox < 151 and Safari < 18 every position falls back to the bottom left | default, `#title` |
@@ -242,9 +242,8 @@ A `.card` goes where a block goes: straight in columns (as tall as its row), in 
 content is a column, its first heading straight in it the card's own (bold, 1.15 times its text,
 in its text colour, whatever its tag; in a `.card.row` or the first `.row` in it, the first in
 the text beside the icon; not one further in), an `Icon` first in it in the accent. It is raised
-above the slide by default, a shadow under it (Elevation, below), in the theme's colours on a
-`section` too, what is in it drawn as on any slide; laid flat there (`--ar-elevation: off`), its accent is the section's text colour
-(`--ar-card-accent`, set by the layout). Its box is the look, so
+above the slide by default, a shadow under it (Elevation, below), and drawn the same on any slide,
+a `section` included (its fill translucent, a tint of what is under it). Its box is the look, so
 `!important` as the classes' sizes and colours are: its padding, edge, fill, corners and shadow
 win over a layout's rules for its blocks (grid's padding and `cards`, split's divider), and it has
 no side margin; change them through its tokens (`.card(style="--ar-card-pad: .6em")`). The heading
@@ -263,25 +262,27 @@ its padding (inside a `Callout` or a panel of `compare`, the same) (never less t
 
 **Badges**: a small label on a pill, in a heading, in text, in a table's cell, or straight in a
 card (there as wide as its words, at the start). Text set smaller than the text around it
-(`--ar-badge-size`: of a heading's size in a heading) and bold; read as written, by a screen reader
-and in the PDF's text, and part of the heading it is in.
+(`--ar-badge-size`: of a heading's size in a heading), bold, spaced out and in capitals: a label's
+([Labels](theme-tokens.md#labels): `--ar-badge-case: none` keeps its words as written); read as
+written, by a screen reader and in the PDF's text, and part of the heading it is in.
 
 | Class | Effect |
 |---|---|
-| `.badge` | a pill (`--ar-badge-pad`, `--ar-badge-radius`: the pill radius step, round wherever it is), its words in its middle whatever the font (its line trimmed to their capitals, from their top to the baseline; a descender hangs into the padding); flat: one fill, no gradient, no shadow; `.muted` makes it quieter, `.upper` sets it in capitals |
+| `.badge` | a pill (`--ar-badge-pad`, `--ar-badge-radius`: the pill radius step, round wherever it is), its words in its middle whatever the font (its line trimmed to their capitals, from their top to the baseline; a descender hangs into the padding); flat: one fill, no gradient, no shadow; `.muted` makes it quieter |
 
-A badge has a tone and a style, one of each. Its tone is its colour, its text's and its tint's:
+A badge has a tone and a style, one of each. Its tone is one of the palette's six
+([Palette](theme-tokens.md#palette)), its text's colour and its tint's:
 
 | Class | Tone |
 |---|---|
-| `.neutral` | its text colour: the tone of a badge with none, kept whatever the default becomes |
-| `.accent` | the accent (`--ar-badge-accent`; on a section, its text colour) |
-| `.success`, `.warning`, `.danger` | a status: `--ar-success`, `--ar-warning`, `--ar-danger` |
+| `.neutral` | the neutral tone (`--ar-neutral-color`, the muted text colour): the tone of a badge with none, kept whatever the default becomes |
+| `.accent` | the accent (`--ar-accent`) |
+| `.info`, `.success`, `.warning`, `.danger` | a status: `--ar-info-color`, `--ar-success-color`, `--ar-warning-color`, `--ar-danger-color` |
 
 | Class | Style |
 |---|---|
-| (none), `.soft` | soft: its words in its tone, on a tint of it (`--ar-badge-tint`) |
-| `.solid` | on its tone, its words the slide's background (an accent one: `--ar-badge-accent-color`) |
+| (none), `.soft` | soft: its words in its tone, on its tone's tint (`--ar-<tone>-tint`; `--ar-badge-tint` for every tone) |
+| `.solid` | on its tone, its words in the tone's on-colour (`--ar-<tone>-on-color`: the slide's background; the accent's, `--ar-accent-fg`) |
 | `.outlined` | an edge and its words in its tone, no fill |
 | `.dot` | with any: a status dot before its words, in its tone (on a solid one, in its words' colour) |
 
@@ -327,7 +328,7 @@ card), a [`Callout`](#callout) too; a table, or any other block, is raised by `.
 
 | Class | Effect |
 |---|---|
-| `.elevated` | on a table or any other block (a `div`, a `p`, a figure): lifted, a shadow under it (`--ar-elevated-shadow`), nothing else: it keeps the colour it has without it (a table's bands) and its corners, and gets no edge. A card and a `Callout` are lifted the same way without it (on them the class changes nothing). On a `Stat`, which has no box, it raises nothing and warns in development (`StatCard` is the card); a `Snippet`'s window has a shadow of its own (`--ar-code-shadow`). On a `section` and an `overlay`, which change the colours around it, a raised element keeps the theme's own (`--ar-bg`, `--ar-fg`, `--ar-muted` and the card and badge accents as the theme sets them on the deck), on a sheet of the theme's background (`--ar-elevated-surface`: none on a slide in the theme's colours, so there only the shadow), legible there, and what is in it is drawn as on any slide. `--ar-elevation: off` (a theme, the project's `:root`, a slide, a block around it, the element's own `style`) turns it off: a card or a `Callout` lies flat on the slide, in the colours around it, a `Snippet`'s window without its shadow. It is read on the element's parent and in its own `style` attribute (`.card(style="--ar-elevation: off")`); a rule of the deck that sets it on a card by its class lays flat what is in the card, not the card |
+| `.elevated` | on a table or any other block (a `div`, a `p`, a figure): lifted, a shadow under it (`--ar-elevated-shadow`), nothing else: it keeps the colour it has without it (a table's bands) and its corners, and gets no edge. A card and a `Callout` are lifted the same way without it (on them the class changes nothing). On a `Stat`, which has no box, it raises nothing and warns in development (`StatCard` is the card); a `Snippet`'s window has a shadow of its own (`--ar-code-shadow`). It is the same on any slide, a `section` and an `overlay` included. `--ar-elevation: off` (a theme, the project's `:root`, a slide, a block around it, the element's own `style`) turns it off: a card or a `Callout` lies flat on the slide, a `Snippet`'s window without its shadow. It is read on the element's parent and in its own `style` attribute (`.card(style="--ar-elevation: off")`); a rule of the deck that sets it on a card by its class lays flat what is in the card, not the card |
 
 **Rules**: a bar along one side of a card, a `Stat` or a `Callout`, inside its box: it takes no room, and its
 rounded corners stay round ([Theme tokens](theme-tokens.md#elevation-and-rules)). It is drawn: the
@@ -359,8 +360,8 @@ timeline's dots and line, a process's arrows, their numbers and the pointer unde
 one) is the items' own `::before` and `::after`: the list keeps its semantics, and a process's
 numbers are the list's own count (`start`, `reversed` and `value` count). Sizes in `em` of the
 list's text, so `.text-*` on the list, `Slide.fit` and the scales size it whole; the look is
-`--ar-timeline-*` and `--ar-process-*` ([Theme tokens](theme-tokens.md#timelines-and-processes));
-on a `section`, what is in the accent is in its text colour. How they lay out their items is
+`--ar-timeline-*` and `--ar-process-*` ([Theme tokens](theme-tokens.md#timelines-and-processes)),
+the same on any slide, a `section` included. How they lay out their items is
 their own, also as a side of `split` (whose margin and padding for its divider still apply).
 
 | Class | Effect |
@@ -424,17 +425,17 @@ each item, an em of its text, beside the item's first line.
 
 | Class | Effect |
 |---|---|
-| `.pros` | a check before each item, in `--ar-pros-color` (default `--ar-success`, the green of a success badge and of a Stat's good delta) |
-| `.cons` | a cross before each item, in `--ar-cons-color` (default `--ar-danger`, the red of a danger badge and of a Stat's bad delta) |
+| `.pros` | a check before each item, in `--ar-pros-color` (default `--ar-success-color`, the green of a success badge, of a Stat's good delta and of a table's yes) |
+| `.cons` | a cross before each item, in `--ar-cons-color` (default `--ar-danger-color`, the red of a danger badge, of a Stat's bad delta and of a table's no) |
 
 - The mark is drawn, not written: a screen reader and the PDF's text have the items' words only,
   so the list says what it is in words, in a heading before it (`h3 Pros`, a side of `split`'s
   heading) or, where nothing on the slide says it, in its `aria-label`
   (`ul.pros(aria-label="Pros")`: an option of `compare` holding both lists). Each item's words
   carry its meaning.
-- Mixed with the text colour, the marks read on a light slide and on a dark one; on a `section`
-  slide, whose background is the accent, and on an `overlay` one, over a picture, they are its
-  text colour: the two shapes still tell them apart. A theme sets the two tokens
+- Mixed with the text colour, the marks read on a light slide and on a dark one; they are the same
+  on a `section` or an `overlay` (set the two tokens for `.layout-section` where they should read
+  on its background: the two shapes still tell them apart). A theme sets the two tokens
   ([Theme tokens](theme-tokens.md#pros-and-cons)); one set on a list, or on an item, counts there.
 - Only the list's own items are marked: a list inside an item keeps its bullets. The mark sits in
   its item's indent, so a list that is itself a side of `split` or an option of `compare` keeps
@@ -464,7 +465,7 @@ layout warning, as a badge does.
 
 | Class | Effect |
 |---|---|
-| `.kicker` | a short line above a title: small (`--ar-kicker-size`, `.7em`), bold, spaced out, in capitals and in the accent; on a `section` or an `overlay`, the slide's text colour. Any element but a heading: `p.kicker` |
+| `.kicker` | a short line above a title: a label ([Labels](theme-tokens.md#labels)), small (`--ar-kicker-size`, `.7em`), bold, spaced out, in capitals and in the accent; on a `section` or an `overlay`, part of its header, the slide's text colour. Any element but a heading: `p.kicker` |
 | `.kicker.line` | a short rule before its words, in its text's colour (`--ar-kicker-line-width`, `--ar-kicker-line-color`) |
 
 A pill above a title is a badge in the kicker, drawn at the kicker's size: `p.kicker: span.badge Case study`.
@@ -633,12 +634,11 @@ is current, none is done, every one is upcoming. With `:highlight="false"`, an i
   (`--ar-agenda-size`, `--ar-agenda-done-color`…: [Agenda tokens](theme-tokens.md#agenda)), set
   in a theme or on one slide (`Slide(style="--ar-agenda-done-opacity: 1")`). The same values for
   the three states show no state on every agenda they reach; one agenda, `:highlight="false"`.
-- On a `section` slide, whose background is the accent, it takes the section's text colour, as
-  the title does: the numbers and the current part in it (the current one bold), the parts
-  already given that colour made lighter (at least 3:1 on every built-in theme). The section
-  sets those tokens on its slides: a theme changes them for `.layout-section`
-  (`[data-theme="x"] .layout-section { --ar-agenda-current-color: … }`), one slide in its
-  `style`.
+- It is drawn the same on any slide, a `section` included: on a section whose background is the
+  accent, its numbers and its current part, in the accent, do not read. Set its tokens for
+  `.layout-section` there, in the section's text colour (`[data-theme="x"] .layout-section {
+  --ar-agenda-current-color: currentColor; … }`: [Agenda tokens](theme-tokens.md#agenda)), or on
+  one slide in its `style`.
 - Its size is a token (a part of `--ar-title`), not the body's text; `Slide.fit` and the scales
   shrink it all the same, with the rest of the body: an agenda too long for its slide fits with
   `Slide.fit`, down to 60%. A size you give it (`--ar-agenda-size`: px, `em`, the slide's text,
@@ -712,8 +712,9 @@ reader, the delta comes right after the value, before the label, wherever it is 
 | the caption | `ar-stat-caption` | the default slot, small, in `--ar-muted` |
 
 The colour says better or worse, not up or down: a trend the way `good` says is good
-(`--ar-stat-good`, `--ar-success`), the other way bad (`--ar-stat-bad`, `--ar-danger`); flat, no
-trend, or `good="none"`, neutral (`--ar-stat-neutral`, the muted colour). A latency that went
+(`--ar-stat-good`, `--ar-success-color`), the other way bad (`--ar-stat-bad`, `--ar-danger-color`);
+flat, no trend, or `good="none"`, neutral (`--ar-stat-neutral`, `--ar-neutral-color`: the muted
+colour). A latency that went
 down: `Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down")`, in green.
 
 A class on it (it draws no box, so no fill, edge, corners or shadow: `.card` or `.elevated` on a
@@ -799,10 +800,10 @@ Slide(style="--ar-stat-delta-place: top-end")
   hyphen, and is no sign.
 - In its text the figure and its unit are one word (`120ms`), as in `value="120ms"`: a unit a
   listener should hear as a word (`users`, `days`) reads better in the label.
-- On a `section`, whose background is the accent, the delta and the rule take the section's text
-  colour (a green, a red or the accent would not read there): the sign and the mark still say
-  which way it went. Over a picture (`overlay`), the green and the red are mixed with the light
-  text colour, and read on the scrim.
+- It is drawn the same on any slide: on a `section` whose background is the accent, its green or
+  red may not read; set `--ar-stat-good` and `--ar-stat-bad` for `.layout-section` there (the
+  sign and the mark still say which way it went). Over a picture (`overlay`), the green and the
+  red are mixed with the light text colour, and read on the scrim.
 - Its parts are `div`s, never a heading: a Stat never names its slide (start the slide with its
   `h2`), and a layout's rule for the paragraphs of its blocks (a block of `grid`'s `p`) does not
   restyle it. Not for the `statement` layout, which sets its first block as the statement: there,
@@ -850,19 +851,22 @@ sentence, paragraphs, a list, a `Snippet`.
 
 | Prop | Type | Default | |
 |---|---|---|---|
-| `type` | String | `note` | `note`, `tip`, `key`, `warning` or `danger`: its colour, its icon and the word a screen reader says first. Another value warns in development (once) and draws a note |
+| `type` | String | `note` | `note`, `tip`, `important`, `warning` or `caution` (GitHub's alerts): its colour, its icon and the word a screen reader says first. Another value warns in development (once) and draws a note |
 | `title` | String | none | a line over its content, bold, in its colour. None by default: the slide says it in its own words and language (`title="Watch out"`, `title="Decision"`) |
 | `icon` | String | the type's | an `Icon` name instead of the type's (`icon="lucide:rocket"`, written out like any icon name), or `none` for no icon |
 
 | Type | For | Icon | Colour (its token) |
 |---|---|---|---|
-| `note` | something to know, beside the point | `lucide:info` | the muted text colour (`--ar-callout-note`) |
-| `tip` | a better way to do it | `lucide:lightbulb` | a green (`--ar-callout-tip`, `--ar-success`) |
-| `key` | the one thing to remember: the takeaway, a decision | `lucide:key-round` | the accent (`--ar-callout-key`) |
-| `warning` | a risk, a pitfall | `lucide:alert-triangle` | an amber (`--ar-callout-warning`, `--ar-warning`) |
-| `danger` | what breaks, or cannot be undone | `lucide:alert-octagon` | a red (`--ar-callout-danger`, `--ar-danger`) |
+| `note` | something to know, beside the point | `lucide:info` | the info tone (`--ar-callout-note-color`, `--ar-info-color`) |
+| `tip` | a better way to do it | `lucide:lightbulb` | the success tone, a green (`--ar-callout-tip-color`, `--ar-success-color`) |
+| `important` | the one thing to remember: the takeaway, a decision | `lucide:key-round` | the accent (`--ar-callout-important-color`, `--ar-accent`) |
+| `warning` | a risk, a pitfall | `lucide:alert-triangle` | the warning tone, an amber (`--ar-callout-warning-color`, `--ar-warning-color`) |
+| `caution` | what breaks, or cannot be undone | `lucide:alert-octagon` | the danger tone, a red (`--ar-callout-caution-color`, `--ar-danger-color`) |
 
-It has one look: the box faintly tinted with its colour (`--ar-callout-tint`), its icon centred
+Up to 0.5 the types were `note`, `tip`, `key`, `warning` and `danger`: `key` is now `important`,
+`danger` is `caution`, and the old names warn and draw a note.
+
+It has one look: the box faintly tinted with its colour (its tone's tint; `--ar-callout-tint`), its icon centred
 beside its content (`--ar-callout-icon-align: start` puts it on its first line), raised above the
 slide as a card is, a shadow under it ([Elevation](#utility-classes); `--ar-elevation: off` on a
 block around it, or in its `style`, lays it flat). No rule by default: `rule-left` (or `rule`, or another side) draws
@@ -874,10 +878,10 @@ Slide
   ul
     li Twelve teams, twelve ways to deploy
     li Onboarding took three weeks
-  Callout(type="key" title="Takeaway" v-step="2") One starter, one version, one way to ship.
+  Callout(type="important" title="Takeaway" v-step="2") One starter, one version, one way to ship.
 Slide.center
   h2 The decision
-  Callout(type="key" title="Decision") We move to Postgres in Q3.
+  Callout(type="important" title="Decision") We move to Postgres in Q3.
 Slide
   h2 Before you call it
   .cols.grow.middle(style="--ar-cols: 3fr 2fr")
@@ -888,7 +892,7 @@ Slide
 ```
 
 - **Accessible.** Its colour and its icon are not all it says: its first child is its type's word
-  ("Warning:", "Key point:"; left out when its title already says it, below), visually hidden, so a screen reader says it before the title and the
+  ("Warning:", "Important:"; left out when its title already says it, below), visually hidden, so a screen reader says it before the title and the
   text; the PDF's text has it too. The icon is decorative (`aria-hidden`). The title is a `div`,
   not a heading: a `Callout` never names its slide (the slide's first heading does).
 - **The word's language** is the engine's, not the deck's: the
@@ -901,16 +905,12 @@ Slide
   quota"` (any case; the word alone, not "Warnings") leave the hidden word out, so it is not read
   twice. Only in the interface language: a title in the deck's own language that means the same
   ("Advertencia" in an English browser) is not recognised, and the word is said before it.
-- **Its colours** are tokens, one per type ([Callout tokens](theme-tokens.md#callout)): sober hues
-  mixed with the text colour, dark on a light slide and light on a dark one; `warning` and
-  `danger` are the status colours a badge's tones use too (`--ar-warning`, `--ar-danger`). Its
-  text keeps the text colour. On a `section` slide, raised (the default), it lies on a sheet of
-  the theme's background and is drawn as on any slide, its type's colour and its tint. Laid flat
-  there (`--ar-elevation: off`), on the accent, every type takes the section's text colour (its
-  icon and its word still say which it is), and the box has no tint: any tint of that colour
-  would bring its text closer to the accent; its icon and its text are what show it, with the
-  section's own contrast. Over a picture (`overlay`) it keeps its colours, on a sheet of the theme's
-  background.
+- **Its colours** are tokens, one per type ([Callout tokens](theme-tokens.md#callout)), which
+  default to the palette's tones ([Palette](theme-tokens.md#palette)), the ones a badge's tones
+  use too: sober hues mixed with the text colour, dark on a light slide and light on a dark one.
+  Its text keeps the text colour. It is drawn the same on any slide: on a `section` or over a
+  picture its colours are the theme's and its tint translucent, a tint of what is under it (set
+  its colours for `.layout-section` where they should read on the section's background).
 - **Its size** is its text's: everything in it is in `em` (its icon is 1.1em wide and a line
   tall), so `Slide.fit` and the scales shrink it with the rest, and a `.text-*` class on it (or on
   columns of them) makes it smaller or larger.
@@ -933,7 +933,7 @@ Slide
   of it, up to `--ar-code-width`.
 - `v-step` reveals it like any element, `v-step.collapse` too.
 - **Its icons** are `lucide` names every published `@iconify-json/lucide` has, but `key-round`
-  (the `key` type's), there since 1.1.97 (June 2023). A set is looked up in the project first
+  (the `important` type's), there since 1.1.97 (June 2023). A set is looked up in the project first
   ([Icons](../guide/icons.md)): a project that installs an older one of its own gets a dashed
   placeholder for that icon, and a build warning; update it, or remove it (Arao ships a current
   one).

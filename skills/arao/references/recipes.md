@@ -244,7 +244,7 @@ Slide
   ul
     li Twelve teams, twelve ways to deploy
     li Onboarding took three weeks
-  Callout(type="key" title="Takeaway" v-step="2") One starter, one version, one way to ship.
+  Callout(type="important" title="Takeaway" v-step="2") One starter, one version, one way to ship.
 Slide
   h2 Before you call it
   .cols.grow.middle(style="--ar-cols: 3fr 2fr")   //- the Snippet fills its column
@@ -264,7 +264,7 @@ Slide
     Callout(type="tip" title="Not sure?") Start with Starter: it moves up with you.
 Slide.center
   h2 The decision
-  Callout(type="key" title="Decision") We move to Postgres in Q3.
+  Callout(type="important" title="Decision") We move to Postgres in Q3.
 ```
 In a block of `grid`, a `p` in a Callout is the block's small caption: write its text without `p`,
 or use `.cols-3`. Types, props and its one look: [components.md](components.md#callout).
@@ -302,7 +302,8 @@ Slide
 ```
 `li.current` makes the items before it done and those after it upcoming; a state is drawn, not
 read: say it in the words or add `aria-current="step"`. `.text-sm` on the list makes all of it
-smaller; on a section it takes the section's text colour. More: [components.md](components.md#timeline-and-process).
+smaller; it is drawn the same on a section (its accent there is the section's background: set
+`--ar-timeline-color` / `--ar-process-color` for `.layout-section`, or pick a slide `bg`). More: [components.md](components.md#timeline-and-process).
 
 ## Options to choose between, pros and cons (compare)
 ```pug

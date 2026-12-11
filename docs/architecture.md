@@ -206,19 +206,17 @@ outside every theme (the presenter view, its notes, the deck list) and any rule 
 wins over them; an element that shows a theme apart from the one around it (a swatch of the theme
 picker) carries `data-ar-theme-root` and takes the slide's colours as the root has them (the
 defaults with the project's `:root` rules: private `--_ar-root-…` copies, resolved at the root),
-not the theme it sits in. Their counterpart, `--_ar-theme-…`, resolved on the element that wears
-the theme (`:where(:root, [data-theme])`), holds the slide's colours as the theme has them, which
-no layout or slide inside changes: an elevated card or table reads them to be a sheet of the theme's own
-colours on a section's accent or over an overlay's picture. A token whose default is
+not the theme it sits in. A token whose default is
 another token cannot sit at the root (var() is resolved where it is declared: the root's
 `--ar-muted` would stick to `--ar-footer-color` whatever the theme), so its default is resolved on
 every element (`:where(*)`) into a private `--_ar-…` that the components read: the footer colour,
 a table's head colour, rule, bands, corners, highlight and marks, the code highlight, the controls' accent (with a block of
 its own for the docked controls, whose default is their text colour), the slide title's size,
 colour and gap (one each for an `h1` and an `h2` title, and for the gap under a header band),
-the elevated sheet, the radius steps every rounded thing reads (`--_ar-radius-sm`, `-md`,
-`-lg`, made of `--ar-radius`), a card's corners and its accent, a badge's accent and its text on
-it, a rule's colour, the accent and the muted colour of a timeline and of a process, and a
+the palette's tints and on-colours (`--_ar-<tone>-tint`, `--_ar-<tone>-on-color`), the label's
+colour and the label tokens of a kicker, a table's head and a badge, the radius steps every
+rounded thing reads (`--_ar-radius-sm`, `-md`, `-lg`, made of `--ar-radius`), a card's corners
+and its accent, a rule's colour, the accent and the muted colour of a timeline and of a process, and a
 process's numbers. `base.css` holds the page (`html`, `body`, `#app`), the viewport the audience and
 export views share, and the classes `v-step` sets.
 
