@@ -155,7 +155,7 @@ file of the same name replaces it.
 |---|---|---|
 | `default` | the header, then the body filling the rest, inside the slide's padding; the body from the top (`--ar-body-align`); the footer shown | default, `#title` |
 | `cover` | the header and the body as one group, centred vertically, left-aligned; its title (an `h1`) at 1.25x `--ar-title`, in the text colour; a `.bar` element draws a short bar in the accent; no footer | default, `#title` |
-| `section` | everything centred both ways, on `--ar-accent` in `--ar-accent-fg` (the title, its subtitle, a kicker and the footer too; `.muted` text that colour at 85 %); what is on it (a card, a badge, an [`Agenda`](#agenda), a table, a `Callout`) is drawn as on any slide, in the theme's palette; its title (an `h1`) at 1.4x `--ar-title`; no footer | default, `#title` |
+| `section` | everything centred both ways, on `--ar-accent` in `--ar-accent-fg` (its own text: the title, its subtitle, the kicker in its header and the footer too; a `.muted` line straight on it that colour at 85 %); what is on it (a card, a badge, an [`Agenda`](#agenda), a table, a `Callout`, a kicker or a `.muted` line in a card) is drawn as on any slide, in the theme's palette and its muted colour; its title (an `h1`) at 1.4x `--ar-title`; no footer | default, `#title` |
 | `split` | the header across the top, then the body's two children side by side, its two sides, filling the rest; a side may start with an `h3` (after a badge or two, or a `.kicker`), its heading (`columns="2fr 1fr"`, `gap`, `divider="2px solid …"`; default `1fr 1fr`, no divider) | default, `#title` |
 | `grid` | each child of the body a block (a leading `Icon`/`Img`/`img`/`svg` at one size, an `h3`, a muted `p`), in rows balanced by their count (1-3 in a row, 4: 2+2, 5: 3+2, 6: 3+3, 7: 4+3, 8: 4+4, 9: 3+3+3, 10: 5+5, 11: 4+4+3, 12: 4x3, 13 and more at `max-columns`), the last one centred; the more blocks, the smaller their pictures, padding, gap and text (from 9, 11, 12 and 16 blocks), so that up to 20 fit, each a title and a one-line description; a block's parts found at any depth in it (`columns`, `rows`, `max-columns`, `gap`, `align`, `cards`, `icon-size`, `text-size`) | default, `#title` |
 | `compare` | each child of the body an option, the `h3` it starts with (after a `.badge` or two and a `.kicker`, if any: a kicker a line over it) its name, side by side in a column each, as tall as the tallest, from the top, a faint line between two (with three or more written, revealed or not, their text a step smaller); its content centred across (a list a block in the middle, its items at their start; a table or a card in its own alignment), `align="start"` at its start (one option: `style="--ar-layout-compare-align: start"`); compare draws no box and no mark of its own: what is in an option keeps its own look, and the one to pick is said by what is in it, as anywhere (a `.card.accent` as the option, a `span.badge.accent` over its name, or a `.badge.pin` on a card's edge); an `h4` in an option a small heading, a label ([Labels](theme-tokens.md#labels)); options that are `Stat`s or `StatCard`s share their rows; drawn left to right (`look`: `columns`, plain with a line between them, by default, or `panels`, each on a faint surface; `marker`, a sign in a disc of one size, centred on the gap and on the row of options, between two options shown, a CSS string, quotes written: `'vs'`, `'→'` an arrow; `columns`, `gap` (a length), `divider`, `accent`, `accent-fg`, `backdrop`, the marker's disc, its sign and its ring) | default, `#title` |
@@ -262,13 +262,13 @@ its padding (inside a `Callout` or a panel of `compare`, the same) (never less t
 
 **Badges**: a small label on a pill, in a heading, in text, in a table's cell, or straight in a
 card (there as wide as its words, at the start). Text set smaller than the text around it
-(`--ar-badge-size`: of a heading's size in a heading), bold, spaced out and in capitals: a label's
-([Labels](theme-tokens.md#labels): `--ar-badge-case: none` keeps its words as written); read as
-written, by a screen reader and in the PDF's text, and part of the heading it is in.
+(`--ar-badge-size`: of a heading's size in a heading) and bold, a label's size and weight
+([Labels](theme-tokens.md#labels)); its words as written (`--ar-badge-case`); read as written, by
+a screen reader and in the PDF's text, and part of the heading it is in.
 
 | Class | Effect |
 |---|---|
-| `.badge` | a pill (`--ar-badge-pad`, `--ar-badge-radius`: the pill radius step, round wherever it is), its words in its middle whatever the font (its line trimmed to their capitals, from their top to the baseline; a descender hangs into the padding); flat: one fill, no gradient, no shadow; `.muted` makes it quieter |
+| `.badge` | a pill (`--ar-badge-pad`, `--ar-badge-radius`: the pill radius step, round wherever it is), its words in its middle whatever the font (its line trimmed to their capitals, from their top to the baseline; a descender hangs into the padding); flat: one fill, no gradient, no shadow; `.muted` makes it quieter, `.upper` sets it in capitals |
 
 A badge has a tone and a style, one of each. Its tone is one of the palette's six
 ([Palette](theme-tokens.md#palette)), its text's colour and its tint's:
@@ -282,7 +282,7 @@ A badge has a tone and a style, one of each. Its tone is one of the palette's si
 | Class | Style |
 |---|---|
 | (none), `.soft` | soft: its words in its tone, on its tone's tint (`--ar-<tone>-tint`; `--ar-badge-tint` for every tone) |
-| `.solid` | on its tone, its words in the tone's on-colour (`--ar-<tone>-on-color`: the slide's background; the accent's, `--ar-accent-fg`) |
+| `.solid` | on its tone, its words in the tone's on-colour (`--ar-<tone>-on-color`: the theme's background; the accent's, `--ar-accent-fg`) |
 | `.outlined` | an edge and its words in its tone, no fill |
 | `.dot` | with any: a status dot before its words, in its tone (on a solid one, in its words' colour) |
 
@@ -465,7 +465,7 @@ layout warning, as a badge does.
 
 | Class | Effect |
 |---|---|
-| `.kicker` | a short line above a title: a label ([Labels](theme-tokens.md#labels)), small (`--ar-kicker-size`, `.7em`), bold, spaced out, in capitals and in the accent; on a `section` or an `overlay`, part of its header, the slide's text colour. Any element but a heading: `p.kicker` |
+| `.kicker` | a short line above a title: a label ([Labels](theme-tokens.md#labels)), small (`--ar-kicker-size`, `.72em`), bold, spaced out, in capitals and in the accent; in the header of a `section` or an `overlay`, the slide's text colour (in a card on one, the accent). Any element but a heading: `p.kicker` |
 | `.kicker.line` | a short rule before its words, in its text's colour (`--ar-kicker-line-width`, `--ar-kicker-line-color`) |
 
 A pill above a title is a badge in the kicker, drawn at the kicker's size: `p.kicker: span.badge Case study`.
@@ -635,7 +635,8 @@ is current, none is done, every one is upcoming. With `:highlight="false"`, an i
   in a theme or on one slide (`Slide(style="--ar-agenda-done-opacity: 1")`). The same values for
   the three states show no state on every agenda they reach; one agenda, `:highlight="false"`.
 - It is drawn the same on any slide, a `section` included: on a section whose background is the
-  accent, its numbers and its current part, in the accent, do not read. Set its tokens for
+  accent, its numbers and its current part, in the accent, do not read, nor may the parts
+  already given, in the theme's muted colour. Set its tokens for
   `.layout-section` there, in the section's text colour (`[data-theme="x"] .layout-section {
   --ar-agenda-current-color: currentColor; … }`: [Agenda tokens](theme-tokens.md#agenda)), or on
   one slide in its `style`.
@@ -866,7 +867,7 @@ sentence, paragraphs, a list, a `Snippet`.
 Up to 0.5 the types were `note`, `tip`, `key`, `warning` and `danger`: `key` is now `important`,
 `danger` is `caution`, and the old names warn and draw a note.
 
-It has one look: the box faintly tinted with its colour (its tone's tint; `--ar-callout-tint`), its icon centred
+It has one look: the box faintly tinted with its colour (its tone's tint, or its own colour's where that is set; `--ar-callout-tint`), its icon centred
 beside its content (`--ar-callout-icon-align: start` puts it on its first line), raised above the
 slide as a card is, a shadow under it ([Elevation](#utility-classes); `--ar-elevation: off` on a
 block around it, or in its `style`, lays it flat). No rule by default: `rule-left` (or `rule`, or another side) draws

@@ -77,9 +77,10 @@ Where each is described in full (read those, not the library's source):
   over its name, in the talk's language.
 - **The same on every slide.** A component is drawn in the theme's palette (six tones: `neutral`,
   `accent`, `info`, `success`, `warning`, `danger`) on a section or an overlay too; its soft fills
-  are translucent. A section recolours only its title, kicker and text: an accent badge or card on
-  a section whose background is the accent does not stand out, so pick another tone there, or
-  give the slide a `bg` of its own.
+  are translucent, and its muted colour is the theme's. A section recolours only its own text (its
+  title, the kicker in its header, a `.muted` line straight on it): an accent badge or card on a
+  section whose background is the accent does not stand out, nor does a neutral badge in the
+  theme's grey read, so pick another tone there, or give the slide a `bg` of its own.
 - **They shrink with the slide.** Their sizes are in `em`: `Slide.fit`, `.scale-*` and `.text-sm`
   on them or around them size them whole.
 
@@ -117,8 +118,8 @@ choices, apart. Its tone, what it means: neutral by default, `.accent`, `.info`,
 `.warning`, `.danger` (the theme's palette). Its style, how loud: soft by default (a tint), `.solid`, `.outlined`. `.dot` before
 the words for a status (`td: span.badge.success.dot Shipped`). `.pin` on a badge first in a card
 puts it on the card's top edge, out of its flow (it takes no room; `.pin-start`, `.pin-center`,
-`.pin-end`, `.pin-top`, `.pin-bottom` move it; it never wraps). One line, a word or two, drawn
-as a label: small, bold, spaced out, in capitals (write the words in their normal case).
+`.pin-end`, `.pin-top`, `.pin-bottom` move it; it never wraps). One line, a word or two, small
+and bold, its words as written (`.upper` on it for capitals).
 
 ### Stat and StatCard
 
@@ -171,7 +172,8 @@ a check / a cross before each item, in the status green and red; anywhere, not o
 ### Kicker
 
 `p.kicker.line Part 2 · Architecture` right before the slide's `h1`/`h2`: in the header, above the
-title, which still names the slide. Small tracked capitals in the accent, a short rule before
+title, which still names the slide. Small tracked capitals in the accent (in a section's or an
+overlay's header, the slide's text colour), a short rule before
 them (`.line`, the look to write). One line, its words in normal case (the capitals are its
 style). One kicker, and nothing else before the title (else it all becomes body:
 `template(#title)` for a richer header). Above an `h3` (a side, a card, a compare option) it looks

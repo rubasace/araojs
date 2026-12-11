@@ -134,7 +134,7 @@ code highlights included), at each slide's last step. The lowest ratio of each k
 | body text and tables | 11.5 | 14.6 | 14.6 | 13.9 | 12.8 | 14.2 |
 | muted text | 4.9 | 8.7 | 7.9 | 5.9 | 5.6 | 7.9 |
 | headings | 3.6 (large) | 14.1 | 16.8 | 16.0 | 14.7 | 12.2 |
-| table head | 3.7 (large) | 6.4 | 13.1 | 14.2 | 12.6 | 11.7 |
+| table head | 4.9 | 6.4 | 13.1 | 14.2 | 12.6 | 11.7 |
 | footer | **3.2** | 5.2 | 7.9 | 5.1 | 4.7 | 8.4 |
 | cover | 4.9 | 9.3 | 7.9 | 5.9 | 5.6 | 8.0 |
 | section | 4.1 (large) | 7.2 | 13.2 | 6.2 | 8.2 | 9.6 |
@@ -156,8 +156,8 @@ badge, a `Callout`), the lower of the two, rounded down (a badge's words and a `
 | danger | 5.9 | 5.7 | 5.7 | 7.0 | 5.0 | 6.0 |
 
 `base` is the defaults as they have always been: its footer, where a code window's shadow
-reaches it, and its line numbers fall short of 4.5:1, and its blue titles, table heads (labels,
-in the accent) and sections pass as large text only.
+reaches it, and its line numbers fall short of 4.5:1, and its blue titles and sections pass as large
+text only.
 
 What these numbers leave out:
 

@@ -37,22 +37,27 @@ start from one, copy it into `src/themes/` under another name.
    accent (a green accent: a lime success; a red one: a wine danger), each at 4.5:1 on `--ar-bg`.
    Each tone has a tint (`--ar-<tone>-tint`, 12 % by default) and an on-colour
    (`--ar-<tone>-on-color`, `--ar-bg`; the accent's is `--ar-accent-fg`). The neutral tone is
-   `--ar-muted`. Labels (kicker, table head, badge, compare's `h4`): `--ar-label-size`, `-case`,
-   `-tracking`, `-weight`, `-color` (the accent).
+   `--ar-muted`. Labels (table head, compare's `h4`, kicker, badge): `--ar-label-size`, `-case`,
+   `-tracking`, `-weight`, `-color` (the muted colour; a kicker is in the accent, a badge in its
+   tone, its words as written: `--ar-badge-case`).
 8. Only where the look calls for it, a component's own tokens: tables (`--ar-table-head-bg`,
    `-head-color`, `-stripe`, `-head-case`, `-head-tracking`, `-border`), cards (`--ar-card-bg`,
    `-border`, `-accent`), badges (`--ar-badge-tint`, `--ar-badge-pin-x` / `-y`), `Stat`
    (`--ar-stat-value-color`, `-label-color`, `--ar-stat-good` / `-bad` / `-neutral`,
    `--ar-stat-delta-place`, `--ar-stat-delta-size`), `Callout` (`--ar-callout-note-color` /
-   `-tip-color` / `-important-color` / `-warning-color` / `-caution-color`, `--ar-callout-tint`), process and timeline (`--ar-process-color`,
+   `-tip-color` / `-important-color` / `-warning-color` / `-caution-color`, each also moving its
+   fill, at 12 %; `--ar-callout-tint`), process and timeline (`--ar-process-color`,
    `--ar-process-number-color`, `--ar-process-chevron-shade`, `--ar-process-chevron-gap`,
    `--ar-timeline-color`), rules (`--ar-rule-look`, `--ar-rule-side`, `--ar-rule-color`), kicker
    (`--ar-kicker-color`, `-case`, `-tracking`, `-weight`), compare's marker
    (`--ar-layout-compare-accent`, `-accent-fg`).
 9. Sections and overlays: `--ar-layout-section-bg` / `-fg`, a gradient with
    `[data-theme="acme"] .layout-section { --ar-slide-bg-image: … }`; `--ar-on-image`, `--ar-scrim`.
-   A section recolours its title, kicker and text only: components on it are drawn in the palette,
-   as on any slide (set their tokens on `.layout-section` if the theme wants them otherwise).
+   A section recolours its own text only (its title, the kicker in its header, its `.muted` lines
+   straight on it): components on it, a kicker or `.muted` line in a card too, are drawn in the
+   palette and the theme's `--ar-muted` and `--ar-bg`, as on any slide (set their tokens on
+   `.layout-section` if the theme wants them otherwise; its header's kicker on
+   `.layout-section > .ar-header`).
 
 ## Contrast
 
@@ -66,7 +71,8 @@ start from one, copy it into `src/themes/` under another name.
   from it. A light accent wants dark text there (`aurora`'s is its night).
 - The palette: each status colour on `--ar-bg` and on its own tint.
 - Section slides: `--ar-layout-section-fg` on `--ar-layout-section-bg` (and its gradient). What is
-  on a section is drawn as on any slide: an accent badge on an accent section is the deck's call.
+  on a section is drawn as on any slide: an accent badge, or a neutral one in the theme's grey, on
+  an accent section is the deck's call.
 - Overlays: `--ar-on-image` over the picture and its scrim.
 - Code: every colour of the code theme on `--ar-code-bg` and on `--ar-code-hl-bg`; a `Callout`'s
   title on its tint.

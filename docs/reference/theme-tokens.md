@@ -28,7 +28,7 @@ layout at once.
 |---|---|---|
 | `--ar-bg` | `#f6f3ec` | slide background colour |
 | `--ar-fg` | `#1b2a3a` | text colour |
-| `--ar-muted` | `#5b6b7b` | secondary text (`.muted`, slide number, footer), and the neutral tone ([Palette](#palette)); on a `section`, its text colour at 85 %, on an `overlay` at 80 % (each layout sets it: their backgrounds are not `--ar-bg`) |
+| `--ar-muted` | `#5b6b7b` | secondary text (`.muted`, slide number, footer), and the neutral tone ([Palette](#palette)); the same on every slide: a `.muted` line straight on a `section` is its text colour at 85 %, on an `overlay` at 80 % (each layout dims its own text; one in a card keeps this) |
 | `--ar-accent` | `#2a7de1` | `h2`, cover bar, section background (their layouts' defaults), progress, highlights |
 | `--ar-accent-fg` | `#fff` | text on the accent, the accent tone's on-colour: a solid accent badge's words, a section's text, a process's numbers |
 | `--ar-on-image` | `#fff` | text over a picture: an `overlay` slide's text, its title and its footer (its layout's `color` default) |
@@ -79,25 +79,34 @@ that none is mistaken for its accent and each reads on its background (4.5:1 at 
 ```
 
 A tint is translucent: on a section, or over a picture, it is a tint of what is under it. The
-palette is the same on every slide, a section's included: a tone drawn on a background of its
-own hue (an accent badge on a section whose background is the accent) is the deck's call, a
-`bg` of the slide's own or another tone.
+palette is the same on every slide, a section's included, and so are the muted colour and the
+background colour a solid badge's words are drawn in (`--ar-muted`, `--ar-bg`: a section or an
+overlay dims only its own text). A tone drawn on a background of its own hue (an accent badge on
+a section whose background is the accent), or a neutral one on a background it does not read
+on, is the deck's call: a `bg` of the slide's own, or another tone.
+
+A component's own colour moves its fill too: a `Callout`'s `--ar-callout-<type>-color`, where it
+is set, gives it a fill of that colour at 12 %, and `--ar-card-accent` an accent card's, so a
+purple tip is on a purple tint, not on the success tone's green. Its fill token
+(`--ar-callout-tint`, `--ar-card-accent-bg`), where it is set, still wins.
 
 ## Labels
 
-The small, spaced-out capitals of a label: a kicker, a table's header, a badge, `compare`'s
-headings. Each of them has its own tokens, which default to these.
+The small, bold, spaced-out capitals of a label: a table's header, `compare`'s headings, a
+kicker, a badge. Each of them has its own tokens, which default to these, a table header's look,
+but for two: a kicker is in the accent (`--ar-kicker-color`), and a badge keeps its words as
+written, a little spaced (`--ar-badge-case`, `--ar-badge-tracking`).
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-label-size` | `.7em` | its size, of the text around it |
-| `--ar-label-case` | `uppercase` | its `text-transform`: `uppercase`, `none`, `capitalize` |
-| `--ar-label-tracking` | `.1em` | its `letter-spacing` (a theme that drops the capitals sets it to `0`) |
-| `--ar-label-weight` | `600` | its weight |
-| `--ar-label-color` | `--ar-accent` | its colour: a kicker's, a table header's, `compare`'s headings' (a badge is in its tone) |
+| `--ar-label-size` | `.72em` | its size, of the text around it |
+| `--ar-label-case` | `uppercase` | its `text-transform`: `uppercase`, `none`, `capitalize` (a badge's is its own) |
+| `--ar-label-tracking` | `.06em` | its `letter-spacing` (a theme that drops the capitals sets it to `0`; a badge's is its own) |
+| `--ar-label-weight` | `700` | its weight |
+| `--ar-label-color` | `--ar-muted` | its colour: a table header's, `compare`'s headings' (a kicker is in the accent, a badge in its tone) |
 
 ```css
-[data-theme="venue"] { --ar-label-case: none; --ar-label-tracking: 0; --ar-label-color: var(--ar-muted); }
+[data-theme="venue"] { --ar-label-case: none; --ar-label-tracking: 0; --ar-label-color: var(--ar-accent); }
 ```
 
 ## Spacing and shape
@@ -183,11 +192,11 @@ it.
 | `--ar-table-border` | `none` | a line between body rows (a CSS `border`; none under the last, which the table's end or the `tfoot`'s rule closes), with the bands or instead of them |
 | `--ar-table-radius` | `--ar-radius-lg` | its corners; never more than a line of its text, and inside a surface that leaves less room in its corners, that |
 | `--ar-table-head-bg` | `none` | the header cells' background (the `th` of a `thead`) |
-| `--ar-table-head-color` | `--ar-label-color` (the accent) | their text colour |
-| `--ar-table-head-size` | `--ar-label-size` (`.7em`) | their size, of the table's text |
+| `--ar-table-head-color` | `--ar-label-color` (`--ar-muted`) | their text colour |
+| `--ar-table-head-size` | `--ar-label-size` (`.72em`) | their size, of the table's text |
 | `--ar-table-head-case` | `--ar-label-case` (`uppercase`) | their `text-transform`: `uppercase`, `none`, `capitalize` |
-| `--ar-table-head-tracking` | `--ar-label-tracking` (`.1em`) | their `letter-spacing` (a theme that drops the capitals sets it to `0`) |
-| `--ar-table-head-weight` | `--ar-label-weight` (`600`) | their weight |
+| `--ar-table-head-tracking` | `--ar-label-tracking` (`.06em`) | their `letter-spacing` (a theme that drops the capitals sets it to `0`) |
+| `--ar-table-head-weight` | `--ar-label-weight` (`700`) | their weight |
 | `--ar-table-head-rule` | `2px solid` the header's colour | the strong line under the header and over a `tfoot` (a CSS `border`) |
 | `--ar-table-highlight` | `--ar-accent` at 13 % | behind a highlighted row, cell or column (`.highlight`, `table.highlight-<n>`) |
 | `--ar-table-highlight-color` | `--ar-accent` | the text of a highlighted column's header (its other cells keep theirs) |
@@ -223,21 +232,24 @@ tr(style="--ar-table-pad: .2em .8em")
 The `.kicker` line above a title, and its `.line`
 ([Kicker](../guide/slides-and-layouts.md#kicker)). Its line follows its text's colour
 (`currentColor`), so a mark on it (`p.kicker.line.muted`, `.accent`) recolours it too. Its size,
-case, tracking, weight and colour are a label's ([Labels](#labels)) unless set here. On a
-`section`, whose background is the accent, the section sets its colour to its text colour
-(`currentColor`), as its title's: it is part of its header; on an `overlay`, to the overlay's
-text colour (the accent may be faint on a picture): change them for `.layout-section` or
-`.layout-overlay`, as `--ar-title-color`. A pill
+case, tracking and weight are a label's ([Labels](#labels)) unless set here; its colour is the
+accent. In the header of a `section`, whose background is the accent, the section sets its
+colour to its text colour (`currentColor`), as its title's: it is part of its header; in the
+header of an `overlay`, to the overlay's text colour (the accent may be faint on a picture). They
+set it on the header alone: a kicker further in (a card's, a side's) is in the accent, as on any
+slide. Change the header's for `.layout-section > .ar-header` or `.layout-overlay > .ar-header`
+(a theme's `--ar-kicker-color` for `.layout-section` alone reaches the kickers in its cards, not
+its header's). A pill
 above a title is a badge in the kicker (`p.kicker: span.badge Case study`), drawn at the kicker's
 size with the badge's tokens ([Cards and badges](#cards-and-badges)).
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-kicker-size` | `--ar-label-size` (`.7em`, of the text around it: the slide's, in the header) | its font size |
-| `--ar-kicker-color` | `--ar-label-color` (the accent; on a section and an overlay: their text colour) | its colour (`--ar-muted` for a quieter one) |
+| `--ar-kicker-size` | `--ar-label-size` (`.72em`, of the text around it: the slide's, in the header) | its font size |
+| `--ar-kicker-color` | `--ar-accent` (in the header of a section and of an overlay: their text colour) | its colour (`--ar-muted` for a quieter one) |
 | `--ar-kicker-case` | `--ar-label-case` (`uppercase`) | its `text-transform`: `uppercase`, `none`, `capitalize` |
-| `--ar-kicker-tracking` | `--ar-label-tracking` (`.1em`) | its `letter-spacing` (a smaller one, `0`, reads better with `--ar-kicker-case: none`) |
-| `--ar-kicker-weight` | `--ar-label-weight` (`600`) | its weight |
+| `--ar-kicker-tracking` | `--ar-label-tracking` (`.06em`) | its `letter-spacing` (a smaller one, `0`, reads better with `--ar-kicker-case: none`) |
+| `--ar-kicker-weight` | `--ar-label-weight` (`700`) | its weight |
 | `--ar-kicker-gap` | `.5em` (of its own size) | the space under it, above the title |
 | `--ar-kicker-line-width` | `1.6em` (of its size) | `.line`'s rule: its length |
 | `--ar-kicker-line-color` | its text's colour (`currentColor`) | `.line`'s rule: its colour |
@@ -293,7 +305,7 @@ draws with, are the tokens above or proportions of them, never literals
 | `--ar-layout-cover-bar` | `bar` | `--ar-accent` | the colour of its `.bar` |
 | `--ar-layout-cover-footer` | `footer` | `none` | the deck's footer on covers |
 | `--ar-layout-section-bg` | `bg` | `--ar-accent` | a section's background (the theme's `--ar-slide-bg-image` is drawn over it) |
-| `--ar-layout-section-fg` | `fg` | `--ar-accent-fg` | its text, its title, its kicker and its footer (what is on it is drawn as on any slide) |
+| `--ar-layout-section-fg` | `fg` | `--ar-accent-fg` | its own text: its title, the kicker in its header, its footer, the text straight on it, and a `.muted` line straight on it at 85 % (what is on it, a card or a badge, is drawn as on any slide) |
 | `--ar-layout-section-title-size` | `title-size` | 1.4x `--ar-title` | its title size (its `h1`) |
 | `--ar-layout-section-footer` | `footer` | `none` | the deck's footer on sections |
 | `--ar-layout-split-columns` | `columns` | `1fr 1fr` | the two sides' widths (the body's two children), left to right, as CSS grid columns |
@@ -370,8 +382,9 @@ The look of the [utility classes](components.md#utility-classes) `.timeline` and
 `Slide.fit`, the scales and a `.text-*` class on the list shrink or grow them with it. A
 timeline's line, the muted text of what is still to come and its faint arrows are tints of the
 text colour (`currentColor`, `--ar-muted`), so they read on any background. They are drawn the
-same on every slide, a `section` included: on one whose background is the accent, set
-`--ar-timeline-color`, `--ar-process-color` and `--ar-process-number-color` for
+same on every slide, a `section` included, in the theme's colours, its muted one too: on one
+whose background is the accent, set `--ar-timeline-color`, `--ar-timeline-upcoming-color`,
+`--ar-process-color`, `--ar-process-number-color` and `--ar-process-upcoming-color` for
 `.layout-section`, as `--ar-title-color`. Set them in a theme, at the project's `:root`, on one
 slide or on the list itself, in its `style`.
 
@@ -475,10 +488,12 @@ is the accent is the deck's call (another tone, or a `bg` of the slide's own). A
 | `--ar-card-bg` | the text colour at 6 % over transparent | a flat card's fill (a card with no variant, `.card.flat`) |
 | `--ar-card-border` | `2px solid` the text colour at 22 % | an outlined card's edge, a CSS `border`; every card keeps its room, unseen on a flat one, so that the content of every card sits alike |
 | `--ar-card-accent` | `--ar-accent` | a card's accent: the `Icon` first in it, an accent card's heading, its rule, and the two below |
-| `--ar-card-accent-bg` | `--ar-accent-tint` | an accent card's fill (a flat one: an outlined one has none) |
+| `--ar-card-accent-bg` | `--ar-accent-tint`; where `--ar-card-accent` is set, that colour at 12 % | an accent card's fill (a flat one: an outlined one has none) |
 | `--ar-card-accent-border` | `2px solid` `--ar-card-accent` | an accent card's edge, a CSS `border` |
-| `--ar-badge-size` | `--ar-label-size` (`.7em`) | a badge's text, of the text around it (of a heading's in a heading) |
-| `--ar-badge-case` / `-tracking` / `-weight` | the label's: `uppercase` / `.1em` / `600` | its case, its `letter-spacing`, its weight ([Labels](#labels)) |
+| `--ar-badge-size` | `--ar-label-size` (`.72em`) | a badge's text, of the text around it (of a heading's in a heading) |
+| `--ar-badge-weight` | `--ar-label-weight` (`700`) | its weight ([Labels](#labels)) |
+| `--ar-badge-case` | `none`: its words as written | its `text-transform` (`uppercase`: in capitals, as `.upper` does for one badge) |
+| `--ar-badge-tracking` | `.02em` | its `letter-spacing` |
 | `--ar-badge-pad` | `.4em .7em` | its padding, around its words from the top of their capitals to their baseline (its line is trimmed to them): the same above and below keeps them in the middle, whatever the font |
 | `--ar-badge-radius` | `--ar-radius-pill`, round | its corners (`terminal`: square, its pill step `0px`) |
 | `--ar-badge-tint` | its tone's tint (`--ar-<tone>-tint`) | a soft badge's fill (the default style), a colour, for every tone |
@@ -489,7 +504,7 @@ is the accent is the deck's call (another tone, or a `bg` of the slide's own). A
 
 A badge's tones are the palette's six ([Palette](#palette)): its words in the tone, on the tone's
 tint; a solid one on the tone, its words in the tone's on-colour (`--ar-<tone>-on-color`: the
-slide's background, `--ar-bg`, on a section the section's; the accent's, `--ar-accent-fg`).
+theme's background, `--ar-bg`, on a section too; the accent's, `--ar-accent-fg`).
 
 The pin's place is plain CSS maths: `--ar-badge-pin-x` and `--ar-badge-pin-y` are fractions, not
 percentages. The `.pin-start`, `.pin-center`, `.pin-end`, `.pin-top` and `.pin-bottom` classes set
@@ -553,8 +568,10 @@ Slide(style="--ar-stat-delta-size: 1.2; --ar-stat-delta-place: bottom-end")
 
 [`Callout`](components.md#callout)'s look, in any slide. Set them in a theme, at the project's
 `:root`, on one slide or on one Callout, in its `style` (`Callout(style="--ar-callout-pad: .4em")`).
-A type's colour is its icon, its title, its tint and a rule on it; its text keeps the text
-colour. The five types are GitHub's alerts, and their colours the palette's tones
+A type's colour is its icon, its title and a rule on it; its text keeps the text colour. Its fill
+is its tone's tint, or, where its colour is set (`--ar-callout-<type>-color`), that colour at
+12 %: a tip given a brand's purple is on a purple tint (`--ar-callout-tint`, set, wins over
+both). The five types are GitHub's alerts, and their colours the palette's tones
 ([Palette](#palette)): `note` the info tone, `tip` success, `important` the accent, `warning`
 warning, `caution` danger. Its sizes are in `em`, of its text, so `Slide.fit`, the scales and a
 `.text-*` class on it size it whole; a length in px stays as given. It is raised as a card is
@@ -572,7 +589,7 @@ where they should read on a section's background.
 | `--ar-callout-caution-color` | `--ar-danger-color` | a caution's |
 | `--ar-callout-pad` | `.55em` | its padding, one length: at its top and bottom; its sides .25em more |
 | `--ar-callout-radius` | `--ar-radius-md`, the middle step | its corners (inside a card, never more than the corners left inside it) |
-| `--ar-callout-tint` | its type's tone's tint (`--ar-<tone>-tint`) | its fill, a colour, for every type |
+| `--ar-callout-tint` | its type's tone's tint (`--ar-<tone>-tint`); where its type's colour is set, that colour at 12 % | its fill, a colour, for every type |
 | `--ar-callout-icon-align` | `center` | its icon beside its content: `center`, in the middle of its height; `start`, on its first line |
 
 The built-in themes keep a type's title at 4.5:1 or more on its box, but `base`'s `important`,
@@ -582,7 +599,7 @@ too (its icon needs 3:1).
 ```css
 [data-theme="venue"] {
   --ar-callout-important-color: var(--ar-fg); /* the important one in the text colour */
-  --ar-callout-tip-color: #0b6e4f;            /* a brand's own green */
+  --ar-callout-tip-color: #0b6e4f;            /* a brand's own green, on a tint of it */
   --ar-callout-icon-align: start;             /* the icon on the first line */
 }
 ```

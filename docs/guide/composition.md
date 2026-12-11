@@ -252,10 +252,10 @@ is without it.
 
 | On a badge | Its look |
 |---|---|
-| (none), `.neutral` | its tone, its text colour: the default (with `.muted`, a quieter one) |
-| `.accent`, `.success`, `.warning`, `.danger` | its tone: the accent, a status colour |
+| (none), `.neutral` | its tone, the neutral one, the muted text colour: the default |
+| `.accent`, `.info`, `.success`, `.warning`, `.danger` | its tone: the accent, a status colour |
 | (none), `.soft` | its style, soft: its words in its tone on a tint of it |
-| `.solid` | on its tone, its words the slide's background |
+| `.solid` | on its tone, its words the theme's background |
 | `.outlined` | an edge and its words in its tone, no fill |
 | `.dot` | a status dot before its words |
 | `.pin` | first in a card: on its edge, where the theme says (the middle of its top edge by default) |
@@ -305,10 +305,11 @@ td: span.badge.success.dot Shipped
   (a column, a side of `split`) cuts nothing of it.
 - Reveal cards one at a time with `v-step` on each.
 - A card and a badge are drawn the same on every slide, a `section` or a picture included: their
-  tones are the theme's palette, their fills translucent, a tint of what is under them. On a
-  section whose background is the accent, an accent card or badge does not stand out from it:
-  that is the deck's call, another tone (`.badge.neutral`, `.card` with no variant) or a `bg` of
-  the slide's own.
+  tones are the theme's palette, its muted colour and its background (a solid badge's words), their
+  fills translucent, a tint of what is under them. On a section whose background is the accent,
+  an accent card or badge does not stand out from it, and a neutral badge, in the theme's grey,
+  may not read: that is the deck's call, another tone (a status one, `.card` with no variant) or
+  a `bg` of the slide's own.
 - `--ar-elevation: off` (a theme, the project's `:root`, a slide, a block around the cards, a
   card's own `style`) lays them flat: no shadow, a pinned badge flat on its edge. Write it on the row or the
   column the cards are in (`.cols-3(style="--ar-elevation: off")`), or on one card
@@ -479,7 +480,8 @@ ol.process
 - **Where.** In the body, a side of `split` (the list itself can be the side: its layout is its
   own, and split's divider still goes beside it), a block of `.cols`, a card, a zone, a
   `section` slide, drawn there as on any slide: on a section whose background is the accent, set
-  `--ar-timeline-color` and `--ar-process-color` for `.layout-section` (or give the slide a `bg`).
+  `--ar-timeline-color`, `--ar-process-color` and their `-upcoming-color` (the theme's muted one)
+  for `.layout-section` (or give the slide a `bg`).
   They are not raised: a
   sequence is a line or a band on the slide, not a surface; put it in a card to raise it.
 - **Sizes.** Every size is in `em` of the list's text: `.text-sm` or `.text-lg` on the list make
@@ -539,25 +541,25 @@ Deck
 
 | Class | Look |
 |---|---|
-| `kicker` | a label: small, bold, spaced out, in capitals and in the accent; on a `section` or an `overlay`, part of the header, in the slide's text colour |
+| `kicker` | a label: small, bold, spaced out, in capitals and in the accent; in the header of a `section` or an `overlay`, in the slide's text colour, as the title (in a card on one, in the accent) |
 | `kicker.line` | a short rule before its words, in its text's colour: the kicker's look |
 
 - A pill above a title is a badge in the kicker (`p.kicker: span.badge Case study`): the badge
   drawn at the kicker's size, not a size smaller as in other text, in its own tone and style.
-- Its size is in `em`, of the text around it (`.7em`: the slide's text in the header), so it
+- Its size is in `em`, of the text around it (`.72em`: the slide's text in the header), so it
   shrinks with the body under `Slide.fit` and the scales, and stays whole in the header.
 - In the header, its words are aligned as the title's: as the slide's text, or where a theme's
   `--ar-title-align` puts the titles (a `statement` places it as its statement).
 - Its look is `!important`, as the other marks', but weighs less than them: `p.kicker.muted`,
   `.accent` and `.text-*` on it win, and its line follows its text's colour
   (`p.kicker.line.muted` is muted, rule and all). A theme changes it through its tokens
-  (`--ar-kicker-*`: [Theme tokens](../reference/theme-tokens.md#kicker); `--ar-label-*` for every
-  label, a table's header, a badge and `compare`'s headings too): muted instead of the accent, its
-  own case.
+  (`--ar-kicker-*`: [Theme tokens](../reference/theme-tokens.md#kicker); its size, case, tracking
+  and weight from `--ar-label-*`, which a table's header and `compare`'s headings read too): muted
+  instead of the accent, its own case.
 - It is one line: one that wraps gets a layout warning, as a badge does
   ([When it fits, but wraps or misaligns](#when-it-fits-but-wraps-or-misaligns)).
-- Its contrast: it is the accent on the page (on a `section`, the section's text colour on the
-  accent, as its title). At its default size, 29 px and bold with the slide's text around it (the
+- Its contrast: it is the accent on the page (in a `section`'s header, the section's text colour
+  on the accent, as its title). At its default size, 30 px and bold with the slide's text around it (the
   header, a body at full size), it is large text, for which 3:1 is enough; smaller (`Slide.fit`,
   the scales, a smaller text around it) it needs 4.5:1: where the theme's accent is lighter than
   that, use `.muted` or a darker `--ar-kicker-color`.

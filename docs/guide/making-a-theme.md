@@ -93,10 +93,12 @@ whose accent is a vermilion, has a wine red for `danger`; `terminal`, whose acce
 lime for `success`; `carbon`, whose accent is a yellow, an orange for `warning`; `aurora`, whose
 accent is a pink, a coral for `danger`).
 
-**Labels.** A kicker, a table's header, a badge and `compare`'s headings are labels: small,
-bold, spaced out, in capitals. `--ar-label-size`, `--ar-label-case`, `--ar-label-tracking`,
-`--ar-label-weight` and `--ar-label-color` (the accent; a badge is in its tone) set them all
-([Labels](../reference/theme-tokens.md#labels)); each has its own tokens too.
+**Labels.** A table's header, `compare`'s headings, a kicker and a badge are labels: small and
+bold, the first three spaced out and in capitals. `--ar-label-size`, `--ar-label-case`,
+`--ar-label-tracking`, `--ar-label-weight` and `--ar-label-color` (the muted colour) set them all
+([Labels](../reference/theme-tokens.md#labels)), but a kicker's colour (the accent) and a
+badge's case and tracking (its words as written) and colour (its tone); each has its own
+tokens too.
 
 **Fonts.** `--ar-font-heading` (headings, a kicker, a `Stat`'s figure, a `Callout`'s title),
 `--ar-font-sans` (the text, a badge), `--ar-font-mono` (code). A family that Google Fonts, Bunny
@@ -132,7 +134,7 @@ defaults are a light window: a dark theme sets the theme, the window's colours a
 the highlight follows the accent (`--ar-code-hl`, and `--ar-code-hl-bg` from it) unless the code
 theme's colours need another.
 
-**Tables.** `--ar-table-head-bg`, `--ar-table-head-color` (the label's colour by default),
+**Tables.** `--ar-table-head-bg`, `--ar-table-head-color` (the label's colour, the muted one, by default),
 `--ar-table-stripe` (the bands), `--ar-table-head-case` with `--ar-table-head-tracking` (a header
 without capitals: `none` and `0`; the label's by default), `--ar-table-border` (a line between
 rows), `--ar-table-highlight`.
@@ -143,19 +145,21 @@ the theme calls for it:
 | Component | Tokens a theme sets |
 |---|---|
 | card | `--ar-card-bg`, `--ar-card-border`, `--ar-card-accent`, `--ar-card-accent-bg`, `--ar-card-accent-border` |
-| badge | `--ar-badge-tint` (a soft badge's fill, every tone), its label's `--ar-badge-size`, `-case`, `-tracking`, `-weight`, where a pinned badge sits: `--ar-badge-pin-x`, `--ar-badge-pin-y` |
+| badge | `--ar-badge-tint` (a soft badge's fill, every tone), `--ar-badge-size` and `-weight` (the label's), `--ar-badge-case` (`none`: its words as written) and `-tracking`, where a pinned badge sits: `--ar-badge-pin-x`, `--ar-badge-pin-y` |
 | `Stat` | `--ar-stat-value-color`, `--ar-stat-label-color`, `--ar-stat-good`, `--ar-stat-bad`, `--ar-stat-neutral`, `--ar-stat-rule-color`; the delta's place, `--ar-stat-delta-place` (`below`, `top-end`, `bottom-end`), and size, `--ar-stat-delta-size` (a ratio of the label) |
-| `Callout` | one colour per type, `--ar-callout-note-color`, `-tip-color`, `-important-color`, `-warning-color`, `-caution-color`; `--ar-callout-tint` (its fill, every type) |
+| `Callout` | one colour per type, `--ar-callout-note-color`, `-tip-color`, `-important-color`, `-warning-color`, `-caution-color` (its fill follows a colour set here, at 12 %); `--ar-callout-tint` (its fill, every type) |
 | timeline, process | `--ar-timeline-color`, `--ar-timeline-line`, `--ar-process-color`, `--ar-process-number-color`, `--ar-process-chevron-shade`, `--ar-process-chevron-gap` |
 | rules | `--ar-rule-look` (`band`, `capsule`, `short`), `--ar-rule-side` (where a plain `.rule` goes), `--ar-rule-color`, `--ar-rule-width` |
-| kicker | `--ar-kicker-color`, `--ar-kicker-case`, `--ar-kicker-tracking`, `--ar-kicker-weight`, `--ar-kicker-line-color` (the label's by default) |
+| kicker | `--ar-kicker-color` (the accent), `--ar-kicker-case`, `--ar-kicker-tracking`, `--ar-kicker-weight` (the label's by default), `--ar-kicker-line-color` |
 | `compare` | its marker's colours, `--ar-layout-compare-accent`, `--ar-layout-compare-accent-fg` |
 
 **Sections and overlays.** A section's background is `--ar-layout-section-bg` (the accent by
 default), its text `--ar-layout-section-fg` (`--ar-accent-fg`); a theme gives sections a gradient
 with `--ar-slide-bg-image` on `.layout-section`. A section sets its own background and text
-colour, and nothing else: what is on it is drawn in the theme's palette, as on any slide (a theme
-whose sections should show its components otherwise sets their tokens on `.layout-section`). An overlay's text is `--ar-on-image` (white) over
+colour, and dims its own `.muted` lines, and nothing else: what is on it is drawn in the theme's
+palette, muted colour and background, as on any slide (a theme whose sections should show its
+components otherwise sets their tokens on `.layout-section`; the kicker in a section's header,
+on `.layout-section > .ar-header`). An overlay's text is `--ar-on-image` (white) over
 a scrim of `--ar-scrim` (black): a theme for dark text on pale pictures swaps them.
 
 ## Contrast
@@ -173,18 +177,19 @@ and for marks and icons.
   `--ar-layout-section-fg`, to white, over their gradient).
 - **The accent as text**: titles (`--ar-title-color`), a kicker, a highlighted column's header
   are drawn in the accent on the page, a `Callout`'s `important` too: a pale accent on a light
-  page fails, and then the title colour goes to `--ar-fg` (and `--ar-label-color`,
+  page fails, and then the title colour goes to `--ar-fg` (and `--ar-kicker-color`,
   `--ar-callout-important-color` with it).
 - **The palette**: each status colour on `--ar-bg` at 4.5:1 (it is text: a badge's words, a
   `Callout`'s title), and on its own tint; a solid badge's words, the on-colour, on the tone.
-- **On section slides** its title, its kicker and its text are in its text colour: the section
-  needs `--ar-layout-section-fg` on `--ar-layout-section-bg` (and on its gradient) at 4.5:1. What
-  is on it is drawn as on any slide, in the palette: on a section whose background is the accent,
-  the accent and a status colour close to it do not read, which is the deck's call (another tone,
-  or a slide `bg`); a theme that wants its sections to show them otherwise sets their tokens on
-  `.layout-section`.
-- **Over overlays**: `--ar-on-image` over the picture, with the scrim. The kicker takes the
-  overlay's text colour there; what else is on it is drawn as on any slide.
+- **On section slides** its title, the kicker in its header and its text are in its text colour:
+  the section needs `--ar-layout-section-fg` on `--ar-layout-section-bg` (and on its gradient) at
+  4.5:1. What is on it is drawn as on any slide, in the palette and the theme's muted colour: on
+  a section whose background is the accent, the accent, a status colour close to it and the muted
+  grey (a neutral badge, a `Stat`'s flat delta, an `Agenda`'s parts already given, a timeline's
+  items still to come) may not read, which is the deck's call (another tone, or a slide `bg`); a
+  theme that wants its sections to show them otherwise sets their tokens on `.layout-section`.
+- **Over overlays**: `--ar-on-image` over the picture, with the scrim. The kicker in its header
+  takes the overlay's text colour there; what else is on it is drawn as on any slide.
 - **Code**: every colour of the code theme on `--ar-code-bg` and on `--ar-code-hl-bg`; the line
   numbers (`--ar-code-muted`) too.
 - **A `Callout`'s title** at 4.5:1 on its tint, its icon at 3:1: check a type's colour you change.

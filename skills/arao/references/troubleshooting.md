@@ -36,9 +36,14 @@ reaches a deck that wears meridian where meridian sets the token: write
 A `Callout`'s types are GitHub's alerts now: `type="key"` is `type="important"`, and
 `type="danger"` is `type="caution"` (the old names warn and draw a note). A theme's
 `--ar-success`, `--ar-warning`, `--ar-danger` are `--ar-success-color`, `--ar-warning-color`,
-`--ar-danger-color`, a `Callout`'s `--ar-callout-<type>` are `--ar-callout-<type>-color`, and a
-`section` no longer recolours the cards, badges, Callouts, Stats, tables, timelines, pros and
-cons and agendas on it: they are drawn in the theme's palette, as on any slide.
+`--ar-danger-color`. A `Callout`'s colour tokens take `-color`, and the two renamed types their
+new names: `--ar-callout-note` is `--ar-callout-note-color`, `--ar-callout-tip` is
+`--ar-callout-tip-color`, `--ar-callout-warning` is `--ar-callout-warning-color`,
+`--ar-callout-key` is `--ar-callout-important-color` and `--ar-callout-danger` is
+`--ar-callout-caution-color` (`--ar-callout-key-color` and `--ar-callout-danger-color` do
+nothing). A `section` no longer recolours the cards, badges, Callouts, Stats, tables,
+timelines, pros and cons and agendas on it, nor a kicker or a `.muted` line in a card: they are
+drawn in the theme's palette and muted colour, as on any slide; it dims only its own text.
 
 `Slide` has one prop, `layout`. What a deck for araojs 0.4 or older wrote:
 - **A removed prop is silently an HTML attribute on the slide**, no warning: `title`, `align`,

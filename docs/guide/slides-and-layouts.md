@@ -204,7 +204,7 @@ Slide(layout="compare" marker="'→'")
 
 - An option is any element (a `div`, a `section`). Its name is the `h3` it starts with, after
   a badge or two and a kicker: an `h3` after a plain `p` is a heading of its text. An `h4` in
-  it is a small heading of its own, a label (`h4 Pros` before its `ul.pros`), and a block with `.bottom` in
+  it is a small heading of its own, a label, as a table's header (`h4 Pros` before its `ul.pros`), and a block with `.bottom` in
   it sits at its bottom (a price under the text, level with the others').
 - `v-step` on an option reveals it, the marker before it with it. The marker, and the line, stand
   between two options shown: while the option before one waits for its step, they wait too, so
@@ -456,8 +456,9 @@ Slide
   it together. Its words are aligned as the title's: as the slide's text, or where a theme's
   `--ar-title-align` puts the titles.
 - Its look: a short rule (`.line`) before words that are a label (small, bold, spaced out, in
-  capitals and in the accent: [Labels](../reference/theme-tokens.md#labels)); on a `section` and an
-  `overlay`, part of the header, in the slide's text colour. `.kicker` without
+  capitals: [Labels](../reference/theme-tokens.md#labels)), in the accent; in the header of a
+  `section` and of an `overlay`, in the slide's text colour, as the title (in a card on one, in
+  the accent). `.kicker` without
   `.line` is the words alone. A pill above a title is a badge in the kicker, drawn at the
   kicker's size: `p.kicker: span.badge Case study`. Its tokens (`--ar-kicker-*`:
   [Theme tokens](../reference/theme-tokens.md#kicker)) make it muted or keep its case, and a mark
@@ -897,7 +898,7 @@ A table with no class:
   more than a line of its text), so that its header's background and its bands keep to them;
 - its header, each `th` of its `thead`, is a label: small (`--ar-table-head-size`), in capitals
   (`--ar-table-head-case`), spaced (`--ar-table-head-tracking`), bold (`--ar-table-head-weight`),
-  in the accent (`--ar-table-head-color`), each by default a [label token](../reference/theme-tokens.md#labels),
+  muted (`--ar-table-head-color`), each by default a [label token](../reference/theme-tokens.md#labels),
   on `--ar-table-head-bg`, over a strong rule (`--ar-table-head-rule`: 2px of the header's colour);
 - a `th` in a body row is that row's header: in the text colour, bold, as written;
 - a `tfoot` (a total, a summary) is bold, under the same strong rule;
