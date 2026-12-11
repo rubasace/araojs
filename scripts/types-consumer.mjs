@@ -1,8 +1,8 @@
 // Type-checks a TypeScript project against a packed araojs, under the module resolutions
 // consumers use (bundler, as Vite's templates; nodenext), with skipLibCheck off: the published
-// types must resolve and be strict (read-only refs, typed global components in templates, the
-// layouts Slide's layout accepts: the library's and the project's, and the parameters each takes
-// as Slide's attributes, no other layout's: checked with vueCompilerOptions.checkUnknownProps, as
+// types must resolve and be strict (read-only refs, typed global components in templates, Slide's
+// props, its role and the layout it gives, the layouts Slide's layout accepts: the library's and
+// the project's, and the parameters each takes as Slide's layout- attributes, no other layout's: checked with vueCompilerOptions.checkUnknownProps, as
 // any unknown prop is; and the named templates each takes, its zones, no other layout's, those of
 // any of several for a layout that may be one of them, and a zone the project declares on a
 // library layout, src/arao-zones.d.ts), in HTML
@@ -37,8 +37,8 @@ try {
   // Volar's Pug plugin is released with vue-tsc, under the same version
   dev.push(`@vue/language-plugin-pug@${pkg.devDependencies['vue-tsc']}`)
   run('npm', ['install', '--no-audit', '--no-fund', '--silent', resolve(tarball), ...dev])
-  // its output read: callout.css's --ar-layout-callout-title is no parameter (title is an HTML
-  // attribute), which the plugin says
+  // its output read: callout.css's --ar-layout-callout-titleSize is no parameter (not in
+  // kebab-case: no attribute), which the plugin says
   const built = spawnSync('npx', ['vite', 'build'], { cwd: dir, encoding: 'utf8' })
   process.stdout.write(built.stdout)
   process.stderr.write(built.stderr)
@@ -51,8 +51,8 @@ try {
     console.error('types-consumer: vite build did not warn that callout.css\'s @param size {string} lists no values (a JSDoc type)')
     failed = true
   }
-  if (!/\[arao\] src\/layouts\/callout\.css: --ar-layout-callout-title is no attribute of Slide/.test(built.stdout + built.stderr)) {
-    console.error('types-consumer: vite build did not warn that --ar-layout-callout-title (src/layouts/callout.css) is no attribute')
+  if (!/\[arao\] src\/layouts\/callout\.css: --ar-layout-callout-titleSize is no attribute of Slide/.test(built.stdout + built.stderr)) {
+    console.error('types-consumer: vite build did not warn that --ar-layout-callout-titleSize (src/layouts/callout.css) is no attribute')
     failed = true
   }
   // a layout's colours and sizes are theme tokens (vite/layout-literals.js): section.css's #000 and

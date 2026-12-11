@@ -5,7 +5,7 @@ import Arao, {
   createDeckApp, useDeck, useSlide, step, stepFrom,
   Deck, Slide, Background, Img, Icon, Snippet, Notes, Agenda, Stat, StatCard, Callout, ProgressBar, SlideNumber,
   type DeckFace, type DeckAppOptions, type DeckSlide, type SlideControls, type SlideLayouts, type ProjectLayouts, type Role, type Timer,
-  type SlideLayoutZones, type ProjectLayoutZones,
+  type SlideLayoutZones, type ProjectLayoutZones, type SlideRole, type SlideAlign,
 } from 'araojs'
 import arao, { arao as namedArao, type AraoOptions } from 'araojs/vite'
 
@@ -27,49 +27,66 @@ arao({ dts: 42 })
 
 // the layouts a Slide can name: the library's, and the project's (src/arao-layouts.d.ts, which the
 // plugin wrote from src/layouts/callout.css before this check)
-const layouts: (keyof SlideLayouts)[] = ['default', 'cover', 'section', 'split', 'image-left', 'image-right', 'grid', 'quote', 'statement', 'overlay', 'caption', 'compare', 'callout']
+const layouts: (keyof SlideLayouts)[] = ['default', 'cover', 'section', 'split', 'image-left', 'image-right', 'grid', 'full', 'callout']
 void layouts
 // @ts-expect-error no layout of that name
 const unknownLayout: keyof SlideLayouts = 'nope'
 // @ts-expect-error agenda is no layout any more: a Slide with an Agenda in it
 const agendaLayout: keyof SlideLayouts = 'agenda'
-void [unknownLayout, agendaLayout]
-// and the parameters each takes: the library's (from its layouts/), the project's (from its CSS:
-// a token that is an HTML attribute's name, callout.css's --ar-layout-callout-title, is none), a
-// project layout replacing the library's of its name (section.css) with its own
+// @ts-expect-error overlay is no layout any more: any layout and a Background
+const overlayLayout: keyof SlideLayouts = 'overlay'
+// @ts-expect-error compare is no layout any more: the Compare component
+const compareLayout: keyof SlideLayouts = 'compare'
+void [unknownLayout, agendaLayout, overlayLayout, compareLayout]
+// and the parameters each takes, as attributes prefixed layout- (layoutThing in camelCase): the
+// library's (from its layouts/), the project's (from its CSS: a token not in kebab-case,
+// callout.css's --ar-layout-callout-titleSize, is none), a project layout replacing the library's
+// of its name (section.css) with its own
 const own: (keyof ProjectLayouts)[] = ['callout', 'section']
-const cover: SlideLayouts['cover'] = { titleSize: '120px', bar: 'gold', footer: 'flex' }
-const callout: SlideLayouts['callout'] = { size: '80px', markColor: 'red', align: 'center' }
-const section: SlideLayouts['section'] = { tone: 'navy' }
-const grid: SlideLayouts['grid'] = { columns: '4', rows: '2', maxColumns: '3', gap: '24px', align: 'start', cards: 'none', iconSize: '64px' }
-const split: SlideLayouts['split'] = { columns: '2fr 1fr', gap: '96px', divider: '2px solid red' }
-const quote: SlideLayouts['quote'] = { size: '80px', mark: "'«'", markColor: 'red', align: 'start' }
-const statement: SlideLayouts['statement'] = { size: '200px', color: 'red', align: 'center' }
-const overlay: SlideLayouts['overlay'] = { position: 'top-right', scrim: '.4', color: '#fff' }
-const caption: SlideLayouts['caption'] = { captionSize: '24px', captionAlign: 'start' }
-const compare: SlideLayouts['compare'] = { look: 'panels', align: 'start', columns: '2fr 1fr', gap: '96px', divider: 'none', marker: "'vs'", accent: 'red', accentFg: 'white', backdrop: 'transparent' }
-void [own, cover, callout, section, grid, split, quote, statement, overlay, caption, compare]
-// @ts-expect-error title is an HTML attribute: no parameter
-const titled: SlideLayouts['callout'] = { title: 'x' }
+const cover: SlideLayouts['cover'] = { layoutTitleSize: '120px', layoutBar: 'gold', layoutFooter: 'flex' }
+const callout: SlideLayouts['callout'] = { layoutSize: '80px', layoutMarkColor: 'red', layoutAlign: 'center' }
+const section: SlideLayouts['section'] = { layoutTone: 'navy' }
+const grid: SlideLayouts['grid'] = { layoutColumns: '4', layoutRows: '2', layoutMaxColumns: '3', layoutGap: '24px', layoutAlign: 'start', layoutIconSize: '64px', layoutTextSize: '1em' }
+const split: SlideLayouts['split'] = { layoutColumns: '2fr 1fr', layoutGap: '96px', layoutDivider: '2px solid red' }
+const imageRight: SlideLayouts['image-right'] = { layoutColumns: '2fr 1fr', layoutInset: '0px', layoutFooter: 'none', layoutFooterBg: 'black' }
+const full: SlideLayouts['full'] = {}
+void [own, cover, callout, section, grid, split, imageRight, full]
+// @ts-expect-error a token not in kebab-case is no parameter
+const titled: SlideLayouts['callout'] = { layoutTitleSize: 'x' }
+// @ts-expect-error a parameter is its attribute, prefixed: columns alone is none
+const bare: SlideLayouts['split'] = { columns: '2fr 1fr' }
+// @ts-expect-error grid has no cards any more: a .card per block
+const carded: SlideLayouts['grid'] = { layoutCards: 'none' }
+// @ts-expect-error full takes no parameter
+const fullColumns: SlideLayouts['full'] = { layoutColumns: '2fr 1fr' }
 // @ts-expect-error the project's section has none of the library's parameters
-const libSection: SlideLayouts['section'] = { bg: 'navy' }
+const libSection: SlideLayouts['section'] = { layoutBg: 'navy' }
 // @ts-expect-error a parameter's value is a string
-const sized: SlideLayouts['cover'] = { titleSize: 120 }
-// a parameter whose doc block lists its values ({a|b}) takes those alone: the library's (overlay's
-// position: nine places, not a CSS place-content any more) and the project's (callout's align)
-// @ts-expect-error position is one of nine places
-const placed: SlideLayouts['overlay'] = { position: 'end start' }
+const sized: SlideLayouts['cover'] = { layoutTitleSize: 120 }
+// a parameter whose doc block lists its values ({a|b}) takes those alone (callout's align)
 // @ts-expect-error callout's align is start or center
-const aligned: SlideLayouts['callout'] = { align: 'end' }
+const aligned: SlideLayouts['callout'] = { layoutAlign: 'end' }
 // a range of numbers ({0..1|none}) takes a number written as a string, or its words
-const veiled: SlideLayouts['overlay'][] = [{ scrim: '0' }, { scrim: '.75' }, { scrim: 'none' }]
-// @ts-expect-error scrim is a number from 0 to 1, or none
-const unveiled: SlideLayouts['overlay'] = { scrim: 'lots' }
-// @ts-expect-error compare's look is columns or panels
-const boxed: SlideLayouts['compare'] = { look: 'cards' }
+const weighted: SlideLayouts['callout'][] = [{ layoutWeight: '0' }, { layoutWeight: '.75' }, { layoutWeight: 'none' }]
+// @ts-expect-error weight is a number from 0 to 1, or none
+const unweighted: SlideLayouts['callout'] = { layoutWeight: 'lots' }
+// a CSS string ({<string>|none}) is written with its quotes, or none
+const marked: SlideLayouts['callout'][] = [{ layoutMark: "'«'" }, { layoutMark: 'none' }]
+// @ts-expect-error mark is a CSS string, its quotes written, or none
+const unmarked: SlideLayouts['callout'] = { layoutMark: '«' }
 // a {string} in a doc block (a JSDoc type) lists no values: callout's size takes any string
-const anySize: SlideLayouts['callout'] = { size: '2em' }
-void [titled, libSection, sized, placed, aligned, veiled, unveiled, boxed, anySize]
+const anySize: SlideLayouts['callout'] = { layoutSize: '2em' }
+void [titled, bare, carded, fullColumns, libSection, sized, aligned, weighted, unweighted, marked, unmarked, anySize]
+
+// what a slide is, its role, and where its content sits: their values, and no other
+const roles: SlideRole[] = ['cover', 'section', 'end']
+const points: SlideAlign[] = ['top-start', 'top', 'top-end', 'start', 'center', 'end', 'bottom-start', 'bottom', 'bottom-end']
+void [roles, points]
+// @ts-expect-error a role is cover, section or end
+const hero: SlideRole = 'hero'
+// @ts-expect-error align is one of nine points: middle is none
+const middle: SlideAlign = 'middle'
+void [hero, middle]
 
 // the zones each layout places: the library's (generated from its doc blocks and CSS), the
 // project's (src/arao-layouts.d.ts: callout's @zone author and the source its CSS styles), a
@@ -112,13 +129,18 @@ export function inComponent(): void {
   void role
   void timer
   deck.next()
-  // every slide of the deck, its place, its title and its layout, read-only all the way down
+  // every slide of the deck, its place, its title, its layout and its role (null: none), read-only
+  // all the way down
   const slides: readonly DeckSlide[] = deck.slides.value
-  const sections: number[] = slides.filter((s) => s.layout === 'section').map((s) => s.index)
+  const sections: number[] = slides.filter((s) => s.role === 'section').map((s) => s.index)
+  const what: SlideRole | null = slides[0].role
+  void what
   const named: string = slides[0].title
   void [sections, named]
   // @ts-expect-error a slide of the list is read-only
   slides[0].layout = 'cover'
+  // @ts-expect-error its role is read-only too
+  slides[0].role = 'end'
   // @ts-expect-error the list is read-only
   deck.slides.value = []
   // @ts-expect-error the deck's refs are read-only
@@ -135,7 +157,7 @@ export function inComponent(): void {
   slide.step.value = 2
 }
 
-// Slide, typed generic in its layout, is still a component
+// Slide, typed generic in its layout and its role, is still a component
 const slideComponent: import('vue').Component = Slide
 void slideComponent
 

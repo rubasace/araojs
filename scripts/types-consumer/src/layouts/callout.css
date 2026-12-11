@@ -1,28 +1,32 @@
 /**
  * A callout: a quote, its author beside it.
  * @example
- * Slide(layout="callout" size="80px")
+ * Slide(layout="callout" layout-size="80px")
  *   blockquote Make it work.
  *   template(#author)
  *     p Kent Beck
  * @zone author     who said it
  * @param size        {string} the callout's size
+ * @param mark        {<string>|none} the opening mark, a CSS string
  * @param mark-color  the opening mark's colour
+ * @param weight      {0..1|none} how heavy the mark is
  * @param align       {start|center} where the quote sits
  */
 
 /* a project layout: the plugin adds "callout" to the layouts Slide's layout accepts, with its
-   parameters, the tokens it reads (src/arao-layouts.d.ts): size, mark-color (markColor) and align
-   ('start' | 'center', the values its doc block lists); size stays a string: its {string}, a
-   JSDoc type, is no list of values, and the plugin warns; its --ar-layout-callout-title is none
-   (title is an HTML attribute), and the plugin warns; its size's default is a fixed length (64px),
-   no theme token, and the plugin warns. Its zones: author (its doc block's @zone) and source (a
-   .ar-zone-source it styles) */
+   parameters, the tokens it reads, as attributes prefixed layout- (src/arao-layouts.d.ts):
+   layout-size, layout-mark (a CSS string or none), layout-mark-color (layoutMarkColor),
+   layout-weight (a number from 0 to 1, or none) and layout-align ('start' | 'center', the values
+   its doc block lists); size stays a string: its {string}, a JSDoc type, is no list of values, and
+   the plugin warns; its --ar-layout-callout-titleSize is none (not in kebab-case: no attribute),
+   and the plugin warns; its size's default is a fixed length (64px), no theme token, and the
+   plugin warns. Its zones: author (its doc block's @zone) and source (a .ar-zone-source it
+   styles) */
 :where(.layout-callout) {
   --_ar-callout-size: var(--ar-layout-callout-size, 64px);
-  --_ar-callout-title: var(--ar-layout-callout-title, 1em);
+  --_ar-callout-title: var(--ar-layout-callout-titleSize, 1em);
 }
 .layout-callout { justify-content: safe var(--ar-layout-callout-align, center); font-size: var(--_ar-callout-size); }
 .layout-callout h2 { font-size: var(--_ar-callout-title); }
-.layout-callout blockquote::before { content: '“'; color: var(--ar-layout-callout-mark-color, currentColor); }
+.layout-callout blockquote::before { content: var(--ar-layout-callout-mark, '“'); color: var(--ar-layout-callout-mark-color, currentColor); opacity: var(--ar-layout-callout-weight, 1); }
 .layout-callout > .ar-zone-source { font-size: .5em; }
