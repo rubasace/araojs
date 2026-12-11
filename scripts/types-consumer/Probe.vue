@@ -22,7 +22,7 @@
     <!-- a key figure: its value a string or a number, its trend, good and place from their words -->
     <StatCard value="98.6%" label="Uptime" delta="+0.4 pt" class="rule-top" place="top-end">Status page</StatCard>
     <Stat :value="120" unit="ms" delta="−42 ms" good="down" trend="down" v-step="2" />
-    <Stat value="31" :delta="12" class="rule" place="bottom-end" />
+    <Stat value="31" :delta="12" class="text-lg" place="bottom-end" />
     <!-- @vue-expect-error trend is up, down, flat or none -->
     <Stat value="1" trend="sideways" />
     <!-- @vue-expect-error good is up, down or none -->
@@ -37,7 +37,7 @@
     <Callout>Every service logs to stdout.</Callout>
     <Callout type="warning" title="Watch the quota" v-step="2">10k a day.</Callout>
     <Callout type="important" icon="lucide:rocket" />
-    <Callout type="caution" icon="none" class="rule-left" />
+    <Callout type="caution" icon="none" class="rule-start" />
     <!-- @vue-expect-error type is note, tip, important, warning or caution: key and danger are gone -->
     <Callout type="danger" />
     <!-- a timeline, a process: current a place (a number, or one written) or false; a direction

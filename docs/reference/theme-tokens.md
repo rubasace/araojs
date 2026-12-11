@@ -198,7 +198,7 @@ it.
 | `--ar-table-head-tracking` | `--ar-label-tracking` (`.06em`) | their `letter-spacing` (a theme that drops the capitals sets it to `0`) |
 | `--ar-table-head-weight` | `--ar-label-weight` (`700`) | their weight |
 | `--ar-table-head-rule` | `2px solid` the header's colour | the strong line under the header and over a `tfoot` (a CSS `border`) |
-| `--ar-table-highlight` | `--ar-accent` at 13 % | behind a highlighted row, cell or column (`.highlight`, `table.highlight-<n>`) |
+| `--ar-table-highlight` | `--ar-accent` at 13 % | behind a highlighted row, cell or column (`tr.highlight`, `td.highlight`, `thead th.highlight`) |
 | `--ar-table-highlight-color` | `--ar-accent` | the text of a highlighted column's header (its other cells keep theirs) |
 | `--ar-table-yes` | `--ar-success-color` | the check mark of `td.yes` |
 | `--ar-table-no` | `--ar-danger-color` | the cross of `td.no` |
@@ -229,9 +229,10 @@ tr(style="--ar-table-pad: .2em .8em")
 
 ## Kicker
 
-The `.kicker` line above a title, and its `.line`
+The `.kicker` line above a title, and its looks: `line`, the default, `pill` and `plain`
 ([Kicker](../guide/slides-and-layouts.md#kicker)). Its line follows its text's colour
-(`currentColor`), so a mark on it (`p.kicker.line.muted`, `.accent`) recolours it too. Its size,
+(`currentColor`), and its pill is a tint of it, so a mark on it (`p.kicker.muted`, `.accent`)
+recolours them too. Its size,
 case, tracking and weight are a label's ([Labels](#labels)) unless set here; its colour is the
 accent. In the header of a `section`, whose background is the accent, the section sets its
 colour to its text colour (`currentColor`), as its title's: it is part of its header; in the
@@ -239,9 +240,9 @@ header of an `overlay`, to the overlay's text colour (the accent may be faint on
 set it on the header alone: a kicker further in (a card's, a side's) is in the accent, as on any
 slide. Change the header's for `.layout-section > .ar-header` or `.layout-overlay > .ar-header`
 (a theme's `--ar-kicker-color` for `.layout-section` alone reaches the kickers in its cards, not
-its header's). A pill
-above a title is a badge in the kicker (`p.kicker: span.badge Case study`), drawn at the kicker's
-size with the badge's tokens ([Cards and badges](#cards-and-badges)).
+its header's). A badge in
+the kicker (`p.kicker.kicker-plain: span.badge.success Shipped`, a pill of another tone) is drawn at
+the kicker's size with the badge's tokens ([Cards and badges](#cards-and-badges)).
 
 | Token | Default | Meaning |
 |---|---|---|
@@ -251,10 +252,15 @@ size with the badge's tokens ([Cards and badges](#cards-and-badges)).
 | `--ar-kicker-tracking` | `--ar-label-tracking` (`.06em`) | its `letter-spacing` (a smaller one, `0`, reads better with `--ar-kicker-case: none`) |
 | `--ar-kicker-weight` | `--ar-label-weight` (`700`) | its weight |
 | `--ar-kicker-gap` | `.5em` (of its own size) | the space under it, above the title |
-| `--ar-kicker-line-width` | `1.6em` (of its size) | `.line`'s rule: its length |
-| `--ar-kicker-line-color` | its text's colour (`currentColor`) | `.line`'s rule: its colour |
+| `--ar-kicker-look` | `line` | the look of a kicker that names none: `line` (a short rule before its words), `pill` (its words on a soft pill) or `plain` (its words alone); read on its parent, so a theme, the project's `:root`, a slide or a block around it sets it (a class on one kicker, `kicker-line`, `kicker-pill` or `kicker-plain`, wins) |
+| `--ar-kicker-line-width` | `1.6em` (of its size) | the line's rule: its length |
+| `--ar-kicker-line-color` | its text's colour (`currentColor`) | the line's rule: its colour |
+| `--ar-kicker-pill-pad` | `.4em .7em` (of its text) | the pill's padding, around its words from the top of their capitals to their baseline, as a badge's |
+| `--ar-kicker-pill-tint` | its colour at 12 % over transparent | the pill's fill |
+| `--ar-kicker-pill-radius` | `--ar-radius-pill`, round | the pill's corners |
 
-Its font is the heading font (`--ar-font-heading`, else the slide's).
+Its font is the heading font (`--ar-font-heading`, else the slide's). `--ar-kicker-look` is read
+with a container style query; a browser without them draws the line.
 
 ```css
 /* quieter kickers: muted, in their own case */
@@ -263,26 +269,34 @@ Its font is the heading font (`--ar-font-heading`, else the slide's).
 
 ## Elevation and rules
 
-A card is raised above the slide by default, a `Callout` too, and `.elevated` raises a table or any
-other block; `.rule` and
-`.rule-top` / `-right` / `-bottom` / `-left` draw a bar along one side of a card, a `Stat` or a `Callout`
-([utility classes](components.md#utility-classes)). A raised element is lifted, a shadow under it,
+A surface is what content sits on: a card (a `StatCard` too), a `Callout`, a table, or any block
+`.elevated` makes one. Each is raised above the slide by default, and `.rule`, `.rule-start`,
+`.rule-end`, `.rule-top` and `.rule-bottom` draw a bar along one of its sides (start is the left,
+end the right; on anything that is no surface, a `Stat` included, a rule draws nothing)
+([modifiers](components.md#utility-classes)). A raised element is lifted, a shadow under it,
 and nothing else: it keeps the colour and the corners it has without it (`.elevated` adds no
 edge and rounds nothing), and it is drawn the same on any slide, a `section` or an `overlay`
-included (its fill, translucent, a tint of what is under it). A rule is
-drawn inside the element's box, its rounded corners kept; its colour is `--ar-rule-color` where
-it is set (the theme, the project's `:root`, a slide, a block around it, the element's `style`),
-else a card's accent, a `Callout`'s type colour, the accent; a Stat's own
-`--ar-stat-rule-color` wins over it.
+included (its fill, translucent, a tint of what is under it). Its shadow is its surface's own
+token, else `--ar-elevation`; a table inside another surface (a card, a `Callout`, an
+`.elevated` block, another table) lies flat unless `.elevated` is on it. A rule is drawn inside the element's
+box, its rounded corners kept; its colour is its surface's own token, else `--ar-rule-color`,
+wherever either is set (the theme, the project's `:root`, a slide, a block around it, the
+element's `style`), else a card's accent, a `Callout`'s type colour, the accent on a table or an
+`.elevated` block.
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-elevation` | `on` | `off` lays flat what is raised inside where it is set (a theme, the project's `:root`, a slide, a block around it, the element's own `style`): no shadow; a pinned badge lies flat too, and a `Snippet`'s window has no shadow. Read on the element's parent and in its own `style` attribute (`.card(style="--ar-elevation: off")`): a rule that sets it on a card by its class lays flat what is in the card, not the card |
-| `--ar-elevated-shadow` | a hairline shadow and a soft one under it | its `box-shadow`; keep its blur not much more than the spread it is pulled in by, so it falls under the element and a box that clips its sides (a column, a side of `split`) cuts none of it |
+| `--ar-elevation` | a hairline shadow and a soft one under it | the system's elevation, a CSS `box-shadow`: what a card, a `Callout`, a table and `.elevated` are raised with, unless their own token says; keep its blur not much more than the spread it is pulled in by, so it falls under the element and a box that clips its sides (a column, a side of `split`) cuts none of it. `none` lays flat what is raised where it is set (a theme, the project's `:root`, a slide, a block around it, the element itself); what is no surface keeps its own shadow (a pinned badge, `--ar-badge-pin-shadow`; a `Snippet`'s window, `--ar-code-shadow`) |
+| `--ar-card-elevation` | unset: `--ar-elevation` | a card's shadow (a `StatCard`'s too), a CSS `box-shadow` (`none`: flat); where set, it wins over `--ar-elevation`, wherever that one is set: a theme that sets it keeps its cards raised in a block set `--ar-elevation: none` (set this one there) |
+| `--ar-callout-elevation` | unset: `--ar-elevation` | a `Callout`'s shadow, the same way |
+| `--ar-table-elevation` | unset: `--ar-elevation` | a table's shadow, the same way; inside another surface a table lies flat whatever it says |
 | `--ar-rule-width` | `.22em` | a rule's thickness, of the element's text |
 | `--ar-rule-look` | `band` | how a rule is drawn: `band`, the whole side, its ends cut by the rounded corners; `capsule`, a rounded bar inset from the corners; `short`, a short rounded bar at the side's start |
-| `--ar-rule-side` | `left` | the side of a `.rule` that names none: `top`, `right`, `bottom` or `left` (a `rule-*` class on it wins); read on the element, so a theme, a slide or the element's `style` sets it (a `Stat`'s too: its rule and the room beside it) |
-| `--ar-rule-color` | unset: the element's own colour | a rule's colour, set anywhere (a theme, the project's `:root`, a slide, a block around it, the element's `style`): over a card's accent and a `Callout`'s type colour; unset, those, and `--ar-accent` on another block. A Stat's `--ar-stat-rule-color`, where set, wins |
+| `--ar-rule-side` | `start` | the side of a `.rule` that names none: `start` (the left), `end` (the right), `top` or `bottom` (a `rule-*` class on it wins); read on the element, so a theme, a slide or the element's `style` sets it |
+| `--ar-rule-color` | unset: the surface's own colour | a rule's colour, set anywhere (a theme, the project's `:root`, a slide, a block around it, the element's `style`): over a card's accent, a `Callout`'s type colour and the accent on a table or an `.elevated` block. A surface's own token, where set, wins |
+| `--ar-card-rule-color` | unset | a rule's colour on a card or a `StatCard`, over `--ar-rule-color` |
+| `--ar-callout-rule-color` | unset | a rule's colour on a `Callout`, over `--ar-rule-color` |
+| `--ar-table-rule-color` | unset | a rule's colour on a table, over `--ar-rule-color` |
 
 `--ar-rule-look` and `--ar-rule-side` are read with a container style query; a browser without
 them draws a band, and a plain `.rule` on the left.
@@ -494,16 +508,16 @@ fills and edges are tints of the text colour (`currentColor`) or of a tone ([Pal
 translucent, so they read on any background, a section's or a picture's too. They are drawn the
 same on every slide, a `section` included: an accent card or badge on a section whose background
 is the accent is the deck's call (another tone, or a `bg` of the slide's own). A card's shadow is
-`--ar-elevated-shadow`.
+`--ar-card-elevation`, else `--ar-elevation` ([Elevation and rules](#elevation-and-rules)).
 
 | Token | Default | Meaning |
 |---|---|---|
 | `--ar-card-pad` | `.9em` | a card's padding, one length: at its top and bottom; its sides .1em more (one length, so that what is inside the card takes the corners left inside it) |
 | `--ar-card-radius` | `--ar-radius-lg`, the large step | its corners (inside another card, never more than the corners left inside it) |
-| `--ar-card-bg` | the text colour at 6 % over transparent | a flat card's fill (a card with no variant, `.card.flat`) |
-| `--ar-card-border` | `2px solid` the text colour at 22 % | an outlined card's edge, a CSS `border`; every card keeps its room, unseen on a flat one, so that the content of every card sits alike |
+| `--ar-card-bg` | the text colour at 6 % over transparent | a card's fill (a card with no variant) |
+| `--ar-card-border` | `2px solid` the text colour at 22 % | an outlined card's edge, a CSS `border`; every card keeps its room, unseen on a filled one, so that the content of every card sits alike |
 | `--ar-card-accent` | `--ar-accent` | a card's accent: the `Icon` first in it, an accent card's heading, its rule, and the two below |
-| `--ar-card-accent-bg` | `--ar-accent-tint`; where `--ar-card-accent` is set, that colour at 12 % | an accent card's fill (a flat one: an outlined one has none) |
+| `--ar-card-accent-bg` | `--ar-accent-tint`; where `--ar-card-accent` is set, that colour at 12 % | an accent card's fill (a filled one: an outlined one has none) |
 | `--ar-card-accent-border` | `2px solid` `--ar-card-accent` | an accent card's edge, a CSS `border` |
 | `--ar-badge-size` | `--ar-label-size` (`.72em`) | a badge's text, of the text around it (of a heading's in a heading) |
 | `--ar-badge-weight` | `--ar-label-weight` (`700`) | its weight ([Labels](#labels)) |
@@ -515,7 +529,7 @@ is the accent is the deck's call (another tone, or a `bg` of the slide's own). A
 | `--ar-badge-pin-x` | `.5` | a pinned badge (`.badge.pin`, first in a card) across the card's edge, a fraction: `0` at the start of the card's content, `.5` in the middle, `1` at its end |
 | `--ar-badge-pin-y` | `0` | and down: `0` on the card's top edge, `1` on its bottom one; between them inside the card, past them outside it |
 | `--ar-badge-pin-dx` / `--ar-badge-pin-dy` | `0em` | a nudge across and down, a length (in `em`, of the badge) |
-| `--ar-badge-pin-shadow` | a hairline shadow and a soft one under it | its lift above the card, a CSS `box-shadow` (`none`: flat; `--ar-elevation: off` lays it flat too) |
+| `--ar-badge-pin-shadow` | a hairline shadow and a soft one under it | its lift above the card, a CSS `box-shadow` (`none`: flat; its own: `--ar-elevation` leaves it) |
 
 A badge's tones are the palette's six ([Palette](#palette)): its words in the tone, on the tone's
 tint; a solid one on the tone, its words in the tone's on-colour (`--ar-<tone>-on-color`: the
@@ -559,7 +573,6 @@ is ignored, and the delta keeps the label's size). It is drawn the same on every
 | `--ar-stat-bad` | `--ar-danger-color` | a change for the worse, mixed the same way |
 | `--ar-stat-neutral` | `--ar-neutral-color` (`--ar-muted`) | a change that is neither: flat, no trend, `good="none"` |
 | `--ar-stat-card-pad` | `.75em` | [`StatCard`](components.md#statcard)'s padding, its card's `--ar-card-pad`: at its top and bottom, its sides .1em more; narrower than a card's, so that a figure in a third of the row fits. Its fill, edge, corners and lift are the card's ([Cards and badges](#cards-and-badges)) |
-| `--ar-stat-rule-color` | `--ar-rule-color`, else `--ar-accent` | a rule's colour on it (`.rule`, `.rule-top`: [Elevation and rules](#elevation-and-rules)) |
 
 `--ar-stat-delta-place` is read with a container style query, as `--ar-rule-side` is: on the
 Stat's own parts, from the Stat, so it may be set on the Stat itself, or anywhere around it.
@@ -602,15 +615,16 @@ whose `--ar-accent-fg` is faint on its accent sets the first.
 
 [`Callout`](components.md#callout)'s look, in any slide. Set them in a theme, at the project's
 `:root`, on one slide or on one Callout, in its `style` (`Callout(style="--ar-callout-pad: .4em")`).
-A type's colour is its icon, its title and a rule on it; its text keeps the text colour. Its fill
+A type's colour is its icon, its title and a rule on it (`--ar-callout-rule-color` or
+`--ar-rule-color`, where set, win there); its text keeps the text colour. Its fill
 is its tone's tint, or, where its colour is set (`--ar-callout-<type>-color`), that colour at
 12 %: a tip given a brand's purple is on a purple tint (`--ar-callout-tint`, set, wins over
 both). The five types are GitHub's alerts, and their colours the palette's tones
 ([Palette](#palette)): `note` the info tone, `tip` success, `important` the accent, `warning`
 warning, `caution` danger. Its sizes are in `em`, of its text, so `Slide.fit`, the scales and a
 `.text-*` class on it size it whole; a length in px stays as given. It is raised as a card is
-([Elevation and rules](#elevation-and-rules)): `--ar-elevation: off` around it, or in its `style`,
-lays it flat. It is drawn the same on every slide, a `section` included, its tint translucent,
+([Elevation and rules](#elevation-and-rules)): `--ar-callout-elevation`, else `--ar-elevation`;
+`none` on it or around it lays it flat. It is drawn the same on every slide, a `section` included, its tint translucent,
 a tint of what is under it: change its colours for `.layout-section`, as `--ar-title-color`,
 where they should read on a section's background.
 

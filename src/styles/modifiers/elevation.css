@@ -1,0 +1,59 @@
+/* The elevation modifier: a shadow under a surface (elevated). One of the modifiers
+   (styles/modifiers/, one file each: rule, elevation, highlight, kicker), documented and checked
+   as the utility classes are (utilities.css's header; the library build checks this file with
+   them, vite.config.js). Imported after utilities.css and the components (src/plugin.ts), so
+   that .elevated wins over a table's own elevation, at the same zero specificity. */
+
+/**
+ * Elevation: a shadow under a surface, raising it above the slide.
+ * A surface is what content sits on: a card (a `StatCard` too: it is a card), a `Callout`, a
+ * table, or any block `elevated` makes one. Elevation is a shadow a surface may have, nothing
+ * else: the element keeps its colour, its edge and its corners (`elevated` adds no fill, no edge,
+ * no corners). Each surface is raised by default, by its own token, which is the system's
+ * elevation, `--ar-elevation`, unless set: `--ar-card-elevation`, `--ar-callout-elevation`,
+ * `--ar-table-elevation`. `none` lays it flat: `--ar-elevation: none` on the element itself (its
+ * `style`) or on any block around it (a theme, the project's `:root`, a slide, a row of cards)
+ * lays flat the surfaces there; a surface's own token, one kind of surface
+ * (`--ar-table-elevation: none`). A surface's own token wins over the system's
+ * wherever that one is set: a theme that sets `--ar-card-elevation` keeps its cards raised in a
+ * block set `--ar-elevation: none` (set the card's token there instead). A table inside another
+ * surface (a card, a `Callout`, an `elevated` block, another table) lies flat: a shadow inside a
+ * shadow is noise.
+ * `elevated` raises an element with `--ar-elevation`, whatever its surface's own token says (a
+ * table in a card, a card a theme lays flat), and makes any other block a surface (a rule draws
+ * on it: Rules); a list item, a table's cell, a kicker or a badge it raises, and no more (no block:
+ * its marks are its own, and a rule draws nothing there). A `Stat` has no box to raise
+ * (`elevated` on it warns in development, and raises nothing): `StatCard` is the card. What is no
+ * surface keeps its own shadow, which `--ar-elevation` leaves: a `Snippet`'s window
+ * (`--ar-code-shadow`), a pinned badge (`--ar-badge-pin-shadow`).
+ * @example
+ * .cols-2
+ *   .card
+ *     h3 Starter
+ *     p One deck, a PDF
+ *   figure.elevated
+ *     Img(file="dashboard.png")
+ * @example
+ * .cols-3(style="--ar-elevation: none")
+ *   .card
+ *     h3 Flat on the slide
+ * @example
+ * .card(style="--ar-elevation: none")
+ *   h3 Flat, this one alone
+ * @class elevated  on a block (a `div`, a figure, a table in a card): a surface, raised, a shadow
+ *                  under it (`--ar-elevation`), its look, its edge, its corners and its colour as
+ *                  without it. A card, a StatCard, a Callout and a table are surfaces, raised
+ *                  without it (on them it raises with `--ar-elevation` what their own token lays
+ *                  flat); a Stat is not (it has no box)
+ */
+/* Each surface draws its own shadow, from its own token (a card: utilities.css, Cards; a Callout:
+   Callout.vue; a table: utilities.css, Tables): --_ar-<surface>-elevation, resolved on every
+   element (tokens.css) from --ar-<surface>-elevation, else --ar-elevation, so that one set in its
+   style or inherited from around it counts. No style query: the value is the shadow. .elevated
+   sets an element's shadow to the system's elevation, --ar-elevation, read the same way (none:
+   flat). Of no specificity: any rule of the deck's for it wins; later than a table's own (a
+   table inside a surface is flat: .elevated raises it). A card's and a Callout's shadow is their
+   look (!important): .elevated on them is as specific, one class more. Not on a Stat, which
+   draws no box, nor on a Snippet, whose window has its own shadow */
+:where(.ar-slide .elevated:not(.ar-stat, .ar-snippet)) { box-shadow: var(--ar-elevation); }
+.ar-slide :is(.card, .ar-callout).elevated { box-shadow: var(--ar-elevation) !important; }

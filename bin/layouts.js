@@ -6,8 +6,9 @@
 //   arao layouts --json     for a program (an agent): { version, layouts: [...],
 //                           classGroups: [{ ..., classes: [...] }] }
 // Run by bin/arao.js: its options are what follows the command.
-// The classes are the library's, as its stylesheet documents them (src/styles/utilities.css, in
-// the package; read by vite/class-docs.js): a project adds none.
+// The classes are the library's, as its stylesheets document them (src/styles/utilities.css and
+// each modifier's file in src/styles/modifiers/, in the package; read by vite/class-docs.js): a
+// project adds none.
 // The layouts are the project's Vite config's arao() plugin's (project.js: the same options, its
 // layouts folder among them, as arao export and the app's build see): default (a Slide without a
 // layout), the library's (but those a project file replaces), then every file of the project's
@@ -21,8 +22,9 @@
 // prints as it loads goes to stderr (project.js), so the JSON is all there is on stdout.
 import { readFileSync } from 'node:fs'
 import { isAbsolute, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { describeClasses } from '../vite/class-docs.js'
+import { describeSheets, readClassSheets } from '../vite/class-docs.js'
 import { paramText, wrap } from '../vite/layout-docs.js'
 import { projectPlugin } from './project.js'
 
@@ -43,12 +45,12 @@ What each layout says of itself is the /** … */ doc block its CSS file starts 
 what it is for, more lines if need be, then @example (a slide of it, in Pug), @zone <name>
 <description> per named template it places and @param <thing> <description> per token it reads
 (@param <thing> {a|b|0..1} <description> for one that takes only those words, or numbers).
-After the layouts: the utility classes, the library's classes a deck writes on an element of a
-slide (p.muted, .cols), by group, as their stylesheet says them.`
+After the layouts: the utility classes and the modifiers, the library's classes a deck writes on
+an element of a slide (p.muted, .cols, .card.rule-top), by group, as their stylesheets say them.`
 
-// the utility classes, by group: the stylesheet of the araojs that prints them, in its package
-const UTILITIES = new URL('../src/styles/utilities.css', import.meta.url)
-const classGroups = describeClasses(readFileSync(UTILITIES, 'utf8')).groups
+// the utility classes and the modifiers, by group: the stylesheets of the araojs that prints them,
+// in its package
+const classGroups = describeSheets(readClassSheets(fileURLToPath(new URL('../src/styles/', import.meta.url)))).groups
 
 const root = process.cwd()
 /** @type {{ json: boolean, help: boolean }} */
@@ -149,7 +151,9 @@ for (const l of layouts) {
 // the utility classes, a block per group
 console.log(['', '', ...wrap('Utility classes: the classes a deck writes on an element of a slide (p.muted, .cols.grow), '
   + "which read the theme's tokens. They arrange and mark what is inside a block "
-  + "(the body, a side of split, a block of grid, a zone); the slide's structure is its layout's.", WIDTH)].join('\n'))
+  + "(the body, a side of split, a block of grid, a zone); the slide's structure is its layout's. "
+  + 'Then the modifiers, visual extras written on a surface or any element (a rule, elevation, '
+  + 'highlight, the kicker).', WIDTH)].join('\n'))
 for (const g of classGroups) {
   const out = ['', `${g.name}: ${g.summary}`]
   if (g.description) out.push(block(g.description, '  '))

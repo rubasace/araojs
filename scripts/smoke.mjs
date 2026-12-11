@@ -519,8 +519,9 @@ const OVERFLOW_TITLE = 'Too long from step 2'
 // one (and one marked as meant, data-ar-wrap-ok: not said); its second, cards stretched side by
 // side, one 22px shorter (its own margin); its third, a line 2px short of its box (a box as wide as
 // its text and an empty span padded 2px after it, which the lint does not count: tight, in any
-// font, and no overflow); its fourth, all of that again, on a
-// slide marked data-ar-wrap-ok: nothing said
+// font, and no overflow); its fourth, a rule on what is no surface (a kicker and a pro, whose
+// ::before is a mark of their own, which the lint does not take for the rule), and one on a card,
+// which draws it; its fifth, all of that again, on a slide marked data-ar-wrap-ok: nothing said
 const LINT_TITLE = 'A title long enough to go on and on, line after line, well past the two lines a slide title is allowed by default here, in any theme, whatever the size its headings are drawn at, and then some more words again'
 const LINTING = ['Linting.vue', `<template lang="pug">
 Deck
@@ -539,6 +540,13 @@ Deck
     h2 Tight
     div(style="width: max-content")
       p a tight line#[span(style="padding-right: 2px")]
+  Slide
+    h2 Rules
+    p.kicker.rule-top Part 2
+    ul.pros
+      li.rule Faster builds
+    .card.rule-start
+      p A card draws it
   Slide(data-ar-wrap-ok)
     h2 ${LINT_TITLE}
     p
@@ -548,13 +556,15 @@ Deck
       div(style="background: currentColor; opacity: .2; margin-bottom: 22px") two
     div(style="width: max-content")
       p a tight line#[span(style="padding-right: 2px")]
+    p.kicker.rule-top Part 2
 </template>
 `]
-// what the lint says of each of LINTING's first three slides (the dev warning's and the export's words)
+// what the lint says of each of LINTING's first four slides (the dev warning's and the export's words)
 const LINT_SAID = [
   /the title wraps onto \d+ lines \(2 allowed: a title; data-ar-title-lines changes it\); a span in the body wraps onto \d+ lines \(1 allowed: data-ar-nowrap\)/,
   /a div\.cols-3 in the body stretches its children to one height, but child 2 \(div\) ends 22px above the row's bottom: their boxes do not line up/,
   /a p in the body fills its line to within 2\.0px of its box: another font or engine may wrap it \(fragile\)/,
+  /a p\.kicker in the body has rule-top, a rule, which is drawn on a surface only \([^)]*\): here nothing is drawn \([^)]*\); a li\.rule in the body has rule, a rule, which is drawn on a surface only \([^)]*\): here nothing is drawn \([^)]*\)/,
 ]
 const LINT_FIX = / Fix the slide \(shorter text, more room, a smaller size\), or, if it is meant, mark it data-ar-wrap-ok\./
 
@@ -3119,14 +3129,14 @@ Deck
       await page.goto(new URL('linting#/1/1', base).href)
       await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
       await pause(1500)
-      for (const hash of ['#/2/1', '#/3/1', '#/4/1', '#/1/1']) {
+      for (const hash of ['#/2/1', '#/3/1', '#/4/1', '#/5/1', '#/1/1']) {
         await page.evaluate((h) => { location.hash = h }, hash)
         await pause(1500)
       }
-      const want = [`slide 1 "${LINT_TITLE}"`, 'slide 2 "Cards"', 'slide 3 "Tight"']
+      const want = [`slide 1 "${LINT_TITLE}"`, 'slide 2 "Cards"', 'slide 3 "Tight"', 'slide 4 "Rules"']
         .map((where, i) => new RegExp(`^\\[arao\\] layout: deck "Linting", ${where}: ${LINT_SAID[i].source}\\.${LINT_FIX.source}$`))
-      if (warned.length !== 3 || want.some((re, i) => !re.test(warned[i]))) complaints.push(`not one layout warning for each of slides 1-3 (${want.join(', ')}), and none for slide 4 or again, but ${warned.length}: ${warned.join(' | ') || 'none'}`)
-      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one layout warning per slide (a title and a nowrap, a row, a tight line), none for what is marked as meant, none again'}`)
+      if (warned.length !== 4 || want.some((re, i) => !re.test(warned[i]))) complaints.push(`not one layout warning for each of slides 1-4 (${want.join(', ')}), and none for slide 5 or again, but ${warned.length}: ${warned.join(' | ') || 'none'}`)
+      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one layout warning per slide (a title and a nowrap, a row, a tight line, a rule on no surface), none for what is marked as meant, none again'}`)
     } finally {
       await page.context().close()
     }
@@ -3398,15 +3408,15 @@ Deck
     // (that one is about overflow); --strict-layout makes it 1
     { name: 'layout', args: ['--strict'],
       files: { [LINTING[0]]: LINTING[1] },
-      code: 0, pdfs: { 'linting.pdf': 4 },
-      errs: [/^3 slides have layout warnings \(a warning: --strict-layout makes it an error\):$/m,
+      code: 0, pdfs: { 'linting.pdf': 5 },
+      errs: [/^4 slides have layout warnings \(a warning: --strict-layout makes it an error\):$/m,
         ...LINT_SAID.map((re, i) => new RegExp(`^  Linting, slide ${i + 1} .*: ${re.source}$`, 'm')),
         new RegExp(`^ ${LINT_FIX.source}$`, 'm')],
-      notErrs: [/slide 4/, /do not fit/] },
+      notErrs: [/slide 5/, /do not fit/] },
     { name: 'strict-layout', args: ['--strict-layout'],
       files: { [LINTING[0]]: LINTING[1] },
-      code: 1, pdfs: { 'linting.pdf': 4 },
-      errs: [/^3 slides have layout warnings \(--strict-layout: exit 1\):$/m] },
+      code: 1, pdfs: { 'linting.pdf': 5 },
+      errs: [/^4 slides have layout warnings \(--strict-layout: exit 1\):$/m] },
   ]
   try {
     for (const c of cases) {

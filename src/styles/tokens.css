@@ -137,12 +137,20 @@
   /* --ar-title-size, --ar-title-color, --ar-title-gap: below (their defaults are other tokens) */
   --ar-subtitle-gap: .2em;           /* above the subtitle, under the title (em: its own size) */
   /* --ar-subtitle-size, --ar-subtitle-color: below */
-  /* the kicker, a line above the title (.kicker: utilities.css; in the header: Slide.vue) */
+  /* the kicker, a line above the title (.kicker: modifiers/kicker.css; in the header: Slide.vue) */
   --ar-kicker-gap: .5em;             /* under it, above the title (em: its own size) */
-  --ar-kicker-line-width: 1.6em;     /* .line's rule: its length (em: the kicker's size) */
-  --ar-kicker-line-color: currentColor; /* .line's rule: its text's colour */
+  --ar-kicker-look: line;            /* the look of a kicker that names none: line (a short rule
+                                        before its words), pill (its words on a soft pill) or plain
+                                        (its words alone); read on its parent: set by a theme, the
+                                        project's :root, a slide or a block around it (on one
+                                        kicker, its class: kicker-line, kicker-pill, kicker-plain) */
+  --ar-kicker-line-width: 1.6em;     /* the line's rule: its length (em: the kicker's size) */
+  --ar-kicker-line-color: currentColor; /* the line's rule: its text's colour */
+  --ar-kicker-pill-pad: .4em .7em;   /* the pill's padding around its words, from the top of their
+                                        capitals to their baseline, as a badge's (em: of its text) */
   /* --ar-kicker-size, --ar-kicker-case, --ar-kicker-tracking, --ar-kicker-weight: below (the
-     label's); --ar-kicker-color: below (the accent) */
+     label's); --ar-kicker-color: below (the accent); --ar-kicker-pill-tint,
+     --ar-kicker-pill-radius: below */
   --ar-footer-height: 88px;
   --ar-footer-size: 24px;
   --ar-footer-align: space-between;
@@ -225,7 +233,7 @@
   --ar-stat-card-pad: .75em;         /* StatCard's padding (its card's --ar-card-pad), narrower
                                         than a card's: a figure in a third of the row fits (em: of
                                         its text) */
-  /* --ar-stat-good, --ar-stat-bad, --ar-stat-neutral, --ar-stat-rule-color: below */
+  /* --ar-stat-good, --ar-stat-bad, --ar-stat-neutral: below */
 
   /* ---- callouts (Callout.vue): a boxed note, one tone per type ---- */
   --ar-callout-pad: .55em;           /* its padding, a length: at its top and bottom; at its sides
@@ -237,26 +245,30 @@
      --ar-callout-warning-color, --ar-callout-caution-color, --ar-callout-tint,
      --ar-callout-radius: below */
 
-  /* ---- elevation and rules (utilities.css: .card, a Callout, .elevated; .rule, .rule-top, .rule-right,
-     .rule-bottom, .rule-left) ---- */
-  --ar-elevation: on;                /* off: a card, a Callout, .elevated and a Snippet's window
-                                        raise nothing where it is set (a theme, the project's
-                                        :root, a slide, a block around it, the element's own
-                                        style; read on the element's parent and in its style
-                                        attribute, so a rule that sets it on the element itself
-                                        reaches only what is inside it): no shadow */
-  --ar-elevated-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 16px 22px -16px rgba(0, 0, 0, .4);
-                                     /* .elevated's shadow: below it, hardly to its sides (a blur
-                                        little more than the spread it is pulled in by), so that a
-                                        box around it that clips its sides (a column, a side of
-                                        split) cuts nothing that shows */
+  /* ---- surfaces: elevation and rules (styles/modifiers/: elevation.css, rule.css). A surface is
+     what content sits on: a card (a StatCard too), a Callout, a table, or a block .elevated makes
+     one. Elevation is a shadow a surface may have; a rule, a bar along one of its sides ---- */
+  --ar-elevation: 0 1px 2px rgba(0, 0, 0, .1), 0 16px 22px -16px rgba(0, 0, 0, .4);
+                                     /* the system's elevation, a CSS box-shadow (none: flat): what
+                                        a card, a Callout, a table and .elevated are raised with,
+                                        unless their own token says (--ar-card-elevation,
+                                        --ar-callout-elevation, --ar-table-elevation: not declared,
+                                        each this one where unset). Below it, hardly to its sides
+                                        (a blur little more than the spread it is pulled in by), so
+                                        that a box around it that clips its sides (a column, a side
+                                        of split) cuts nothing that shows. Set on an element (its
+                                        style) or any block around it: none lays flat the surfaces
+                                        there; a Snippet's window and a pinned badge keep their own
+                                        shadows (--ar-code-shadow, --ar-badge-pin-shadow) */
   --ar-rule-width: .22em;            /* a rule's thickness (em: of the text of what it is on) */
   --ar-rule-look: band;              /* how a rule is drawn: band, the whole side, its ends cut by
                                         the rounded corners; capsule, a rounded bar inset from the
                                         corners; short, a short rounded bar at the side's start */
-  --ar-rule-side: left;              /* the side of a .rule that names none: top | right | bottom |
-                                        left (a rule-top, rule-right… class names its own) */
-  /* --ar-rule-color: below */
+  --ar-rule-side: start;             /* the side of a .rule that names none: start | end | top |
+                                        bottom (a rule-start, rule-top… class names its own; start
+                                        is the left, end the right) */
+  /* --ar-rule-color, and each surface's own, --ar-card-rule-color, --ar-callout-rule-color,
+     --ar-table-rule-color: not declared, read where the rule is drawn (modifiers/rule.css) */
 
   /* ---- addons ---- */
   --ar-progress-height: 8px;         /* ProgressBar */
@@ -270,8 +282,8 @@
                                         inside takes the corners left inside it (--_ar-radius-in,
                                         below) */
   --ar-card-bg: color-mix(in srgb, currentColor 6%, transparent);
-                                     /* a card's fill (.card, .card.flat): its text colour, faint,
-                                        so it reads on any background, a section's too */
+                                     /* a card's fill (a .card with no variant): its text colour,
+                                        faint, so it reads on any background, a section's too */
   --ar-card-border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
                                      /* .card.outlined's edge, a CSS border */
   /* --ar-card-radius, --ar-card-accent, --ar-card-accent-bg, --ar-card-accent-border: below */
@@ -291,7 +303,7 @@
   --ar-badge-pin-dy: 0em;
   --ar-badge-pin-shadow: 0 1px 2px rgba(0, 0, 0, .14), 0 4px 10px -4px rgba(0, 0, 0, .35);
                                      /* its lift above the card, a CSS box-shadow (none: flat;
-                                        --ar-elevation: off lays it flat too) */
+                                        its own: --ar-elevation leaves it) */
 
   /* ---- the deck's own interface, outside the canvas, in window px ---- */
   --ar-ui-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -403,7 +415,7 @@
      --ar-title-size, --ar-title-color, --ar-title-gap: the slide's title (Slide.vue), whatever its
        tag; the gap, under the header, counts in the title's size
      --ar-subtitle-size, --ar-subtitle-color: its subtitle
-     --ar-highlight: the marker behind .highlight text (utilities.css), a CSS background
+     --ar-highlight: the marker behind .highlight text (modifiers/highlight.css), a CSS background
      --ar-table-*: a table's (Slide.vue, and its classes in utilities.css):
        head-color    the header cells' text: the label's colour (--ar-label-color)
        head-size, head-case, head-tracking, head-weight   their size, text-transform,
@@ -413,9 +425,9 @@
        stripe        the band of every other body row: the text colour at 5 %
        radius        its corners: the large radius step (never more than a line of its text:
                      utilities.css, Tables)
-       highlight     a highlighted row, column or cell (.highlight, table.highlight-<n>): the
-                     accent at 13 %
-       highlight-color   a highlighted column's header: --ar-accent
+       highlight     a highlighted row, column or cell (.highlight: modifiers/highlight.css):
+                     the accent at 13 %
+       highlight-color   a highlighted column's header cells: --ar-accent
        yes, no, partial   the marks of td.yes (the success tone), td.no (danger), td.partial
                      (warning) */
 :where(*) {
@@ -480,12 +492,10 @@
   /* a code window's corners (Snippet.vue): the large step */
   --_ar-code-radius: var(--ar-code-radius, var(--_ar-radius-lg));
   /* a Stat's (Stat.vue): a change for the better, the success tone; for the worse, danger; one
-     that is neither (flat, no trend, good="none"), neutral; its rule, --ar-stat-rule-color,
-     else --ar-rule-color, else --ar-accent */
+     that is neither (flat, no trend, good="none"), neutral */
   --_ar-stat-good: var(--ar-stat-good, var(--ar-success-color));
   --_ar-stat-bad: var(--ar-stat-bad, var(--ar-danger-color));
   --_ar-stat-neutral: var(--ar-stat-neutral, var(--_ar-neutral-color));
-  --_ar-stat-rule-color: var(--ar-stat-rule-color, var(--ar-rule-color, var(--ar-accent)));
   /* a Callout's (Callout.vue), its type's tone: a note's colour, info; a tip's, success; an
      important one's, the accent; a warning's, warning; a caution's, danger; its fill, its tone's
      tint (--ar-callout-tint, set, for every type: Callout.vue); its corners, the middle step */
@@ -500,26 +510,36 @@
      Stat's good and bad, a table's yes and no, are the same pair) */
   --_ar-pros-color: var(--ar-pros-color, var(--ar-success-color));
   --_ar-cons-color: var(--ar-cons-color, var(--ar-danger-color));
-  /* rules (utilities.css):
-       --ar-rule-color        a rule's colour, wherever it is set (the theme, the project's
-                              :root, a slide, a block around it, the element itself): unset, a
-                              plain block's rule is in --ar-accent, a card's in its accent, a
-                              Callout's in its type's colour; a Stat's own token,
-                              --ar-stat-rule-color, wins over it */
+  /* rules (modifiers/rule.css): a rule's colour, wherever it is set (the theme, the project's
+     :root, a slide, a block around it, the element itself): its surface's own token first
+     (--ar-card-rule-color, --ar-callout-rule-color, --ar-table-rule-color), then
+     --ar-rule-color, then its surface's default: a card's accent, a Callout's type's colour, the
+     accent on a table or an .elevated block. Each surface declares its own on itself (Cards:
+     utilities.css; Callout.vue; a table's row groups: modifiers/rule.css), over this one, which
+     is an .elevated block's */
   --_ar-rule-color: var(--ar-rule-color, var(--ar-accent));
+  /* elevation (modifiers/elevation.css): each surface's shadow, its own token, else the system's
+     --ar-elevation, wherever either is set (none: flat), read by its box-shadow (Cards and Tables:
+     utilities.css; Callout.vue) */
+  --_ar-card-elevation: var(--ar-card-elevation, var(--ar-elevation));
+  --_ar-callout-elevation: var(--ar-callout-elevation, var(--ar-elevation));
+  --_ar-table-elevation: var(--ar-table-elevation, var(--ar-elevation));
   --_ar-title-size: var(--ar-title-size, calc(var(--ar-title) * .6));
   --_ar-title-color: var(--ar-title-color, var(--ar-accent));
   --_ar-title-gap: var(--ar-title-gap, calc(var(--_ar-title-size) * .6));
   --_ar-subtitle-size: var(--ar-subtitle-size, calc(var(--ar-title) * .45));
   --_ar-subtitle-color: var(--ar-subtitle-color, var(--ar-muted));
-  /* the kicker (utilities.css): a label, its size, case, tracking and weight the label's, its
-     colour the accent (in the header of a section and of an overlay, the slide's text colour, as
-     the title's: their layouts) */
+  /* the kicker (modifiers/kicker.css): a label, its size, case, tracking and weight the label's,
+     its colour the accent (in the header of a section and of an overlay, the slide's text colour,
+     as the title's: their layouts); its pill (the pill look) its colour's tint, its colour at
+     12 % (as the palette's tints), and round, the pill step */
   --_ar-kicker-size: var(--ar-kicker-size, var(--ar-label-size));
   --_ar-kicker-case: var(--ar-kicker-case, var(--ar-label-case));
   --_ar-kicker-tracking: var(--ar-kicker-tracking, var(--ar-label-tracking));
   --_ar-kicker-weight: var(--ar-kicker-weight, var(--ar-label-weight));
   --_ar-kicker-color: var(--ar-kicker-color, var(--ar-accent));
+  --_ar-kicker-pill-tint: var(--ar-kicker-pill-tint, color-mix(in srgb, currentColor 12%, transparent));
+  --_ar-kicker-pill-radius: var(--ar-kicker-pill-radius, var(--ar-radius-pill));
   --_ar-highlight: var(--ar-highlight, color-mix(in srgb, var(--ar-accent) 25%, transparent));
   /* cards and badges (utilities.css):
        --ar-card-radius         a card's corners: the large step

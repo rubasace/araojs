@@ -126,7 +126,7 @@ export interface LibraryLayouts {
    * heights and the theme's font: a CSS string, its quotes inside the attribute's (`marker="'vs'"`;
    * `marker="vs"` is no string, draws nothing, and warns in development), short (two or three
    * letters, on one line: it never wraps); `'→'` draws an arrow, for a before and an after, on every pair with three. An
-   * option that is itself a rule (`.card.rule-left`, `StatCard.rule-top`) has no marker before it:
+   * option that is itself a rule (`.card.rule-start`, `StatCard.rule-top`) has no marker before it:
    * the rule takes its place (a `div` around the card has both).
    * Options that are `Stat`s or `StatCard`s (or hold one alone) share their rows: their figures on
    * one line, their labels on the next, then their deltas and captions, so that a line one has and
@@ -197,7 +197,7 @@ export interface LibraryLayouts {
      * heights and the theme's font: a CSS string, its quotes inside the attribute's (`marker="'vs'"`;
      * `marker="vs"` is no string, draws nothing, and warns in development), short (two or three
      * letters, on one line: it never wraps); `'→'` draws an arrow, for a before and an after, on every pair with three. An
-     * option that is itself a rule (`.card.rule-left`, `StatCard.rule-top`) has no marker before it:
+     * option that is itself a rule (`.card.rule-start`, `StatCard.rule-top`) has no marker before it:
      * the rule takes its place (a `div` around the card has both).
      * Options that are `Stat`s or `StatCard`s (or hold one alone) share their rows: their figures on
      * one line, their labels on the next, then their deltas and captions, so that a line one has and
@@ -909,7 +909,7 @@ export interface LibraryLayouts {
    * @example
    * ```pug
    * Slide(layout="section")
-   *   p.kicker.line Part 1
+   *   p.kicker Part 1
    *   h1 Why a framework?
    * ```
    */
@@ -939,7 +939,7 @@ export interface LibraryLayouts {
      * @example
      * ```pug
      * Slide(layout="section")
-     *   p.kicker.line Part 1
+     *   p.kicker Part 1
      *   h1 Why a framework?
      * ```
      */

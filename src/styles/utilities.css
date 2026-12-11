@@ -2,12 +2,14 @@
    small design system that reads the theme's tokens, so a theme restyles them. They arrange and
    mark what is inside a block (the body, a side of split, a block of grid, a zone); the slide's
    structure is its layout's (layouts/), never theirs. On a Slide itself, a few place its body or
-   decide its footer (the last group).
+   decide its footer (the last group). The modifiers, visual extras a deck writes on a surface or
+   on any element (a rule, elevation, highlight, the kicker), are in styles/modifiers/, one file
+   each, documented and checked the same way.
    Each /** … *\/ comment below documents a group of them, and is what `arao layouts` prints
    (vite/class-docs.js reads it): a first line "<Group>: what they do", more lines if need be,
    @example (Pug), then @class <name> <description> per class. Every class a rule here names
-   (but the engine's own, ar-…) is documented in one, and every documented one has a rule here: the
-   library build checks it (vite.config.js).
+   (but the engine's own, ar-…) is documented in one (here or in a modifier's file), and every
+   documented one has a rule: the library build checks it (vite.config.js).
    Specificity: placement, alignment and spacing are .ar-slide .<class>, so a layout's rule for
    its own blocks wins over them (put the class on an element inside the block) and v-step.collapse
    still hides (base.css); the look (sizes, colours, the marker, upper case) is !important, as
@@ -117,17 +119,18 @@
 .ar-slide :is(.ar-body, .ar-zone, .stack) > :is(.top, .middle, .bottom, .center) { flex: 1 1 auto; min-height: 0; }
 
 /**
- * Cards: a surface for one block, padded and rounded, on a fill, an edge or a shadow.
+ * Cards: a surface for one block, padded and rounded, on a fill or an edge, raised by a shadow.
  * A `card` holds what one block says: a feature, a plan, a person, a figure. It goes where a block
  * goes: straight in columns (`cols`, `cols-3`: as tall as its row), in a `stack` or a `row`, as a
  * side of split, as a block of grid, in a zone. Its content is a column (`grow` on a child fills
  * the rest; `middle`, `bottom`, `center` on the card place it), its first heading straight in it
  * is the card's (bold, a size up from its text, in its text colour; in a `row`, the first in the
  * text beside the icon), an `Icon` first in it is in the accent (give it a `size`), or beside the
- * text in a `row`. One look, `flat` unless `outlined` says, raised above the slide by default (a
- * shadow under it, its look as it is: Elevation, below; `--ar-elevation: off` around it, or in its
- * `style`, lays it flat), and the modifiers with either: a rule (Rules, below) draws a bar on a side, `accent` marks
- * the one that stands out (the recommended plan). Every look is a `--ar-card-*` token, so a theme restyles it; its padding is in em, so `Slide.fit` and the
+ * text in a `row`. One look, a faint fill unless `outlined` says, `accent` with either marking
+ * the one that stands out (the recommended plan). It is a surface: raised above the slide by
+ * default, a shadow under it (`--ar-card-elevation`, else `--ar-elevation`; `none` on it or
+ * around it lays it flat: Elevation), and it takes the modifiers, a rule (`rule-start`, `rule-top`…:
+ * Rules), `elevated`. Every look is a `--ar-card-*` token, so a theme restyles it; its padding is in em, so `Slide.fit` and the
  * scales shrink it with the text (its edge, corners and shadow stay as the theme sets them). Its
  * corners are the theme's large step (`--ar-radius-lg`); what is rounded inside it (a card, a
  * `Callout`, a table) takes the corners left inside it, the card's less its padding, so that the two run
@@ -156,24 +159,26 @@
  *     h3 Ana Ruiz
  *     p.muted Platform lead
  * @class card      a surface for one block: padded (`--ar-card-pad`), rounded (`--ar-card-radius`),
- *                  raised (Elevation), flat unless a variant says; its content a column, its first
- *                  heading its own
- * @class flat      on a card: a faint fill of its text colour (`--ar-card-bg`), no edge: the look
- *                  of a card with no variant, kept whatever the default becomes
+ *                  on a faint fill of its text colour (`--ar-card-bg`), no edge, unless a variant
+ *                  says; raised (`--ar-card-elevation`); its content a column, its first heading
+ *                  its own
  * @class outlined  on a card: an edge (`--ar-card-border`), no fill
  * @class accent    on a card: the one that stands out: an edge in the card's accent
- *                  (`--ar-card-accent-border`, `--ar-card-accent`) and its heading in it, on a flat
- *                  card the accent's tint (`--ar-card-accent-bg`, `--ar-accent-tint`; an outlined
- *                  one stays unfilled);
+ *                  (`--ar-card-accent-border`, `--ar-card-accent`) and its heading in it, on a
+ *                  filled card the accent's tint (`--ar-card-accent-bg`, `--ar-accent-tint`; an
+ *                  outlined one stays unfilled);
  *                  its text keeps its colour
  */
 /* its box: padding, corners, fill, edge and shadow, the look (so !important: over a layout's rules
    for its own blocks, grid's padding and cards, split's divider and the room that takes on a
    right-hand side, so no side margin either), from what its variant puts in --_ar-card-fill,
-   and -edge, over the shadow it is raised with (--_ar-lift: Elevation, below): flat unless one
-   says. Every card has the outlined one's edge (or the
-   accent's), unseen on a flat one: its room kept, so that the content of every card sits alike,
-   side by side. Positioned: a rule (Rules, below) is drawn in it. Its padding is one length, at
+   and -edge; its shadow its elevation, --ar-card-elevation, else the system's --ar-elevation
+   (none: flat), read on the card, so that one set in its style or around it counts
+   (modifiers/elevation.css: .elevated over it). Every card has the outlined one's edge (or the
+   accent's), unseen on a filled one: its room kept, so that the content of every card sits alike,
+   side by side. Positioned: a rule is drawn in it (modifiers/rule.css), which reads what it sets
+   here: the rule's colour (--ar-card-rule-color, else --ar-rule-color, else its accent), its edge,
+   its corners and its padding. Its padding is one length, at
    its top and bottom, .1em more at its sides. Its corners (--_ar-card-corner) are its own
    (--_ar-card-radius, the large step), or the corners left inside the surface it is in where
    those are smaller (--_ar-radius-in: Corners inside corners, below) */
@@ -181,7 +186,7 @@
   --_ar-card-corner: min(var(--_ar-card-radius), var(--_ar-radius-in, var(--_ar-card-radius)));
   --_ar-card-fill: var(--ar-card-bg);
   --_ar-card-edge: var(--ar-card-border);
-  --_ar-rule: var(--ar-rule-color, var(--_ar-card-accent));
+  --_ar-rule-color: var(--ar-card-rule-color, var(--ar-rule-color, var(--_ar-card-accent)));
   --_ar-rule-radius: var(--_ar-card-corner);
   --_ar-rule-edge: 2px;
   --_ar-rule-from: var(--ar-card-pad); --_ar-rule-start: calc(var(--ar-card-pad) + .1em);
@@ -192,7 +197,7 @@
   border: var(--_ar-card-edge) !important;
   border-radius: var(--_ar-card-corner) !important;
   background: var(--_ar-card-fill) !important;
-  box-shadow: var(--_ar-lift, none) !important;
+  box-shadow: var(--_ar-card-elevation) !important;
 }
 /* Corners inside corners: a card gives what is inside it the corners left inside it, its corners
    less its padding (never less than half its corners, a step down, however wide its padding:
@@ -240,9 +245,8 @@
 .ar-slide .card > .ar-icon:first-child { color: var(--_ar-card-accent); }
 :where(.ar-slide .card > .ar-icon:first-child) { margin-bottom: .4em; }
 /* the looks, then accent over them (later, as specific: it wins). Raised, a card keeps its
-   look (Elevation, below: a shadow, nothing else). An accent card keeps its text's colour
-   (.accent on any other element is text in the accent), its heading in the card's accent */
-.ar-slide .card.flat { --_ar-card-fill: var(--ar-card-bg); }
+   look (a shadow, nothing else). An accent card keeps its text's colour (.accent on any other
+   element is text in the accent), its heading in the card's accent */
 .ar-slide .card.outlined { --_ar-card-fill: transparent; }
 .ar-slide .card.accent {
   --_ar-card-fill: var(--_ar-card-accent-bg); --_ar-card-edge: var(--_ar-card-accent-border);
@@ -437,210 +441,6 @@
   pointer-events: none;
 }
 /**
- * Elevation: a card, a Callout, a table or any block raised above the slide.
- * A `card` is raised by default (a `StatCard` too: it is a card), a `Callout` too, and `elevated`
- * raises a table or any other block: a shadow under it (`--ar-elevated-shadow`). It changes nothing
- * else: the element keeps the colour it has without it (a card its fill, a Callout its tint,
- * `table.elevated` its bands), its edge and its corners (`elevated` adds no edge and rounds
- * nothing), on any slide: a `section` or an `overlay` changes the colours around it, not the
- * colours of what is raised on it. A card inside a raised one is a card, raised
- * too (a Callout too); a table inside it is not, unless it says. `--ar-elevation: off` (a theme,
- * the project's `:root`, a slide, a block around it, the element's own `style`) turns it off
- * there: each element as without it, flat on the slide, and a `Snippet`'s window without its
- * shadow. Read on the element's parent, and in its own `style` attribute: a rule of a theme or a
- * deck that sets it on the element itself (by its class) lays flat only what is inside it, as CSS
- * reads no element's own token; write such a rule for a block around it. A `Stat` has no box to
- * raise (`.elevated` on it warns in development, and raises nothing): `StatCard` is the card.
- * @example
- * .cols-2
- *   .card
- *     h3 Starter
- *     p One deck, a PDF
- *   table.elevated
- *     thead
- *       tr
- *         th Plan
- *         th Price
- *     tbody
- *       tr
- *         td Starter
- *         td €9
- * @example
- * .cols-3(style="--ar-elevation: off")
- *   .card
- *     h3 Flat on the slide
- * @example
- * .card(style="--ar-elevation: off")
- *   h3 Flat, this one alone
- * @class elevated  on a table or any other block: lifted, a shadow under it
- *                  (`--ar-elevated-shadow`), its look, its edge, its corners and its colour as
- *                  without it; off where `--ar-elevation: off`. A card is lifted without it, a
- *                  StatCard and a Callout too (on them, it changes nothing); a Stat is not (it
- *                  has no box)
- */
-/* what it gives the element, which draws it (its box-shadow, --_ar-lift: the card's, Cards
-   above; the table's, Tables below; a Callout's, Callout.vue; any other block's, below): not
-   inherited, so an element inside is not raised with it. A card and a Callout are given it with
-   no class (what sits above the slide is raised by default), anything else with .elevated, but a
-   Stat, which draws no box, and a Snippet, whose window has its own shadow (:where(): the
-   selector of a class's specificity, as the others) */
-@property --_ar-lift { syntax: '*'; inherits: false; }
-.ar-slide :is(.card, .ar-callout, .elevated:where(:not(.ar-stat, .ar-snippet))) {
-  --_ar-lift: var(--ar-elevated-shadow);
-}
-/* .elevated on a block that draws no box of its own (not a card, a Callout or a table, which
-   do): its shadow, nothing else: no fill, no edge, its corners as they are. Of no specificity:
-   any rule of the deck's for it wins */
-:where(.ar-slide .elevated:not(table, .card, .ar-callout, .ar-stat, .ar-snippet)) {
-  box-shadow: var(--_ar-lift);
-}
-/* --ar-elevation: off where it is (tokens.css), read on the element's parent (a style query: the
-   token is inherited): no shadow. Later and as specific: it wins */
-@container style(--ar-elevation: off) {
-  .ar-slide :is(.card, .ar-callout, .elevated:where(:not(.ar-stat, .ar-snippet))) { --_ar-lift: initial; }
-  /* a pinned badge (Badges) lies flat on its card's edge */
-  .ar-slide .card > .badge.pin:first-child::after { box-shadow: none; }
-}
-/* the same written in the element's own style (style="--ar-elevation: off"): a style query asks
-   an element's parent, never the element, and no other CSS reads an element's own token, but
-   its style attribute is there to match (as Vue writes it, and without the space). What is
-   inside it asks it, and is flat by the rules above. More specific than those: it wins */
-.ar-slide :is(.card, .ar-callout, .elevated:where(:not(.ar-stat, .ar-snippet))):is([style*="--ar-elevation: off"], [style*="--ar-elevation:off"]) {
-  --_ar-lift: initial;
-}
-.ar-slide .card:is([style*="--ar-elevation: off"], [style*="--ar-elevation:off"]) > .badge.pin:first-child::after { box-shadow: none; }
-
-/**
- * Rules: a bar along one side of a card, a Stat or a Callout.
- * `rule-top`, `rule-right`, `rule-bottom` or `rule-left` draws a bar on that side; `rule` alone
- * on the side `--ar-rule-side` says (the left unless a theme, a slide or the element says: `top`,
- * `right`, `bottom`, `left`), a side class on it winning. In `--ar-rule-color`, wherever it is
- * set (a theme, a slide, a block around it, the element itself); unset, in the accent, a card's in
- * its accent, a `Callout`'s in its type's colour (a `Stat`'s own `--ar-stat-rule-color` wins
- * over it),
- * `--ar-rule-width` thick, inside its box: it takes no room, and its rounded corners stay round
- * (`--ar-rule-look`: by default a
- * band, the whole side, whose ends the corners cut; a capsule inset from the corners; a short bar
- * at the side's start). On a `Stat`, which has no corners, a line along the side, the Stat padded
- * from it (a plain `rule`'s side set around the Stat, or a side class: its padding reads the token
- * on what it is in). On another block it draws the same, the room beside it the block's own (its padding).
- * It is drawn, and says nothing: the element's words say what it is.
- * @example
- * .card.rule
- *   h3 Our pick
- * @example
- * .card.rule-top
- *   h3 Revenue
- * @class rule         on a card, a Stat or a Callout: a bar along the side `--ar-rule-side` names
- *                     (the left by
- *                     default; `--ar-rule-color`, `--ar-rule-width`, `--ar-rule-look`)
- * @class rule-top     on a card, a Stat or a Callout: a bar along its top
- * @class rule-right   on a card, a Stat or a Callout: a bar along its right side
- * @class rule-bottom  on a card, a Stat or a Callout: a bar along its bottom
- * @class rule-left    on a card, a Stat or a Callout: a bar along its left side
- */
-/* drawn by its ::before, placed in the element (positioned, of no specificity: any element; the
-   card is already), which says how: --_ar-rule its colour (a card's, a Callout's and a Stat's:
-   --ar-rule-color over their own default, a Stat's own token over both; a plain block's,
-   --ar-rule-color, else the accent: tokens.css),
-   --_ar-rule-edge the width of its border (the bar starts at its outer edge), --_ar-rule-radius
-   its corners, --_ar-rule-from and --_ar-rule-start its padding at the top and at the start
-   (where a short bar starts). The side sets what differs from side to side on the ::before
-   (--_ar-rule-to, the band's direction; --_ar-rule-bar and -tip, the capsule's and the short
-   bar's insets; -bw, -bh, -sw, -sh, their widths and heights), read by the looks below. A plain
-   .rule takes its side from --ar-rule-side, read with a container style query on the element
-   itself (the ::before asks it), left where the query is not understood; a side class, later
-   and as specific, wins. The look is read the same way. band, the default (and what a browser
-   without style queries draws): the whole side, at its outer edge: the bar is a layer as large
-   as the element's box, its corners the element's, painted on that side only, so that the
-   corners cut its ends */
-:where(.ar-slide :is(.rule, .rule-top, .rule-right, .rule-bottom, .rule-left)) { position: relative; }
-.ar-slide :is(.rule, .rule-top, .rule-right, .rule-bottom, .rule-left)::before {
-  --_ar-rule-w: var(--ar-rule-width);
-  content: "";
-  position: absolute; z-index: 1; pointer-events: none;
-  inset: calc(-1 * var(--_ar-rule-edge, 0px));
-  border-radius: inherit;
-  background: linear-gradient(var(--_ar-rule-to), var(--_ar-rule, var(--_ar-rule-color)) var(--_ar-rule-w), transparent 0);
-}
-/* the sides: a plain .rule's from the token (left by default), then the classes over it */
-.ar-slide .rule::before {
-  --_ar-rule-to: to right;
-  --_ar-rule-bar: var(--_ar-rule-end) auto var(--_ar-rule-end) var(--_ar-rule-gap);
-  --_ar-rule-tip: var(--_ar-rule-from, 0px) auto auto var(--_ar-rule-gap);
-  --_ar-rule-bw: var(--_ar-rule-w); --_ar-rule-bh: auto; --_ar-rule-sw: var(--_ar-rule-w); --_ar-rule-sh: 1.3em;
-}
-@container style(--ar-rule-side: right) {
-  .ar-slide .rule::before {
-    --_ar-rule-to: to left;
-    --_ar-rule-bar: var(--_ar-rule-end) var(--_ar-rule-gap) var(--_ar-rule-end) auto;
-    --_ar-rule-tip: var(--_ar-rule-from, 0px) var(--_ar-rule-gap) auto auto;
-    --_ar-rule-bw: var(--_ar-rule-w); --_ar-rule-bh: auto; --_ar-rule-sw: var(--_ar-rule-w); --_ar-rule-sh: 1.3em;
-  }
-}
-@container style(--ar-rule-side: top) {
-  .ar-slide .rule::before {
-    --_ar-rule-to: to bottom;
-    --_ar-rule-bar: var(--_ar-rule-gap) var(--_ar-rule-end) auto var(--_ar-rule-end);
-    --_ar-rule-tip: var(--_ar-rule-gap) auto auto var(--_ar-rule-start, 0px);
-    --_ar-rule-bw: auto; --_ar-rule-bh: var(--_ar-rule-w); --_ar-rule-sw: 1.8em; --_ar-rule-sh: var(--_ar-rule-w);
-  }
-}
-@container style(--ar-rule-side: bottom) {
-  .ar-slide .rule::before {
-    --_ar-rule-to: to top;
-    --_ar-rule-bar: auto var(--_ar-rule-end) var(--_ar-rule-gap) var(--_ar-rule-end);
-    --_ar-rule-tip: auto auto var(--_ar-rule-gap) var(--_ar-rule-start, 0px);
-    --_ar-rule-bw: auto; --_ar-rule-bh: var(--_ar-rule-w); --_ar-rule-sw: 1.8em; --_ar-rule-sh: var(--_ar-rule-w);
-  }
-}
-.ar-slide .rule-left::before {
-  --_ar-rule-to: to right;
-  --_ar-rule-bar: var(--_ar-rule-end) auto var(--_ar-rule-end) var(--_ar-rule-gap);
-  --_ar-rule-tip: var(--_ar-rule-from, 0px) auto auto var(--_ar-rule-gap);
-  --_ar-rule-bw: var(--_ar-rule-w); --_ar-rule-bh: auto; --_ar-rule-sw: var(--_ar-rule-w); --_ar-rule-sh: 1.3em;
-}
-.ar-slide .rule-right::before {
-  --_ar-rule-to: to left;
-  --_ar-rule-bar: var(--_ar-rule-end) var(--_ar-rule-gap) var(--_ar-rule-end) auto;
-  --_ar-rule-tip: var(--_ar-rule-from, 0px) var(--_ar-rule-gap) auto auto;
-  --_ar-rule-bw: var(--_ar-rule-w); --_ar-rule-bh: auto; --_ar-rule-sw: var(--_ar-rule-w); --_ar-rule-sh: 1.3em;
-}
-.ar-slide .rule-top::before {
-  --_ar-rule-to: to bottom;
-  --_ar-rule-bar: var(--_ar-rule-gap) var(--_ar-rule-end) auto var(--_ar-rule-end);
-  --_ar-rule-tip: var(--_ar-rule-gap) auto auto var(--_ar-rule-start, 0px);
-  --_ar-rule-bw: auto; --_ar-rule-bh: var(--_ar-rule-w); --_ar-rule-sw: 1.8em; --_ar-rule-sh: var(--_ar-rule-w);
-}
-.ar-slide .rule-bottom::before {
-  --_ar-rule-to: to top;
-  --_ar-rule-bar: auto var(--_ar-rule-end) var(--_ar-rule-gap) var(--_ar-rule-end);
-  --_ar-rule-tip: auto auto var(--_ar-rule-gap) var(--_ar-rule-start, 0px);
-  --_ar-rule-bw: auto; --_ar-rule-bh: var(--_ar-rule-w); --_ar-rule-sw: 1.8em; --_ar-rule-sh: var(--_ar-rule-w);
-}
-/* capsule: a bar inset from the side by a little, from its ends by its corners' radius (at least
-   15 % of the side), its ends round (the pill step, --ar-radius-pill) */
-@container style(--ar-rule-look: capsule) or style(--ar-rule-look: short) {
-  .ar-slide :is(.rule, .rule-top, .rule-right, .rule-bottom, .rule-left)::before {
-    --_ar-rule-gap: calc(var(--_ar-rule-w) * 1.2);
-    --_ar-rule-end: max(var(--_ar-rule-radius, 0px), 15%);
-    inset: var(--_ar-rule-bar);
-    width: var(--_ar-rule-bw); height: var(--_ar-rule-bh);
-    border-radius: var(--ar-radius-pill);
-    background: var(--_ar-rule, var(--_ar-rule-color));
-  }
-}
-/* short: a capsule at the side's start: beside the first line (left, right: from the element's
-   top padding, --_ar-rule-from), or over where the content starts across (top, bottom: its
-   inline padding, --_ar-rule-start) */
-@container style(--ar-rule-look: short) {
-  .ar-slide :is(.rule, .rule-top, .rule-right, .rule-bottom, .rule-left)::before {
-    inset: var(--_ar-rule-tip);
-    width: var(--_ar-rule-sw); height: var(--_ar-rule-sh);
-  }
-}
-
-/**
  * Spacing: the gap between the children of a block, from the theme's gap tokens.
  * On any block that lays its children out: the classes above, a side of split, a zone.
  * @example
@@ -705,31 +505,24 @@
 .ar-slide:is(.scale-90, .scale-80, .scale-70) > .ar-body { font-size: calc(var(--_ar-scale) * var(--_ar-fit, 1) * 1em) !important; }
 
 /**
- * Colour and marks: accent or muted text, a word marked, a label in capitals, words only read.
- * The colours are the theme's, so each theme restyles them. `visually-hidden` keeps the words a
+ * Colour and marks: accent or muted text, a label in capitals, words only read.
+ * The colours are the theme's, so each theme restyles them (a word marked: `highlight`, a
+ * modifier). `visually-hidden` keeps the words a
  * picture stands for (a table's mark, an `Icon` alone) for a screen reader, unseen: they take no
  * room, and the PDF's text does not have them (it has only what is drawn).
  * @example
- * p Ship #[span.highlight on Fridays], with #[span.accent one] command.
+ * p Ship on Fridays, with #[span.accent one] command.
  * p.muted.upper Since 2024
  * @example
  * td.yes: span.visually-hidden Yes
  * @class accent           text in the accent colour (`--ar-accent`); an `Icon` too
  * @class muted            secondary text (`--ar-muted`)
- * @class highlight        a marker behind inline text (`--ar-highlight`; default the accent,
- *                         light); on a table's row or cell, the table's tint (Tables, below)
  * @class upper            text in capitals
  * @class visually-hidden  its text unseen, out of the flow, still read by a screen reader: the
  *                         words of a mark shown alone (`td.yes: span.visually-hidden Yes`)
  */
 .ar-slide .accent { color: var(--ar-accent) !important; }
 .ar-slide .muted { color: var(--ar-muted) !important; }
-/* a row or a cell of a table is highlighted as the table's (Tables, below): its tint, its padding */
-.ar-slide .highlight:not(tr, th, td) {
-  background: var(--_ar-highlight) !important;
-  padding: 0 .15em; border-radius: var(--_ar-radius-sm);
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
-}
 .ar-slide .upper { text-transform: uppercase !important; }
 /* read, not seen: clipped to nothing and out of the flow, so it takes no room and a slide's measure
    (its overflow, fit) never counts it; the look, so !important, as the classes above */
@@ -746,8 +539,13 @@
  * A plain `table` is set already: write it as HTML, its header row in `thead`, a total in `tfoot`
  * (bold, under a strong rule), its source in a `caption` (a small line under it); a `th` in a body
  * row is that row's header. Every other body row is on a band (`--ar-table-stripe`; counted in
- * each `tbody`), its corners rounded (`--ar-table-radius`). On the table, `compact` tightens its cells, and `elevated`
- * (Elevation, above) lifts it. `accent` and `muted` colour a row or a cell as any text.
+ * each `tbody`), its corners rounded (`--ar-table-radius`). It is a surface: raised above the
+ * slide by default, a shadow under it (`--ar-table-elevation`, else `--ar-elevation`; `none` on
+ * it or around it lays it flat), but inside another surface (a card, a `Callout`, an `elevated`
+ * block, another table), where it lies flat unless `elevated` raises it; a rule (`rule-start`, `rule-top`…) draws
+ * a bar along a side of it. On the table, `compact` tightens its cells. `highlight` marks a row,
+ * a cell, or, on a header cell, its whole column (Highlight). `accent` and `muted` colour a row
+ * or a cell as any text.
  * A column of figures is found and aligned as such, at the end, its digits of one width, its header
  * and its total too: one whose body cells (blank ones and `-`, `—` aside) are all figures:
  * `€29`, `29 €`, `$1,299.00`, `EUR 40`, `12.5%`, `1.2M`, `-3`, `(1,200)`, `€9/mo`; a currency is any
@@ -761,13 +559,13 @@
  * warning). Every look is a `--ar-table-*` token, so a theme restyles them. Its header is a label
  * (`--ar-table-head-*`, which default to `--ar-label-*`).
  * @example
- * table.highlight-3
+ * table
  *   caption Source: finance, unaudited
  *   thead
  *     tr
  *       th Region
  *       th 2024
- *       th 2025
+ *       th.highlight 2025
  *   tbody
  *     tr
  *       td EMEA
@@ -783,7 +581,7 @@
  *       td 10.1
  *       td 12.5
  * @example
- * table.compact.elevated
+ * table.compact
  *   thead
  *     tr
  *       th Feature
@@ -808,14 +606,6 @@
  *                     (`th.text` in the `thead`) or its `col`: that column is text, though its
  *                     cells look like figures (ports, years as labels, codes); on a table: no
  *                     column is found to hold figures
- * @class highlight    on a row (`tr.highlight`) or a cell: a tint behind it (`--ar-table-highlight`,
- *                     default the accent, light)
- * @class highlight-1  on a table: its first column highlighted, header and total included
- * @class highlight-2  on a table: its second column highlighted
- * @class highlight-3  on a table: its third column highlighted
- * @class highlight-4  on a table: its fourth column highlighted
- * @class highlight-5  on a table: its fifth column highlighted
- * @class highlight-6  on a table: its sixth column highlighted
  * @class yes          on a cell: a check mark (`--ar-table-yes`, the success tone), before its
  *                     words (`td.yes Yes`)
  * @class no           on a cell: a cross (`--ar-table-no`, the danger tone), before its words
@@ -857,9 +647,14 @@
   .ar-slide table > tfoot:first-of-type > tr:last-child,
   .ar-slide table:not(:has(> tfoot)) > tbody:last-of-type > tr:last-child
 ) > :where(:last-child) { border-end-end-radius: var(--_ar-table-corner); }
-/* raised (Elevation: .elevated gives it --_ar-lift): its shadow under its bands and its rules;
-   its corners are its own, raised or not */
-:where(.ar-slide table.elevated) { box-shadow: var(--_ar-lift); }
+/* raised: a surface, its shadow its elevation (--ar-table-elevation, else the system's
+   --ar-elevation; none: flat), read on the table, under its bands and its rules (the table's box,
+   its caption out of it); its corners are its own, raised or not. Inside another surface (a card,
+   a Callout, a block .elevated makes one, another table) it lies flat: shadows inside a shadow are noise; .elevated
+   on it raises it all the same (modifiers/elevation.css, later and as specific). Zero specificity:
+   a rule of the deck's wins */
+:where(.ar-slide table) { box-shadow: var(--_ar-table-elevation); }
+:where(.ar-slide :is(.card, .ar-callout, .elevated, table) table) { box-shadow: none; }
 :where(.ar-slide table.compact) { --_ar-table-pad: var(--ar-table-compact-pad); }
 /* figures: right-aligned, and of one width (tabular, lining), so that they line up; only there:
    some fonts' tabular figures widen a hyphen too. The cells of a column of figures, which Slide
@@ -872,22 +667,6 @@
 }
 .ar-slide :is(td, th).num { text-align: end; font-variant-numeric: tabular-nums lining-nums; }
 :where(.ar-slide :is(td, th).text) { text-align: start; }
-/* highlighted: a row's cells, a cell, a column's cells; the look, so !important, as .highlight's
-   marker (above) */
-.ar-slide :is(tr.highlight > *, td.highlight, th.highlight),
-.ar-slide :is(
-  table.highlight-1 tr > :nth-child(1), table.highlight-2 tr > :nth-child(2),
-  table.highlight-3 tr > :nth-child(3), table.highlight-4 tr > :nth-child(4),
-  table.highlight-5 tr > :nth-child(5), table.highlight-6 tr > :nth-child(6)
-) { background: var(--_ar-table-highlight) !important; }
-/* a highlighted column's header in the accent (--ar-table-highlight-color; not !important: accent
-   and muted still win) */
-.ar-slide :is(
-  thead th.highlight,
-  table.highlight-1 thead tr > :nth-child(1), table.highlight-2 thead tr > :nth-child(2),
-  table.highlight-3 thead tr > :nth-child(3), table.highlight-4 thead tr > :nth-child(4),
-  table.highlight-5 thead tr > :nth-child(5), table.highlight-6 thead tr > :nth-child(6)
-) { color: var(--_ar-table-highlight-color); }
 /* the marks: a glyph drawn in the mark's colour through its shape (an SVG mask, its stroke the
    mask's alpha), an em of the cell's text, before its words. It is a picture, not text (nothing
    to read, to copy, or in a PDF): the cell's words say it, shown, or in a .visually-hidden for a
@@ -1071,68 +850,4 @@
   --ar-gap-md: calc(var(--_ar-gap-md-full) * var(--_ar-zoom));
   --ar-gap-lg: calc(var(--_ar-gap-lg-full) * var(--_ar-zoom));
   --ar-text-base: calc(var(--_ar-text-base-full) * var(--_ar-zoom));
-}
-
-/**
- * Kicker: a short line above a title, saying where the talk is: a part, a category, a step.
- * Written right before the slide's title, a `p.kicker` is part of its header, above the title;
- * the title still names the slide (the jump menu, the presenter view, the notes pages), never the
- * kicker. Only that element, the one right before the title, goes into the header: anything else
- * before the title makes the whole content the body, as it always has. Anywhere else (above a
- * side's `h3`, a card's, an option's name in compare) it looks the same. A label: small, bold,
- * spaced out and in capitals (`--ar-kicker-*`, which default to `--ar-label-*`: a theme may keep
- * its case), in the accent (`--ar-kicker-color`: a theme may make it muted); in the header of a
- * section and of an overlay, in the slide's text colour, as the title (one further in, a card's,
- * is in the accent, as on any slide). Write its words in their normal case:
- * the capitals are its style's, and a screen reader reads the words. `line` draws a short rule
- * before them, and says nothing: the words alone say what it is. A pill above a title is a badge
- * in the kicker (`p.kicker: span.badge Case study`), at the kicker's size. It is meant for one
- * line: where one wraps, the layout lint says so (it joins NOWRAP, src/core/lint.ts).
- * @example
- * Slide
- *   p.kicker.line Part 2 · Architecture
- *   h2 Three pillars
- * @example
- * Slide(layout="section")
- *   p.kicker.line Part 2
- *   h1 Architecture
- * @class kicker  a short line above a title: a label, small, bold, spaced out, in capitals
- *                (`--ar-kicker-*`, the label's), in the accent; right before the slide's title,
- *                part of its header
- * @class line    on a `kicker`: a short rule before its words, in its text's colour
- *                (`--ar-kicker-line-color`)
- */
-/* its gap to the title under it (in a stack or a row, theirs instead), and its look: !important
-   as the other marks', of no more weight than the slide's (:where), so that a class of the
-   marks' or the sizes' on it wins (p.kicker.muted, p.kicker.text-lg). Its size is in em, of the
-   text around it: the slide's in the header (a cover's, a section's alike), the body's with
-   Slide.fit and the scales */
-/* a block of its own, whatever its element (a span.kicker too), so that its gap and its alignment
-   apply; of no weight, so that a layout class on it (div.kicker.row) still lays it out */
-:where(.ar-slide .kicker) { display: block; }
-.ar-slide .kicker { margin: 0 0 var(--ar-kicker-gap); line-height: 1.2; }
-.ar-slide :is(.stack, .row) > .kicker { margin-block: 0; }
-.ar-slide :where(.kicker) {
-  font-family: var(--ar-font-heading, inherit) !important;
-  font-size: var(--_ar-kicker-size) !important;
-  font-weight: var(--_ar-kicker-weight) !important;
-  letter-spacing: var(--_ar-kicker-tracking) !important;
-  text-transform: var(--_ar-kicker-case) !important;
-  color: var(--_ar-kicker-color) !important;
-}
-/* in the header, its text aligned as the title's is (--ar-title-align: start, center, end; its
-   default, match-parent, as the slide's text, as the title) */
-.ar-slide > .ar-header > .kicker { text-align: var(--ar-title-align); }
-/* a badge in it (a pill above a title): at its size, not a size smaller as in other text */
-.ar-slide .kicker > .badge { font-size: 1em !important; }
-/* the line: a rule before its first word, --ar-kicker-line-width long, on the middle of its
-   capitals; a line box's piece of text, it follows the text's alignment. In its text's colour
-   (--ar-kicker-line-color: currentColor, read on the rule, whose colour is the kicker's), so that
-   p.kicker.line.muted is muted, rule and all */
-.ar-slide .kicker.line::before {
-  content: "";
-  display: inline-block; vertical-align: .3em;
-  width: var(--ar-kicker-line-width); height: .12em;
-  margin-inline-end: .6em;
-  background: var(--ar-kicker-line-color);
 }

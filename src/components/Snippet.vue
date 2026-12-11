@@ -268,13 +268,6 @@ const vars = computed(() => {
   border-radius: var(--sn-radius);
   box-shadow: var(--ar-code-shadow);
 }
-/* --ar-elevation: off (utilities.css, Elevation) lays it flat as it does a card: no shadow. The
-   window asks the Snippet (a style query reads the parent), so the token works around it and on
-   the Snippet itself. The room kept beside it for the shadow (below) stays: the window keeps its
-   place */
-@container style(--ar-elevation: off) {
-  .ar-snippet-window { box-shadow: none; }
-}
 .ar-snippet-header {
   flex: none; height: 80px; padding: 0 30px;
   /* the name centred, the lights' width (three 24px lights, 18px apart) kept on both sides and a

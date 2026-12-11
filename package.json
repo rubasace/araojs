@@ -38,6 +38,7 @@
     "themes",
     "layouts",
     "src/styles/utilities.css",
+    "src/styles/modifiers",
     "docs",
     "!docs/.vitepress",
     "!docs/assets",

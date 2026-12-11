@@ -29,9 +29,10 @@ Deck
     h2 Agenda
     Agenda
 
-  //- a kicker right before the title is the header's (utilities.css): the title still names the slide
+  //- a kicker right before the title is the header's (styles/modifiers/kicker.css): the title still
+  //- names the slide. Its look, a line by default, here a pill
   Slide(layout="section")
-    p.kicker.line Part 1
+    p.kicker.kicker-pill Part 1
     h1 Layouts
 
   Slide.center
@@ -86,7 +87,7 @@ Deck
     p It fills its side edge to edge, top to bottom; the footer stays, over it.
 
   Slide(layout="section")
-    p.kicker.line Part 2
+    p.kicker Part 2
     h1 Building blocks
 
   //- after the second section: the first done, the second current, the third upcoming
@@ -94,9 +95,10 @@ Deck
     h2 Where we are
     Agenda
 
-  //- a kicker: the line right before the title, in the header with it, above the title
+  //- a kicker: the line right before the title, in the header with it, above the title (a line
+  //- before its words, the default; kicker-pill and kicker-plain the other looks)
   Slide
-    p.kicker.line Part 2 · Building blocks
+    p.kicker Part 2 · Building blocks
     h2 A kicker above the title
     h3 Where the talk is, in a word or two
     p The line right before the title is part of the header; the title still names the slide.
@@ -229,13 +231,35 @@ Deck
           td: span.badge.outlined(:class="t") {{ t }}
           td: span.badge.dot(:class="t") {{ t }}
 
-  //- a rule on a card: rule (its side from --ar-rule-side, the left), and each side by class
+  //- a rule on a card: rule (its side from --ar-rule-side, the start), and each side by class
   Slide
     h2 Rules
     .cols-2
       .card(v-for="r in ruleSides" :key="r" :class="r")
         h3 {{ r }}
         p.text-sm A bar along one side of the card, inside it
+
+  //- a rule on each surface (a card, a StatCard, a Callout, a table, a block .elevated): on
+  //- anything else it draws nothing, and the layout lint says so
+  Slide.fit
+    h2 A rule on each surface
+    .cols-2
+      StatCard.rule-top(value="€14.3M" label="Revenue" delta="+18%")
+      Callout.rule-start(type="note" title="On a Callout") In the colour of its type.
+      table.rule-start
+        thead
+          tr
+            th Plan
+            th Seats
+        tbody
+          tr
+            td Starter
+            td 12
+          tr
+            td Team
+            td 48
+      .elevated.rule-bottom.text-sm(style="padding: 1em")
+        p A block made a surface by elevated: a shadow, and its rule
 
   //- key figures (Stat): a row of three in columns, figures and labels on one line; each delta's
   //- colour says better or worse (a latency down is better: good="down"), its sign and mark which
@@ -259,11 +283,11 @@ Deck
     h2 Cost, on cards
     .cols-3
       StatCard(value="€14.3M" label="Revenue, this year" delta="+18%") Finance
-      StatCard.rule-left(value="64" unit="%" label="Gross margin")
+      StatCard.rule-start(value="64" unit="%" label="Gross margin")
       StatCard(value="€84k" label="Cloud, a month" delta="−9%" good="down") Billing
 
   //- the delta's other places, a token for the slide (--ar-stat-delta-place): top-end, above
-  //- the figure, and bottom-end, at the foot, each in a row of its own; plain Stats with a rule
+  //- the figure, and bottom-end, at the foot, each in a row of its own; plain Stats (no surface, no rule)
   Slide(style="--ar-stat-delta-place: top-end")
     h2 The delta above, at the end
     .cols-3
@@ -273,19 +297,19 @@ Deck
   Slide(style="--ar-stat-delta-place: bottom-end")
     h2 The delta at the foot, at the end
     .cols-3
-      Stat.rule(value="€14.3M" label="Revenue" delta="+18%") Finance, Q3 report
-      Stat.rule(value="72" unit="ms" label="p95 latency")
-      Stat.rule(value="98.6%" label="Uptime" delta="+0.4 pt") Status page
+      Stat(value="€14.3M" label="Revenue" delta="+18%") Finance, Q3 report
+      Stat(value="72" unit="ms" label="p95 latency")
+      Stat(value="98.6%" label="Uptime" delta="+0.4 pt") Status page
 
-  //- in a layout: a side of split, a stack of them beside the text
+  //- in a layout: a side of split, a stack of them beside the text, each on a card with a rule
   Slide(layout="split" columns="3fr 2fr")
     h2 Where the money went
     div
       p The platform team moved every service to one runtime in two quarters.
       p.muted Cloud spend fell while traffic grew: the cost per request is a third of what it was.
     .stack
-      Stat.rule(value="−31%" label="cloud spend" delta="−€26k a month" good="down")
-      Stat.rule(value="2.4M" label="requests a day" delta="+48%" v-step="2")
+      StatCard.rule-start(value="−31%" label="cloud spend" delta="−€26k a month" good="down")
+      StatCard.rule-start(value="2.4M" label="requests a day" delta="+48%" v-step="2")
 
   //- callouts (Callout): one message that stands out from the body. A key point after a list,
   //- revealed at step 2; its type is its colour, its icon and the word a screen reader says first
@@ -298,7 +322,7 @@ Deck
     Callout(type="important" title="Takeaway" v-step="2") One starter, one version, one way to ship.
 
   //- the five types: one look (a faint tint, raised like a card), the icon centred beside the
-  //- text; a rule is opt-in (the last one, .rule-left)
+  //- text; a rule is opt-in (the last one, .rule-start)
   Slide
     h2 Five types
     .stack.gap-sm.text-sm
@@ -306,7 +330,7 @@ Deck
       Callout(type="tip" title="Tip") Run the checker before you push: it takes ten seconds.
       Callout(type="important" title="Important") One starter, one version, one way to ship.
       Callout(type="warning" title="Warning") The free tier stops at 10k requests a day.
-      Callout.rule-left(type="caution" title="Caution") Dropping the old schema cannot be undone.
+      Callout.rule-start(type="caution" title="Caution") Dropping the old schema cannot be undone.
 
   //- beside cards in columns, as tall as they are (no margin as a cell of a row); one inside a
   //- card, its corners the corners left inside it
@@ -348,13 +372,13 @@ Deck
   //- (Tables). A feature matrix: marks, a highlighted column, a caption as its source line
   Slide
     h2 Plans compared
-    table.highlight-3
+    table
       caption Prices per seat and month, billed yearly.
       thead
         tr
           th Feature
           th Starter
-          th Team
+          th.highlight Team
           th Enterprise
       tbody
         tr
@@ -385,15 +409,15 @@ Deck
 
   //- the marks alone: their words kept for a screen reader in a span.visually-hidden (unseen; the
   //- PDF's text has only what is drawn, so the words above are the ones to write when it matters),
-  //- the table raised above the slide
+  //- the table raised above the slide, as every table is
   Slide
     h2 Plans compared, marks alone
-    table.elevated.highlight-3
+    table
       thead
         tr
           th Feature
           th Starter
-          th Team
+          th.highlight Team
           th Enterprise
       tbody
         tr
@@ -420,7 +444,7 @@ Deck
   //- figures: right-aligned and tabular, a total in tfoot, the current quarter highlighted
   Slide
     h2 Revenue by region
-    table.num.highlight-5
+    table.num
       caption Source: finance close, unaudited. € millions.
       thead
         tr
@@ -428,7 +452,7 @@ Deck
           th Q1
           th Q2
           th Q3
-          th Q4
+          th.highlight Q4
           th vs 2024
       tbody
         tr(v-for="r in revenue" :key="r.region")
@@ -441,10 +465,10 @@ Deck
           td(v-for="(q, i) in totals" :key="i") {{ q.toFixed(1) }}
           td +17%
 
-  //- tighter cells, raised: compact and elevated on the table
+  //- tighter cells: compact on the table; flat, its elevation off (--ar-table-elevation: none)
   Slide
     h2 Pipeline by stage
-    table.num.compact.elevated
+    table.num.compact(style="--ar-table-elevation: none")
       caption Source: CRM, open and closed deals this quarter.
       thead
         tr
@@ -679,7 +703,7 @@ const statuses = [
 ]
 
 const badgeTones = ['neutral', 'accent', 'info', 'success', 'warning', 'danger']
-const ruleSides = ['rule', 'rule-top', 'rule-right', 'rule-bottom']
+const ruleSides = ['rule', 'rule-top', 'rule-end', 'rule-bottom']
 </script>
 
 <style scoped>

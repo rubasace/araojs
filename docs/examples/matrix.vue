@@ -2,12 +2,12 @@
 Deck
   Slide
     h2 Plans compared
-    table.elevated.highlight-3
+    table
       thead
         tr
           th Feature
           th Starter
-          th Team
+          th.highlight Team
           th Enterprise
       tbody
         tr

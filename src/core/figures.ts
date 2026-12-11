@@ -1,14 +1,20 @@
-// The figures of a slide's tables: which of their columns hold figures (amounts, counts,
-// percentages), so that those are aligned as figures, at the end, their digits of one width
-// (utilities.css, Tables). Slide.vue marks its section's tables once mounted and after each of its
-// renders, before the browser paints and before the slide is measured. DOM only, no Vue; the rules
-// on text are plain functions, tested by scripts/figures-test.mjs.
+// The columns of a slide's tables, which CSS cannot find (a cell's column is no selector): which
+// of them hold figures (amounts, counts, percentages), so that those are aligned as figures, at
+// the end, their digits of one width (utilities.css, Tables); and which are highlighted, a header
+// cell of the table's head .highlight (styles/modifiers/highlight.css). Slide.vue marks its
+// section's tables once mounted and after each of its renders, before the browser paints and
+// before the slide is measured. DOM only, no Vue; the rules on text and on columns are plain
+// functions, tested by scripts/figures-test.mjs.
 //
-//   markFigures(section)    every cell of a column of figures marked data-ar-num, the rest not
+//   markColumns(section)    every cell of a column of figures marked data-ar-num, every cell of a
+//                           highlighted column data-ar-highlight, the rest not
 //   figureColumn(cells)     whether a column's body cells, as their texts, are figures
 //   figureUnit(text)        a cell's text as a figure: null when it is none, else its unit
 //   blankCell(text)         a cell that says nothing ('', '-', '–', '—', '−'), which no rule counts
-//   placeCells(rows)        a row group's cells, each at its column (colspan and rowspan counted)
+//   placeCells(rows)        a row group's cells, each at its first column, with how many it spans
+//                           (colspan and rowspan counted)
+//   litColumns(cells, lit)  the columns some placed cells highlight (each it spans)
+//   spansLit(col, span, set)  whether a placed cell lies in highlighted columns only
 //
 // A figure, in a cell's text (white space of any kind counted as one space, around it none):
 //   a number: digits, in groups of three split by one separator, the same each time (, . ' ’ or a
@@ -38,6 +44,11 @@
 // the thead over that column alone) .text or .num, else its col .text or .num, makes the column
 // text or figures; table.num makes every column but the first (its labels) figures, and
 // table.text finds none. A cell over several columns (colspan) is marked by no column.
+// A column is highlighted when a th of the thead over it is .highlight: one over several columns
+// (colspan) highlights each of them. Its cells are marked data-ar-highlight, from its header down,
+// the total (the tfoot) included: every cell over highlighted columns only (one over several
+// columns, of which one is not highlighted, is not: a label across the total row). A th .highlight
+// elsewhere (a row's header, in the body) is a cell highlighted, its own class, no column.
 // The cost: the text of each table's cells, read once per render of the slide (no layout is read);
 // a mark is written only where it changes. A table that a component of the slide draws and
 // changes on its own, without the slide drawing again, keeps the marks of the slide's last render.
@@ -142,14 +153,17 @@ export interface RowLike<C extends CellLike> { cells: ArrayLike<C> & Iterable<C>
 /** What placeCells reads of a cell (an HTMLTableCellElement). */
 export interface CellLike { colSpan: number; rowSpan: number }
 
+/** A cell placed: the cell, its first column (from 0), and how many columns it spans (1 or more). */
+export type Placed<C> = [cell: C, col: number, span: number]
+
 /**
  * A row group's cells (a thead's, a tbody's…: a rowspan stops at its end, as the table's model
- * says), each with its column, counted as the table lays it out: a cell after one that spans
- * columns, or under one that spans rows from above, is further on. A cell over several columns
- * is at -1, no column's.
+ * says), each with its first column, counted as the table lays it out (a cell after one that
+ * spans columns, or under one that spans rows from above, is further on), and how many columns it
+ * spans.
  */
-export function placeCells<C extends CellLike>(rows: Iterable<RowLike<C>>): [C, number][] {
-  const placed: [C, number][] = []
+export function placeCells<C extends CellLike>(rows: Iterable<RowLike<C>>): Placed<C>[] {
+  const placed: Placed<C>[] = []
   // per column, how many rows from this one a cell from above still takes
   const busy: number[] = []
   for (const row of rows) {
@@ -159,7 +173,7 @@ export function placeCells<C extends CellLike>(rows: Iterable<RowLike<C>>): [C, 
       const span = Math.max(1, cell.colSpan || 1)
       // rowspan="0": down to the group's end
       const down = cell.rowSpan > 0 ? cell.rowSpan : cell.rowSpan === 0 ? Infinity : 1
-      placed.push([cell, span === 1 ? col : -1])
+      placed.push([cell, col, span])
       for (let k = col; k < col + span; k++) busy[k] = down
       col += span
     }
@@ -168,7 +182,22 @@ export function placeCells<C extends CellLike>(rows: Iterable<RowLike<C>>): [C, 
   return placed
 }
 
+/** The columns some placed cells highlight: every column each cell lit() says yes to spans. */
+export function litColumns<C>(cells: Iterable<Placed<C>>, lit: (cell: C) => boolean): Set<number> {
+  const columns = new Set<number>()
+  for (const [cell, col, span] of cells) if (lit(cell)) for (let k = col; k < col + span; k++) columns.add(k)
+  return columns
+}
+
+/** Whether a cell placed at col, over span columns, lies in highlighted columns only. */
+export function spansLit(col: number, span: number, columns: ReadonlySet<number>): boolean {
+  if (!columns.size) return false
+  for (let k = col; k < col + span; k++) if (!columns.has(k)) return false
+  return true
+}
+
 const NUM = 'data-ar-num'
+const LIT = 'data-ar-highlight'
 const has = (el: Element | undefined, name: string) => !!el && el.classList.contains(name)
 type Cell = HTMLTableCellElement
 type Section = HTMLTableSectionElement
@@ -176,9 +205,9 @@ type Section = HTMLTableSectionElement
 // a table's cells by where they are (its header, its body, its total), each with its column, and
 // its columns' col elements (a col's span counted; a colgroup with no col stands for its own)
 function readTable(table: HTMLTableElement) {
-  const head: [Cell, number][] = []
-  const body: [Cell, number][] = []
-  const foot: [Cell, number][] = []
+  const head: Placed<Cell>[] = []
+  const body: Placed<Cell>[] = []
+  const foot: Placed<Cell>[] = []
   const cols: Element[] = []
   let loose: HTMLTableRowElement[] = []
   const flush = () => {
@@ -219,20 +248,26 @@ function figuresIn(table: HTMLTableElement, col: number, heads: Cell[], cells: C
 }
 
 /**
- * Marks the columns of figures of every table inside root (a slide's section): each cell of one,
- * its header and its total included, gets data-ar-num, which utilities.css aligns as figures; a
- * cell that is no longer in one loses it. Reads no layout; writes only what changes.
+ * Marks the columns of every table inside root (a slide's section): each cell of a column of
+ * figures, its header and its total included, gets data-ar-num, which utilities.css aligns as
+ * figures; each cell of a highlighted column (a thead th.highlight over it), data-ar-highlight,
+ * which styles/modifiers/highlight.css tints. A cell that is no longer in one loses it. Reads no
+ * layout; writes only what changes.
  */
-export function markFigures(root: ParentNode): void {
+export function markColumns(root: ParentNode): void {
   for (const table of root.querySelectorAll('table')) {
     const { head, body, foot, cols } = readTable(table)
-    const byCol = (cells: [Cell, number][], col: number) => cells.filter(([, c]) => c === col).map(([cell]) => cell)
-    const width = Math.max(0, ...[...head, ...body, ...foot].map(([, c]) => c + 1))
+    // a column's cells: those over it alone (one over several columns is no column's)
+    const byCol = (cells: Placed<Cell>[], col: number) => cells.filter(([, c, span]) => c === col && span === 1).map(([cell]) => cell)
+    const width = Math.max(0, ...[...head, ...body, ...foot].map(([, c, span]) => c + span))
     const figures: boolean[] = []
     for (let col = 0; col < width; col++) figures.push(figuresIn(table, col, byCol(head, col), byCol(body, col), cols))
-    for (const [cell, col] of [...head, ...body, ...foot]) {
-      const marked = col >= 0 && figures[col] && !has(cell, 'text')
+    const lit = litColumns(head, (cell) => cell.tagName === 'TH' && has(cell, 'highlight'))
+    for (const [cell, col, span] of [...head, ...body, ...foot]) {
+      const marked = span === 1 && figures[col] && !has(cell, 'text')
       if (cell.hasAttribute(NUM) !== marked) cell.toggleAttribute(NUM, marked)
+      const highlighted = spansLit(col, span, lit)
+      if (cell.hasAttribute(LIT) !== highlighted) cell.toggleAttribute(LIT, highlighted)
     }
   }
 }
