@@ -107,6 +107,208 @@ export interface LibraryLayouts {
     captionSize?: string
   }
   /**
+   * Options side by side, to choose between: two or three, each headed by its name.
+   *
+   * Each child of the body is an option: the `h3` it starts with its name (after a `.badge`, if it
+   * has one), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
+   * against it, an `h4` before a list a small heading of its own). One column each, as tall as the
+   * tallest, under the title (`Slide.middle` centres them in the space left), a faint line between
+   * two; with three or more, their text is a step smaller (every option written counts, revealed or
+   * not: the size stays the same from step to step). An option's content runs from its top, centred
+   * across (`align="start"` puts it at its start): its text centred, a list a block in the middle
+   * with its items at their start, a table and a card as wide as the option, each in its own
+   * alignment. Compare draws no box and no mark of its own: what is in an option keeps its own look
+   * (a card, a `StatCard`, a `Callout`, a table), and the one to pick is said by what is in it, as
+   * anywhere: a `.card.accent` as the option, a `span.badge.accent` over its name (on the card's
+   * edge: `.badge.pin`), in words of the talk's language. Between two options, `marker` draws a
+   * sign in a disc of one size, centred on the gap and on the row of options, whatever their
+   * heights and the theme's font: a CSS string, its quotes inside the attribute's (`marker="'vs'"`;
+   * `marker="vs"` is no string, and draws nothing), short (two or three letters, on one line: it
+   * never wraps); `'→'` draws an arrow, for a before and an after, on every pair with three. An
+   * option that is itself a rule (`.card.rule-left`, `StatCard.rule-top`) has no marker before it:
+   * the rule takes its place (a `div` around the card has both).
+   * Options that are `Stat`s or `StatCard`s (or hold one alone) share their rows: their figures on
+   * one line, their labels on the next, then their deltas and captions, so that a line one has and
+   * another has not leaves the rest level. `look="panels"` puts each option on a faint surface of
+   * its own instead of the line. Write each option as an element (a `div`, a `section`); `v-step`
+   * on one reveals it, the marker before it with it: the marker and the line between two options
+   * show while both do (one with `v-step.collapse` takes no column until it shows). Drawn left to
+   * right, as `split`'s divider is: the marker and the line on an option's left edge.
+   *
+   * Parameters (attributes):
+   * - `accent`: the marker's disc (default `--ar-accent`)
+   * - `accent-fg`: the marker's sign, on it (default `--ar-accent-fg`)
+   * - `align`: one of `center`, `start`: an option's content across: `center` (default) or
+   *   `start`; its own in an option's `style` (`style="--ar-layout-compare-align: start"`)
+   * - `backdrop`: the ring that parts the marker from the line and the panels (default
+   *   `--ar-bg`, the slide's background; over a `Background` picture, a colour of it, or
+   *   `transparent`)
+   * - `columns`: the options' widths, left to right, as CSS grid columns (default one equal
+   *   column each)
+   * - `divider`: in `columns`, the line between them, as a CSS border (default a hairline in the
+   *   text colour, faint; `none` for none)
+   * - `gap`: the space between them, a length (default 1.5 times `--ar-gap-lg`, room for the
+   *   marker on the line; `--ar-gap-lg` in `panels`); not a percentage: the marker and the line,
+   *   placed from an option, would read it as a share of the option's width, not of the body's
+   * - `look`: one of `columns`, `panels`: how the options are drawn: `columns`, plain columns
+   *   with a line between them (default; any other value too), or `panels`, each on a faint
+   *   surface
+   * - `marker`: a sign between two options, in a disc: a CSS string, quotes written
+   *   (`marker="'vs'"`; `marker="'→'"` an arrow; default `none`)
+   *
+   * @example
+   * ```pug
+   * Slide(layout="compare" marker="'vs'")
+   *   h2 Build or buy
+   *   div
+   *     h3 Build
+   *     ul.pros(aria-label="Pros")
+   *       li Fits our process
+   *     ul.cons(aria-label="Cons")
+   *       li Six months to a first release
+   *   .card.accent(v-step="2")
+   *     span.badge.accent.pin Recommended
+   *     h3 Buy
+   *     ul.pros(aria-label="Pros")
+   *       li Live next quarter
+   *     ul.cons(aria-label="Cons")
+   *       li A licence per seat
+   * ```
+   */
+  'compare': {
+    /**
+     * Options side by side, to choose between: two or three, each headed by its name.
+     *
+     * Each child of the body is an option: the `h3` it starts with its name (after a `.badge`, if it
+     * has one), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
+     * against it, an `h4` before a list a small heading of its own). One column each, as tall as the
+     * tallest, under the title (`Slide.middle` centres them in the space left), a faint line between
+     * two; with three or more, their text is a step smaller (every option written counts, revealed or
+     * not: the size stays the same from step to step). An option's content runs from its top, centred
+     * across (`align="start"` puts it at its start): its text centred, a list a block in the middle
+     * with its items at their start, a table and a card as wide as the option, each in its own
+     * alignment. Compare draws no box and no mark of its own: what is in an option keeps its own look
+     * (a card, a `StatCard`, a `Callout`, a table), and the one to pick is said by what is in it, as
+     * anywhere: a `.card.accent` as the option, a `span.badge.accent` over its name (on the card's
+     * edge: `.badge.pin`), in words of the talk's language. Between two options, `marker` draws a
+     * sign in a disc of one size, centred on the gap and on the row of options, whatever their
+     * heights and the theme's font: a CSS string, its quotes inside the attribute's (`marker="'vs'"`;
+     * `marker="vs"` is no string, and draws nothing), short (two or three letters, on one line: it
+     * never wraps); `'→'` draws an arrow, for a before and an after, on every pair with three. An
+     * option that is itself a rule (`.card.rule-left`, `StatCard.rule-top`) has no marker before it:
+     * the rule takes its place (a `div` around the card has both).
+     * Options that are `Stat`s or `StatCard`s (or hold one alone) share their rows: their figures on
+     * one line, their labels on the next, then their deltas and captions, so that a line one has and
+     * another has not leaves the rest level. `look="panels"` puts each option on a faint surface of
+     * its own instead of the line. Write each option as an element (a `div`, a `section`); `v-step`
+     * on one reveals it, the marker before it with it: the marker and the line between two options
+     * show while both do (one with `v-step.collapse` takes no column until it shows). Drawn left to
+     * right, as `split`'s divider is: the marker and the line on an option's left edge.
+     *
+     * Parameters (attributes):
+     * - `accent`: the marker's disc (default `--ar-accent`)
+     * - `accent-fg`: the marker's sign, on it (default `--ar-accent-fg`)
+     * - `align`: one of `center`, `start`: an option's content across: `center` (default) or
+     *   `start`; its own in an option's `style` (`style="--ar-layout-compare-align: start"`)
+     * - `backdrop`: the ring that parts the marker from the line and the panels (default
+     *   `--ar-bg`, the slide's background; over a `Background` picture, a colour of it, or
+     *   `transparent`)
+     * - `columns`: the options' widths, left to right, as CSS grid columns (default one equal
+     *   column each)
+     * - `divider`: in `columns`, the line between them, as a CSS border (default a hairline in the
+     *   text colour, faint; `none` for none)
+     * - `gap`: the space between them, a length (default 1.5 times `--ar-gap-lg`, room for the
+     *   marker on the line; `--ar-gap-lg` in `panels`); not a percentage: the marker and the line,
+     *   placed from an option, would read it as a share of the option's width, not of the body's
+     * - `look`: one of `columns`, `panels`: how the options are drawn: `columns`, plain columns
+     *   with a line between them (default; any other value too), or `panels`, each on a faint
+     *   surface
+     * - `marker`: a sign between two options, in a disc: a CSS string, quotes written
+     *   (`marker="'vs'"`; `marker="'→'"` an arrow; default `none`)
+     *
+     * @example
+     * ```pug
+     * Slide(layout="compare" marker="'vs'")
+     *   h2 Build or buy
+     *   div
+     *     h3 Build
+     *     ul.pros(aria-label="Pros")
+     *       li Fits our process
+     *     ul.cons(aria-label="Cons")
+     *       li Six months to a first release
+     *   .card.accent(v-step="2")
+     *     span.badge.accent.pin Recommended
+     *     h3 Buy
+     *     ul.pros(aria-label="Pros")
+     *       li Live next quarter
+     *     ul.cons(aria-label="Cons")
+     *       li A licence per seat
+     * ```
+     */
+    layout?: 'compare'
+    /**
+     * the marker's disc (default `--ar-accent`)
+     *
+     * `--ar-layout-compare-accent`
+     */
+    accent?: string
+    /**
+     * the marker's sign, on it (default `--ar-accent-fg`)
+     *
+     * `--ar-layout-compare-accent-fg`
+     */
+    accentFg?: string
+    /**
+     * one of `center`, `start`: an option's content across: `center` (default) or `start`; its own
+     * in an option's `style` (`style="--ar-layout-compare-align: start"`)
+     *
+     * `--ar-layout-compare-align`
+     */
+    align?: 'center' | 'start'
+    /**
+     * the ring that parts the marker from the line and the panels (default `--ar-bg`, the slide's
+     * background; over a `Background` picture, a colour of it, or `transparent`)
+     *
+     * `--ar-layout-compare-backdrop`
+     */
+    backdrop?: string
+    /**
+     * the options' widths, left to right, as CSS grid columns (default one equal column each)
+     *
+     * `--ar-layout-compare-columns`
+     */
+    columns?: string
+    /**
+     * in `columns`, the line between them, as a CSS border (default a hairline in the text colour,
+     * faint; `none` for none)
+     *
+     * `--ar-layout-compare-divider`
+     */
+    divider?: string
+    /**
+     * the space between them, a length (default 1.5 times `--ar-gap-lg`, room for the marker on
+     * the line; `--ar-gap-lg` in `panels`); not a percentage: the marker and the line, placed from
+     * an option, would read it as a share of the option's width, not of the body's
+     *
+     * `--ar-layout-compare-gap`
+     */
+    gap?: string
+    /**
+     * one of `columns`, `panels`: how the options are drawn: `columns`, plain columns with a line
+     * between them (default; any other value too), or `panels`, each on a faint surface
+     *
+     * `--ar-layout-compare-look`
+     */
+    look?: 'columns' | 'panels'
+    /**
+     * a sign between two options, in a disc: a CSS string, quotes written (`marker="'vs'"`;
+     * `marker="'→'"` an arrow; default `none`)
+     *
+     * `--ar-layout-compare-marker`
+     */
+    marker?: string
+  }
+  /**
    * The deck's opening slide (and its closing one).
    *
    * Its content, title and all, is one group centred vertically, left-aligned like any slide; its
@@ -679,8 +881,9 @@ export interface LibraryLayouts {
    * title, its subtitle, its footer, an `Agenda` and what a table draws in the accent (its marks, a
    * highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
    * badges on it are drawn in its text colour where they would be in the accent, and so are a
-   * `Stat`'s delta and rule, a `Callout`'s colours (with no tint), and a timeline's or a process's
-   * marks (a process's numbers in its background). Its title is an `h1` (an `h2` looks the same), a
+   * `Stat`'s delta and rule, a `Callout`'s colours (with no tint), a timeline's or a process's
+   * marks (a process's numbers in its background), and the checks and crosses of `ul.pros` and
+   * `ul.cons`. Its title is an `h1` (an `h2` looks the same), a
    * subtitle after it an `h2` or a plain `p`.
    *
    * Parameters (attributes):
@@ -704,8 +907,9 @@ export interface LibraryLayouts {
      * title, its subtitle, its footer, an `Agenda` and what a table draws in the accent (its marks, a
      * highlight) take its text colour, and its muted text (`.muted`) that colour dimmed; cards and
      * badges on it are drawn in its text colour where they would be in the accent, and so are a
-     * `Stat`'s delta and rule, a `Callout`'s colours (with no tint), and a timeline's or a process's
-     * marks (a process's numbers in its background). Its title is an `h1` (an `h2` looks the same), a
+     * `Stat`'s delta and rule, a `Callout`'s colours (with no tint), a timeline's or a process's
+     * marks (a process's numbers in its background), and the checks and crosses of `ul.pros` and
+     * `ul.cons`. Its title is an `h1` (an `h2` looks the same), a
      * subtitle after it an `h2` or a plain `p`.
      *
      * Parameters (attributes):
@@ -900,6 +1104,7 @@ export interface LibraryLayouts {
 export interface LibraryLayoutZones {
   'default': {}
   'caption': {}
+  'compare': {}
   'cover': {}
   'grid': {}
   'image-left': {

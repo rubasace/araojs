@@ -71,7 +71,8 @@
                                         are made of it (--ar-radius-sm, -md, -lg: below) */
   --ar-radius-pill: 999px;           /* the step of what is always round, whatever its size: a
                                         badge, a badge's dot, a timeline's dots, a rule's ends,
-                                        a Stat's delta (a theme may square them: terminal) */
+                                        a Stat's delta, compare's marker (a theme may square
+                                        them: terminal) */
   /* --ar-radius-sm, --ar-radius-md, --ar-radius-lg: below (their defaults are --ar-radius's) */
   --ar-success: color-mix(in oklab, #1f7a4d 68%, currentColor);
                                      /* good news (a success badge): a green mixed with the text
@@ -135,6 +136,9 @@
                                         upcoming one) */
   /* --ar-timeline-color, --ar-timeline-upcoming-color, --ar-process-color,
      --ar-process-number-color, --ar-process-upcoming-color: below */
+
+  /* ---- pros and cons (utilities.css: ul.pros, ul.cons) ---- */
+  /* --ar-pros-color, --ar-cons-color: below */
 
   /* ---- tables (Slide.vue: a plain table; utilities.css: the classes that vary it) ---- */
   --ar-table-pad: .5em .8em;         /* cell padding */
@@ -462,6 +466,11 @@
   --_ar-process-color: var(--ar-process-color, var(--ar-accent));
   --_ar-process-number: var(--ar-process-number-color, var(--ar-accent-fg));
   --_ar-process-upcoming: var(--ar-process-upcoming-color, var(--ar-muted));
+  /* pros and cons (utilities.css): a pro's check, --ar-success; a con's cross, --ar-danger (the
+     Stat's good and bad and the badges' tones are the same pair). On a section or an overlay
+     slide, its text colour (layouts/section.css, overlay.css) */
+  --_ar-pros-color: var(--ar-pros-color, var(--ar-success));
+  --_ar-cons-color: var(--ar-cons-color, var(--ar-danger));
   /* elevation and rules (utilities.css):
        --ar-elevated-surface  the sheet of a card and of .elevated, under the element's own look:
                               none on a slide in the theme's colours, so that what is raised keeps

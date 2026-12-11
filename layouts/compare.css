@@ -1,0 +1,337 @@
+/**
+ * Options side by side, to choose between: two or three, each headed by its name.
+ * Each child of the body is an option: the `h3` it starts with its name (after a `.badge`, if it
+ * has one), then what it is (a `p`, a list; `ul.pros` and `ul.cons` for what speaks for it and
+ * against it, an `h4` before a list a small heading of its own). One column each, as tall as the
+ * tallest, under the title (`Slide.middle` centres them in the space left), a faint line between
+ * two; with three or more, their text is a step smaller (every option written counts, revealed or
+ * not: the size stays the same from step to step). An option's content runs from its top, centred
+ * across (`align="start"` puts it at its start): its text centred, a list a block in the middle
+ * with its items at their start, a table and a card as wide as the option, each in its own
+ * alignment. Compare draws no box and no mark of its own: what is in an option keeps its own look
+ * (a card, a `StatCard`, a `Callout`, a table), and the one to pick is said by what is in it, as
+ * anywhere: a `.card.accent` as the option, a `span.badge.accent` over its name (on the card's
+ * edge: `.badge.pin`), in words of the talk's language. Between two options, `marker` draws a
+ * sign in a disc of one size, centred on the gap and on the row of options, whatever their
+ * heights and the theme's font: a CSS string, its quotes inside the attribute's (`marker="'vs'"`;
+ * `marker="vs"` is no string, and draws nothing), short (two or three letters, on one line: it
+ * never wraps); `'→'` draws an arrow, for a before and an after, on every pair with three. An
+ * option that is itself a rule (`.card.rule-left`, `StatCard.rule-top`) has no marker before it:
+ * the rule takes its place (a `div` around the card has both).
+ * Options that are `Stat`s or `StatCard`s (or hold one alone) share their rows: their figures on
+ * one line, their labels on the next, then their deltas and captions, so that a line one has and
+ * another has not leaves the rest level. `look="panels"` puts each option on a faint surface of
+ * its own instead of the line. Write each option as an element (a `div`, a `section`); `v-step`
+ * on one reveals it, the marker before it with it: the marker and the line between two options
+ * show while both do (one with `v-step.collapse` takes no column until it shows). Drawn left to
+ * right, as `split`'s divider is: the marker and the line on an option's left edge.
+ * @example
+ * Slide(layout="compare" marker="'vs'")
+ *   h2 Build or buy
+ *   div
+ *     h3 Build
+ *     ul.pros(aria-label="Pros")
+ *       li Fits our process
+ *     ul.cons(aria-label="Cons")
+ *       li Six months to a first release
+ *   .card.accent(v-step="2")
+ *     span.badge.accent.pin Recommended
+ *     h3 Buy
+ *     ul.pros(aria-label="Pros")
+ *       li Live next quarter
+ *     ul.cons(aria-label="Cons")
+ *       li A licence per seat
+ * @param look       {columns|panels} how the options are drawn: `columns`, plain columns with a
+ *                   line between them (default; any other value too), or `panels`, each on a
+ *                   faint surface
+ * @param align      {center|start} an option's content across: `center` (default) or `start`;
+ *                   its own in an option's `style` (`style="--ar-layout-compare-align: start"`)
+ * @param columns    the options' widths, left to right, as CSS grid columns (default one equal
+ *                   column each)
+ * @param gap        the space between them, a length (default 1.5 times `--ar-gap-lg`, room for
+ *                   the marker on the line; `--ar-gap-lg` in `panels`); not a percentage: the
+ *                   marker and the line, placed from an option, would read it as a share of
+ *                   the option's width, not of the body's
+ * @param divider    in `columns`, the line between them, as a CSS border (default a hairline in
+ *                   the text colour, faint; `none` for none)
+ * @param marker     a sign between two options, in a disc: a CSS string, quotes written
+ *                   (`marker="'vs'"`; `marker="'→'"` an arrow; default `none`)
+ * @param accent     the marker's disc (default `--ar-accent`)
+ * @param accent-fg  the marker's sign, on it (default `--ar-accent-fg`)
+ * @param backdrop   the ring that parts the marker from the line and the panels (default
+ *                   `--ar-bg`, the slide's background; over a `Background` picture, a colour of
+ *                   it, or `transparent`)
+ */
+
+/* Its tokens, --ar-layout-compare-<thing>, each a @param above (a theme, the project's :root or
+   one slide sets them, a slide also as attributes: Slide(layout="compare" marker="'vs'"); why
+   each is resolved on the slide: cover.css).
+   The options are the body's children (no named templates: what is written is what is read, in
+   order), so the slide stays a column (its header, its body) and the body is the grid, a column
+   per option (grid-auto-flow: column) unless `columns` gives the tracks, in one row as tall as
+   the tallest, placed by --ar-body-align (the top; a slide's middle or bottom class moves it). An
+   option is a column of its own; it does not clip (split's sides do): its marker and the line
+   before it are drawn in the gap, outside it, and a long word wraps (overflow-wrap). What is
+   still too wide in it is said by the overflow check, as for any block. A hidden child is no
+   option (:not([hidden]): a Background's anchor, Background.vue).
+   Steps (directives/step.ts, base.css): an option with v-step keeps its column while it waits
+   (.ar-step-hidden, transparent: what it draws, its marker and its line, with it), one with
+   v-step.collapse takes none (.ar-step-collapsed, display: none). So the marker and the line are
+   drawn by an option that has another in a column before it, not by the first in the row (a
+   collapsed one is in no column: :not([hidden], .ar-step-collapsed), below), and while the
+   option before it waits they wait too: they stand between two options shown. How many options
+   make the text smaller counts them all, collapsed or not: a step does not change it.
+   The look is read with a container style query (overlay.css says how): the body asks the slide,
+   an option the body, which inherits the token. `columns`, the default, is also what a browser
+   with no style queries draws. Each look is a few private values set on the body (below), which
+   the options read: their fill, their corners, their padding (as parts of the option's text:
+   unitless, times 1em where they are drawn), and the gap.
+   The marker and the line are placed from the option that draws them (its left edge, minus half
+   the gap), where a percentage is the option's width, not the body's that the gap's is: the gap
+   is a length (its @param says so; CSS has no way to turn one percentage into the other).
+   An option has no margin (a cell of the row: a Callout's or a Stat's own bottom margin would
+   make it shorter than the row) and no border (border-width 0, which its pseudo-elements inherit, rather than the
+   initial medium a border-style of none leaves to inherit): its padding box (what the marker and
+   the line are placed in) is then its whole box, the row's height and its left edge. An option
+   that brings a border of its own (a card's, !important: utilities.css, Cards) is measured from it by the marker and the line,
+   which take its width as room of their own (inherit: below).
+   Left to right, physical left, as split's divider. Slide.fit and the scales shrink it whole (styles/utilities.css): its sizes in em
+   with the text, its name from --ar-title, and its gap worked out on the slide at full size, both
+   looks' (each registered, in em the slide's text), and drawn in the body times their factor
+   (--_ar-zoom), as split's is. */
+@property --_ar-compare-gap-panels { syntax: '<length-percentage>'; inherits: true; initial-value: 0; }
+@property --_ar-compare-gap-columns { syntax: '<length-percentage>'; inherits: true; initial-value: 0; }
+/* 1em of an option, as a length: what its marker, in text of its own size, places itself by */
+@property --_ar-compare-em { syntax: '<length>'; inherits: true; initial-value: 0; }
+:where(.layout-compare) {
+  --_ar-compare-columns: var(--ar-layout-compare-columns, none);
+  --_ar-compare-gap-panels: var(--ar-layout-compare-gap, var(--ar-gap-lg));
+  --_ar-compare-gap-columns: var(--ar-layout-compare-gap, calc(var(--ar-gap-lg) * 1.5));
+  --_ar-compare-divider: var(--ar-layout-compare-divider, .05em solid color-mix(in srgb, currentColor 22%, transparent));
+  --_ar-compare-marker: var(--ar-layout-compare-marker, none);
+  --_ar-compare-accent: var(--ar-layout-compare-accent, var(--ar-accent));
+  --_ar-compare-accent-fg: var(--ar-layout-compare-accent-fg, var(--ar-accent-fg));
+  --_ar-compare-backdrop: var(--ar-layout-compare-backdrop, var(--ar-bg));
+}
+
+/* the body: a column per option, in one row. The columns' look, the default (panels: below):
+     --_ar-compare-fill    an option's background: none
+     --_ar-compare-radius  its corners: none
+     --_ar-compare-pad-x   its padding at the sides (none), --_ar-compare-pad-top at its top (room
+                           for the line above its first line), --_ar-compare-pad-bottom at its
+                           bottom (none: the line ends with the row) */
+.layout-compare > .ar-body {
+  --_ar-compare-gap: calc(var(--_ar-compare-gap-columns) * var(--_ar-zoom, 1));
+  --_ar-compare-fill: none;
+  --_ar-compare-radius: 0;
+  --_ar-compare-pad-x: 0;
+  --_ar-compare-pad-top: .85;
+  --_ar-compare-pad-bottom: 0;
+  display: grid;
+  grid-template-columns: var(--_ar-compare-columns);
+  grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  align-content: safe var(--ar-body-align);
+  column-gap: var(--_ar-compare-gap);
+}
+/* an option: a column, its content from the top (on its surface, in panels). Its content across: centred, or
+   at its start (`align`; read on it, so that one option may say its own) */
+.layout-compare > .ar-body > :not([hidden]) {
+  --_ar-compare-em: 1em;
+  --_ar-compare-align: var(--ar-layout-compare-align, center);
+  position: relative;
+  display: flex; flex-direction: column;
+  min-width: 0; min-height: 0;
+  box-sizing: border-box;
+  margin: 0;
+  border-width: 0;
+  padding: calc(var(--_ar-compare-pad-top) * 1em) calc(var(--_ar-compare-pad-x) * 1em) calc(var(--_ar-compare-pad-bottom) * 1em);
+  border-radius: var(--_ar-compare-radius);
+  background: var(--_ar-compare-fill);
+  overflow-wrap: break-word;
+}
+/* with three options or more, their text a step smaller (their names keep their size): every
+   option written counts, one collapsed until a later step too, so the size is the same at every
+   step */
+.layout-compare > .ar-body:has(> :nth-child(3 of :not([hidden]))) > :not([hidden]) { font-size: .85em; }
+/* its content across: centred, or at its start (`align`). A list is a block in the middle, as
+   wide as its longest item, its items at their start (each mark before its text); a table keeps
+   its own alignment in its cells, as a card does in its box: an option that is a card is not
+   aligned (its content at its start, as a card's is), and a card in one is put back at its start
+   (of no specificity, so that a class on the card, .center, says otherwise) */
+.layout-compare > .ar-body > :not([hidden], .card) { text-align: var(--_ar-compare-align); }
+.layout-compare > .ar-body > :not([hidden], .card) > :is(ul, ol) { align-self: var(--_ar-compare-align); max-width: 100%; text-align: start; }
+.layout-compare > .ar-body > :not([hidden], .card) > table { text-align: start; }
+/* a badge straight in an option (over its name: span.badge.accent Recommended) where its content
+   is across, a little apart from what follows (in an option that is a card, the card's: Cards) */
+.layout-compare > .ar-body > :not([hidden], .card) > .badge { align-self: var(--_ar-compare-align); }
+:where(.layout-compare > .ar-body > :not([hidden], .card) > .badge:not(:last-child)) { margin-bottom: .6em; }
+:where(.layout-compare > .ar-body > :not([hidden]) > .card) { text-align: start; }
+
+/* its name: the h3 it starts with, after a .badge or two (utilities.css) if it has one (an h3
+   after a p is a heading of its text); an h4 a small
+   heading inside it (Pros, Cons); its lists closer to the text than the slide's are; no margin
+   before its first line or after its last */
+.layout-compare > .ar-body > :not([hidden]) > h3:nth-child(1 of :not(.badge)) {
+  margin: 0 0 .4em;
+  font-size: calc(var(--ar-title) * .5);
+  line-height: 1.15;
+}
+.layout-compare > .ar-body > :not([hidden]) > h4 {
+  margin: .5em 0 .1em;
+  font-size: .72em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--ar-muted);
+}
+.layout-compare > .ar-body > :not([hidden]) > :is(ul, ol) { margin: .1em 0 .5em; }
+.layout-compare > .ar-body > :not([hidden]) > :first-child { margin-top: 0; }
+.layout-compare > .ar-body > :not([hidden]) > :last-child { margin-bottom: 0; }
+/* a block placed with top / middle / bottom / center (utilities.css) straight in an option fills
+   the height left in it, as in the body, so it has room to place its content (a price at the
+   bottom) */
+.layout-compare > .ar-body > :not([hidden]) > :is(.top, .middle, .bottom, .center) { flex: 1 1 auto; min-height: 0; }
+
+/* the marker: a sign in a disc of one size (--_ar-compare-disc, in its own text's em), on the
+   left edge of every option with another in a column before it, in the middle of the gap and of
+   the row (the option is as tall as the row, its padding box its whole box: above), drawn by that
+   option (so v-step reveals it with it). Its own text size; its sign in its heading font. Placed
+   from the option's left edge: its right side at the option's (right: 100%), the gap's half less
+   the disc's apart (margin), with the option's own side borders as transparent room on both of
+   its sides (border-*-width: inherit; none on a panel, a card's edge on a card), which puts its
+   middle in the middle of the gap between the two boxes, whatever the option's edge is; its fill
+   (the accent) inside them (background-clip), round (half its width, which is the disc's and the
+   room on both sides, keeps its fill a circle; the pill step, so a theme with square pills has a
+   square marker), a ring of the backdrop (the slide's background) around it, which parts it from
+   the line and the panels. Its text: one line (line-height 1), trimmed to its letters' height
+   (text-box: from its x-height to its baseline, the height of `vs`, `or` and of a sign as +), in
+   the middle of the disc whatever the theme's font (align-content, on its block); a browser
+   without text-box centres the line (flex). none draws nothing. Never on more than one line
+   (white-space: nowrap; a pseudo-element, which the layout lint cannot see: a sign too long for
+   the disc runs out of it). An option that is itself a rule (.rule, .rule-left…: utilities.css,
+   Rules, drawn by its ::before) draws no marker: the ::before is its rule's (the doc block says
+   so: put the rule on a block inside the option) */
+.layout-compare > .ar-body > :not([hidden]) {
+  --_ar-compare-disc: 2.1em;
+}
+.layout-compare > .ar-body > :nth-child(n + 2 of :not([hidden], .ar-step-collapsed)):not(.rule, .rule-top, .rule-right, .rule-bottom, .rule-left)::before {
+  content: var(--_ar-compare-marker);
+  position: absolute; z-index: 2;
+  top: 50%; right: 100%;
+  translate: 0 -50%;
+  box-sizing: content-box;
+  width: var(--_ar-compare-disc); height: var(--_ar-compare-disc);
+  margin-right: calc(var(--_ar-compare-gap) / 2 - var(--_ar-compare-disc) / 2);
+  border: 0 solid transparent; border-left-width: inherit; border-right-width: inherit;
+  border-radius: min(var(--ar-radius-pill), 50%);
+  background: var(--_ar-compare-accent) padding-box;
+  color: var(--_ar-compare-accent-fg);
+  box-shadow: 0 0 0 .2em var(--_ar-compare-backdrop);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--ar-font-heading, inherit);
+  font-size: .66em; font-weight: 700; line-height: 1; letter-spacing: 0; text-transform: none;
+  text-align: center;
+  white-space: nowrap;
+  opacity: var(--_ar-compare-between, 1);
+  transition: opacity var(--ar-step-duration) ease;
+}
+@supports (text-box: trim-both ex alphabetic) {
+  .layout-compare > .ar-body > :nth-child(n + 2 of :not([hidden], .ar-step-collapsed)):not(.rule, .rule-top, .rule-right, .rule-bottom, .rule-left)::before {
+    display: block; align-content: center;
+    text-box: trim-both ex alphabetic;
+  }
+}
+/* '→': an arrow, drawn (not a character of the theme's font, which sits at its own height in
+   each font): a shaft and a head of two strokes, with round ends, in the text colour on the disc,
+   as an icon set's arrow is drawn (24 units a side, strokes of 2.5; the shaft from 5 to 19 at
+   12, the head from 12,5 to the point at 19,12 and back to 12,19), each part a gradient in the
+   disc's middle (--_ar-compare-glyph a side, in the marker's em), so it is centred by its
+   geometry. Read with a style query on the marker's value (an option asks the body, which
+   inherits it) */
+@container style(--ar-layout-compare-marker: '→') {
+  .layout-compare > .ar-body > :nth-child(n + 2 of :not([hidden], .ar-step-collapsed)):not(.rule, .rule-top, .rule-right, .rule-bottom, .rule-left)::before {
+    --_u: calc(var(--_ar-compare-glyph) / 24);
+    --_h: calc(var(--_u) * 1.25);
+    --_o: calc((var(--_ar-compare-disc) - var(--_ar-compare-glyph)) / 2);
+    --_aa: .02em;
+    --_fg: var(--_ar-compare-accent-fg);
+    content: "";
+    background:
+      linear-gradient(var(--_fg), var(--_fg)) calc(var(--_o) + var(--_u) * 5) calc(var(--_o) + var(--_u) * 12 - var(--_h)) / calc(var(--_u) * 14) calc(var(--_h) * 2) no-repeat content-box,
+      linear-gradient(45deg, transparent calc(50% - var(--_h) - var(--_aa)), var(--_fg) calc(50% - var(--_h) + var(--_aa)) calc(50% + var(--_h) - var(--_aa)), transparent calc(50% + var(--_h) + var(--_aa))) calc(var(--_o) + var(--_u) * 12) calc(var(--_o) + var(--_u) * 5) / calc(var(--_u) * 7) calc(var(--_u) * 7) no-repeat content-box,
+      linear-gradient(135deg, transparent calc(50% - var(--_h) - var(--_aa)), var(--_fg) calc(50% - var(--_h) + var(--_aa)) calc(50% + var(--_h) - var(--_aa)), transparent calc(50% + var(--_h) + var(--_aa))) calc(var(--_o) + var(--_u) * 12) calc(var(--_o) + var(--_u) * 12) / calc(var(--_u) * 7) calc(var(--_u) * 7) no-repeat content-box,
+      radial-gradient(circle at calc(var(--_o) + var(--_u) * 5) calc(var(--_o) + var(--_u) * 12), var(--_fg) calc(var(--_h) - var(--_aa)), transparent calc(var(--_h) + var(--_aa))) content-box,
+      radial-gradient(circle at calc(var(--_o) + var(--_u) * 12) calc(var(--_o) + var(--_u) * 5), var(--_fg) calc(var(--_h) - var(--_aa)), transparent calc(var(--_h) + var(--_aa))) content-box,
+      radial-gradient(circle at calc(var(--_o) + var(--_u) * 19) calc(var(--_o) + var(--_u) * 12), var(--_fg) calc(var(--_h) - var(--_aa)), transparent calc(var(--_h) + var(--_aa))) content-box,
+      radial-gradient(circle at calc(var(--_o) + var(--_u) * 12) calc(var(--_o) + var(--_u) * 19), var(--_fg) calc(var(--_h) - var(--_aa)), transparent calc(var(--_h) + var(--_aa))) content-box,
+      var(--_ar-compare-accent) padding-box;
+  }
+}
+.layout-compare > .ar-body > :not([hidden]) { --_ar-compare-glyph: 1.3em; }
+/* while the option in the column before an option waits for its step, that option's marker and
+   line wait with it (the option's own fade, base.css's, does not reach them: they are its
+   pseudo-elements, faded here the same way). The option before is the one ranked one less among
+   those in a column: up to the fourth */
+.layout-compare > .ar-body > :nth-child(1 of :not([hidden], .ar-step-collapsed)).ar-step-hidden ~ :nth-child(2 of :not([hidden], .ar-step-collapsed)),
+.layout-compare > .ar-body > :nth-child(2 of :not([hidden], .ar-step-collapsed)).ar-step-hidden ~ :nth-child(3 of :not([hidden], .ar-step-collapsed)),
+.layout-compare > .ar-body > :nth-child(3 of :not([hidden], .ar-step-collapsed)).ar-step-hidden ~ :nth-child(4 of :not([hidden], .ar-step-collapsed)) {
+  --_ar-compare-between: 0;
+}
+
+/* Stats side by side share their rows: options that are Stats, or hold one alone (a StatCard,
+   which is a card with a Stat in it; a Stat in a card in a div), span the body's rows four by
+   four (the Stat's: its figure, its label, its delta, its caption: Stat.vue), as every other
+   option then does, and pass them down (grid-template-rows: subgrid) to the Stat, which places
+   each part in its row (Stat.vue takes these rows as its own, as it does in .cols). Each row is
+   as tall as the tallest part in it across the options: a delta or a caption one Stat has and
+   another has not leaves the others' parts level, and every option as tall as the row. Its
+   padding (a card's, a panel's) is room at the edges of the rows it spans */
+.layout-compare > .ar-body:has(> .ar-stat, > :not([hidden]) > .ar-stat:only-child, > :not([hidden]) > :only-child > .ar-stat:only-child) > :not([hidden]) {
+  grid-row: span 4;
+}
+.layout-compare > .ar-body > :not([hidden]):has(> .ar-stat:only-child, > :only-child > .ar-stat:only-child),
+.layout-compare > .ar-body > :not([hidden]) > :only-child:has(> .ar-stat:only-child) {
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 4; row-gap: 0;
+}
+
+/* columns, the default: a line in the middle of the gap before every option with another in a
+   column before it (drawn by it, from its top to its bottom, as the marker is: its right side the
+   gap's half from the option's left edge, with the option's own border as room on its right,
+   inherit, and moved by half its own width; on a card, whose edge is that room, half the card's
+   edge to the right) */
+.layout-compare > .ar-body > :nth-child(n + 2 of :not([hidden], .ar-step-collapsed))::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; right: 100%;
+  width: 0;
+  margin-right: calc(var(--_ar-compare-gap) / 2);
+  border-left: var(--_ar-compare-divider);
+  border-right: 0 solid transparent; border-right-width: inherit;
+  translate: 50% 0;
+  opacity: var(--_ar-compare-between, 1);
+  transition: opacity var(--ar-step-duration) ease;
+}
+
+/* panels: each option on a surface of its own, closer together, no line:
+     --_ar-compare-fill    its background: its text colour, faint (on any background)
+     --_ar-compare-radius  its corners: the large radius step (--ar-radius-lg)
+     --_ar-compare-pad-x   its padding at the sides, -pad-top and -pad-bottom the same at its top
+                           and bottom
+   Corners inside its corners: what is rounded inside a panel (a card, a StatCard, a Callout, a
+   table) takes the corners left inside it, the panel's less its padding at the sides (never less
+   than half its own: tokens.css), worked out on it, in its em (registered: a length), and set on
+   its children as --_ar-radius-in, which their content inherits (utilities.css, Cards). Not an
+   option that is a card, which gives its own; nor in columns, which have no corners */
+@property --_ar-compare-inner { syntax: '<length>'; inherits: true; initial-value: 0; }
+@container style(--ar-layout-compare-look: panels) {
+  .layout-compare > .ar-body {
+    --_ar-compare-gap: calc(var(--_ar-compare-gap-panels) * var(--_ar-zoom, 1));
+    --_ar-compare-fill: color-mix(in srgb, currentColor 6%, transparent);
+    --_ar-compare-radius: var(--_ar-radius-lg);
+    --_ar-compare-pad-x: .9;
+    --_ar-compare-pad-top: .85;
+    --_ar-compare-pad-bottom: .85;
+  }
+  .layout-compare > .ar-body > :not([hidden]) {
+    --_ar-compare-inner: max(var(--_ar-compare-radius) - var(--_ar-compare-pad-x) * 1em, var(--_ar-compare-radius) * .5);
+  }
+  .layout-compare > .ar-body > :not([hidden], .card) > * { --_ar-radius-in: var(--_ar-compare-inner); }
+  .layout-compare > .ar-body > :nth-child(n + 2 of :not([hidden], .ar-step-collapsed))::after { content: none; }
+}
