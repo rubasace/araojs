@@ -48,7 +48,7 @@
     </Timeline>
     <Timeline :current="false" />
     <Process :current="2" start="4">
-      <ProcessStep state="current"><strong>Build</strong> The smallest fix</ProcessStep>
+      <ProcessStep title="Build" state="current">The smallest fix</ProcessStep>
       <ProcessStep v-step="3" />
     </Process>
     <!-- @vue-expect-error direction is vertical or horizontal -->
@@ -59,6 +59,8 @@
     <TimelineItem state="later" />
     <!-- @vue-expect-error a step's state is done, current or upcoming -->
     <ProcessStep state="now" />
+    <!-- @vue-expect-error a step's title is a string -->
+    <ProcessStep :title="3" />
     <!-- options side by side; a quote, a statement, a picture and its caption -->
     <Compare marker="vs" :divider="false">
       <CompareOption><h3>Build</h3></CompareOption>

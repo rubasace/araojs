@@ -1,11 +1,11 @@
-<!-- A step of a Process (Process.vue), written inside it: its title, its first element if a
-     strong, a b, a time or a heading (bold, on a line of its own), and its text, a size down; the
-     default slot holds both.
-       ProcessStep
-         strong Define
-         p One problem worth solving
-       ProcessStep(state="current") #[strong Build] The smallest fix
-     Its prop:
+<!-- A step of a Process (Process.vue), written inside it: its title (a word or two), bold on a
+     line of its own, and its text, the default slot, a size down.
+       ProcessStep(title="Define") One problem worth solving
+       ProcessStep(title="Build" state="current")
+         p The smallest fix
+         p Shipped behind a flag
+     Its props:
+       title   its title, over its text (none by default: its text alone)
        state   done, current or upcoming: its own, over what the Process says (its current, or its
                steps' steps)
      One element, an li: its classes, its style (a token for it alone) and v-step go on it. Its
@@ -19,7 +19,7 @@
     class="ar-process-step"
     :data-ar-state="state ?? undefined"
     :aria-current="state === 'current' ? 'step' : undefined"
-  ><slot /></li>
+  ><strong class="ar-process-title" v-if="title">{{ title }}</strong><slot /></li>
 </template>
 
 <script setup lang="ts">
@@ -30,6 +30,8 @@ import { useSequenceState } from './sequence'
 defineOptions({ name: 'ProcessStep' })
 
 const props = defineProps({
+  // its title, over its text
+  title: String,
   // done, current or upcoming: its own state, over the Process's
   state: { type: String as PropType<SequenceState>, validator: (v: string) => SEQUENCE_STATES.includes(v as SequenceState) },
 })

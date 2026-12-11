@@ -15,7 +15,9 @@
                   1-based (current="2", :current="step"); false, none current and what shows
                   done. Without it, items that carry v-step make it automatic: the last one shown
                   is current, those shown before it done. Without either, no state: every dot in
-                  the colour on a faint line. An item's own state wins (TimelineItem state="…")
+                  the colour on a faint line. An item's own state wins (TimelineItem state="…").
+                  Bound to the slide's step, it adds no step to the slide: the slide's steps
+                  come from a v-step on something else
      Each item carries its state as data-ar-state (done, current, upcoming; none without one) and
      the current one aria-current="step" (components/sequence.ts reads it in each drawing of the
      deck: the audience's, the presenter's, the export's pages). Sizes in em of its text: a

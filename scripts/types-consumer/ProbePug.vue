@@ -40,7 +40,7 @@ Deck
       TimelineItem(label="Q1") Discovery
       TimelineItem(label="Q2" v-step="2" state="current") A private beta
     Process(:current="step + 1")
-      ProcessStep #[strong Build] The smallest fix
+      ProcessStep(title="Build") The smallest fix
   <!-- @vue-expect-error direction is vertical or horizontal -->
   Timeline(direction="across")
   Slide

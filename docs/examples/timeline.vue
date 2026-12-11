@@ -9,8 +9,8 @@ Deck
         TimelineItem(label="Q3") The public beta
         TimelineItem(label="Q4") General availability
       Process(v-step="2" current="2")
-        ProcessStep #[strong Discover] Who needs it
-        ProcessStep #[strong Define] One problem worth solving
-        ProcessStep #[strong Build] The smallest fix
-        ProcessStep #[strong Measure] Then decide
+        ProcessStep(title="Discover") Who needs it
+        ProcessStep(title="Define") One problem worth solving
+        ProcessStep(title="Build") The smallest fix
+        ProcessStep(title="Measure") Then decide
 </template>

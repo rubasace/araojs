@@ -2,15 +2,9 @@
      ProcessStep, its number in it, its title and its text under it. Horizontal only (steps down the
      block are a Timeline's items).
        Process(current="2")
-         ProcessStep
-           strong Discover
-           p Who needs it
-         ProcessStep
-           strong Define
-           p One problem worth solving
-         ProcessStep
-           strong Build
-           p The smallest fix
+         ProcessStep(title="Discover") Who needs it
+         ProcessStep(title="Define") One problem worth solving
+         ProcessStep(title="Build") The smallest fix
      It holds ProcessSteps only (ProcessStep.vue: its title, its text, its own state); what is
      drawn (an arrow, its number, the pointer under the current one) is the steps' own ::before
      and ::after, so the list keeps its semantics: an ol, an li per step, its numbers the list's
@@ -19,7 +13,9 @@
                  1-based (current="2", :current="step"); false, none current and what shows done.
                  Without it, steps that carry v-step make it automatic: the last one shown is
                  current, those shown before it done. Without either, no state: every arrow in the
-                 colour. A step's own state wins (ProcessStep state="…")
+                 colour. A step's own state wins (ProcessStep state="…"). Bound to the slide's
+                 step, it adds no step to the slide: the slide's steps come from a v-step on
+                 something else
        start     the first step's number, as an ol's (start="4": 04, 05…)
        reversed  its numbers counting down, as an ol's
      Each step carries its state as data-ar-state (done, current, upcoming; none without one) and
@@ -122,10 +118,9 @@ provideSequence('process', el, 'ar-process-step', () => props.current, 'Process'
   font-size: .8em; line-height: 1.3;
   overflow-wrap: break-word;
 }
-/* its title: its first element, if a strong, a b, a time or a heading, on a line of its own,
-   bold, at the list's size (whatever its tag: an h3 is no heading's size or colour here); its
+/* its title (ProcessStep's title prop), on a line of its own, bold, at the list's size; its
    text's margins inside it go */
-.ar-slide .ar-process > .ar-process-step > :first-child:is(strong, b, time, h1, h2, h3, h4, h5, h6) {
+.ar-slide .ar-process-step > .ar-process-title {
   display: block;
   margin: 0 0 .15em;
   font-size: 1.25em; line-height: 1.2; font-weight: 700;
@@ -134,7 +129,7 @@ provideSequence('process', el, 'ar-process-step', () => props.current, 'Process'
 }
 .ar-slide .ar-process-step > p { margin: 0; }
 .ar-slide .ar-process-step > p + p { margin-top: .4em; }
-.ar-slide .ar-process-step > :last-child { margin-bottom: 0; }
+.ar-slide .ar-process-step > :last-child:not(.ar-process-title) { margin-bottom: 0; }
 /* its arrow, drawn, its number the list's count ("01" is read "1"). First and last of the steps
    laid out: a step collapsed by v-step.collapse (or hidden) takes no column, so the one before it
    can be the last; one hidden by a plain v-step keeps its column, and the arrow before it its
@@ -194,7 +189,7 @@ provideSequence('process', el, 'ar-process-step', () => props.current, 'Process'
   opacity: var(--_ar-process-current-opacity);
   font-weight: var(--_ar-process-current-weight);
 }
-.ar-slide .ar-process > .ar-process-step[data-ar-state="current"] > :first-child:is(strong, b, time, h1, h2, h3, h4, h5, h6) {
+.ar-slide .ar-process > .ar-process-step[data-ar-state="current"] > .ar-process-title {
   color: var(--_ar-process-current-title-color);
 }
 .ar-slide .ar-process > .ar-process-step[data-ar-state="upcoming"] {
