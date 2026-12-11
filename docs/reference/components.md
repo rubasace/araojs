@@ -356,7 +356,8 @@ words say what it is.
 | `.visually-hidden` | its text unseen and taking no room, still read by a screen reader: the words of a picture shown alone (a table's mark: `td.yes: span.visually-hidden Yes`, an `Icon`). Not drawn, so not in the PDF's text either |
 
 Timelines and processes are components: [`Timeline`](#timeline) and [`Process`](#process). The
-`ol.timeline` and `ol.process` classes of earlier versions draw nothing any more.
+`timeline` and `process` classes of earlier versions (`ol.timeline`, `ul.process`…) draw nothing
+any more.
 
 **Tables**: a plain `table` (its header row in `thead`, a total in `tfoot`, its source in a
 `caption`) is set already: every other body row on a band (`--ar-table-stripe`), its corners
@@ -712,24 +713,23 @@ so the list keeps its semantics: an `ol`, an `li` per step, its numbers the list
 
 ### ProcessStep
 
-A step, written inside a `Process`. Its default slot holds its title and its text: its title is
-its first element, if a `strong`, a `b`, a `time` or a heading (bold, on a line of its own, at the
-list's size, whatever its tag), and the rest is its text, a size down. A step that starts with
-plain text has no title.
+A step, written inside a `Process`: its title, its `title` prop, and its text, its default slot,
+a size down: a few words, or a `p` or two.
 
 | Prop | Type | Default | |
 |---|---|---|---|
-| `state` | `done`, `current` or `upcoming` | none | its own state, over the Process's |
+| `title` | String | none | its title (a word or two), bold, on a line of its own over its text, at the list's size; none: its text alone |
+| `state` | `done`, `current` or `upcoming` | none | its own state, over the Process's. Another value is refused by the type check and warns in development |
 
 One element, an `li`, as a `TimelineItem`. Outside a `Process` it warns in development, and has
 its own `state` only.
 
 ```pug
 Process(current="2")
-  ProcessStep #[strong Discover] Who needs it
-  ProcessStep #[strong Define] One problem worth solving
-  ProcessStep #[strong Build] The smallest fix
-  ProcessStep #[strong Measure] Then decide
+  ProcessStep(title="Discover") Who needs it
+  ProcessStep(title="Define") One problem worth solving
+  ProcessStep(title="Build") The smallest fix
+  ProcessStep(title="Measure") Then decide
 ```
 
 | State | Its look |
@@ -771,17 +771,34 @@ A `Timeline`'s items and a `Process`'s steps each carry one state, `done`, `curr
 |---|---|---|
 | fixed | `Timeline(current="3")` | the third item, at every step |
 | automatic | `TimelineItem(v-step="2")` on the items, no `current` | the last item revealed |
-| bound to the slide's step | `Slide(v-slot="{ step }")`, then `Process(:current="step")` | one step further at each step of the slide; any expression: `:current="step + 1"` starts with the first step done |
+| bound to the slide's step | `Slide(v-slot="{ step }")`, then `Process(:current="step")`, and a `v-step` on something else for the slide's steps | one step further at each step of the slide; any expression: `:current="step + 1"` starts with the first step done |
 | none | `Process(:current="false")` | nothing current; what shows is done |
 
 - Automatic is worked out from the items as they are drawn, in each drawing of the slide: the
   audience's, the presenter view's slide and its preview of the next step, every page of the
   export. The hidden items are upcoming, so their look only shows once they do; to show the
   steps still to come, bind or fix `current` and leave the items without `v-step`.
+- A bound list adds no step to its slide. A slide's step count comes from the `v-step`s on it
+  and from `useSlide().requireSteps` ([Directives](directives.md#v-step)), and a `Timeline` or
+  `Process` asks for none: with nothing else, `step` stays at 1. Give the slide its steps on
+  something else, a line per step for instance:
+
+  ```pug
+  Slide(v-slot="{ step }")
+    h2 Where we are
+    .stack
+      Process(:current="step")
+        ProcessStep(v-for="s in steps" :key="s.name" :title="s.name") {{ s.what }}
+      p.muted(v-for="(s, i) in steps" :key="s.name" v-step.only.collapse="i + 1") {{ s.note }}
+  ```
 - The slot's `step` is the slide's own (absolute), not relative to a
   [`v-step-from`](directives.md#v-step-from-relative-steps-for-reusable-components) around the
-  list: inside `v-step-from="n"`, the item revealed at its step `k` shows at the slide's step
-  `n + k − 1`.
+  list: inside `v-step-from="n"`, the block's step is `step - n + 1`, so
+  `:current="step - n + 1"` follows the block's steps from its first item and
+  `:current="step - n + 2"` starts with the first done (as `step + 1` does on a slide). In
+  `.stack(v-step-from="3")`, `Process(:current="step - 2")` has its first item current at the
+  slide's step 3, when the block's `v-step="1"` shows; an item revealed at the block's step `k`
+  shows at the slide's step `n + k − 1`.
 - The state is `data-ar-state` on the item (`done`, `current`, `upcoming`; none without one), a hook
   for a theme's or a deck's CSS, and the current item has `aria-current="step"`, which a screen
   reader announces. The rest of a state is drawn, not said: say it in the words too
