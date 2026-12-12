@@ -68,6 +68,14 @@ Deck
   Slide(align="center")
     Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
 
+  //- a quote beside text: centred in its own box, which the side places (at its start)
+  Slide(layout="split")
+    h2 Why it is small
+    div
+      p Every feature is a cost: to learn, to test, to keep.
+      p.muted A short list of things it does well.
+    Quote(author="Antoine de Saint-Exupéry") Perfection is achieved when there is nothing left to take away.
+
   //- a Statement names no slide: the hidden h2 is its name in the jump menu (a header with
   //- nothing to show takes no room: the Statement in the middle, as on a slide with no title)
   Slide(align="center")
@@ -134,7 +142,7 @@ Deck
           .stack.gap-sm.grow
             p.text-lg Classes arrange what is inside a block
             p.text-sm.muted row, stack, cols, gap, grow, and the alignments
-        p Mark a #[span.highlight word], say it in #[span.accent the accent], or #[span.upper.muted label] it.
+        p Mark a #[span.highlight word] (#[span.highlight.highlight-info a tone]), say it in #[span.accent the accent], or #[span.upper.muted label] it.
     div(v-step="2")
       h3 Columns
       .cols.grow.middle(style="--ar-cols: 3fr 2fr")
@@ -264,7 +272,8 @@ Deck
             td Team
             td €12
 
-  //- a rule on a card: rule (its side from --ar-rule-side, the start), and each side by class
+  //- a rule on a card: rule (its side from --ar-rule-side, the start), each side by class, and a
+  //- tone class beside it for its colour (rule-success: that card's rule alone)
   Slide
     h2 Rules
     .cols-2
@@ -498,7 +507,8 @@ Deck
           td(v-for="(q, i) in totals" :key="i") {{ q.toFixed(1) }}
           td +17%
 
-  //- tighter cells: compact on the table; flat, its elevation off (--ar-table-elevation: none)
+  //- tighter cells: compact on the table; flat, its elevation off (--ar-table-elevation: none);
+  //- a highlighted row in a tone of its own (highlight-success with highlight)
   Slide
     h2 Pipeline by stage
     table.num.compact(style="--ar-table-elevation: none")
@@ -520,7 +530,7 @@ Deck
           td 21
           td €2.4M
           td 34%
-        tr.highlight
+        tr.highlight.highlight-success
           th Negotiation
           td 9
           td €1.6M
@@ -784,7 +794,7 @@ const statuses = [
 ]
 
 const badgeTones = ['neutral', 'accent', 'info', 'success', 'warning', 'danger']
-const ruleSides = ['rule', 'rule-top', 'rule-end', 'rule-bottom']
+const ruleSides = ['rule', 'rule-top rule-success', 'rule-end rule-warning', 'rule-bottom rule-important']
 </script>
 
 <style scoped>
