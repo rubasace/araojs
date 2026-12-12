@@ -58,16 +58,24 @@
    inside a toned one keeps its own), a row's on its cells, a column's header's on the column's
    cells (Slide marks them data-ar-highlight="<tone>": core/figures.ts); else
    --ar-highlight-color, wherever it is set (tokens.css: --_ar-highlight-color, the accent).
-   Zero specificity: a row's comes first, so that a cell's own class wins */
+   Zero specificity, in order: a row's, then a column's, then the element's own class, so that a
+   cell's own tone wins over its column's and its row's, and a column's over a row's */
 @property --_ar-highlight-tone { syntax: '*'; inherits: false; }
 :where(.ar-slide tr.highlight > *) { --_ar-highlight-tone: inherit; }
-:where(.ar-slide :is(.highlight-accent, [data-ar-highlight="accent"])) { --_ar-highlight-tone: var(--ar-accent-color); }
-:where(.ar-slide :is(.highlight-neutral, [data-ar-highlight="neutral"])) { --_ar-highlight-tone: var(--_ar-neutral-color); }
-:where(.ar-slide :is(.highlight-info, [data-ar-highlight="info"])) { --_ar-highlight-tone: var(--ar-info-color); }
-:where(.ar-slide :is(.highlight-success, [data-ar-highlight="success"])) { --_ar-highlight-tone: var(--ar-success-color); }
-:where(.ar-slide :is(.highlight-warning, [data-ar-highlight="warning"])) { --_ar-highlight-tone: var(--ar-warning-color); }
-:where(.ar-slide :is(.highlight-danger, [data-ar-highlight="danger"])) { --_ar-highlight-tone: var(--ar-danger-color); }
-:where(.ar-slide :is(.highlight-important, [data-ar-highlight="important"])) { --_ar-highlight-tone: var(--_ar-callout-important-color); }
+:where(.ar-slide [data-ar-highlight="accent"]) { --_ar-highlight-tone: var(--ar-accent-color); }
+:where(.ar-slide [data-ar-highlight="neutral"]) { --_ar-highlight-tone: var(--_ar-neutral-color); }
+:where(.ar-slide [data-ar-highlight="info"]) { --_ar-highlight-tone: var(--ar-info-color); }
+:where(.ar-slide [data-ar-highlight="success"]) { --_ar-highlight-tone: var(--ar-success-color); }
+:where(.ar-slide [data-ar-highlight="warning"]) { --_ar-highlight-tone: var(--ar-warning-color); }
+:where(.ar-slide [data-ar-highlight="danger"]) { --_ar-highlight-tone: var(--ar-danger-color); }
+:where(.ar-slide [data-ar-highlight="important"]) { --_ar-highlight-tone: var(--_ar-callout-important-color); }
+:where(.ar-slide .highlight-accent) { --_ar-highlight-tone: var(--ar-accent-color); }
+:where(.ar-slide .highlight-neutral) { --_ar-highlight-tone: var(--_ar-neutral-color); }
+:where(.ar-slide .highlight-info) { --_ar-highlight-tone: var(--ar-info-color); }
+:where(.ar-slide .highlight-success) { --_ar-highlight-tone: var(--ar-success-color); }
+:where(.ar-slide .highlight-warning) { --_ar-highlight-tone: var(--ar-warning-color); }
+:where(.ar-slide .highlight-danger) { --_ar-highlight-tone: var(--ar-danger-color); }
+:where(.ar-slide .highlight-important) { --_ar-highlight-tone: var(--_ar-callout-important-color); }
 /* in text: the marker, its colour at 25 %, its look (so !important, as the marks of
    utilities.css), a little room at its ends, its corners the small step, each line's piece drawn
    whole (box-decoration-break) */
