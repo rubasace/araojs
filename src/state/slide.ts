@@ -1,5 +1,6 @@
 import { computed, getCurrentInstance, inject, onBeforeUnmount, onMounted, onUpdated, provide, reactive, ref, shallowReactive, shallowRef, toValue, watch, type ComputedRef, type InjectionKey, type MaybeRefOrGetter, type Ref, type ShallowRef, type Slot } from 'vue'
 import { addSlide, scopesVersion, stepOffset, sweep, type StepElement } from '../directives/step'
+import { chain, onceEach, orderOf, sameOrder, stepAsked, type PlacedStep, type Run } from '../core/slide-steps'
 import { titleIn, useStage, type Role, type SlideKind } from './stage'
 
 interface SlideContext {
@@ -7,8 +8,8 @@ interface SlideContext {
   index: ComputedRef<number>
   step: ComputedRef<number>
   registerStep: (n: number, at?: () => Element | null) => () => void
-  stepsBefore: (el: Element | null) => number
-  placed: () => void
+  addRun: (run: Run) => () => void
+  firstOf: (run: Run) => number
   active: ComputedRef<boolean>
   role: Role
   layer: Readonly<ShallowRef<HTMLElement | null>>
@@ -18,13 +19,14 @@ export interface SlideControls {
   readonly step: ComputedRef<number>
   requireSteps(n: MaybeRefOrGetter<number | string>): () => void
 }
-// what useSlideSteps() gives Process and Timeline: useSlide()'s, and where they stand among the
-// slide's steps (state/slide.ts, below)
+// what useSlideSteps() gives Process and Timeline: useSlide()'s, and their steps while they
+// advance (state/slide.ts, below)
 export interface SlideSteps extends SlideControls {
-  /** the highest step of the slide (absolute) that what comes before it asks for; 0: none */
-  readonly before: ComputedRef<number>
-  /** a v-step-from applies to it (on its root or around it): its steps start where that says */
-  readonly pinned: Readonly<Ref<boolean>>
+  /** takes a step of the slide per item (items()), after those asked before it, or from its
+   * v-step-from's first; its release */
+  advance(items: () => number): () => void
+  /** its first step while it advances, in its scope's steps (1 when a v-step-from pins it) */
+  readonly first: ComputedRef<number>
 }
 
 // One slide's state: its place in the stage it is drawn in, and its steps.
@@ -66,7 +68,19 @@ export function createSlide({ el, layer, layout, kind }: { el: Readonly<Ref<HTML
 
   // step numbers registered by v-step anywhere inside this slide (with multiplicity)
   const counts = reactive(new Map<number, number>())
-  const steps = computed(() => Math.max(1, ...counts.keys()))
+  // each step asked for, with where it is asked (at: the element of the v-step, the root of the
+  // component that requires it; a getter, as a component's root is known once it is mounted), and
+  // the advancing lists (runs: Process and Timeline with advance). Every run's first and last step
+  // are worked out together, in one pass in document order (core/slide-steps.ts chain): each takes
+  // the steps after those of what comes before it. moved is bumped when those that ask change order
+  const placed = shallowReactive(new Set<PlacedStep>())
+  const runs = shallowReactive(new Set<Run>())
+  const moved = ref(0)
+  const chained = computed(() => {
+    void moved.value
+    return chain(runs, placed)
+  })
+  const steps = computed(() => Math.max(1, ...counts.keys(), ...[...chained.value.values()].map((c) => c.last)))
 
   // its title as its section shows it, read once it has mounted and after each of its renders
   const title = ref('')
@@ -90,12 +104,6 @@ export function createSlide({ el, layer, layout, kind }: { el: Readonly<Ref<HTML
   const elements = new Set<StepElement>()
   onUpdated(() => sweep(elements))
 
-  // each step asked for, with where it is asked (at: the element of the v-step, the root of the
-  // component that requires it; a getter, as a component's root is known once it is mounted), so
-  // that an advancing list takes the steps after those of what comes before it (stepsBefore).
-  // moved is bumped when a component that may ask is mounted: its place is known from then on
-  const placed = shallowReactive(new Set<{ n: number; at: () => Element | null }>())
-  const moved = ref(0)
   function registerStep(n: number, at?: () => Element | null) {
     counts.set(n, (counts.get(n) || 0) + 1)
     const entry = at && { n, at }
@@ -106,25 +114,39 @@ export function createSlide({ el, layer, layout, kind }: { el: Readonly<Ref<HTML
       if (entry) placed.delete(entry)
     }
   }
-  // the highest step asked for before el in the slide, in document order (0: none): by what comes
-  // before it, not by what holds it (a v-step around it places it, it starts nothing after it)
-  // nor by what it holds
-  function stepsBefore(el: Element | null) {
-    void moved.value
-    let max = 0
-    if (!el) return max
-    for (const { n, at } of placed) {
-      const other = at()
-      if (!other || other === el) continue
-      const where = el.compareDocumentPosition(other)
-      if (where & Node.DOCUMENT_POSITION_PRECEDING && !(where & Node.DOCUMENT_POSITION_CONTAINS)) max = Math.max(max, n)
-    }
-    return max
+  // An element that asks can move without a registration changing: a keyed v-for moves the lists
+  // it draws, mounting none. Once it has a run, the slide watches its own DOM for elements added or
+  // moved, and reads the order of those that ask again: moved is bumped only when it is another. A
+  // slide with no advancing list watches nothing
+  let watching: MutationObserver | null = null
+  let order: Element[] = []
+  const ordered = () => orderOf([...placed, ...runs])
+  function follow() {
+    const section = el.value
+    if (watching || !section || !runs.size) return
+    order = ordered()
+    watching = new MutationObserver((records) => {
+      if (!records.some((r) => [...r.addedNodes].some((n) => n.nodeType === 1))) return
+      const now = ordered()
+      if (sameOrder(order, now)) return
+      order = now
+      moved.value++
+    })
+    watching.observe(section, { childList: true, subtree: true })
   }
-  provide(KEY, { id, index, step, registerStep, stepsBefore, placed: () => moved.value++, active, role: stage.role, layer })
+  onMounted(follow)
+  function addRun(run: Run) {
+    runs.add(run)
+    follow()
+    return () => { runs.delete(run) }
+  }
+  // a run not drawn yet starts where its v-step-from says, or at step 1
+  const firstOf = (run: Run) => chained.value.get(run)?.first ?? run.from() ?? 1
+  provide(KEY, { id, index, step, registerStep, addRun, firstOf, active, role: stage.role, layer })
   const removeSlide = addSlide(id, { step, active, still, elements, registerStep })
 
   onBeforeUnmount(() => {
+    watching?.disconnect()
     removeSlide()
     stage.unregister(id)
   })
@@ -140,7 +162,9 @@ export function createSlide({ el, layer, layout, kind }: { el: Readonly<Ref<HTML
 //   slide.step.value          → current step of this slide (1-based)
 //   slide.requireSteps(4)     → the slide has at least 4 steps (same as a v-step="4")
 // requireSteps accepts a number, ref or getter; it follows changes and is released on unmount.
-// The slide's total is always the max over every v-step and every requireSteps.
+// 0 (or no number) asks for no step.
+// The slide's total is always the max over every v-step and every requireSteps (and the last
+// step of every advancing Process or Timeline).
 // Inside a v-step-from="n" scope both are relative (step 1 = step n of the slide), like v-step;
 // the offset is read from the DOM once the component is mounted.
 export function useSlide(): SlideControls {
@@ -150,9 +174,9 @@ export function useSlide(): SlideControls {
 }
 
 // Process and Timeline (components/sequence.ts): useSlide() inside a Slide, null outside one,
-// where a component may still be drawn (it then has no step to follow), instead of throwing; and
-// where it stands among the slide's steps: before, the highest step that what comes before it asks
-// for (absolute), and pinned, whether a v-step-from numbers its steps instead
+// where a component may still be drawn (it then has no step to follow), instead of throwing; and,
+// while it advances, its steps: a run of the slide (createSlide, above), its first step where the
+// slide works it out, or where a v-step-from on it or around it says
 export function useSlideSteps(): SlideSteps | null {
   const slide = inject(KEY, null)
   if (!slide) return null
@@ -160,14 +184,14 @@ export function useSlideSteps(): SlideSteps | null {
   // and the audience must count the same steps (as v-step there, directives/step.ts)
   const inNotes = inject(IN_NOTES, false)
 
-  const releases: (() => void)[] = []
+  const releases = onceEach()
   const instance = getCurrentInstance()
   const offset = ref(0)
   const pinned = ref(false)
   // its root element, once mounted: where the steps it requires are asked, among the slide's
   const root = shallowRef<HTMLElement | null>(null)
   if (instance) {
-    onBeforeUnmount(() => releases.splice(0).forEach((r) => r()))
+    onBeforeUnmount(() => releases.all())
     const read = () => {
       let el: Node | null = instance.vnode.el as Node | null
       while (el && el.nodeType !== 1) el = el.parentElement ?? el.nextSibling // fragment/text roots
@@ -178,25 +202,36 @@ export function useSlideSteps(): SlideSteps | null {
       for (let e: HTMLElement | null = r; e && !e.dataset.arSlide; e = e.parentElement) if (e.dataset.arStepFrom) scoped = true
       pinned.value = scoped
     }
-    onMounted(() => { read(); slide.placed(); watch(scopesVersion, read) })
+    onMounted(() => { read(); watch(scopesVersion, read) })
   }
 
+  // its run while it advances (advance, below)
+  const run = shallowRef<Run | null>(null)
   return {
     step: computed(() => slide.step.value - offset.value),
-    before: computed(() => slide.stepsBefore(root.value)),
-    pinned,
+    first: computed(() => (run.value ? slide.firstOf(run.value) - offset.value : 1)),
+    advance(items: () => number) {
+      if (inNotes) return () => {}
+      const r: Run = { at: () => root.value, items, from: () => (pinned.value ? offset.value + 1 : null) }
+      run.value = r
+      const remove = slide.addRun(r)
+      return releases.add(() => {
+        remove()
+        if (run.value === r) run.value = null
+      })
+    },
     requireSteps(n: MaybeRefOrGetter<number | string>) {
       if (inNotes) return () => {}
+      // 0 or less, or no number, asks for no step: none registered, so that nothing after it is
+      // pushed further (a Snippet with no highlights)
       let release = () => {}
-      const stop = watch(() => (Number(toValue(n)) || 1) + offset.value, (v) => {
+      const stop = watch(() => stepAsked(toValue(n), offset.value), (v) => {
         release()
-        release = slide.registerStep(v, () => root.value)
+        release = v ? slide.registerStep(v, () => root.value) : () => {}
       }, { immediate: true })
-      // released once, whether early, on unmount or both: a second release would take away a
-      // step that another v-step or component registered
-      const dispose = () => { stop(); release(); release = () => {} }
-      releases.push(dispose)
-      return dispose
+      // released once, whether early, on unmount or both (a second release would take away a step
+      // that another v-step or component registered), and forgotten once released
+      return releases.add(() => { stop(); release() })
     },
   }
 }

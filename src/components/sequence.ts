@@ -3,8 +3,9 @@
 //   provideSequence   in Process and Timeline: reads the items it holds (its root's children of
 //                     the item's class) as they are drawn, and gives each its state; with advance,
 //                     takes a step of its slide per item, the next ones in document order (after
-//                     those of what comes before it, state/slide.ts stepsBefore; from its scope's
-//                     first with a v-step-from), and follows the slide's step
+//                     those of what comes before it: the slide works out every advancing list's
+//                     together, state/slide.ts; from its scope's first with a v-step-from), and
+//                     follows the slide's step
 //   useSequenceState  in ProcessStep and TimelineItem: the item's state, its own state prop first
 // The items' steps are read from the DOM, not from the slide's step: whether an item carries
 // v-step (directives/step.ts keeps its record on it) and whether it shows (its classes,
@@ -49,8 +50,8 @@ export function provideSequence(kind: SequenceKind, root: Ref<HTMLElement | null
   // advance: its first step. Pinned by a v-step-from, its scope's first (1, in the scope's
   // relative steps); else the one after every step asked for before it in the slide, as a run of
   // v-steps goes on: what comes before it (a v-step, a Snippet's highlights, another advancing
-  // list) takes its steps first (absolute: no scope applies)
-  const first = computed(() => (slide && !slide.pinned.value ? slide.before.value + 1 : 1))
+  // list) takes its steps first
+  const first = computed(() => (slide ? slide.first.value : 1))
   const place = computed(() => {
     const value = current()
     const advancing = advance()
@@ -71,12 +72,12 @@ export function provideSequence(kind: SequenceKind, root: Ref<HTMLElement | null
     return map
   })
   // advance: a step of its slide per item, from its first, as long as it advances; released when it
-  // stops, and on unmount. Registered where it is (its root), for an advancing list after it
+  // stops, and on unmount. With no item, none: nothing after it is pushed further
   if (slide) {
     let release: (() => void) | null = null
     watch(advance, (on) => {
       release?.()
-      release = on ? slide.requireSteps(() => first.value - 1 + items.value.length) : null
+      release = on ? slide.advance(() => items.value.length) : null
     }, { immediate: true })
   }
   let observer: MutationObserver | null = null
