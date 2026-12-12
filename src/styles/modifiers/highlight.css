@@ -19,7 +19,8 @@
  * `highlight-success`, `highlight-warning`, `highlight-danger`, `highlight-important`: the
  * palette's tone, `important` a Callout's important colour), else `--ar-highlight-color`, the
  * accent unless a theme, a slide or a block around it says. A tone on a row is its cells'; on a
- * column's header, the column's. A tone class names the colour, not the highlight: it goes with
+ * column's header, the column's; a cell's own (`td.highlight.highlight-info`) wins over both, and
+ * a column's over a row's. A tone class names the colour, not the highlight: it goes with
  * `highlight` (`span.highlight.highlight-success`).
  * It is colour: say in words what is marked (the slide's title, the text), as a screen reader and
  * the PDF's text have the words only.
