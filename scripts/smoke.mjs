@@ -142,9 +142,9 @@
 //      Process(advance), three items each: chained in the order they are written, steps 3 to 5
 //      and 6 to 8): every item shown at every step; the slide counts a step per item (and the
 //      lines'), walked with the keyboard to its last and on to the next slide, with as many step
-//      dots; at each step the state of every item of every list (aria-current on the current one),
-//      in the audience view, the presenter view (its slide at the step, its preview at the next)
-//      and the export's book (a page per step)
+//      dots; at each step the state of every item of every list (aria-current="step" on the current
+//      one, and on no other, whatever its value), in the audience view, the presenter view (its
+//      slide at the step, its preview at the next) and the export's book (a page per step)
 //   5. useDeck()'s face, under the dev server, on the second deck: its slides, each with its
 //      layout and its kind (the cover's its kind's); frozen, its refs read-only all
 //      the way down, setTheme refuses a name the deck has not (one [arao] warning), and in the
@@ -1898,8 +1898,9 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
 
   // Processes and Timelines that advance (header, 4i), on the playground's slides ADVANCING: the
   // steps the slide counts, walked with the keyboard, and at each of them the state of each item
-  // of each list, in the order they are written (* on the one with aria-current="step"; :hidden
-  // on one that does not show; " | " between two lists), in each drawing
+  // of each list, in the order they are written (* on the one with aria-current="step", the
+  // attribute with its value on one that has another: none on any item but the current one;
+  // :hidden on one that does not show; " | " between two lists), in each drawing
   const ADVANCING = (() => {
     const D = 'done', C = 'current*', U = 'upcoming'
     const at = (...lists) => lists.map((items) => items.join(' ')).join(' | ')
@@ -1930,7 +1931,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     // presenter view's two: its slide, then its preview), as ADVANCING writes them
     const drawn = (scope, i) => page.evaluate(([scope, i]) => [...document.querySelectorAll(scope)].map((stage) =>
       [...(stage.querySelectorAll('.ar-slide')[i]?.querySelectorAll('.ar-process, .ar-timeline') ?? [])]
-        .map((ol) => [...ol.children].map((li) => `${li.dataset.arState ?? '-'}${li.getAttribute('aria-current') === 'step' ? '*' : ''}${li.matches('.ar-step-hidden, .ar-step-collapsed, [hidden]') ? ':hidden' : ''}`).join(' ')).join(' | ')), [scope, i])
+        .map((ol) => [...ol.children].map((li) => `${li.dataset.arState ?? '-'}${li.getAttribute('aria-current') === 'step' ? '*' : li.hasAttribute('aria-current') ? `[aria-current=${li.getAttribute('aria-current')}]` : ''}${li.matches('.ar-step-hidden, .ar-step-collapsed, [hidden]') ? ':hidden' : ''}`).join(' ')).join(' | ')), [scope, i])
     // ArrowRight, and the hash it moves to (the same one when it does not move)
     const next = async () => {
       const was = await page.evaluate(() => location.hash)
@@ -1980,7 +1981,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         const pages = await page.evaluate((title) => [...document.querySelectorAll('.ar-book .ar-page')]
           .filter((p) => p.querySelector('.ar-header > .ar-title')?.textContent.trim() === title)
           .map((p) => [...p.querySelectorAll('.ar-process, .ar-timeline')]
-            .map((ol) => [...ol.children].map((li) => `${li.dataset.arState ?? '-'}${li.getAttribute('aria-current') === 'step' ? '*' : ''}`).join(' ')).join(' | ')), title)
+            .map((ol) => [...ol.children].map((li) => `${li.dataset.arState ?? '-'}${li.getAttribute('aria-current') === 'step' ? '*' : li.hasAttribute('aria-current') ? `[aria-current=${li.getAttribute('aria-current')}]` : ''}`).join(' ')).join(' | ')), title)
         if (pages.length !== states.length) complaints.push(`"${title}", export: ${pages.length} pages, not ${states.length} (one per step)`)
         else pages.forEach((got, s) => got !== states[s] && complaints.push(`"${title}", export, page ${s + 1}: its items are ${got}, not ${states[s]}`))
       }
