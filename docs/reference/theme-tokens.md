@@ -569,7 +569,6 @@ Slide(style="--ar-stat-delta-size: 1.2; --ar-stat-delta-place: bottom-end")
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-compare-columns` | one equal column per option | the options' widths, left to right, as CSS grid columns (`2fr 1fr`) |
 | `--ar-compare-gap` | 1.5 times `--ar-gap-lg`, room for the marker on the line | the space between them, a length (not a percentage: the marker and the line, placed from an option, would read it as a share of the option's width) |
 | `--ar-compare-divider` | `.05em solid` the text colour at 22 % | the line between two options, a CSS border (`Compare(:divider="false")` for none) |
 | `--ar-compare-align` | `center` | an option's content across: `center` (a list a block in the middle, its items at their start; a table or a card in its own alignment) or `start` |

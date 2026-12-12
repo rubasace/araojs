@@ -1122,7 +1122,7 @@ step smaller. Guide: [Options side by side](../guide/composition.md#options-side
 
 | Prop | Type | Default | |
 |---|---|---|---|
-| `marker` | String | none | a sign between two options, in a disc of one size, centred on the gap and on the row of options whatever their heights: short words on one line, never wrapped (`vs`, `or`: two or three letters); `→` draws an arrow (drawn in CSS, not the font's), for a before and an after. `none`, or empty: no sign |
+| `marker` | String | none | a sign between two options, in a disc of one size, centred on the gap and on the row of options whatever their heights: short words on one line, never wrapped (`vs`, `or`: two or three letters); an arrow (`→`, `←`, `↔`, `↑`, `↓`, `↕`, `↗`, `↘`, `↙`, `↖`, their double and long forms `⇒`, `⟶`…, or typed `->`, `=>`, `<->`) is drawn as an icon (in CSS, never the font's), one per direction, for a before and an after. `none`, or empty: no sign |
 | `divider` | Boolean | `true` | the faint line between two options; `:divider="false"` for none |
 
 ### CompareOption
@@ -1166,8 +1166,8 @@ Compare(marker="vs")
 - `v-step` on an option reveals it, and the marker and the line before it with it: they stand
   between two options shown, so revealing out of order (the third before the second) shows no
   sign beside an empty column. An option with `v-step.collapse` takes no column until it shows.
-- Its widths, its gap, its line and the marker's colours are tokens: `--ar-compare-columns`
-  (`2fr 1fr`), `--ar-compare-gap` (a length), `--ar-compare-divider`, `--ar-compare-marker-*`
+- Its options are as wide as each other, one column each. Its gap, its line and the marker's
+  colours are tokens: `--ar-compare-gap` (a length), `--ar-compare-divider`, `--ar-compare-marker-*`
   ([Compare](theme-tokens.md#compare)). Over a `Background` picture, the ring that parts the
   marker from the line (`--ar-compare-marker-ring-color`, the slide's background by default) is a
   patch of that colour: give it a colour of the picture, or `transparent`.

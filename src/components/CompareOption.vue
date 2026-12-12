@@ -5,11 +5,12 @@
          ul.cons(aria-label="Cons")
            li Six months to a first release
      No props: one element, a div, its classes, its style (--ar-compare-align: start for it alone)
-     and v-step go on it. It carries its Compare's marker as data-ar-marker, which its look draws
-     before it when another option is shown before it (Compare.vue). Outside a Compare it warns, in
+     and v-step go on it. It carries its Compare's marker as data-ar-marker (and, an arrow, its
+     direction as data-ar-arrow), which its look draws before it when another option is shown
+     before it (Compare.vue). Outside a Compare it warns, in
      development, and is a plain block. -->
 <template>
-  <div class="ar-compare-option" :data-ar-marker="compare?.marker.value ?? undefined"><slot /></div>
+  <div class="ar-compare-option" :data-ar-marker="compare?.marker.value ?? undefined" :data-ar-arrow="compare?.arrow.value ?? undefined"><slot /></div>
 </template>
 
 <script setup lang="ts">

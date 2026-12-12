@@ -388,7 +388,7 @@ Slide(layout="split")
 ```
 Each `CompareOption` is an option (2 to 4), its `h3` its name, all as tall as the tallest. Compare
 draws no box and no mark: the pick is said by what is in it (`Card(tone="accent")`, a `Badge(pin)` on its
-edge), in the talk's language. `marker` is short words on one line, or `→` for a drawn arrow;
+edge), in the talk's language. `marker` is short words on one line, or an arrow (`→`, `↔`, `->`…) drawn as an icon;
 `:divider="false"` drops the line. Every prop and token: [components.md](components.md#compare-pros-and-cons).
 
 ## Inside a block: utility classes

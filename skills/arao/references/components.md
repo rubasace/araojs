@@ -215,8 +215,9 @@ put it and the next block in a `.stack`.
 `Compare` holds two to four `CompareOption`s, each what it is: its first `h3` (after a badge or a
 kicker) its name, then its text, lists, a card, a `StatCard`. Plain columns, equal height, a faint
 line between them, content centred. Props: `marker="vs"` (short words, one line) or
-`marker="→"` (a drawn arrow, for a before and an after), `:divider="false"` (no line). The rest
-are tokens in its `style`: `--ar-compare-columns` (`2fr 1fr`), `--ar-compare-gap` (a length),
+`marker="→"` (a drawn arrow, for a before and an after; every arrow, `←`, `↔`, `↓`, `=>`…, is
+drawn as an icon), `:divider="false"` (no line). The rest
+are tokens in its `style` (its options are always as wide as each other): `--ar-compare-gap` (a length),
 `--ar-compare-align: start` (lists and tables; on one option too), `--ar-compare-marker-*-color`.
 A box per option: a `Card` as all the option holds (it is as tall as the option); the pick, a
 `Card(tone="accent")` with `Badge(tone="accent" pin) Recommended`. Options that are `StatCard`s share their

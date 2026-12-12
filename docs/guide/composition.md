@@ -449,8 +449,10 @@ heading of its own, a label (`h4 Pros` before its `ul.pros`).
 
 `marker` draws a sign between two options, in a disc of one size, centred on the gap and on the
 row of options whatever their heights: short words, on one line (`vs`, `or`); with three options,
-between each two. A before and an after is two options and an arrow, `marker="→"`, drawn in CSS,
-not a character of the theme's font:
+between each two. A before and an after is two options and an arrow, `marker="→"`, drawn in CSS as an
+icon, not a character of the theme's font; so is every arrow (`←`, `↔`, `↑`, `↓`, `↕`, the
+diagonals, their double and long forms `⇒`, `⟶`, and `->`, `=>`, `<->` typed): one icon per
+direction:
 
 ```pug
 Compare(marker="→")
@@ -472,7 +474,6 @@ Compare(marker="→")
 |---|---|
 | no line between them | `Compare(:divider="false")` |
 | another line | `--ar-compare-divider: 2px dashed var(--ar-accent-color)` in its `style` |
-| uneven widths | `--ar-compare-columns: 2fr 1fr` |
 | more room between them | `--ar-compare-gap: 3em` (a length, not a percentage) |
 | the marker in other colours | `--ar-compare-marker-bg-color`, `--ar-compare-marker-fg-color` |
 | a box for each | a `Card` (a `StatCard`, a `Callout`) as all an option holds |

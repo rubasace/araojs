@@ -653,8 +653,6 @@
                                  marker and the line, placed from an option, would read it as a
                                  share of the option's width): 1.5 times --ar-gap-lg, room for the
                                  marker on the line
-     --ar-compare-columns        their widths, left to right, as CSS grid columns: none, one equal
-                                 column each
      --ar-compare-divider        the line between two, a CSS border: .05em, the text colour at 22 %
      --ar-compare-marker-bg-color    the marker's disc: --ar-accent-color
      --ar-compare-marker-fg-color    its sign, on the disc: --ar-accent-foreground
@@ -663,7 +661,6 @@
      --ar-compare-align          an option's content across: center, or start */
 :where(.ar-compare) {
   --_ar-compare-gap: var(--ar-compare-gap, calc(var(--ar-gap-lg) * 1.5));
-  --_ar-compare-columns: var(--ar-compare-columns, none);
   --_ar-compare-divider: var(--ar-compare-divider, .05em solid color-mix(in srgb, currentColor 22%, transparent));
   --_ar-compare-marker-bg-color: var(--ar-compare-marker-bg-color, var(--ar-accent-color));
   --_ar-compare-marker-fg-color: var(--ar-compare-marker-fg-color, var(--ar-accent-foreground));
