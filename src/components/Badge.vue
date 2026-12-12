@@ -83,7 +83,8 @@ export const badgeProps = {
 </script>
 
 <script setup lang="ts">
-import { Comment, Static, Text, computed, onBeforeUnmount, onMounted, ref, useSlots, watchEffect, type VNode } from 'vue'
+import { Comment, Static, Text, computed, onBeforeUnmount, onMounted, ref, useSlots, watch, watchEffect, type VNode } from 'vue'
+import { useSlideActive } from '../state/slide'
 import { TONES } from './tone'
 import { warnOnce as warn } from './warn-once'
 
@@ -106,8 +107,10 @@ const place = computed(() => (typeof props.pin === 'string' && PINS.includes(pro
 // inside it changes (a MutationObserver: what a component in its slot changes on its own too),
 // when its own text-transform changes, whatever changes it (a --ar-badge-case set or unset
 // around it, a class on a block, another theme: the CSS gives that a transition of 1ms, whose
-// end is the signal, below) and when the deck wears another theme (data-theme, on the element
-// that wears it). Before that (its first render, a render on a server), its slot's text as
+// end is the signal, below), when the deck wears another theme (data-theme, on the element
+// that wears it) and when its slide is entered. Without that transition (transition: none on
+// it, a browser that cannot transition a discrete property), a case changed around it is read
+// on the next of those, not at once. Before that (its first render, a render on a server), its slot's text as
 // written, and "upper" alone said: the CSS reads the case .upper and --ar-badge-case around it
 // give on a badge that says neither (below)
 const slots = useSlots()
@@ -158,6 +161,9 @@ onMounted(() => {
     observers.push(theme)
   }
 })
+// its slide entered: its case read again (after the render that shows it)
+const active = useSlideActive()
+if (active) watch(active, (on) => { if (on) read() }, { flush: 'post' })
 onBeforeUnmount(() => {
   for (const o of observers) o.disconnect()
   root.value?.removeEventListener('transitionend', recased)
