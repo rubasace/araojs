@@ -163,7 +163,7 @@ Sizes in `em` there are worked out on the slide, in the slide's text, before the
 | `--ar-slide-bg-image` | `none` | default slide background: a gradient, or `url(…)` relative to the theme file; drawn over the slide's own colour (a section's accent, `style="background: …"`), not on a slide with a `Background` (its own, or the deck's) |
 | `--ar-slide-bg-position` | `center` | its position |
 | `--ar-slide-bg-opacity` | `1` | its opacity |
-| `--ar-background-tint-color` | `--ar-bg` | a `Background`'s tint where `tint` names no colour (`Background(tint)`); `tint="bg"` is always `--ar-bg` |
+| `--ar-background-tint-color` | `--ar-bg-color` | a `Background`'s tint where `tint` names no colour (`Background(tint)`); `tint="bg"` is always `--ar-bg-color` |
 | `--ar-background-tint-opacity` | `.5` | how strong a tint is, `0`..`1` (its `tint-opacity`) |
 | `--ar-background-tint-reach` | `85%` | how far a tint's gradient goes from its side, a percentage of the slide (its `tint-reach`) |
 | `--ar-background-tint-soft` | `.6` | how soon a tint's gradient fades, `0`..`1`: `0` holds the full tint up to its reach, `1` fades from the edge (its `tint-soft`) |

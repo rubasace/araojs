@@ -202,7 +202,7 @@ Written in the `Deck`, outside every slide, it is the deck's ([below](#the-deck-
 | `blur` | Number or String | `0` | px (`4` or `"4px"`), of the picture or the content (not the tint) |
 | `position` | String | `center` | CSS `object-position` of its pictures and videos, e.g. `"center 30%"` |
 | `fit` | String | `cover` | `cover` or `contain`, for its pictures and videos |
-| `tint` | String or Boolean | none | a colour over the picture: any CSS colour (`"#000"`, `"rgb(0 0 0)"`, `"var(--ar-accent)"`), `bg` (the theme's slide background, `--ar-bg`), or alone (`Background(tint)`) the theme's tint colour, `--ar-background-tint-color` (the slide background unless a theme sets it). Without it, no tint |
+| `tint` | String or Boolean | none | a colour over the picture: any CSS colour (`"#000"`, `"rgb(0 0 0)"`, `"var(--ar-accent-color)"`), `bg` (the theme's slide background, `--ar-bg-color`), or alone (`Background(tint)`) the theme's tint colour, `--ar-background-tint-color` (the slide background unless a theme sets it). Without it, no tint |
 | `tint-opacity` | Number or String | `.5` | `0`..`1`, how strong (`--ar-background-tint-opacity`) |
 | `tint-from` | String | `none` | `none`: flat, over the whole slide. Else the side or corner where it is strongest, fading away from it: `top`, `bottom`, `start`, `end`, `top-start`, `top-end`, `bottom-start`, `bottom-end` (`start` and `end` follow the writing direction where it is written: in a `dir="rtl"` element, `start` is the right) |
 | `tint-reach` | Number or String | `85%` | how far the gradient goes from its side, a percentage of the slide: `60` or `"60%"` (`--ar-background-tint-reach`) |

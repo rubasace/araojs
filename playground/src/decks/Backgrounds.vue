@@ -44,10 +44,10 @@ Deck
 
   //- no picture: the tint alone, over the slide's colour
   Slide
-    Background(tint="var(--ar-accent)" tint-opacity=".3" tint-from="top-end" tint-reach="60")
+    Background(tint="var(--ar-accent-color)" tint-opacity=".3" tint-from="top-end" tint-reach="60")
     h2 A tint alone
     p A glow from a corner, over the slide's colour:
-    p #[code tint="var(--ar-accent)" tint-from="top-end"]
+    p #[code tint="var(--ar-accent-color)" tint-from="top-end"]
 
   Slide
     h2 Back to the deck's

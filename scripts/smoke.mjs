@@ -1971,7 +1971,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       if (theme && getComputedStyle(theme).display !== 'none') problems.push("the theme's default background is drawn")
       const probe = layer.appendChild(document.createElement('i'))
       const named = Object.fromEntries(['bg', 'accent'].map((t) => {
-        probe.style.color = `var(--ar-${t})`
+        probe.style.color = `var(--ar-${t}-color)`
         return [getComputedStyle(probe).color, t]
       }))
       probe.remove()

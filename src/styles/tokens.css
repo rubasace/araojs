@@ -143,7 +143,7 @@
   --ar-background-tint-reach: 85%;   /* a gradient's reach from its side: a percentage of the slide */
   --ar-background-tint-soft: .6;     /* how soon a gradient fades: 0..1 (0 holds the full tint up
                                         to its reach, 1 fades from the edge on) */
-  /* --ar-background-tint-color: below (its default is --ar-bg) */
+  /* --ar-background-tint-color: below (its default is --ar-bg-color) */
 
   /* ---- slide zones (Slide.vue) ---- */
   --ar-body-align: start;            /* the body's place, top to bottom: start | center | end (a
@@ -702,9 +702,9 @@
 
 /* A Background's tint (Background.vue), read on the tint:
      --ar-background-tint-color   its colour, where tint names none (Background(tint)): the slide
-                                  background, --ar-bg (tint="bg" is that one, whatever this says) */
+                                  background, --ar-bg-color (tint="bg" is that one, whatever this says) */
 :where(.ar-background-tint) {
-  --_ar-background-tint-color: var(--ar-background-tint-color, var(--ar-bg));
+  --_ar-background-tint-color: var(--ar-background-tint-color, var(--ar-bg-color));
 }
 
 /* docked in the presenter view, the controls sit in no theme, so they have no accent to take:

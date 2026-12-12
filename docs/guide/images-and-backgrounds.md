@@ -118,8 +118,8 @@ Slide.on-dark
 
 (`.on-dark` is a class of the deck: `.on-dark { color: #f4f6f8; --ar-title-color: #fff; }`.)
 
-- `tint`: any CSS colour (`"#000"`, `"var(--ar-accent)"`), `bg` (the slide background,
-  `--ar-bg`), or alone, `Background(tint)`: the theme's tint colour (`--ar-background-tint-color`,
+- `tint`: any CSS colour (`"#000"`, `"var(--ar-accent-color)"`), `bg` (the slide background,
+  `--ar-bg-color`), or alone, `Background(tint)`: the theme's tint colour (`--ar-background-tint-color`,
   the slide background unless the theme sets another).
 - `tint-opacity`: `0`..`1`, how strong (`.5`).
 - `tint-from`: `none`, the default, is flat, the whole slide alike. A side or a corner (`top`,
@@ -130,7 +130,7 @@ Slide.on-dark
 - `tint-soft`: `0`..`1`, how soon it fades (`.6`): at `0` the full tint holds up to its reach and
   stops there; at `1` it fades from the edge on. The full tint holds up to `reach × (1 − soft)`,
   is at half halfway from there to `reach`, and is gone at `reach`.
-- A tint alone, with no picture (`Background(tint="var(--ar-accent)" tint-from="top-end")`), is
+- A tint alone, with no picture (`Background(tint="var(--ar-accent-color)" tint-from="top-end")`), is
   a glow over the slide's colour, which replaces the theme's default background like any `Background`.
 
 Their defaults are tokens a theme can change (`--ar-background-tint-*`,
