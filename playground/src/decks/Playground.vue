@@ -272,7 +272,7 @@ Deck
             td Team
             td €12
 
-  //- a rule on a card: rule (its side from --ar-rule-side, the start), each side by class, and a
+  //- a rule on a card: rule (the start), each side by class, and a
   //- tone class beside it for its colour (rule-success: that card's rule alone)
   Slide
     h2 Rules

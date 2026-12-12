@@ -8,8 +8,7 @@
  * Rules: a bar along one side of a surface: a `Card`, a `StatCard`, a `Callout`, a table, a block made
  * a surface by `elevated`.
  * `rule-start`, `rule-end`, `rule-top` or `rule-bottom` draws a bar on that side (start is the
- * left, end the right); `rule` alone on the side `--ar-rule-side` says (`start` unless a theme, a
- * slide or the element says: `start`, `end`, `top`, `bottom`), a side class on it winning. Its
+ * left, end the right); `rule` alone draws it on the start, a side class with it winning. Its
  * colour: a tone class on it (`rule-accent`, `rule-neutral`, `rule-info`, `rule-success`,
  * `rule-warning`, `rule-danger`, `rule-important`: the palette's tone, `important` a
  * Callout's important colour), else `--ar-rule-color`, wherever it is set (a theme, a slide, a
@@ -18,11 +17,12 @@
  * `rule` or a side class (`Card.rule-top.rule-success`). `--ar-rule-width` thick and
  * `--ar-rule-look` drawn (by default a band, the whole side, whose ends the corners cut; a
  * capsule inset from the corners; a short bar at the side's start), the same for every surface.
- * Inside its box: on a `Card`, a `StatCard`, a `Callout` and a table, the side it is on is
- * padded at least as far as it reaches and as much again (its padding, or 3.2 times its width when
- * that is more), so a thick rule never covers the text. On a table it runs along its rows, its
- * caption out of it. On a block that `elevated` makes a surface it draws the same, the room beside
- * it the block's own (its padding); a list item, a table's cell, a kicker, a `Badge`, a
+ * Inside its box, the side it is on has room at least as far as it reaches and as much again,
+ * 3.2 times its width, so a thick rule never covers the text: on a `Card`, a `StatCard`, a
+ * `Callout` and a table, its padding there (its own when that is more); on a block that
+ * `elevated` makes a surface, added to its own padding (a transparent border on that side, its
+ * background under it, the bar at its outer edge, so its own border there gives way). On a table
+ * it runs along its rows, its caption out of it. A list item, a table's cell, a kicker, a `Badge`, a
  * `Snippet` or a `CompareOption` is no block, `elevated` or not (its marks are its own: a
  * check, a dot, a kicker's line, a window, a marker).
  * On anything that is no surface (a `Stat`, a `Badge`, a `Snippet`, a `CompareOption`, a
@@ -37,8 +37,8 @@
  * .cols-2
  *   StatCard.rule-top.rule-success(value="€1.2M" label="Saved this year")
  *   Callout.rule-start(type="warning" title="Watch out") It cannot be undone.
- * @class rule            on a surface: a bar along the side `--ar-rule-side` names (`start` by
- *                        default; `--ar-rule-color`, `--ar-rule-width`, `--ar-rule-look`)
+ * @class rule            on a surface: a bar along its start, as rule-start (`--ar-rule-color`,
+ *                        `--ar-rule-width`, `--ar-rule-look`)
  * @class rule-start      on a surface: a bar along its start (the left)
  * @class rule-end        on a surface: a bar along its end (the right)
  * @class rule-top        on a surface: a bar along its top
@@ -68,10 +68,11 @@
    whether the ::before is the rule's (--_ar-rule-drawn, set only here: src/core/lint.ts), says so.
    The side sets what differs from side to side on the ::before (--_ar-rule-to, the band's
    direction; --_ar-rule-bar and -tip, the capsule's and the short bar's insets; -bw, -bh, -sw,
-   -sh, their widths and heights), read by the looks below. A plain .rule takes its side from
-   --ar-rule-side, read with a container style query on the element itself (the ::before asks
-   it), start where the query is not understood; a side class, later and as specific, wins. The
-   look is read the same way. band, the default (and what a browser without style queries draws):
+   -sh, their widths and heights), read by the looks below, and pulls the ::before out to the
+   outer edge of a block .elevated whose room is a border (--_ar-rule-out, below). A plain .rule is
+   on the start; a side class, later and as specific, wins. The look is read with a container
+   style query on the element itself (the ::before asks it). band, the default (and what a
+   browser without style queries draws):
    the whole side, at its outer edge: the bar is a layer as large as the element's box, its
    corners the element's, painted on that side only, so that the corners cut its ends. Start and
    end are drawn on the left and the right: Arao lays a slide out left to right */
@@ -106,40 +107,22 @@
 :where(.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge)) {
   --_ar-rule-edge: 0px; --_ar-rule-radius: 0px; --_ar-rule-from: 0px; --_ar-rule-start: 0px;
 }
-/* The room beside it: the side a rule is on is padded at least as far as the rule reaches into
+/* The room beside it: the side a rule is on has room at least as far as the rule reaches into
    the box (a capsule's inset, 1.2 times its width, and its width) and as much again (its width),
    3.2 times its width (--_ar-rule-reach: registered, worked out where it is set, in that
-   element's em): a thick rule never covers the text, and at the default width a card's, a
-   StatCard's and a Callout's sides keep their own padding. Each side's growth is one of four
-   lengths, --_ar-rule-grow-s, -e, -t, -b (start, end, top, bottom), the reach on the side the
-   rule is on and 0px on the others: a plain .rule's from --ar-rule-side (a style query, asked of
-   the block around the surface: one set on the surface itself moves its bar, read by its
-   ::before, not its padding), then a side class, later and as specific, wins. On a card and a
-   Callout their padding is their look (!important): this is one class more specific. A table
-   pads its cells on that side (below); a block .elevated makes a surface keeps its own padding,
-   which this file does not know */
+   element's em): a thick rule never covers the text. Each side's growth is one of four lengths,
+   --_ar-rule-grow-s, -e, -t, -b (start, end, top, bottom), the reach on the side the rule is on
+   and 0px on the others: a plain .rule's the start, a side class, later and as specific, wins.
+   On a card and a Callout the padding there is at least that (at the default width their sides
+   keep their own padding): their padding is their look (!important), this is one class more
+   specific. A table pads its cells on that side (below). A block .elevated makes a surface keeps
+   its own padding, which this file does not know: the room is added to it, a transparent border
+   on that side as wide as the reach (below) */
 @property --_ar-rule-reach { syntax: '<length>'; inherits: true; initial-value: 0px; }
-.ar-slide :is(.ar-card, .ar-callout, table):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) {
+.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) {
   --_ar-rule-reach: calc(var(--ar-rule-width) * 3.2);
 }
-.ar-slide :is(.ar-card, .ar-callout, table):is(.rule, .rule-start) {
-  --_ar-rule-grow-s: var(--_ar-rule-reach); --_ar-rule-grow-e: 0px; --_ar-rule-grow-t: 0px; --_ar-rule-grow-b: 0px;
-}
-@container style(--ar-rule-side: end) {
-  .ar-slide :is(.ar-card, .ar-callout, table).rule {
-    --_ar-rule-grow-s: 0px; --_ar-rule-grow-e: var(--_ar-rule-reach); --_ar-rule-grow-t: 0px; --_ar-rule-grow-b: 0px;
-  }
-}
-@container style(--ar-rule-side: top) {
-  .ar-slide :is(.ar-card, .ar-callout, table).rule {
-    --_ar-rule-grow-s: 0px; --_ar-rule-grow-e: 0px; --_ar-rule-grow-t: var(--_ar-rule-reach); --_ar-rule-grow-b: 0px;
-  }
-}
-@container style(--ar-rule-side: bottom) {
-  .ar-slide :is(.ar-card, .ar-callout, table).rule {
-    --_ar-rule-grow-s: 0px; --_ar-rule-grow-e: 0px; --_ar-rule-grow-t: 0px; --_ar-rule-grow-b: var(--_ar-rule-reach);
-  }
-}
+.ar-slide :is(.ar-card, .ar-callout, table).rule,
 .ar-slide :is(.ar-card, .ar-callout, table).rule-start {
   --_ar-rule-grow-s: var(--_ar-rule-reach); --_ar-rule-grow-e: 0px; --_ar-rule-grow-t: 0px; --_ar-rule-grow-b: 0px;
 }
@@ -156,9 +139,27 @@
   padding-block: max(var(--_ar-rule-from), var(--_ar-rule-grow-t)) max(var(--_ar-rule-from), var(--_ar-rule-grow-b)) !important;
   padding-inline: max(var(--_ar-rule-start), var(--_ar-rule-grow-s)) max(var(--_ar-rule-start), var(--_ar-rule-grow-e)) !important;
 }
-/* a table's cells on that side: the first and the last of each row (start, end), those of its
-   first row (top) and of its last (bottom), each at least its own padding (Slide.vue: a cell's
-   --ar-table-pad-x and -y, or the table's). Zero specificity, as a cell's own padding: later */
+/* a block .elevated makes a surface: the room a transparent border on the side the rule is on (the
+   side the bar is drawn on: a later side class wins, as below), its background running under it
+   (a background is painted under the border), its own border on that side giving way (!important,
+   so that one in its style does not take the room back); the bar pulled out to that border's
+   outer edge (--_ar-rule-out on its ::before, below). Not on its other sides, which keep what the
+   deck gives them. Its overflow visible: a track's child (a column of cols, a side of split:
+   utilities.css, of no specificity) clips across at its padding box, which would cut the bar
+   drawn over that border (WebKit clips both axes on a box with rounded corners), as a pinned
+   badge's surface is (Badge.vue). Of no specificity, later: a deck's own class that clips wins */
+:where(.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)) { overflow: visible; }
+.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout):is(.rule, .rule-start):not(.rule-end, .rule-top, .rule-bottom) { border-left: var(--_ar-rule-reach) solid transparent !important; }
+.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout).rule-end:not(.rule-top, .rule-bottom) { border-right: var(--_ar-rule-reach) solid transparent !important; }
+.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout).rule-top:not(.rule-bottom) { border-top: var(--_ar-rule-reach) solid transparent !important; }
+.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout).rule-bottom { border-bottom: var(--_ar-rule-reach) solid transparent !important; }
+.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)::before { --_ar-rule-out: var(--_ar-rule-reach); }
+/* a table's cells on that side: the first and the last of each row (start, end: a cell on the
+   start or the end edge is the first or the last of the row it starts in), those of its first row
+   (top) and of its last, with any cell spanning rows that may reach down to it (bottom: one
+   spanning rows in the last row group, or, with rows straight in the table, anywhere), each at
+   least its own padding (Slide.vue: a cell's --ar-table-pad-x and -y, or the table's). Zero
+   specificity, as a cell's own padding: later */
 :where(.ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > tr > :first-child, .ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > * > tr > :first-child) {
   padding-inline-start: max(var(--ar-table-pad-x, var(--_ar-table-pad-x)), var(--_ar-rule-grow-s));
 }
@@ -170,7 +171,9 @@
   padding-block-start: max(var(--ar-table-pad-y, var(--_ar-table-pad-y)), var(--_ar-rule-grow-t));
 }
 :where(.ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > tr:nth-last-child(1 of thead, tbody, tfoot, tr) > *,
-       .ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > :is(thead, tbody, tfoot):nth-last-child(1 of thead, tbody, tfoot, tr) > tr:last-child > *) {
+       .ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > :is(thead, tbody, tfoot):nth-last-child(1 of thead, tbody, tfoot, tr) > tr:last-child > *,
+       .ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > :is(thead, tbody, tfoot):nth-last-child(1 of thead, tbody, tfoot, tr) > tr > [rowspan]:not([rowspan="1"]),
+       .ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > tr > [rowspan]:not([rowspan="1"])) {
   padding-block-end: max(var(--ar-table-pad-y, var(--_ar-table-pad-y)), var(--_ar-rule-grow-b));
 }
 /* A table: its caption is in the box a ::before of the table would be placed in, so each of its
@@ -181,8 +184,7 @@
    table's tone class, which it takes over, inherit, from the table, else --ar-rule-color, else
    the accent), the table's corners for the band's ends (on the first and last pieces) and for where
    a capsule and a short bar start, and --_ar-rule-axis: block (every piece draws), first, last,
-   from the side (a class, or a plain .rule's --ar-rule-side, read on the table: a style query asks
-   the row group's parent) */
+   from the side (a class; a plain .rule is on the start) */
 :where(.ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > :is(thead, tbody, tfoot, tr)) { position: relative; }
 .ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > :is(thead, tbody, tfoot, tr) {
   --_ar-rule-tone: inherit;
@@ -195,12 +197,6 @@
 }
 .ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > :is(thead, tbody, tfoot, tr):nth-child(1 of thead, tbody, tfoot, tr) { --_ar-rule-top-radius: var(--_ar-table-corner); }
 .ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > :is(thead, tbody, tfoot, tr):nth-last-child(1 of thead, tbody, tfoot, tr) { --_ar-rule-bottom-radius: var(--_ar-table-corner); }
-@container style(--ar-rule-side: top) {
-  .ar-slide table.rule > :is(thead, tbody, tfoot, tr) { --_ar-rule-axis: first; }
-}
-@container style(--ar-rule-side: bottom) {
-  .ar-slide table.rule > :is(thead, tbody, tfoot, tr) { --_ar-rule-axis: last; }
-}
 .ar-slide table:is(.rule-start, .rule-end) > :is(thead, tbody, tfoot, tr) { --_ar-rule-axis: block; }
 .ar-slide table.rule-top > :is(thead, tbody, tfoot, tr) { --_ar-rule-axis: first; }
 .ar-slide table.rule-bottom > :is(thead, tbody, tfoot, tr) { --_ar-rule-axis: last; }
@@ -213,62 +209,47 @@
   content: "";
   position: absolute; z-index: 1; pointer-events: none;
   inset: calc(-1 * var(--_ar-rule-edge, 0px));
+  margin: var(--_ar-rule-pull, 0px);
   border-radius: inherit;
   background: linear-gradient(var(--_ar-rule-to), var(--_ar-rule-color) var(--_ar-rule-w), transparent 0);
 }
 .ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > :is(thead, tbody, tfoot, tr)::before {
   border-radius: var(--_ar-rule-top-radius) var(--_ar-rule-top-radius) var(--_ar-rule-bottom-radius) var(--_ar-rule-bottom-radius);
 }
-/* the sides: a plain .rule's from the token (start by default), then the classes over it */
+/* the sides: a plain .rule's, the start, then the classes over it. Each pulls the ::before out on
+   its side by --_ar-rule-out (--_ar-rule-pull, the margin the bar is drawn with, above: whatever
+   its look, it then starts at the outer edge of a block .elevated whose room is a border; 0
+   elsewhere) */
 .ar-slide :is(.rule, table.rule > *)::before {
+  --_ar-rule-pull: 0 0 0 calc(-1 * var(--_ar-rule-out, 0px));
   --_ar-rule-to: to right;
   --_ar-rule-bar: var(--_ar-rule-end) auto var(--_ar-rule-end) var(--_ar-rule-gap);
   --_ar-rule-tip: var(--_ar-rule-from, 0px) auto auto var(--_ar-rule-gap);
   --_ar-rule-bw: var(--_ar-rule-w); --_ar-rule-bh: auto; --_ar-rule-sw: var(--_ar-rule-w); --_ar-rule-sh: 1.3em;
 }
-@container style(--ar-rule-side: end) {
-  .ar-slide :is(.rule, table.rule > *)::before {
-    --_ar-rule-to: to left;
-    --_ar-rule-bar: var(--_ar-rule-end) var(--_ar-rule-gap) var(--_ar-rule-end) auto;
-    --_ar-rule-tip: var(--_ar-rule-from, 0px) var(--_ar-rule-gap) auto auto;
-    --_ar-rule-bw: var(--_ar-rule-w); --_ar-rule-bh: auto; --_ar-rule-sw: var(--_ar-rule-w); --_ar-rule-sh: 1.3em;
-  }
-}
-@container style(--ar-rule-side: top) {
-  .ar-slide :is(.rule, table.rule > *)::before {
-    --_ar-rule-to: to bottom;
-    --_ar-rule-bar: var(--_ar-rule-gap) var(--_ar-rule-end) auto var(--_ar-rule-end);
-    --_ar-rule-tip: var(--_ar-rule-gap) auto auto var(--_ar-rule-start, 0px);
-    --_ar-rule-bw: auto; --_ar-rule-bh: var(--_ar-rule-w); --_ar-rule-sw: 1.8em; --_ar-rule-sh: var(--_ar-rule-w);
-  }
-}
-@container style(--ar-rule-side: bottom) {
-  .ar-slide :is(.rule, table.rule > *)::before {
-    --_ar-rule-to: to top;
-    --_ar-rule-bar: auto var(--_ar-rule-end) var(--_ar-rule-gap) var(--_ar-rule-end);
-    --_ar-rule-tip: auto auto var(--_ar-rule-gap) var(--_ar-rule-start, 0px);
-    --_ar-rule-bw: auto; --_ar-rule-bh: var(--_ar-rule-w); --_ar-rule-sw: 1.8em; --_ar-rule-sh: var(--_ar-rule-w);
-  }
-}
 .ar-slide :is(.rule-start, table.rule-start > *)::before {
+  --_ar-rule-pull: 0 0 0 calc(-1 * var(--_ar-rule-out, 0px));
   --_ar-rule-to: to right;
   --_ar-rule-bar: var(--_ar-rule-end) auto var(--_ar-rule-end) var(--_ar-rule-gap);
   --_ar-rule-tip: var(--_ar-rule-from, 0px) auto auto var(--_ar-rule-gap);
   --_ar-rule-bw: var(--_ar-rule-w); --_ar-rule-bh: auto; --_ar-rule-sw: var(--_ar-rule-w); --_ar-rule-sh: 1.3em;
 }
 .ar-slide :is(.rule-end, table.rule-end > *)::before {
+  --_ar-rule-pull: 0 calc(-1 * var(--_ar-rule-out, 0px)) 0 0;
   --_ar-rule-to: to left;
   --_ar-rule-bar: var(--_ar-rule-end) var(--_ar-rule-gap) var(--_ar-rule-end) auto;
   --_ar-rule-tip: var(--_ar-rule-from, 0px) var(--_ar-rule-gap) auto auto;
   --_ar-rule-bw: var(--_ar-rule-w); --_ar-rule-bh: auto; --_ar-rule-sw: var(--_ar-rule-w); --_ar-rule-sh: 1.3em;
 }
 .ar-slide :is(.rule-top, table.rule-top > *)::before {
+  --_ar-rule-pull: calc(-1 * var(--_ar-rule-out, 0px)) 0 0 0;
   --_ar-rule-to: to bottom;
   --_ar-rule-bar: var(--_ar-rule-gap) var(--_ar-rule-end) auto var(--_ar-rule-end);
   --_ar-rule-tip: var(--_ar-rule-gap) auto auto var(--_ar-rule-start, 0px);
   --_ar-rule-bw: auto; --_ar-rule-bh: var(--_ar-rule-w); --_ar-rule-sw: 1.8em; --_ar-rule-sh: var(--_ar-rule-w);
 }
 .ar-slide :is(.rule-bottom, table.rule-bottom > *)::before {
+  --_ar-rule-pull: 0 0 calc(-1 * var(--_ar-rule-out, 0px)) 0;
   --_ar-rule-to: to top;
   --_ar-rule-bar: auto var(--_ar-rule-end) var(--_ar-rule-gap) var(--_ar-rule-end);
   --_ar-rule-tip: auto auto var(--_ar-rule-gap) var(--_ar-rule-start, 0px);

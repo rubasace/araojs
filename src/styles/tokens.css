@@ -281,9 +281,6 @@
   --ar-rule-look: band;              /* how a rule is drawn: band, the whole side, its ends cut by
                                         the rounded corners; capsule, a rounded bar inset from the
                                         corners; short, a short rounded bar at the side's start */
-  --ar-rule-side: start;             /* the side of a .rule that names none: start | end | top |
-                                        bottom (a rule-start, rule-top… class names its own; start
-                                        is the left, end the right) */
   /* --ar-rule-color: not declared, read where the rule is drawn (modifiers/rule.css): unset, the
      accent, a Callout's type's colour, a toned card's tone */
 

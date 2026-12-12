@@ -267,14 +267,15 @@ stay round ([Theme tokens](theme-tokens.md#elevation-and-rules)). On a table it 
 rows, its caption outside it. On anything that is no surface (a `Stat`, a paragraph, a plain
 `div`; a kicker, a list item, a table's cell, a badge, a `Snippet` or a `CompareOption`, which
 draw marks of their own, even `.elevated`) it draws nothing, and the lint says so (a modifier
-warning): a `Stat`'s rule goes on its `StatCard`. On a card, a `StatCard`, a `Callout` and a
-table, the side it is on is padded at least 3.2 times its width (its own padding where that is
-more), so a thick rule never covers the text. It
+warning): a `Stat`'s rule goes on its `StatCard`. The side it is on has room for 3.2 times its
+width, so a thick rule never covers the text: on a card, a `StatCard`, a `Callout` and a table,
+its padding there (its own where that is more); on an `.elevated` block, that room added to its
+own padding (a transparent border on that side, its own border there giving way). It
 is drawn: the words say what it is.
 
 | Class | Effect |
 |---|---|
-| `.rule` | a rule on the side `--ar-rule-side` names (`start`, `end`, `top`, `bottom`; the start by default), set by a theme, a slide or the element's `style`; a side class with it wins |
+| `.rule` | a rule on the start, as `.rule-start`; a side class with it wins |
 | `.rule-start`, `.rule-end`, `.rule-top`, `.rule-bottom` | a rule along that side (start is the left, end the right; `--ar-rule-width`, `--ar-rule-look`: `band`, the default, `capsule` or `short`), in `--ar-rule-color` (a theme, a slide, a block around it, the element's `style`), else a `Card`'s tone (with none, `--ar-card-accent-color`), a `Callout`'s type colour or, on a table or an `.elevated` block, the accent |
 | `.rule-accent`, `.rule-neutral`, `.rule-info`, `.rule-success`, `.rule-warning`, `.rule-danger`, `.rule-important` | with `.rule` or a side class: the rule in that tone (`--ar-<tone>-color`; `important`, a `Callout`'s important colour, `--ar-callout-important-color`), over `--ar-rule-color`; on that element alone (a surface inside it keeps its own). Alone, it names a colour and draws nothing (the lint says so) |
 

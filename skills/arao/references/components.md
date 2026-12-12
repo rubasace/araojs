@@ -65,13 +65,14 @@ Where each is described in full (read those, not the library's source):
   `--ar-card-elevation`, `--ar-callout-elevation`, `--ar-table-elevation` (a shadow, or `none`).
   A `Snippet`'s window and a pinned badge are no surfaces: their own shadows (`--ar-code-shadow`,
   `--ar-badge-pin-shadow`) stay; `none` on those lays them flat.
-- **Rules**: `.rule` (a bar on the side `--ar-rule-side` names, the start by default) or
+- **Rules**: `.rule` (a bar on the start, as `.rule-start`) or
   `.rule-start`, `.rule-end`, `.rule-top`, `.rule-bottom` (start is the left, end the right), on a
   surface only: a card, a `StatCard`, a `Callout`, a table (along its rows), an `.elevated` block.
   On a `Stat`, a `Snippet`, a `CompareOption` or a plain block it draws nothing, and the lint
   warns (a modifier warning): a `Stat`'s goes on its `StatCard`. Drawn inside the box, the
-  rounded corners kept; the side it is on is padded enough that a thick rule never covers the
-  text. A `Callout` has none unless you add it. Its colour: the card's tone (its accent with
+  rounded corners kept; the side it is on has room enough that a thick rule never covers the
+  text (a surface's padding grows to 3.2 times its width; an `.elevated` block gets that room on
+  top of its own padding). A `Callout` has none unless you add it. Its colour: the card's tone (its accent with
   none), the `Callout`'s type, the accent; `--ar-rule-color` on the element or around it
   changes it, and a tone class with the rule wins over that: `.rule-accent`, `-neutral`,
   `-info`, `-success`, `-warning`, `-danger`, `-important` (`Card.rule-top.rule-success`;

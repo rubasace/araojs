@@ -152,8 +152,8 @@ the theme calls for it:
 | badge | `--ar-badge-tint` (a soft badge's fill, every tone), `--ar-badge-size` and `-weight` (the label's), `--ar-badge-case` (`none`: its words as written) and `-tracking`, where a pinned badge sits: `--ar-badge-pin-x`, `--ar-badge-pin-y` |
 | `Stat` | `--ar-stat-value-color`, `--ar-stat-label-color`, `--ar-stat-good-color`, `--ar-stat-bad-color`, `--ar-stat-neutral-color`; the delta's place, `--ar-stat-delta-place` (`below`, `top-end`, `bottom-end`), and size, `--ar-stat-delta-size` (a ratio of the label); its trend's mark, `--ar-stat-icon-up`, `-down`, `-flat` (a CSS image: its shape, in the delta's colour) |
 | `Callout` | one colour per type, `--ar-callout-note-color`, `-tip-color`, `-important-color`, `-warning-color`, `-caution-color` (its fill follows a colour set here, at 12 %); `--ar-callout-tint` (its fill, every type) |
-| `Timeline`, `Process` | `--ar-timeline-color`, `--ar-timeline-line-color`, `--ar-process-color`, `--ar-process-number-color`, `--ar-process-chevron-shade`, `--ar-process-chevron-gap` (a length); each state's colour, opacity and weight, `--ar-timeline-done-color`, `--ar-process-upcoming-opacity`… |
-| rules | `--ar-rule-look` (`band`, `capsule`, `short`), `--ar-rule-side` (where a plain `.rule` goes), `--ar-rule-color` (one colour for every surface; a `rule-<tone>` class on one element wins), `--ar-rule-width` |
+| `Timeline`, `Process` | `--ar-timeline-color`, `--ar-timeline-line-color`, `--ar-process-color`, `--ar-process-number-color`, `--ar-process-chevron-shade`; each state's colour, opacity and weight, `--ar-timeline-done-color`, `--ar-process-upcoming-opacity`… |
+| rules | `--ar-rule-look` (`band`, `capsule`, `short`), `--ar-rule-color` (one colour for every surface; a `rule-<tone>` class on one element wins), `--ar-rule-width` |
 | kicker | `--ar-kicker-color` (the accent), `--ar-kicker-case`, `--ar-kicker-tracking`, `--ar-kicker-weight` (the label's by default), `--ar-kicker-look` (`line`, `plain`), `--ar-kicker-line-color` |
 | `Compare` | its marker's colours, `--ar-compare-marker-bg-color`, `--ar-compare-marker-fg-color`; its line, `--ar-compare-divider` |
 | `Quote`, `Statement`, `Caption` | `--ar-quote-mark-color`, `--ar-quote-author-color`, `--ar-statement-value-color`, `--ar-statement-text-color`, `--ar-caption-color` |
@@ -222,11 +222,10 @@ A theme may set:
 - **depth**: the shadows, `--ar-elevation`;
 - **textures and gradients**: `--ar-slide-bg-image`, `--ar-process-chevron-shade`;
 - **small spacing in `em`**, within what the built-in themes do: `--ar-list-gap` (`0` in `base`,
-  `.2em` to `.3em` in the others), `--ar-process-chevron-gap`;
+  `.2em` to `.3em` in the others);
 - **a closed set of fixed places**: where something goes, when every place is a slot the
   component already reserves, the same room in each: a `Stat`'s delta (`--ar-stat-delta-place`:
-  `below`, `top-end`, `bottom-end`, each a row of its own), the side of a plain `.rule`
-  (`--ar-rule-side`, drawn inside the box), a pinned badge on its card's edge
+  `below`, `top-end`, `bottom-end`, each a row of its own), a pinned badge on its card's edge
   (`--ar-badge-pin-x`, `--ar-badge-pin-y`: it takes no room).
 
 A theme does not set:

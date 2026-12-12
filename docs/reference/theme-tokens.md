@@ -30,8 +30,8 @@ Every token is named the same way:
   `--ar-badge-tint`, `--ar-callout-tint`, `--ar-table-stripe-tint`);
 - a padding is two lengths, `-pad-y` at the top and bottom and `-pad-x` at the sides
   (`--ar-pad-y`, `--ar-card-pad-x`); a size ends in `-size`, a gap in `-gap`;
-- a side is `start`, `end`, `top` or `bottom` (`--ar-rule-side: end`), a place one of the nine
-  points, `top-start` … `bottom-end`;
+- a side is `start`, `end`, `top` or `bottom` (`.rule-end`), a place one of the nine points,
+  `top-start` … `bottom-end` (`--ar-stat-delta-place: top-end`);
 - a component's tokens start with its name (`--ar-card-…`, `--ar-process-chevron-…`), a layout's
   with `--ar-layout-<name>-…` (each also `layout-<thing>` on its slide);
 - a keyword token names every value it takes, its default included (`--ar-rule-look: band`,
@@ -297,13 +297,12 @@ element's `style`), else a card's tone (its accent with none), a `Callout`'s typ
 | `--ar-card-elevation` | unset: `--ar-elevation` | a card's shadow (a `StatCard`'s too), a CSS `box-shadow` (`none`: flat); where set, it wins over `--ar-elevation`, wherever that one is set: a theme that sets it keeps its cards raised in a block set `--ar-elevation: none` (set this one there) |
 | `--ar-callout-elevation` | unset: `--ar-elevation` | a `Callout`'s shadow, the same way |
 | `--ar-table-elevation` | unset: `--ar-elevation` | a table's shadow, the same way; inside another surface a table lies flat whatever it says |
-| `--ar-rule-width` | `.22em` | a rule's thickness, of the element's text; on a card, a `StatCard`, a `Callout` and a table, the side it is on is padded at least 3.2 times as much (its own padding where that is more), so a thick rule never covers the text |
+| `--ar-rule-width` | `.22em` | a rule's thickness, of the element's text. The side it is on has room for 3.2 times as much, so a thick rule never covers the text: on a card, a `StatCard`, a `Callout` and a table, its padding there (its own where that is more); on an `.elevated` block, that room added to its own padding (its own border on that side gives way) |
 | `--ar-rule-look` | `band` | how a rule is drawn: `band`, the whole side, its ends cut by the rounded corners; `capsule`, a rounded bar inset from the corners; `short`, a short rounded bar at the side's start |
-| `--ar-rule-side` | `start` | the side of a `.rule` that names none: `start` (the left), `end` (the right), `top` or `bottom` (a `rule-*` class on it wins); read on the element, so a theme, a slide or the element's `style` sets it |
 | `--ar-rule-color` | unset: the surface's own colour | a rule's colour, set anywhere (a theme, the project's `:root`, a slide, a block around it, the element's `style`): over a card's tone (its accent with none), a `Callout`'s type colour and the accent on a table or an `.elevated` block. A tone class on the element (`.rule-info`…) wins |
 
-`--ar-rule-look` and `--ar-rule-side` are read with a container style query; a browser without
-them draws a band, and a plain `.rule` on the left.
+`--ar-rule-look` is read with a container style query; a browser without them draws a band. The
+side is a class: `.rule` alone is on the start, as `.rule-start`.
 
 ## Layouts
 
@@ -550,7 +549,7 @@ is ignored, and the delta keeps the label's size). It is drawn the same on every
 | `--ar-stat-neutral-color` | `--ar-neutral-color` (`--ar-muted-color`) | a change that is neither: flat, no trend, `good="none"` |
 | `--ar-stat-card-pad-y` / `--ar-stat-card-pad-x` | `.75em` / `.85em` | [`StatCard`](components.md#statcard)'s padding, its card's `--ar-card-pad-y` and `-x`; narrower than a card's, so that a figure in a third of the row fits. Its fill, edge, corners and lift are the card's ([Cards and badges](#cards-and-badges)) |
 
-`--ar-stat-delta-place` is read with a container style query, as `--ar-rule-side` is: on the
+`--ar-stat-delta-place` is read with a container style query: on the
 Stat's own parts, from the Stat, so it may be set on the Stat itself, or anywhere around it.
 
 ```css

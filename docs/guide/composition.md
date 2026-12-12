@@ -157,7 +157,7 @@ Deck
 | Elevation | `elevated` on any block (a card, a `StatCard`, a `Callout` and a table are raised without it): a surface, a shadow under it, its look as it is, no edge and no corners added (`--ar-elevation: none` lays flat what is there) |
 | Highlight | `highlight`: in text, a marker behind the words; on a table's row or cell, a tint behind it; on a header cell of its `thead`, its whole column |
 | Kicker | `kicker` (a line above a title, a short rule before its words by default), and on it its looks, `kicker-line`, `kicker-plain` ([below](#a-kicker-above-the-title)) |
-| Rules | `rule` (its side from `--ar-rule-side`, the start by default), `rule-start`, `rule-end`, `rule-top`, `rule-bottom`: a bar along one side of a surface (a card, a `StatCard`, a `Callout`, a table, an `elevated` block) |
+| Rules | `rule` (the start, as `rule-start`), `rule-start`, `rule-end`, `rule-top`, `rule-bottom`: a bar along one side of a surface (a card, a `StatCard`, a `Callout`, a table, an `elevated` block) |
 
 The last four are the modifiers, visual extras written on a surface or on any element; a surface
 is what content sits on, a `Card` (a `StatCard` too), a `Callout`, a table, or a block `elevated`
@@ -239,7 +239,7 @@ and its corners as they are). It has a tone, what it means, or none, and a look,
 | (none), `look="soft"` | a faint fill of its text colour, no edge: the default |
 | `look="outlined"` | an edge, no fill |
 | `tone="accent"` (or `neutral`, `info`, `success`, `warning`, `danger`) | with either look: what it means, the one that stands out (the recommended plan) in the accent: an edge, its heading and its icon in the tone, and, soft, a fill of its tint |
-| `.rule` (its side from `--ar-rule-side`, the start), `.rule-top` (or another side) | with any of them: a rule along that side in the card's tone, its accent with none (a tone class, `.rule-success`…, or `--ar-rule-color` on the card or around it, changes it), inside its rounded corners |
+| `.rule` (the start), `.rule-top` (or another side) | with any of them: a rule along that side in the card's tone, its accent with none (a tone class, `.rule-success`…, or `--ar-rule-color` on the card or around it, changes it), inside its rounded corners |
 
 A **badge** is a label on a pill: a word or two (New, Beta, Recommended, a status) in a `Badge`,
 inline in a heading, in text or in a table's cell, or straight in a card, above its heading. It is

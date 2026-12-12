@@ -46,20 +46,20 @@ start from one, copy it into `src/themes/` under another name.
    tone, its words as written: `--ar-badge-case`).
 8. Only where the look calls for it, a component's own tokens: tables (`--ar-table-head-bg-color`,
    `-head-color`, `-stripe-tint`, `-head-case`, `-head-tracking`, `-border`), cards (`--ar-card-tint`,
-   `-border`, `-accent`), badges (`--ar-badge-tint`, `--ar-badge-pin-x` / `-y`), `Stat`
+   `-border`, `-accent-color`), badges (`--ar-badge-tint`, `--ar-badge-pin-x` / `-y`), `Stat`
    (`--ar-stat-value-color`, `-label-color`, `--ar-stat-good-color` / `-bad-color` / `-neutral-color`,
    `--ar-stat-delta-place`, `--ar-stat-delta-size`, the trend's marks `--ar-stat-icon-up` /
    `-down` / `-flat`, CSS images drawn as a mask in the delta's colour), `Callout` (`--ar-callout-note-color` /
    `-tip-color` / `-important-color` / `-warning-color` / `-caution-color`, each also moving its
    fill, at 12 %; `--ar-callout-tint`), process and timeline (`--ar-process-color`,
-   `--ar-process-number-color`, `--ar-process-chevron-shade`, `--ar-process-chevron-gap` (a length),
+   `--ar-process-number-color`, `--ar-process-chevron-shade`,
    `--ar-timeline-color`, each state's `--ar-process-done-color`, `--ar-timeline-upcoming-opacity`…),
-   rules (`--ar-rule-look`, `--ar-rule-side`, `--ar-rule-color`, one colour for every
+   rules (`--ar-rule-look`, `--ar-rule-color`, one colour for every
    surface), kicker
    (`--ar-kicker-color`, `-case`, `-tracking`, `-weight`, `--ar-kicker-look`: `line`,
    `plain`), `Compare`'s marker (`--ar-compare-marker-bg-color`, `-fg-color`), `Quote` and
    `Statement` (`--ar-quote-mark-color`, `--ar-statement-value-color`).
-9. Sections: `--ar-layout-section-bg-color` / `-fg`, a gradient with
+9. Sections: `--ar-layout-section-bg-color` / `-fg-color`, a gradient with
    `[data-theme="acme"] .layout-section { --ar-slide-bg-image: … }`.
    A section recolours its own text only (its title, the kicker in its header, its `.muted` lines
    straight on it): components on it, a kicker or `.muted` line in a card too, are drawn in the
@@ -96,10 +96,9 @@ for.
   `--ar-title` and the margins `--ar-pad-x` / `-y` change the room every slide has: the
   built-ins keep 34 to 42 px and 88 to 104 px);
   radius; depth (shadows, `--ar-elevation`); textures and gradients (`--ar-slide-bg-image`,
-  `--ar-process-chevron-shade`); small `em` spacing within what the built-ins do (`--ar-list-gap` `0` to `.3em`,
-  `--ar-process-chevron-gap`); closed sets of fixed slots, each reserving the same room:
-  `--ar-stat-delta-place` (`below`, `top-end`, `bottom-end`), `--ar-rule-side`,
-  `--ar-badge-pin-x` / `-y`.
+  `--ar-process-chevron-shade`); small `em` spacing within what the built-ins do (`--ar-list-gap` `0` to `.3em`);
+  closed sets of fixed slots, each reserving the same room:
+  `--ar-stat-delta-place` (`below`, `top-end`, `bottom-end`), `--ar-badge-pin-x` / `-y`.
 - Not allowed: composition (grid's `columns`, `rows`, `align`, the columns of `split` and the
   image layouts, `Compare`'s columns: the deck's, per slide); which
   variant a component has (one look each: no outlined-by-default cards, no solid-by-default

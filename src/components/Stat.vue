@@ -302,7 +302,7 @@ if (import.meta.env.DEV) watchEffect(() => {
 .ar-slide .ar-stat-caption > :last-child { margin-bottom: 0; }
 
 /* where the delta is: --ar-stat-delta-place, a keyword read
-   with a container style query, as --ar-rule-side is (styles/modifiers/rule.css). The query asks the
+   with a container style query. The query asks the
    delta row's parent (its figure: display: contents, but a container of styles all the same),
    which inherits the token from the Stat. below, the default (and what any other word, or a
    browser without style queries, draws): the rules before these, its row the fourth. Each place
