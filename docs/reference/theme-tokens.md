@@ -288,8 +288,7 @@ A surface is what content sits on: a card (a `StatCard` too), a `Callout`, a tab
 end the right; on anything that is no surface, a `Stat` included, a rule draws nothing)
 ([modifiers](components.md#utility-classes)). A raised element is lifted, a shadow under it,
 and nothing else: it keeps the colour and the corners it has without it (`.elevated` adds no
-edge and rounds nothing; a block it makes a surface is padded by `--ar-elevated-pad-y` and
-`-x`, none by default), and it is drawn the same on any slide, a `section` included (its
+edge and rounds nothing), and it is drawn the same on any slide, a `section` included (its
 fill, translucent, a tint of what is under it). Its shadow is its surface's own
 token, else `--ar-elevation`; a table inside another surface (a card, a `Callout`, an
 `.elevated` block, another table) lies flat unless `.elevated` is on it. A rule is drawn inside the element's
@@ -304,9 +303,9 @@ element's `style`), else a card's tone (its accent with none), a `Callout`'s typ
 | `--ar-card-elevation` | unset: `--ar-elevation` | a card's shadow (a `StatCard`'s too), a CSS `box-shadow` (`none`: flat); where set, it wins over `--ar-elevation`, wherever that one is set: a theme that sets it keeps its cards raised in a block set `--ar-elevation: none` (set this one there) |
 | `--ar-callout-elevation` | unset: `--ar-elevation` | a `Callout`'s shadow, the same way |
 | `--ar-table-elevation` | unset: `--ar-elevation` | a table's shadow, the same way; inside another surface a table lies flat whatever it says |
-| `--ar-elevated-pad-y` | `0px` | the padding of a block `.elevated` makes a surface (a `div`, a figure; not a card, a `Callout` or a table, which have their own), at its top and bottom: none, what it holds runs to its edges. A rule on it adds its room to this on its side (a length: `0px`, not `0`, which cannot be added to) |
-| `--ar-elevated-pad-x` | `0px` | … and at its sides |
-| `--ar-rule-width` | `.22em` | a rule's thickness, of the element's text. The side it is on has room for 3.2 times as much, so a thick rule never covers the text: on a card, a `StatCard`, a `Callout` and a table, its padding there (its own where that is more); on an `.elevated` block, its padding token there (`--ar-elevated-pad-y` or `-x`) and that room, the bar inside its border (its size, its edge, its shadow and what it clips are its own). A padding written on an `.elevated` block itself (its `style`), not through its token, is its own: that room is not kept |
+| `--ar-elevated-pad-y` | `0px` | the padding of a ruled block `.elevated` makes a surface (a `div`, a figure; not a card, a `Callout` or a table, which have their own) on the side its rule is on, top or bottom, under the rule's room: `0px`, the room alone. It pads nothing else: a block with no rule, and a ruled one's other sides, keep their own padding. A length (`0px`, not `0`, which cannot be added to) |
+| `--ar-elevated-pad-x` | `0px` | … the same, on the start or the end |
+| `--ar-rule-width` | `.22em` | a rule's thickness, of the element's text. The side it is on has room for 3.2 times as much, so a thick rule never covers the text: on a card, a `StatCard`, a `Callout` and a table, its padding there (its own where that is more); on an `.elevated` block, its padding token there (`--ar-elevated-pad-y` or `-x`) and that room (on a plain list's start, the browser's indent for its markers too), the bar inside its border (its other sides, its size, its edge, its shadow and what it clips are its own). A padding written on an `.elevated` block's ruled side itself (its `style`), not through its token, is its own: that room is not kept |
 | `--ar-rule-look` | `band` | how a rule is drawn: `band`, the whole side, its ends cut by the rounded corners; `capsule`, a rounded bar inset from the corners; `short`, a short rounded bar at the side's start |
 | `--ar-rule-color` | unset: the surface's own colour | a rule's colour, set anywhere (a theme, the project's `:root`, a slide, a block around it, the element's `style`): over a card's tone (its accent with none), a `Callout`'s type colour and the accent on a table or an `.elevated` block. A tone class on the element (`.rule-info`…) wins |
 

@@ -21,13 +21,12 @@
  * shadow is noise.
  * `elevated` raises an element with `--ar-elevation`, whatever its surface's own token says (a
  * table in a card, a card a theme lays flat), and makes any other block a surface (a rule draws
- * on it: Rules), padded by `--ar-elevated-pad-y` and `--ar-elevated-pad-x` (none, by default:
- * what it holds runs to its edges); a list item, a table's cell, a kicker or a badge it raises,
- * and no more (no block: its marks are its own, and a rule draws nothing there). A `Stat` has no
- * box to raise (`elevated` on it warns in development, and raises nothing): `StatCard` is the
- * card. What is no surface keeps its own shadow, which `--ar-elevation` leaves: a `Snippet`'s
- * window (`--ar-code-shadow`), a pinned `Badge` (`--ar-badge-pin-shadow`). A pinned `Badge` in a
- * surface, an `elevated` block too, sits on its edge.
+ * on it: Rules); a list item, a table's cell, a kicker or a badge it raises, and no more (no block:
+ * its marks are its own, and a rule draws nothing there). A `Stat` has no box to raise
+ * (`elevated` on it warns in development, and raises nothing): `StatCard` is the card. What is no
+ * surface keeps its own shadow, which `--ar-elevation` leaves: a `Snippet`'s window
+ * (`--ar-code-shadow`), a pinned `Badge` (`--ar-badge-pin-shadow`). A pinned `Badge` in a surface,
+ * an `elevated` block too, sits on its edge.
  * @example
  * .cols-2
  *   Card
@@ -43,11 +42,10 @@
  * Card(style="--ar-elevation: none")
  *   h3 Flat, this one alone
  * @class elevated  on a block (a `div`, a figure, a table in a card): a surface, raised, a shadow
- *                  under it (`--ar-elevation`), padded by `--ar-elevated-pad-y` and `-x`, its
- *                  look, its edge, its corners and its colour as without it. A Card, a
- *                  StatCard, a Callout and a table are surfaces, raised without it (on them it
- *                  raises with `--ar-elevation` what their own token lays flat); a Stat is not
- *                  (it has no box)
+ *                  under it (`--ar-elevation`), its look, its edge, its corners and its colour as
+ *                  without it. A Card, a StatCard, a Callout and a table are surfaces, raised
+ *                  without it (on them it raises with `--ar-elevation` what their own token lays
+ *                  flat); a Stat is not (it has no box)
  */
 /* Each surface draws its own shadow, from its own token (a card: Card.vue; a Callout:
    Callout.vue; a table: utilities.css, Tables): --_ar-<surface>-elevation, resolved on every
@@ -64,19 +62,11 @@
    which the layout lint reads (core/lint.ts: the surface a pinned Badge belongs to). A Card, a
    Callout and a table set it in their own CSS (Card.vue, Callout.vue, utilities.css: Tables); a
    block .elevated makes a surface sets it here: a pinned Badge in it sits on its edge (Badge.vue),
-   its content's start and end its own edges (--_ar-pin-inset: 0; its padding's where its token
-   pads it, below), and a rule draws on it (rule.css, which positions it). Not a list item, a
-   cell, a Stat, a Snippet, a kicker or a badge, which .elevated raises and no more. Zero
-   specificity: any rule of the deck's wins */
+   its content's start and end its own edges (--_ar-pin-inset: none; its padding is its own,
+   unknown), and a rule draws on it (rule.css, which positions it). Not a list item, a cell, a
+   Stat, a Snippet, a kicker or a badge, which .elevated raises and no more. Zero specificity: any
+   rule of the deck's wins */
 @property --_ar-surface { syntax: '*'; inherits: false; }
 :where(.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) {
   --_ar-surface: block; --_ar-pin-inset: 0px;
-}
-/* its padding: its own token's, --ar-elevated-pad-y and -x (tokens.css: 0, what it holds running
-   to its edges), a pinned Badge's content start and end with it; a rule adds its room to it on its
-   side (rule.css). Not on a card, a Callout or a CompareOption, whose padding is their own (their
-   tokens, the layout's). Zero specificity, later: a padding of the deck's on it wins (on a rule's
-   side, one in its style or more specific than the rule's: rule.css) */
-:where(.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge, .ar-card, .ar-callout, .ar-compare-option)) {
-  padding: var(--ar-elevated-pad-y) var(--ar-elevated-pad-x); --_ar-pin-inset: var(--ar-elevated-pad-x);
 }

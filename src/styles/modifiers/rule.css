@@ -20,9 +20,10 @@
  * Inside its box, the side it is on has room at least as far as it reaches and as much again,
  * 3.2 times its width, so a thick rule never covers the text: on a `Card`, a `StatCard`, a
  * `Callout` and a table, its padding there (its own when that is more); on a block that
- * `elevated` makes a surface, its padding token there (`--ar-elevated-pad-y` or `-x`) and the
- * room, the bar inside its border, its size, its edge, its shadow and what it clips its own. A
- * padding written on that block itself, not through its token, is its own: the room is not kept.
+ * `elevated` makes a surface, `--ar-elevated-pad-y` or `-x` there (`0px`) and the room (on a
+ * plain list's start, the browser's indent for its markers too), the bar inside its border, its
+ * other sides, its size, its edge, its shadow and what it clips its own. A padding written on
+ * that side of the block itself, not through its token, is its own: the room is not kept.
  * On a table it runs along its rows, its caption out of it. A list item, a table's cell, a
  * kicker, a `Badge`, a `Snippet` or a `CompareOption` is no block, `elevated` or not (its
  * marks are its own: a check, a dot, a kicker's line, a window, a marker).
@@ -116,8 +117,7 @@
    On a card and a Callout the padding there is at least that (at the default width their sides
    keep their own padding): their padding is their look (!important), this is one class more
    specific. A table pads its cells on that side (below). A block .elevated makes a surface is
-   padded by its own token (--ar-elevated-pad-y and -x, elevation.css): the room is added to it on
-   that side (below) */
+   padded on that side by its token (--ar-elevated-pad-y or -x, tokens.css) and the room (below) */
 @property --_ar-rule-reach { syntax: '<length>'; inherits: true; initial-value: 0px; }
 .ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) {
   --_ar-rule-reach: calc(var(--ar-rule-width) * 3.2);
@@ -140,16 +140,24 @@
   padding-inline: max(var(--_ar-rule-start), var(--_ar-rule-grow-s)) max(var(--_ar-rule-start), var(--_ar-rule-grow-e)) !important;
 }
 /* a block .elevated makes a surface: on the side the rule is on (the side the bar is drawn on: a
-   later side class wins, as below), its padding token's (--ar-elevated-pad-y or -x: elevation.css)
-   and the room, in calc(). Its other sides, its border, its overflow, its shadow and its size are
-   what they are without the rule: the bar is drawn inside it, at its padding edge (its ::before
-   placed in its padding box: --_ar-rule-edge 0, above), which a box that clips (it, a column
-   around it, a side of split) keeps. Not !important: a padding written on it in its style (or by a
-   rule more specific) is its own, and wins; the room is then not kept (its token is the way) */
+   later side class wins, as below), its token (--ar-elevated-pad-y or -x: tokens.css, 0px) and
+   the room, in calc(); the token pads nothing else (a block with no rule is as it is without one).
+   Its other sides, its border, its overflow, its shadow and its size are what they are without
+   the rule: the bar is drawn inside it, at its padding edge (its ::before placed in its padding
+   box: --_ar-rule-edge 0, above), which a box that clips (it, a column around it, a side of
+   split) keeps. Not !important: a padding written on that side in its style (or by a rule more
+   specific) is its own, and wins; the room is then not kept (its token is the way). A plain list
+   (ul, ol) ruled on its start keeps there the indent its markers are drawn in, the browser's
+   40px, after the room: they are drawn outside its items, which the room alone would put on the
+   bar. Not a list that draws marks of its own, in its items (pros and cons, an Agenda, a
+   Process, a Timeline: their own padding 0), which the room alone keeps clear */
 .ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout):is(.rule, .rule-start):not(.rule-end, .rule-top, .rule-bottom) { padding-inline-start: calc(var(--ar-elevated-pad-x) + var(--_ar-rule-reach)); }
 .ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout).rule-end:not(.rule-top, .rule-bottom) { padding-inline-end: calc(var(--ar-elevated-pad-x) + var(--_ar-rule-reach)); }
 .ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout).rule-top:not(.rule-bottom) { padding-block-start: calc(var(--ar-elevated-pad-y) + var(--_ar-rule-reach)); }
 .ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout).rule-bottom { padding-block-end: calc(var(--ar-elevated-pad-y) + var(--_ar-rule-reach)); }
+.ar-slide :is(ul, ol).elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout):not(.pros, .cons, .ar-agenda, .ar-process, .ar-timeline):is(.rule, .rule-start):not(.rule-end, .rule-top, .rule-bottom) {
+  padding-inline-start: calc(var(--ar-elevated-pad-x) + var(--_ar-rule-reach) + 40px);
+}
 /* a table's cells on that side: the first and the last of each row (start, end: a cell on the
    start or the end edge is the first or the last of the row it starts in), those of its first row
    (top) and of its last, with any cell spanning rows that may reach down to it (bottom: one

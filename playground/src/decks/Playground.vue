@@ -301,7 +301,7 @@ Deck
           tr
             td Team
             td 48
-      .elevated.rule-bottom.text-sm(style="--ar-elevated-pad-y: 1em; --ar-elevated-pad-x: 1em")
+      .elevated.rule-bottom.text-sm(style="padding-top: 1em; padding-inline: 1em; --ar-elevated-pad-y: 1em")
         p A block made a surface by elevated: a shadow, and its rule
 
   //- key figures (Stat): a row of three in columns, figures and labels on one line; each delta's
