@@ -952,8 +952,8 @@ const OVERFLOW_TITLE = 'Too long from step 2'
 // it (cut); its fifth, all of that again, on a slide marked data-ar-wrap-ok: no layout finding
 // said, the misplaced rule still (a modifier's finding is no wrapping); its sixth, marked too, a
 // rule on a Snippet (what the layout lint does not go into) and on a CompareOption made
-// .elevated (its ::before its Compare's marker, which the rule leaves alone), and a rule's colour
-// with no rule
+// .elevated (its ::before its Compare's marker, which the rule leaves alone: drawn as the marker
+// of a Compare beside it whose options have no rule), and a rule's colour with no rule
 const LINT_TITLE = 'A title long enough to go on and on, line after line, well past the two lines a slide title is allowed by default here, in any theme, whatever the size its headings are drawn at, and then some more words again'
 const LINTING = ['Linting.vue', `<template lang="pug">
 Deck
@@ -1001,11 +1001,16 @@ Deck
     Snippet.rule-start(code="let a = 1" lang="js" fit)
     Card.rule-info
       p A colour, no rule
-    Compare
+    Compare(marker="vs")
       CompareOption
         h3 One
       CompareOption.elevated.rule
         h3 Two
+    Compare(marker="vs")
+      CompareOption
+        h3 Three
+      CompareOption
+        h3 Four
 </template>
 `]
 // what the lint says of each of LINTING's first four slides (the dev warning's and the export's words)
@@ -1023,6 +1028,17 @@ const MOD_SAID = [
   [6, 'Modifiers', new RegExp(`a div\\.[\\w-]+ in the body has rule-start, ${NO_SURFACE}; a div\\.rule-info in the body has rule-info, the colour of a rule, but no rule: nothing is drawn \\(add rule or a side, rule-start, rule-end, rule-top, rule-bottom, or drop the colour\\); a div\\.elevated in the body has rule, ${NO_SURFACE}`)],
 ]
 const LINT_FIX = / Fix the slide \(shorter text, more room, a smaller size\), or, if it is meant, mark it data-ar-wrap-ok\./
+// a deck whose only finding is a modifier's (a rule's colour with no rule): no layout warning, nothing
+// that does not fit, so that --strict-layout is seen to fail on the modifier lint alone
+const MODIFIED = ['Modified.vue', `<template lang="pug">
+Deck
+  Slide
+    h2 Only a colour
+    Card.rule-info
+      p A colour, no rule
+</template>
+`]
+const MODIFIED_SAID = /^  Modified, slide 1 "Only a colour": a div\.rule-info in the body has rule-info, the colour of a rule, but no rule: nothing is drawn \(add rule or a side, rule-start, rule-end, rule-top, rule-bottom, or drop the colour\)$/m
 
 // the first theme each deck's cover wears in the list, by deck name, and its canvas's background
 // (SAMPLE's, HALL's; null: the theme's, whatever it is); a deck not here lists no theme, and wears
@@ -4551,16 +4567,36 @@ Deck
       await page.goto(new URL('linting#/1/1', base).href)
       await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
       await pause(1500)
+      let markers = null
       for (const hash of ['#/2/1', '#/3/1', '#/4/1', '#/5/1', '#/6/1', '#/1/1']) {
         await page.evaluate((h) => { location.hash = h }, hash)
         await pause(1500)
+        // slide 6: the marker a CompareOption.elevated.rule draws (its ::before), against the one
+        // of the Compare beside it, whose options have no rule: the same sign, disc and place
+        if (hash === '#/6/1') markers = await page.evaluate(() => {
+          const [ruled, plain] = [...document.querySelector('.ar-stage').querySelectorAll('.ar-compare')].map((c) => c.querySelectorAll(':scope > .ar-compare-option')[1])
+          if (!ruled || !plain) return null
+          const read = (o) => {
+            const b = getComputedStyle(o, '::before')
+            const keys = ['content', 'position', 'display', 'width', 'height', 'marginRight', 'borderRadius', 'backgroundColor', 'color', 'translate']
+            return { ...Object.fromEntries(keys.map((k) => [k, b[k]])), top: (parseFloat(b.top) / o.clientHeight).toFixed(3), right: (parseFloat(b.right) / o.clientWidth).toFixed(3), rule: b.getPropertyValue('--_ar-rule-drawn').trim() }
+          }
+          return { ruled: read(ruled), plain: read(plain), on: ruled.matches('.elevated.rule') }
+        })
+      }
+      if (!markers?.on) complaints.push(`slide 6: no CompareOption.elevated.rule beside a Compare of plain options to measure (${JSON.stringify(markers)})`)
+      else {
+        const { ruled, plain } = markers
+        if (!/vs/.test(plain.content) || plain.position !== 'absolute' || !(parseFloat(plain.width) > 0) || /rgba\(0, 0, 0, 0\)|transparent/.test(plain.backgroundColor)) complaints.push(`slide 6: the plain Compare draws no vs marker to measure against (${JSON.stringify(plain)})`)
+        const off = Object.keys(plain).filter((k) => ruled[k] !== plain[k])
+        if (off.length) complaints.push(`slide 6: the marker of CompareOption.elevated.rule is not its Compare's (a rule's ::before over it?): ${off.map((k) => `${k} ${ruled[k]} (plain: ${plain[k]})`).join(', ')}`)
       }
       const want = [`slide 1 "${LINT_TITLE}"`, 'slide 2 "Cards"', 'slide 3 "Tight"', 'slide 4 "Rules"']
         .map((where, i) => new RegExp(`^\\[arao\\] layout: deck "Linting", ${where}: ${LINT_SAID[i].source}\\.${LINT_FIX.source}$`))
       if (warned.length !== 4 || want.some((re, i) => !re.test(warned[i]))) complaints.push(`not one layout warning for each of slides 1-4 (${want.join(', ')}), and none for slides 5 and 6 or again, but ${warned.length}: ${warned.join(' | ') || 'none'}`)
       const wantMods = MOD_SAID.map(([n, title, re]) => new RegExp(`^\\[arao\\] modifier: deck "Linting", slide ${n} "${title}": ${re.source}\\.$`))
       if (modded.length !== 3 || wantMods.some((re, i) => !re.test(modded[i]))) complaints.push(`not one modifier warning for each of slides 4-6 (${wantMods.join(', ')}), and none again, but ${modded.length}: ${modded.join(' | ') || 'none'}`)
-      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one layout warning per slide (a title and a nowrap, a row, a tight line, pins off the edge of their surface), none for what is marked as meant, none again; one modifier warning per slide (a rule on no surface, a Snippet and a CompareOption included, a rule\'s colour with no rule), marked as meant or not'}`)
+      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one layout warning per slide (a title and a nowrap, a row, a tight line, pins off the edge of their surface), none for what is marked as meant, none again; one modifier warning per slide (a rule on no surface, a Snippet and a CompareOption included, a rule\'s colour with no rule), marked as meant or not; a CompareOption.elevated.rule draws its vs marker as one with no rule does'}`)
     } finally {
       await page.context().close()
     }
@@ -4921,6 +4957,18 @@ Deck
       files: { [LINTING[0]]: LINTING[1] },
       code: 1, pdfs: { 'linting.pdf': 6 },
       errs: [/^4 slides have layout warnings \(--strict-layout: exit 1\):$/m, /^3 slides have modifier warnings \(--strict-layout: exit 1\):$/m] },
+    // a modifier warning alone: said, exit 0; --strict-layout fails on it alone (exit 1), with no
+    // layout warning and no line on wrapping
+    { name: 'modifier', args: [],
+      files: { [MODIFIED[0]]: MODIFIED[1] },
+      code: 0, pdfs: { 'modified.pdf': 1 },
+      errs: [/^1 slide has modifier warnings \(a warning: --strict-layout makes it an error\):$/m, MODIFIED_SAID],
+      notErrs: [/layout warnings/, /Fix the slide/, /data-ar-wrap-ok/, /do not fit/] },
+    { name: 'strict-modifier', args: ['--strict-layout'],
+      files: { [MODIFIED[0]]: MODIFIED[1] },
+      code: 1, pdfs: { 'modified.pdf': 1 },
+      errs: [/^1 slide has modifier warnings \(--strict-layout: exit 1\):$/m, MODIFIED_SAID],
+      notErrs: [/layout warnings/, /Fix the slide/, /data-ar-wrap-ok/, /do not fit/] },
   ]
   try {
     for (const c of cases) {
