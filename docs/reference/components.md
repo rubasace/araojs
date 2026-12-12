@@ -644,7 +644,7 @@ quieter (a solid one, a pill of the muted colour), `.upper` sets it in capitals.
 | Prop | Type | Default | |
 |---|---|---|---|
 | `tone` | `neutral`, `accent`, `info`, `success`, `warning`, `danger` | `neutral` | what it means, one of the palette's six ([Palette](theme-tokens.md#palette)), its text's colour and its tint's: `--ar-<tone>-color` (the accent's `--ar-accent`; `neutral`'s, the muted text colour) |
-| `look` | `soft`, `solid`, `outlined` | `soft` | soft: its words in its tone, on its tone's tint (`--ar-<tone>-tint`; `--ar-badge-tint` for every tone); solid: on its tone, its words black or white, whichever reads better on it (`--ar-<tone>-on-color`), on a section as on any slide; outlined: an edge and its words in its tone, no fill |
+| `look` | `soft`, `solid`, `outlined` | `soft` | soft: its words in its tone, on its tone's tint (`--ar-<tone>-tint`; `--ar-badge-tint` for every tone); solid: on its tone, its words black or white, whichever reads better on it (`--ar-<tone>-on-color`), on a section as on any slide (only a browser without relative colour syntax falls back to the theme's background, the accent's `--ar-accent-fg`); outlined: an edge and its words in its tone, no fill |
 | `dot` | Boolean | `false` | a status dot before its words, in its tone (on a solid one, in its words' colour) |
 | `pin` | Boolean, or `top-start`, `top`, `top-end`, `bottom-start`, `bottom`, `bottom-end` | `false` | on the edge of its surface (below): `pin` alone where the theme says (by default the middle of the top edge), a place where it says |
 
