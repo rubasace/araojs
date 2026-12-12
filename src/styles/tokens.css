@@ -137,6 +137,14 @@
   --ar-slide-bg-position: center;
   --ar-slide-bg-opacity: 1;
 
+  /* ---- a Background's tint (Background.vue): a colour over its picture; its props set these on
+     one Background (tint-opacity, tint-reach, tint-soft) ---- */
+  --ar-background-tint-opacity: .5;  /* how strong: 0..1 */
+  --ar-background-tint-reach: 85%;   /* a gradient's reach from its side: a percentage of the slide */
+  --ar-background-tint-soft: .6;     /* how soon a gradient fades: 0..1 (0 holds the full tint up
+                                        to its reach, 1 fades from the edge on) */
+  /* --ar-background-tint-color: below (its default is --ar-bg) */
+
   /* ---- slide zones (Slide.vue) ---- */
   --ar-body-align: start;            /* the body's place, top to bottom: start | center | end (a
                                         slide's align prop sets it on one slide: Slide.vue) */
@@ -707,6 +715,13 @@
   --_ar-caption-size: var(--ar-caption-size, var(--ar-text-small));
   --_ar-caption-color: var(--ar-caption-color, var(--ar-muted));
   --_ar-caption-align: var(--ar-caption-align, center);
+}
+
+/* A Background's tint (Background.vue), read on the tint:
+     --ar-background-tint-color   its colour, where tint names none (Background(tint)): the slide
+                                  background, --ar-bg (tint="bg" is that one, whatever this says) */
+:where(.ar-background-tint) {
+  --_ar-background-tint-color: var(--ar-background-tint-color, var(--ar-bg));
 }
 
 /* docked in the presenter view, the controls sit in no theme, so they have no accent to take:
