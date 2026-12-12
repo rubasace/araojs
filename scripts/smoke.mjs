@@ -135,15 +135,16 @@
 //      the heading of its slides that do and no item, ↓ goes past it to the next match and Enter
 //      goes there; on the playground's deck, its cover first and its end last, each tagged, its
 //      three sections with their slides, every slide once and in order
-//   4i. a Process and a Timeline that advance, under both servers, on the playground's slides
-//      "The method, one step at a time" (Process(advance), four steps, then a line at step 5)
-//      and "This year, quarter by quarter" (Timeline(advance v-step-from="2"), four items): every
-//      item shown at every step; the slide counts a step per item (and the line's), walked with
-//      the keyboard to its last and on to the next slide, with as many step dots; at the slide's
-//      step s the list's s-th item is current (aria-current), those before it done, those after
-//      it upcoming (the Process all done at step 5; the Timeline none current at step 1, its
-//      first at step 2), in the audience view, the presenter view (its slide at the step, its
-//      preview at the next) and the export's book (a page per step)
+//   4i. Processes and Timelines that advance, under both servers, on the playground's slides
+//      "The method, one step at a time" (Process(advance), four steps, then a line at step 5),
+//      "This year, quarter by quarter" (Timeline(advance v-step-from="2"), four items: pinned) and
+//      "First the quarters, then the method" (a line at step 2, then Timeline(advance) and
+//      Process(advance), three items each: chained in the order they are written, steps 3 to 5
+//      and 6 to 8): every item shown at every step; the slide counts a step per item (and the
+//      lines'), walked with the keyboard to its last and on to the next slide, with as many step
+//      dots; at each step the state of every item of every list (aria-current on the current one),
+//      in the audience view, the presenter view (its slide at the step, its preview at the next)
+//      and the export's book (a page per step)
 //   5. useDeck()'s face, under the dev server, on the second deck: its slides, each with its
 //      layout and its kind (the cover's its kind's); frozen, its refs read-only all
 //      the way down, setTheme refuses a name the deck has not (one [arao] warning), and in the
@@ -1895,16 +1896,24 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     for (const c of complaints) fail(`${mode} jump menu: ${c}`)
   }
 
-  // a Process and a Timeline that advance (header, 4i), on the playground's slides ADVANCING: the
+  // Processes and Timelines that advance (header, 4i), on the playground's slides ADVANCING: the
   // steps the slide counts, walked with the keyboard, and at each of them the state of each item
-  // (* on the one with aria-current="step"; :hidden on one that does not show), in each drawing
+  // of each list, in the order they are written (* on the one with aria-current="step"; :hidden
+  // on one that does not show; " | " between two lists), in each drawing
   const ADVANCING = (() => {
     const D = 'done', C = 'current*', U = 'upcoming'
+    const at = (...lists) => lists.map((items) => items.join(' ')).join(' | ')
     return [
-      // a Process of four, then a line at step 5: past its last step, all done
-      { title: 'The method, one step at a time', list: '.ar-process', states: [[C, U, U, U], [D, C, U, U], [D, D, C, U], [D, D, D, C], [D, D, D, D]] },
-      // a Timeline of four, v-step-from="2" on it: none current at step 1, its first at step 2
-      { title: 'This year, quarter by quarter', list: '.ar-timeline', states: [[U, U, U, U], [C, U, U, U], [D, C, U, U], [D, D, C, U], [D, D, D, C]] },
+      // a Process of four, nothing before it: steps 1 to 4; then a line at step 5, all done
+      { title: 'The method, one step at a time', states: [at([C, U, U, U]), at([D, C, U, U]), at([D, D, C, U]), at([D, D, D, C]), at([D, D, D, D])] },
+      // a Timeline of four, pinned by v-step-from="2": none current at step 1, its first at step 2
+      { title: 'This year, quarter by quarter', states: [at([U, U, U, U]), at([C, U, U, U]), at([D, C, U, U]), at([D, D, C, U]), at([D, D, D, C])] },
+      // a line at step 2, then a Timeline of three (steps 3 to 5), then a Process of three (6 to 8)
+      { title: 'First the quarters, then the method', states: [
+        at([U, U, U], [U, U, U]), at([U, U, U], [U, U, U]),
+        at([C, U, U], [U, U, U]), at([D, C, U], [U, U, U]), at([D, D, C], [U, U, U]),
+        at([D, D, D], [C, U, U]), at([D, D, D], [D, C, U]), at([D, D, D], [D, D, C]),
+      ] },
     ]
   })()
   async function advancing(base, mode) {
@@ -1917,12 +1926,11 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
       await pause(ms)
     }
-    // the list's items on slide i (0-based) of every stage in scope (the audience's one, the
-    // presenter view's two: its slide, then its preview)
-    const drawn = (scope, i, list) => page.evaluate(([scope, i, list]) => [...document.querySelectorAll(scope)].map((stage) => {
-      const ol = stage.querySelectorAll('.ar-slide')[i]?.querySelector(list)
-      return ol ? [...ol.children].map((li) => `${li.dataset.arState ?? '-'}${li.getAttribute('aria-current') === 'step' ? '*' : ''}${li.matches('.ar-step-hidden, .ar-step-collapsed, [hidden]') ? ':hidden' : ''}`).join(' ') : 'no list'
-    }), [scope, i, list])
+    // the lists' items on slide i (0-based) of every stage in scope (the audience's one, the
+    // presenter view's two: its slide, then its preview), as ADVANCING writes them
+    const drawn = (scope, i) => page.evaluate(([scope, i]) => [...document.querySelectorAll(scope)].map((stage) =>
+      [...(stage.querySelectorAll('.ar-slide')[i]?.querySelectorAll('.ar-process, .ar-timeline') ?? [])]
+        .map((ol) => [...ol.children].map((li) => `${li.dataset.arState ?? '-'}${li.getAttribute('aria-current') === 'step' ? '*' : ''}${li.matches('.ar-step-hidden, .ar-step-collapsed, [hidden]') ? ':hidden' : ''}`).join(' ')).join(' | ')), [scope, i])
     // ArrowRight, and the hash it moves to (the same one when it does not move)
     const next = async () => {
       const was = await page.evaluate(() => location.hash)
@@ -1937,19 +1945,18 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         const slides = [...document.querySelector('.ar-viewport > .ar-stage').querySelectorAll('.ar-slide')]
         return titles.map((t) => slides.findIndex((s) => s.querySelector(':scope > .ar-header > .ar-title')?.textContent.trim() === t))
       }, ADVANCING.map((a) => a.title))
-      for (const [k, { title, list, states }] of ADVANCING.entries()) {
+      for (const [k, { title, states }] of ADVANCING.entries()) {
         const i = at[k]
         const n = i + 1
         const steps = states.length
         if (i < 0) { complaints.push(`no slide titled "${title}"`); continue }
-        const want = (s) => states[s - 1].join(' ')
         // the audience: its steps walked, each one's items and the controls' step dots (as many as
         // the slide's steps, those up to this one on)
         await open(`playground#/${n}/1`, 300)
         const hashes = [await page.evaluate(() => location.hash)]
         for (let s = 1; s <= steps; s++) {
-          const [got] = await drawn('.ar-viewport > .ar-stage', i, list)
-          if (got !== want(s)) complaints.push(`"${title}", audience, step ${s}: its items are ${got}, not ${want(s)}`)
+          const [got] = await drawn('.ar-viewport > .ar-stage', i)
+          if (got !== states[s - 1]) complaints.push(`"${title}", audience, step ${s}: its items are ${got}, not ${states[s - 1]}`)
           const dots = await page.evaluate(() => [document.querySelectorAll('.ar-viewport .ar-dots .ar-dot').length, document.querySelectorAll('.ar-viewport .ar-dots .ar-dot.on').length])
           if (dots.join() !== [steps, s].join()) complaints.push(`"${title}", audience, step ${s}: ${dots[0]} step dots, ${dots[1]} on, not ${steps}, ${s} on`)
           hashes.push(await next())
@@ -1957,31 +1964,31 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         const walkedTo = [...states.map((_, s) => `#/${n}/${s + 1}`), `#/${n + 1}/1`]
         if (hashes.join(' ') !== walkedTo.join(' ')) complaints.push(`"${title}" walked ${hashes.join(' → ')}, not ${walkedTo.join(' → ')}`)
         // the presenter view: its slide at each step, its preview at the next one (on the last
-        // step, the next slide's first: not this list)
+        // step, the next slide's first: not these lists)
         await open(`playground?presenter#/${n}/1`, 500)
         for (let s = 1; s <= steps; s++) {
-          const [slide, preview] = await drawn('.ar-stage', i, list)
-          if (slide !== want(s)) complaints.push(`"${title}", presenter view, step ${s}: its items are ${slide}, not ${want(s)}`)
-          if (s < steps && preview !== want(s + 1)) complaints.push(`"${title}", presenter view, step ${s}: its preview's items are ${preview}, not ${want(s + 1)}`)
+          const [slide, preview] = await drawn('.ar-stage', i)
+          if (slide !== states[s - 1]) complaints.push(`"${title}", presenter view, step ${s}: its items are ${slide}, not ${states[s - 1]}`)
+          if (s < steps && preview !== states[s]) complaints.push(`"${title}", presenter view, step ${s}: its preview's items are ${preview}, not ${states[s]}`)
           if (s < steps) await next()
         }
       }
       // the export's book: a page per step of each, its items as at that step
       await open('playground?export', 300)
       await page.waitForSelector('.ar-export-done', { timeout: 90_000 }).catch(() => complaints.push('export mode: the book was not done within 90 s'))
-      for (const { title, list, states } of ADVANCING) {
-        const pages = await page.evaluate(([title, list]) => [...document.querySelectorAll('.ar-book .ar-page')]
+      for (const { title, states } of ADVANCING) {
+        const pages = await page.evaluate((title) => [...document.querySelectorAll('.ar-book .ar-page')]
           .filter((p) => p.querySelector('.ar-header > .ar-title')?.textContent.trim() === title)
-          .map((p) => [...(p.querySelector(list)?.children ?? [])].map((li) => `${li.dataset.arState ?? '-'}${li.getAttribute('aria-current') === 'step' ? '*' : ''}`).join(' ')), [title, list])
-        const want = states.map((s) => s.join(' '))
-        if (pages.length !== want.length) complaints.push(`"${title}", export: ${pages.length} pages, not ${want.length} (one per step)`)
-        else pages.forEach((got, s) => got !== want[s] && complaints.push(`"${title}", export, page ${s + 1}: its items are ${got}, not ${want[s]}`))
+          .map((p) => [...p.querySelectorAll('.ar-process, .ar-timeline')]
+            .map((ol) => [...ol.children].map((li) => `${li.dataset.arState ?? '-'}${li.getAttribute('aria-current') === 'step' ? '*' : ''}`).join(' ')).join(' | ')), title)
+        if (pages.length !== states.length) complaints.push(`"${title}", export: ${pages.length} pages, not ${states.length} (one per step)`)
+        else pages.forEach((got, s) => got !== states[s] && complaints.push(`"${title}", export, page ${s + 1}: its items are ${got}, not ${states[s]}`))
       }
-      console.log(`  ${mode} Process and Timeline that advance: ${complaints.length ? 'problems below' : ADVANCING.map((a) => `"${a.title}" ${a.states.length} steps`).join(', ') + ', the current item one further at each, every item shown, in audience, presenter (both copies) and export'}`)
+      console.log(`  ${mode} Processes and Timelines that advance: ${complaints.length ? 'problems below' : ADVANCING.map((a) => `"${a.title}" ${a.states.length} steps`).join(', ') + ', the current item one further at each, the lists one after the other, every item shown, in audience, presenter (both copies) and export'}`)
     } finally {
       await page.context().close()
     }
-    for (const c of complaints) fail(`${mode} Process and Timeline that advance: ${c}`)
+    for (const c of complaints) fail(`${mode} Processes and Timelines that advance: ${c}`)
   }
 
   // the utility classes (src/styles/utilities.css, in the package's arao.css), on the playground's
