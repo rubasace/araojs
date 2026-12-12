@@ -9,13 +9,17 @@
      drawn (an arrow, its number, the pointer under the current one) is the steps' own ::before
      and ::after, so the list keeps its semantics: an ol, an li per step, its numbers the list's
      own count. Its props:
+       advance   every step shown, the current one a step further at each step of the slide
+                 (core/sequence.ts). It takes a step of the slide per ProcessStep, the next ones in
+                 the order the slide is written: after the steps of what comes before it (a
+                 v-step, another advancing list), or from the first step of a v-step-from on it or
+                 around it. It wins over current (which warns)
        current   where the process stands (core/sequence.ts): the place of the current step,
-                 1-based (current="2", :current="step"); false, none current and what shows done.
-                 Without it, steps that carry v-step make it automatic: the last one shown is
+                 1-based (current="2", :current="step + 1"); false, none current and what shows
+                 done. Without it, steps that carry v-step make it automatic: the last one shown is
                  current, those shown before it done. Without either, no state: every arrow in the
                  colour. A step's own state wins (ProcessStep state="…"). Bound to the slide's
-                 step, it adds no step to the slide: the slide's steps come from a v-step on
-                 something else
+                 step, it adds no step to the slide (advance does)
        start     the first step's number, as an ol's (start="4": 04, 05…)
        reversed  its numbers counting down, as an ol's
      Each step carries its state as data-ar-state (done, current, upcoming; none without one) and
@@ -37,6 +41,8 @@ import { provideSequence } from './sequence'
 defineOptions({ name: 'Process' })
 
 const props = defineProps({
+  // every step shown, the current one moving with the slide's steps, a step per ProcessStep
+  advance: Boolean,
   // the current step: its place, 1-based, or false (none current); unset, automatic with v-step
   current: { type: [Number, String, Boolean] as PropType<SequenceCurrent>, default: undefined },
   // the first step's number, as an ol's start (start="4": 04, 05…)
@@ -46,7 +52,7 @@ const props = defineProps({
 })
 
 const el = ref<HTMLElement | null>(null)
-provideSequence('process', el, 'ar-process-step', () => props.current, 'Process')
+provideSequence('process', el, 'ar-process-step', () => props.current, () => props.advance, 'Process')
 </script>
 
 <style>

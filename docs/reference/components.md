@@ -760,7 +760,8 @@ semantics: an `ol`, an `li` per item. Guide:
 | Prop | Type | Default | |
 |---|---|---|---|
 | `direction` | `vertical` or `horizontal` | `vertical` | `vertical`: the items down the block, a dot beside each label, the text from the start; in a centred block (`Slide(align="center")`, `.center`) the list is centred, its text still from the start. `horizontal`: across the block, a column per item, of equal width, the dots on one line, each label and text centred under its dot (3 to 6 items, 7 short ones at most). Another value warns in development and is drawn vertical |
-| `current` | Number, a number in a String, or `false` | none | where the timeline stands ([Which item is current](#which-item-is-current)): the place of the current item, 1-based (`current="2"`, `:current="2"`, `:current="step"`); `false` (`:current="false"` or `current="false"`) none current, the items shown done. Unset: automatic when its items carry `v-step`. Any other value warns in development and counts as unset |
+| `advance` | Boolean | `false` | every item shown from the start, the current one a step further at each step of the slide. The timeline takes a step of its slide per item, the next ones in the order the slide is written: on a slide where nothing before it has a step, its first item is current at step 1, the second at step 2… ([Which item is current](#which-item-is-current)). With `current` too, `advance` wins (a warning says so in development) |
+| `current` | Number, a number in a String, or `false` | none | where the timeline stands ([Which item is current](#which-item-is-current)): the place of the current item, 1-based (`current="2"`, `:current="2"`, or bound to an expression of the slide's `step`); `false` (`:current="false"` or `current="false"`) none current, the items shown done. Unset: automatic when its items carry `v-step`. Any other value warns in development and counts as unset |
 
 ### TimelineItem
 
@@ -781,6 +782,10 @@ Timeline                             //- automatic: the last item shown is curre
   TimelineItem(label="Q1 · Discovery") Twelve customer interviews
   TimelineItem(label="Q2 · Private beta" v-step="2") Three design partners
   TimelineItem(label="Q3 · General availability" v-step="3") SLA, SSO and audit logs
+Timeline(advance)                    //- every item shown, the current one moving, a step per item
+  TimelineItem(label="Q1") Twelve customer interviews
+  TimelineItem(label="Q2") A private beta
+  TimelineItem(label="Q3") General availability
 Timeline(direction="horizontal" current="2")
   TimelineItem(label="2014") A script on one laptop
   TimelineItem(label="2016") The first paying team
@@ -815,6 +820,7 @@ so the list keeps its semantics: an `ol`, an `li` per step, its numbers the list
 
 | Prop | Type | Default | |
 |---|---|---|---|
+| `advance` | Boolean | `false` | every step shown from the start, the current one a step further at each step of the slide, as a Timeline's `advance`: the process takes a step of its slide per `ProcessStep` |
 | `current` | Number, a number in a String, or `false` | none | where the process stands, as a Timeline's `current` ([Which item is current](#which-item-is-current)): a step's place in the list, whatever its number |
 | `start` | Number, or a number in a String | `1` | the first step's number, as an `ol`'s (`start="4"`: `04`, `05`…) |
 | `reversed` | Boolean | `false` | its numbers counting down, as an `ol`'s |
@@ -867,46 +873,68 @@ A `Timeline`'s items and a `Process`'s steps each carry one state, `done`, `curr
 `upcoming`, or none. For each item, the first of these that applies:
 
 1. its own `state` (`TimelineItem(state="done")`);
-2. the list's `current`: the item at that place is current, those before it done, those after it
+2. the list's `advance`: the list takes a step of its slide per item, and at each of them its
+   item is current, those before it done, those after it upcoming. Before its first step, all
+   upcoming; past its last, all done;
+3. the list's `current`: the item at that place is current, those before it done, those after it
    upcoming. `0` or less: all upcoming; past the last: all done. `false`: none current, the items
    shown done, the hidden ones upcoming;
-3. automatic, when at least one of its items carries `v-step`: the last item shown is current,
+4. automatic, when at least one of its items carries `v-step`: the last item shown is current,
    those shown before it done, the others upcoming. Before any item shows, none is current. An
    item hidden again (`v-step.only`) is not shown;
-4. none: no state, every marker in the colour.
+5. none: no state, every marker in the colour.
 
-| `current` | Example | |
+| Mode | Example | The current item |
 |---|---|---|
+| advancing | `Process(advance)` | one further at each step of the slide, every item shown; the list takes a step of its slide per item, after those of what comes before it |
 | fixed | `Timeline(current="3")` | the third item, at every step |
 | automatic | `TimelineItem(v-step="2")` on the items, no `current` | the last item revealed |
-| bound to the slide's step | `Slide(v-slot="{ step }")`, then `Process(:current="step")`, and a `v-step` on something else for the slide's steps | one step further at each step of the slide; any expression: `:current="step + 1"` starts with the first step done |
+| bound | `Slide(v-slot="{ step }")`, then `Process(:current="…")`, an expression of `step` | the place the expression gives, at each step; the slide's steps come from what else is on it |
 | none | `Process(:current="false")` | nothing current; what shows is done |
 
-- Automatic is worked out from the items as they are drawn, in each drawing of the slide: the
-  audience's, the presenter view's slide and its preview of the next step, every page of the
-  export. The hidden items are upcoming, so their look only shows once they do; to show the
-  steps still to come, bind or fix `current` and leave the items without `v-step`.
-- A bound list adds no step to its slide. A slide's step count comes from the `v-step`s on it
-  and from `useSlide().requireSteps` ([Directives](directives.md#v-step)), and a `Timeline` or
-  `Process` asks for none: with nothing else, `step` stays at 1. Give the slide its steps on
-  something else, a line per step for instance:
+```pug
+Slide
+  h2 Our method
+  .stack
+    //- steps 1 to 4: the first step current, then the second…
+    Process(advance)
+      ProcessStep(title="Discover") Who needs it
+      ProcessStep(title="Define") One problem worth solving
+      ProcessStep(title="Build") The smallest fix
+      ProcessStep(title="Measure") Then decide
+    //- step 5: every step done
+    p(v-step="5") And again
+```
 
-  ```pug
-  Slide(v-slot="{ step }")
-    h2 Where we are
-    .stack
-      Process(:current="step")
-        ProcessStep(v-for="s in steps" :key="s.name" :title="s.name") {{ s.what }}
-      p.muted(v-for="(s, i) in steps" :key="s.name" v-step.only.collapse="i + 1") {{ s.note }}
-  ```
-- The slot's `step` is the slide's own (absolute), not relative to a
-  [`v-step-from`](directives.md#v-step-from-relative-steps-for-reusable-components) around the
-  list: inside `v-step-from="n"`, the block's step is `step - n + 1`, so
-  `:current="step - n + 1"` follows the block's steps from its first item and
-  `:current="step - n + 2"` starts with the first done (as `step + 1` does on a slide). In
-  `.stack(v-step-from="3")`, `Process(:current="step - 2")` has its first item current at the
-  slide's step 3, when the block's `v-step="1"` shows; an item revealed at the block's step `k`
-  shows at the slide's step `n + k − 1`.
+- An advancing list takes the next steps of its slide in the order the slide is written, as a
+  run of [`v-step`](directives.md#v-step)s goes on: what comes before it takes its steps first
+  (a `v-step`, a `Snippet`'s highlights, another advancing list), then the list takes one step
+  per item, from the one after the highest of them. With nothing before it that has a step, its
+  first item is current at step 1. Two advancing lists on one slide play one after the other.
+- Nested advancing lists play in document order, the outer first: a list in an item of another
+  takes the steps after the outer list's last.
+- What comes after it keeps the step its `v-step` says: give it the one after the list's last
+  (`p(v-step="5")` after a list of four that starts the slide), and the list is all done there.
+- What holds the list places it and starts nothing before it: a `v-step` on the list itself or on
+  a block around it shows the list at that step, its items counted from the steps before it all
+  the same. `p(v-step="2")` and then `Process(advance v-step="3")` show the process at step 3,
+  its first item current.
+- [`v-step-from`](directives.md#v-step-from-relative-steps-for-reusable-components) on the list or
+  on a block around it pins where it starts, whatever comes before it:
+  `Timeline(advance v-step-from="3")` has its first item current at the slide's step 3, and none
+  before it (all upcoming).
+- `advance` with `current` too warns in development: `advance` wins.
+- Each drawing of the slide works out its own state: the audience's, the presenter view's slide
+  and its preview of the next step, every page of the export (a page per step, as for any step).
+  Automatic is read from the items as they are drawn: the hidden items are upcoming, so their
+  look only shows once they do; to show the items still to come, write `advance` (or fix
+  `current`) and leave the items without `v-step`.
+- A bound `current` adds no step to its slide: a slide's step count comes from the `v-step`s on
+  it, from `useSlide().requireSteps` ([Directives](directives.md#v-step)) and from the advancing
+  lists on it. Bind it for what `advance` does not do (`:current="step - 1"`: none current at the
+  slide's first step); with nothing else on the slide, `step` stays at 1. The slot's `step` is the
+  slide's own (absolute), not relative to a `v-step-from` around the list: inside
+  `v-step-from="n"`, the block's step is `step - n + 1`.
 - The state is `data-ar-state` on the item (`done`, `current`, `upcoming`; none without one), a hook
   for a theme's or a deck's CSS, and the current item has `aria-current="step"`, which a screen
   reader announces. The rest of a state is drawn, not said: say it in the words too

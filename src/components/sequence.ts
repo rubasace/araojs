@@ -1,7 +1,11 @@
 // What Process and Timeline share with their items (ProcessStep, TimelineItem): where the
 // sequence stands (core/sequence.ts), read in the drawing it is in.
 //   provideSequence   in Process and Timeline: reads the items it holds (its root's children of
-//                     the item's class) as they are drawn, and gives each its state
+//                     the item's class) as they are drawn, and gives each its state; with advance,
+//                     takes a step of its slide per item, the next ones in document order (after
+//                     those of what comes before it: the slide works out every advancing list's
+//                     together, state/slide.ts; from its scope's first with a v-step-from), and
+//                     follows the slide's step
 //   useSequenceState  in ProcessStep and TimelineItem: the item's state, its own state prop first
 // The items' steps are read from the DOM, not from the slide's step: whether an item carries
 // v-step (directives/step.ts keeps its record on it) and whether it shows (its classes,
@@ -9,11 +13,14 @@
 // MutationObserver on the sequence's root. Each drawing of the deck (the audience's, the
 // presenter's current and next step, the export's pages) has its own copy of the slide, its own
 // components and its own observer: each finds its own items' state, with no registry across
-// copies. The items carry it as data-ar-state, not as a class: v-step's classes are on the same
-// element, and Vue, setting a changed class binding, would write over them.
-import { computed, inject, onBeforeUnmount, onMounted, provide, ref, type InjectionKey, type Ref } from 'vue'
-import { readCurrent, SEQUENCE_STATES, sequenceState, sequenceStates, type SequenceState } from '../core/sequence'
+// copies. With advance, the slide's step is read through useSlide() (state/slide.ts), in each
+// drawing too: each copy of the slide has its own step. The items carry it as data-ar-state, not
+// as a class: v-step's classes are on the same element, and Vue, setting a changed class binding,
+// would write over them.
+import { computed, inject, onBeforeUnmount, onMounted, provide, ref, watch, type InjectionKey, type Ref } from 'vue'
+import { SEQUENCE_STATES, sequencePlace, sequenceState, sequenceStates, type SequenceState } from '../core/sequence'
 import type { StepElement } from '../directives/step'
+import { useSlideSteps } from '../state/slide'
 import { warnOnce } from './warn-once'
 
 interface Sequence {
@@ -28,14 +35,30 @@ const SHOWN_NOT = '.ar-step-hidden, .ar-step-collapsed, [hidden]'
 
 /**
  * In a sequence (Process, Timeline): gives its items their state. root is its element, item the
- * class its items carry, current its prop, name its component's (for a warning).
+ * class its items carry, current and advance its props, name its component's (for a warning).
  */
-export function provideSequence(kind: SequenceKind, root: Ref<HTMLElement | null>, item: string, current: () => unknown, name: string) {
+export function provideSequence(kind: SequenceKind, root: Ref<HTMLElement | null>, item: string, current: () => unknown, advance: () => boolean, name: string) {
   // bumped when what is read below may have changed: an item added, removed, shown or hidden
   const drawn = ref(0)
+  // the slide's step, relative to a v-step-from around it, and what comes before it (null outside
+  // a slide)
+  const slide = useSlideSteps()
+  const items = computed(() => {
+    void drawn.value
+    return root.value ? [...root.value.children].filter((c) => c.classList.contains(item)) : []
+  })
+  // advance: its first step. Pinned by a v-step-from, its scope's first (1, in the scope's
+  // relative steps); else the one after every step asked for before it in the slide, as a run of
+  // v-steps goes on: what comes before it (a v-step, a Snippet's highlights, another advancing
+  // list) takes its steps first
+  const first = computed(() => (slide ? slide.first.value : 1))
   const place = computed(() => {
     const value = current()
-    const read = readCurrent(value)
+    const advancing = advance()
+    if (advancing && value != null && value !== '') warnOnce(`${name} has both advance and current="${String(value)}": advance moves the current item with the slide's steps, and current is left out`)
+    // the step read only when it advances: a list that does not is not worked out again at each
+    // step. Counted from its first: 1, its first item current
+    const read = sequencePlace(advancing, value, advancing && slide ? slide.step.value - first.value + 1 : null)
     if (read === null) {
       warnOnce(`${name}'s current="${String(value)}" is no place: a whole number (the current item, 1 the first) or false (none current); it is read as not given`)
       return undefined
@@ -43,15 +66,20 @@ export function provideSequence(kind: SequenceKind, root: Ref<HTMLElement | null
     return read
   })
   const states = computed(() => {
-    void drawn.value
     const map = new Map<Element, SequenceState | null>()
-    const el = root.value
-    if (!el) return map
-    const items = [...el.children].filter((c) => c.classList.contains(item))
-    const given = sequenceStates(items.map((c) => ({ stepped: !!(c as StepElement).__phStep, shown: !c.matches(SHOWN_NOT) })), place.value)
-    items.forEach((c, i) => map.set(c, given[i]))
+    const given = sequenceStates(items.value.map((c) => ({ stepped: !!(c as StepElement).__phStep, shown: !c.matches(SHOWN_NOT) })), place.value)
+    items.value.forEach((c, i) => map.set(c, given[i]))
     return map
   })
+  // advance: a step of its slide per item, from its first, as long as it advances; released when it
+  // stops, and on unmount. With no item, none: nothing after it is pushed further
+  if (slide) {
+    let release: (() => void) | null = null
+    watch(advance, (on) => {
+      release?.()
+      release = on ? slide.advance(() => items.value.length) : null
+    }, { immediate: true })
+  }
   let observer: MutationObserver | null = null
   onMounted(() => {
     const el = root.value

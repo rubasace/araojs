@@ -135,7 +135,17 @@
 //      the heading of its slides that do and no item, ↓ goes past it to the next match and Enter
 //      goes there; on the playground's deck, its cover first and its end last, each tagged, its
 //      three sections with their slides, every slide once and in order
-//   4i. badges, under both servers, on the tenth deck (Badge components), in every built-in
+//   4i. Processes and Timelines that advance, under both servers, on the playground's slides
+//      "The method, one step at a time" (Process(advance), four steps, then a line at step 5),
+//      "This year, quarter by quarter" (Timeline(advance v-step-from="2"), four items: pinned) and
+//      "First the quarters, then the method" (a line at step 2, then Timeline(advance) and
+//      Process(advance), three items each: chained in the order they are written, steps 3 to 5
+//      and 6 to 8): every item shown at every step; the slide counts a step per item (and the
+//      lines'), walked with the keyboard to its last and on to the next slide, with as many step
+//      dots; at each step the state of every item of every list (aria-current="step" on the current
+//      one, and on no other, whatever its value), in the audience view, the presenter view (its
+//      slide at the step, its preview at the next) and the export's book (a page per step)
+//   4j. badges, under both servers, on the tenth deck (Badge components), in every built-in
 //      theme, at 1920x1080, each slide measured once the faces its badges and kickers are drawn in
 //      are loaded (a face of their family, weight and style: none registered, or not loaded in
 //      15 s, a failure): a Badge in each look (soft, solid, outlined, with a dot) in a heading, a table's
@@ -234,7 +244,15 @@
 //      percent-encoded. On a decks folder holding a deck whose slides, of a layout of its own
 //      (PROBE, in a layouts folder of its own), give layout-position and layout-strength values
 //      they take and values they do not (one twice, a number out of its range): one [arao]
-//      warning per value not taken, saying what it takes, none for the others
+//      warning per value not taken, saying what it takes, none for the others. On a decks folder
+//      holding CHANGING, advancing lists that change while shown: two lists of a keyed v-for
+//      reversed (the same elements moved, not remounted; the new first one takes steps 1 and 2,
+//      the other 3 and 4, in the audience view and in the presenter view, its slide and its
+//      preview), advance turned off (no state, one step) and on again, then reversed back (followed
+//      still); a list that starts empty (no step: the list after it from step 1), then filled (its
+//      items the first steps); a list that loses its only item (the list after it moves back a
+//      step) and gets it back; an advancing list in an item of another (the outer one first); with
+//      as many step dots as steps at each
 //  10. <bin> export                    no --deck: every deck, one PDF each, at its default name
 //                                      (exports/<deck>.pdf); each PDF must have (its pages counted
 //                                      in the file itself) as many pages as its summary line says
@@ -486,7 +504,7 @@ const OUTLINE_STATES = [
 // them: 3:1, large text's
 const OUTLINE_SECTION = 4
 const SECTION_CONTRAST = 3
-// a badge's words in its middle, and a pill kicker's (4i): the gap over its words' ink (the top of
+// a badge's words in its middle, and a pill kicker's (4j): the gap over its words' ink (the top of
 // its short letters; in capitals, of its capitals) and the one under their baseline, in px at
 // 1920x1080, each the mean of the element drawn at BADGE_SHIFTS (moved down by a fraction of a
 // pixel: its edges and its baseline are each rounded to whole pixels, which at one position alone
@@ -501,21 +519,21 @@ const SECTION_CONTRAST = 3
 // pixel more, so that a font's or a browser's own rounding does not fail it
 const BADGE_CENTRING = { cap: 1.5, ex: 2.25 }
 const BADGE_SHIFTS = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875]
-// the badges measured (4i): each look, in a heading, a table's cell, a kicker and pinned on a Card;
+// the badges measured (4j): each look, in a heading, a table's cell, a kicker and pinned on a Card;
 // their words, of short letters only (no tall letter, no descender: their ink is the x-height),
 // and in capitals (typed so, or .upper on the second: in capitals as drawn), and a pill kicker's
 // (its case none, then uppercase)
 const BADGE_LOOKS = ['', ' look="solid"', ' look="outlined"', ' dot']
 const BADGE_WORDS = [['ex', ['success', 'neuva', 'renew', 'access'], 'renew'], ['cap', ['NEW', 'hot', 'TOP', 'LIVE'], 'tile']]
-// one height for every Badge, in short letters or in capitals (4i): their heights in each look and
+// one height for every Badge, in short letters or in capitals (4j): their heights in each look and
 // place, and in a row of both their top and bottom edges, within this, in px
 const BADGE_HEIGHTS = 0.5
-// a row of both (4i): short letters, capitals, a capital and small letters (on the x-height: it
+// a row of both (4j): short letters, capitals, a capital and small letters (on the x-height: it
 // has small ones), figures (no small letter: on the capitals' height)
 const BADGE_MIXED = ['renew', 'NEW', 'Beta', '42']
-// a pinned badge's middle on its surface's edge (4i): within this, in px
+// a pinned badge's middle on its surface's edge (4j): within this, in px
 const PIN_PLACED = 1
-// the status colours a palette is commonly given (4i), a solid badge's words read on each: the
+// the status colours a palette is commonly given (4j), a solid badge's words read on each: the
 // tones' colours, and a violet accent
 const STANDARD_FILLS = { info: '#2563eb', success: '#16a34a', warning: '#d97706', danger: '#dc2626', accent: '#7c3aed', neutral: '#6b7280' }
 
@@ -625,7 +643,7 @@ Deck
 </template>
 `]
 
-// a tenth deck of the smoke project only, Badge components (4i). Its first slide: a solid badge
+// a tenth deck of the smoke project only, Badge components (4j). Its first slide: a solid badge
 // of each tone in the theme's colours and in STANDARD_FILLS (data-smoke-solid: their words read on
 // their fill); its second, a section, the same solid
 // badges; its third, a pinned Badge in each surface (data-smoke-pin, on the surface: a Card, a
@@ -762,6 +780,54 @@ const tones = ['neutral', 'accent', 'info', 'success', 'warning', 'danger']
 // a Badge's words changed (data-smoke-word): its case read again
 const word = ref('neuva')
 const flip = () => { word.value = word.value === 'neuva' ? 'NEUVA' : 'neuva' }
+</script>
+`]
+
+// a deck of a decks folder of its own (src/changing), for advancing lists that change while shown
+// (9; a folder of its own: a deck more in src/decks would be a card more in the list), through refs
+// the page reaches (window.__arChanging, one set for every drawing of the deck): two lists of a
+// keyed v-for (order, reversed without remounting them; and advancing, turned off and on again), a
+// list that starts empty (filled), and one that loses its only item and gets it back (kept), each
+// followed by another; and, still, an advancing list in an item of another (the outer first)
+const CHANGING = ['Changing.vue', `<template lang="pug">
+Deck
+  Slide
+    h2 Reordered
+    .stack
+      template(v-for="l in order" :key="l")
+        Process(v-if="l === 'a'" :advance="advancing" data-list="a")
+          ProcessStep(title="A1") One
+          ProcessStep(title="A2") Two
+        Timeline(v-else :advance="advancing" data-list="b")
+          TimelineItem(label="B1") One
+          TimelineItem(label="B2") Two
+  Slide
+    h2 Filled
+    Process(advance data-list="filled")
+      ProcessStep(v-for="s in filled" :key="s" :title="s") {{ s }}
+    Timeline(advance data-list="after")
+      TimelineItem(label="C1") One
+      TimelineItem(label="C2") Two
+  Slide
+    h2 Emptied
+    Process(advance data-list="kept")
+      ProcessStep(v-for="s in kept" :key="s" :title="s") {{ s }}
+    Timeline(advance data-list="after")
+      TimelineItem(label="D1") One
+      TimelineItem(label="D2") Two
+  Slide
+    h2 Nested
+    Timeline(advance data-list="outer")
+      TimelineItem(label="O1")
+        Process(advance data-list="inner")
+          ProcessStep(title="I1") One
+          ProcessStep(title="I2") Two
+      TimelineItem(label="O2") Two
+</template>
+
+<script setup>
+import { ref } from 'vue'
+const { order, advancing, filled, kept } = (window.__arChanging ??= { order: ref(['a', 'b']), advancing: ref(true), filled: ref([]), kept: ref(['E1']) })
 </script>
 `]
 
@@ -2098,6 +2164,197 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     for (const c of complaints) fail(`${mode} jump menu: ${c}`)
   }
 
+  // Processes and Timelines that advance (header, 4i), on the playground's slides ADVANCING: the
+  // steps the slide counts, walked with the keyboard, and at each of them the state of each item
+  // of each list, in the order they are written (* on the one with aria-current="step", the
+  // attribute with its value on one that has another: none on any item but the current one;
+  // :hidden on one that does not show; " | " between two lists), in each drawing
+  const ADVANCING = (() => {
+    const D = 'done', C = 'current*', U = 'upcoming'
+    const at = (...lists) => lists.map((items) => items.join(' ')).join(' | ')
+    return [
+      // a Process of four, nothing before it: steps 1 to 4; then a line at step 5, all done
+      { title: 'The method, one step at a time', states: [at([C, U, U, U]), at([D, C, U, U]), at([D, D, C, U]), at([D, D, D, C]), at([D, D, D, D])] },
+      // a Timeline of four, pinned by v-step-from="2": none current at step 1, its first at step 2
+      { title: 'This year, quarter by quarter', states: [at([U, U, U, U]), at([C, U, U, U]), at([D, C, U, U]), at([D, D, C, U]), at([D, D, D, C])] },
+      // a line at step 2, then a Timeline of three (steps 3 to 5), then a Process of three (6 to 8)
+      { title: 'First the quarters, then the method', states: [
+        at([U, U, U], [U, U, U]), at([U, U, U], [U, U, U]),
+        at([C, U, U], [U, U, U]), at([D, C, U], [U, U, U]), at([D, D, C], [U, U, U]),
+        at([D, D, D], [C, U, U]), at([D, D, D], [D, C, U]), at([D, D, D], [D, D, C]),
+      ] },
+    ]
+  })()
+  async function advancing(base, mode) {
+    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
+    const complaints = []
+    page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`console ${m.type()}: ${m.text()}`))
+    page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    const open = async (path, ms = 500) => {
+      await page.goto(new URL(path, base).href)
+      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+      await pause(ms)
+    }
+    // the lists' items on slide i (0-based) of every stage in scope (the audience's one, the
+    // presenter view's two: its slide, then its preview), as ADVANCING writes them
+    const drawn = (scope, i) => page.evaluate(([scope, i]) => [...document.querySelectorAll(scope)].map((stage) =>
+      [...(stage.querySelectorAll('.ar-slide')[i]?.querySelectorAll('.ar-process, .ar-timeline') ?? [])]
+        .map((ol) => [...ol.children].map((li) => `${li.dataset.arState ?? '-'}${li.getAttribute('aria-current') === 'step' ? '*' : li.hasAttribute('aria-current') ? `[aria-current=${li.getAttribute('aria-current')}]` : ''}${li.matches('.ar-step-hidden, .ar-step-collapsed, [hidden]') ? ':hidden' : ''}`).join(' ')).join(' | ')), [scope, i])
+    // ArrowRight, and the hash it moves to (the same one when it does not move)
+    const next = async () => {
+      const was = await page.evaluate(() => location.hash)
+      await page.keyboard.press('ArrowRight')
+      await page.waitForFunction((w) => location.hash !== w, was, { timeout: 3_000 }).catch(() => {})
+      await pause(200)
+      return page.evaluate(() => location.hash)
+    }
+    try {
+      await open('playground#/1/1')
+      const at = await page.evaluate((titles) => {
+        const slides = [...document.querySelector('.ar-viewport > .ar-stage').querySelectorAll('.ar-slide')]
+        return titles.map((t) => slides.findIndex((s) => s.querySelector(':scope > .ar-header > .ar-title')?.textContent.trim() === t))
+      }, ADVANCING.map((a) => a.title))
+      for (const [k, { title, states }] of ADVANCING.entries()) {
+        const i = at[k]
+        const n = i + 1
+        const steps = states.length
+        if (i < 0) { complaints.push(`no slide titled "${title}"`); continue }
+        // the audience: its steps walked, each one's items and the controls' step dots (as many as
+        // the slide's steps, those up to this one on)
+        await open(`playground#/${n}/1`, 300)
+        const hashes = [await page.evaluate(() => location.hash)]
+        for (let s = 1; s <= steps; s++) {
+          const [got] = await drawn('.ar-viewport > .ar-stage', i)
+          if (got !== states[s - 1]) complaints.push(`"${title}", audience, step ${s}: its items are ${got}, not ${states[s - 1]}`)
+          const dots = await page.evaluate(() => [document.querySelectorAll('.ar-viewport .ar-dots .ar-dot').length, document.querySelectorAll('.ar-viewport .ar-dots .ar-dot.on').length])
+          if (dots.join() !== [steps, s].join()) complaints.push(`"${title}", audience, step ${s}: ${dots[0]} step dots, ${dots[1]} on, not ${steps}, ${s} on`)
+          hashes.push(await next())
+        }
+        const walkedTo = [...states.map((_, s) => `#/${n}/${s + 1}`), `#/${n + 1}/1`]
+        if (hashes.join(' ') !== walkedTo.join(' ')) complaints.push(`"${title}" walked ${hashes.join(' → ')}, not ${walkedTo.join(' → ')}`)
+        // the presenter view: its slide at each step, its preview at the next one (on the last
+        // step, the next slide's first: not these lists)
+        await open(`playground?presenter#/${n}/1`, 500)
+        for (let s = 1; s <= steps; s++) {
+          const [slide, preview] = await drawn('.ar-stage', i)
+          if (slide !== states[s - 1]) complaints.push(`"${title}", presenter view, step ${s}: its items are ${slide}, not ${states[s - 1]}`)
+          if (s < steps && preview !== states[s]) complaints.push(`"${title}", presenter view, step ${s}: its preview's items are ${preview}, not ${states[s]}`)
+          if (s < steps) await next()
+        }
+      }
+      // the export's book: a page per step of each, its items as at that step
+      await open('playground?export', 300)
+      await page.waitForSelector('.ar-export-done', { timeout: 90_000 }).catch(() => complaints.push('export mode: the book was not done within 90 s'))
+      for (const { title, states } of ADVANCING) {
+        const pages = await page.evaluate((title) => [...document.querySelectorAll('.ar-book .ar-page')]
+          .filter((p) => p.querySelector('.ar-header > .ar-title')?.textContent.trim() === title)
+          .map((p) => [...p.querySelectorAll('.ar-process, .ar-timeline')]
+            .map((ol) => [...ol.children].map((li) => `${li.dataset.arState ?? '-'}${li.getAttribute('aria-current') === 'step' ? '*' : li.hasAttribute('aria-current') ? `[aria-current=${li.getAttribute('aria-current')}]` : ''}`).join(' ')).join(' | ')), title)
+        if (pages.length !== states.length) complaints.push(`"${title}", export: ${pages.length} pages, not ${states.length} (one per step)`)
+        else pages.forEach((got, s) => got !== states[s] && complaints.push(`"${title}", export, page ${s + 1}: its items are ${got}, not ${states[s]}`))
+      }
+      console.log(`  ${mode} Processes and Timelines that advance: ${complaints.length ? 'problems below' : ADVANCING.map((a) => `"${a.title}" ${a.states.length} steps`).join(', ') + ', the current item one further at each, the lists one after the other, every item shown, in audience, presenter (both copies) and export'}`)
+    } finally {
+      await page.context().close()
+    }
+    for (const c of complaints) fail(`${mode} Processes and Timelines that advance: ${c}`)
+  }
+
+  // Advancing lists that change while shown (header, 9), on the deck CHANGING: its refs
+  // (window.__arChanging) changed from the page, and at each step of the slide the state of each
+  // item of each list (data-list), in document order: "<list>: <states>", " | " between two lists,
+  // * on the item with aria-current="step", the attribute with its value on one that has another
+  async function changing(base, mode) {
+    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
+    const complaints = []
+    page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`console ${m.type()}: ${m.text()}`))
+    page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    const deck = basename(CHANGING[0], '.vue').toLowerCase()
+    const D = 'done', C = 'current*', U = 'upcoming'
+    const at = (...lists) => lists.map(([name, ...items]) => `${name}: ${items.join(' ')}`).join(' | ')
+    // the lists on slide i (0-based) of every stage in scope (the audience's one, the presenter
+    // view's two: its slide, then its preview)
+    const drawn = (scope, i) => page.evaluate(([scope, i]) => [...document.querySelectorAll(scope)].map((stage) =>
+      [...(stage.querySelectorAll('.ar-slide')[i]?.querySelectorAll('[data-list]') ?? [])]
+        .map((ol) => `${ol.dataset.list}: ` + [...ol.children].map((li) => `${li.dataset.arState ?? '-'}${li.getAttribute('aria-current') === 'step' ? '*' : li.hasAttribute('aria-current') ? `[aria-current=${li.getAttribute('aria-current')}]` : ''}`).join(' ')).join(' | ')), [scope, i])
+    const set = async (key, value) => {
+      await page.evaluate(([key, value]) => { window.__arChanging[key].value = value }, [key, value])
+      await pause(300)
+    }
+    // slide n (1-based) in the audience view, from its step 1 to its last (as many as want has):
+    // each step's lists, and as many step dots as steps (none for a slide of one step)
+    const walk = async (n, want, what) => {
+      await page.evaluate((n) => { location.hash = `#/${n}/1` }, n)
+      await page.waitForFunction((n) => location.hash === `#/${n}/1`, n, { timeout: 3_000 }).catch(() => {})
+      await pause(300)
+      for (let s = 1; s <= want.length; s++) {
+        const [got] = await drawn('.ar-viewport > .ar-stage', n - 1)
+        if (got !== want[s - 1]) complaints.push(`${what}, step ${s}: its lists are ${got}, not ${want[s - 1]}`)
+        const dots = await page.evaluate(() => document.querySelectorAll('.ar-viewport .ar-dots .ar-dot').length)
+        const steps = want.length > 1 ? want.length : 0
+        if (dots !== steps) complaints.push(`${what}, step ${s}: ${dots} step dots, not ${steps}`)
+        if (s === want.length) break
+        await page.keyboard.press('ArrowRight')
+        await page.waitForFunction((h) => location.hash === h, `#/${n}/${s + 1}`, { timeout: 3_000 }).catch(() => {})
+        await pause(150)
+      }
+    }
+    // the two lists of slide 1 as drawn, in order (kept, to tell a move from a remount)
+    const lists = () => page.evaluate(() => {
+      const now = [...document.querySelector('.ar-viewport > .ar-stage').querySelectorAll('.ar-slide')[0].querySelectorAll('[data-list]')]
+      const was = window.__arLists ?? []
+      window.__arLists = now
+      return now.length === 2 && was.length === 2 && now[0] === was[1] && now[1] === was[0]
+    })
+    const AB = [at(['a', C, U], ['b', U, U]), at(['a', D, C], ['b', U, U]), at(['a', D, D], ['b', C, U]), at(['a', D, D], ['b', D, C])]
+    const BA = [at(['b', C, U], ['a', U, U]), at(['b', D, C], ['a', U, U]), at(['b', D, D], ['a', C, U]), at(['b', D, D], ['a', D, C])]
+    try {
+      await page.goto(new URL(`${deck}#/1/1`, base).href)
+      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+      await pause(500)
+      // keyed lists reversed: the same elements moved, the new first one steps 1 and 2
+      await walk(1, AB, 'two lists')
+      await lists()
+      await set('order', ['b', 'a'])
+      if (!(await lists())) complaints.push('two lists, reversed: not the same two elements moved (remounted, or not reversed)')
+      await walk(1, BA, 'two lists, reversed')
+      // advance off (no list advancing: the slide stops watching its order) and on again, then
+      // reversed back: still followed
+      await set('advancing', false)
+      await walk(1, [at(['b', '-', '-'], ['a', '-', '-'])], 'two lists, advance off')
+      await set('advancing', true)
+      await lists()
+      await set('order', ['a', 'b'])
+      if (!(await lists())) complaints.push('two lists, advance off and on, reversed back: not the same two elements moved')
+      await walk(1, AB, 'two lists, advance off and on, reversed back')
+      // a list that starts empty asks for no step; filled, it takes the first ones
+      await walk(2, [at(['filled'], ['after', C, U]), at(['filled'], ['after', D, C])], 'an empty list')
+      await set('filled', ['F1', 'F2'])
+      await walk(2, [at(['filled', C, U], ['after', U, U]), at(['filled', D, C], ['after', U, U]), at(['filled', D, D], ['after', C, U]), at(['filled', D, D], ['after', D, C])], 'the empty list filled')
+      // a list that loses its only item: the one after it moves back; the item back, forth again
+      const one = [at(['kept', C], ['after', U, U]), at(['kept', D], ['after', C, U]), at(['kept', D], ['after', D, C])]
+      await walk(3, one, 'a list of one item')
+      await set('kept', [])
+      await walk(3, [at(['kept'], ['after', C, U]), at(['kept'], ['after', D, C])], 'the list, its item gone')
+      await set('kept', ['E1'])
+      await walk(3, one, 'the list, its item back')
+      // an advancing list in an item of another: the outer one first
+      await walk(4, [at(['outer', C, U], ['inner', U, U]), at(['outer', D, C], ['inner', U, U]), at(['outer', D, D], ['inner', C, U]), at(['outer', D, D], ['inner', D, C])], 'nested lists')
+      // the presenter view: its slide and its preview, reversed while shown
+      await page.goto(new URL(`${deck}?presenter#/1/1`, base).href)
+      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+      await pause(500)
+      await set('order', ['b', 'a'])
+      const [slide, preview] = await drawn('.ar-stage', 0)
+      if (slide !== BA[0]) complaints.push(`presenter view, reversed, step 1: its lists are ${slide}, not ${BA[0]}`)
+      if (preview !== BA[1]) complaints.push(`presenter view, reversed, step 1: its preview's lists are ${preview}, not ${BA[1]}`)
+      console.log(`  ${mode} advancing lists that change while shown: ${complaints.length ? 'problems below' : 'two keyed lists reversed without remounting (the new first one steps 1 and 2, in the audience and the presenter view, and again after advance off and on), an empty list filled, a list losing its only item and getting it back (the list after it following), nested lists the outer first'}`)
+    } finally {
+      await page.context().close()
+    }
+    for (const c of complaints) fail(`${mode} advancing lists that change while shown: ${c}`)
+  }
+
   // the utility classes (src/styles/utilities.css, in the package's arao.css), on the playground's
   // slide "Utility classes" at its last step (header, 4d)
   async function utilities(base, mode) {
@@ -2268,7 +2525,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     for (const c of complaints) fail(`${mode} a section's Agenda and muted text: ${c}`)
   }
 
-  // badges (header, 4i), on the tenth deck (BADGES), in every built-in theme: Badge components.
+  // badges (header, 4j), on the tenth deck (BADGES), in every built-in theme: Badge components.
   // Each slide opened once its fonts are loaded: the theme's own faces, the badges' and the
   // kicker's (not loaded in time: said, and that theme not measured; a fallback font's metrics are
   // not the theme's). Its words in its middle (data-smoke-centred): two screenshots of the
@@ -3739,6 +3996,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await layoutParams(base, mode)
       await deckSlides(base, mode)
       await jumpMenu(base, mode)
+      await advancing(base, mode)
       await utilities(base, mode)
       await placement(base, mode)
       await fits(base, mode, builtin)
@@ -4051,6 +4309,7 @@ Deck
   }
 
   const overflowing = 'src/overflowing' // a decks folder holding OVERFLOWING and LINTING
+  const changingDecks = 'src/changing' // a decks folder holding CHANGING
   const variants = [
     { name: 'a deck that overflows', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${overflowing}',`) },
       checks: [overflowWarnings, layoutWarnings] },
@@ -4062,6 +4321,8 @@ Deck
       visits: [{ path: '', deck: true, warns: 'deckList' }] },
     { name: 'a long list', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${crowd}',`) },
       checks: [lazy] },
+    { name: 'advancing lists that change while shown', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${changingDecks}',`) },
+      checks: [(base) => changing(base, 'dev')] },
     { name: 'layout parameters and Slide props given values they do not take', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${valued}', layouts: '${valuedLayouts}', dts: false,`) },
       checks: [valueWarnings] },
     { name: `Deck(:themes="['nosuch', '${THEME}']") and Deck(:themes="['default']")`, files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${listed}',`) },
@@ -4122,6 +4383,8 @@ Deck
   await mkdir(join(project, overflowing), { recursive: true })
   await writeFile(join(project, overflowing, OVERFLOWING[0]), OVERFLOWING[1])
   await writeFile(join(project, overflowing, LINTING[0]), LINTING[1])
+  await mkdir(join(project, changingDecks), { recursive: true })
+  await writeFile(join(project, changingDecks, CHANGING[0]), CHANGING[1])
   await mkdir(join(project, valued), { recursive: true })
   for (const [name, text] of Object.entries(VALUED)) await writeFile(join(project, valued, name), text)
   await mkdir(join(project, valuedLayouts), { recursive: true })
@@ -4143,6 +4406,7 @@ Deck
     await rm(join(project, crowd), { recursive: true, force: true })
     await rm(join(project, listed), { recursive: true, force: true })
     await rm(join(project, overflowing), { recursive: true, force: true })
+    await rm(join(project, changingDecks), { recursive: true, force: true })
     await rm(join(project, valued), { recursive: true, force: true })
     await rm(join(project, valuedLayouts), { recursive: true, force: true })
   }

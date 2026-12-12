@@ -1,10 +1,10 @@
 // Where a sequence stands (src/core/sequence.ts): the state each item of a Process or a Timeline
-// takes, from its own state, the sequence's current, or the items its slide shows, against a
-// table of cases. `npm test` runs it, and `npm run build` runs that first, so CI does too; it
+// takes, from its own state, the sequence's advance (the slide's step) or current, or the items
+// its slide shows, against a table of cases. `npm test` runs it, and `npm run build` runs that first, so CI does too; it
 // exits 1 when a case disagrees, listing every one that did. It imports the TypeScript module
 // itself: Node 22.18 or newer (as the build).
 //   node scripts/sequence-test.mjs
-import { readCurrent, sequenceState, sequenceStates } from '../src/core/sequence.ts'
+import { readCurrent, sequencePlace, sequenceState, sequenceStates } from '../src/core/sequence.ts'
 
 const wrong = []
 let cases = 0
@@ -35,6 +35,29 @@ const READ = [
   [Number.NaN, null],
 ]
 for (const [value, want] of READ) check(`readCurrent(${JSON.stringify(value) ?? 'undefined'})`, readCurrent(value), want)
+
+// ---- where it stands: advance (the slide's step) over current ---------------------------------
+const PLACE = [
+  // [advance, current, the slide's step (null: outside a slide), the place]
+  [false, undefined, 1, undefined],
+  [false, '2', 3, 2],
+  [false, false, 3, false],
+  [false, 'two', 3, null],
+  // advance: the step is the place, whatever current says
+  [true, undefined, 1, 1],
+  [true, undefined, 3, 3],
+  [true, '2', 3, 3],
+  [true, false, 2, 2],
+  [true, 'two', 2, 2],
+  // inside a v-step-from, before it starts (0 or less): none started; past the last item: all done
+  [true, undefined, 0, 0],
+  [true, undefined, -2, -2],
+  [true, undefined, 9, 9],
+  // outside a slide, advance has no step: current decides
+  [true, '2', null, 2],
+  [true, undefined, null, undefined],
+]
+for (const [advance, current, step, want] of PLACE) check(`sequencePlace(${advance}, ${JSON.stringify(current) ?? 'undefined'}, ${step})`, sequencePlace(advance, current, step), want)
 
 // ---- the state each item takes from its sequence ----------------------------------------------
 // an item as it is drawn: s stepped (v-step on it), shown or not; p plain (no v-step, shown)
@@ -73,6 +96,12 @@ const STATES = [
   ['auto, v-step.only gone again: 2 hid after showing', [shown, hidden, hidden], undefined, [C, U, U]],
   ['auto, only the last has v-step, shown', [p, p, shown], undefined, [D, D, C]],
   ['auto, only the last has v-step, hidden', [p, p, hidden], undefined, [D, C, U]],
+  // advance: its place the slide's step, every item shown
+  ['advance, step 1', [p, p, p, p], 1, [C, U, U, U]],
+  ['advance, step 2', [p, p, p, p], 2, [D, C, U, U]],
+  ['advance, step 4 (the last)', [p, p, p, p], 4, [D, D, D, C]],
+  ['advance, a step past its last (a v-step after it)', [p, p, p, p], 5, [D, D, D, D]],
+  ['advance, before its v-step-from starts', [p, p, p, p], 0, [U, U, U, U]],
 ]
 for (const [what, items, current, want] of STATES) check(`sequenceStates, ${what}`, sequenceStates(items, current), want)
 
