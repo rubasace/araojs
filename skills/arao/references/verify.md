@@ -35,7 +35,8 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
     (`size="36"` without the colon, `fit="fill"`), and `Failed to resolve component` for a
     name that is no component of Arao's or the project's (a typo);
   - Arao's, prefixed `[arao]`: missing files or icons, values it cannot use (`duration`),
-    `v-step`, `Notes` or `Background` outside a slide, a path that names no deck, an unknown
+    `v-step` or `Notes` outside a slide, `Background` outside a deck, a `Background` tint value it
+    cannot take (`tint-from="left"`) or a `tint-*` without `tint`, a path that names no deck, an unknown
     theme name;
 - hints (without failing) at a slide with `layout="section"` and no `kind`: it looks like a
   section and is none, since an `Agenda` lists only the slides of `kind="section"`. Write

@@ -91,8 +91,10 @@
      deck's slide count.
      Background: a layer under the content, as big as the slide, never in the pointer's way. It
      shows the theme's default background (--ar-slide-bg-* tokens, below), unless the slide holds
-     a Background (Background.vue), which draws itself there instead. A plain colour or a gradient
-     is CSS on the slide, which the theme's default background (if any) covers like any other:
+     a Background (Background.vue), which draws itself there instead; a slide that holds none
+     shows the deck's, if it has one (a Background written in the Deck, outside every slide),
+     which draws itself there the same way. A plain colour or a gradient is CSS on the slide,
+     which the theme's default background (if any) covers like any other:
        Slide(style="background: #1d2b4a; --ar-slide-bg-image: none")
      Classes and styles on a Slide go on its section, as a layout's own do (a parameter's token
      is set after the slide's style, so it wins over the same token there).
@@ -554,8 +556,8 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
                               file, url(../images/venue.jpg), which Vite resolves (default none)
      --ar-slide-bg-position   where it sits, as CSS background-position (default center)
      --ar-slide-bg-opacity    0..1 (default 1)
-   It is drawn to cover the slide, but on a slide with a Background of its own. A theme can leave
-   a layout out, and a slide too (style="--ar-slide-bg-image: none"):
+   It is drawn to cover the slide, but on a slide with a Background (its own, or the deck's). A
+   theme can leave a layout out, and a slide too (style="--ar-slide-bg-image: none"):
      [data-theme="x"] .layout-section { --ar-slide-bg-image: none; } */
 .ar-slide-bg-theme {
   background: var(--ar-slide-bg-image) var(--ar-slide-bg-position) / cover no-repeat;

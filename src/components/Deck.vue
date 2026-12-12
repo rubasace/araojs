@@ -29,6 +29,9 @@
        template(#footer="{ number, total }")
          span ACME · Conf 2026
          span {{ number }} / {{ total }}
+     Background: one written in it, outside every Slide, is the deck's: drawn on every slide that
+     holds no Background of its own, in every view (Background.vue):
+       Background(src="venue.jpg" tint="bg" tint-from="start")
      Thumbnail: inside something that called provideThumbnail() (state/deck.ts), the deck is its
      cover, small and still (components/internal/Thumbnail.vue): useDeck().role is 'thumbnail' there.
      The deck's state is state/deck.ts (createDeck); this component only wires it to the view the

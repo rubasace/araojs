@@ -136,9 +136,19 @@ theme from outside `src/themes`, declared in its own `<style>`. Then it:
    `src/themes` with no warning;
 5. checks `Background` with steps on the playground's slide "A background", under the dev server:
    one with `v-step` on it and one inside an element with `v-step` show in the slide's background
-   layer from their steps on, the slide counts those steps, and nothing warns; and, still under
-   the dev server, a layout file added to `src/layouts` and removed again: `src/arao-layouts.d.ts`
-   lists it, then no longer does, and an edit of a layout file leaves it untouched;
+   layer from their steps on, the slide counts those steps, and nothing warns; under both servers,
+   on the playground's deck Backgrounds, that the `Background` written in its `Deck` is drawn on
+   every slide with none of its own and on no other, in the audience and presenter views, the
+   deck's cover in the list and the export, and that each tint is drawn above its picture,
+   unblurred, at its own opacity and colour (`tint="bg"` and a bare `tint`: the slide
+   background), its gradient where its props put it; on a decks folder of its own (step 9), that
+   `Background`s a keyed `v-for` moves (the deck's and a slide's) stack in their new order, that
+   a `tint-opacity` prop wins over a class, which wins over the theme, that `tint-from="start"`
+   inside a `dir="rtl"` element runs from the right, that an empty `Background` draws nothing
+   (neither the deck's nor the theme's), and that one revealed by a step is hidden before it, in
+   the export's page for that step too; and, still under the dev server, a layout file added to
+   `src/layouts` and removed again: `src/arao-layouts.d.ts` lists it, then no longer does, and an
+   edit of a layout file leaves it untouched;
 6. changes the talk's duration in the presenter view of the second deck (`duration="15m"`), under
    the dev server: `1h30` typed with real keys moves no slide and opens no jump menu, the
    countdown follows and an audience window gets it; after an apply or `Esc` from the keyboard,

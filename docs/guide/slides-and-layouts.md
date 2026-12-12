@@ -198,8 +198,9 @@ Slide(layout="full")
 
 Text over a picture is any layout with a [`Background`](images-and-backgrounds.md#backgrounds)
 under it. Nothing recolours the text: the picture's `opacity` (it fades towards the slide's
-background colour) and its `blur` keep it legible, and the slide's `align` puts the text where
-the picture leaves room.
+background colour), its `blur` and a [tint](images-and-backgrounds.md#a-tint-over-the-picture)
+over it (`tint="bg"`: the slide's background colour, flat or fading from one side, as strong as
+you pick) help it stand out, and the slide's `align` puts the text where the picture leaves room.
 
 <!-- example:background -->
 

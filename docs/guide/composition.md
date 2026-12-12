@@ -51,9 +51,10 @@ no box: each block here is a `Card`, whose leading `Icon` is in the card's accen
 | a picture beside the text | `image-left`, `image-right` |
 | one picture, a video or a chart on the whole canvas | `full` |
 | a picture and its caption | the default layout and a `Caption` ([A quote, a statement, a picture](#a-quote-a-statement-a-picture)) |
-| text over a picture | any layout and a `Background` under it, faint or soft (`opacity`, `blur`), the text where the slide's `align` puts it ([Text over a picture](slides-and-layouts.md#text-over-a-picture)) |
+| text over a picture | any layout and a `Background` under it, faint, soft or tinted (`opacity`, `blur`, `tint`), the text where the slide's `align` puts it ([Text over a picture](slides-and-layouts.md#text-over-a-picture)) |
 | a quote; one phrase or figure | `Slide(align="center")` and a `Quote`; `Slide(align="center")` and a `Statement` ([A quote, a statement, a picture](#a-quote-a-statement-a-picture)) |
 | one thing in the middle | `Slide(align="center")` |
+| the same picture behind every slide | a `Background` in the `Deck`, outside every slide ([The deck's background](images-and-backgrounds.md#the-deck-s-background)) |
 
 ## Key figures
 

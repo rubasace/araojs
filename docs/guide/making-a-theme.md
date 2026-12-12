@@ -127,7 +127,7 @@ and code windows too: set theirs to `none` as well); `--ar-badge-pin-shadow` is 
 with `--ar-code-shadow-room` as wide as it reaches sideways.
 
 **Backgrounds and textures.** `--ar-slide-bg-image` (a gradient, or `url(…)` relative to the theme
-file) over every slide but one with a `Background` of its own, or over one layout's (`[data-theme="acme"] .layout-cover { … }`, as
+file) over every slide but one with a `Background` (its own, or the deck's), or over one layout's (`[data-theme="acme"] .layout-cover { … }`, as
 `meridian`'s and `aurora`'s covers and sections); `--ar-process-chevron-shade`, the gradient over a
 process's chevrons (`none`: flat ones).
 
@@ -196,7 +196,8 @@ and for marks and icons.
   items still to come) may not read, which is the deck's call (another tone, or a slide `layout-bg-color`); a
   theme that wants its sections to show them otherwise sets their tokens on `.layout-section`.
 - **Over a picture**: the theme's text over a `Background` at the `opacity` your decks use (it
-  fades towards `--ar-bg-color`), on the picture's lightest or darkest part.
+  fades towards `--ar-bg-color`), or under the tint they use (`tint="bg"`, or `Background(tint)` in
+  your `--ar-background-tint-color`), on the picture's lightest or darkest part.
 - **Code**: every colour of the code theme on `--ar-code-bg-color` and on `--ar-code-hl-tint`; the line
   numbers (`--ar-code-muted-color`) too.
 - **A `Callout`'s title** at 4.5:1 on its tint, its icon at 3:1: check a type's colour you change.

@@ -13,6 +13,7 @@ interface SlideContext {
   active: ComputedRef<boolean>
   role: Role
   layer: Readonly<ShallowRef<HTMLElement | null>>
+  addBackground: () => () => void
 }
 // what useSlide() gives a component inside a Slide
 export interface SlideControls {
@@ -46,6 +47,8 @@ export interface SlideSteps extends SlideControls {
 //                                              a slide (components/sequence.ts)
 //   useSlideForNotes()                         Notes: the slide it is in (state/notes.ts)
 //   useSlideLayer()                            Background: the slide's background layer (below)
+//   useDeckLayers()                            a Background of the deck's, outside every slide:
+//                                              the layers it draws in (below)
 //   useSlideIndex()                            Agenda: the place of the slide it is in (below)
 //   provideFooter(() => slots.footer)          in Deck: its #footer slot, for every slide to draw
 // What reaches the slide from inside it: components through useSlide(), Notes through
@@ -88,8 +91,20 @@ export function createSlide({ el, layer, layout, kind }: { el: Readonly<Ref<HTML
   onMounted(readTitle)
   onUpdated(readTitle)
 
+  // the Backgrounds of its own (Background.vue), counted: while it holds one, it draws none of the
+  // deck's (useDeckLayers, below)
+  const backgrounds = ref(0)
+  function addBackground() {
+    backgrounds.value++
+    let held = true
+    return () => {
+      if (held) backgrounds.value--
+      held = false
+    }
+  }
+
   // the stage places it by its position in the template, even when mounted after its neighbours
-  const index = stage.register({ id, steps, el, layout: computed(layout), kind: computed(kind), title })
+  const index = stage.register({ id, steps, el, layout: computed(layout), kind: computed(kind), title, layer, backgrounds })
   const active = computed(() => stage.index.value === index.value)
   // whether its content is drawn: always, but in a thumbnail (only the cover shows there, so only
   // the cover mounts what is in it: its pictures, snippets and components), and there only once
@@ -152,7 +167,7 @@ export function createSlide({ el, layer, layout, kind }: { el: Readonly<Ref<HTML
   }
   // a run not drawn yet starts where its v-step-from says, or at step 1
   const firstOf = (run: Run) => chained.value.get(run)?.first ?? run.from() ?? 1
-  provide(KEY, { id, index, step, registerStep, addRun, firstOf, active, role: stage.role, layer })
+  provide(KEY, { id, index, step, registerStep, addRun, firstOf, active, role: stage.role, layer, addBackground })
   const removeSlide = addSlide(id, { step, active, still, elements, registerStep })
 
   onBeforeUnmount(() => {
@@ -255,9 +270,22 @@ export function useSlideForNotes() {
 }
 
 // Background: the layer of the slide it is in, where it draws itself (behind the slide's content,
-// edge to edge), once the slide has drawn it; null outside a slide
-export function useSlideLayer(): Readonly<ShallowRef<HTMLElement | null>> | null {
-  return inject(KEY, null)?.layer ?? null
+// edge to edge), once the slide has drawn it, and own(), which counts it as one of the slide's own
+// Backgrounds until its release (a slide with one draws none of the deck's: useDeckLayers, below);
+// null outside a slide
+export function useSlideLayer(): { layer: Readonly<ShallowRef<HTMLElement | null>>; own: () => () => void } | null {
+  const slide = inject(KEY, null)
+  return slide && { layer: slide.layer, own: slide.addBackground }
+}
+
+// A Background written in the deck, outside every slide (Background.vue): the background layers it
+// draws in, each with its slide's id, those of the slides of the stage it is drawn in that draw
+// theirs (in a thumbnail, the cover's alone) and hold no Background of their own; null outside
+// every stage (outside a Deck)
+export function useDeckLayers(): ComputedRef<{ id: string; layer: HTMLElement }[]> | null {
+  const stage = useStage()
+  if (!stage) return null
+  return computed(() => stage.list.flatMap((s) => (s.layer.value && !s.backgrounds.value ? [{ id: s.id, layer: s.layer.value }] : [])))
 }
 
 // Badge: whether the slide it is in is the one on screen (it reads its case again on entering
