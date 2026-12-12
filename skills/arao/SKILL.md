@@ -9,9 +9,8 @@ Arao turns a Vue single-file component into a slide deck: `Deck` → `Slide` →
 *what* each slide says; the theme decides *how it looks*. This skill is how to write decks the
 Arao way and how to check them.
 
-**Version:** this skill describes the araojs of the repository it ships from, newer than 0.5.0.
-With an older araojs in the project, upgrade it (`npm install araojs@latest`) or read its own
-`node_modules/araojs/docs/`.
+**Version:** this skill describes the araojs of the repository it ships from: it needs an araojs
+newer than 0.5.0.
 
 The full manual ships with the package: in a slides project it is under
 `node_modules/araojs/docs/` (guides in `guide/`, every prop and token in `reference/`), and online
@@ -188,12 +187,15 @@ Do:
   layout warnings" at the end of the export): what fits but wraps or misaligns without being
   meant to. A title on 3+ lines; an element marked `data-ar-nowrap` (or `data-ar-lines="N"`) on
   more lines (a `Badge`, a `.kicker` and a `Stat`'s figure are marked already); a line that fits by a few px ("fragile": another font or browser wraps it); cards
-  stretched side by side that do not line up. The modifier warnings (`[arao] modifier: …`,
-  "slides have modifier warnings") say a class that draws nothing where it is: a rule on what is
-  no surface, a rule's colour with no rule. They do not fail anything: **read each one and
-  either fix the slide** (shorter text, more room, a smaller size, the same margin on every card)
-  **or mark the wrap as meant** with `data-ar-wrap-ok` on the element (or the slide). Mark your
-  own must-not-wrap pieces `data-ar-nowrap`. Before calling a deck done, run `check-deck.mjs`:
+  stretched side by side that do not line up. They fail nothing unless `--strict-layout` says
+  so: **read each one and either fix the slide** (shorter text, more room, a smaller size, the
+  same margin on every card) **or mark the wrap as meant** with `data-ar-wrap-ok` on the element
+  (or the slide). Mark your own must-not-wrap pieces `data-ar-nowrap`.
+- Read the modifier warnings (`[arao] modifier: …`, "slides have modifier warnings"): a class
+  that draws nothing where it is, a rule on what is no surface, a rule's or a highlight's tone
+  class with no rule or highlight. **Move the class to a surface, add what it colours (`rule` or
+  a side class, `highlight`), or drop it.** `data-ar-wrap-ok` does not silence them, and
+  `--strict-layout` fails on them as on the layout warnings. Before calling a deck done, run `check-deck.mjs`:
   it walks every theme the deck offers (`--themes a,b` for some), and WebKit too with `--webkit`
   ([verify.md](references/verify.md)).
 - Name files, never import them: `Snippet(file="App.java")` from `src/snippets/`,

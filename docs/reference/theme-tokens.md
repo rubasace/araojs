@@ -210,7 +210,7 @@ it.
 | `--ar-table-stripe-tint` | the text colour at 5 % | the band of every other body row (`none`: no bands) |
 | `--ar-table-border` | `none` | a line between body rows (a CSS `border`; none under the last, which the table's end or the `tfoot`'s rule closes), with the bands or instead of them |
 | `--ar-table-radius` | `--ar-radius-lg` | its corners; never more than a line of its text, and inside a surface that leaves less room in its corners, that |
-| `--ar-table-head-bg-color` | `none` | the header cells' background (the `th` of a `thead`) |
+| `--ar-table-head-bg-color` | `transparent` | the header cells' background (the `th` of a `thead`) |
 | `--ar-table-head-color` | `--ar-label-color` (`--ar-muted-color`) | their text colour |
 | `--ar-table-head-size` | `--ar-label-size` (`.72em`) | their size, of the table's text |
 | `--ar-table-head-case` | `--ar-label-case` (`uppercase`) | their `text-transform`: `uppercase`, `none`, `capitalize` |
