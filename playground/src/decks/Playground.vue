@@ -790,5 +790,5 @@ const ruleSides = ['rule', 'rule-top', 'rule-end', 'rule-bottom']
 <style scoped>
 /* classes on a Background go on what it draws, scoped styles included */
 .tint { background: rgb(0 0 0 / .08); }
-.wash { background: linear-gradient(transparent 60%, color-mix(in srgb, var(--ar-accent) 25%, transparent)); }
+.wash { background: linear-gradient(transparent 60%, color-mix(in srgb, var(--ar-accent-color) 25%, transparent)); }
 </style>

@@ -21,7 +21,7 @@
               means, the one that stands out (the recommended plan) in the accent. Its edge and its
               heading in the tone's colour, its Icon and its rule too, and, soft, a fill of its
               tint; its text keeps its colour. None: a card of no tone, a faint fill of its text
-              colour, its Icon and its rule in its accent (--ar-card-accent, the theme's accent)
+              colour, its Icon and its rule in its accent (--ar-card-accent-color, the theme's accent)
        look   soft (the default, named: a fill, no edge unless it has a tone) or outlined (an
               edge, no fill)
      It is a surface: raised above the slide by default, a shadow under it (--ar-card-elevation,
@@ -67,7 +67,7 @@ if (import.meta.env.DEV) watchEffect(() => {
      --ar-card-bg           a soft card's fill, with no tone (its text colour at 6 %)
      --ar-card-border       an outlined card's edge, with no tone, a CSS border
      --ar-card-radius       its corners (the large step, --ar-radius-lg)
-     --ar-card-accent       the accent of a card with no tone: its Icon, its rule (--ar-accent)
+     --ar-card-accent-color       the accent of a card with no tone: its Icon, its rule (--ar-accent-color)
      --ar-card-tint         a toned soft card's fill (its tone's tint, --ar-<tone>-tint)
      --ar-card-tone-border  a toned card's edge, a CSS border (2px of its tone's colour)
      --ar-card-elevation    its shadow (--ar-elevation; none: flat)
@@ -82,7 +82,7 @@ if (import.meta.env.DEV) watchEffect(() => {
    one set in its style or around it counts (styles/modifiers/elevation.css: .elevated over it).
    Every card has an edge (the outlined one's, or its tone's), unseen on a soft one with no tone:
    its room kept, so that the content of every card sits alike, side by side. Its colour,
-   --_ar-card-tone: its tone's, or with none its accent (--ar-card-accent), which its Icon and a
+   --_ar-card-tone: its tone's, or with none its accent (--ar-card-accent-color), which its Icon and a
    rule on it read. Positioned: a surface, the box a rule is drawn in (styles/modifiers/rule.css,
    which reads what it sets here: the rule's colour, its edge, its corners, its padding) and a
    pinned Badge is placed in (Badge.vue: --_ar-pin-inset, its content's start and end, its padding
@@ -94,7 +94,7 @@ if (import.meta.env.DEV) watchEffect(() => {
   --_ar-card-corner: min(var(--_ar-card-radius), var(--_ar-radius-in, var(--_ar-card-radius)));
   --_ar-card-fill: var(--ar-card-bg);
   --_ar-card-edge: var(--ar-card-border);
-  --_ar-card-tone: var(--_ar-card-accent);
+  --_ar-card-tone: var(--_ar-card-accent-color);
   --_ar-rule-color: var(--ar-card-rule-color, var(--ar-rule-color, var(--_ar-card-tone)));
   --_ar-rule-radius: var(--_ar-card-corner);
   --_ar-rule-edge: 2px;
@@ -133,7 +133,7 @@ if (import.meta.env.DEV) watchEffect(() => {
 .ar-slide .ar-card-soft:not(.ar-card-toned) { border-color: transparent !important; }
 .ar-slide .ar-card-outlined { --_ar-card-fill: transparent; }
 .ar-slide .ar-card-neutral { --_ar-card-tone: var(--_ar-neutral-color); --_ar-card-tone-tint: var(--_ar-neutral-tint); }
-.ar-slide .ar-card-accent { --_ar-card-tone: var(--ar-accent); --_ar-card-tone-tint: var(--_ar-accent-tint); }
+.ar-slide .ar-card-accent { --_ar-card-tone: var(--ar-accent-color); --_ar-card-tone-tint: var(--_ar-accent-tint); }
 .ar-slide .ar-card-info { --_ar-card-tone: var(--ar-info-color); --_ar-card-tone-tint: var(--_ar-info-tint); }
 .ar-slide .ar-card-success { --_ar-card-tone: var(--ar-success-color); --_ar-card-tone-tint: var(--_ar-success-tint); }
 .ar-slide .ar-card-warning { --_ar-card-tone: var(--ar-warning-color); --_ar-card-tone-tint: var(--_ar-warning-tint); }

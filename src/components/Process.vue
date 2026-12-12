@@ -59,15 +59,15 @@ provideSequence('process', el, 'ar-process-step', () => props.current, () => pro
 /* Its look (the steps' too: ProcessStep.vue draws none of its own), in any slide. Its tokens
    (tokens.css), each with its default, set by a theme, the project's :root, a slide, the Process
    or one step in its style:
-     --ar-process-size            the arrows' height (1.6em)
+     --ar-process-chevron-size            the arrows' height (1.6em)
      --ar-process-gap             between the steps' columns (1em)
      --ar-process-chevron-gap     the gap between two arrows along their edge, a length (.3em: em
                                   of the list's text, worked out on the list)
      --ar-process-chevron-shade   a CSS image over each arrow's fill (darker at its start, lighter
                                   at its point; none: flat)
      --ar-process-color           the arrows, the pointer under the current step, its title
-                                  (--ar-accent)
-     --ar-process-number-color    the numbers in the arrows (--ar-accent-fg)
+                                  (--ar-accent-color)
+     --ar-process-number-color    the numbers in the arrows (--ar-accent-foreground)
      --ar-process-<state>-color, -chevron-color, -number-color, -opacity, -weight
                                   each state's look (done, current, upcoming): its text (its title
                                   and its text), its arrow's fill, its number, its opacity, its
@@ -75,9 +75,9 @@ provideSequence('process', el, 'ar-process-step', () => props.current, () => pro
    The sizes are worked out on the list (registered: em there is the list's text), every step and
    arrow sharing them, the steps' text a size down (.8em, the title back up to the list's):
      --_ar-process-em      1em of the list, the unit of what follows
-     --_ar-process-mark    an arrow's height
+     --_ar-process-chevron-size    an arrow's height
      --_ar-process-gap     between the steps
-     --_ar-process-notch   the gap between two arrows (--ar-process-chevron-gap, a length: one
+     --_ar-process-chevron-gap   the gap between two arrows (--ar-process-chevron-gap, a length: one
                            that is no length, as .3 alone, is 0)
    The arrows: a band at the top, one per step, its number centred over the step's column, the gap
    between two the same all along their edge: each reaches past its column on both sides by
@@ -86,16 +86,16 @@ provideSequence('process', el, 'ar-process-step', () => props.current, () => pro
    browser's (a zero-width one: WebKit drops the list role of a list with none), no indent.
    Specificity (0,2,1) for the list, as an agenda's: a layout's rule for its blocks wins */
 @property --_ar-process-em { syntax: '<length>'; inherits: true; initial-value: 0px; }
-@property --_ar-process-mark { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --_ar-process-chevron-size { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --_ar-process-gap { syntax: '<length>'; inherits: true; initial-value: 0px; }
-@property --_ar-process-notch { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --_ar-process-chevron-gap { syntax: '<length>'; inherits: true; initial-value: 0px; }
 .ar-slide ol.ar-process {
   --_ar-process-em: 1em;
-  --_ar-process-mark: var(--ar-process-size);
+  --_ar-process-chevron-size: var(--ar-process-chevron-size);
   --_ar-process-gap: var(--ar-process-gap);
-  --_ar-process-notch: var(--ar-process-chevron-gap);
-  --_ar-process-depth: calc(var(--_ar-process-mark) * .4);
-  --_ar-process-reach: calc((var(--_ar-process-gap) + var(--_ar-process-depth) - var(--_ar-process-notch)) / 2);
+  --_ar-process-chevron-gap: var(--ar-process-chevron-gap);
+  --_ar-process-depth: calc(var(--_ar-process-chevron-size) * .4);
+  --_ar-process-reach: calc((var(--_ar-process-gap) + var(--_ar-process-depth) - var(--_ar-process-chevron-gap)) / 2);
   --_ar-process-pointer: calc(var(--_ar-process-em) * .3);
   list-style: "\200B";
   margin: 0; padding: 0;
@@ -120,7 +120,7 @@ provideSequence('process', el, 'ar-process-step', () => props.current, () => pro
   --_ar-process-numeral: var(--_ar-process-number-color);
   position: relative;
   margin: 0;
-  padding-top: calc(var(--_ar-process-mark) + var(--_ar-process-em) * .4);
+  padding-top: calc(var(--_ar-process-chevron-size) + var(--_ar-process-em) * .4);
   font-size: .8em; line-height: 1.3;
   overflow-wrap: break-word;
 }
@@ -146,12 +146,12 @@ provideSequence('process', el, 'ar-process-step', () => props.current, () => pro
   position: absolute;
   box-sizing: border-box;
   top: 0; left: calc(-1 * var(--_ar-process-reach)); right: calc(-1 * var(--_ar-process-reach));
-  height: var(--_ar-process-mark);
+  height: var(--_ar-process-chevron-size);
   padding-inline: var(--_ar-process-reach);
   display: flex; align-items: center; justify-content: center;
   background: var(--ar-process-chevron-shade), var(--_ar-process-chevron);
   clip-path: polygon(0 0, calc(100% - var(--_ar-process-depth)) 0, 100% 50%, calc(100% - var(--_ar-process-depth)) 100%, 0 100%, var(--_ar-process-depth) 50%);
-  font-size: calc(var(--_ar-process-mark) * .42); font-weight: 700; line-height: 1;
+  font-size: calc(var(--_ar-process-chevron-size) * .42); font-weight: 700; line-height: 1;
   font-variant-numeric: lining-nums tabular-nums; letter-spacing: .04em;
   color: var(--_ar-process-numeral);
 }
@@ -165,14 +165,14 @@ provideSequence('process', el, 'ar-process-step', () => props.current, () => pro
 /* no line: the arrows meet. The current step's arrow has a pointer under it, at its title: in a
    process with a current step, the text of every step starts that much lower */
 .ar-slide ol.ar-process:has(> .ar-process-step[data-ar-state="current"]) > .ar-process-step {
-  padding-top: calc(var(--_ar-process-mark) + var(--_ar-process-pointer) + var(--_ar-process-em) * .4);
+  padding-top: calc(var(--_ar-process-chevron-size) + var(--_ar-process-pointer) + var(--_ar-process-em) * .4);
 }
 .ar-slide .ar-process > .ar-process-step[data-ar-state="current"]::after {
   content: "";
   position: absolute;
-  top: calc(var(--_ar-process-mark) - var(--_ar-process-notch) / 4);
+  top: calc(var(--_ar-process-chevron-size) - var(--_ar-process-chevron-gap) / 4);
   left: calc(50% - var(--_ar-process-pointer) * 1.3);
-  width: calc(var(--_ar-process-pointer) * 2.6); height: calc(var(--_ar-process-pointer) + var(--_ar-process-notch) / 4);
+  width: calc(var(--_ar-process-pointer) * 2.6); height: calc(var(--_ar-process-pointer) + var(--_ar-process-chevron-gap) / 4);
   background: var(--_ar-process-chevron);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }

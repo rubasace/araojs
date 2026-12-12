@@ -21,15 +21,15 @@ A project theme too: over the defaults, not over `meridian`. This one is the exa
 ```css
 /* docs/examples/themes/ocean.css: a theme declares only the tokens it changes */
 [data-theme="ocean"] {
-  --ar-bg: #1b2a3a;
-  --ar-fg: #edf1f4;
-  --ar-muted: #9aabbb;
-  --ar-accent: #6aaee8;
-  --ar-accent-fg: #1b2a3a;
-  --ar-letterbox: #111c27;
+  --ar-bg-color: #1b2a3a;
+  --ar-fg-color: #edf1f4;
+  --ar-muted-color: #9aabbb;
+  --ar-accent-color: #6aaee8;
+  --ar-accent-foreground: #1b2a3a;
+  --ar-letterbox-color: #111c27;
   --ar-font-sans: "Inter", system-ui, sans-serif;
   --ar-title-align: center;
-  --ar-footer-color: var(--ar-accent);
+  --ar-footer-color: var(--ar-accent-color);
 }
 ```
 
@@ -153,7 +153,7 @@ Where tokens apply, from weakest to strongest:
 1. the defaults, declared at the root with zero specificity (`:where(:root)`): they reach
    everything Arao draws, inside a theme or not (the presenter view and its notes, the deck
    list);
-2. any rule of the project's own, `:root { --ar-accent: … }` included, which wins over a default;
+2. any rule of the project's own, `:root { --ar-accent-color: … }` included, which wins over a default;
 3. the theme's rule, on the element that wears it (the audience's window, each slide area of the
    presenter view, the export's book);
 4. a token set on any element inside (a layout, a slide, a table, `style="--ar-…"`).
@@ -161,11 +161,11 @@ Where tokens apply, from weakest to strongest:
 So a plain `:root` rule reaches `base`, and the tokens a theme leaves alone, but no further:
 each theme declares its tokens on the element that wears it (`[data-theme="aurora"]`), and an
 element's own declaration beats the value it inherits from `:root`. That holds for `meridian`,
-which a deck that lists no theme wears: a plain `:root { --ar-accent: … }` does not change its
+which a deck that lists no theme wears: a plain `:root { --ar-accent-color: … }` does not change its
 accent (list `base` to wear the defaults with the `:root` rule over them, or use the first
 rule below). To change a token from the project's own CSS:
 
-- **in every theme**: `:root, [data-theme] { --ar-accent: … }`;
+- **in every theme**: `:root, [data-theme] { --ar-accent-color: … }`;
 - **in one theme**: `[data-theme="aurora"] { … }`;
 - **where a theme sets it inside a layout** (aurora, meridian and terminal give
   `.layout-section` a background of their own): `[data-theme] .layout-section { … }`, scoped as
@@ -173,8 +173,8 @@ rule below). To change a token from the project's own CSS:
 
 ```css
 /* src/styles/brand.css, imported in src/main.js after araojs */
-:root, [data-theme] { --ar-accent: #e8590c; }                /* every theme */
-[data-theme="aurora"] { --ar-accent-fg: #fff; }               /* aurora only */
+:root, [data-theme] { --ar-accent-color: #e8590c; }                /* every theme */
+[data-theme="aurora"] { --ar-accent-foreground: #fff; }               /* aurora only */
 [data-theme] .layout-section { --ar-slide-bg-image: none; }   /* sections, in every theme */
 ```
 
@@ -187,19 +187,19 @@ them.
 
 Layouts have tokens too, `--ar-layout-<layout>-<thing>` (the section's colours, the cover's title
 size, the image layouts' proportions), set in a theme like any other:
-`[data-theme="venue"] { --ar-layout-section-bg: #0b3d2e; --ar-layout-cover-title-size: 140px; }`
+`[data-theme="venue"] { --ar-layout-section-bg-color: #0b3d2e; --ar-layout-cover-title-size: 140px; }`
 ([Layout tokens](../reference/theme-tokens.md#layouts)); on one slide each is also an attribute
-(`Slide(kind="section" layout-bg="#0b3d2e")`: [Layout parameters](slides-and-layouts.md#layout-parameters)).
+(`Slide(kind="section" layout-bg-color="#0b3d2e")`: [Layout parameters](slides-and-layouts.md#layout-parameters)).
 So is where a slide's body sits top to bottom:
 `--ar-body-align: center` centres every body; a slide's `align`
 wins over it ([Placing the content](slides-and-layouts.md#placing-the-content)).
 
 Their colours and sizes default to the design-system tokens above (the section's background is
-`--ar-accent`, the cover's title a multiple of `--ar-title`), so changing `--ar-accent` restyles
+`--ar-accent-color`, the cover's title a multiple of `--ar-title`), so changing `--ar-accent-color` restyles
 every layout at once; set a layout's own token only to set it apart.
 
-A token whose default is another token (`--ar-footer-color` is `--ar-muted`, the slide title's
-colour is `--ar-accent`) follows that token wherever it is read: a theme that changes `--ar-muted`
+A token whose default is another token (`--ar-footer-color` is `--ar-muted-color`, the slide title's
+colour is `--ar-accent-color`) follows that token wherever it is read: a theme that changes `--ar-muted-color`
 changes the footer too, unless it sets `--ar-footer-color`. The deck's own interface (the
 controls, the presenter view, the export's notes pages) has tokens too: a theme restyles the
 controls and the notes pages (they sit inside it); the presenter view sits outside every theme,
@@ -210,16 +210,16 @@ so its tokens are set at `:root`.
 ```css
 /* src/themes/venue.css: found and loaded by the plugin; Deck(:themes) may name 'venue' */
 [data-theme="venue"] {
-  --ar-letterbox: #111; --ar-bg: #fff; --ar-fg: #222; --ar-muted: #777;
-  --ar-accent: #0a7;
+  --ar-letterbox-color: #111; --ar-bg-color: #fff; --ar-fg-color: #222; --ar-muted-color: #777;
+  --ar-accent-color: #0a7;
   --ar-font-sans: system-ui, sans-serif;
   --ar-title: 88px; --ar-radius: 12px;
-  --ar-code-bg: #f6f8fa; --ar-code-bar: #e6e8eb;
+  --ar-code-bg-color: #f6f8fa; --ar-code-bar-color: #e6e8eb;
 }
 ```
 
-In a slide, style through tokens (`color: var(--ar-accent)`,
-`background: color-mix(in srgb, var(--ar-fg) 8%, var(--ar-bg))`) rather than fixed colours or
+In a slide, style through tokens (`color: var(--ar-accent-color)`,
+`background: color-mix(in srgb, var(--ar-fg-color) 8%, var(--ar-bg-color))`) rather than fixed colours or
 fonts: a venue-specific look is a new theme, not edits to slides. How to make one, from scratch to
 checked: [Making a theme](making-a-theme.md).
 

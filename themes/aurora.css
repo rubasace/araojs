@@ -3,14 +3,14 @@
    titles. Sora for headings, DM Sans for text, Fira Code for code (Catppuccin Mocha
    colours, highlighted in a deeper pink that keeps every colour legible). */
 [data-theme="aurora"] {
-  --ar-letterbox: #07051a;
-  --ar-bg: #110d2b;
-  --ar-fg: #f5f2ff;
-  --ar-muted: #bdb5e6;
-  --ar-accent: #ff7ac8;
-  --ar-accent-fg: #110d2b;           /* the night on the pink: white on it is too faint (a
+  --ar-letterbox-color: #07051a;
+  --ar-bg-color: #110d2b;
+  --ar-fg-color: #f5f2ff;
+  --ar-muted-color: #bdb5e6;
+  --ar-accent-color: #ff7ac8;
+  --ar-accent-foreground: #110d2b;           /* the night on the pink: white on it is too faint (a
                                         process's numbers, compare's marker) */
-  --ar-layout-section-fg: #ffffff;   /* a section's text: white, over its gradient (below), not
+  --ar-layout-section-fg-color: #ffffff;   /* a section's text: white, over its gradient (below), not
                                         on the pink */
   --ar-font-heading: "Sora", system-ui, sans-serif;
   --ar-font-sans: "DM Sans", system-ui, sans-serif;
@@ -30,19 +30,19 @@
   --ar-slide-bg-image:
     radial-gradient(70% 90% at 0% 0%, rgb(124 58 237 / .28), transparent 65%),
     radial-gradient(60% 80% at 100% 100%, rgb(236 72 153 / .16), transparent 65%);
-  --ar-title-color: var(--ar-fg);
+  --ar-title-color: var(--ar-fg-color);
 
-  --ar-table-head-bg: rgb(255 255 255 / .06);
-  --ar-table-head-color: var(--ar-accent);
-  --ar-table-stripe: rgb(255 255 255 / .03);
+  --ar-table-head-bg-color: rgb(255 255 255 / .06);
+  --ar-table-head-color: var(--ar-accent-color);
+  --ar-table-stripe-tint: rgb(255 255 255 / .03);
 
   --ar-code-theme: catppuccin-mocha;
-  --ar-code-bg: #1a1730;
-  --ar-code-bar: #241f40;
-  --ar-code-fg: #cdd6f4;
-  --ar-code-muted: #9399b2;
-  --ar-code-title: #cdd6f4;
-  --ar-code-hl: #ff2aa8;
+  --ar-code-bg-color: #1a1730;
+  --ar-code-bar-color: #241f40;
+  --ar-code-fg-color: #cdd6f4;
+  --ar-code-muted-color: #9399b2;
+  --ar-code-title-color: #cdd6f4;
+  --ar-code-hl-color: #ff2aa8;
   --ar-code-shadow: 0 30px 80px rgb(4 2 20 / .6), 0 0 90px rgb(168 85 247 / .22), inset 0 0 0 1px rgb(255 255 255 / .08);
   --ar-code-shadow-room: 90px;       /* the glow reaches 90px sideways */
 }

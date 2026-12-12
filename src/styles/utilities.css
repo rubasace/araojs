@@ -200,14 +200,14 @@
  * p.muted.upper Since 2024
  * @example
  * td.yes: span.visually-hidden Yes
- * @class accent           text in the accent colour (`--ar-accent`); an `Icon` too
- * @class muted            secondary text (`--ar-muted`)
+ * @class accent           text in the accent colour (`--ar-accent-color`); an `Icon` too
+ * @class muted            secondary text (`--ar-muted-color`)
  * @class upper            text in capitals
  * @class visually-hidden  its text unseen, out of the flow, still read by a screen reader: the
  *                         words of a mark shown alone (`td.yes: span.visually-hidden Yes`)
  */
-.ar-slide .accent { color: var(--ar-accent) !important; }
-.ar-slide .muted { color: var(--ar-muted) !important; }
+.ar-slide .accent { color: var(--ar-accent-color) !important; }
+.ar-slide .muted { color: var(--ar-muted-color) !important; }
 .ar-slide .upper { text-transform: uppercase !important; }
 /* read, not seen: clipped to nothing and out of the flow, so it takes no room and a slide's measure
    (its overflow, fit) never counts it; the look, so !important, as the classes above */
@@ -224,7 +224,7 @@
  * A plain `table` is set already: write it as HTML (or as `Table`, the same table by name: its
  * props are the table's classes below, `Table(compact)` is `table.compact`), its header row in `thead`, a total in `tfoot`
  * (bold, under a strong rule), its source in a `caption` (a small line under it); a `th` in a body
- * row is that row's header. Every other body row is on a band (`--ar-table-stripe`; counted in
+ * row is that row's header. Every other body row is on a band (`--ar-table-stripe-tint`; counted in
  * each `tbody`), its corners rounded (`--ar-table-radius`). It is a surface: raised above the
  * slide by default, a shadow under it (`--ar-table-elevation`, else `--ar-elevation`; `none` on
  * it or around it lays it flat), but inside another surface (a `Card`, a `Callout`, an `elevated`
@@ -292,11 +292,11 @@
  *                     (`th.text` in the `thead`) or its `col`: that column is text, though its
  *                     cells look like figures (ports, years as labels, codes); on a table: no
  *                     column is found to hold figures
- * @class yes          on a cell: a check mark (`--ar-table-yes`, the success tone), before its
+ * @class yes          on a cell: a check mark (`--ar-table-yes-color`, the success tone), before its
  *                     words (`td.yes Yes`)
- * @class no           on a cell: a cross (`--ar-table-no`, the danger tone), before its words
+ * @class no           on a cell: a cross (`--ar-table-no-color`, the danger tone), before its words
  *                     (`td.no No`)
- * @class partial      on a cell: a half-filled circle (`--ar-table-partial`, the warning tone),
+ * @class partial      on a cell: a half-filled circle (`--ar-table-partial-color`, the warning tone),
  *                     before its words: in part, or with a limit, which they say (`td.partial 30
  *                     days`)
  */
@@ -375,15 +375,15 @@
   margin-inline-end: .35em;
 }
 .ar-slide :is(td, th).yes {
-  --_ar-table-mark: var(--_ar-table-yes);
+  --_ar-table-mark: var(--_ar-table-yes-color);
   --_ar-table-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
 }
 .ar-slide :is(td, th).no {
-  --_ar-table-mark: var(--_ar-table-no);
+  --_ar-table-mark: var(--_ar-table-no-color);
   --_ar-table-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
 }
 .ar-slide :is(td, th).partial {
-  --_ar-table-mark: var(--_ar-table-partial);
+  --_ar-table-mark: var(--_ar-table-partial-color);
   --_ar-table-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 3.5a8.5 8.5 0 0 0 0 17z' fill='currentColor' stroke='none'/%3E%3C/svg%3E");
 }
 

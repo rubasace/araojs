@@ -142,7 +142,7 @@ epigraph (project, src/layouts/epigraph.css)
 
   Zones: none
   Parameters:
-    layout-mark  the rule's colour (default `--ar-accent`)
+    layout-mark-color  the rule's colour (default `--ar-accent-color`)
     layout-size  the epigraph's size (default .45 x `--ar-title`)
 ```
 

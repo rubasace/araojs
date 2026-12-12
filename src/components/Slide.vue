@@ -634,7 +634,7 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
    zero specificity of the slide: a deck's own heading rule wins. */
 :where(.ar-slide) :is(h1, h2, h3, h4, h5, h6) { font-family: var(--ar-font-heading, inherit); }
 .ar-slide h1 { font-size: var(--ar-title); line-height: 1.05; margin: 0 0 .4em; }
-.ar-slide h2 { font-size: calc(var(--ar-title) * .6); margin: 0 0 .6em; color: var(--ar-accent); }
+.ar-slide h2 { font-size: calc(var(--ar-title) * .6); margin: 0 0 .6em; color: var(--ar-accent-color); }
 .ar-slide p { margin: 0 0 .6em; }
 
 /* The slide's title (.ar-title) and its subtitle (.ar-subtitle): the headings of its header, in
@@ -643,13 +643,13 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
    never the tag's. Its defaults are an h2's (the convention: h2 a slide's title, h1 on a cover or
    a section, h3 a subtitle or a heading inside); the headings of the body keep the rules above.
      --ar-title-size       its font size (default 0.6x --ar-title)
-     --ar-title-color      its colour (default --ar-accent)
+     --ar-title-color      its colour (default --ar-accent-color)
      --ar-title-align      start | center | end, the subtitle's too (default: as the slide's text;
                            a slide's align sets it on that slide, over a theme's)
      --ar-title-gap        the space under the header, before the body (default 0.6x the title's
                            size; em there is the slide's text size)
      --ar-subtitle-size    the subtitle's font size (default 0.45x --ar-title)
-     --ar-subtitle-color   its colour (default --ar-muted)
+     --ar-subtitle-color   its colour (default --ar-muted-color)
      --ar-subtitle-gap     the space above it, under the title (default .2em: its own size)
    Same specificity as the rules above, after them: a deck's own h2 rule still wins. The tokens
    whose default is another token are read through a private --_ar-… (tokens.css). */
@@ -682,9 +682,9 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
    deck's wins.
      --ar-table-pad          cell padding (default .5em .8em); on a row group, a row or a cell,
                              theirs, in their own em
-     --ar-table-stripe       the band of every other body row (default the text colour at 5 %)
+     --ar-table-stripe-tint       the band of every other body row (default the text colour at 5 %)
      --ar-table-border       a line between body rows (default none)
-     --ar-table-head-bg      the header cells' background (default none)
+     --ar-table-head-bg-color      the header cells' background (default none)
      --ar-table-head-color   their text (default the label's colour, --ar-label-color)
      --ar-table-head-size, --ar-table-head-case, --ar-table-head-tracking, --ar-table-head-weight
                              their size, text-transform, letter-spacing and weight (a label's:
@@ -717,11 +717,11 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
   text-align: start; vertical-align: middle;
   border-bottom: var(--ar-table-border);
 }
-:where(.ar-slide tbody > tr:nth-child(even) > :is(th, td)) { background: var(--_ar-table-stripe); }
+:where(.ar-slide tbody > tr:nth-child(even) > :is(th, td)) { background: var(--_ar-table-stripe-tint); }
 :where(.ar-slide table > tbody:last-of-type > tr:last-child > *) { border-bottom: 0; }
 :where(.ar-slide th) { font-weight: 600; }
 :where(.ar-slide thead th) {
-  background: var(--ar-table-head-bg);
+  background: var(--ar-table-head-bg-color);
   color: var(--_ar-table-head-color);
   font-size: var(--_ar-table-head-size);
   text-transform: var(--_ar-table-head-case);
@@ -740,7 +740,7 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
 :where(.ar-slide caption) {
   caption-side: bottom; text-align: start;
   padding-top: .7em;
-  font-size: var(--ar-text-small); color: var(--ar-muted);
+  font-size: var(--ar-text-small); color: var(--ar-muted-color);
 }
 
 /* the footer's own paragraphs, if any, sit on its line */

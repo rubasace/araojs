@@ -69,15 +69,15 @@ provideSequence('timeline', el, 'ar-timeline-item', () => props.current, () => p
    or one item in its style:
      --ar-timeline-dot-size     the dots (.55em)
      --ar-timeline-gap          between the items (.8em)
-     --ar-timeline-line         the line from dot to dot (the text colour at 25 %)
-     --ar-timeline-color        the dots, the line up to the current item, its label (--ar-accent)
+     --ar-timeline-line-color         the line from dot to dot (the text colour at 25 %)
+     --ar-timeline-color        the dots, the line up to the current item, its label (--ar-accent-color)
      --ar-timeline-<state>-color, -dot-color, -opacity, -weight
                                 each state's look (done, current, upcoming): its text (its label
                                 and its text), its dot, its opacity, its weight
    The sizes are worked out on the list (registered: em there is the list's text), every item and
    mark sharing them, the items' text a size down (.8em, the label back up to the list's):
      --_ar-timeline-em     1em of the list, the unit of what follows
-     --_ar-timeline-mark   a dot
+     --_ar-timeline-dot-size   a dot
      --_ar-timeline-gap    between the items
    then the line's width, the ring around a current dot (and the room kept for it), and the middle
    of an item's first line, where a vertical timeline's dot sits (its label's, when it has one).
@@ -86,11 +86,11 @@ provideSequence('timeline', el, 'ar-timeline-item', () => props.current, () => p
    for the list, as an agenda's: a layout's rule for its blocks wins (split's margin and padding on
    a right-hand side, for its divider) */
 @property --_ar-timeline-em { syntax: '<length>'; inherits: true; initial-value: 0px; }
-@property --_ar-timeline-mark { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --_ar-timeline-dot-size { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --_ar-timeline-gap { syntax: '<length>'; inherits: true; initial-value: 0px; }
 .ar-slide ol.ar-timeline {
   --_ar-timeline-em: 1em;
-  --_ar-timeline-mark: var(--ar-timeline-dot-size);
+  --_ar-timeline-dot-size: var(--ar-timeline-dot-size);
   --_ar-timeline-gap: var(--ar-timeline-gap);
   --_ar-timeline-line-width: calc(var(--_ar-timeline-em) * .08);
   --_ar-timeline-halo: calc(var(--_ar-timeline-em) * .15);
@@ -131,7 +131,7 @@ provideSequence('timeline', el, 'ar-timeline-item', () => props.current, () => p
   content: "";
   position: absolute;
   box-sizing: border-box;
-  width: var(--_ar-timeline-mark); height: var(--_ar-timeline-mark);
+  width: var(--_ar-timeline-dot-size); height: var(--_ar-timeline-dot-size);
   border: var(--_ar-timeline-line-width) solid var(--_ar-timeline-ring);
   border-radius: var(--ar-radius-pill);
   background: var(--_ar-timeline-fill);
@@ -140,7 +140,7 @@ provideSequence('timeline', el, 'ar-timeline-item', () => props.current, () => p
 .ar-slide .ar-timeline > .ar-timeline-item:not(:last-child)::after {
   content: "";
   position: absolute;
-  background: var(--ar-timeline-line);
+  background: var(--ar-timeline-line-color);
   transition: opacity var(--ar-step-duration) ease;
 }
 
@@ -154,17 +154,17 @@ provideSequence('timeline', el, 'ar-timeline-item', () => props.current, () => p
   text-align: start;
 }
 .ar-slide .ar-timeline-vertical > .ar-timeline-item {
-  padding-inline-start: calc(var(--_ar-timeline-halo) + var(--_ar-timeline-mark) + var(--_ar-timeline-em) * .6);
+  padding-inline-start: calc(var(--_ar-timeline-halo) + var(--_ar-timeline-dot-size) + var(--_ar-timeline-em) * .6);
 }
 .ar-slide .ar-timeline-vertical > .ar-timeline-item::before {
-  top: calc(var(--_ar-timeline-mid) - var(--_ar-timeline-mark) / 2);
+  top: calc(var(--_ar-timeline-mid) - var(--_ar-timeline-dot-size) / 2);
   inset-inline-start: var(--_ar-timeline-halo);
 }
 .ar-slide .ar-timeline-vertical > .ar-timeline-item:not(:last-child)::after {
-  inset-inline-start: calc(var(--_ar-timeline-halo) + var(--_ar-timeline-mark) / 2 - var(--_ar-timeline-line-width) / 2);
+  inset-inline-start: calc(var(--_ar-timeline-halo) + var(--_ar-timeline-dot-size) / 2 - var(--_ar-timeline-line-width) / 2);
   width: var(--_ar-timeline-line-width);
-  top: calc(var(--_ar-timeline-mid) + var(--_ar-timeline-mark) / 2 + var(--_ar-timeline-halo));
-  bottom: calc(var(--_ar-timeline-mark) / 2 + var(--_ar-timeline-halo) - var(--_ar-timeline-mid) - var(--_ar-timeline-gap));
+  top: calc(var(--_ar-timeline-mid) + var(--_ar-timeline-dot-size) / 2 + var(--_ar-timeline-halo));
+  bottom: calc(var(--_ar-timeline-dot-size) / 2 + var(--_ar-timeline-halo) - var(--_ar-timeline-mid) - var(--_ar-timeline-gap));
 }
 :where(.ar-slide[data-ar-align-x="center"] > .ar-body, .ar-slide .center) > ol.ar-timeline-vertical {
   width: fit-content; max-width: 100%; margin-inline: auto;
@@ -188,17 +188,17 @@ provideSequence('timeline', el, 'ar-timeline-item', () => props.current, () => p
   direction: ltr;
 }
 .ar-slide .ar-timeline-horizontal > .ar-timeline-item {
-  padding-top: calc(var(--_ar-timeline-halo) * 2 + var(--_ar-timeline-mark) + var(--_ar-timeline-em) * .4);
+  padding-top: calc(var(--_ar-timeline-halo) * 2 + var(--_ar-timeline-dot-size) + var(--_ar-timeline-em) * .4);
 }
 .ar-slide .ar-timeline-horizontal > .ar-timeline-item::before {
   top: var(--_ar-timeline-halo);
-  left: calc(50% - var(--_ar-timeline-mark) / 2);
+  left: calc(50% - var(--_ar-timeline-dot-size) / 2);
 }
 .ar-slide .ar-timeline-horizontal > .ar-timeline-item:not(:last-child)::after {
-  top: calc(var(--_ar-timeline-halo) + var(--_ar-timeline-mark) / 2 - var(--_ar-timeline-line-width) / 2);
+  top: calc(var(--_ar-timeline-halo) + var(--_ar-timeline-dot-size) / 2 - var(--_ar-timeline-line-width) / 2);
   height: var(--_ar-timeline-line-width);
-  left: calc(50% + var(--_ar-timeline-mark) / 2 + var(--_ar-timeline-halo));
-  width: calc(100% + var(--_ar-timeline-gap) - var(--_ar-timeline-mark) - var(--_ar-timeline-halo) * 2);
+  left: calc(50% + var(--_ar-timeline-dot-size) / 2 + var(--_ar-timeline-halo));
+  width: calc(100% + var(--_ar-timeline-gap) - var(--_ar-timeline-dot-size) - var(--_ar-timeline-halo) * 2);
 }
 
 /* the states (data-ar-state, components/sequence.ts), each its own tokens (tokens.css): done, its

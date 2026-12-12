@@ -125,12 +125,12 @@ onMounted(async () => {
                                        slide's text, or from the title's tokens), set in a theme,
                                        at :root or on the slide (not on the Agenda: below)
      --ar-agenda-gap                   the space between rows (.35em)
-     --ar-agenda-number-color          the numbers' colour (--ar-accent)
-     --ar-agenda-done-color            a part already given: its colour (--ar-muted at 80 %)
+     --ar-agenda-number-color          the numbers' colour (--ar-accent-color)
+     --ar-agenda-done-color            a part already given: its colour (--ar-muted-color at 80 %)
      --ar-agenda-done-number-color     its number's colour (its colour)
      --ar-agenda-done-opacity          its opacity (1)
      --ar-agenda-done-weight           its font weight (400)
-     --ar-agenda-current-color         the part the talk is in (--ar-accent)
+     --ar-agenda-current-color         the part the talk is in (--ar-accent-color)
      --ar-agenda-current-number-color  its number's colour (--ar-agenda-number-color)
      --ar-agenda-current-opacity       its opacity (1)
      --ar-agenda-current-weight        its font weight (700)
@@ -145,12 +145,12 @@ onMounted(async () => {
    the three states show no state at all, on every agenda they reach (a theme's, a slide's; for
    one Agenda, :highlight="false" draws no state):
      --ar-agenda-done-color: currentColor;
-     --ar-agenda-done-number-color: var(--ar-accent);
+     --ar-agenda-done-number-color: var(--ar-accent-color);
      --ar-agenda-current-color: currentColor;
      --ar-agenda-current-weight: 400;
    It is drawn the same on any slide: a section sets none of them, so on a section whose
    background is the accent its numbers and its current part (in the accent) do not show, nor
-   may its parts already given (in the theme's muted colour, --ar-muted, which a section leaves
+   may its parts already given (in the theme's muted colour, --ar-muted-color, which a section leaves
    as it is). Set
    them for the section's slides then, in a theme or the project's CSS (its text colour, and its
    parts already given that colour made lighter):
@@ -174,17 +174,17 @@ onMounted(async () => {
 :where(.ar-slide) { --_ar-agenda-size: var(--ar-agenda-size, calc(var(--ar-title) * .65)); }
 :where(.ar-agenda, ol.agenda) {
   --_ar-agenda-gap: var(--ar-agenda-gap, .35em);
-  --_ar-agenda-number: var(--ar-agenda-number-color, var(--ar-accent));
-  --_ar-agenda-done-color: var(--ar-agenda-done-color, color-mix(in srgb, var(--ar-muted) 80%, transparent));
-  --_ar-agenda-done-number: var(--ar-agenda-done-number-color, var(--_ar-agenda-done-color));
+  --_ar-agenda-number-color: var(--ar-agenda-number-color, var(--ar-accent-color));
+  --_ar-agenda-done-color: var(--ar-agenda-done-color, color-mix(in srgb, var(--ar-muted-color) 80%, transparent));
+  --_ar-agenda-done-number-color: var(--ar-agenda-done-number-color, var(--_ar-agenda-done-color));
   --_ar-agenda-done-opacity: var(--ar-agenda-done-opacity, 1);
   --_ar-agenda-done-weight: var(--ar-agenda-done-weight, 400);
-  --_ar-agenda-current-color: var(--ar-agenda-current-color, var(--ar-accent));
-  --_ar-agenda-current-number: var(--ar-agenda-current-number-color, var(--_ar-agenda-number));
+  --_ar-agenda-current-color: var(--ar-agenda-current-color, var(--ar-accent-color));
+  --_ar-agenda-current-number-color: var(--ar-agenda-current-number-color, var(--_ar-agenda-number-color));
   --_ar-agenda-current-opacity: var(--ar-agenda-current-opacity, 1);
   --_ar-agenda-current-weight: var(--ar-agenda-current-weight, 700);
   --_ar-agenda-upcoming-color: var(--ar-agenda-upcoming-color, currentColor);
-  --_ar-agenda-upcoming-number: var(--ar-agenda-upcoming-number-color, var(--_ar-agenda-number));
+  --_ar-agenda-upcoming-number-color: var(--ar-agenda-upcoming-number-color, var(--_ar-agenda-number-color));
   --_ar-agenda-upcoming-opacity: var(--ar-agenda-upcoming-opacity, 1);
   --_ar-agenda-upcoming-weight: var(--ar-agenda-upcoming-weight, 400);
 }
@@ -209,7 +209,7 @@ onMounted(async () => {
   flex: none;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--_ar-agenda-number);
+  color: var(--_ar-agenda-number-color);
 }
 /* each state its own look (Agenda's items only) */
 .ar-slide .ar-agenda > .ar-agenda-done {
@@ -222,7 +222,7 @@ onMounted(async () => {
   color: var(--_ar-agenda-upcoming-color); opacity: var(--_ar-agenda-upcoming-opacity); font-weight: var(--_ar-agenda-upcoming-weight);
 }
 /* and its number (more specific than the numbers' rule above) */
-.ar-slide .ar-agenda > li.ar-agenda-done::before { color: var(--_ar-agenda-done-number); }
-.ar-slide .ar-agenda > li.ar-agenda-current::before { color: var(--_ar-agenda-current-number); }
-.ar-slide .ar-agenda > li.ar-agenda-upcoming::before { color: var(--_ar-agenda-upcoming-number); }
+.ar-slide .ar-agenda > li.ar-agenda-done::before { color: var(--_ar-agenda-done-number-color); }
+.ar-slide .ar-agenda > li.ar-agenda-current::before { color: var(--_ar-agenda-current-number-color); }
+.ar-slide .ar-agenda > li.ar-agenda-upcoming::before { color: var(--_ar-agenda-upcoming-number-color); }
 </style>

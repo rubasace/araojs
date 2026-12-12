@@ -24,8 +24,8 @@ changes: the same deck wears any theme.
    loads it; the name is the selector's, not the file's.
 2. **Wear it.** `Deck(:themes="['acme']")`, or `?theme=acme` on any deck's URL while you work
    (`t` goes through the themes a deck offers).
-3. **The page's colours**: `--ar-bg`, `--ar-fg`, `--ar-muted`, `--ar-accent`, `--ar-accent-fg`,
-   `--ar-letterbox`. Most of what the engine draws is made of these, so with them alone the theme
+3. **The page's colours**: `--ar-bg-color`, `--ar-fg-color`, `--ar-muted-color`, `--ar-accent-color`, `--ar-accent-foreground`,
+   `--ar-letterbox-color`. Most of what the engine draws is made of these, so with them alone the theme
    already reads as yours.
 4. **The fonts**: `--ar-font-heading`, `--ar-font-sans`, `--ar-font-mono` (the build fetches them:
    [Fonts](themes.md#fonts)).
@@ -44,13 +44,13 @@ Or start from a built-in theme: copy its file into `src/themes/` under another n
 ```css
 /* src/themes/acme.css: a light corporate theme, its own fonts, rounder corners */
 [data-theme="acme"] {
-  --ar-bg: #fbfaf7;
-  --ar-fg: #1d2433;
-  --ar-muted: #5a6475;
-  --ar-accent: #b4232f;
-  --ar-accent-fg: #ffffff;
-  --ar-letterbox: #12161f;
-  --ar-title-color: var(--ar-fg);
+  --ar-bg-color: #fbfaf7;
+  --ar-fg-color: #1d2433;
+  --ar-muted-color: #5a6475;
+  --ar-accent-color: #b4232f;
+  --ar-accent-foreground: #ffffff;
+  --ar-letterbox-color: #12161f;
+  --ar-title-color: var(--ar-fg-color);
 
   --ar-font-heading: "Manrope", system-ui, sans-serif;
   --ar-font-sans: "Source Sans 3", system-ui, sans-serif;
@@ -59,32 +59,32 @@ Or start from a built-in theme: copy its file into `src/themes/` under another n
   --ar-radius: 8px;
   --ar-elevation: 0 1px 2px rgb(29 36 51 / .12), 0 18px 24px -18px rgb(29 36 51 / .45);
 
-  --ar-table-head-bg: rgb(180 35 47 / .08);
-  --ar-table-head-color: var(--ar-fg);
+  --ar-table-head-bg-color: rgb(180 35 47 / .08);
+  --ar-table-head-color: var(--ar-fg-color);
 }
 ```
 
 ## The tokens that matter first
 
 In order of how much of a deck each one changes. A token whose default is another token follows
-it (`--ar-title-color` is `--ar-accent` unless set): set the base one, and the one that follows it
+it (`--ar-title-color` is `--ar-accent-color` unless set): set the base one, and the one that follows it
 only to set it apart.
 
-**Colours.** `--ar-bg` (the page), `--ar-fg` (the text), `--ar-muted` (secondary text, the
-footer), `--ar-accent` (titles by default, highlights, the components' accent, a section's
-background), `--ar-accent-fg` (text on the accent: a section's text, a process's numbers),
-`--ar-letterbox` (around the canvas). `--ar-title-color` when the titles should not be in the
+**Colours.** `--ar-bg-color` (the page), `--ar-fg-color` (the text), `--ar-muted-color` (secondary text, the
+footer), `--ar-accent-color` (titles by default, highlights, the components' accent, a section's
+background), `--ar-accent-foreground` (text on the accent: a section's text, a process's numbers),
+`--ar-letterbox-color` (around the canvas). `--ar-title-color` when the titles should not be in the
 accent (`meridian`, `aurora`, `carbon` and `folio` set it to the text colour).
 
 **The palette.** Six tones a component draws a meaning in ([Palette](../reference/theme-tokens.md#palette)):
-`neutral` (`--ar-neutral-color`, the muted colour by default), `accent` (`--ar-accent`), `info`,
+`neutral` (`--ar-neutral-color`, the muted colour by default), `accent` (`--ar-accent-color`), `info`,
 `success`, `warning` and `danger` (`--ar-info-color`, `--ar-success-color`, `--ar-warning-color`,
 `--ar-danger-color`), each with a soft background (`--ar-<tone>-tint`, the tone at 12 % over
-transparent) and an on-colour (`--ar-<tone>-on-color`: black or white, whichever reads better on
-the tone, worked out from it; the accent's too). Give a tone an opaque colour: its on-colour is
+transparent) and a foreground (`--ar-<tone>-foreground`: black or white, whichever reads better on
+the tone, worked out from it; the accent's too). Give a tone an opaque colour: its foreground is
 worked out from that colour alone, not from what shows through it (in development, a solid badge
 on a translucent tone warns). A badge's tones read them, a `Stat`'s good, bad
-and flat delta (`--ar-stat-good`, `--ar-stat-bad`, `--ar-stat-neutral` follow them), a `Callout`'s
+and flat delta (`--ar-stat-good-color`, `--ar-stat-bad-color`, `--ar-stat-neutral-color` follow them), a `Callout`'s
 five types (`note` info, `tip` success, `important` the accent, `warning`, `caution` danger), a
 table's marks (`yes` success, `no` danger, `partial` warning) and the marks of `ul.pros` and
 `ul.cons`. Set the
@@ -131,15 +131,15 @@ file) over every slide but one with a `Background` of its own, or over one layou
 `meridian`'s and `aurora`'s covers and sections); `--ar-process-chevron-shade`, the gradient over a
 process's arrows (`none`: flat ones).
 
-**The code window.** `--ar-code-theme` (a Shiki theme), `--ar-code-bg`, `--ar-code-bar`,
-`--ar-code-fg`, `--ar-code-muted`, `--ar-code-title`, `--ar-code-hl` and `--ar-code-hl-bg` (the
-highlight: keep every colour of the code theme legible on it), `--ar-code-light-1` / `-2` / `-3`. The
+**The code window.** `--ar-code-theme` (a Shiki theme), `--ar-code-bg-color`, `--ar-code-bar-color`,
+`--ar-code-fg-color`, `--ar-code-muted-color`, `--ar-code-title-color`, `--ar-code-hl-color` and `--ar-code-hl-tint` (the
+highlight: keep every colour of the code theme legible on it), `--ar-code-light-1-color` / `-2` / `-3`. The
 defaults are a light window: a dark theme sets the theme, the window's colours and its title's;
-the highlight follows the accent (`--ar-code-hl`, and `--ar-code-hl-bg` from it) unless the code
+the highlight follows the accent (`--ar-code-hl-color`, and `--ar-code-hl-tint` from it) unless the code
 theme's colours need another.
 
-**Tables.** `--ar-table-head-bg`, `--ar-table-head-color` (the label's colour, the muted one, by default),
-`--ar-table-stripe` (the bands), `--ar-table-head-case` with `--ar-table-head-tracking` (a header
+**Tables.** `--ar-table-head-bg-color`, `--ar-table-head-color` (the label's colour, the muted one, by default),
+`--ar-table-stripe-tint` (the bands), `--ar-table-head-case` with `--ar-table-head-tracking` (a header
 without capitals: `none` and `0`; the label's by default), `--ar-table-border` (a line between
 rows), `--ar-table-highlight`.
 
@@ -148,18 +148,18 @@ the theme calls for it:
 
 | Component | Tokens a theme sets |
 |---|---|
-| card | `--ar-card-bg`, `--ar-card-border`, `--ar-card-accent`, `--ar-card-tint`, `--ar-card-tone-border` |
+| card | `--ar-card-bg`, `--ar-card-border`, `--ar-card-accent-color`, `--ar-card-tint`, `--ar-card-tone-border` |
 | badge | `--ar-badge-tint` (a soft badge's fill, every tone), `--ar-badge-size` and `-weight` (the label's), `--ar-badge-case` (`none`: its words as written) and `-tracking`, where a pinned badge sits: `--ar-badge-pin-x`, `--ar-badge-pin-y` |
-| `Stat` | `--ar-stat-value-color`, `--ar-stat-label-color`, `--ar-stat-good`, `--ar-stat-bad`, `--ar-stat-neutral`; the delta's place, `--ar-stat-delta-place` (`below`, `top-end`, `bottom-end`), and size, `--ar-stat-delta-size` (a ratio of the label); its trend's mark, `--ar-stat-icon-up`, `-down`, `-flat` (a CSS image: its shape, in the delta's colour) |
+| `Stat` | `--ar-stat-value-color`, `--ar-stat-label-color`, `--ar-stat-good-color`, `--ar-stat-bad-color`, `--ar-stat-neutral-color`; the delta's place, `--ar-stat-delta-place` (`below`, `top-end`, `bottom-end`), and size, `--ar-stat-delta-size` (a ratio of the label); its trend's mark, `--ar-stat-icon-up`, `-down`, `-flat` (a CSS image: its shape, in the delta's colour) |
 | `Callout` | one colour per type, `--ar-callout-note-color`, `-tip-color`, `-important-color`, `-warning-color`, `-caution-color` (its fill follows a colour set here, at 12 %); `--ar-callout-tint` (its fill, every type) |
-| `Timeline`, `Process` | `--ar-timeline-color`, `--ar-timeline-line`, `--ar-process-color`, `--ar-process-number-color`, `--ar-process-chevron-shade`, `--ar-process-chevron-gap` (a length); each state's colour, opacity and weight, `--ar-timeline-done-color`, `--ar-process-upcoming-opacity`… |
+| `Timeline`, `Process` | `--ar-timeline-color`, `--ar-timeline-line-color`, `--ar-process-color`, `--ar-process-number-color`, `--ar-process-chevron-shade`, `--ar-process-chevron-gap` (a length); each state's colour, opacity and weight, `--ar-timeline-done-color`, `--ar-process-upcoming-opacity`… |
 | rules | `--ar-rule-look` (`band`, `capsule`, `short`), `--ar-rule-side` (where a plain `.rule` goes), `--ar-rule-color` (or one surface's: `--ar-card-rule-color`, `--ar-callout-rule-color`, `--ar-table-rule-color`), `--ar-rule-width` |
 | kicker | `--ar-kicker-color` (the accent), `--ar-kicker-case`, `--ar-kicker-tracking`, `--ar-kicker-weight` (the label's by default), `--ar-kicker-look` (`line`, `pill`, `plain`), `--ar-kicker-line-color`, `--ar-kicker-pill-tint` |
 | `Compare` | its marker's colours, `--ar-compare-marker-bg-color`, `--ar-compare-marker-fg-color`; its line, `--ar-compare-divider` |
 | `Quote`, `Statement`, `Caption` | `--ar-quote-mark-color`, `--ar-quote-author-color`, `--ar-statement-value-color`, `--ar-statement-text-color`, `--ar-caption-color` |
 
-**Sections, and text over a picture.** A section's background is `--ar-layout-section-bg` (the accent by
-default), its text `--ar-layout-section-fg` (`--ar-accent-fg`); a theme gives sections a gradient
+**Sections, and text over a picture.** A section's background is `--ar-layout-section-bg-color` (the accent by
+default), its text `--ar-layout-section-fg-color` (`--ar-accent-foreground`); a theme gives sections a gradient
 with `--ar-slide-bg-image` on `.layout-section`. A section sets its own background and text
 colour, and dims its own `.muted` lines, and nothing else: what is on it is drawn in the theme's
 palette, muted colour and background, as on any slide (a theme whose sections should show its
@@ -174,31 +174,31 @@ What the measured built-in themes keep, and a theme of yours should
 ([Contrast](built-in-themes.md#contrast)): WCAG 2's 4.5:1 for text and 3:1 for large text (titles)
 and for marks and icons.
 
-- **The page**: `--ar-fg` and `--ar-muted` on `--ar-bg`, over whatever `--ar-slide-bg-image` draws
-  there (measure on the gradient's lightest or darkest part, not on `--ar-bg` alone).
-- **On the accent**: `--ar-accent-fg` on `--ar-accent`. It is a section's text, a process's
+- **The page**: `--ar-fg-color` and `--ar-muted-color` on `--ar-bg-color`, over whatever `--ar-slide-bg-image` draws
+  there (measure on the gradient's lightest or darkest part, not on `--ar-bg-color` alone).
+- **On the accent**: `--ar-accent-foreground` on `--ar-accent-color`. It is a section's text, a process's
   numbers (`--ar-process-number-color`) and a `Compare`'s marker
   (`--ar-compare-marker-fg-color`), all of them from it. A light accent wants dark text on it:
   `aurora`'s pink takes its night colour, white being too faint (and sets its sections' text,
-  `--ar-layout-section-fg`, to white, over their gradient).
+  `--ar-layout-section-fg-color`, to white, over their gradient).
 - **The accent as text**: titles (`--ar-title-color`), a kicker, a highlighted column's header
   are drawn in the accent on the page, a `Callout`'s `important` too: a pale accent on a light
-  page fails, and then the title colour goes to `--ar-fg` (and `--ar-kicker-color`,
+  page fails, and then the title colour goes to `--ar-fg-color` (and `--ar-kicker-color`,
   `--ar-callout-important-color` with it).
-- **The palette**: each status colour on `--ar-bg` at 4.5:1 (it is text: a badge's words, a
+- **The palette**: each status colour on `--ar-bg-color` at 4.5:1 (it is text: a badge's words, a
   `Callout`'s title), and on its own tint. A solid badge's words are black or white by its fill
-  (4.5:1 at least on any colour): a `--ar-<tone>-on-color` of the theme's own wants the same.
+  (4.5:1 at least on any colour): a `--ar-<tone>-foreground` of the theme's own wants the same.
 - **On section slides** its title, the kicker in its header and its text are in its text colour:
-  the section needs `--ar-layout-section-fg` on `--ar-layout-section-bg` (and on its gradient) at
+  the section needs `--ar-layout-section-fg-color` on `--ar-layout-section-bg-color` (and on its gradient) at
   4.5:1. What is on it is drawn as on any slide, in the palette and the theme's muted colour: on
   a section whose background is the accent, the accent, a status colour close to it and the muted
   grey (a neutral badge, a `Stat`'s flat delta, an `Agenda`'s parts already given, a timeline's
-  items still to come) may not read, which is the deck's call (another tone, or a slide `layout-bg`); a
+  items still to come) may not read, which is the deck's call (another tone, or a slide `layout-bg-color`); a
   theme that wants its sections to show them otherwise sets their tokens on `.layout-section`.
 - **Over a picture**: the theme's text over a `Background` at the `opacity` your decks use (it
-  fades towards `--ar-bg`), on the picture's lightest or darkest part.
-- **Code**: every colour of the code theme on `--ar-code-bg` and on `--ar-code-hl-bg`; the line
-  numbers (`--ar-code-muted`) too.
+  fades towards `--ar-bg-color`), on the picture's lightest or darkest part.
+- **Code**: every colour of the code theme on `--ar-code-bg-color` and on `--ar-code-hl-tint`; the line
+  numbers (`--ar-code-muted-color`) too.
 - **A `Callout`'s title** at 4.5:1 on its tint, its icon at 3:1: check a type's colour you change.
 
 ## What a theme may not change

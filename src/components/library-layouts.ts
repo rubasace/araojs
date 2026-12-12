@@ -55,7 +55,7 @@ export interface LibraryLayouts {
    * hidden (`Slide(footer)` shows it). Its title is an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
    *
    * Parameters (attributes):
-   * - `layout-bar`: the `.bar`'s colour (default `--ar-accent`)
+   * - `layout-bar-color`: the `.bar`'s colour (default `--ar-accent-color`)
    * - `layout-title-size`: the title's size, and its `.bar`'s in proportion (default 1.25 x
    *   `--ar-title`)
    *
@@ -80,7 +80,7 @@ export interface LibraryLayouts {
      * hidden (`Slide(footer)` shows it). Its title is an `h1` (an `h2` looks the same), a subtitle after it an `h2` or a plain `p`.
      *
      * Parameters (attributes):
-     * - `layout-bar`: the `.bar`'s colour (default `--ar-accent`)
+     * - `layout-bar-color`: the `.bar`'s colour (default `--ar-accent-color`)
      * - `layout-title-size`: the title's size, and its `.bar`'s in proportion (default 1.25 x
      *   `--ar-title`)
      *
@@ -94,11 +94,11 @@ export interface LibraryLayouts {
      */
     layout?: 'cover'
     /**
-     * the `.bar`'s colour (default `--ar-accent`)
+     * the `.bar`'s colour (default `--ar-accent-color`)
      *
-     * `--ar-layout-cover-bar`
+     * `--ar-layout-cover-bar-color`
      */
-    layoutBar?: string
+    layoutBarColor?: string
     /**
      * the title's size, and its `.bar`'s in proportion (default 1.25 x `--ar-title`)
      *
@@ -474,14 +474,14 @@ export interface LibraryLayouts {
    * an `Agenda`, a timeline…) is drawn exactly as on any slide, in the theme's palette and its
    * muted colour (a kicker or a `.muted` line in a card too), and its soft fills are translucent, a
    * tint of the section under them. A component in the accent on a section whose background is
-   * the accent is the deck's call: give the slide a background of its own (`layout-bg`), or the
+   * the accent is the deck's call: give the slide a background of its own (`layout-bg-color`), or the
    * component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a subtitle
    * after it an `h2` or a plain `p`.
    *
    * Parameters (attributes):
-   * - `layout-bg`: the slide's background (default `--ar-accent`); the theme's default
-   *   background (`--ar-slide-bg-image`) is drawn over it
-   * - `layout-fg`: its text, its title and its footer (default `--ar-accent-fg`)
+   * - `layout-bg-color`: the slide's background (default `--ar-accent-color`); the theme's
+   *   default background (`--ar-slide-bg-image`) is drawn over it
+   * - `layout-fg-color`: its text, its title and its footer (default `--ar-accent-foreground`)
    * - `layout-title-size`: the title's size (default 1.4 x `--ar-title`)
    *
    * @example
@@ -507,14 +507,14 @@ export interface LibraryLayouts {
      * an `Agenda`, a timeline…) is drawn exactly as on any slide, in the theme's palette and its
      * muted colour (a kicker or a `.muted` line in a card too), and its soft fills are translucent, a
      * tint of the section under them. A component in the accent on a section whose background is
-     * the accent is the deck's call: give the slide a background of its own (`layout-bg`), or the
+     * the accent is the deck's call: give the slide a background of its own (`layout-bg-color`), or the
      * component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a subtitle
      * after it an `h2` or a plain `p`.
      *
      * Parameters (attributes):
-     * - `layout-bg`: the slide's background (default `--ar-accent`); the theme's default
-     *   background (`--ar-slide-bg-image`) is drawn over it
-     * - `layout-fg`: its text, its title and its footer (default `--ar-accent-fg`)
+     * - `layout-bg-color`: the slide's background (default `--ar-accent-color`); the theme's
+     *   default background (`--ar-slide-bg-image`) is drawn over it
+     * - `layout-fg-color`: its text, its title and its footer (default `--ar-accent-foreground`)
      * - `layout-title-size`: the title's size (default 1.4 x `--ar-title`)
      *
      * @example
@@ -526,18 +526,18 @@ export interface LibraryLayouts {
      */
     layout?: 'section'
     /**
-     * the slide's background (default `--ar-accent`); the theme's default background
+     * the slide's background (default `--ar-accent-color`); the theme's default background
      * (`--ar-slide-bg-image`) is drawn over it
      *
-     * `--ar-layout-section-bg`
+     * `--ar-layout-section-bg-color`
      */
-    layoutBg?: string
+    layoutBgColor?: string
     /**
-     * its text, its title and its footer (default `--ar-accent-fg`)
+     * its text, its title and its footer (default `--ar-accent-foreground`)
      *
-     * `--ar-layout-section-fg`
+     * `--ar-layout-section-fg-color`
      */
-    layoutFg?: string
+    layoutFgColor?: string
     /**
      * the title's size (default 1.4 x `--ar-title`)
      *

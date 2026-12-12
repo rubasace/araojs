@@ -29,22 +29,22 @@
    the grid. A side is a column of its own, clipped at its edge (as a zone is, Slide.vue). A
    hidden child is no side (:not([hidden]): a Background's anchor, Background.vue).
    A slide's fit and scale and the scale classes resize it whole (styles/utilities.css): its gap is worked out here, at
-   full size (--_ar-split-gap-full, registered: in em, the slide's text), and drawn in the body
+   full size (--_ar-layout-split-gap-full, registered: in em, the slide's text), and drawn in the body
    times their factor (--_ar-zoom), the divider's place and a Snippet's room with it. */
-@property --_ar-split-gap-full { syntax: '<length-percentage>'; inherits: true; initial-value: 0; }
+@property --_ar-layout-split-gap-full { syntax: '<length-percentage>'; inherits: true; initial-value: 0; }
 :where(.layout-split) {
-  --_ar-split-columns: var(--ar-layout-split-columns, 1fr 1fr);
-  --_ar-split-gap-full: var(--ar-layout-split-gap, var(--ar-gap-lg));
-  --_ar-split-divider: var(--ar-layout-split-divider, none);
+  --_ar-layout-split-columns: var(--ar-layout-split-columns, 1fr 1fr);
+  --_ar-layout-split-gap-full: var(--ar-layout-split-gap, var(--ar-gap-lg));
+  --_ar-layout-split-divider: var(--ar-layout-split-divider, none);
 }
 
 /* the body: two columns, its rows sharing its height (one side each: the full height) */
 .layout-split > .ar-body {
-  --_ar-split-gap: calc(var(--_ar-split-gap-full) * var(--_ar-zoom, 1));
+  --_ar-layout-split-gap: calc(var(--_ar-layout-split-gap-full) * var(--_ar-zoom, 1));
   display: grid;
-  grid-template-columns: var(--_ar-split-columns);
+  grid-template-columns: var(--_ar-layout-split-columns);
   grid-auto-rows: minmax(0, 1fr);
-  column-gap: var(--_ar-split-gap);
+  column-gap: var(--_ar-layout-split-gap);
   row-gap: var(--ar-gap-md);
 }
 /* a side: a column of its own, its content placed top to bottom where --ar-body-align says (the
@@ -57,16 +57,16 @@
 :where(.layout-split > .ar-body > :not([hidden])) { justify-content: safe var(--ar-body-align); }
 /* the divider: on the left edge of every right-hand side, in the middle of the gap */
 .layout-split > .ar-body > :nth-child(2n of :not([hidden])) {
-  border-left: var(--_ar-split-divider);
-  margin-left: calc(var(--_ar-split-gap) / -2);
-  padding-left: calc(var(--_ar-split-gap) / 2);
+  border-left: var(--_ar-layout-split-divider);
+  margin-left: calc(var(--_ar-layout-split-gap) / -2);
+  padding-left: calc(var(--_ar-layout-split-gap) / 2);
 }
 /* a Snippet in a side, or that is a side, keeps room beside its window for the window's shadow,
    which the side's edge would cut (--ar-code-shadow-room, as in the utility classes' columns:
    Snippet.vue); on a right-hand side that is one, after the padding the divider takes */
 :where(.layout-split > .ar-body) .ar-snippet { box-sizing: border-box; padding-inline: var(--ar-code-shadow-room); }
 .layout-split > .ar-body > .ar-snippet:nth-child(2n of :not([hidden])) {
-  padding-left: calc(var(--_ar-split-gap) / 2 + var(--ar-code-shadow-room));
+  padding-left: calc(var(--_ar-layout-split-gap) / 2 + var(--ar-code-shadow-room));
 }
 /* a Callout that is a right-hand side is a box of its own (Callout.vue: its padding and its
    border, none, win over the divider's): it starts at its column, the whole gap before it, and draws no

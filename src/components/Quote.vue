@@ -40,8 +40,8 @@ const sign = computed(() => {
 /* Its look, in any slide. Its tokens (tokens.css), each with its default, set by a theme, the
    project's :root, a slide or the Quote in its style:
      --ar-quote-size          the quote's size (0.8x --ar-title)
-     --ar-quote-mark-color    its mark (--ar-accent)
-     --ar-quote-author-color  its author (--ar-muted)
+     --ar-quote-mark-color    its mark (--ar-accent-color)
+     --ar-quote-author-color  its author (--ar-muted-color)
    Its author is small (--ar-text-small) and upright, after a dash. (0,2,0) under .ar-slide: a
    theme's or a deck's rule as specific, loaded after this file, wins. */
 .ar-slide .ar-quote { margin: 0; }

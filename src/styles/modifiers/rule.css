@@ -77,7 +77,7 @@
    the row group's parent) */
 :where(.ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > :is(thead, tbody, tfoot, tr)) { position: relative; }
 .ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > :is(thead, tbody, tfoot, tr) {
-  --_ar-rule-color: var(--ar-table-rule-color, var(--ar-rule-color, var(--ar-accent)));
+  --_ar-rule-color: var(--ar-table-rule-color, var(--ar-rule-color, var(--ar-accent-color)));
   --_ar-rule-edge: 0px;
   --_ar-rule-radius: var(--_ar-table-corner);
   --_ar-rule-from: var(--_ar-table-corner); --_ar-rule-start: var(--_ar-table-corner);

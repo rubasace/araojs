@@ -193,7 +193,7 @@ What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `kind`, `la
   `layout-align` (`.center` on it centres top to bottom only).
 - **A colour or size class beats an inline style on the same element**: `.accent`, `.muted`,
   `.text-*`, `.highlight` and `.upper` are `!important`. Drop the class, or change the theme's
-  token (`--ar-accent`, `--ar-text-large`…).
+  token (`--ar-accent-color`, `--ar-text-large`…).
 - **A class of another framework's name changes look inside a slide**: `.row`, `.stack`,
   `.highlight`, `.text-sm`… are Arao's there (Bootstrap's `.row`, Pygments' `.highlight` around
   pasted code). Rename yours, or keep it outside the slides.
@@ -271,7 +271,7 @@ What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `kind`, `la
 | `[arao] Slide align="…": it takes one of top-start, top, …` | a point that is none of the nine (`middle`, `left`, `top-left`) | `top-start`, `top`, `top-end`, `start`, `center`, `end`, `bottom-start`, `bottom`, `bottom-end` |
 | `[arao] Slide scale="…": it takes a percentage, a number above 0 …` | `scale="80%"` (a `%`), a word, `0` or less | `scale="80"`: a percentage, a number alone (`0.8` is 0.8 %, not 80 %) |
 | `[arao] Slide kind="…": it takes cover, section, end` | a kind it does not know (`title`, `divider`): the slide has none | `cover`, `section` or `end`; a look alone is a `layout` |
-| `[arao] src/layouts/x.css: line 12, color: #fff is a literal colour; …` (or `… 6px is a fixed length; …`) | a project layout writes a colour or a length as a literal, not as a theme token | a token (`var(--ar-fg)`, `var(--ar-accent)`, `color-mix()` of them) or a length relative to one (`calc(var(--ar-gap-sm) * .5)`, `em`, `%`); a colour the theme lacks is a token of the theme's |
+| `[arao] src/layouts/x.css: line 12, color: #fff is a literal colour; …` (or `… 6px is a fixed length; …`) | a project layout writes a colour or a length as a literal, not as a theme token | a token (`var(--ar-fg-color)`, `var(--ar-accent-color)`, `color-mix()` of them) or a length relative to one (`calc(var(--ar-gap-sm) * .5)`, `em`, `%`); a colour the theme lacks is a token of the theme's |
 | `[arao] src/layouts/x.css: @param y names no token …` (or another doc block problem) | the layout's doc block describes a token its CSS does not read, has an unknown tag, a zone twice, or no first line | fix the doc block (or the token's name); `npx arao layouts` lists each layout's problems |
 | `Property 'image' does not exist on type '{ default?: SlideSlot …` (`vue-tsc`, the editor) | a named template that is not a zone of the slide's layout | use the layout's zones (`npx arao layouts`); in a project layout, declare it in its doc block (`@zone image …`); a zone a theme or the deck's CSS places on a library layout: declare it in a `.d.ts` of the project, the layout's own zones restated: `declare module 'araojs' { interface ProjectLayoutZones { split: { left: true; right: true; caption: true } } }` |
 | `[arao] src/shortcuts.ts: …` (Vite stops) | reserved key, unknown command or duplicate key | see [shortcuts.md](shortcuts.md) |

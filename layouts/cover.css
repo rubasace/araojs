@@ -13,7 +13,7 @@
  *   h1 Building a framework
  *   p.muted Jane Doe · DevConf 2026
  * @param title-size  the title's size, and its `.bar`'s in proportion (default 1.25 x `--ar-title`)
- * @param bar         the `.bar`'s colour (default `--ar-accent`)
+ * @param bar-color   the `.bar`'s colour (default `--ar-accent-color`)
  */
 
 /* A layout is this: CSS for the slides of Slide(layout="<name>"), whose section carries the class
@@ -24,11 +24,11 @@
 
    Its tokens, --ar-layout-cover-<thing>, each a @param above. Set them in a theme
    ([data-theme="x"] { … }), at the project's :root, or on one slide, where each is also an
-   attribute, layout-<thing> (Slide(kind="cover" layout-bar="gold") sets --ar-layout-cover-bar:
+   attribute, layout-<thing> (Slide(kind="cover" layout-bar-color="gold") sets --ar-layout-cover-bar-color:
    gold on that slide; the engine finds a layout's tokens in its CSS, vite/layout-params.js, and
    has no code for any of them).
    Each default is another token, so it is resolved on the slide itself, into a private --_ar-…
-   the rules read: declared at :root, var() would be resolved there, and a theme's --ar-accent
+   the rules read: declared at :root, var() would be resolved there, and a theme's --ar-accent-color
    would never reach it (tokens.css says why).
    Its title (.ar-title, Slide.vue: an h1 or an h2, alike) is its own size, in the text colour
    unless --ar-title-color says otherwise, with its own leading, and the gap under it is in its
@@ -38,13 +38,13 @@
    out at full size (registered as a length: in em, the slide's text, as the header has it), it
    is drawn in the body times their factor, --_ar-zoom (1 in the header, which they leave as it
    is). Here, the title and its gap when they are the body's, and the bar. */
-@property --_ar-cover-title { syntax: '<length-percentage>'; inherits: true; initial-value: 0; }
-@property --_ar-cover-gap { syntax: '<length-percentage>'; inherits: true; initial-value: 0; }
+@property --_ar-layout-cover-title-size { syntax: '<length-percentage>'; inherits: true; initial-value: 0; }
+@property --_ar-layout-cover-gap { syntax: '<length-percentage>'; inherits: true; initial-value: 0; }
 :where(.layout-cover) {
-  --_ar-cover-title: var(--ar-layout-cover-title-size, calc(var(--ar-title) * 1.25));
-  --_ar-cover-title-color: var(--ar-title-color, currentColor);
-  --_ar-cover-gap: var(--ar-title-gap, calc(var(--_ar-cover-title) * .4));
-  --_ar-cover-bar: var(--ar-layout-cover-bar, var(--ar-accent));
+  --_ar-layout-cover-title-size: var(--ar-layout-cover-title-size, calc(var(--ar-title) * 1.25));
+  --_ar-layout-cover-title-color: var(--ar-title-color, currentColor);
+  --_ar-layout-cover-gap: var(--ar-title-gap, calc(var(--_ar-layout-cover-title-size) * .4));
+  --_ar-layout-cover-bar-color: var(--ar-layout-cover-bar-color, var(--ar-accent-color));
   /* no header band on a cover: its title is part of the centred group */
   --ar-header-height: auto;
   /* the group in the middle, top to bottom (the slide's align says otherwise: Slide.vue) */
@@ -62,20 +62,20 @@
    takes a title only from the heading the content starts with), the first h1 or h2 of its body,
    and the heading right after that one as Slide.vue would take it: another title when it has
    the same tag (one title per step), else its subtitle */
-.layout-cover > .ar-header { margin-bottom: var(--_ar-cover-gap); }
+.layout-cover > .ar-header { margin-bottom: var(--_ar-layout-cover-gap); }
 .layout-cover > .ar-header > .ar-title,
 .layout-cover:not(:has(> .ar-header)) > .ar-body > :nth-child(1 of h1, h2),
 .layout-cover:not(:has(> .ar-header)) > .ar-body > h1:nth-child(1 of h1, h2) + h1,
 .layout-cover:not(:has(> .ar-header)) > .ar-body > h2:nth-child(1 of h1, h2) + h2 {
-  font-size: calc(var(--_ar-cover-title) * var(--_ar-zoom, 1)); line-height: 1.05; color: var(--_ar-cover-title-color);
-  margin: 0 0 calc(var(--_ar-cover-gap) * var(--_ar-zoom, 1));
+  font-size: calc(var(--_ar-layout-cover-title-size) * var(--_ar-zoom, 1)); line-height: 1.05; color: var(--_ar-layout-cover-title-color);
+  margin: 0 0 calc(var(--_ar-layout-cover-gap) * var(--_ar-zoom, 1));
 }
 .layout-cover > .ar-header > .ar-title { margin: 0; }
 .layout-cover:not(:has(> .ar-header)) > .ar-body > :nth-child(1 of h1, h2):has(+ :is(h1, h2, h3, h4, h5, h6)) { margin-bottom: 0; }
 .layout-cover:not(:has(> .ar-header)) > .ar-body > h1:nth-child(1 of h1, h2) + :is(h2, h3, h4, h5, h6),
 .layout-cover:not(:has(> .ar-header)) > .ar-body > h2:nth-child(1 of h1, h2) + :is(h1, h3, h4, h5, h6) {
   font-size: var(--_ar-subtitle-size); font-weight: 400; line-height: inherit; color: var(--_ar-subtitle-color);
-  margin: var(--ar-subtitle-gap) 0 calc(var(--_ar-cover-gap) * var(--_ar-zoom, 1));
+  margin: var(--ar-subtitle-gap) 0 calc(var(--_ar-layout-cover-gap) * var(--_ar-zoom, 1));
 }
 /* the bar, in proportion to the title it sits over (160 x 10 under the default 120px title, 48
    above it), its ends the pill step's (--ar-radius-pill: round, square where a theme squares
@@ -83,10 +83,10 @@
    would glue it to the title, and one in em would be read in the bar's own font size. In the
    body, the title's size times the factor Slide(fit) and scale draw it at (--_ar-zoom) */
 .layout-cover .bar {
-  --_ar-cover-bar-unit: calc(var(--_ar-cover-title) * var(--_ar-zoom, 1));
-  width: calc(var(--_ar-cover-bar-unit) * 4 / 3); height: calc(var(--_ar-cover-bar-unit) / 12);
-  border-radius: var(--ar-radius-pill); margin: 0 0 calc(var(--_ar-cover-bar-unit) * .4);
-  background: var(--_ar-cover-bar);
+  --_ar-layout-cover-bar-unit: calc(var(--_ar-layout-cover-title-size) * var(--_ar-zoom, 1));
+  width: calc(var(--_ar-layout-cover-bar-unit) * 4 / 3); height: calc(var(--_ar-layout-cover-bar-unit) / 12);
+  border-radius: var(--ar-radius-pill); margin: 0 0 calc(var(--_ar-layout-cover-bar-unit) * .4);
+  background: var(--_ar-layout-cover-bar-color);
 }
 /* aligned as the text, on a slide aligned across (a block: auto margins place it) */
 .layout-cover[data-ar-align-x="center"] .bar { margin-inline: auto; }

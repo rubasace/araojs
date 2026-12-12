@@ -19,7 +19,7 @@
                          (--ar-stat-icon-up, -down, -flat), ar-stat-up, ar-stat-down or
                          ar-stat-flat on it; and its tone, ar-stat-good, ar-stat-bad or
                          ar-stat-neutral, the Badge's success, danger or neutral (in the Stat's
-                         own colours: --ar-stat-good, -bad, -neutral)
+                         own colours: --ar-stat-good-color, -bad-color, -neutral-color)
        ar-stat-caption   the default slot: a source, a period, a footnote (small, muted). A
                          pinned Badge in it pins to the surface around the Stat (its StatCard);
                          a slot of pinned badges alone is no caption (no room, no margin): they
@@ -157,9 +157,9 @@ if (import.meta.env.DEV) watchEffect(() => {
      --ar-stat-delta-place  where the delta is: below, top-end, bottom-end (below)
      --ar-stat-icon-up, --ar-stat-icon-down, --ar-stat-icon-flat
                             the trend's mark, a CSS image (a triangle up, one down, a bar)
-     --ar-stat-good         a change for the better (the success tone, --ar-success-color)
-     --ar-stat-bad          a change for the worse (the danger tone, --ar-danger-color)
-     --ar-stat-neutral      neither: flat, no trend, good="none" (the neutral tone,
+     --ar-stat-good-color         a change for the better (the success tone, --ar-success-color)
+     --ar-stat-bad-color          a change for the worse (the danger tone, --ar-danger-color)
+     --ar-stat-neutral-color      neither: flat, no trend, good="none" (the neutral tone,
                             --ar-neutral-color)
      --ar-stat-card-pad     StatCard's padding (StatCard.vue), the card's --ar-card-pad (.75em)
    The colours that are other tokens are read through a private --_ar-stat-… (tokens.css). It is
@@ -255,21 +255,21 @@ if (import.meta.env.DEV) watchEffect(() => {
   word-spacing: -.06em;
   white-space: nowrap;
 }
-/* its tone in the Stat's own colours: --ar-stat-good, -bad, -neutral (tokens.css: each its tone's
+/* its tone in the Stat's own colours: --ar-stat-good-color, -bad-color, -neutral-color (tokens.css: each its tone's
    colour unless set), and its tint, the tone's, or, where the Stat's colour is set, that colour at
    12 %, so that the fill follows it (--_ar-stat-tint exists only there: its var() has no
    fallback, so where the colour is unset it is invalid, and the fill falls back) */
 .ar-slide .ar-badge.ar-stat-good {
-  --_ar-stat-tint: color-mix(in srgb, var(--ar-stat-good) 12%, transparent);
-  --_ar-badge-tone: var(--_ar-stat-good); --_ar-badge-tone-tint: var(--_ar-stat-tint, var(--_ar-success-tint));
+  --_ar-stat-tint: color-mix(in srgb, var(--ar-stat-good-color) 12%, transparent);
+  --_ar-badge-tone: var(--_ar-stat-good-color); --_ar-badge-tone-tint: var(--_ar-stat-tint, var(--_ar-success-tint));
 }
 .ar-slide .ar-badge.ar-stat-bad {
-  --_ar-stat-tint: color-mix(in srgb, var(--ar-stat-bad) 12%, transparent);
-  --_ar-badge-tone: var(--_ar-stat-bad); --_ar-badge-tone-tint: var(--_ar-stat-tint, var(--_ar-danger-tint));
+  --_ar-stat-tint: color-mix(in srgb, var(--ar-stat-bad-color) 12%, transparent);
+  --_ar-badge-tone: var(--_ar-stat-bad-color); --_ar-badge-tone-tint: var(--_ar-stat-tint, var(--_ar-danger-tint));
 }
 .ar-slide .ar-badge.ar-stat-neutral {
-  --_ar-stat-tint: color-mix(in srgb, var(--ar-stat-neutral) 12%, transparent);
-  --_ar-badge-tone: var(--_ar-stat-neutral); --_ar-badge-tone-tint: var(--_ar-stat-tint, var(--_ar-neutral-tint));
+  --_ar-stat-tint: color-mix(in srgb, var(--ar-stat-neutral-color) 12%, transparent);
+  --_ar-badge-tone: var(--_ar-stat-neutral-color); --_ar-badge-tone-tint: var(--_ar-stat-tint, var(--_ar-neutral-tint));
 }
 /* the mark, in the delta's colour, standing on its baseline and as tall as its capitals (the cap
    unit: the font's own, whatever the theme's), so it runs from the baseline to the top of its
@@ -295,7 +295,7 @@ if (import.meta.env.DEV) watchEffect(() => {
   margin-top: .7em;
   font-size: .62em;
   line-height: 1.3;
-  color: var(--ar-muted);
+  color: var(--ar-muted-color);
 }
 .ar-slide .ar-stat-caption > :last-child { margin-bottom: 0; }
 

@@ -126,7 +126,7 @@ if (import.meta.env.DEV) watchEffect(() => {
    :root, a slide or one Callout in its style):
      --ar-callout-note-color       a note's colour (--ar-info-color)
      --ar-callout-tip-color        a tip's (--ar-success-color)
-     --ar-callout-important-color  an important one's (--ar-accent)
+     --ar-callout-important-color  an important one's (--ar-accent-color)
      --ar-callout-warning-color    a warning's (--ar-warning-color)
      --ar-callout-caution-color    a caution's (--ar-danger-color)
      --ar-callout-tint             its fill, a colour (its tone's tint: --ar-info-tint for a note,

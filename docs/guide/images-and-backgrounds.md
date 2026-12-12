@@ -76,7 +76,7 @@ Slide
 ```
 
 (`.veil` is a class of the deck, e.g.
-`.veil { background: color-mix(in srgb, var(--ar-bg) 70%, transparent); }`.)
+`.veil { background: color-mix(in srgb, var(--ar-bg-color) 70%, transparent); }`.)
 
 Text over a picture is any layout with a `Background` under it: nothing recolours the text, so
 keep the picture faint (`opacity`, towards the slide's colour) or soft (`blur`), and put the text

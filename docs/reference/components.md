@@ -101,7 +101,7 @@ is an attribute `layout-<thing>` of its slides (kebab-case, or camelCase: `layou
 set as that token on the slide, verbatim, instead of an attribute of its section:
 `Slide(layout="image-right" layout-columns="3fr 2fr")` is `--ar-layout-image-right-columns: 3fr 2fr`.
 They are the parameters of the layout the slide is drawn with, its own or its kind's
-(`Slide(kind="section" layout-bg="#0b3d2e")`). The library's are in
+(`Slide(kind="section" layout-bg-color="#0b3d2e")`). The library's are in
 [Theme tokens](theme-tokens.md#layouts) (`layout-columns`, `layout-gap`, `layout-divider`,
 `layout-align`, `layout-title-size`…: `npx arao layouts` lists them by layout); a project layout's
 are its own file's. An attribute without the prefix is a plain attribute of the section. In a
@@ -161,8 +161,8 @@ file of the same name replaces it.
 | Layout | What it does | Slots |
 |---|---|---|
 | `default` | the header, then the body filling the rest, inside the slide's padding; the body from the top (`--ar-body-align`, the slide's `align`); the footer shown | default, `#title` |
-| `cover` | the look of the deck's opening and closing slides, which `kind="cover"` and `kind="end"` take: the header and the body as one group, centred vertically, left-aligned (the slide's `align` moves the group); its title (an `h1`) at 1.25x `--ar-title`, in the text colour; a `.bar` element draws a short bar in the accent; no footer (`layout-title-size`, `layout-bar`) | default, `#title` |
-| `section` | the look of a divider between the parts of a talk, which `kind="section"` takes (a slide that only wears it, `layout="section"` with no kind, is no section: no `Agenda` lists it): everything centred both ways (the slide's `align` moves it), on `--ar-accent` in `--ar-accent-fg` (its own text: the title, its subtitle, the kicker in its header and the footer too; a `.muted` line straight on it that colour at 85 %); what is on it (a card, a badge, an [`Agenda`](#agenda), a table, a `Callout`, a kicker or a `.muted` line in a card) is drawn as on any slide, in the theme's palette and its muted colour; its title (an `h1`) at 1.4x `--ar-title`; no footer (`layout-bg`, `layout-fg`, `layout-title-size`) | default, `#title` |
+| `cover` | the look of the deck's opening and closing slides, which `kind="cover"` and `kind="end"` take: the header and the body as one group, centred vertically, left-aligned (the slide's `align` moves the group); its title (an `h1`) at 1.25x `--ar-title`, in the text colour; a `.bar` element draws a short bar in the accent; no footer (`layout-title-size`, `layout-bar-color`) | default, `#title` |
+| `section` | the look of a divider between the parts of a talk, which `kind="section"` takes (a slide that only wears it, `layout="section"` with no kind, is no section: no `Agenda` lists it): everything centred both ways (the slide's `align` moves it), on `--ar-accent-color` in `--ar-accent-foreground` (its own text: the title, its subtitle, the kicker in its header and the footer too; a `.muted` line straight on it that colour at 85 %); what is on it (a card, a badge, an [`Agenda`](#agenda), a table, a `Callout`, a kicker or a `.muted` line in a card) is drawn as on any slide, in the theme's palette and its muted colour; its title (an `h1`) at 1.4x `--ar-title`; no footer (`layout-bg-color`, `layout-fg-color`, `layout-title-size`) | default, `#title` |
 | `split` | the header across the top, then the body's two children side by side, its two sides, filling the rest; a side may start with an `h3` (after a badge or two, or a `.kicker`), its heading (`layout-columns="2fr 1fr"`, `layout-gap`, `layout-divider="2px solid …"`; default `1fr 1fr`, no divider) | default, `#title` |
 | `grid` | each child of the body a block (a leading `Icon`/`Img`/`img`/`svg` at one size, an `h3`, a `p`), in rows balanced by their count (1-3 in a row, 4: 2+2, 5: 3+2, 6: 3+3, 7: 4+3, 8: 4+4, 9: 3+3+3, 10: 5+5, 11: 4+4+3, 12: 4x3, 13 and more at `layout-max-columns`), the last one centred; the rows in the middle of the space under the title (the slide's `align` moves them); the more blocks, the smaller their pictures, padding, gap and text (from 9, 11, 12 and 16 blocks), so that up to 20 fit, each a title and a one-line description; a block's parts found at any depth in it. It places and sizes, and colours nothing: a block's parts are in the text's colours (`Icon.accent`, `p.muted` for others), and a box around one is a `Card` (`layout-columns`, `layout-rows`, `layout-max-columns`, `layout-gap`, `layout-align`, `layout-icon-size`, `layout-text-size`) | default, `#title` |
 | `image-left` / `image-right` | `#image` fills its side, full height and edge to edge (no padding); the other side is the text, padded like any slide: the header at the height of every other slide's title, then the body. The footer stays, over the picture. Widths: `layout-columns="3fr 2fr"` (`--ar-layout-image-left-columns` / `--ar-layout-image-right-columns`), left to right (default `1fr 1fr`) | default (the text side), `#title`, `#image` |
@@ -178,9 +178,9 @@ Text over a picture is any layout with a [`Background`](#background) under it.
 - In `#image`, an `Img` (and an `img` or a `video`) covers the zone (`fit="contain"` still
   wins); any other element fills it.
 - Content styles from `Slide.vue`'s CSS: the title (`.ar-title`), whatever its tag, is 0.6x
-  `--ar-title` in `--ar-accent` and its subtitle (`.ar-subtitle`) 0.45x in `--ar-muted`, unless
+  `--ar-title` in `--ar-accent-color` and its subtitle (`.ar-subtitle`) 0.45x in `--ar-muted-color`, unless
   the `--ar-title-*` / `--ar-subtitle-*` tokens or the layout say otherwise; in the body, `h1` is
-  `--ar-title`, `h2` 0.6x `--ar-title` in `--ar-accent`; `p` has a bottom margin of 0.6em; lists and tables: [Lists and tables](../guide/slides-and-layouts.md#lists-and-tables).
+  `--ar-title`, `h2` 0.6x `--ar-title` in `--ar-accent-color`; `p` has a bottom margin of 0.6em; lists and tables: [Lists and tables](../guide/slides-and-layouts.md#lists-and-tables).
 
 How the zones, lists and tables of a slide work, and how to write a layout: [Slides and layouts](../guide/slides-and-layouts.md).
 
@@ -271,7 +271,7 @@ is drawn: the words say what it is.
 | Class | Effect |
 |---|---|
 | `.rule` | a rule on the side `--ar-rule-side` names (`start`, `end`, `top`, `bottom`; the start by default), set by a theme, a slide or the element's `style`; a side class with it wins |
-| `.rule-start`, `.rule-end`, `.rule-top`, `.rule-bottom` | a rule along that side (start is the left, end the right; `--ar-rule-width`, `--ar-rule-look`: `band`, the default, `capsule` or `short`), in its surface's own token where it is set (`--ar-card-rule-color`, `--ar-callout-rule-color`, `--ar-table-rule-color`), else `--ar-rule-color` (a theme, a slide, a block around it, the element's `style`), else a `Card`'s tone (with none, `--ar-card-accent`), a `Callout`'s type colour or, on a table or an `.elevated` block, the accent |
+| `.rule-start`, `.rule-end`, `.rule-top`, `.rule-bottom` | a rule along that side (start is the left, end the right; `--ar-rule-width`, `--ar-rule-look`: `band`, the default, `capsule` or `short`), in its surface's own token where it is set (`--ar-card-rule-color`, `--ar-callout-rule-color`, `--ar-table-rule-color`), else `--ar-rule-color` (a theme, a slide, a block around it, the element's `style`), else a `Card`'s tone (with none, `--ar-card-accent-color`), a `Callout`'s type colour or, on a table or an `.elevated` block, the accent |
 
 **Spacing**, **size** and **colour**:
 
@@ -281,8 +281,8 @@ is drawn: the words say what it is.
 | `.grow` | fills the space left in its container, which lays out in a column or a row (the body, a side of `split`, a zone, a `.stack`, a `.row`) |
 | `.text-sm`, `.text-lg`, `.text-xl` | smaller, larger, much larger text: `--ar-text-small` (`.75em`), `--ar-text-large` (`1.25em`), `--ar-text-xlarge` (`1.6em`) |
 | `.scale-90`, `.scale-80`, `.scale-70` | everything in it at 90, 80, 70%: its text of the size it inherits, what is in em with it, and what the theme sizes in px (the headings from `--ar-title`, the gaps, an `Agenda`, a layout's own sizes, an `Icon` given a size): on a block (a side of `split`, a block of `grid`, a card), that block; on a `Slide`, nothing (its body at a percentage is `Slide(scale="80")`). With a `.text-*` on the same element, both: `p.text-sm.scale-80` is 80% of a small text. A size in px written by hand does not follow ([When it does not fit](../guide/composition.md#when-it-does-not-fit)) |
-| `.accent`, `.muted` | text (an `Icon` too) in `--ar-accent`, in `--ar-muted` |
-| `.highlight` | a modifier: a marker behind inline text, `--ar-highlight` (default the accent, light); on a table's row, cell or column header, the table's tint (below) |
+| `.accent`, `.muted` | text (an `Icon` too) in `--ar-accent-color`, in `--ar-muted-color` |
+| `.highlight` | a modifier: a marker behind inline text, `--ar-highlight-color` (default the accent, light); on a table's row, cell or column header, the table's tint (below) |
 | `.upper` | text in capitals |
 | `.visually-hidden` | its text unseen and taking no room, still read by a screen reader: the words of a picture shown alone (a table's mark: `td.yes: span.visually-hidden Yes`, an `Icon`). Not drawn, so not in the PDF's text either |
 
@@ -291,7 +291,7 @@ Timelines and processes are components: [`Timeline`](#timeline) and [`Process`](
 any more.
 
 **Tables**: a plain `table`, or a [`Table`](#table) (its header row in `thead`, a total in `tfoot`, its source in a
-`caption`) is set already: every other body row on a band (`--ar-table-stripe`), its corners
+`caption`) is set already: every other body row on a band (`--ar-table-stripe-tint`), its corners
 rounded (`--ar-table-radius`, the large radius step, never more than a line of its text), its
 caption plain text under it, and a column of figures right-aligned (logical `end`), its digits of
 one width (`tabular-nums`), its header and its total too: `Slide` finds one by its body cells,
@@ -314,7 +314,7 @@ On its rows, its columns and its cells, and two more on the `table`:
 | `.num` | on a cell: a figure, right-aligned, its digits of one width; on a column's header cell (`th.num` in the `thead`) or its `col`: that whole column, whatever its cells say (`120 ms`); on a table: every column but the first, the header too |
 | `.text` | on a cell: text, at the start, in a column of figures too (it is no figure when the column is looked at); on a column's header cell or its `col`: that column is text, though its cells look like figures (ports, codes, years as labels); on a table: no column is found to hold figures |
 | `.highlight` | on a row (`tr.highlight`) or a cell: a tint behind it, `--ar-table-highlight` (default the accent at 13 %); on a header cell of the `thead` (`thead th.highlight`): its whole column, its header (in the accent, `--ar-table-highlight-color`) and its total included; with `colspan`, every column under it |
-| `.yes`, `.no`, `.partial` | on a cell: a check mark (`--ar-table-yes`), a cross (`--ar-table-no`), a half-filled circle (`--ar-table-partial`), before its words (`td.yes Yes`); drawn, not text, so the words are what a screen reader and the PDF's text get (in a `.visually-hidden` for the mark alone) |
+| `.yes`, `.no`, `.partial` | on a cell: a check mark (`--ar-table-yes-color`), a cross (`--ar-table-no-color`), a half-filled circle (`--ar-table-partial-color`), before its words (`td.yes Yes`); drawn, not text, so the words are what a screen reader and the PDF's text get (in a `.visually-hidden` for the mark alone) |
 | `.accent`, `.muted` | on a row or a cell, its text, as anywhere |
 
 **Pros and cons**: on a list (a `ul`, an `ol` too), its browser's bullets replaced by a mark before
@@ -405,8 +405,8 @@ Slide(layout="split")
   colour, is the accent) and over an inline `style="color: …"` on it; children get them by inheritance, so a
   child's own colour still shows. So a `.scale-*` sets its element's size from the one it
   inherits, whatever a layout gave that element: put it on the block, not on text a layout sizes
-  (a block of `grid`'s `p` is a caption, `.75em`; `.scale-80` on it would be `.8em`). A theme restyles them through their tokens (`--ar-accent`,
-  `--ar-muted`, `--ar-text-small`/`-large`/`-xlarge`, `--ar-highlight`). Placement, alignment
+  (a block of `grid`'s `p` is a caption, `.75em`; `.scale-80` on it would be `.8em`). A theme restyles them through their tokens (`--ar-accent-color`,
+  `--ar-muted-color`, `--ar-text-small`/`-large`/`-xlarge`, `--ar-highlight-color`). Placement, alignment
   and spacing are not `!important`, so a layout keeps its own blocks and `v-step.collapse` still
   hides.
 - The names are short and common, and apply to any element inside a slide: a class of the same
@@ -578,7 +578,7 @@ it), as a block of `grid`, in a zone.
 
 | Prop | Type | Default | |
 |---|---|---|---|
-| `tone` | `neutral`, `accent`, `info`, `success`, `warning`, `danger` | none | what it means, one of the palette's six ([Palette](theme-tokens.md#palette)): the one that stands out (the recommended plan) in `accent`. An edge and its heading in the tone's colour (`--ar-<tone>-color`, the accent's `--ar-accent`), its first `Icon` and its rule too, and, soft, a fill of the tone's tint (`--ar-<tone>-tint`; `--ar-card-tint` for every tone); its text keeps its colour. None: a card of no tone, its `Icon` and its rule in `--ar-card-accent` |
+| `tone` | `neutral`, `accent`, `info`, `success`, `warning`, `danger` | none | what it means, one of the palette's six ([Palette](theme-tokens.md#palette)): the one that stands out (the recommended plan) in `accent`. An edge and its heading in the tone's colour (`--ar-<tone>-color`, the accent's `--ar-accent-color`), its first `Icon` and its rule too, and, soft, a fill of the tone's tint (`--ar-<tone>-tint`; `--ar-card-tint` for every tone); its text keeps its colour. None: a card of no tone, its `Icon` and its rule in `--ar-card-accent-color` |
 | `look` | `soft`, `outlined` | `soft` | soft: a faint fill of its text colour (`--ar-card-bg`), no edge unless it has a tone (`--ar-card-tone-border`); outlined: an edge (`--ar-card-border`, or its tone's), no fill |
 
 Its content is the default slot, a column: its first heading straight in it (after a `Badge` or an
@@ -643,8 +643,8 @@ quieter (a solid one, a pill of the muted colour), `.upper` sets it in capitals.
 
 | Prop | Type | Default | |
 |---|---|---|---|
-| `tone` | `neutral`, `accent`, `info`, `success`, `warning`, `danger` | `neutral` | what it means, one of the palette's six ([Palette](theme-tokens.md#palette)), its text's colour and its tint's: `--ar-<tone>-color` (the accent's `--ar-accent`; `neutral`'s, the muted text colour) |
-| `look` | `soft`, `solid`, `outlined` | `soft` | soft: its words in its tone, on its tone's tint (`--ar-<tone>-tint`; `--ar-badge-tint` for every tone); solid: on its tone, its words black or white, whichever reads better on it (`--ar-<tone>-on-color`), on a section as on any slide (only a browser without relative colour syntax falls back to the theme's background, the accent's `--ar-accent-fg`); outlined: an edge and its words in its tone, no fill |
+| `tone` | `neutral`, `accent`, `info`, `success`, `warning`, `danger` | `neutral` | what it means, one of the palette's six ([Palette](theme-tokens.md#palette)), its text's colour and its tint's: `--ar-<tone>-color` (the accent's `--ar-accent-color`; `neutral`'s, the muted text colour) |
+| `look` | `soft`, `solid`, `outlined` | `soft` | soft: its words in its tone, on its tone's tint (`--ar-<tone>-tint`; `--ar-badge-tint` for every tone); solid: on its tone, its words black or white, whichever reads better on it (`--ar-<tone>-foreground`), on a section as on any slide (only a browser without relative colour syntax falls back to the theme's background, the accent's `--ar-accent-foreground`); outlined: an edge and its words in its tone, no fill |
 | `dot` | Boolean | `false` | a status dot before its words, in its tone (on a solid one, in its words' colour) |
 | `pin` | Boolean, or `top-start`, `top`, `top-end`, `bottom-start`, `bottom`, `bottom-end` | `false` | on the edge of its surface (below): `pin` alone where the theme says (by default the middle of the top edge), a place where it says |
 
@@ -657,7 +657,7 @@ draws it neutral, soft, where the theme pins.
 `StatCard`, a `Callout`, a table, a block `.elevated`), wherever it is written in it: straight in a
 card, in a heading, in a `StatCard`'s caption (its default slot), in a `Callout`'s text, in a
 table's header cell. Out of the flow, it takes no room: what is in the surface stays where it is
-without it. Raised (`--ar-badge-pin-shadow`), opaque (its tint over `--ar-bg`), at the size it has
+without it. Raised (`--ar-badge-pin-shadow`), opaque (its tint over `--ar-bg-color`), at the size it has
 straight in its surface wherever it is written (no larger in a heading, no smaller in a caption).
 On an edge, half of it lies in the surface's padding, clear of its first and last line; at the
 start or the end, clear of the corners. A bare `pin` is where `--ar-badge-pin-x` (0 the surface's
@@ -796,8 +796,8 @@ Timeline(direction="horizontal" current="2")
 |---|---|
 | `done` | its dot filled (`--ar-timeline-color`), the line up to it in that colour |
 | `current` | its dot filled and ringed, its label in the timeline's colour; it also has `aria-current="step"` |
-| `upcoming` | its dot hollow, its text muted (`--ar-muted`) |
-| (none) | every dot filled, on a faint line (`--ar-timeline-line`) |
+| `upcoming` | its dot hollow, its text muted (`--ar-muted-color`) |
+| (none) | every dot filled, on a faint line (`--ar-timeline-line-color`) |
 
 - Its sizes are in `em` of its text: `.text-sm` or `.text-lg` on it make the whole of it smaller or
   larger, and `Slide(fit)` and the scales shrink it with the rest of the body. Its look is
@@ -972,12 +972,12 @@ reader, the delta comes right after the value, before the label, wherever it is 
 |---|---|---|
 | the figure | `ar-stat-value` | `--ar-stat-size`, in the figure's colour; its unit `ar-stat-unit`. Marked `data-ar-nowrap`: the layout lint says when it wraps |
 | the label | `ar-stat-label` | in the text colour (`--ar-stat-label-color`) |
-| the delta | `ar-stat-delta` | a [`Badge`](#badge), soft, of the tone its colour says (good `success`, bad `danger`, neutral `neutral`) in the Stat's own colours (`--ar-stat-good`, `-bad`, `-neutral`), at the label's size (times `--ar-stat-delta-size`), in a row of its own (`ar-stat-delta-row`); a mark before its words in it, `ar-stat-mark`, drawn in CSS: its trend's icon, a token (`--ar-stat-icon-up`, `-down`, `-flat`: a triangle up or down, a bar for flat, by default), in the delta's colour. One of `ar-stat-up`, `ar-stat-down`, `ar-stat-flat` (none without a trend), and one of `ar-stat-good`, `ar-stat-bad`, `ar-stat-neutral`, its colour |
-| the caption | `ar-stat-caption` | the default slot, small, in `--ar-muted` |
+| the delta | `ar-stat-delta` | a [`Badge`](#badge), soft, of the tone its colour says (good `success`, bad `danger`, neutral `neutral`) in the Stat's own colours (`--ar-stat-good-color`, `-bad`, `-neutral`), at the label's size (times `--ar-stat-delta-size`), in a row of its own (`ar-stat-delta-row`); a mark before its words in it, `ar-stat-mark`, drawn in CSS: its trend's icon, a token (`--ar-stat-icon-up`, `-down`, `-flat`: a triangle up or down, a bar for flat, by default), in the delta's colour. One of `ar-stat-up`, `ar-stat-down`, `ar-stat-flat` (none without a trend), and one of `ar-stat-good`, `ar-stat-bad`, `ar-stat-neutral`, its colour |
+| the caption | `ar-stat-caption` | the default slot, small, in `--ar-muted-color` |
 
 The colour says better or worse, not up or down: a trend the way `good` says is good
-(`--ar-stat-good`, `--ar-success-color`), the other way bad (`--ar-stat-bad`, `--ar-danger-color`);
-flat, no trend, or `good="none"`, neutral (`--ar-stat-neutral`, `--ar-neutral-color`: the muted
+(`--ar-stat-good-color`, `--ar-success-color`), the other way bad (`--ar-stat-bad-color`, `--ar-danger-color`);
+flat, no trend, or `good="none"`, neutral (`--ar-stat-neutral-color`, `--ar-neutral-color`: the muted
 colour). A latency that went
 down: `Stat(value="120" unit="ms" label="p95 latency" delta="−42 ms" good="down")`, in green.
 
@@ -1065,7 +1065,7 @@ Slide(style="--ar-stat-delta-place: top-end")
 - In its text the figure and its unit are one word (`120ms`), as in `value="120ms"`: a unit a
   listener should hear as a word (`users`, `days`) reads better in the label.
 - It is drawn the same on any slide: on a `section` whose background is the accent, its green or
-  red may not read; set `--ar-stat-good` and `--ar-stat-bad` for `.layout-section` there (the
+  red may not read; set `--ar-stat-good-color` and `--ar-stat-bad-color` for `.layout-section` there (the
   sign and the mark still say which way it went).
 - Its parts are `div`s, never a heading: a Stat never names its slide (start the slide with its
   `h2`), and a layout's rule for the paragraphs of its blocks (a block of `grid`'s `p`) does not
@@ -1191,7 +1191,7 @@ sentence, paragraphs, a list, a `Snippet`.
 |---|---|---|---|
 | `note` | something to know, beside the point | `lucide:info` | the info tone (`--ar-callout-note-color`, `--ar-info-color`) |
 | `tip` | a better way to do it | `lucide:lightbulb` | the success tone, a green (`--ar-callout-tip-color`, `--ar-success-color`) |
-| `important` | the one thing to remember: the takeaway, a decision | `lucide:key-round` | the accent (`--ar-callout-important-color`, `--ar-accent`) |
+| `important` | the one thing to remember: the takeaway, a decision | `lucide:key-round` | the accent (`--ar-callout-important-color`, `--ar-accent-color`) |
 | `warning` | a risk, a pitfall | `lucide:alert-triangle` | the warning tone, an amber (`--ar-callout-warning-color`, `--ar-warning-color`) |
 | `caution` | what breaks, or cannot be undone | `lucide:alert-octagon` | the danger tone, a red (`--ar-callout-caution-color`, `--ar-danger-color`) |
 
@@ -1364,7 +1364,7 @@ Deck
 
 | Addon | Props | What it draws |
 |---|---|---|
-| `ProgressBar` | `position`: `"bottom"` (default) or `"top"` | a full-width bar, `--ar-progress-height` tall (8 px), filled with `--ar-accent` by `progress` |
-| `SlideNumber` | none | `n / total`, bottom right, 24 px, `--ar-muted`; on the line of the footer band, outside its content (with a footer, `{{ number }} / {{ total }}` in `#footer` puts the number inside it) |
+| `ProgressBar` | `position`: `"bottom"` (default) or `"top"` | a full-width bar, `--ar-progress-height` tall (8 px), filled with `--ar-accent-color` by `progress` |
+| `SlideNumber` | none | `n / total`, bottom right, 24 px, `--ar-muted-color`; on the line of the footer band, outside its content (with a footer, `{{ number }} / {{ total }}` in `#footer` puts the number inside it) |
 
 Writing one of your own: [Extending](../guide/extending.md#writing-an-addon).

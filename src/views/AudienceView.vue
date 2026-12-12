@@ -61,11 +61,11 @@ const cursorHidden = computed(() => !cursor.visible.value)
 .ar-toast {
   position: absolute; left: 50%; bottom: 128px; z-index: 101; transform: translateX(-50%);
   display: flex; align-items: baseline; gap: 14px; max-width: calc(100% - 32px); box-sizing: border-box;
-  padding: 12px 16px; border: 1px solid var(--ar-controls-border); border-radius: calc(var(--ar-controls-radius) * 1.5);
-  background: var(--ar-toast-bg); box-shadow: var(--ar-toast-shadow);
-  color: var(--ar-controls-fg); font: calc(var(--ar-ui-text) * .9375)/1.35 var(--ar-ui-font);
+  padding: 12px 16px; border: 1px solid var(--ar-controls-border-color); border-radius: calc(var(--ar-controls-radius) * 1.5);
+  background: var(--ar-toast-bg-color); box-shadow: var(--ar-toast-shadow);
+  color: var(--ar-controls-fg-color); font: calc(var(--ar-ui-text) * .9375)/1.35 var(--ar-ui-font);
 }
-.ar-toast a { color: var(--ar-toast-link); font-weight: 600; white-space: nowrap; }
+.ar-toast a { color: var(--ar-toast-link-color); font-weight: 600; white-space: nowrap; }
 .ar-toast-enter-active, .ar-toast-leave-active { transition: opacity var(--ar-ui-duration), translate var(--ar-ui-duration); }
 .ar-toast-enter-from, .ar-toast-leave-to { opacity: 0; translate: 0 6px; }
 

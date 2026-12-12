@@ -117,18 +117,18 @@ const picture = computed(() => ({
   position: absolute; top: 0; left: 0; width: 100%; height: 100%;
   display: block; object-fit: contain;
 }
-/* missing file: a dashed box (colour from --ar-placeholder, default the text colour; its corners the
+/* missing file: a dashed box (colour from --ar-placeholder-color, default the text colour; its corners the
    middle radius step) with its name */
 .ar-img-missing {
   display: flex; align-items: center; justify-content: center;
-  border: 3px dashed color-mix(in srgb, var(--ar-placeholder) 40%, transparent);
+  border: 3px dashed color-mix(in srgb, var(--ar-placeholder-color) 40%, transparent);
   border-radius: var(--_ar-radius-md);
-  background: color-mix(in srgb, var(--ar-placeholder) 5%, transparent);
+  background: color-mix(in srgb, var(--ar-placeholder-color) 5%, transparent);
 }
 .ar-img-name {
   padding: 8px 12px;
   font: calc(var(--ar-text-base) * .5) / 1.2 var(--ar-font-mono);
-  color: color-mix(in srgb, var(--ar-placeholder) 85%, transparent);
+  color: color-mix(in srgb, var(--ar-placeholder-color) 85%, transparent);
   text-align: center; text-transform: none; font-weight: normal;
   overflow-wrap: anywhere;
 }

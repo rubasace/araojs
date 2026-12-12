@@ -182,8 +182,8 @@ takes props, not classes: `align`, `footer`, `fit`, `scale`
   block's text is muted), and over an inline `style="color: …"` on the same element. They reach
   the children only by inheritance, so a child's own colour still shows (`Agenda.muted`: each
   item keeps its state's colour, set on the item). A theme changes them through their tokens
-  (`--ar-accent`, `--ar-muted`,
-  `--ar-text-small`/`-large`/`-xlarge`, `--ar-highlight`), not by overriding the classes.
+  (`--ar-accent-color`, `--ar-muted-color`,
+  `--ar-text-small`/`-large`/`-xlarge`, `--ar-highlight-color`), not by overriding the classes.
 - The names are short and common, and apply to any element inside a slide: a class of the same
   name from somewhere else (`.row` or `.stack` of Bootstrap or daisyUI, Tailwind's `text-*`,
   Pygments' `.highlight` around code pasted as HTML) gets their style there too. An accepted
@@ -312,7 +312,7 @@ StatCard(value="98.6%" label="Uptime")
   fill, their soft fills translucent, a tint of what is under them. On a section whose background is the accent,
   an accent card or badge does not stand out from it, and a neutral badge, in the theme's grey,
   may not read: that is the deck's call, another tone (a status one, a `Card` with no tone) or
-  a `layout-bg` of the slide's own.
+  a `layout-bg-color` of the slide's own.
 - `--ar-elevation: none` (a theme, the project's `:root`, a slide, a block around the cards, a
   card itself) lays them flat: no shadow (a pinned badge keeps its own, `--ar-badge-pin-shadow`). Write it on the row or the
   column the cards are in (`.cols-3(style="--ar-elevation: none")`), or on one card
@@ -471,7 +471,7 @@ Compare(marker="→")
 | To | Write |
 |---|---|
 | no line between them | `Compare(:divider="false")` |
-| another line | `--ar-compare-divider: 2px dashed var(--ar-accent)` in its `style` |
+| another line | `--ar-compare-divider: 2px dashed var(--ar-accent-color)` in its `style` |
 | uneven widths | `--ar-compare-columns: 2fr 1fr` |
 | more room between them | `--ar-compare-gap: 3em` (a length, not a percentage) |
 | the marker in other colours | `--ar-compare-marker-bg-color`, `--ar-compare-marker-fg-color` |
@@ -697,7 +697,7 @@ Slide
 - **Where.** In the body, a side of `split` (the list itself can be the side: its layout is its
   own, and split's divider still goes beside it), a block of `.cols`, a card, a zone, a
   `section` slide, drawn there as on any slide: on a section whose background is the accent, set
-  their colours for `.layout-section` (or give the slide a `layout-bg`). They are not raised: a
+  their colours for `.layout-section` (or give the slide a `layout-bg-color`). They are not raised: a
   sequence is a line or a band on the slide, not a surface; put it in a card to raise it.
 - **Sizes and look.** Every size is in `em` of the list's text: `.text-sm` or `.text-lg` on the
   list make the whole of it smaller or larger, and `Slide(fit)` and the scales shrink it with the

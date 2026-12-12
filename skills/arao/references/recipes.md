@@ -334,7 +334,7 @@ play one after the other); `v-step-from="n"` on the list pins its start at step 
 The current item gets `aria-current="step"`; the other states are drawn: say them in the words when
 they matter. `.text-sm` on the list makes all of it smaller; it is drawn the same on a section (its
 accent there is the section's background: set `--ar-timeline-color` / `--ar-process-color` for
-`.layout-section`, or give the slide a `layout-bg` of its own). More: [components.md](components.md#timeline-and-process).
+`.layout-section`, or give the slide a `layout-bg-color` of its own). More: [components.md](components.md#timeline-and-process).
 
 ## Options to choose between, pros and cons (Compare)
 ```pug
@@ -490,7 +490,7 @@ Slide
     .veil
   h2 A softened background
 ```
-with `.veil { background: color-mix(in srgb, var(--ar-bg) 70%, transparent); }`. A video works the
+with `.veil { background: color-mix(in srgb, var(--ar-bg-color) 70%, transparent); }`. A video works the
 same: `Background` → `video(src="/loop.mp4" autoplay muted loop)`.
 
 ## Plain colour or gradient (CSS on the slide, no component)
@@ -500,7 +500,7 @@ Slide(style="background: linear-gradient(135deg, #1d2b4a, #0f1115); --ar-slide-b
 ```
 `--ar-slide-bg-image: none` drops the theme's own background picture, if any, which is drawn over
 the slide's colour. For a colour used more than once, a class: `Slide.dark` with
-`.dark { background: var(--ar-fg); color: var(--ar-bg); }`.
+`.dark { background: var(--ar-fg-color); color: var(--ar-bg-color); }`.
 
 ## Speaker notes
 ```pug
@@ -619,7 +619,7 @@ Slide
 - Rows revealed one by one: `tr(v-for="(r, i) in rows" v-step="i + 1")`.
 - Too many rows: `table.compact`, then `Slide(fit)`; past that, two slides.
 - A line between rows instead of the bands: `--ar-table-border` (a CSS border) and
-  `--ar-table-stripe: none`, on the table or the deck.
+  `--ar-table-stripe-tint: none`, on the table or the deck.
 
 ## A layout of your own (one CSS file, nothing to import)
 `src/layouts/epigraph.css` styles `Slide(layout="epigraph")`: the plugin loads every file there, after
@@ -660,11 +660,11 @@ numbers, `fr` tracks, strings, durations are fine. Vite warns about each literal
  * @param size    the epigraph's size (default .45 x `--ar-title`)
  */
 :where(.layout-epigraph) {
-  --_ar-epigraph-size: var(--ar-layout-epigraph-size, calc(var(--ar-title) * .45));
+  --_ar-layout-epigraph-size: var(--ar-layout-epigraph-size, calc(var(--ar-title) * .45));
 }
 .layout-epigraph > .ar-body > blockquote {
   align-self: flex-end; max-width: 60%; margin: 0;
-  font-size: var(--_ar-epigraph-size); font-style: italic;
+  font-size: var(--_ar-layout-epigraph-size); font-style: italic;
 }
 .layout-epigraph > .ar-body > blockquote + p { align-self: flex-end; margin: .4em 0 1.2em; }
 .layout-epigraph > .ar-footer { display: none; }      /* the deck's footer hidden */
@@ -683,4 +683,4 @@ layout's attribute): it is generated (don't edit it), and committed like any sou
 What a slide renders, to style: `.ar-header` (its opening heading), `.ar-body` (the rest),
 `.ar-zone-<name>` for each `template(#<name>)`, `.ar-footer`. Defaults that are other tokens go
 in the `:where(.layout-<name>)` block, never at `:root` (there `var()` resolves once, and a
-theme's `--ar-accent` would never reach it).
+theme's `--ar-accent-color` would never reach it).

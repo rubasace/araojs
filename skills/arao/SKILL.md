@@ -70,7 +70,7 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
   starts a section, and a `Slide(layout="section")` with no kind is only the look.
   `Slide`'s own props are `kind`, `layout`, `align` (where its content sits), `footer`, `fit` and
   `scale`; the layout's tokens (`--ar-layout-<name>-<thing>`) are attributes of its slides, prefixed
-  `layout-` (`layout-columns`, `layout-bar`); its zones are the named templates it places; the
+  `layout-` (`layout-columns`, `layout-bar-color`); its zones are the named templates it places; the
   rest is classes, tokens and `Background`. Each file starts with a doc block saying all that,
   the HTML it reads (its semantic form, and the plain one it tolerates), which `npx arao layouts`
   prints: read it before using a layout.
@@ -110,7 +110,7 @@ Do:
   parameters, attributes named `layout-` and its token's `<thing>`:
   `Slide(layout="image-right" layout-columns="3fr 2fr")`,
   `Slide(layout="split" layout-columns="2fr 1fr")`, `Slide(layout="grid" layout-columns="4")`,
-  `Slide(kind="cover" layout-bar="gold")` (each layout's: `npx arao layouts`). Another layout's
+  `Slide(kind="cover" layout-bar-color="gold")` (each layout's: `npx arao layouts`). Another layout's
   attribute does nothing (and fails `vue-tsc` with `strictTemplates`).
 - Arrange inside a block with the utility classes, on an element of yours (a layout lays out its
   own blocks): `.row` for an icon or a picture beside its text (`.grow` on the text), `.cols` /
@@ -214,8 +214,8 @@ Don't:
 - Don't start a section with `Slide(layout="section")` alone: that is only its look. A slide
   that starts a section is `Slide(kind="section")`, or no `Agenda` lists it (`check-deck.mjs`
   hints it).
-- Don't hard-code colours or fonts in a deck: use tokens (`color: var(--ar-accent)`,
-  `color-mix(in srgb, var(--ar-fg) 8%, var(--ar-bg))`). A venue's look is a new theme.
+- Don't hard-code colours or fonts in a deck: use tokens (`color: var(--ar-accent-color)`,
+  `color-mix(in srgb, var(--ar-fg-color) 8%, var(--ar-bg-color))`). A venue's look is a new theme.
 - Don't use `vw`, `vh`, `%` font sizes or media queries inside slides: the canvas keeps its size.
 - Don't put a Snippet highlight at step 1 (`{ "4": 1 }`): step 1 always shows the code plain; and
   don't expect highlights to accumulate: each step shows only its own rules.

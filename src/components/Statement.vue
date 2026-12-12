@@ -33,8 +33,8 @@ defineProps({
 /* Its look, in any slide. Its tokens (tokens.css), each with its default, set by a theme, the
    project's :root, a slide or the Statement in its style:
      --ar-statement-size         its value's size (1.5x --ar-title)
-     --ar-statement-value-color  its colour (--ar-accent)
-     --ar-statement-text-color   what explains it (--ar-muted), at the text's size
+     --ar-statement-value-color  its colour (--ar-accent-color)
+     --ar-statement-text-color   what explains it (--ar-muted-color), at the text's size
    (0,2,0) under .ar-slide: a theme's or a deck's rule as specific, loaded after this file, wins. */
 .ar-slide .ar-statement-value {
   font-family: var(--ar-font-heading, inherit);

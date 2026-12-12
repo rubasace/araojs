@@ -67,9 +67,9 @@ provide(COMPARE, {
      --ar-compare-align              an option's content across: center (the default) or start;
                                      one option's own in its style
      --ar-compare-divider            the line, a CSS border (.05em, the text colour at 22 %)
-     --ar-compare-marker-bg-color    the marker's disc (--ar-accent)
-     --ar-compare-marker-fg-color    its sign (--ar-accent-fg)
-     --ar-compare-marker-ring-color  the ring that parts it from the line (--ar-bg)
+     --ar-compare-marker-bg-color    the marker's disc (--ar-accent-color)
+     --ar-compare-marker-fg-color    its sign (--ar-accent-foreground)
+     --ar-compare-marker-ring-color  the ring that parts it from the line (--ar-bg-color)
    A grid, a column per option (grid-auto-flow: column, unless --ar-compare-columns gives the
    tracks), in one row as tall as the tallest. Its gap is worked out on it (registered: em there
    is its text), so the options, whose text may be smaller, place the marker and the line in it

@@ -10,7 +10,7 @@ A component written for one talk goes in `src/decks/<talk>/`; one that several d
 `<script setup>` (`import Card from '../slides/Card.vue'`). Number its steps from 1 and let the
 deck place it with `v-step-from` ([Steps](steps.md#reusable-steps-v-step-from)).
 
-Style it through tokens (`color: var(--ar-accent)`), in canvas px, so it follows the theme and
+Style it through tokens (`color: var(--ar-accent-color)`), in canvas px, so it follows the theme and
 the canvas like the rest of the slide.
 
 ## Reading the deck: useDeck
@@ -72,7 +72,7 @@ onBeforeUnmount(() => clearInterval(timer))
 <style>
 .slide-clock {
   position: absolute; top: 28px; right: 40px; z-index: 10;
-  font-size: 24px; color: var(--ar-muted); pointer-events: none;
+  font-size: 24px; color: var(--ar-muted-color); pointer-events: none;
 }
 </style>
 ```

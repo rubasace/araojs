@@ -243,11 +243,11 @@ const vars = computed(() => {
 <style>
 .ar-snippet {
   /* code window palette: tokens (defaults in tokens.css: a light editor, like a real Mac window) */
-  --sn-bg: var(--ar-code-bg);
-  --sn-bar: var(--ar-code-bar);
-  --sn-fg: var(--ar-code-fg);
-  --sn-muted: var(--ar-code-muted);
-  --sn-hl: var(--_ar-code-hl);
+  --sn-bg: var(--ar-code-bg-color);
+  --sn-bar: var(--ar-code-bar-color);
+  --sn-fg: var(--ar-code-fg-color);
+  --sn-muted: var(--ar-code-muted-color);
+  --sn-hl: var(--_ar-code-hl-color);
   --sn-radius: var(--_ar-code-radius);
   --sn-size-std: var(--sn-size, var(--ar-code-size));
   /* window box: fixed shape, as large as fits (cq units resolve against this element: they are
@@ -275,13 +275,13 @@ const vars = computed(() => {
   display: grid; grid-template-columns: minmax(108px, 1fr) auto minmax(108px, 1fr); column-gap: 24px; align-items: center;
   background: var(--sn-bar);
   font: 400 var(--ar-code-title-size)/1 var(--ar-font-sans);
-  color: var(--ar-code-title);
+  color: var(--ar-code-title-color);
 }
 .ar-snippet-lights { display: flex; gap: 18px; }
 .ar-snippet-lights i { width: 24px; height: 24px; border-radius: 50%; }
-.ar-snippet-lights .r { background: var(--ar-code-light-1); }
-.ar-snippet-lights .y { background: var(--ar-code-light-2); }
-.ar-snippet-lights .g { background: var(--ar-code-light-3); }
+.ar-snippet-lights .r { background: var(--ar-code-light-1-color); }
+.ar-snippet-lights .y { background: var(--ar-code-light-2-color); }
+.ar-snippet-lights .g { background: var(--ar-code-light-3-color); }
 .ar-snippet-name { grid-column: 2; white-space: nowrap; }
 .ar-snippet-body { flex: 1; min-height: 0; padding: 36px 48px 40px 28px; overflow: hidden; }
 /* in the columns or rows of the utility classes (.cols, .cols-*, .rows), or in a zone (they clip
@@ -320,7 +320,7 @@ const vars = computed(() => {
 
 /* steps */
 .ar-snippet-line.dim { opacity: .28; }
-/* the highlight's background: --ar-code-hl-bg, else the highlight colour at 14 % (a line) or 22 % (a
+/* the highlight's background: --ar-code-hl-tint, else the highlight colour at 14 % (a line) or 22 % (a
    word): tokens.css */
 .ar-snippet-line.hl .ar-snippet-tx { background: var(--_ar-code-hl-line); }
 /* a run of highlighted lines reads as one block */

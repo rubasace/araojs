@@ -18,13 +18,13 @@ const deck = useDeck()
 .ar-progress {
   position: absolute; left: 0; right: 0; z-index: 10;
   height: var(--ar-progress-height);
-  background: color-mix(in srgb, var(--ar-fg) 12%, transparent);
+  background: color-mix(in srgb, var(--ar-fg-color) 12%, transparent);
   pointer-events: none;
 }
 .ar-progress.top { top: 0; }
 .ar-progress.bottom { bottom: 0; }
 .ar-progress-fill {
-  height: 100%; background: var(--ar-accent);
+  height: 100%; background: var(--ar-accent-color);
   transition: width var(--ar-progress-duration) ease;
 }
 </style>

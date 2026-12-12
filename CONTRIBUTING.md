@@ -132,7 +132,7 @@ theme from outside `src/themes`, declared in its own `<style>`. Then it:
    `?theme=` wear the project's first, `?theme=` wears each built-in theme (a background of its
    own), the
    defaults reach the presenter view (outside every theme), and a `:root` rule of the project's
-   wins over a default in `base` (its swatch shows it, and `--ar-controls-accent` reaches the
+   wins over a default in `base` (its swatch shows it, and `--ar-controls-accent-color` reaches the
    docked controls) while a theme wins over that rule; the fifth deck wears its theme from outside
    `src/themes` with no warning;
 5. checks `Background` with steps on the playground's slide "A background", under the dev server:

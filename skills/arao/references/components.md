@@ -88,7 +88,7 @@ Where each is described in full (read those, not the library's source):
   are translucent, and its muted colour is the theme's. A section recolours only its own text (its
   title, the kicker in its header, a `.muted` line straight on it): an accent badge or card on a
   section whose background is the accent does not stand out, nor does a neutral badge in the
-  theme's grey read, so pick another tone there, or give the slide a `layout-bg` of its own.
+  theme's grey read, so pick another tone there, or give the slide a `layout-bg-color` of its own.
 - **They shrink with the slide.** Their sizes are in `em`: `Slide(fit)`, `Slide(scale="80")`,
   `.scale-*` and `.text-sm` on them or around them size them whole.
 

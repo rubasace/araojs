@@ -50,7 +50,7 @@ slide (the thanks, the questions, where to find the talk). A slide with no kind 
   is a slide that looks like a section and is none: no Agenda lists it (the skill's `check-deck`
   script says so, and suggests `kind="section"`).
 - The layout's parameters are those of the layout it is drawn with, its own or its kind's:
-  `Slide(kind="cover" layout-bar="gold")` sets the cover's bar.
+  `Slide(kind="cover" layout-bar-color="gold")` sets the cover's bar.
 - The slide's section carries it as `data-ar-kind`, for a theme or the deck's CSS
   (`[data-ar-kind="end"] h2`), and `useDeck().slides` gives each slide's `kind`, `null` for none
   ([Composables](../reference/composables.md#usedeck)). A kind it does not take warns in
@@ -228,7 +228,7 @@ Slide(layout="image-right" layout-columns="3fr 2fr")   //- text 3/5, picture 2/5
   …
 Slide(layout="split" layout-columns="2fr 1fr" layout-gap="96px")
   …
-Slide(kind="cover" layout-bar="gold" layout-title-size="160px")
+Slide(kind="cover" layout-bar-color="gold" layout-title-size="160px")
   …
 ```
 
@@ -241,12 +241,12 @@ Slide(kind="cover" layout-bar="gold" layout-title-size="160px")
   `footer`, `fit`, `scale`) and from HTML's and Vue's attributes: a layout may name a token
   anything (`align` on a grid is `layout-align`).
 - The attributes are those of the layout the slide is drawn with, its own or its kind's
-  (`Slide(kind="section" layout-bg="#0b3d2e")`): `layout-columns` on a `cover` is no parameter of it,
+  (`Slide(kind="section" layout-bg-color="#0b3d2e")`): `layout-columns` on a `cover` is no parameter of it,
   and goes on the slide's element as a plain HTML attribute, doing nothing; so does a parameter
   written without its prefix (`columns="2fr 1fr"`). In a type-checked template both are errors
   ([Layouts in the editor](#layouts-in-the-editor)).
 - Written in kebab-case or in camelCase (`layout-footer-bg`, `layoutFooterBg`), and bound like
-  any attribute: `:layout-bar="accent"` follows `accent`. In every view of the deck: the
+  any attribute: `:layout-bar-color="accent"` follows `accent`. In every view of the deck: the
   audience's, the presenter's, the list of decks' covers, the export.
 - The token in `style` works too (`style="--ar-layout-image-right-columns: 3fr 2fr"`); given both
   ways, the attribute wins.
@@ -465,8 +465,8 @@ The slide is already in its parts (`.ar-header`, `.ar-body`, an `.ar-zone-<name>
 template, `.ar-footer`); the layout's CSS arranges them, under `.layout-<name>`. Its tokens follow
 the library's convention, `--ar-layout-<name>-<thing>`, each with its default, so that a theme
 can change them; its colours and sizes are the theme's tokens, never literals
-([Its values](#its-values)). A default that is another token (`--ar-accent`, `--ar-title`) must be resolved on
-the slide, not at `:root` (`var()` is resolved where it is declared: a theme's `--ar-accent` would
+([Its values](#its-values)). A default that is another token (`--ar-accent-color`, `--ar-title`) must be resolved on
+the slide, not at `:root` (`var()` is resolved where it is declared: a theme's `--ar-accent-color` would
 never reach it), so the file resolves each public token into a private one in a
 `:where(.layout-<name>)` block, and its rules read the private ones. A layout that moves the
 slide's padding onto its zones (as `image-*` do) keeps them clear of the footer the same way:
@@ -486,21 +486,21 @@ The file starts with its doc block, which says what the layout is for and how to
  *   h2 Why we test
  *   blockquote Testing shows the presence of bugs, never their absence.
  *   p Edsger W. Dijkstra
- * @param size    the epigraph's size (default .45 x `--ar-title`)
- * @param mark    the rule's colour (default `--ar-accent`)
+ * @param size        the epigraph's size (default .45 x `--ar-title`)
+ * @param mark-color  the rule's colour (default `--ar-accent-color`)
  */
 :where(.layout-epigraph) {
-  --_ar-epigraph-size: var(--ar-layout-epigraph-size, calc(var(--ar-title) * .45));
-  --_ar-epigraph-mark: var(--ar-layout-epigraph-mark, var(--ar-accent));
+  --_ar-layout-epigraph-size: var(--ar-layout-epigraph-size, calc(var(--ar-title) * .45));
+  --_ar-layout-epigraph-mark-color: var(--ar-layout-epigraph-mark-color, var(--ar-accent-color));
 }
 .layout-epigraph > .ar-body > blockquote {             /* on the right, a rule beside it */
   align-self: flex-end; max-width: 60%; margin: 0; padding-left: .8em;
-  border-left: .14em solid var(--_ar-epigraph-mark);
-  font-size: var(--_ar-epigraph-size); font-style: italic; line-height: 1.3;
+  border-left: .14em solid var(--_ar-layout-epigraph-mark-color);
+  font-size: var(--_ar-layout-epigraph-size); font-style: italic; line-height: 1.3;
 }
 .layout-epigraph > .ar-body > blockquote + p {          /* its source, under it */
   align-self: flex-end; max-width: 60%; margin: .4em 0 1.2em;
-  font-size: var(--ar-text-small); color: var(--ar-muted);
+  font-size: var(--ar-text-small); color: var(--ar-muted-color);
 }
 .layout-epigraph > .ar-footer { display: none; }      /* the deck's footer hidden */
 ```
@@ -516,7 +516,7 @@ Slide(layout="epigraph")
 Its tokens are its slides' attributes ([Layout parameters](#layout-parameters)): the Vite plugin
 finds them in the file, every `--ar-layout-epigraph-<thing>` it declares or reads (not in a comment
 or a string; the private `--_ar-…` aside), each as an attribute `layout-<thing>`, so `epigraph.css`
-gives `Slide(layout="epigraph" layout-size="64px" layout-mark="gold")`, typed for the editor
+gives `Slide(layout="epigraph" layout-size="64px" layout-mark-color="gold")`, typed for the editor
 ([Layouts in the editor](#layouts-in-the-editor)). Name a token's last part in lower-case
 kebab-case (letters, digits and `-`, a letter first): any such name is an attribute, `title` too
 (`layout-title`). A name written otherwise
@@ -604,7 +604,7 @@ of any rule.
 
 - A colour is a token, `var(--ar-…)` (or one of the project's own, which its theme declares), or
   `currentColor`, `transparent`, `inherit`, and `color-mix()` over them
-  (`color-mix(in srgb, var(--ar-fg) 15%, transparent)`), or a colour function of tokens' channels
+  (`color-mix(in srgb, var(--ar-fg-color) 15%, transparent)`), or a colour function of tokens' channels
   (`rgb(var(--brand-rgb) / .5)`, `hsl(var(--hue) 50% 50%)`). Never `#fff`, `rgb(0 0 0)`, `hsl()` of
   numbers or a named colour (`white`): not inside a gradient, not as a `var()`'s fallback. A colour
   the theme has no token for is a new theme token, not a literal. A mask counts too, though it
@@ -623,7 +623,7 @@ of any rule.
 ```css
 .layout-epigraph > .ar-body > blockquote {
   border-left: 6px solid #2a7de1;                                /* two literals: warned */
-  border-left: .14em solid var(--_ar-epigraph-mark);             /* a length in em, a token */
+  border-left: .14em solid var(--_ar-layout-epigraph-mark-color);             /* a length in em, a token */
 }
 ```
 
@@ -644,7 +644,7 @@ layouts are held to the same rule: their build stops on one.
 project the editor (Volar) completes the names in `layout`, and, once one is given, that layout's
 parameters among the slide's attributes (`layout-columns` on `layout="image-right"`, not on
 `layout="cover"`) and its zones among its named templates; with a `kind` and no `layout`, its
-kind's layout's (`Slide(kind="section")` takes `layout-bg`). Hovering shows each one's doc block:
+kind's layout's (`Slide(kind="section")` takes `layout-bg-color`). Hovering shows each one's doc block:
 
 | Hover on | Shows |
 |---|---|
@@ -662,8 +662,8 @@ Slide(layout="covr")                           error TS2820: Type '"covr"' is no
                                                'keyof LibraryLayouts | undefined'. Did you mean '"cover"'?
 Slide(layout="cover" layout-columns="2fr 1fr") error TS2353: Object literal may only specify known
                                                properties, and 'layoutColumns' does not exist in type
-                                               '{ layout?: "cover" | undefined; layoutBar?: string | undefined; … }'
-Slide(layout="cover" :layout-bar="1")          error TS2322: Type 'number' is not assignable to type 'string'.
+                                               '{ layout?: "cover" | undefined; layoutBarColor?: string | undefined; … }'
+Slide(layout="cover" :layout-bar-color="1")          error TS2322: Type 'number' is not assignable to type 'string'.
 Slide(layout="split")                          error TS2339: Property 'image' does not exist on type
   template(#image) …                           '{ default?: SlideSlot | undefined; title?: … } & {}'
 ```
@@ -682,8 +682,8 @@ declare module 'araojs' {
     'epigraph': {
       /** A slide that opens on an epigraph: a short quotation set apart, its source under it. … @example … */
       layout?: 'epigraph'
-      /** … `--ar-layout-epigraph-mark` */
-      layoutMark?: string
+      /** … `--ar-layout-epigraph-mark-color` */
+      layoutMarkColor?: string
       /** … `--ar-layout-epigraph-size` */
       layoutSize?: string
     }
@@ -827,7 +827,7 @@ Deck
 
 A table with no class:
 
-- is as wide as its block, every other body row on a band (`--ar-table-stripe`: the text colour
+- is as wide as its block, every other body row on a band (`--ar-table-stripe-tint`: the text colour
   at 5 %), its cells padded `--ar-table-pad` and centred top to bottom (the token set on a row or a
   cell pads that one);
 - has its corners rounded (`--ar-table-radius`: the large [radius step](themes.md#corners), never
@@ -838,7 +838,7 @@ A table with no class:
 - its header, each `th` of its `thead`, is a label: small (`--ar-table-head-size`), in capitals
   (`--ar-table-head-case`), spaced (`--ar-table-head-tracking`), bold (`--ar-table-head-weight`),
   muted (`--ar-table-head-color`), each by default a [label token](../reference/theme-tokens.md#labels),
-  on `--ar-table-head-bg`, over a strong rule (`--ar-table-head-rule`: 2px of the header's colour);
+  on `--ar-table-head-bg-color`, over a strong rule (`--ar-table-head-rule`: 2px of the header's colour);
 - a `th` in a body row is that row's header: in the text colour, bold, as written;
 - a `tfoot` (a total, a summary) is bold, under the same strong rule;
 - a `caption` is a line under it, small and muted: its source, a footnote. It is plain text, off
@@ -855,7 +855,7 @@ Two classes on the `table`, alone or together:
 | `elevated` | raised with `--ar-elevation`, inside another surface too: a shadow under it, its bands and its corners as they are ([Utility classes](../reference/components.md#utility-classes), Elevation) |
 
 A line between body rows is a token, `--ar-table-border` (none by default): set it, and
-`--ar-table-stripe: none` to drop the bands, for a ruled table instead. A rule (`rule-start`,
+`--ar-table-stripe-tint: none` to drop the bands, for a ruled table instead. A rule (`rule-start`,
 `rule-top`…: [Utility classes](../reference/components.md#utility-classes), Rules) draws a bar
 along a side of it, along its rows, its caption outside it.
 
@@ -871,7 +871,7 @@ The marks, on a row, a cell, or the table:
 | `text` | the table | no column of figures is looked for (`num` on a column still makes one) |
 | `highlight` | a row, a cell | a tint behind it (`--ar-table-highlight`: the accent, light) |
 | `highlight` | a header cell of the `thead` (`thead th.highlight`) | its whole column highlighted, its header (in the accent) and its total included; over several columns (`colspan`), every column under it |
-| `yes`, `no`, `partial` | a cell | a check mark (`--ar-table-yes`, the success tone), a cross (`--ar-table-no`, the danger tone), a half-filled circle (`--ar-table-partial`, the warning tone), before the cell's words (`td.yes Yes`, `td.partial 30 days`) |
+| `yes`, `no`, `partial` | a cell | a check mark (`--ar-table-yes-color`, the success tone), a cross (`--ar-table-no-color`, the danger tone), a half-filled circle (`--ar-table-partial-color`, the warning tone), before the cell's words (`td.yes Yes`, `td.partial 30 days`) |
 | `accent`, `muted` | a row, a cell | its text in the accent, muted ([Utility classes](../reference/components.md#utility-classes)) |
 
 <!-- example:matrix -->
@@ -1003,7 +1003,7 @@ So an agenda on the opening slides lists the talk with no part marked, and the s
 written again after each section slide (or on every section slide) shows the talk's progress
 there; in the presenter view and the export too. It is drawn the same on a section slide: on one
 whose background is the accent, set its colours for `.layout-section` in the theme
-([Agenda tokens](../reference/theme-tokens.md#agenda)), or give the section a `layout-bg` of its
+([Agenda tokens](../reference/theme-tokens.md#agenda)), or give the section a `layout-bg-color` of its
 own.
 
 <!-- example:agenda -->
@@ -1069,7 +1069,7 @@ theme). One agenda with no state is `:highlight="false"`; give the three states 
 and the effect is gone from every agenda the tokens reach:
 
 ```pug
-Slide(style="--ar-agenda-done-color: currentColor; --ar-agenda-done-number-color: var(--ar-accent); --ar-agenda-current-color: currentColor; --ar-agenda-current-weight: 400")
+Slide(style="--ar-agenda-done-color: currentColor; --ar-agenda-done-number-color: var(--ar-accent-color); --ar-agenda-current-color: currentColor; --ar-agenda-current-weight: 400")
   h2 Agenda
   Agenda
 ```

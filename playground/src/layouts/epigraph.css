@@ -9,8 +9,8 @@
  *   blockquote Testing shows the presence of bugs, never their absence.
  *   p Edsger W. Dijkstra
  *   p So we test what matters most first.
- * @param size    the epigraph's size (default .45 x `--ar-title`)
- * @param mark    the rule's colour (default `--ar-accent`)
+ * @param size        the epigraph's size (default .45 x `--ar-title`)
+ * @param mark-color  the rule's colour (default `--ar-accent-color`)
  */
 
 /* A project layout, as any slides project would write one: a CSS file of src/layouts named as the
@@ -22,18 +22,18 @@
    and each an attribute of its slides (Slide(layout="epigraph" layout-size="48px")), typed in
    src/arao-layouts.d.ts. */
 :where(.layout-epigraph) {
-  --_ar-epigraph-size: var(--ar-layout-epigraph-size, calc(var(--ar-title) * .45));
-  --_ar-epigraph-mark: var(--ar-layout-epigraph-mark, var(--ar-accent));
+  --_ar-layout-epigraph-size: var(--ar-layout-epigraph-size, calc(var(--ar-title) * .45));
+  --_ar-layout-epigraph-mark-color: var(--ar-layout-epigraph-mark-color, var(--ar-accent-color));
 }
 .layout-epigraph > .ar-body > blockquote {
   align-self: flex-end; max-width: 60%; box-sizing: border-box;
   margin: 0; padding-left: .8em;
-  border-left: .14em solid var(--_ar-epigraph-mark);
-  font-size: var(--_ar-epigraph-size); font-style: italic; line-height: 1.3;
+  border-left: .14em solid var(--_ar-layout-epigraph-mark-color);
+  font-size: var(--_ar-layout-epigraph-size); font-style: italic; line-height: 1.3;
 }
 .layout-epigraph > .ar-body > blockquote + p {
   align-self: flex-end; max-width: 60%; margin: .4em 0 1.2em;
-  font-size: var(--ar-text-small); color: var(--ar-muted);
+  font-size: var(--ar-text-small); color: var(--ar-muted-color);
 }
 /* the deck's footer hidden; the slide's footer prop shows it */
 .layout-epigraph > .ar-footer { display: none; }

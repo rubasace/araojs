@@ -10,7 +10,7 @@ html, body, #app { margin: 0; height: 100%; }
   touch-action: pinch-zoom;
   -webkit-tap-highlight-color: transparent;
   position: fixed; inset: 0; overflow: hidden;
-  background: var(--ar-letterbox);
+  background: var(--ar-letterbox-color);
 }
 
 /* steps (v-step, v-step-from: directives/step.ts) */

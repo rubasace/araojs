@@ -131,20 +131,20 @@
     <!-- its kind: cover, section or end, which gives it a layout when it names none, its
          parameters with it; a layout named changes only the look, and its parameters are that
          layout's -->
-    <Slide kind="cover" layout-bar="gold" layout-title-size="120px" />
-    <Slide kind="end" layout-bar="gold" />
+    <Slide kind="cover" layout-bar-color="gold" layout-title-size="120px" />
+    <Slide kind="end" layout-bar-color="gold" />
     <Slide kind="section" layout-tone="navy" />
     <Slide kind="section" layout="split" layout-columns="2fr 1fr" />
     <!-- @vue-expect-error kind is cover, section or end -->
     <Slide kind="hero" />
-    <!-- @vue-expect-error the project's section replaces the library's, parameters too: no layout-bg -->
-    <Slide kind="section" layout-bg="navy" />
+    <!-- @vue-expect-error the project's section replaces the library's, parameters too: no layout-bg-color -->
+    <Slide kind="section" layout-bg-color="navy" />
     <!-- @vue-expect-error a slide that names split takes split's parameters, not its kind's layout's -->
-    <Slide kind="cover" layout="split" layout-bar="gold" />
+    <Slide kind="cover" layout="split" layout-bar-color="gold" />
     <!-- a layout's parameters are attributes prefixed layout-, written in kebab-case or camelCase:
          the library's (generated from its CSS), and the project's (src/arao-layouts.d.ts) -->
     <Slide layout="image-right" layout-columns="2fr 1fr" layout-footer-bg="black" align="center" />
-    <Slide layout="cover" layout-title-size="120px" layout-bar="gold" />
+    <Slide layout="cover" layout-title-size="120px" layout-bar-color="gold" />
     <Slide layout="cover" layoutTitleSize="120px" />
     <Slide layout="callout" layout-size="80px" layout-mark-color="red" layout-align="start" layout-weight=".5" />
     <Slide layout="grid" layout-columns="4" layout-max-columns="3" layout-icon-size="64px" layout-align="start" layout-text-size="1em" />
@@ -162,10 +162,10 @@
     <Slide layout-columns="2fr 1fr" />
     <!-- @vue-expect-error the full layout takes none -->
     <Slide layout="full" layout-columns="2fr 1fr" />
-    <!-- @vue-expect-error the project's section replaces the library's, parameters too: no layout-bg -->
-    <Slide layout="section" layout-bg="navy" />
+    <!-- @vue-expect-error the project's section replaces the library's, parameters too: no layout-bg-color -->
+    <Slide layout="section" layout-bg-color="navy" />
     <!-- @vue-expect-error a parameter's value is a string -->
-    <Slide layout="cover" :layout-bar="1" />
+    <Slide layout="cover" :layout-bar-color="1" />
     <!-- @vue-expect-error the project's callout aligns start or center -->
     <Slide layout="callout" layout-align="end" />
     <!-- @vue-expect-error the project's callout's weight is a number from 0 to 1, or none -->

@@ -51,5 +51,5 @@ const pillars = [
 </script>
 
 <style scoped>
-.done { color: var(--ar-accent); }
+.done { color: var(--ar-accent-color); }
 </style>

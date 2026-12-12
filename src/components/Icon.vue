@@ -8,7 +8,7 @@
      once the project installs @iconify-json/<prefix>. The Vite plugin reads the project's source
      for the names it uses and builds only those in: no network when presenting, vectors in the PDF
      (vite/icons.js). A name built at runtime goes in arao({ icons: ['lucide:x'] }).
-     Colour: currentColor, so the text colour (style it like text: color: var(--ar-accent)).
+     Colour: currentColor, so the text colour (style it like text: color: var(--ar-accent-color)).
      Size: 1em tall by default, so it follows the font size (a class with font-size resizes it);
      size="64" is px, which Slide(fit) and the scales shrink as they shrink the rest of what they
      are on (styles/utilities.css). Width follows the icon's shape (square for lucide and
@@ -87,7 +87,7 @@ const body = computed(() => uniqueIds(icon.value?.body ?? ''))
 /* missing icon: an empty dashed box of the same size, so nothing around it moves */
 .ar-icon-missing {
   box-sizing: border-box;
-  border: max(1px, .06em) dashed color-mix(in srgb, var(--ar-placeholder) 45%, transparent);
+  border: max(1px, .06em) dashed color-mix(in srgb, var(--ar-placeholder-color) 45%, transparent);
   border-radius: .15em;
 }
 </style>
