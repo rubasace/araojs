@@ -1,4 +1,4 @@
-import { computed, inject, nextTick, provide, readonly, ref, shallowReactive, type ComputedRef, type InjectionKey, type Ref, type WritableComputedRef } from 'vue'
+import { computed, inject, nextTick, provide, readonly, ref, shallowReactive, type ComputedRef, type InjectionKey, type Ref, type ShallowRef, type WritableComputedRef } from 'vue'
 
 export type Role = 'audience' | 'presenter' | 'preview' | 'export' | 'thumbnail'
 /**
@@ -8,7 +8,9 @@ export type Role = 'audience' | 'presenter' | 'preview' | 'export' | 'thumbnail'
 export type SlideKind = 'cover' | 'section' | 'end'
 // what a slide registers with its stage (state/slide.ts); el, a ref to its <section>; layout, the
 // name of the layout it is drawn with; kind, its kind (null: none); title, its title as its
-// section last showed it (titleIn, below)
+// section last showed it (titleIn, below); layer, a ref to its background layer (null while it
+// draws none: in a thumbnail, every slide but the cover); backgrounds, how many Backgrounds of its
+// own it holds (one with none draws the deck's: Background.vue)
 export interface StageSlide {
   id: string
   steps: ComputedRef<number>
@@ -16,6 +18,8 @@ export interface StageSlide {
   layout: ComputedRef<string>
   kind: ComputedRef<SlideKind | null>
   title: Readonly<Ref<string>>
+  layer: Readonly<ShallowRef<HTMLElement | null>>
+  backgrounds: Readonly<Ref<number>>
 }
 // a slide of the deck, as useDeck().slides lists it: its place (0-based), its title, its layout
 // (the one it is drawn with: its own, else its kind's) and its kind (null: none). What a slide is
@@ -112,7 +116,7 @@ export function createStage({ follow, onMove, role = 'audience' }: StageOptions 
     last: follow ? noop : move(last),
   }
 
-  // slide = { id, steps, el, layout, kind, title }; el is a ref to its <section>
+  // slide = { id, steps, el, layout, kind, title, layer, backgrounds }; el is a ref to its <section>
   function register(slide: StageSlide) {
     change()
     list.push(slide)

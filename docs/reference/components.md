@@ -42,7 +42,9 @@ view and export mode. One per deck file (`src/decks/<Name>.vue`).
 
 Slots:
 - default: the slides and the addons, in any order. Slide order is the order in the template
-  (document order), even for slides mounted later by `v-if` or moved by a keyed `v-for`.
+  (document order), even for slides mounted later by `v-if` or moved by a keyed `v-for`. A
+  [`Background`](#background) written here, outside every slide, is the deck's: drawn on every
+  slide that has none of its own.
 - `#footer`: the deck's footer, drawn at the bottom of every slide whose layout shows it (all but
   `cover`, `section` and `full`; a slide's `footer` prop decides on one slide:
   [Zones](../guide/slides-and-layouts.md#zones-header-body-footer)). Slot props: `{ number, total }`, the slide's number
@@ -189,25 +191,63 @@ How the zones, lists and tables of a slide work, and how to write a layout: [Sli
 A slide's background: anywhere inside a `Slide`, it draws behind all of the slide's content,
 edge to edge, instead of the theme's default background, and never catches the pointer. Its
 content, without `src`, is the background instead (a video, an `svg`, a gradient `div`): each
-element of it covers the slide, stacked in order.
+element of it covers the slide, stacked in order. A tint can go over it, to help the text stand out.
+Written in the `Deck`, outside every slide, it is the deck's ([below](#the-deck-s-background)).
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `src` | String | — | a URL (it starts with a scheme or `/`: `https://…`, `/from-public.jpg`, served under Vite's `base`), else a file of the images folder (`city.jpg`, `team/ana.png`); a missing file shows its name in a dashed box and warns |
-| `opacity` | Number or String | `1` | `0`..`1`, of all of it, over the slide's colour |
-| `blur` | Number or String | `0` | px (`4` or `"4px"`), of all of it |
+| `opacity` | Number or String | `1` | `0`..`1`, of the picture or the content (not the tint), over the slide's colour |
+| `blur` | Number or String | `0` | px (`4` or `"4px"`), of the picture or the content (not the tint) |
 | `position` | String | `center` | CSS `object-position` of its pictures and videos, e.g. `"center 30%"` |
 | `fit` | String | `cover` | `cover` or `contain`, for its pictures and videos |
+| `tint` | String or Boolean | none | a colour over the picture: any CSS colour (`"#000"`, `"rgb(0 0 0)"`, `"var(--ar-accent)"`), `bg` (the theme's slide background, `--ar-bg`), or alone (`Background(tint)`) the theme's tint colour, `--ar-background-tint-color` (the slide background unless a theme sets it). Without it, no tint |
+| `tint-opacity` | Number or String | `.5` | `0`..`1`, how strong (`--ar-background-tint-opacity`) |
+| `tint-from` | String | `none` | `none`: flat, over the whole slide. Else the side or corner where it is strongest, fading away from it: `top`, `bottom`, `start`, `end`, `top-start`, `top-end`, `bottom-start`, `bottom-end` (`start` and `end` follow the writing direction where it is written: in a `dir="rtl"` element, `start` is the right) |
+| `tint-reach` | Number or String | `85%` | how far the gradient goes from its side, a percentage of the slide: `60` or `"60%"` (`--ar-background-tint-reach`) |
+| `tint-soft` | Number or String | `.6` | `0`..`1`, how soon the gradient fades: `0` holds the full tint up to its reach, `1` fades from the edge on (`--ar-background-tint-soft`) |
 
 - Slot: default, the background when there is no `src`.
+- The tint is drawn above the picture (or the content), never blurred, at its own opacity: the
+  Background's `opacity` and `blur` are the picture's alone. The gradient, from its side, holds
+  the full tint up to `reach × (1 − soft)`, is at half of it halfway from there to `reach`, and
+  is gone at `reach`. Nothing recolours the text: `tint="bg"` is the colour the theme's text is
+  made for, and `tint-opacity` decides how much it stands out (check it on the slide); a colour
+  of your own may need the slide's text colour set too.
 - `v-step` works on it (`Background(v-step="2")`), around it and inside it.
-- A class or a style on it goes on what it draws (scoped styles of the deck included). Several stack in the order they are drawn.
-  Headings in it are not the slide's title. Outside a `Slide` it warns and draws nothing.
+- A class or a style on it goes on what it draws (scoped styles of the deck included). Several stack in the order they are written, followed when a keyed `v-for` moves them.
+  Headings in it are not the slide's title. Outside a `Deck` it warns and draws nothing.
+- In development, a `tint-from` it does not know warns once (the tint is flat), and so does a
+  `tint` that is no colour, a `tint-opacity`, `tint-reach` or `tint-soft` out of range (each
+  is the theme's), and a `tint-*` without `tint` (no tint is drawn).
 
 ```pug
 Slide
   Background(src="city.jpg" opacity="0.25" position="center 30%")
   h2 Built for the city
+
+Slide
+  Background(src="city.jpg" tint="bg" tint-opacity=".8" tint-from="start")
+  h2 Text on the side the tint covers
+```
+
+### The deck's background
+
+A `Background` written in the `Deck`, outside every `Slide`, is drawn on every slide that has
+no `Background` of its own, as if it were written in each of them: in the audience and presenter
+views, the deck's cover in the list of decks, and the export. A slide with one of its own shows
+its own instead, and none of the deck's; an empty `Background` gives a slide no background at all
+(neither the deck's nor the theme's). Several stack in the order they are written; `v-step` means
+nothing on them (it warns, as anywhere outside a slide).
+
+```pug
+Deck
+  Background(src="venue.jpg" tint="bg" tint-opacity=".85" tint-from="start")
+  Slide
+    h1 Every slide shows the venue
+  Slide
+    Background(src="team.jpg")
+    h2 But this one, which has its own
 ```
 
 How backgrounds work, and a colour or a gradient on one slide: [Images and backgrounds](../guide/images-and-backgrounds.md#backgrounds).

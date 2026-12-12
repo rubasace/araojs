@@ -65,6 +65,10 @@ A theme is a `[data-theme="<name>"] { --ar-…: …; }` block in a CSS file of `
   `align` wins over `--ar-title-align` on that slide.
 - Where the body sits on every slide: `--ar-body-align` (`start`, the default: right under the
   title; `center`; `end`). A slide's `align` wins over it.
+- A `Background`'s tint: `--ar-background-tint-color` (what a bare `Background(tint)` draws; the
+  slide background, `--ar-bg`, by default), `--ar-background-tint-opacity` (`.5`),
+  `--ar-background-tint-reach` (`85%`) and `--ar-background-tint-soft` (`.6`). Its props win
+  over them on that one `Background`.
 - Each layout has tokens of its own, `--ar-layout-<name>-<thing>`, each described by
   `npx arao layouts` (its parameters): `--ar-layout-cover-title-size`,
   `--ar-layout-section-bg`, `--ar-layout-image-right-columns`,
