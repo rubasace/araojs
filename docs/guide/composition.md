@@ -156,7 +156,7 @@ Deck
 | Pros and cons | `pros`, `cons` (on a `ul`: a check, a cross before each item; a heading or an `aria-label` says which) |
 | Elevation | `elevated` on any block (a card, a `StatCard`, a `Callout` and a table are raised without it): a surface, a shadow under it, its look as it is, no edge and no corners added (`--ar-elevation: none` lays flat what is there) |
 | Highlight | `highlight`: in text, a marker behind the words; on a table's row or cell, a tint behind it; on a header cell of its `thead`, its whole column |
-| Kicker | `kicker` (a line above a title, a short rule before its words by default), and on it its looks, `kicker-line`, `kicker-pill`, `kicker-plain` ([below](#a-kicker-above-the-title)) |
+| Kicker | `kicker` (a line above a title, a short rule before its words by default), and on it its looks, `kicker-line`, `kicker-plain` ([below](#a-kicker-above-the-title)) |
 | Rules | `rule` (its side from `--ar-rule-side`, the start by default), `rule-start`, `rule-end`, `rule-top`, `rule-bottom`: a bar along one side of a surface (a card, a `StatCard`, a `Callout`, a table, an `elevated` block) |
 
 The last four are the modifiers, visual extras written on a surface or on any element; a surface
@@ -741,15 +741,15 @@ Deck
     p.kicker Part 2 · Architecture
     h2 Say where the talk is
     div
-      p.kicker.kicker-pill Step 1
+      p.kicker.kicker-plain: Badge(tone="accent") Step 1
       h3 Ingest
       p Every event lands in one queue
     div
-      p.kicker.kicker-pill Step 2
+      p.kicker.kicker-plain: Badge(tone="accent") Step 2
       h3 Enrich
       p Each event gets its customer
     div
-      p.kicker.kicker-pill Step 3
+      p.kicker.kicker-plain: Badge(tone="accent") Step 3
       h3 Serve
       p One API answers them all
 </template>
@@ -757,28 +757,27 @@ Deck
 
 <!-- /example -->
 
-![The kicker example: one in the header, above the title, a line before its words, and one on a pill above each block's heading](../assets/shots/kicker.png)
+![The kicker example: one in the header, above the title, a line before its words, and one above each block's heading, a badge in a plain kicker](../assets/shots/kicker.png)
 
 | Class | Look |
 |---|---|
 | `kicker` | a label: small, bold, spaced out, in capitals and in the accent; in the header of a `section`, in the slide's text colour, as the title (in a card on one, in the accent). A short rule before its words, in its text's colour, unless the theme (`--ar-kicker-look`) or a class says another look |
 | `kicker-line` | on a kicker: the line look, a short rule before its words, whatever the theme says |
-| `kicker-pill` | on a kicker: its words on a soft pill of its colour, as wide as its words (in the middle of a centred header, of a `Slide(align="center")`'s body or of a `.center` block) |
-| `kicker-plain` | on a kicker: its words alone, no line and no pill |
+| `kicker-plain` | on a kicker: its words alone, no line |
 
-- A badge in a kicker (`p.kicker.kicker-plain: Badge(tone="success") Shipped`, a pill of another
-  tone) is drawn at the kicker's size, not a size smaller as in other text, in its own tone and
+- A badge in a kicker (`p.kicker.kicker-plain: Badge(tone="success") Shipped`: a pill above a
+  title is a badge in a plain kicker) is drawn at the kicker's size, not a size smaller as in other text, in its own tone and
   style.
 - Its size is in `em`, of the text around it (`.72em`: the slide's text in the header), so it
   shrinks with the body under `Slide(fit)` and the scales, and stays whole in the header.
 - In the header, its words are aligned as the title's: where the slide's `align` puts them, else
   where a theme's `--ar-title-align` puts the titles, else as the slide's text.
 - Its look is `!important`, as the other marks', but weighs less than them: `p.kicker.muted`,
-  `.accent` and `.text-*` on it win, and its line follows its text's colour, its pill too
+  `.accent` and `.text-*` on it win, and its line follows its text's colour
   (`p.kicker.muted` is muted, rule and all). A theme changes it through its tokens
   (`--ar-kicker-*`: [Theme tokens](../reference/theme-tokens.md#kicker); its size, case, tracking
   and weight from `--ar-label-*`, which a table's header and a `CompareOption`'s `h4` read too): muted
-  instead of the accent, its own case, another look for every kicker (`--ar-kicker-look: pill`).
+  instead of the accent, its own case, the other look for every kicker (`--ar-kicker-look: plain`).
 - It is one line: one that wraps gets a layout warning, as a badge does
   ([When it fits, but wraps or misaligns](#when-it-fits-but-wraps-or-misaligns)).
 - Its contrast: it is the accent on the page (in a `section`'s header, the section's text colour
@@ -787,7 +786,7 @@ Deck
   the scales, a smaller text around it) it needs 4.5:1: where the theme's accent is lighter than
   that, use `.muted` or a darker `--ar-kicker-color`.
 - Write its words in their normal case: the capitals are its style's, and a screen reader reads
-  the words. The line and the pill are drawn and say nothing; a badge's words are text.
+  the words. The line is drawn and says nothing; a badge's words are text.
 - In a `.stack` or a `.row`, their gap stands instead of the kicker's own.
 
 ## When it does not fit

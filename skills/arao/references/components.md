@@ -43,9 +43,9 @@ Where each is described in full (read those, not the library's source):
   a table. A few things, each said in its own words: cards. One number each, the slide's point:
   `Stat`s. A number per cell across two dimensions is a table, however few.
 - **Badge or kicker.** A badge labels a thing (in a heading, in text, in a cell, on a card); a
-  kicker labels the slide, in its header, above the title. A kicker on a pill is
-  `p.kicker.kicker-pill`; a badge in a kicker (`p.kicker.kicker-plain: Badge(tone="success")
-  Shipped`) is drawn at its size.
+  kicker labels the slide, in its header, above the title. A pill above the title is
+  a badge in a plain kicker (`p.kicker.kicker-plain: Badge(tone="success") Shipped`), drawn at
+  the kicker's size.
 - **Compare or split.** Options to choose between, or a before and an after: `Compare` (it lines
   them up, with a marker between). Two sides that are not alternatives (text and code, a picture
   and its points): `split`.
@@ -237,8 +237,8 @@ picture (an `Img`'s props) as big as the room under the title allows, whole, its
 `p.kicker Part 2 · Architecture` right before the slide's `h1`/`h2`: in the header, above the
 title, which still names the slide. Small tracked capitals in the accent (in a section's
 header, the slide's text colour), a short rule before
-them. `.kicker-pill`: the words on a soft pill of its colour; `.kicker-plain`: the words alone; a
-theme sets the default (`--ar-kicker-look: line | pill | plain`). One line, its words in normal case (the capitals are its
+them. `.kicker-plain`: the words alone (a pill: a `Badge` in it); a theme sets the default
+(`--ar-kicker-look: line | plain`). One line, its words in normal case (the capitals are its
 style). One kicker, and nothing else before the title (else it all becomes body:
 `template(#title)` for a richer header). Above an `h3` (a side, a card, a `CompareOption`) it looks
 the same and the `h3` stays the heading.

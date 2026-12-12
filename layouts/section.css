@@ -65,8 +65,8 @@
    follows it). On the header alone: a kicker further in (a card's, a side's) is in the accent, as
    on any slide */
 :where(.layout-section > .ar-header) { --ar-kicker-color: currentColor; }
-/* the kicker in its header centred, as its title: a kicker as wide as its words (a pill:
-   styles/modifiers/kicker.css) in the middle, not at the header's start (on a slide aligned
+/* the kicker in its header centred, as its title: a kicker as wide as its words
+   (styles/modifiers/kicker.css) in the middle, not at the header's start (on a slide aligned
    across, where its align says: kicker.css) */
 .layout-section:not([data-ar-align-x]) > .ar-header > .kicker { margin-inline: auto; }
 

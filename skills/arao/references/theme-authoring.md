@@ -56,7 +56,7 @@ start from one, copy it into `src/themes/` under another name.
    `--ar-timeline-color`, each state's `--ar-process-done-color`, `--ar-timeline-upcoming-opacity`…),
    rules (`--ar-rule-look`, `--ar-rule-side`, `--ar-rule-color`, one colour for every
    surface), kicker
-   (`--ar-kicker-color`, `-case`, `-tracking`, `-weight`, `--ar-kicker-look`: `line`, `pill`,
+   (`--ar-kicker-color`, `-case`, `-tracking`, `-weight`, `--ar-kicker-look`: `line`,
    `plain`), `Compare`'s marker (`--ar-compare-marker-bg-color`, `-fg-color`), `Quote` and
    `Statement` (`--ar-quote-mark-color`, `--ar-statement-value-color`).
 9. Sections: `--ar-layout-section-bg-color` / `-fg`, a gradient with

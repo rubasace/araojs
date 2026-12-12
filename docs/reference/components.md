@@ -367,12 +367,11 @@ layout warning, as a badge does.
 
 | Class | Effect |
 |---|---|
-| `.kicker` | a short line above a title: a label ([Labels](theme-tokens.md#labels)), small (`--ar-kicker-size`, `.72em`), bold, spaced out, in capitals and in the accent; in the header of a `section`, the slide's text colour (in a card on one, the accent). A short rule before its words unless the theme (`--ar-kicker-look: line`, `pill`, `plain`) or a class says another look. Any element but a heading: `p.kicker` |
+| `.kicker` | a short line above a title: a label ([Labels](theme-tokens.md#labels)), small (`--ar-kicker-size`, `.72em`), bold, spaced out, in capitals and in the accent; in the header of a `section`, the slide's text colour (in a card on one, the accent). A short rule before its words unless the theme (`--ar-kicker-look: line`, `plain`) or a class says the other look. Any element but a heading: `p.kicker` |
 | `.kicker-line` | on a kicker: a short rule before its words, in its text's colour (`--ar-kicker-line-width`, `--ar-kicker-line-color`), whatever `--ar-kicker-look` says |
-| `.kicker-pill` | on a kicker: its words on a soft pill of its colour (`--ar-kicker-pill-tint`, `--ar-kicker-pill-pad`, `--ar-kicker-pill-radius`), as wide as its words |
-| `.kicker-plain` | on a kicker: its words alone, no line and no pill |
+| `.kicker-plain` | on a kicker: its words alone, no line |
 
-A badge in a kicker is drawn at the kicker's size: `p.kicker.kicker-plain: Badge(tone="success") Shipped`, a pill of another tone.
+A badge in a kicker is drawn at the kicker's size: `p.kicker.kicker-plain: Badge(tone="success") Shipped`; a pill above a title is a badge in a plain kicker.
 
 A `Slide` itself takes no class: where its content sits, its footer, its fit and its scale are its
 props (`align`, `footer`, `fit`, `scale`: [Slide](#slide)).

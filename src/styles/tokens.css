@@ -148,18 +148,14 @@
   /* the kicker, a line above the title (.kicker: modifiers/kicker.css; in the header: Slide.vue) */
   --ar-kicker-gap: .5em;             /* under it, above the title (em: its own size) */
   --ar-kicker-look: line;            /* the look of a kicker that names none: line (a short rule
-                                        before its words), pill (its words on a soft pill) or plain
-                                        (its words alone); read on its parent: set by a theme, the
-                                        project's :root, a slide or a block around it (on one
-                                        kicker, its class: kicker-line, kicker-pill, kicker-plain) */
+                                        before its words) or plain (its words alone); read on its
+                                        parent: set by a theme, the project's :root, a slide or a
+                                        block around it (on one kicker, its class: kicker-line,
+                                        kicker-plain) */
   --ar-kicker-line-width: 1.6em;     /* the line's rule: its length (em: the kicker's size) */
   --ar-kicker-line-color: currentColor; /* the line's rule: its text's colour */
-  --ar-kicker-pill-pad: .4em .7em;   /* the pill's padding around its words, from the top of their
-                                        short letters (in capitals, of their capitals) to their
-                                        baseline, as a badge's (em: of its text) */
   /* --ar-kicker-size, --ar-kicker-case, --ar-kicker-tracking, --ar-kicker-weight: below (the
-     label's); --ar-kicker-color: below (the accent); --ar-kicker-pill-tint,
-     --ar-kicker-pill-radius: below */
+     label's); --ar-kicker-color: below (the accent) */
   --ar-footer-height: 88px;
   --ar-footer-size: 24px;
   --ar-footer-align: space-between;
@@ -557,15 +553,12 @@
   --_ar-subtitle-color: var(--ar-subtitle-color, var(--ar-muted-color));
   /* the kicker (modifiers/kicker.css): a label, its size, case, tracking and weight the label's,
      its colour the accent (in the header of a section, the slide's text colour, as the title's:
-     its layout); its pill (the pill look) its colour's tint, its colour at
-     12 % (as the palette's tints), and round, the pill step */
+     its layout) */
   --_ar-kicker-size: var(--ar-kicker-size, var(--ar-label-size));
   --_ar-kicker-case: var(--ar-kicker-case, var(--ar-label-case));
   --_ar-kicker-tracking: var(--ar-kicker-tracking, var(--ar-label-tracking));
   --_ar-kicker-weight: var(--ar-kicker-weight, var(--ar-label-weight));
   --_ar-kicker-color: var(--ar-kicker-color, var(--ar-accent-color));
-  --_ar-kicker-pill-tint: var(--ar-kicker-pill-tint, color-mix(in srgb, currentColor 12%, transparent));
-  --_ar-kicker-pill-radius: var(--ar-kicker-pill-radius, var(--ar-radius-pill));
   /* a highlight's colour (modifiers/highlight.css): the accent; in text, at 25 %, in a table at
      13 % (a highlight-<tone> class on one, its tone) */
   --_ar-highlight-color: var(--ar-highlight-color, var(--ar-accent-color));

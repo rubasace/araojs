@@ -375,9 +375,9 @@ Slide
 - Its look: a short rule before words that are a label (small, bold, spaced out, in
   capitals: [Labels](../reference/theme-tokens.md#labels)), in the accent; in the header of a
   `section`, in the slide's text colour, as the title (in a card on one, in the accent).
-  `.kicker-pill` puts its words on a soft pill of its colour instead (as wide as its
-  words, in the middle of a centred header), `.kicker-plain` leaves them alone; a theme picks the
-  look of every kicker that names none (`--ar-kicker-look: line | pill | plain`). Its tokens
+  `.kicker-plain` leaves its words alone; a theme picks the look of every kicker that names
+  none (`--ar-kicker-look: line | plain`). A pill above a title is a `Badge` in a plain kicker
+  (`p.kicker.kicker-plain: Badge(tone="accent") Part 2`). Its tokens
   (`--ar-kicker-*`: [Theme tokens](../reference/theme-tokens.md#kicker)) make it muted or keep its
   case, and a mark on it wins (`p.kicker.muted`). The class and its looks:
   [Composition](composition.md#a-kicker-above-the-title).

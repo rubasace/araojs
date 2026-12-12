@@ -92,12 +92,12 @@ Slide
     li …
 
 Slide(kind="section")
-  p.kicker.kicker-pill Part 2            //- on a pill, centred as the title
+  p.kicker.kicker-plain: Badge(tone="accent") Part 2   //- a pill: a badge in a plain kicker
   h1 Architecture
 ```
 One `p.kicker`, right before the heading, on one line; words in normal case (the capitals are
-its style). A short rule before its words; `.kicker-pill` puts them on a soft pill of its colour,
-`.kicker-plain` leaves them alone; a theme sets the default (`--ar-kicker-look`). On a section it
+its style). A short rule before its words; `.kicker-plain` leaves them alone (a
+pill: a `Badge` in a plain kicker); a theme sets the default (`--ar-kicker-look`). On a section it
 takes the slide's text colour. Muted or in its own case: the theme's
 `--ar-kicker-*` tokens, or `p.kicker.muted` on one. A badge in it
 (`p.kicker.kicker-plain: Badge(tone="success") Shipped`) is drawn at the kicker's size. Above a

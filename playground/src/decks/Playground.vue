@@ -33,9 +33,9 @@ Deck
     Agenda
 
   //- a kicker right before the title is the header's (styles/modifiers/kicker.css): the title still
-  //- names the slide. Its look, a line by default, here a pill
+  //- names the slide. Its look, a line by default, here plain, a pill: a Badge in it
   Slide(kind="section")
-    p.kicker.kicker-pill Part 1
+    p.kicker.kicker-plain: Badge(tone="neutral") Part 1
     h1 Layouts
 
   Slide(align="center")
@@ -102,7 +102,7 @@ Deck
     Agenda
 
   //- a kicker: the line right before the title, in the header with it, above the title (a line
-  //- before its words, the default; kicker-pill and kicker-plain the other looks)
+  //- before its words, the default; kicker-plain the other look)
   Slide
     p.kicker Part 2 · Building blocks
     h2 A kicker above the title

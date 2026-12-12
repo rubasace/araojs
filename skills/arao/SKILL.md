@@ -134,8 +134,8 @@ Do:
 - Start every slide with its heading (`h2`): the first heading names the slide in the jump
   menu, presenter view and notes pages, and there is no other way to name it. A kicker (a short
   line above the title: a part, a category, a step) is a `p.kicker` right before it, in the
-  header with it, the title still naming the slide (a short rule before its words; `.kicker-pill`
-  puts them on a soft pill, `.kicker-plain` leaves them alone); one line, words in normal case,
+  header with it, the title still naming the slide (a short rule before its words; `.kicker-plain`
+  leaves them alone; a pill above the title is a `Badge` in a plain kicker); one line, words in normal case,
   the capitals are its style. Anything else before
   the heading (a plain `p`, two kickers) makes it all body: use `template(#title)` for a richer
   header.

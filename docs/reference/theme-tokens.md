@@ -227,10 +227,9 @@ tr(style="--ar-table-pad-y: .2em")
 
 ## Kicker
 
-The `.kicker` line above a title, and its looks: `line`, the default, `pill` and `plain`
+The `.kicker` line above a title, and its looks: `line`, the default, and `plain`
 ([Kicker](../guide/slides-and-layouts.md#kicker)). Its line follows its text's colour
-(`currentColor`), and its pill is a tint of it, so a mark on it (`p.kicker.muted`, `.accent`)
-recolours them too. Its size,
+(`currentColor`), so a mark on it (`p.kicker.muted`, `.accent`) recolours it too. Its size,
 case, tracking and weight are a label's ([Labels](#labels)) unless set here; its colour is the
 accent. In the header of a `section`, whose background is the accent, the section sets its
 colour to its text colour (`currentColor`), as its title's: it is part of its header. It sets
@@ -238,7 +237,7 @@ it on the header alone: a kicker further in (a card's, a side's) is in the accen
 slide. Change the header's for `.layout-section > .ar-header`
 (a theme's `--ar-kicker-color` for `.layout-section` alone reaches the kickers in its cards, not
 its header's). A badge in
-the kicker (`p.kicker.kicker-plain: Badge(tone="success") Shipped`, a pill of another tone) is drawn at
+the kicker (`p.kicker.kicker-plain: Badge(tone="success") Shipped`: a pill above a title) is drawn at
 the kicker's size with the badge's tokens ([Cards and badges](#cards-and-badges)).
 
 | Token | Default | Meaning |
@@ -249,12 +248,9 @@ the kicker's size with the badge's tokens ([Cards and badges](#cards-and-badges)
 | `--ar-kicker-tracking` | `--ar-label-tracking` (`.06em`) | its `letter-spacing` (a smaller one, `0`, reads better with `--ar-kicker-case: none`) |
 | `--ar-kicker-weight` | `--ar-label-weight` (`700`) | its weight |
 | `--ar-kicker-gap` | `.5em` (of its own size) | the space under it, above the title |
-| `--ar-kicker-look` | `line` | the look of a kicker that names none: `line` (a short rule before its words), `pill` (its words on a soft pill) or `plain` (its words alone); read on its parent, so a theme, the project's `:root`, a slide or a block around it sets it (a class on one kicker, `kicker-line`, `kicker-pill` or `kicker-plain`, wins) |
+| `--ar-kicker-look` | `line` | the look of a kicker that names none: `line` (a short rule before its words) or `plain` (its words alone); read on its parent, so a theme, the project's `:root`, a slide or a block around it sets it (a class on one kicker, `kicker-line` or `kicker-plain`, wins) |
 | `--ar-kicker-line-width` | `1.6em` (of its size) | the line's rule: its length |
 | `--ar-kicker-line-color` | its text's colour (`currentColor`) | the line's rule: its colour |
-| `--ar-kicker-pill-pad` | `.4em .7em` (of its text) | the pill's padding, around its words from the top of their short letters (in capitals, of their capitals: its case, `uppercase` by default, or `.upper`) to their baseline, as a badge's |
-| `--ar-kicker-pill-tint` | its colour at 12 % over transparent | the pill's fill |
-| `--ar-kicker-pill-radius` | `--ar-radius-pill`, round | the pill's corners |
 
 Its font is the heading font (`--ar-font-heading`, else the slide's). `--ar-kicker-look` is read
 with a container style query; a browser without them draws the line.
