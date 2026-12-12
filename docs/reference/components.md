@@ -191,7 +191,7 @@ How the zones, lists and tables of a slide work, and how to write a layout: [Sli
 A slide's background: anywhere inside a `Slide`, it draws behind all of the slide's content,
 edge to edge, instead of the theme's default background, and never catches the pointer. Its
 content, without `src`, is the background instead (a video, an `svg`, a gradient `div`): each
-element of it covers the slide, stacked in order. A tint can go over it, to keep the text legible.
+element of it covers the slide, stacked in order. A tint can go over it, to help the text stand out.
 Written in the `Deck`, outside every slide, it is the deck's ([below](#the-deck-s-background)).
 
 | Prop | Type | Default | Notes |
@@ -203,7 +203,7 @@ Written in the `Deck`, outside every slide, it is the deck's ([below](#the-deck-
 | `fit` | String | `cover` | `cover` or `contain`, for its pictures and videos |
 | `tint` | String or Boolean | none | a colour over the picture: any CSS colour (`"#000"`, `"rgb(0 0 0)"`, `"var(--ar-accent)"`), `bg` (the theme's slide background, `--ar-bg`), or alone (`Background(tint)`) the theme's tint colour, `--ar-background-tint-color` (the slide background unless a theme sets it). Without it, no tint |
 | `tint-opacity` | Number or String | `.5` | `0`..`1`, how strong (`--ar-background-tint-opacity`) |
-| `tint-from` | String | `none` | `none`: flat, over the whole slide. Else the side or corner where it is strongest, fading away from it: `top`, `bottom`, `start`, `end`, `top-start`, `top-end`, `bottom-start`, `bottom-end` (`start` and `end` follow the writing direction) |
+| `tint-from` | String | `none` | `none`: flat, over the whole slide. Else the side or corner where it is strongest, fading away from it: `top`, `bottom`, `start`, `end`, `top-start`, `top-end`, `bottom-start`, `bottom-end` (`start` and `end` follow the writing direction where it is written: in a `dir="rtl"` element, `start` is the right) |
 | `tint-reach` | Number or String | `85%` | how far the gradient goes from its side, a percentage of the slide: `60` or `"60%"` (`--ar-background-tint-reach`) |
 | `tint-soft` | Number or String | `.6` | `0`..`1`, how soon the gradient fades: `0` holds the full tint up to its reach, `1` fades from the edge on (`--ar-background-tint-soft`) |
 
@@ -211,10 +211,11 @@ Written in the `Deck`, outside every slide, it is the deck's ([below](#the-deck-
 - The tint is drawn above the picture (or the content), never blurred, at its own opacity: the
   Background's `opacity` and `blur` are the picture's alone. The gradient, from its side, holds
   the full tint up to `reach × (1 − soft)`, is at half of it halfway from there to `reach`, and
-  is gone at `reach`. Nothing recolours the text: `tint="bg"` keeps the theme's text legible over
-  any picture; a colour of your own may need the slide's text colour set too.
+  is gone at `reach`. Nothing recolours the text: `tint="bg"` is the colour the theme's text is
+  made for, and `tint-opacity` decides how much it stands out (check it on the slide); a colour
+  of your own may need the slide's text colour set too.
 - `v-step` works on it (`Background(v-step="2")`), around it and inside it.
-- A class or a style on it goes on what it draws (scoped styles of the deck included). Several stack in the order they are drawn.
+- A class or a style on it goes on what it draws (scoped styles of the deck included). Several stack in the order they are written, followed when a keyed `v-for` moves them.
   Headings in it are not the slide's title. Outside a `Deck` it warns and draws nothing.
 - In development, a `tint-from` it does not know warns once (the tint is flat), and so does a
   `tint` that is no colour, a `tint-opacity`, `tint-reach` or `tint-soft` out of range (each

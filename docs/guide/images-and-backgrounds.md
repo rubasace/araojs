@@ -95,10 +95,12 @@ Slide(align="bottom-start")
 
 ### A tint over the picture
 
-`tint` draws a colour over the picture (or over the content), to keep the text on it legible. It
-is drawn above the picture, never blurred, and its strength is its own: `opacity` and `blur` are
-the picture's alone. The text is never recoloured, so the colour is the choice that keeps it
-legible: `tint="bg"`, the theme's slide background, keeps the theme's text readable in any theme.
+`tint` draws a colour over the picture (or over the content), to help the text on it stand out.
+It is drawn above the picture, never blurred, and its strength is its own: `opacity` and `blur`
+are the picture's alone. The text is never recoloured: `tint="bg"`, the theme's slide background,
+is the colour the theme's text is made for, and how strong it is (`tint-opacity`) is yours to
+pick. A busy picture under a light tint can still leave the text hard to read: look at the slide,
+and raise the opacity, or move the tint under the text with `tint-from`, until it reads.
 
 ```pug
 Slide
@@ -122,7 +124,8 @@ Slide.on-dark
 - `tint-opacity`: `0`..`1`, how strong (`.5`).
 - `tint-from`: `none`, the default, is flat, the whole slide alike. A side or a corner (`top`,
   `bottom`, `start`, `end`, `top-start`, `top-end`, `bottom-start`, `bottom-end`; `start` and
-  `end` follow the writing direction) makes it a gradient, strongest there and fading away.
+  `end` follow the writing direction where the `Background` is written) makes it a gradient,
+  strongest there and fading away.
 - `tint-reach`: how far the gradient goes from its side, a percentage of the slide (`85`).
 - `tint-soft`: `0`..`1`, how soon it fades (`.6`): at `0` the full tint holds up to its reach and
   stops there; at `1` it fades from the edge on. The full tint holds up to `reach × (1 − soft)`,

@@ -155,8 +155,9 @@ Do:
 - A picture behind a slide: `Background(src="city.jpg" opacity="0.3")` inside it (`position`,
   `blur`, `fit` too; or content instead of `src`: a video, a veil). Text over a picture is that,
   in any layout: the text keeps the slide's colours, so fade (`opacity`), soften (`blur`) or tint
-  the picture until it reads: `tint="bg"` (the slide's colour over it; a colour works too) with
-  `tint-opacity` (.5), flat or from a side (`tint-from="top|bottom|start|end|top-start|…"`,
+  the picture to help the text stand out, and check that it reads: `tint="bg"` (the slide's
+  colour over it; a colour works too) with `tint-opacity` (.5; how strong is yours to pick), flat
+  or from a side (`tint-from="top|bottom|start|end|top-start|…"`,
   `tint-reach` 85, `tint-soft` .6); the tint is never blurred. A `Background` in the `Deck`,
   outside every slide, is drawn on every slide with none of its own (an empty `Background` opts
   a slide out). A plain colour or gradient is CSS on the slide:

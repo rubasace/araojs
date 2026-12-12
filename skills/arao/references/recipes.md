@@ -482,8 +482,9 @@ softened (`blur`) or tinted until the text reads over it, in every theme the dec
 places the text (`bottom-start`, `center`…); a picture that should stay vivid goes beside the
 text instead (`image-left`, `image-right`) or alone (`full`).
 
-A tint: the slide's own background colour over the picture, flat or fading from a side. It reads
-in every theme, as the text keeps the theme's colours:
+A tint: the slide's own background colour over the picture, flat or fading from a side. It helps
+the text stand out in every theme, as the text keeps the theme's colours; how much is
+`tint-opacity`, picked by the deck and checked on the slide (a busy picture needs more):
 ```pug
 Slide
   Background(src="city.jpg" tint="bg" tint-opacity=".85" tint-from="start")
