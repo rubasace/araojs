@@ -7,11 +7,13 @@
 //                            highlights)
 //   highestBefore(el, asks)  the highest step asked before el in document order: by what comes
 //                            before it, not by what holds it (a v-step around it shows it, it
-//                            starts nothing) nor by what it holds; 0: none
+//                            starts nothing) nor by what it holds; 0: none. With holders, what
+//                            holds it counts too
 //   chain(runs, asks)        every run's first and last step, worked out in one pass in document
-//                            order: each from the step after the highest asked before it (by asks
-//                            and by the runs before it), or from its v-step-from's first; an empty
-//                            run asks for none (last 0)
+//                            order: each from the step after the highest asked before it (by asks,
+//                            and by the runs before it: a run that holds it is one, so nested
+//                            lists play the outer first), or from its v-step-from's first; an
+//                            empty run asks for none (last 0)
 //   orderOf(placed)          the elements that ask, in document order; sameOrder(a, b) compares
 //                            two of them: read again after the slide's DOM changes, a list moved
 //                            among them (a keyed v-for, which does not remount it) takes its new
@@ -50,7 +52,7 @@ export function stepAsked(n: unknown, offset: number): number {
   return v >= 1 ? v + offset : 0
 }
 
-export function highestBefore(el: Element | null, asks: Iterable<PlacedStep>): number {
+export function highestBefore(el: Element | null, asks: Iterable<PlacedStep>, holders = false): number {
   let max = 0
   if (!el) return max
   for (const { n, at } of asks) {
@@ -59,7 +61,7 @@ export function highestBefore(el: Element | null, asks: Iterable<PlacedStep>): n
     const other = at()
     if (!other || other === el) continue
     const where = el.compareDocumentPosition(other)
-    if (where & PRECEDING && !(where & CONTAINS)) max = n
+    if (where & PRECEDING && (holders || !(where & CONTAINS))) max = n
   }
   return max
 }
@@ -80,7 +82,7 @@ export function chain(runs: Iterable<Run>, asks: Iterable<PlacedStep>): Map<Run,
   // the runs worked out so far, as steps asked where they are: for the runs after them
   const before: PlacedStep[] = []
   for (const { run, el } of drawn) {
-    const first = run.from() ?? Math.max(highestBefore(el, placed), highestBefore(el, before)) + 1
+    const first = run.from() ?? Math.max(highestBefore(el, placed), highestBefore(el, before, true)) + 1
     const items = run.items()
     const last = items > 0 ? first - 1 + items : 0
     out.set(run, { first, last })

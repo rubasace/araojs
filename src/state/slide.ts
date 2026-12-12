@@ -115,9 +115,10 @@ export function createSlide({ el, layer, layout, kind }: { el: Readonly<Ref<HTML
     }
   }
   // An element that asks can move without a registration changing: a keyed v-for moves the lists
-  // it draws, mounting none. Once it has a run, the slide watches its own DOM for elements added or
+  // it draws, mounting none. While it has a run, the slide watches its own DOM for elements added or
   // moved, and reads the order of those that ask again: moved is bumped only when it is another. A
-  // slide with no advancing list watches nothing
+  // slide with no advancing list watches nothing: it stops when its last run goes, and starts again
+  // with the next
   let watching: MutationObserver | null = null
   let order: Element[] = []
   const ordered = () => orderOf([...placed, ...runs])
@@ -138,7 +139,12 @@ export function createSlide({ el, layer, layout, kind }: { el: Readonly<Ref<HTML
   function addRun(run: Run) {
     runs.add(run)
     follow()
-    return () => { runs.delete(run) }
+    return () => {
+      runs.delete(run)
+      if (runs.size) return
+      watching?.disconnect()
+      watching = null
+    }
   }
   // a run not drawn yet starts where its v-step-from says, or at step 1
   const firstOf = (run: Run) => chained.value.get(run)?.first ?? run.from() ?? 1

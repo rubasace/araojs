@@ -2,8 +2,8 @@
 // requireSteps(n) registers (nothing for 0, or for no number); the highest step asked before an
 // element, in document order (not by what holds it nor by what it holds); where advancing lists
 // (runs) start and end, one after the other, with an empty one among them or one that loses its
-// last item, pinned by a v-step-from, and once two of them have swapped places in the DOM (the
-// order read again tells it); and releases that run once each and are not kept once run. The elements are this test's own: a tree that answers compareDocumentPosition as
+// last item, pinned by a v-step-from, nested (the outer first), and once two of them have swapped
+// places in the DOM (the order read again tells it); and releases that run once each and are not kept once run. The elements are this test's own: a tree that answers compareDocumentPosition as
 // a browser's DOM does. `npm test` runs it, and `npm run build` runs that first, so CI does too; it
 // exits 1 when a case disagrees, listing every one that did. It imports the TypeScript module
 // itself: Node 22.18 or newer (as the build).
@@ -90,6 +90,8 @@ for (const [n, offset, want] of ASKED) check(`stepAsked(${String(n)}, ${offset})
   check('before listB: listA, not the block around it nor the item inside it', highestBefore(listB, placed), 4)
   check('before listC: all of them; v-step="0" and a v-step with no value count for nothing', highestBefore(listC, placed), 6)
   check('with only v-step="0" and no value before it: nothing', highestBefore(listC, [asks(0, zero), asks(NaN, none)]), 0)
+  check('before the item: not listB nor the block, which hold it', highestBefore(item, placed), 4)
+  check('before the item, with what holds it: listB', highestBefore(item, placed, true), 6)
   check('no element: nothing', highestBefore(null, placed), 0)
   check('an element not drawn yet asks from nowhere', highestBefore(listC, [{ n: 9, at: () => null }]), 0)
   check('the order of those that ask', orderOf(placed).map((e) => e.name), ['p', 'listA', 'block', 'listB', 'item', 'zero', 'none'])
@@ -146,6 +148,16 @@ const played = (runs, asks = []) => {
   const unseen = { ...run('unseen', 3), at: () => null }
   new El('section', [p, pinned.el, after.el, block])
   check('pinned, then chained after it, then held by a v-step="3"', played([pinned, after, held, unseen], [asks(2, p), asks(3, block)]), { runs: [[5, 6], [7, 8], [9, 9], null], total: 9 })
+}
+{
+  // nested: an advancing list in an item of another plays after it, the outer first; a v-step
+  // around the outer one still starts nothing
+  const outer = run('outer', 2)
+  const inner = run('inner', 2)
+  outer.el.append(new El('item', [inner.el]))
+  const block = new El('block', [outer.el])
+  new El('section', [block])
+  check('nested: the outer first, then the inner', played([inner, outer], [asks(2, block)]), { runs: [[3, 4], [1, 2]], total: 4 })
 }
 {
   // two lists drawn by a keyed v-for, swapped in the DOM without remounting either
