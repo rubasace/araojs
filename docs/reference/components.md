@@ -862,7 +862,7 @@ Process(current="2")
 - `v-step` on a step reveals its chevron with it: with a plain `v-step` the hidden steps keep their
   columns, with `v-step.collapse` they take none, and the last chevron shown ends at its column.
 - Its sizes are in `em` of its text, as a Timeline's; its look is `--ar-process-*`, the chevrons'
-  height, the gap between two (`--ar-process-chevron-gap`, a length), their shade, and a colour,
+  height, their shade, and a colour,
   a chevron colour, a number colour, an opacity and a weight per state
   ([Timelines and processes](theme-tokens.md#timelines-and-processes)).
 - It runs left to right, whatever the page's `dir`. It is not raised: a band on the slide.

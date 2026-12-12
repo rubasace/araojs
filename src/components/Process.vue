@@ -61,8 +61,6 @@ provideSequence('process', el, 'ar-process-step', () => props.current, () => pro
    or one step in its style:
      --ar-process-chevron-size            the chevrons' height (1.6em)
      --ar-process-gap             between the steps' columns (1em)
-     --ar-process-chevron-gap     the gap between two chevrons along their edge, a length (.3em: em
-                                  of the list's text, worked out on the list)
      --ar-process-chevron-shade   a CSS image over each chevron's fill (darker at its start, lighter
                                   at its point; none: flat)
      --ar-process-color           the chevrons, the pointer under the current step, its title
@@ -77,8 +75,8 @@ provideSequence('process', el, 'ar-process-step', () => props.current, () => pro
      --_ar-process-em      1em of the list, the unit of what follows
      --_ar-process-chevron-size    a chevron's height
      --_ar-process-gap     between the steps
-     --_ar-process-chevron-gap   the gap between two chevrons (--ar-process-chevron-gap, a length: one
-                           that is no length, as .3 alone, is 0)
+     --_ar-process-chevron-gap   the gap between two chevrons along their edge, .3em of the list's
+                           text: the Process's own, no token
    The chevrons: a band at the top, one per step, its number centred over the step's column, the gap
    between two the same all along their edge: each reaches past its column on both sides by
    --_ar-process-reach (half the gap, plus half the point's depth, less half that gap), the first
@@ -93,7 +91,7 @@ provideSequence('process', el, 'ar-process-step', () => props.current, () => pro
   --_ar-process-em: 1em;
   --_ar-process-chevron-size: var(--ar-process-chevron-size);
   --_ar-process-gap: var(--ar-process-gap);
-  --_ar-process-chevron-gap: var(--ar-process-chevron-gap);
+  --_ar-process-chevron-gap: .3em;
   --_ar-process-depth: calc(var(--_ar-process-chevron-size) * .4);
   --_ar-process-reach: calc((var(--_ar-process-gap) + var(--_ar-process-depth) - var(--_ar-process-chevron-gap)) / 2);
   --_ar-process-pointer: calc(var(--_ar-process-em) * .3);

@@ -394,7 +394,6 @@ item (the colours and each state's tokens are read on the item).
 | `--ar-process-number-color` | `--ar-accent-foreground` | the numbers in the chevrons |
 | `--ar-process-chevron-size` | `1.6em` | the chevrons' height (their numbers are 0.42x, their points 0.4x deep) |
 | `--ar-process-gap` | `1em` | the space between the steps' columns |
-| `--ar-process-chevron-gap` | `.3em` | the gap between two chevrons, along their edge: a length (`em`: of the list's text); one that is no length is `0` |
 | `--ar-process-chevron-shade` | `linear-gradient(to right, rgb(0 0 0 / .08), rgb(255 255 255 / .08))` | a CSS image laid over each chevron's fill, darker at its start and lighter at its point; `none`: flat chevrons |
 | `--ar-process-done-color` / `-chevron-color` / `-number-color` / `-opacity` / `-weight` | `currentColor` / `--ar-process-color` / `--ar-process-number-color` / `1` / `400` | a step done: its text (its title and the rest), its chevron's fill, its number, its opacity, its text's weight (its title stays bold) |
 | `--ar-process-current-color` / `-chevron-color` / `-number-color` / `-opacity` / `-weight` | `currentColor` / `--ar-process-color` / `--ar-process-number-color` / `1` / `400` | the current step (its chevron's colour is its pointer's too); unset, its title is in `--ar-process-color`, set, in this colour too |
@@ -407,7 +406,6 @@ An item with no state (a list with no `current`, no `v-step` and no `state`) is 
 [data-theme="venue"] {
   --ar-timeline-dot-size: .7em;
   --ar-process-chevron-shade: none;    /* flat chevrons */
-  --ar-process-chevron-gap: .2em;
   --ar-process-done-opacity: .6;       /* the steps done, dimmed */
 }
 ```

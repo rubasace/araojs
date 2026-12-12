@@ -172,9 +172,6 @@
                                         reads on any background, a section's too */
   --ar-process-chevron-size: 1.6em;  /* the height of a process's chevrons */
   --ar-process-gap: 1em;             /* between its steps' columns */
-  --ar-process-chevron-gap: .3em;    /* the gap between two chevrons, a length (em: of the list's
-                                        text: it is worked out on the list, registered there,
-                                        Process.vue; one that is no length is 0) */
   --ar-process-chevron-shade: linear-gradient(to right, rgb(0 0 0 / .08), rgb(255 255 255 / .08));
                                      /* a CSS image laid over each chevron's fill (none: flat): by
                                         default a little darker at its start and lighter at its
