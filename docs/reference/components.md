@@ -813,6 +813,8 @@ Slide
   (a `v-step`, a `Snippet`'s highlights, another advancing list), then the list takes one step
   per item, from the one after the highest of them. With nothing before it that has a step, its
   first item is current at step 1. Two advancing lists on one slide play one after the other.
+- Nested advancing lists play in document order, the outer first: a list in an item of another
+  takes the steps after the outer list's last.
 - What comes after it keeps the step its `v-step` says: give it the one after the list's last
   (`p(v-step="5")` after a list of four that starts the slide), and the list is all done there.
 - What holds the list places it and starts nothing before it: a `v-step` on the list itself or on
