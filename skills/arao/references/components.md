@@ -168,9 +168,12 @@ each, from the list's own count), one look; a step's title is its `title` prop, 
 - automatic: `v-step` on each item (`v-step="i + 1"` in a `v-for`), no `current`: the last item
   shown is current, those before it done (the ones to come are hidden, so never drawn upcoming);
 - advancing: `Process(advance)` / `Timeline(advance)`, the items without `v-step`: every item
-  shown from the start, the current one a step further at each step of the slide (item 1 at
-  step 1). The list gives its slide a step per item, numbered as a `v-step`'s, among the slide's
-  other steps: a `p(v-step="5")` after four items is step 5, all done there. To start it later:
+  shown from the start, the current one a step further at each step of the slide. The list takes
+  a step per item, the next ones in the order the slide is written: after the steps of what
+  comes before it (a `v-step`, a Snippet's highlights, another advancing list), so two advancing
+  lists play one after the other and, after a `p(v-step="2")`, item 1 is current at step 3.
+  Number what comes after it yourself: `p(v-step="5")` after four items that start the slide is
+  step 5, all done there. A `v-step` on the list only shows it at that step. To pin its start:
   `v-step-from="n"` on the list or a block around it (none current before step `n`);
 - fixed: `current="2"` (before it done, after it upcoming, all shown);
 - bound, for what `advance` does not do: `Slide(v-slot="{ step }")` and
