@@ -299,7 +299,7 @@ raised by `.elevated`:
 
 | Class | Effect |
 |---|---|
-| `.elevated` | on any block (a `div`, a `p`, a figure, a table inside another surface): a surface, lifted, a shadow under it (`--ar-elevation`), nothing else: it keeps the colour it has without it and its corners, and gets no edge. A card, a `Callout` and a table are lifted without it (on them it raises with `--ar-elevation` what their own token lays flat); a table inside another surface (a card, a `Callout`, an `.elevated` block, another table) lies flat unless it has the class. On a `Stat`, which has no box, it raises nothing and warns in development (`StatCard` is the card); a `Snippet`'s window has a shadow of its own (`--ar-code-shadow`). It is the same on any slide, a `section` included. `--ar-elevation: none` (a theme, the project's `:root`, a slide, a block around it, the element itself) lays flat the surfaces there: a card, a `Callout`, a table (a pinned badge and a `Snippet`'s window keep their own shadows, `--ar-badge-pin-shadow` and `--ar-code-shadow`); a surface's own token set to `none` lays that kind flat (`--ar-table-elevation: none`) |
+| `.elevated` | on any block (a `div`, a `p`, a figure, a table inside another surface): a surface, lifted, a shadow under it (`--ar-elevation`), padded by `--ar-elevated-pad-y` and `--ar-elevated-pad-x` (`0px` by default: what it holds runs to its edges; not a card, a `Callout` or a table, which keep their own), nothing else: it keeps the colour it has without it and its corners, and gets no edge. A card, a `Callout` and a table are lifted without it (on them it raises with `--ar-elevation` what their own token lays flat); a table inside another surface (a card, a `Callout`, an `.elevated` block, another table) lies flat unless it has the class. On a `Stat`, which has no box, it raises nothing and warns in development (`StatCard` is the card); a `Snippet`'s window has a shadow of its own (`--ar-code-shadow`). It is the same on any slide, a `section` included. `--ar-elevation: none` (a theme, the project's `:root`, a slide, a block around it, the element itself) lays flat the surfaces there: a card, a `Callout`, a table (a pinned badge and a `Snippet`'s window keep their own shadows, `--ar-badge-pin-shadow` and `--ar-code-shadow`); a surface's own token set to `none` lays that kind flat (`--ar-table-elevation: none`) |
 
 **Rules**, a modifier: a bar along one side of a surface (a card, a `StatCard`, a `Callout`, a
 table, a block `.elevated` makes one), inside its box: it takes no room, and its rounded corners
@@ -309,9 +309,11 @@ rows, its caption outside it. On anything that is no surface (a `Stat`, a paragr
 draw marks of their own, even `.elevated`) it draws nothing, and the lint says so (a modifier
 warning): a `Stat`'s rule goes on its `StatCard`. The side it is on has room for 3.2 times its
 width, so a thick rule never covers the text: on a card, a `StatCard`, a `Callout` and a table,
-its padding there (its own where that is more); on an `.elevated` block, that room added to its
-own padding (a transparent border on that side, its own border there giving way). It
-is drawn: the words say what it is.
+its padding there (its own where that is more); on an `.elevated` block, its padding token there
+(`--ar-elevated-pad-y` or `-x`) and that room, the bar inside its border: its size, its edge,
+its shadow and what it clips stay its own. A padding written on an `.elevated` block itself (its
+`style`), not through its token, is its own: that room is not kept. It is drawn: the words say
+what it is.
 
 | Class | Effect |
 |---|---|

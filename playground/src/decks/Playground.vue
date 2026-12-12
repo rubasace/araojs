@@ -281,8 +281,9 @@ Deck
         h3 {{ r }}
         p.text-sm A bar along one side of the card, inside it
 
-  //- a rule on each surface (a card, a StatCard, a Callout, a table, a block .elevated): on
-  //- anything else it draws nothing, and the layout lint says so
+  //- a rule on each surface (a card, a StatCard, a Callout, a table, a block .elevated, padded
+  //- through its token, the rule's room added to it on its side): on anything else it draws
+  //- nothing, and the layout lint says so
   Slide(fit)
     h2 A rule on each surface
     .cols-2
@@ -300,7 +301,7 @@ Deck
           tr
             td Team
             td 48
-      .elevated.rule-bottom.text-sm(style="padding: 1em")
+      .elevated.rule-bottom.text-sm(style="--ar-elevated-pad-y: 1em; --ar-elevated-pad-x: 1em")
         p A block made a surface by elevated: a shadow, and its rule
 
   //- key figures (Stat): a row of three in columns, figures and labels on one line; each delta's

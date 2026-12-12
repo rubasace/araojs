@@ -59,9 +59,10 @@ Where each is described in full (read those, not the library's source):
 - **Surfaces, raised by default**: a `Card`, a `StatCard` (it is a card), a `Callout` and a
   `table` sit above the slide, a shadow under them, their colours and corners as they are (a table
   inside another surface lies flat). Any other block is flat unless `.elevated` (`div.elevated`:
-  a surface, a shadow only, no edge, no corners added; `table.elevated` raises a table inside a
-  card). On a `Stat` it warns. `--ar-elevation: none` on a block around them (a row, a slide, a
-  theme) or on one of them (`Card(style="--ar-elevation: none")`) lays it flat; one kind alone:
+  a surface, a shadow only, no edge, no corners added, padded by `--ar-elevated-pad-y` and `-x`,
+  `0px` by default; `table.elevated` raises a table inside a card). On a `Stat` it warns.
+  `--ar-elevation: none` on a block around them (a row, a slide, a theme) or on one of them
+  (`Card(style="--ar-elevation: none")`) lays it flat; one kind alone:
   `--ar-card-elevation`, `--ar-callout-elevation`, `--ar-table-elevation` (a shadow, or `none`).
   A `Snippet`'s window and a pinned badge are no surfaces: their own shadows (`--ar-code-shadow`,
   `--ar-badge-pin-shadow`) stay; `none` on those lays them flat.
@@ -72,11 +73,12 @@ Where each is described in full (read those, not the library's source):
   warns (a modifier warning): a `Stat`'s goes on its `StatCard`. Drawn inside the box, the
   rounded corners kept; the side it is on has room enough that a thick rule never covers the
   text (a surface's padding grows to 3.2 times its width; an `.elevated` block gets that room on
-  top of its own padding). A `Callout` has none unless you add it. Its colour: the card's tone (its accent with
-  none), the `Callout`'s type, the accent; `--ar-rule-color` on the element or around it
-  changes it, and a tone class with the rule wins over that: `.rule-accent`, `-neutral`,
-  `-info`, `-success`, `-warning`, `-danger`, `-important` (`Card.rule-top.rule-success`;
-  alone, a tone class draws nothing).
+  top of its padding token, `--ar-elevated-pad-y` or `-x`: pad it through the token, as a
+  `padding` in its `style` is its own and drops that room). A `Callout` has none unless you
+  add it. Its colour: the card's tone (its accent with none), the `Callout`'s type, the accent;
+  `--ar-rule-color` on the element or around it changes it, and a tone class with the rule wins
+  over that: `.rule-accent`, `-neutral`, `-info`, `-success`, `-warning`, `-danger`,
+  `-important` (`Card.rule-top.rule-success`; alone, a tone class draws nothing).
 - **Corners** come from the theme's `--ar-radius` and its steps (`-sm`, `-md`, `-lg`, `-pill`);
   what is rounded inside a card (a table, a `Callout`, a card) takes the corners left inside it.
 - **Colour never says it alone.** A status is in the words: a badge's words, a delta's sign, a

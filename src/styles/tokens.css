@@ -284,6 +284,10 @@
                                         style) or any block around it: none lays flat the surfaces
                                         there; a Snippet's window and a pinned badge keep their own
                                         shadows (--ar-code-shadow, --ar-badge-pin-shadow) */
+  --ar-elevated-pad-y: 0px;          /* the padding of a block .elevated makes a surface, at its top
+                                        and bottom (0: what it holds runs to its edges); a rule on it
+                                        adds its room to it, on its side */
+  --ar-elevated-pad-x: 0px;          /* … and at its sides */
   --ar-rule-width: .22em;            /* a rule's thickness (em: of the text of what it is on); the
                                         side it is on is padded 3.2 times as much at least */
   --ar-rule-look: band;              /* how a rule is drawn: band, the whole side, its ends cut by
