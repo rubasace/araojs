@@ -265,7 +265,12 @@
 //      still); a list that starts empty (no step: the list after it from step 1), then filled (its
 //      items the first steps); a list that loses its only item (the list after it moves back a
 //      step) and gets it back; an advancing list in an item of another (the outer one first); with
-//      as many step dots as steps at each. On a decks folder holding TINTS, Backgrounds (4k)
+//      as many step dots as steps at each. On a decks folder holding TINTS, Backgrounds (4k). On
+//      a decks folder holding RULED, at 1600x900: a side of split and a column of cols-2, each a
+//      block .elevated with a rule on its start, holding a picture wider than itself that reaches
+//      its neighbour: the picture drawn up to its edge and none of it past it, over the gap or its
+//      neighbour, and its rule drawn whole at its padding edge, from its top to its bottom (on the
+//      pixels); its padding there its token's and the rule's room, what it holds starting past it
 //  10. <bin> export                    no --deck: every deck, one PDF each, at its default name
 //                                      (exports/<deck>.pdf); each PDF must have (its pages counted
 //                                      in the file itself) as many pages as its summary line says
@@ -1037,6 +1042,39 @@ Deck
     Card.rule-info
       p A colour, no rule
 </template>
+`]
+// a deck of a decks folder of its own (src/ruled): a rule on a block .elevated that is a track,
+// a side of split, then a column of cols-2, holding a picture wider than itself (RULED_WIDE's
+// colour, as wide as two sides: it reaches the one beside it; data-ar-bleed, the overflow lint
+// leaves it out), its rule a band RULED_RULE px wide in RULED_BAR's colour; the block beside it
+// holds a line, the rest of it empty
+const RULED_WIDE = [255, 0, 255]
+const RULED_BAR = [0, 200, 80]
+const RULED_RULE = 12
+const RULED_BLOCK = `.elevated.rule(data-smoke-ruled style="--ar-rule-width: ${RULED_RULE}px; --ar-rule-look: band; --ar-rule-color: rgb(${RULED_BAR.join(', ')})")`
+const RULED_PICTURE = 'img(data-smoke-wide data-ar-bleed :src="wide" alt="" style="display: block; width: 2400px; max-width: none; height: 60px")'
+const RULED = ['Ruled.vue', `<template lang="pug">
+Deck
+  Slide(layout="split")
+    h2 A ruled side
+    ${RULED_BLOCK}
+      p Wider than its side
+      ${RULED_PICTURE}
+    div
+      p The other side
+  Slide
+    h2 A ruled column
+    .cols-2
+      ${RULED_BLOCK}
+        p Wider than its column
+        ${RULED_PICTURE}
+      div
+        p The other column
+</template>
+
+<script setup>
+const wide = \`data:image/svg+xml,\${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="60"><rect width="2400" height="60" fill="rgb(${RULED_WIDE.join(',')})"/></svg>')}\`
+</script>
 `]
 const MODIFIED_SAID = /^  Modified, slide 1 "Only a colour": a div\.rule-info in the body has rule-info, the colour of a rule, but no rule: nothing is drawn \(add rule or a side, rule-start, rule-end, rule-top, rule-bottom, or drop the colour\)$/m
 
@@ -4603,9 +4641,85 @@ Deck
     for (const c of complaints) fail(`dev ${variant.name}: ${c}`)
   }
 
+  // A rule on a block .elevated that is a track (RULED: a side of split, a column of cols-2),
+  // holding a picture wider than itself: the track clips it at its edge, and the rule, drawn
+  // inside the block at its padding edge, is not cut. On the pixels of a screenshot: the picture
+  // drawn up to the block's edge (what clips it is that edge) and none of it past it, over the gap
+  // and the block beside it; the rule's colour through its width, from the block's top to its
+  // bottom. Its padding on the rule's side its token's (0) and the room (3.2 times the rule's
+  // width), what it holds starting past that room
+  async function ruledTracks(base, variant) {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
+    const complaints = []
+    page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`console ${m.type()}: ${m.text()}`))
+    page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    const room = RULED_RULE * 3.2
+    try {
+      for (const [n, what] of [[1, 'a side of split'], [2, 'a column of cols-2']]) {
+        await page.goto(new URL(`ruled#/${n}/1`, base).href)
+        await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+        await pause(1200)
+        const b = await page.evaluate(() => {
+          const slide = [...document.querySelectorAll('.ar-viewport .ar-slide')].find((s) => s.getBoundingClientRect().width > 0 && s.querySelector('[data-smoke-ruled]'))
+          const block = slide?.querySelector('[data-smoke-ruled]')
+          const wide = block?.querySelector('[data-smoke-wide]')
+          const other = block?.nextElementSibling
+          if (!block || !wide || !other) return null
+          const rect = (e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom } }
+          const cs = getComputedStyle(block)
+          return { block: rect(block), wide: rect(wide), other: rect(other), slide: rect(slide), k: block.getBoundingClientRect().width / block.offsetWidth,
+            pad: parseFloat(cs.paddingLeft), border: parseFloat(cs.borderLeftWidth), loaded: wide.complete && wide.naturalWidth > 0 }
+        })
+        if (!b) {
+          complaints.push(`${what}: no ruled block holding a wide picture, a block beside it`)
+          continue
+        }
+        const png = (await page.screenshot()).toString('base64')
+        const got = await page.evaluate(async ({ png, b, wideColour, barColour, rule }) => {
+          const img = new Image()
+          img.src = `data:image/png;base64,${png}`
+          await img.decode()
+          const canvas = document.createElement('canvas')
+          canvas.width = img.width
+          canvas.height = img.height
+          const g = canvas.getContext('2d', { willReadFrequently: true })
+          g.drawImage(img, 0, 0)
+          // the pixels of a box (whole pixels inside it) of a colour, and how many it has
+          const count = (x0, y0, x1, y1, want) => {
+            const [x, y, w, h] = [Math.ceil(x0), Math.ceil(y0), Math.floor(x1) - Math.ceil(x0), Math.floor(y1) - Math.ceil(y0)]
+            if (w <= 0 || h <= 0) return { hits: 0, of: 0 }
+            const d = g.getImageData(x, y, w, h).data
+            let hits = 0
+            for (let i = 0; i < d.length; i += 4) if (want.every((v, c) => Math.abs(d[i + c] - v) <= 10)) hits++
+            return { hits, of: d.length / 4 }
+          }
+          const edge = b.block.left + b.border * b.k
+          return {
+            inside: count(b.wide.left + 2, b.wide.top + 2, b.block.right - 2, b.wide.bottom - 2, wideColour),
+            past: count(b.block.right + 1, b.wide.top + 2, b.slide.right - 1, b.wide.bottom - 2, wideColour),
+            bar: count(edge + 1, b.block.top + 2, edge + rule * b.k - 1, b.block.bottom - 2, barColour),
+          }
+        }, { png, b, wideColour: RULED_WIDE, barColour: RULED_BAR, rule: RULED_RULE })
+        if (!b.loaded) complaints.push(`${what}: its picture did not load`)
+        if (!(b.wide.right > b.other.left)) complaints.push(`${what}: its picture (to ${b.wide.right.toFixed(0)}px) does not reach the block beside it (from ${b.other.left.toFixed(0)}px): nothing to clip`)
+        if (!(got.inside.of > 0 && got.inside.hits / got.inside.of > 0.98)) complaints.push(`${what}: its picture is not drawn up to its edge (${got.inside.hits} of ${got.inside.of} pixels)`)
+        if (got.past.hits) complaints.push(`${what}: its picture is painted past its edge, over the gap or the block beside it (${got.past.hits} pixels)`)
+        if (!(got.bar.of > 0 && got.bar.hits === got.bar.of)) complaints.push(`${what}: its rule is not drawn whole at its padding edge (${got.bar.hits} of ${got.bar.of} pixels in its colour): cut?`)
+        if (Math.abs(b.pad - room) > 0.5) complaints.push(`${what}: its padding on the rule's side is ${b.pad}px, not its token's and the room (0px + ${room.toFixed(1)}px)`)
+        const start = (b.wide.left - b.block.left) / b.k - b.border
+        if (start < room - 0.5) complaints.push(`${what}: what it holds starts ${start.toFixed(1)}px in, within the rule's room (${room.toFixed(1)}px)`)
+      }
+      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'a side of split and a column of cols-2 made .elevated.rule: what is wider is clipped at its edge, none painted over the block beside it; its rule drawn whole at its padding edge, its room kept'}`)
+    } finally {
+      await page.context().close()
+    }
+    for (const c of complaints) fail(`dev ${variant.name}: ${c}`)
+  }
+
   const overflowing = 'src/overflowing' // a decks folder holding OVERFLOWING and LINTING
   const changingDecks = 'src/changing' // a decks folder holding CHANGING
   const tintDecks = 'src/tints' // a decks folder holding TINTS
+  const ruledDecks = 'src/ruled' // a decks folder holding RULED
   const variants = [
     { name: 'a deck that overflows', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${overflowing}',`) },
       checks: [overflowWarnings, layoutWarnings] },
@@ -4621,6 +4735,8 @@ Deck
       checks: [(base) => changing(base, 'dev')] },
     { name: 'Backgrounds moved, right to left, empty and by steps', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${tintDecks}',`) },
       checks: [tints] },
+    { name: 'a ruled .elevated track holding what is wider', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${ruledDecks}',`) },
+      checks: [ruledTracks] },
     { name: 'layout parameters and Slide props given values they do not take', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${valued}', layouts: '${valuedLayouts}', dts: false,`) },
       checks: [valueWarnings] },
     { name: `Deck(:themes="['nosuch', '${THEME}']") and Deck(:themes="['missing']")`, files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${listed}',`) },
@@ -4685,6 +4801,8 @@ Deck
   await writeFile(join(project, changingDecks, CHANGING[0]), CHANGING[1])
   await mkdir(join(project, tintDecks), { recursive: true })
   await writeFile(join(project, tintDecks, TINTS[0]), TINTS[1])
+  await mkdir(join(project, ruledDecks), { recursive: true })
+  await writeFile(join(project, ruledDecks, RULED[0]), RULED[1])
   await mkdir(join(project, valued), { recursive: true })
   for (const [name, text] of Object.entries(VALUED)) await writeFile(join(project, valued, name), text)
   await mkdir(join(project, valuedLayouts), { recursive: true })
@@ -4707,6 +4825,7 @@ Deck
     await rm(join(project, listed), { recursive: true, force: true })
     await rm(join(project, overflowing), { recursive: true, force: true })
     await rm(join(project, changingDecks), { recursive: true, force: true })
+    await rm(join(project, ruledDecks), { recursive: true, force: true })
     await rm(join(project, valued), { recursive: true, force: true })
     await rm(join(project, valuedLayouts), { recursive: true, force: true })
   }
