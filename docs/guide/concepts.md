@@ -58,6 +58,33 @@ theme changes, even live while presenting ([Themes](themes.md)). Layouts are pro
 tokens attributes (`Slide(layout="split" layout-columns="2fr 1fr")`), so a deck needs little or no CSS of
 its own.
 
+## Props, classes, tokens
+
+Each way of changing something has its place:
+
+- a **prop** is a component's own choice, written where it is used: what it is and what it shows
+  (`Callout(type="tip")`, `Card(tone="success")`, `Timeline(direction="horizontal")`,
+  `Slide(align="center")`);
+- a **class** styles HTML, or puts a modifier on any element, a component included: `p.muted`,
+  `.text-sm`, `p.kicker`, `Card.rule`, `span.highlight`, `Card.elevated`; a modifier's colour is a
+  class of its own beside it (`Card.rule.rule-success`, `span.highlight.highlight-danger`);
+- a **token** is a theme's: how everything looks (`--ar-accent-color`, `--ar-card-pad-x`), set in a
+  theme, at the project's root, on one slide or on one element's `style`
+  ([Theme tokens](../reference/theme-tokens.md)).
+
+Every default has a name: what a component, a class or a token does when nothing is said can be
+written too (`Card(look="soft")`, `Badge(tone="neutral")`, `Callout(type="note")`,
+`Timeline(direction="vertical")`, `p.kicker.kicker-line`, `--ar-rule-look: band`), so a deck asks
+for it by name whatever its theme sets. The classes of a component's parts (`ar-card`,
+`ar-quote-box`…) are its own: CSS (a theme's, a layout's) may hook on them, a deck's markup never
+writes them.
+
+A word means the same everywhere, in its context: `accent` is the accent colour, as a class on text
+(`span.accent`) and as a tone (`Card(tone="accent")`, `Badge(tone="accent")`, `rule-accent`,
+`highlight-accent`). `.highlight` marks what to look at: behind inline text, a marker (the
+highlight colour at 25 %); on a table's row, cell or column header, a tint of it (13 %), lighter,
+as it covers a whole row or column.
+
 ## Pug or HTML
 
 A deck's template is a plain Vue template, in either syntax; each file picks its own. Pug

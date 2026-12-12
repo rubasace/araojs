@@ -214,6 +214,8 @@ interface SlideOwnProps {
   fit?: boolean
   /** Its body drawn at this percentage of its size, any number above 0: `scale="80"` shrinks it, `scale="120"` enlarges it (default 100). */
   scale?: number | `${number}`
+  /** Its section's ARIA role, an HTML attribute passed to it (`role="region"`, with an `aria-label`): no prop of Slide's. */
+  role?: string
 }
 
 /** The layout of each kind (SlideKind, state/stage.ts), a slide's when it names none: cover and end the cover, section the section. */
@@ -255,9 +257,9 @@ type SlideSlots<L extends keyof SlideLayouts> = {
 /**
  * Slide as templates see it (exported as such, src/index.ts): generic in its layout and its kind,
  * so that the attributes it accepts are the parameters (layout-…) of the layout it is drawn with,
- * and no other layout's, besides the props of every slide (kind, align, footer, fit, scale) and
- * what every component takes (class, style, key, ref), and its named templates that layout's
- * zones, and no other's, besides #title. Volar infers L from layout="…" and K from kind="…": the
+ * and no other layout's, besides the props of every slide (kind, align, footer, fit, scale), its
+ * section's ARIA role, and what every component takes (class, style, key, ref), and its named
+ * templates that layout's zones, and no other's, besides #title. Volar infers L from layout="…" and K from kind="…": the
  * layout is L; without one, K's (Slide(kind="section") takes the section's parameters); with
  * neither, default, which takes no parameter and has no zone.
  */
@@ -636,7 +638,7 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
    zero specificity of the slide: a deck's own heading rule wins. */
 :where(.ar-slide) :is(h1, h2, h3, h4, h5, h6) { font-family: var(--ar-font-heading, inherit); }
 .ar-slide h1 { font-size: var(--ar-title); line-height: 1.05; margin: 0 0 .4em; }
-.ar-slide h2 { font-size: calc(var(--ar-title) * .6); margin: 0 0 .6em; color: var(--ar-accent); }
+.ar-slide h2 { font-size: calc(var(--ar-title) * .6); margin: 0 0 .6em; color: var(--ar-accent-color); }
 .ar-slide p { margin: 0 0 .6em; }
 
 /* The slide's title (.ar-title) and its subtitle (.ar-subtitle): the headings of its header, in
@@ -645,13 +647,13 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
    never the tag's. Its defaults are an h2's (the convention: h2 a slide's title, h1 on a cover or
    a section, h3 a subtitle or a heading inside); the headings of the body keep the rules above.
      --ar-title-size       its font size (default 0.6x --ar-title)
-     --ar-title-color      its colour (default --ar-accent)
+     --ar-title-color      its colour (default --ar-accent-color)
      --ar-title-align      start | center | end, the subtitle's too (default: as the slide's text;
                            a slide's align sets it on that slide, over a theme's)
      --ar-title-gap        the space under the header, before the body (default 0.6x the title's
                            size; em there is the slide's text size)
      --ar-subtitle-size    the subtitle's font size (default 0.45x --ar-title)
-     --ar-subtitle-color   its colour (default --ar-muted)
+     --ar-subtitle-color   its colour (default --ar-muted-color)
      --ar-subtitle-gap     the space above it, under the title (default .2em: its own size)
    Same specificity as the rules above, after them: a deck's own h2 rule still wins. The tokens
    whose default is another token are read through a private --_ar-… (tokens.css). */
@@ -682,11 +684,12 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
    digits of one width (the script above marks its cells data-ar-num, core/figures.ts; their
    look is utilities.css's, Tables, with .num and .text). Zero specificity: any rule of the
    deck's wins.
-     --ar-table-pad          cell padding (default .5em .8em); on a row group, a row or a cell,
-                             theirs, in their own em
-     --ar-table-stripe       the band of every other body row (default the text colour at 5 %)
+     --ar-table-pad-y        a cell's padding at its top and bottom (default .5em)
+     --ar-table-pad-x        and at its sides (default .8em); either, on a row group, a row or a
+                             cell, theirs, in their own em
+     --ar-table-stripe-tint  the band of every other body row (default the text colour at 5 %)
      --ar-table-border       a line between body rows (default none)
-     --ar-table-head-bg      the header cells' background (default none)
+     --ar-table-head-bg-color  the header cells' background (default transparent)
      --ar-table-head-color   their text (default the label's colour, --ar-label-color)
      --ar-table-head-size, --ar-table-head-case, --ar-table-head-tracking, --ar-table-head-weight
                              their size, text-transform, letter-spacing and weight (a label's:
@@ -695,12 +698,13 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
                              header's colour)
    The classes that vary it are utilities.css's (Tables): compact sets on the table what the
    rules here read, private and inherited:
-     --_ar-table-pad    the cells' padding: --ar-table-pad, or table.compact's. Registered, so it
-                        is worked out on the table (its em are the table's text): a header cell,
-                        whose text is smaller, has a body cell's padding, and the columns' text
-                        lines up. The table consumes --ar-table-pad: inside it, the token is only
-                        what is set there (on a row group, a row, a cell), which a cell takes over
-                        the table's, in its own em
+     --_ar-table-pad-y, --_ar-table-pad-x
+                        the cells' padding: --ar-table-pad-y and -x, or table.compact's.
+                        Registered, so they are worked out on the table (its em are the table's
+                        text): a header cell, whose text is smaller, has a body cell's padding,
+                        and the columns' text lines up. The table consumes --ar-table-pad-y and
+                        -x: inside it, each is only what is set there (on a row group, a row, a
+                        cell), which a cell takes over the table's, in its own em
    The table is drawn in the separate model, which rounds corners (the collapsed one does not).
    A band is painted on the row's cells, not on the row, so that the corner cells' radius
    (utilities.css, Tables) clips it. Bands count the rows of each tbody, as nth-child does. The
@@ -708,22 +712,23 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
    double it); with none, the table ends there, and a line along its rounded corners would bend.
    The header's rule is under its last row (a cell spanning down from a row above keeps it), the
    tfoot's over its first. */
-@property --_ar-table-pad { syntax: '<length-percentage>+'; inherits: true; initial-value: 0px; }
+@property --_ar-table-pad-y { syntax: '<length-percentage>'; inherits: true; initial-value: 0px; }
+@property --_ar-table-pad-x { syntax: '<length-percentage>'; inherits: true; initial-value: 0px; }
 :where(.ar-slide table) {
   width: 100%; border-collapse: separate; border-spacing: 0;
-  --_ar-table-pad: var(--ar-table-pad);
+  --_ar-table-pad-y: var(--ar-table-pad-y); --_ar-table-pad-x: var(--ar-table-pad-x);
 }
-:where(.ar-slide table > *) { --ar-table-pad: initial; }
+:where(.ar-slide table > *) { --ar-table-pad-y: initial; --ar-table-pad-x: initial; }
 :where(.ar-slide :is(th, td)) {
-  padding: var(--ar-table-pad, var(--_ar-table-pad));
+  padding: var(--ar-table-pad-y, var(--_ar-table-pad-y)) var(--ar-table-pad-x, var(--_ar-table-pad-x));
   text-align: start; vertical-align: middle;
   border-bottom: var(--ar-table-border);
 }
-:where(.ar-slide tbody > tr:nth-child(even) > :is(th, td)) { background: var(--_ar-table-stripe); }
+:where(.ar-slide tbody > tr:nth-child(even) > :is(th, td)) { background: var(--_ar-table-stripe-tint); }
 :where(.ar-slide table > tbody:last-of-type > tr:last-child > *) { border-bottom: 0; }
 :where(.ar-slide th) { font-weight: 600; }
 :where(.ar-slide thead th) {
-  background: var(--ar-table-head-bg);
+  background: var(--ar-table-head-bg-color);
   color: var(--_ar-table-head-color);
   font-size: var(--_ar-table-head-size);
   text-transform: var(--_ar-table-head-case);
@@ -742,7 +747,7 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
 :where(.ar-slide caption) {
   caption-side: bottom; text-align: start;
   padding-top: .7em;
-  font-size: var(--ar-text-small); color: var(--ar-muted);
+  font-size: var(--ar-text-small); color: var(--ar-muted-color);
 }
 
 /* the footer's own paragraphs, if any, sit on its line */

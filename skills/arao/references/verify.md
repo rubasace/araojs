@@ -33,21 +33,11 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
 - collects `console` warnings/errors and page errors: expect none. Two kinds:
   - Vue's own, `[Vue warn]: Invalid prop: …`, when a prop fails its type or validator
     (`size="36"` without the colon, `fit="fill"`), and `Failed to resolve component` for a
-    component Arao no longer has (`Cols`, `Rows`, `Grid`, `Center`);
+    name that is no component of Arao's or the project's (a typo);
   - Arao's, prefixed `[arao]`: missing files or icons, values it cannot use (`duration`),
     `v-step` or `Notes` outside a slide, `Background` outside a deck, a `Background` tint value it
     cannot take (`tint-from="left"`) or a `tint-*` without `tint`, a path that names no deck, an unknown
     theme name;
-- reports "removed Slide API": a slide carrying a prop older Arao had (`title`, `ratio`, `bg`,
-  `bg-*`), which is now a plain HTML attribute that does nothing, or a leftover
-  `template(#background)` (a `.ar-zone-background` zone), or `layout="agenda"` (gone: `Agenda`
-  in any slide); and "removed components":
-  `Cols`, `Rows`, `Grid` (rendered as plain elements of those names), each with its replacement.
-  It warns, without failing, about a `center` element (the removed `Center`, or HTML's old
-  `<center>`), the class `.small` (now `.text-sm`, unless it is the deck's own) and
-  `layout="agenda"` when a stylesheet styles `.layout-agenda` (maybe a hook kept on purpose);
-  the fixes:
-  [troubleshooting.md](troubleshooting.md#decks-written-for-an-older-arao);
 - hints (without failing) at a slide with `layout="section"` and no `kind`: it looks like a
   section and is none, since an `Agenda` lists only the slides of `kind="section"`. Write
   `Slide(kind="section")` if it starts a section; leave it if it is only the look;
@@ -55,8 +45,8 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
   (`template(#image)` on a `split`): its CSS does not place them. Fix the name, unless a theme or
   the deck's CSS places that zone on purpose: then declare it for the type check
   ([troubleshooting.md](troubleshooting.md#warnings-and-what-they-mean)). It asks
-  `npx arao layouts --json` for each layout's zones; where that fails (an older araojs) it says
-  the zones were not checked;
+  `npx arao layouts --json` for each layout's zones; where that fails it says the zones were not
+  checked;
 - flags quirks mode (an `index.html` without `<!doctype html>`: tables lose their theme);
 - counts the slides and presses `→` until the hash stops changing, recording the highest step per
   slide: compare with what you meant;
@@ -65,12 +55,13 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
   by 46px at the bottom, under the footer. To fit it: …`): what overflows, by how many px, and
   how to fix it. Fix each (below, Export);
 - lists the layout warnings (`[arao] layout: …`, below): what fits but wraps or misaligns;
+  and the modifier warnings (`[arao] modifier: …`): a class that draws nothing where it is;
 - saves a screenshot of every step (`deck-check/s<slide>-<step>.png`): look at them.
 
-It exits 1 on any warning, error, removed Slide API or component, quirks mode or content that does not fit, and when no slide
+It exits 1 on any warning, error, quirks mode or content that does not fit, and when no slide
 renders at the URL (wrong URL or port, server not running): it then prints the console problems
-it collected. The layout warnings leave the exit code alone (`--strict-layout` makes them fail
-it): they are there to be read.
+it collected. The layout and modifier warnings leave the exit code alone (`--strict-layout`
+makes them fail it): they are there to be read.
 Without the script, do the same with Playwright by hand.
 
 ### Every theme, and WebKit
@@ -116,11 +107,6 @@ finding means:
 - `a div.cols-3 in the body stretches its children to one height, but child 2 (div.ar-card) ends
   22px above the row's bottom`: cards side by side that should match do not (usually a margin on
   one of them). Remove the margin, or give every card the same one;
-- `a … in the body has rule-top, a rule, which is drawn on a surface only (…): here nothing is
-  drawn`: a rule class on what is no surface (a `Stat`, a paragraph, a plain `div`; a kicker, a
-  list item, a cell or a badge, even `.elevated`). Put it on the
-  surface around it (a card, a `StatCard`, a `Callout`, a table, an `.elevated` block): a
-  `Stat`'s on its `StatCard`;
 - `a span.ar-badge … is pinned, but in no surface …`, `… is pinned, but to a div between it and
   its surface …`, `… is pinned on a div.ar-card that clips what overflows it …`, `… is pinned to
   the bottom edge of a table with its caption on that side …`: a `Badge(pin)` that is not on its
@@ -131,8 +117,22 @@ finding means:
 
 For each: fix the slide, or, when the wrap or the difference is what you want, mark it as meant
 with `data-ar-wrap-ok` on the element (or on the slide, for all of it). Do not mark warnings away
-without looking at the screenshot of that step. An araojs without the layout lint (0.5.0 and
-older) gives none of these warnings: no warning there does not mean nothing would be found.
+without looking at the screenshot of that step.
+
+The modifier warnings (`[arao] modifier: …`, "slides have modifier warnings" at the end of the
+export) are a class that draws nothing where it is; `data-ar-wrap-ok` does not silence them, and
+each says what to do:
+
+- `a … in the body has rule-top, a rule, which is drawn on a surface only (…): here nothing is
+  drawn`: a rule class on what is no surface (a `Stat`, a paragraph, a plain `div`; a kicker, a
+  list item, a cell, a badge, a `Snippet` or a `CompareOption`, even `.elevated`). Put it on
+  the surface around it (a card, a `StatCard`, a `Callout`, a table, an `.elevated` block): a
+  `Stat`'s on its `StatCard`;
+- `a … has rule-info, the colour of a rule, but no rule` (or `highlight-info`, … of a
+  highlight): a tone class alone names a colour. Add `.rule` (or a side) or `.highlight`, or
+  drop it.
+
+`--strict-layout` (the export, `check-deck`) fails on them as on the layout warnings.
 
 ## 3. Export
 

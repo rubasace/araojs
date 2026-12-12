@@ -9,15 +9,8 @@ Arao turns a Vue single-file component into a slide deck: `Deck` → `Slide` →
 *what* each slide says; the theme decides *how it looks*. This skill is how to write decks the
 Arao way and how to check them.
 
-**Version:** this skill describes araojs 0.5.0 or later (theme sources, fetched web fonts,
-`src/shortcuts.ts`, `Background`, layouts as CSS files, self-documented layouts and `arao layouts`,
-the utility classes, overflow warnings in dev and in the export, `.scale-*`). `Slide`'s props
-`kind`, `align`, `footer`, `fit` and `scale`, a layout's parameters written `layout-<thing>`, the
-`full` layout, the visual components (tables, `Card`, `Badge`, `Stat`, `StatCard`,
-`Callout`, `Timeline` and `Process`, `Compare`, `Quote`, `Statement`, `Caption`, the kicker),
-`meridian` as the default theme and the layout lint need an araojs newer than 0.5.0. With an older
-araojs in the project, upgrade it (`npm install araojs@latest`) or read its own
-`node_modules/araojs/docs/`.
+**Version:** this skill describes the araojs of the repository it ships from: it needs an araojs
+newer than 0.5.0.
 
 The full manual ships with the package: in a slides project it is under
 `node_modules/araojs/docs/` (guides in `guide/`, every prop and token in `reference/`), and online
@@ -70,15 +63,23 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
   starts a section, and a `Slide(layout="section")` with no kind is only the look.
   `Slide`'s own props are `kind`, `layout`, `align` (where its content sits), `footer`, `fit` and
   `scale`; the layout's tokens (`--ar-layout-<name>-<thing>`) are attributes of its slides, prefixed
-  `layout-` (`layout-columns`, `layout-bar`); its zones are the named templates it places; the
+  `layout-` (`layout-columns`, `layout-bar-color`); its zones are the named templates it places; the
   rest is classes, tokens and `Background`. Each file starts with a doc block saying all that,
   the HTML it reads (its semantic form, and the plain one it tolerates), which `npx arao layouts`
   prints: read it before using a layout.
 - Look comes from the theme (`--ar-*` tokens). Every token has a default; a theme changes some.
-  A deck that lists no theme wears `meridian`; `base` is the defaults alone (no built-in theme
-  is named `default`).
+  A deck that lists no theme wears `meridian`; `base` is the defaults alone.
   To override one in every theme from the project's CSS: `:root, [data-theme] { … }` (a plain
   `:root` reaches only `base`, not `meridian`: [themes-and-fonts.md](references/themes-and-fonts.md#overriding-tokens)).
+- **Props for components, classes for modifiers and HTML, tokens for themes.** A prop is a
+  component's own choice (`Callout(type="tip")`, `Card(tone="success")`); a class styles HTML or
+  puts a modifier on any element (`p.muted`, `Card.rule.rule-success`, `span.highlight`); a token
+  (`--ar-…`) is how everything looks. Every default has a name you can write
+  (`Card(look="soft")`, `p.kicker.kicker-line`, `--ar-rule-look: band`). Token names: a colour
+  ends in `-color`, what is drawn on it in `-foreground`, a soft fill in `-tint`, a padding is
+  `-pad-y` and `-pad-x`, a side `start`/`end`/`top`/`bottom`. The `ar-…` classes of a
+  component's parts are internal: CSS (a theme's, a layout's) may hook on them, a deck's markup
+  never writes them.
 - **Two levels of layout, no CSS at either.** A slide's structure is its layout; inside one block
   (the body, a side of `split`, a block of `grid`, a zone) utility classes arrange and mark
   things: `.cols`, `.cols-3`, `.row`, `.stack`, `.middle`, `.gap-sm`, `.grow`, `.text-lg`,
@@ -110,7 +111,7 @@ Do:
   parameters, attributes named `layout-` and its token's `<thing>`:
   `Slide(layout="image-right" layout-columns="3fr 2fr")`,
   `Slide(layout="split" layout-columns="2fr 1fr")`, `Slide(layout="grid" layout-columns="4")`,
-  `Slide(kind="cover" layout-bar="gold")` (each layout's: `npx arao layouts`). Another layout's
+  `Slide(kind="cover" layout-bar-color="gold")` (each layout's: `npx arao layouts`). Another layout's
   attribute does nothing (and fails `vue-tsc` with `strictTemplates`).
 - Arrange inside a block with the utility classes, on an element of yours (a layout lays out its
   own blocks): `.row` for an icon or a picture beside its text (`.grow` on the text), `.cols` /
@@ -134,8 +135,8 @@ Do:
 - Start every slide with its heading (`h2`): the first heading names the slide in the jump
   menu, presenter view and notes pages, and there is no other way to name it. A kicker (a short
   line above the title: a part, a category, a step) is a `p.kicker` right before it, in the
-  header with it, the title still naming the slide (a short rule before its words; `.kicker-pill`
-  puts them on a soft pill, `.kicker-plain` leaves them alone); one line, words in normal case,
+  header with it, the title still naming the slide (a short rule before its words; `.kicker-plain`
+  leaves them alone; a pill above the title is a `Badge` in a plain kicker); one line, words in normal case,
   the capitals are its style. Anything else before
   the heading (a plain `p`, two kickers) makes it all body: use `template(#title)` for a richer
   header.
@@ -191,10 +192,15 @@ Do:
   layout warnings" at the end of the export): what fits but wraps or misaligns without being
   meant to. A title on 3+ lines; an element marked `data-ar-nowrap` (or `data-ar-lines="N"`) on
   more lines (a `Badge`, a `.kicker` and a `Stat`'s figure are marked already); a line that fits by a few px ("fragile": another font or browser wraps it); cards
-  stretched side by side that do not line up. They do not fail anything: **read each one and
-  either fix the slide** (shorter text, more room, a smaller size, the same margin on every card)
-  **or mark the wrap as meant** with `data-ar-wrap-ok` on the element (or the slide). Mark your
-  own must-not-wrap pieces `data-ar-nowrap`. Before calling a deck done, run `check-deck.mjs`:
+  stretched side by side that do not line up. They fail nothing unless `--strict-layout` says
+  so: **read each one and either fix the slide** (shorter text, more room, a smaller size, the
+  same margin on every card) **or mark the wrap as meant** with `data-ar-wrap-ok` on the element
+  (or the slide). Mark your own must-not-wrap pieces `data-ar-nowrap`.
+- Read the modifier warnings (`[arao] modifier: …`, "slides have modifier warnings"): a class
+  that draws nothing where it is, a rule on what is no surface, a rule's or a highlight's tone
+  class with no rule or highlight. **Move the class to a surface, add what it colours (`rule` or
+  a side class, `highlight`), or drop it.** `data-ar-wrap-ok` does not silence them, and
+  `--strict-layout` fails on them as on the layout warnings. Before calling a deck done, run `check-deck.mjs`:
   it walks every theme the deck offers (`--themes a,b` for some), and WebKit too with `--webkit`
   ([verify.md](references/verify.md)).
 - Name files, never import them: `Snippet(file="App.java")` from `src/snippets/`,
@@ -219,8 +225,8 @@ Don't:
 - Don't start a section with `Slide(layout="section")` alone: that is only its look. A slide
   that starts a section is `Slide(kind="section")`, or no `Agenda` lists it (`check-deck.mjs`
   hints it).
-- Don't hard-code colours or fonts in a deck: use tokens (`color: var(--ar-accent)`,
-  `color-mix(in srgb, var(--ar-fg) 8%, var(--ar-bg))`). A venue's look is a new theme.
+- Don't hard-code colours or fonts in a deck: use tokens (`color: var(--ar-accent-color)`,
+  `color-mix(in srgb, var(--ar-fg-color) 8%, var(--ar-bg-color))`). A venue's look is a new theme.
 - Don't use `vw`, `vh`, `%` font sizes or media queries inside slides: the canvas keeps its size.
 - Don't put a Snippet highlight at step 1 (`{ "4": 1 }`): step 1 always shows the code plain; and
   don't expect highlights to accumulate: each step shows only its own rules.

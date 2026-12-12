@@ -35,8 +35,8 @@
      its tint is translucent, over what is under it). It is a surface: raised above the slide as a
      card is (a shadow, --ar-callout-elevation, else --ar-elevation; none on it or around it lays it flat:
      styles/modifiers/elevation.css), and it takes a rule, opt-in (styles/modifiers/rule.css):
-     rule-start (or rule, or another side), a bar in its colour (--ar-callout-rule-color, else
-     --ar-rule-color, where set), inside its rounded corners; a Badge with pin in it sits on its
+     rule-start (or rule, or another side), a bar in its colour (a tone class, rule-info…, or
+     --ar-rule-color, where set, win), inside its rounded corners; a Badge with pin in it sits on its
      edge (Badge.vue). Its icon is centred beside its
      content, or on its first line (--ar-callout-icon-align: start). In development it warns about
      a type it does not know (and draws a note), once per page. -->
@@ -126,22 +126,21 @@ if (import.meta.env.DEV) watchEffect(() => {
    :root, a slide or one Callout in its style):
      --ar-callout-note-color       a note's colour (--ar-info-color)
      --ar-callout-tip-color        a tip's (--ar-success-color)
-     --ar-callout-important-color  an important one's (--ar-accent)
+     --ar-callout-important-color  an important one's (--ar-accent-color)
      --ar-callout-warning-color    a warning's (--ar-warning-color)
      --ar-callout-caution-color    a caution's (--ar-danger-color)
      --ar-callout-tint             its fill, a colour (its tone's tint: --ar-info-tint for a note,
                                    --ar-success-tint for a tip…; its own colour at 12 % where
                                    that is set; transparent for none)
-     --ar-callout-pad              its padding, a length: top and bottom; the sides .25em more
-                                   (.55em)
+     --ar-callout-pad-y            its padding at its top and bottom (.55em)
+     --ar-callout-pad-x            its padding at its sides (.8em)
      --ar-callout-radius           its corners (the middle step, --ar-radius-md; inside a card,
                                    the corners left inside it where those are smaller)
      --ar-callout-icon-align       its icon in the middle of its content (center, the default) or
                                    on its first line (start)
      --ar-callout-elevation        its shadow (--ar-elevation; none: flat)
-     --ar-callout-rule-color       a rule's colour on it (--ar-rule-color, else its type's colour)
-   A type's colour is its icon, its title and a rule on it (--ar-callout-rule-color or
-   --ar-rule-color, where set, win there); its fill is its tone's tint (its own colour's, where that is set), translucent, so it
+   A type's colour is its icon, its title and a rule on it (a tone class on the rule, or
+   --ar-rule-color, where set, win there: styles/modifiers/rule.css); its fill is its tone's tint (its own colour's, where that is set), translucent, so it
    reads on any background; its text
    keeps the text colour around it. The colours that are other tokens are read through a private
    --_ar-callout-… (tokens.css), and the type's own through --_ar-callout (its colour) and
@@ -193,11 +192,9 @@ if (import.meta.env.DEV) watchEffect(() => {
    else the system's --ar-elevation; none: flat), read on it, so that one set in its style or
    around it counts (styles/modifiers/elevation.css: .elevated over it). Its corners
    (--_ar-callout-corner): its own (the middle step), or the corners left inside the surface it is
-   in (a card: --_ar-radius-in, Card.vue) where those are smaller. No border: what a rule on it
-   reads (styles/modifiers/rule.css) is its colour (--ar-callout-rule-color, else --ar-rule-color,
-   else its type's), its corners, its padding (one length, at its top and bottom; .25em more at its
-   sides), the rule drawn from its outer edge. Positioned: a surface, the box a rule is drawn in
-   and a pinned Badge is placed in (Badge.vue: --_ar-pin-inset, its padding at its sides);
+   in (a card: --_ar-radius-in, Card.vue) where those are smaller. No border. Positioned: a surface, the box a rule is drawn in
+   (styles/modifiers/rule.css, which reads its colour, its corners and its padding off it) and a
+   pinned Badge is placed in (Badge.vue: --_ar-pin-inset, its padding at its sides);
    --_ar-surface names it one (the layout lint reads it: core/lint.ts) */
 :where(.ar-slide .ar-callout) { margin: 0 0 .6em; }
 /* in columns or a row it is a cell: the gap spaces it, and a margin would leave it shorter than
@@ -205,16 +202,12 @@ if (import.meta.env.DEV) watchEffect(() => {
 :where(.ar-slide :is(.cols, .cols-2, .cols-3, .cols-4, .rows, .row) > .ar-callout) { margin: 0; }
 .ar-slide .ar-callout {
   --_ar-callout-corner: min(var(--_ar-callout-radius), var(--_ar-radius-in, var(--_ar-callout-radius)));
-  --_ar-rule-color: var(--ar-callout-rule-color, var(--ar-rule-color, var(--_ar-callout)));
-  --_ar-rule-edge: 0px;
-  --_ar-rule-radius: var(--_ar-callout-corner);
-  --_ar-rule-from: var(--ar-callout-pad); --_ar-rule-start: calc(var(--ar-callout-pad) + .25em);
-  --_ar-pin-inset: calc(var(--ar-callout-pad) + .25em);
+  --_ar-pin-inset: var(--ar-callout-pad-x);
   --_ar-surface: callout;
   position: relative;
   box-sizing: border-box; min-width: 0;
   line-height: 1.35;
-  padding: var(--ar-callout-pad) calc(var(--ar-callout-pad) + .25em) !important;
+  padding: var(--ar-callout-pad-y) var(--ar-callout-pad-x) !important;
   border: none !important;
   border-radius: var(--_ar-callout-corner) !important;
   background: var(--_ar-callout-fill) !important;
@@ -229,7 +222,8 @@ if (import.meta.env.DEV) watchEffect(() => {
    nothing loops */
 @property --_ar-callout-inner { syntax: '<length>'; inherits: true; initial-value: 0px; }
 .ar-slide .ar-callout {
-  --_ar-callout-inner: max(var(--_ar-callout-corner) - var(--ar-callout-pad), var(--_ar-callout-corner) * .5);
+  --_ar-callout-inner: max(var(--_ar-callout-corner) - min(var(--ar-callout-pad-x), var(--ar-callout-pad-y)),
+                           var(--_ar-callout-corner) * .5);
 }
 .ar-slide .ar-callout > * { --_ar-radius-in: var(--_ar-callout-inner); }
 

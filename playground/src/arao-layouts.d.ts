@@ -16,7 +16,7 @@ declare module 'araojs' {
      * footer is hidden (`Slide(footer)` shows it).
      *
      * Parameters (attributes):
-     * - `layout-mark`: the rule's colour (default `--ar-accent`)
+     * - `layout-mark-color`: the rule's colour (default `--ar-accent-color`)
      * - `layout-size`: the epigraph's size (default .45 x `--ar-title`)
      *
      * @example
@@ -37,7 +37,7 @@ declare module 'araojs' {
        * footer is hidden (`Slide(footer)` shows it).
        *
        * Parameters (attributes):
-       * - `layout-mark`: the rule's colour (default `--ar-accent`)
+       * - `layout-mark-color`: the rule's colour (default `--ar-accent-color`)
        * - `layout-size`: the epigraph's size (default .45 x `--ar-title`)
        *
        * @example
@@ -51,11 +51,11 @@ declare module 'araojs' {
        */
       layout?: 'epigraph'
       /**
-       * the rule's colour (default `--ar-accent`)
+       * the rule's colour (default `--ar-accent-color`)
        *
-       * `--ar-layout-epigraph-mark`
+       * `--ar-layout-epigraph-mark-color`
        */
-      layoutMark?: string
+      layoutMarkColor?: string
       /**
        * the epigraph's size (default .45 x `--ar-title`)
        *

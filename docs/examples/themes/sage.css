@@ -1,14 +1,14 @@
 /* docs/examples/themes/sage.css: a light, quiet venue */
 [data-theme="sage"] {
-  --ar-bg: #f1f3ee;
-  --ar-fg: #1f2b25;
-  --ar-muted: #65716a;
-  --ar-accent: #3d7a5b;
-  --ar-accent-fg: #f1f3ee;
-  --ar-letterbox: #1f2b25;
+  --ar-bg-color: #f1f3ee;
+  --ar-fg-color: #1f2b25;
+  --ar-muted-color: #65716a;
+  --ar-accent-color: #3d7a5b;
+  --ar-accent-foreground: #f1f3ee;
+  --ar-letterbox-color: #1f2b25;
   --ar-font-sans: "Inter", system-ui, sans-serif;
   --ar-radius: 18px;
   --ar-code-theme: github-light;
-  --ar-code-bg: #fbfcfa;
-  --ar-code-bar: #e1e6de;
+  --ar-code-bg-color: #fbfcfa;
+  --ar-code-bar-color: #e1e6de;
 }

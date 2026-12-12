@@ -157,8 +157,8 @@ Deck
 | Pros and cons | `pros`, `cons` (on a `ul`: a check, a cross before each item; a heading or an `aria-label` says which) |
 | Elevation | `elevated` on any block (a card, a `StatCard`, a `Callout` and a table are raised without it): a surface, a shadow under it, its look as it is, no edge and no corners added (`--ar-elevation: none` lays flat what is there) |
 | Highlight | `highlight`: in text, a marker behind the words; on a table's row or cell, a tint behind it; on a header cell of its `thead`, its whole column |
-| Kicker | `kicker` (a line above a title, a short rule before its words by default), and on it its looks, `kicker-line`, `kicker-pill`, `kicker-plain` ([below](#a-kicker-above-the-title)) |
-| Rules | `rule` (its side from `--ar-rule-side`, the start by default), `rule-start`, `rule-end`, `rule-top`, `rule-bottom`: a bar along one side of a surface (a card, a `StatCard`, a `Callout`, a table, an `elevated` block) |
+| Kicker | `kicker` (a line above a title, a short rule before its words by default), and on it its looks, `kicker-line`, `kicker-plain` ([below](#a-kicker-above-the-title)) |
+| Rules | `rule` (the start, as `rule-start`), `rule-start`, `rule-end`, `rule-top`, `rule-bottom`: a bar along one side of a surface (a card, a `StatCard`, a `Callout`, a table, an `elevated` block) |
 
 The last four are the modifiers, visual extras written on a surface or on any element; a surface
 is what content sits on, a `Card` (a `StatCard` too), a `Callout`, a table, or a block `elevated`
@@ -183,8 +183,8 @@ takes props, not classes: `align`, `footer`, `fit`, `scale`
   block's text is muted), and over an inline `style="color: …"` on the same element. They reach
   the children only by inheritance, so a child's own colour still shows (`Agenda.muted`: each
   item keeps its state's colour, set on the item). A theme changes them through their tokens
-  (`--ar-accent`, `--ar-muted`,
-  `--ar-text-small`/`-large`/`-xlarge`, `--ar-highlight`), not by overriding the classes.
+  (`--ar-accent-color`, `--ar-muted-color`,
+  `--ar-text-small`/`-large`/`-xlarge`, `--ar-highlight-color`), not by overriding the classes.
 - The names are short and common, and apply to any element inside a slide: a class of the same
   name from somewhere else (`.row` or `.stack` of Bootstrap or daisyUI, Tailwind's `text-*`,
   Pygments' `.highlight` around code pasted as HTML) gets their style there too. An accepted
@@ -240,7 +240,7 @@ and its corners as they are). It has a tone, what it means, or none, and a look,
 | (none), `look="soft"` | a faint fill of its text colour, no edge: the default |
 | `look="outlined"` | an edge, no fill |
 | `tone="accent"` (or `neutral`, `info`, `success`, `warning`, `danger`) | with either look: what it means, the one that stands out (the recommended plan) in the accent: an edge, its heading and its icon in the tone, and, soft, a fill of its tint |
-| `.rule` (its side from `--ar-rule-side`, the start), `.rule-top` (or another side) | with any of them: a rule along that side in the card's tone, its accent with none (`--ar-card-rule-color` or `--ar-rule-color` on the card, or around it, changes it), inside its rounded corners |
+| `.rule` (the start), `.rule-top` (or another side) | with any of them: a rule along that side in the card's tone, its accent with none (a tone class, `.rule-success`…, or `--ar-rule-color` on the card or around it, changes it), inside its rounded corners |
 
 A **badge** is a label on a pill: a word or two (New, Beta, Recommended, a status) in a `Badge`,
 inline in a heading, in text or in a table's cell, or straight in a card, above its heading. It is
@@ -305,7 +305,7 @@ StatCard(value="98.6%" label="Uptime")
   `split`, the `divider` gives way to it. Its heading there is still the layout's (a side's
   heading; in `grid`, the text too, which gets smaller as blocks grow in number). Its box wins
   (`!important`, as the classes' look does), so change it through its tokens:
-  `Card(style="--ar-card-pad: .6em")`. Its shadow falls under it, so a box that clips its sides
+  `Card(style="--ar-card-pad-y: .6em")`. Its shadow falls under it, so a box that clips its sides
   (a column, a side of `split`) cuts nothing of it.
 - Reveal cards one at a time with `v-step` on each.
 - A card and a badge are drawn the same on every slide, a `section` or a picture included: their
@@ -313,7 +313,7 @@ StatCard(value="98.6%" label="Uptime")
   fill, their soft fills translucent, a tint of what is under them. On a section whose background is the accent,
   an accent card or badge does not stand out from it, and a neutral badge, in the theme's grey,
   may not read: that is the deck's call, another tone (a status one, a `Card` with no tone) or
-  a `layout-bg` of the slide's own.
+  a `layout-bg-color` of the slide's own.
 - `--ar-elevation: none` (a theme, the project's `:root`, a slide, a block around the cards, a
   card itself) lays them flat: no shadow (a pinned badge keeps its own, `--ar-badge-pin-shadow`). Write it on the row or the
   column the cards are in (`.cols-3(style="--ar-elevation: none")`), or on one card
@@ -379,7 +379,7 @@ Deck
 - It has one look, the same on every slide: a faint tint, raised, a surface (`--ar-elevation: none`
   or `--ar-callout-elevation: none`, on it or around it, lays it flat). A rule is opt-in:
   `rule-start` (or `rule`, or another side) draws one down its side in its colour
-  (`--ar-callout-rule-color` or `--ar-rule-color`, where set), inside its rounded corners.
+  (a tone class, `.rule-danger`…, or `--ar-rule-color`, where set), inside its rounded corners.
 - Its five types are GitHub's alerts (`note`, `tip`, `important`, `warning`, `caution`), their
   colours the palette's tones ([Palette](../reference/theme-tokens.md#palette)). It is drawn the
   same on a `section` slide: its type's colour and its tint, translucent.
@@ -450,8 +450,10 @@ heading of its own, a label (`h4 Pros` before its `ul.pros`).
 
 `marker` draws a sign between two options, in a disc of one size, centred on the gap and on the
 row of options whatever their heights: short words, on one line (`vs`, `or`); with three options,
-between each two. A before and an after is two options and an arrow, `marker="→"`, drawn in CSS,
-not a character of the theme's font:
+between each two. A before and an after is two options and an arrow, `marker="→"`, drawn in CSS as an
+icon, not a character of the theme's font; so is every arrow (`←`, `↔`, `↑`, `↓`, `↕`, the
+diagonals, their double and long forms `⇒`, `⟶`, and `->`, `=>`, `<->` typed): one icon per
+direction:
 
 ```pug
 Compare(marker="→")
@@ -472,8 +474,7 @@ Compare(marker="→")
 | To | Write |
 |---|---|
 | no line between them | `Compare(:divider="false")` |
-| another line | `--ar-compare-divider: 2px dashed var(--ar-accent)` in its `style` |
-| uneven widths | `--ar-compare-columns: 2fr 1fr` |
+| another line | `--ar-compare-divider: 2px dashed var(--ar-accent-color)` in its `style` |
 | more room between them | `--ar-compare-gap: 3em` (a length, not a percentage) |
 | the marker in other colours | `--ar-compare-marker-bg-color`, `--ar-compare-marker-fg-color` |
 | a box for each | a `Card` (a `StatCard`, a `Callout`) as all an option holds |
@@ -592,19 +593,19 @@ Deck
 
 A sequence is a list of steps: a roadmap, a migration plan, how a request flows, how we got here,
 a method in four steps. A `Timeline` holds a `TimelineItem` per milestone, a `Process` a
-`ProcessStep` per step, and draws the rest: the line and the dots of a timeline, the arrows of a
+`ProcessStep` per step, and draws the rest: the line and the dots of a timeline, the chevrons of a
 process and the numbers in them.
 
 | Write | What it draws |
 |---|---|
 | `Timeline` | milestones down the block: a dot beside each item's label, a line from dot to dot, the text from the start. In a centred block (`Slide(align="center")`, a `.center` block) the list is centred, its text still from the start |
 | `Timeline(direction="horizontal")` | milestones across the block: a column per item, the dots on one line, each label and text centred under its dot |
-| `Process` | the steps across the block: a band of arrows (chevrons), the step's number in each (`01`, `02`), a little darker at its start and lighter at its point, a narrow gap between two; its title and text centred under it |
+| `Process` | the steps across the block: a band of chevrons, the step's number in each (`01`, `02`), a little darker at its start and lighter at its point, a narrow gap between two; its title and text centred under it |
 
 A `TimelineItem`'s label is its `label` prop (a date, a quarter), bold on a line of its own; its
 text is its default slot, a size down. A `ProcessStep`'s title is its `title` prop (a word or
-two), the same way. A process has one look, the arrows; a theme or a deck tunes it through its tokens (its colour, the shade along each
-arrow, the gap between two).
+two), the same way. A process has one look, the chevrons; a theme or a deck tunes it through its tokens (its colour, the shade along each
+chevron, the gap between two).
 
 Each item is `done`, `current` or `upcoming`, or has no state. Where the list stands is its
 `current`, in one of four ways:
@@ -622,9 +623,9 @@ automatic one.
 
 | State | Its look |
 |---|---|
-| `current` | the item the story is at: a timeline's dot ringed, a pointer under a process's arrow; its label in the accent |
+| `current` | the item the story is at: a timeline's dot ringed, a pointer under a process's chevron; its label in the accent |
 | `done` | done: its marker in the accent (a timeline's line up to it too) |
-| `upcoming` | still to come: a timeline's dot hollow, a process's arrow faint, its text muted |
+| `upcoming` | still to come: a timeline's dot hollow, a process's chevron faint, its text muted |
 | (none, in a list with no state) | every marker in the accent (a timeline's on a faint line) |
 
 ```pug
@@ -682,7 +683,7 @@ Slide
   and `current` on one list, `advance` wins, and a warning says so in development.
 - **Steps.** A timeline's line to the last item shown is drawn when one after it shows, so the
   line never runs to an empty place; revealed out of order, the line to an item still hidden
-  waits for it too. A process's arrow comes with its step: with a plain `v-step` the hidden steps
+  waits for it too. A process's chevron comes with its step: with a plain `v-step` the hidden steps
   keep their columns, and the band grows into them; with `v-step.collapse` the shown steps take
   the middle of the block, wider as they come.
 - **How many.** A vertical timeline takes 3 to 6 items with a label and a line of text under the
@@ -698,7 +699,7 @@ Slide
 - **Where.** In the body, a side of `split` (the list itself can be the side: its layout is its
   own, and split's divider still goes beside it), a block of `.cols`, a card, a zone, a
   `section` slide, drawn there as on any slide: on a section whose background is the accent, set
-  their colours for `.layout-section` (or give the slide a `layout-bg`). They are not raised: a
+  their colours for `.layout-section` (or give the slide a `layout-bg-color`). They are not raised: a
   sequence is a line or a band on the slide, not a surface; put it in a card to raise it.
 - **Sizes and look.** Every size is in `em` of the list's text: `.text-sm` or `.text-lg` on the
   list make the whole of it smaller or larger, and `Slide(fit)` and the scales shrink it with the
@@ -706,17 +707,17 @@ Slide
   opacity and a weight per state among them
   ([Theme tokens](../reference/theme-tokens.md#timelines-and-processes)); set them on the list or
   on one item to change it (`Timeline(style="--ar-timeline-dot-size: .8em")`,
-  `Process(style="--ar-process-chevron-shade: none")` for flat arrows,
+  `Process(style="--ar-process-chevron-shade: none")` for flat chevrons,
   `Process(style="--ar-process-done-opacity: .6")` to dim the steps done).
 - **Corners.** None to set: a timeline's dots are round (the pill step, as a badge's dot; square
-  in `terminal`), a process's arrows are their points.
+  in `terminal`), a process's chevrons are their points.
 - **Under it.** The list has no margin of its own: in a `.stack` the stack's gap sets it apart
   from the next block; straight in the body, give the block after it room (`.stack` around both,
   or a margin).
 - **What a screen reader reads.** The list, as an ordered one, and each item's words, as written.
   A process's numbers are the list's own count (`Process(start="4")` starts at 4, `reversed`
-  counts down), and they are read before the step's title (an arrow's `01` is read as 1, where
-  the browser supports alternative text for generated content). The dots, the lines, the arrows
+  counts down), and they are read before the step's title (a chevron's `01` is read as 1, where
+  the browser supports alternative text for generated content). The dots, the lines, the chevrons
   and the pointer are drawn: nothing to read. The current item has `aria-current="step"`, which a
   screen reader announces; the other states are drawn, not said: say them in the words when they
   matter (`Q2 · now`).
@@ -742,15 +743,15 @@ Deck
     p.kicker Part 2 · Architecture
     h2 Say where the talk is
     div
-      p.kicker.kicker-pill Step 1
+      p.kicker.kicker-plain: Badge(tone="accent") Step 1
       h3 Ingest
       p Every event lands in one queue
     div
-      p.kicker.kicker-pill Step 2
+      p.kicker.kicker-plain: Badge(tone="accent") Step 2
       h3 Enrich
       p Each event gets its customer
     div
-      p.kicker.kicker-pill Step 3
+      p.kicker.kicker-plain: Badge(tone="accent") Step 3
       h3 Serve
       p One API answers them all
 </template>
@@ -758,28 +759,27 @@ Deck
 
 <!-- /example -->
 
-![The kicker example: one in the header, above the title, a line before its words, and one on a pill above each block's heading](../assets/shots/kicker.png)
+![The kicker example: one in the header, above the title, a line before its words, and one above each block's heading, a badge in a plain kicker](../assets/shots/kicker.png)
 
 | Class | Look |
 |---|---|
 | `kicker` | a label: small, bold, spaced out, in capitals and in the accent; in the header of a `section`, in the slide's text colour, as the title (in a card on one, in the accent). A short rule before its words, in its text's colour, unless the theme (`--ar-kicker-look`) or a class says another look |
 | `kicker-line` | on a kicker: the line look, a short rule before its words, whatever the theme says |
-| `kicker-pill` | on a kicker: its words on a soft pill of its colour, as wide as its words (in the middle of a centred header, of a `Slide(align="center")`'s body or of a `.center` block) |
-| `kicker-plain` | on a kicker: its words alone, no line and no pill |
+| `kicker-plain` | on a kicker: its words alone, no line |
 
-- A badge in a kicker (`p.kicker.kicker-plain: Badge(tone="success") Shipped`, a pill of another
-  tone) is drawn at the kicker's size, not a size smaller as in other text, in its own tone and
+- A badge in a kicker (`p.kicker.kicker-plain: Badge(tone="success") Shipped`: a pill above a
+  title is a badge in a plain kicker) is drawn at the kicker's size, not a size smaller as in other text, in its own tone and
   style.
 - Its size is in `em`, of the text around it (`.72em`: the slide's text in the header), so it
   shrinks with the body under `Slide(fit)` and the scales, and stays whole in the header.
 - In the header, its words are aligned as the title's: where the slide's `align` puts them, else
   where a theme's `--ar-title-align` puts the titles, else as the slide's text.
 - Its look is `!important`, as the other marks', but weighs less than them: `p.kicker.muted`,
-  `.accent` and `.text-*` on it win, and its line follows its text's colour, its pill too
+  `.accent` and `.text-*` on it win, and its line follows its text's colour
   (`p.kicker.muted` is muted, rule and all). A theme changes it through its tokens
   (`--ar-kicker-*`: [Theme tokens](../reference/theme-tokens.md#kicker); its size, case, tracking
   and weight from `--ar-label-*`, which a table's header and a `CompareOption`'s `h4` read too): muted
-  instead of the accent, its own case, another look for every kicker (`--ar-kicker-look: pill`).
+  instead of the accent, its own case, the other look for every kicker (`--ar-kicker-look: plain`).
 - It is one line: one that wraps gets a layout warning, as a badge does
   ([When it fits, but wraps or misaligns](#when-it-fits-but-wraps-or-misaligns)).
 - Its contrast: it is the accent on the page (in a `section`'s header, the section's text colour
@@ -788,7 +788,7 @@ Deck
   the scales, a smaller text around it) it needs 4.5:1: where the theme's accent is lighter than
   that, use `.muted` or a darker `--ar-kicker-color`.
 - Write its words in their normal case: the capitals are its style's, and a screen reader reads
-  the words. The line and the pill are drawn and say nothing; a badge's words are text.
+  the words. The line is drawn and says nothing; a badge's words are text.
 - In a `.stack` or a `.row`, their gap stands instead of the kicker's own.
 
 ## When it does not fit
@@ -903,12 +903,12 @@ description each.
 
 Some layout goes wrong while everything still fits: a title that breaks onto a third line, a
 badge that drops a word onto a second, a line that fits by two pixels in Chromium and wraps in
-Safari, cards side by side where one ends higher than the others, a rule written where none is
-drawn. Next to the overflow check, Arao
-lints the layout of what each slide shows and warns about these, in the same places: a console
-warning in development, `[arao] layout: …`, once per slide and step; a list at the end of
-`arao export`; the skill's `check-deck` script. They are warnings to read, not errors: look at
-the slide, then fix it or mark what is meant.
+Safari, cards side by side where one ends higher than the others. Next to the overflow check,
+Arao lints the layout of what each slide shows and warns about these, in the same places: a
+console warning in development, `[arao] layout: …`, once per slide and step; a list at the end
+of `arao export`; the skill's `check-deck` script. They are warnings to read, not errors: look
+at the slide, then fix it or mark what is meant. A modifier written where it draws nothing (a
+rule on what is no surface) is said on a channel of its own, `[arao] modifier: …` (below).
 
 ```
 [arao] layout: deck "mytalk", slide 4 "Why we moved our whole platform to one runtime", the title
@@ -924,7 +924,6 @@ What it finds:
 | `the title wraps onto N lines (2 allowed: …)` | the slide's title (its `h1` or `h2`) takes more than two lines | a shorter title, a subtitle (`h3`) for the rest |
 | `fills its line to within Npx of its box: … (fragile)` | the last line of a text has less than 4px (or 1% of its box's width) left: another font, another browser, or one more letter puts a word on a new line | a little more room, or a few letters less |
 | `stretches its children to one height, but child N … ends Npx above the row's bottom` (or starts below its top) | blocks side by side that the layout stretches to one height (`.cols-*`, `.cols`, a grid, a flex row with its default `align-items`) and that show their box (a background, a border, a shadow: cards) do not line up: one ends higher or starts lower than the row, usually by a margin of its own (or a transform) | remove the margin, or give the same one to all of them |
-| `has rule-top, a rule, which is drawn on a surface only (…): here nothing is drawn` | a rule class (`rule`, `rule-start`, `rule-end`, `rule-top`, `rule-bottom`) on what is no surface (a `Stat`, a paragraph, a plain `div`, a kicker, a list item, a cell, a badge, `.elevated` or not): a rule is drawn on a card, a `StatCard`, a `Callout`, a table or an `.elevated` block only | put it on the surface around it (a `Stat`'s on its `StatCard`) |
 
 Mark what must not wrap, or what may:
 
@@ -945,6 +944,18 @@ Slide(data-ar-title-lines="3")
   h2 A question long enough to take three lines, on purpose
 p.lede(data-ar-wrap-ok) A sentence that may end tightly, wherever it ends
 ```
+
+A modifier's class where it draws nothing is a warning of its own, `[arao] modifier: …`, in
+the same places (`modifier warnings` at the end of the export), each finding with what to do.
+`data-ar-wrap-ok` does not silence it (it is about wrapping), and it is looked for everywhere a
+class can be written, a `Snippet` or a picture included:
+
+| Finding | What it means | The usual fix |
+|---|---|---|
+| `has rule-top, a rule, which is drawn on a surface only (…): here nothing is drawn` | a rule class (`rule`, `rule-start`, `rule-end`, `rule-top`, `rule-bottom`) on what is no surface (a `Stat`, a paragraph, a plain `div`, a kicker, a list item, a cell, a badge, a `Snippet`, a `CompareOption`, `.elevated` or not): a rule is drawn on a card, a `StatCard`, a `Callout`, a table or an `.elevated` block only | put it on the surface around it (a `Stat`'s on its `StatCard`), or drop it |
+| `has rule-info, the colour of a rule, but no rule` (or `highlight-info`, … of a highlight) | a modifier's tone class alone: it names a colour, and draws nothing | add the modifier (`.rule` or a side; `.highlight`), or drop the colour |
+
+`arao export --strict-layout` fails on these as on the layout warnings.
 
 What is not linted: text that cannot wrap (`white-space: nowrap`, `pre`: it overflows instead,
 and the overflow check says so), the inside of a `Snippet` or an `Img`, a table's cells (a table

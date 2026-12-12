@@ -33,9 +33,9 @@ Deck
     Agenda
 
   //- a kicker right before the title is the header's (styles/modifiers/kicker.css): the title still
-  //- names the slide. Its look, a line by default, here a pill
+  //- names the slide. Its look, a line by default, here plain, a pill: a Badge in it
   Slide(kind="section")
-    p.kicker.kicker-pill Part 1
+    p.kicker.kicker-plain: Badge(tone="neutral") Part 1
     h1 Layouts
 
   Slide(align="center")
@@ -67,6 +67,14 @@ Deck
   //- a quote and a statement: components, placed by the slide (a centred one: align="center")
   Slide(align="center")
     Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
+
+  //- a quote beside text: centred in its own box, which the side places (at its start)
+  Slide(layout="split")
+    h2 Why it is small
+    div
+      p Every feature is a cost: to learn, to test, to keep.
+      p.muted A short list of things it does well.
+    Quote(author="Antoine de Saint-Exupéry") Perfection is achieved when there is nothing left to take away.
 
   //- a Statement names no slide: the hidden h2 is its name in the jump menu (a header with
   //- nothing to show takes no room: the Statement in the middle, as on a slide with no title)
@@ -102,7 +110,7 @@ Deck
     Agenda
 
   //- a kicker: the line right before the title, in the header with it, above the title (a line
-  //- before its words, the default; kicker-pill and kicker-plain the other looks)
+  //- before its words, the default; kicker-plain the other look)
   Slide
     p.kicker Part 2 · Building blocks
     h2 A kicker above the title
@@ -134,7 +142,7 @@ Deck
           .stack.gap-sm.grow
             p.text-lg Classes arrange what is inside a block
             p.text-sm.muted row, stack, cols, gap, grow, and the alignments
-        p Mark a #[span.highlight word], say it in #[span.accent the accent], or #[span.upper.muted label] it.
+        p Mark a #[span.highlight word] (#[span.highlight.highlight-info a tone]), say it in #[span.accent the accent], or #[span.upper.muted label] it.
     div(v-step="2")
       h3 Columns
       .cols.grow.middle(style="--ar-cols: 3fr 2fr")
@@ -264,7 +272,8 @@ Deck
             td Team
             td €12
 
-  //- a rule on a card: rule (its side from --ar-rule-side, the start), and each side by class
+  //- a rule on a card: rule (the start), each side by class, and a
+  //- tone class beside it for its colour (rule-success: that card's rule alone)
   Slide
     h2 Rules
     .cols-2
@@ -272,8 +281,9 @@ Deck
         h3 {{ r }}
         p.text-sm A bar along one side of the card, inside it
 
-  //- a rule on each surface (a card, a StatCard, a Callout, a table, a block .elevated): on
-  //- anything else it draws nothing, and the layout lint says so
+  //- a rule on each surface (a card, a StatCard, a Callout, a table, a block .elevated, padded
+  //- through its token, the rule's room added to it on its side): on anything else it draws
+  //- nothing, and the layout lint says so
   Slide(fit)
     h2 A rule on each surface
     .cols-2
@@ -291,7 +301,7 @@ Deck
           tr
             td Team
             td 48
-      .elevated.rule-bottom.text-sm(style="padding: 1em")
+      .elevated.rule-bottom.text-sm(style="padding-top: 1em; padding-inline: 1em; --ar-elevated-pad-y: 1em")
         p A block made a surface by elevated: a shadow, and its rule
 
   //- key figures (Stat): a row of three in columns, figures and labels on one line; each delta's
@@ -498,7 +508,8 @@ Deck
           td(v-for="(q, i) in totals" :key="i") {{ q.toFixed(1) }}
           td +17%
 
-  //- tighter cells: compact on the table; flat, its elevation off (--ar-table-elevation: none)
+  //- tighter cells: compact on the table; flat, its elevation off (--ar-table-elevation: none);
+  //- a highlighted row in a tone of its own (highlight-success with highlight)
   Slide
     h2 Pipeline by stage
     table.num.compact(style="--ar-table-elevation: none")
@@ -520,7 +531,7 @@ Deck
           td 21
           td €2.4M
           td 34%
-        tr.highlight
+        tr.highlight.highlight-success
           th Negotiation
           td 9
           td €1.6M
@@ -784,11 +795,11 @@ const statuses = [
 ]
 
 const badgeTones = ['neutral', 'accent', 'info', 'success', 'warning', 'danger']
-const ruleSides = ['rule', 'rule-top', 'rule-end', 'rule-bottom']
+const ruleSides = ['rule', 'rule-top rule-success', 'rule-end rule-warning', 'rule-bottom rule-important']
 </script>
 
 <style scoped>
 /* classes on a Background go on what it draws, scoped styles included */
 .tint { background: rgb(0 0 0 / .08); }
-.wash { background: linear-gradient(transparent 60%, color-mix(in srgb, var(--ar-accent) 25%, transparent)); }
+.wash { background: linear-gradient(transparent 60%, color-mix(in srgb, var(--ar-accent-color) 25%, transparent)); }
 </style>

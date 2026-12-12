@@ -41,7 +41,7 @@ void [unknownLayout, casedLayout, partLayout]
 // callout.css's --ar-layout-callout-titleSize, is none), a project layout replacing the library's
 // of its name (section.css) with its own
 const own: (keyof ProjectLayouts)[] = ['callout', 'section']
-const cover: SlideLayouts['cover'] = { layoutTitleSize: '120px', layoutBar: 'gold' }
+const cover: SlideLayouts['cover'] = { layoutTitleSize: '120px', layoutBarColor: 'gold' }
 const callout: SlideLayouts['callout'] = { layoutSize: '80px', layoutMarkColor: 'red', layoutAlign: 'center' }
 const section: SlideLayouts['section'] = { layoutTone: 'navy' }
 const grid: SlideLayouts['grid'] = { layoutColumns: '4', layoutRows: '2', layoutMaxColumns: '3', layoutGap: '24px', layoutAlign: 'start', layoutIconSize: '64px', layoutTextSize: '1em' }
@@ -58,7 +58,7 @@ const unknownParam: SlideLayouts['grid'] = { layoutNope: 'none' }
 // @ts-expect-error full takes no parameter
 const fullColumns: SlideLayouts['full'] = { layoutColumns: '2fr 1fr' }
 // @ts-expect-error the project's section has none of the library's parameters
-const libSection: SlideLayouts['section'] = { layoutBg: 'navy' }
+const libSection: SlideLayouts['section'] = { layoutBgColor: 'navy' }
 // @ts-expect-error a parameter's value is a string
 const sized: SlideLayouts['cover'] = { layoutTitleSize: 120 }
 // a parameter whose doc block lists its values ({a|b}) takes those alone (callout's align)
@@ -163,11 +163,3 @@ void slideComponent
 // @ts-expect-error a component is not a number
 const components: number[] = [Deck, Slide, Background, Img, Icon, Snippet, Notes, Agenda, Stat, StatCard, Callout, ProgressBar, SlideNumber]
 void components
-
-// Cols, Rows, Grid and Center are gone: no export, no global component (layouts and utility
-// classes instead)
-// @ts-expect-error no export Cols
-import type { Cols } from 'araojs'
-// @ts-expect-error no global component Center
-type GlobalCenter = import('vue').GlobalComponents['Center']
-export type { Cols, GlobalCenter }

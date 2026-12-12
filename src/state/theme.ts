@@ -17,7 +17,7 @@ import { themes as sourceThemes, themeSources } from 'virtual:arao/themes'
 // skipped, with one warning per list; a list left with none is the first theme there is
 // ('meridian'). It wears the URL's theme, else the first of the list (a thumbnail: the first): so
 // a deck that lists no theme wears meridian. A URL's name that is no theme there is (a typo, a
-// theme renamed or gone: 'default', now 'base') is warned about, once, and the deck wears the
+// theme the project no longer has) is warned about, once, and the deck wears the
 // first of its list instead; but in the export, where a name the deck does not list is an error
 // it reports (views/ExportView.vue), so that arao export --theme says so.
 // The controls (useTheme), a frozen object:

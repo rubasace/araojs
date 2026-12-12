@@ -11,11 +11,11 @@
      little spaced out (--ar-badge-tracking). Its props:
        tone   what it means, one of the palette's six: neutral (the default, named, so that a deck
               can ask for it whatever the default becomes), accent, info, success, warning,
-              danger (their colours --ar-<tone>-color, the accent's --ar-accent)
+              danger (their colours --ar-<tone>-color, the accent's --ar-accent-color)
        look   how loud it is: soft (the default, named: its words in its tone on the tone's tint,
               --ar-<tone>-tint, --ar-badge-tint for every tone), solid (on its tone,
-              its words black or white, whichever reads better on it: the tone's on-colour,
-              --ar-<tone>-on-color) or
+              its words black or white, whichever reads better on it: the tone's foreground,
+              --ar-<tone>-foreground) or
               outlined (an edge in its tone, no fill)
        dot    a status dot in its tone before its words
        pin    on the edge of its surface, the classic "Most popular" tab: where the theme says
@@ -170,7 +170,7 @@ onBeforeUnmount(() => {
 })
 
 // a solid one on a translucent tone: its words, black or white, are picked from the tone's
-// colour alone (tokens.css, --_ar-on-auto), not from what shows through it, so they may not read
+// colour alone (tokens.css, --_ar-foreground-auto), not from what shows through it, so they may not read
 // (a computed colour's alpha: rgba()'s fourth, or what follows a slash)
 function translucent(el: HTMLElement) {
   if (shape.value !== 'solid') return
@@ -192,14 +192,14 @@ if (import.meta.env.DEV) watchEffect(() => {
 /* A pill: its size, its fill and its colour are the look (!important, as the utility classes'
    sizes and colours: utilities.css). Its tone (a class: below) sets three private tokens on it,
    from the palette (tokens.css): --_ar-badge-tone its colour, --_ar-badge-tone-tint its soft
-   fill, --_ar-badge-tone-on its words on a solid one; neutral's unless it says. Its colour is
+   fill, --_ar-badge-tone-foreground its words on a solid one; neutral's unless it says. Its colour is
    its tone's, worked out against the text around it (a tone mixed with currentColor, the status
    defaults: dark on a light slide, light on a dark one), so its edge and its dot are currentColor.
-   A solid one keeps that colour, its fill, and paints its words in its tone's on-colour
+   A solid one keeps that colour, its fill, and paints its words in its tone's foreground
    (-webkit-text-fill-color, every browser has it): black or white, whichever has the higher
-   contrast with its fill (--_ar-on-auto: tokens.css), worked out from the fill itself, never the
+   contrast with its fill (--_ar-foreground-auto: tokens.css), worked out from the fill itself, never the
    background around it, so that its words read on any fill (at 4.5:1 at least: no colour has
-   less with both), a section's tone or a theme's own included; --ar-<tone>-on-color sets one.
+   less with both), a section's tone or a theme's own included; --ar-<tone>-foreground sets one.
    An edge of one width on every badge, so that all are
    of one size: a filled one's transparent, an outlined one's its tone; as wide as its words, also
    where a column would stretch it (a card, a side of split); its corners round, the pill step
@@ -209,7 +209,7 @@ if (import.meta.env.DEV) watchEffect(() => {
    utilities.css comes after it) and a little spaced (--ar-badge-tracking).
    Its words in the middle whatever the font: its line trimmed (text-box) to the height of its
    short letters (the x-height: a, e, n, s), from their top to the baseline, so the padding, the
-   same above and below (--ar-badge-pad), is all there is around them; the font's own room above
+   same above and below (--ar-badge-pad-y), is all there is around them; the font's own room above
    them and under its baseline, which differs from font to font, and its line height's, are gone.
    A word of short letters (new, success) is in the middle; a tall letter or a capital (Beta,
    Shipped) rises into the padding above, a descender (p, g, y) hangs into the one below, as on a
@@ -240,12 +240,12 @@ if (import.meta.env.DEV) watchEffect(() => {
 .ar-slide .ar-badge {
   --_ar-badge-tone: var(--_ar-neutral-color);
   --_ar-badge-tone-tint: var(--_ar-neutral-tint);
-  --_ar-badge-tone-on: var(--_ar-neutral-on-color);
+  --_ar-badge-tone-foreground: var(--_ar-neutral-foreground);
   --_ar-badge-fill: var(--ar-badge-tint, var(--_ar-badge-tone-tint));
   --_ar-badge-edge: ex; --_ar-badge-band: 1ex;
   display: inline-block; width: fit-content; box-sizing: content-box;
   min-height: 1cap; align-content: center;
-  padding: var(--ar-badge-pad);
+  padding: var(--ar-badge-pad-y) var(--ar-badge-pad-x);
   border: .08em solid transparent; border-radius: var(--_ar-badge-radius);
   background: var(--_ar-badge-fill) !important;
   color: var(--_ar-badge-tone) !important;
@@ -272,32 +272,32 @@ if (import.meta.env.DEV) watchEffect(() => {
 /* the tones, from the palette (tokens.css). A badge in a kicker, a heading or a .muted line keeps
    its tone: its colour is its own */
 .ar-slide .ar-badge-neutral {
-  --_ar-badge-tone: var(--_ar-neutral-color); --_ar-badge-tone-tint: var(--_ar-neutral-tint); --_ar-badge-tone-on: var(--_ar-neutral-on-color);
+  --_ar-badge-tone: var(--_ar-neutral-color); --_ar-badge-tone-tint: var(--_ar-neutral-tint); --_ar-badge-tone-foreground: var(--_ar-neutral-foreground);
 }
 .ar-slide .ar-badge-accent {
-  --_ar-badge-tone: var(--ar-accent); --_ar-badge-tone-tint: var(--_ar-accent-tint); --_ar-badge-tone-on: var(--_ar-on-auto);
+  --_ar-badge-tone: var(--ar-accent-color); --_ar-badge-tone-tint: var(--_ar-accent-tint); --_ar-badge-tone-foreground: var(--_ar-foreground-auto);
 }
 /* a browser that cannot work out black or white (relative colour syntax, from currentColor:
-   tokens.css, --_ar-on-auto): the accent's words in the text the theme sets on its accent (the
+   tokens.css, --_ar-foreground-auto): the accent's words in the text the theme sets on its accent (the
    other tones', the theme's background: tokens.css) */
 @supports not (color: color(from currentColor srgb-linear r g b / 1)) {
-  .ar-slide .ar-badge-accent { --_ar-badge-tone-on: var(--ar-accent-fg); }
+  .ar-slide .ar-badge-accent { --_ar-badge-tone-foreground: var(--ar-accent-foreground); }
 }
 .ar-slide .ar-badge-info {
-  --_ar-badge-tone: var(--ar-info-color); --_ar-badge-tone-tint: var(--_ar-info-tint); --_ar-badge-tone-on: var(--_ar-info-on-color);
+  --_ar-badge-tone: var(--ar-info-color); --_ar-badge-tone-tint: var(--_ar-info-tint); --_ar-badge-tone-foreground: var(--_ar-info-foreground);
 }
 .ar-slide .ar-badge-success {
-  --_ar-badge-tone: var(--ar-success-color); --_ar-badge-tone-tint: var(--_ar-success-tint); --_ar-badge-tone-on: var(--_ar-success-on-color);
+  --_ar-badge-tone: var(--ar-success-color); --_ar-badge-tone-tint: var(--_ar-success-tint); --_ar-badge-tone-foreground: var(--_ar-success-foreground);
 }
 .ar-slide .ar-badge-warning {
-  --_ar-badge-tone: var(--ar-warning-color); --_ar-badge-tone-tint: var(--_ar-warning-tint); --_ar-badge-tone-on: var(--_ar-warning-on-color);
+  --_ar-badge-tone: var(--ar-warning-color); --_ar-badge-tone-tint: var(--_ar-warning-tint); --_ar-badge-tone-foreground: var(--_ar-warning-foreground);
 }
 .ar-slide .ar-badge-danger {
-  --_ar-badge-tone: var(--ar-danger-color); --_ar-badge-tone-tint: var(--_ar-danger-tint); --_ar-badge-tone-on: var(--_ar-danger-on-color);
+  --_ar-badge-tone: var(--ar-danger-color); --_ar-badge-tone-tint: var(--_ar-danger-tint); --_ar-badge-tone-foreground: var(--_ar-danger-foreground);
 }
 /* the looks */
 .ar-slide .ar-badge-soft { --_ar-badge-fill: var(--ar-badge-tint, var(--_ar-badge-tone-tint)); }
-.ar-slide .ar-badge-solid { --_ar-badge-fill: currentColor; -webkit-text-fill-color: var(--_ar-badge-tone-on); }
+.ar-slide .ar-badge-solid { --_ar-badge-fill: currentColor; -webkit-text-fill-color: var(--_ar-badge-tone-foreground); }
 .ar-slide .ar-badge-outlined { --_ar-badge-fill: transparent; border-color: currentColor; }
 /* the dot: a disc in its tone (the badge's corners, the pill step), in the middle of the pill (its
    middle half the band over the baseline, the short letters' height or, in capitals, theirs, as
@@ -309,7 +309,7 @@ if (import.meta.env.DEV) watchEffect(() => {
   border-radius: var(--_ar-badge-radius); vertical-align: calc(var(--_ar-badge-band) / 2 - .25em);
   background: currentColor;
 }
-.ar-slide .ar-badge-solid.ar-badge-dot::before { background: var(--_ar-badge-tone-on); }
+.ar-slide .ar-badge-solid.ar-badge-dot::before { background: var(--_ar-badge-tone-foreground); }
 
 /* Pinned: on the edge of its nearest surface, out of its flow, and nothing else: the surface is
    laid out as without it (no room kept: what is in it stays where it is, wherever the badge is
@@ -360,23 +360,23 @@ if (import.meta.env.DEV) watchEffect(() => {
 :where(.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)):has(.ar-badge-pin)) { translate: 0; }
 :where(.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge))):has(.ar-badge-pin) { overflow: visible; }
 .ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin {
-  --_ar-pin-x: var(--ar-badge-pin-x); --_ar-pin-y: var(--ar-badge-pin-y);
+  --_ar-badge-pin-x: var(--ar-badge-pin-x); --_ar-badge-pin-y: var(--ar-badge-pin-y);
   position: fixed; z-index: 2;
-  left: calc(var(--_ar-pin-inset) + (100% - 2 * var(--_ar-pin-inset)) * var(--_ar-pin-x));
-  top: calc(100% * var(--_ar-pin-y));
-  transform: translate(calc(-100% * var(--_ar-pin-x) + var(--ar-badge-pin-dx)), calc(-50% + var(--ar-badge-pin-dy)));
+  left: calc(var(--_ar-pin-inset) + (100% - 2 * var(--_ar-pin-inset)) * var(--_ar-badge-pin-x));
+  top: calc(100% * var(--_ar-badge-pin-y));
+  transform: translate(calc(-100% * var(--_ar-badge-pin-x) + var(--ar-badge-pin-dx)), calc(-50% + var(--ar-badge-pin-dy)));
   width: max-content; white-space: nowrap;
   margin: 0;
   font-size: var(--_ar-pin-size) !important;
-  background: linear-gradient(var(--_ar-badge-fill), var(--_ar-badge-fill)), var(--ar-bg) !important;
+  background: linear-gradient(var(--_ar-badge-fill), var(--_ar-badge-fill)), var(--ar-bg-color) !important;
 }
 /* the places: x 0 (start), .5 (the middle), 1 (end); y 0 (top), 1 (bottom) */
-.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin-top-start { --_ar-pin-x: 0; --_ar-pin-y: 0; }
-.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin-top { --_ar-pin-x: .5; --_ar-pin-y: 0; }
-.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin-top-end { --_ar-pin-x: 1; --_ar-pin-y: 0; }
-.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin-bottom-start { --_ar-pin-x: 0; --_ar-pin-y: 1; }
-.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin-bottom { --_ar-pin-x: .5; --_ar-pin-y: 1; }
-.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin-bottom-end { --_ar-pin-x: 1; --_ar-pin-y: 1; }
+.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin-top-start { --_ar-badge-pin-x: 0; --_ar-badge-pin-y: 0; }
+.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin-top { --_ar-badge-pin-x: .5; --_ar-badge-pin-y: 0; }
+.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin-top-end { --_ar-badge-pin-x: 1; --_ar-badge-pin-y: 0; }
+.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin-bottom-start { --_ar-badge-pin-x: 0; --_ar-badge-pin-y: 1; }
+.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin-bottom { --_ar-badge-pin-x: .5; --_ar-badge-pin-y: 1; }
+.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin-bottom-end { --_ar-badge-pin-x: 1; --_ar-badge-pin-y: 1; }
 .ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin::after {
   content: "";
   position: absolute; inset: -.08em; z-index: -1;

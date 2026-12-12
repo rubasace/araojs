@@ -16,7 +16,7 @@
      Its rows are HTML, as in a table: thead, tbody, tfoot, tr, th, td, caption, col. No data or
      columns props: a table's cells are what it says. Its props, each the class of the same name
      on its table (Table(compact) is table.compact):
-       compact   tighter cells (--ar-table-compact-pad), for more rows
+       compact   tighter cells (--ar-table-compact-pad-y, -x), for more rows
        num       every column but the first (its labels) a column of figures
        text      no column found to hold figures
      Its class and its style are the table's (its root), so every other class of a table is

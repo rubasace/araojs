@@ -3,7 +3,7 @@
      comment line: Pug's own comments (// …) do not reach the check -->
 <template lang="pug">
 Deck
-  Slide(kind="cover" layout-bar="gold")
+  Slide(kind="cover" layout-bar-color="gold" role="region" aria-label="The opening")
     .bar
     h1 A talk
   Slide(layout="image-right" layout-columns="3fr 2fr")

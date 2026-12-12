@@ -143,7 +143,7 @@ watch(() => step.value, async (s) => {
 .ar-presenter {
   position: fixed; inset: 0;
   display: grid; grid-template-rows: auto minmax(0, 1fr);
-  background: var(--ar-presenter-bg); color: var(--ar-presenter-fg);
+  background: var(--ar-presenter-bg-color); color: var(--ar-presenter-fg-color);
   font: var(--ar-ui-text)/1.4 var(--ar-ui-font);
 }
 .ar-p-main {
@@ -156,28 +156,28 @@ watch(() => step.value, async (s) => {
 .ar-p-screen .ar-canvas { border-radius: calc(var(--ar-presenter-radius) / var(--ar-scale)); }
 .ar-p-screen .ar-canvas::after {
   content: ''; position: absolute; inset: 0; z-index: 1000; pointer-events: none;
-  border: calc(1px / var(--ar-scale)) solid var(--ar-presenter-edge); border-radius: inherit;
+  border: calc(1px / var(--ar-scale)) solid var(--ar-presenter-edge-color); border-radius: inherit;
 }
 .ar-p-controls { flex: none; }
 
 .ar-p-side { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 20px; min-height: 0; }
 .ar-p-panel {
   display: flex; flex-direction: column; min-height: 0;
-  background: var(--ar-presenter-panel); border: 1px solid var(--ar-presenter-line);
+  background: var(--ar-presenter-panel-color); border: 1px solid var(--ar-presenter-line-color);
   border-radius: calc(var(--ar-presenter-radius) * 1.4);
 }
 .ar-p-label {
   display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
   padding: 12px 16px 10px;
   font-size: calc(var(--ar-ui-text) * .8125); font-weight: 650; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--ar-presenter-dim);
+  color: var(--ar-presenter-dim-color);
 }
 .ar-p-detail { font-weight: 500; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
 .ar-p-next .ar-p-screen { width: auto; margin: 0 16px 16px; }
 .ar-p-end {
   position: absolute; inset: 0; display: grid; place-items: center;
-  background: var(--ar-presenter-frame); border: 1px solid var(--ar-presenter-line); border-radius: var(--ar-presenter-radius);
-  color: var(--ar-presenter-dim); font-size: calc(var(--ar-ui-text) * 1.25);
+  background: var(--ar-presenter-frame-color); border: 1px solid var(--ar-presenter-line-color); border-radius: var(--ar-presenter-radius);
+  color: var(--ar-presenter-dim-color); font-size: calc(var(--ar-ui-text) * 1.25);
 }
 
 .ar-notes-target:not(:empty) + .ar-p-empty { display: none; }
@@ -185,23 +185,23 @@ watch(() => step.value, async (s) => {
 .ar-p-notes-body {
   position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 0 20px 20px; contain: inline-size;
   font-size: var(--ar-presenter-notes-size); line-height: 1.5;
-  scrollbar-width: thin; scrollbar-color: var(--ar-presenter-scrollbar) transparent;
+  scrollbar-width: thin; scrollbar-color: var(--ar-presenter-scrollbar-color) transparent;
 }
 .ar-notes-target .ar-note { margin: 0 0 .5em; }
 .ar-notes-target .ar-note > :first-child { margin-top: 0; }
 .ar-notes-target .ar-note :is(p, ul, ol) { margin: 0 0 .5em; }
 .ar-notes-target .ar-note :is(ul, ol) { padding-left: 1.2em; }
-.ar-notes-target .ar-note strong { color: var(--ar-presenter-strong); }
+.ar-notes-target .ar-note strong { color: var(--ar-presenter-strong-color); }
 /* what the step on screen has just brought */
 .ar-notes-target .ar-note-fresh {
-  border-radius: 4px; background: color-mix(in srgb, var(--ar-presenter-accent) 16%, transparent);
-  box-shadow: 0 0 0 .2em color-mix(in srgb, var(--ar-presenter-accent) 16%, transparent);
+  border-radius: 4px; background: color-mix(in srgb, var(--ar-presenter-accent-color) 16%, transparent);
+  box-shadow: 0 0 0 .2em color-mix(in srgb, var(--ar-presenter-accent-color) 16%, transparent);
 }
 .ar-notes-target .ar-note code {
-  font: .9em var(--ar-ui-mono); background: var(--ar-presenter-code-bg); padding: .05em .35em;
+  font: .9em var(--ar-ui-mono); background: var(--ar-presenter-code-bg-color); padding: .05em .35em;
   border-radius: calc(var(--ar-presenter-radius) * .5);
 }
-.ar-p-empty { margin: 0; color: var(--ar-presenter-dim); font-size: .8em; }
+.ar-p-empty { margin: 0; color: var(--ar-presenter-dim-color); font-size: .8em; }
 
 /* narrow windows: one column, each box at its full size, the page scrolls */
 @media (max-width: 900px) {

@@ -30,7 +30,7 @@ const props = defineProps(imgProps)
 /* Its look, in any slide. Its tokens (tokens.css), each with its default, set by a theme, the
    project's :root, a slide or the Caption in its style:
      --ar-caption-size    the caption's size (--ar-text-small)
-     --ar-caption-color   its colour (--ar-muted)
+     --ar-caption-color   its colour (--ar-muted-color)
      --ar-caption-align   its alignment: center (the default), start or end
    The figure fills what its container leaves (flex: from its content's height, grown or shrunk
    to the room there is), a column: the picture (an Img: contain by default, fit="cover" fills

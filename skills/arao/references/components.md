@@ -43,9 +43,9 @@ Where each is described in full (read those, not the library's source):
   a table. A few things, each said in its own words: cards. One number each, the slide's point:
   `Stat`s. A number per cell across two dimensions is a table, however few.
 - **Badge or kicker.** A badge labels a thing (in a heading, in text, in a cell, on a card); a
-  kicker labels the slide, in its header, above the title. A kicker on a pill is
-  `p.kicker.kicker-pill`; a badge in a kicker (`p.kicker.kicker-plain: Badge(tone="success")
-  Shipped`) is drawn at its size.
+  kicker labels the slide, in its header, above the title. A pill above the title is
+  a badge in a plain kicker (`p.kicker.kicker-plain: Badge(tone="success") Shipped`), drawn at
+  the kicker's size.
 - **Compare or split.** Options to choose between, or a before and an after: `Compare` (it lines
   them up, with a marker between). Two sides that are not alternatives (text and code, a picture
   and its points): `split`.
@@ -65,14 +65,20 @@ Where each is described in full (read those, not the library's source):
   `--ar-card-elevation`, `--ar-callout-elevation`, `--ar-table-elevation` (a shadow, or `none`).
   A `Snippet`'s window and a pinned badge are no surfaces: their own shadows (`--ar-code-shadow`,
   `--ar-badge-pin-shadow`) stay; `none` on those lays them flat.
-- **Rules**: `.rule` (a bar on the side `--ar-rule-side` names, the start by default) or
+- **Rules**: `.rule` (a bar on the start, as `.rule-start`) or
   `.rule-start`, `.rule-end`, `.rule-top`, `.rule-bottom` (start is the left, end the right), on a
   surface only: a card, a `StatCard`, a `Callout`, a table (along its rows), an `.elevated` block.
-  On a `Stat` or a plain block it draws nothing, and the layout lint warns: a `Stat`'s goes on
-  its `StatCard`. Drawn inside the box: it takes no room, the rounded corners stay. A `Callout`
-  has none unless you add it. Its colour: the card's tone (its accent with none), the `Callout`'s type, the accent;
-  `--ar-rule-color` on the element or around it changes it, a surface's own
-  (`--ar-card-rule-color`, `--ar-callout-rule-color`, `--ar-table-rule-color`) wins over that.
+  On a `Stat`, a `Snippet`, a `CompareOption` or a plain block it draws nothing, and the lint
+  warns (a modifier warning): a `Stat`'s goes on its `StatCard`. Drawn inside the box, the
+  rounded corners kept; the side it is on has room enough that a thick rule never covers the
+  text (a surface's padding grows to 3.2 times its width; an `.elevated` block gets that room on
+  its ruled side on top of `--ar-elevated-pad-y` or `-x`, `0px`, and a plain list the indent
+  for its markers too: pad that side through the token, as a `padding` in its `style` is its
+  own and drops that room). A `Callout` has none unless you add it. Its colour: the card's tone
+  (its accent with none), the `Callout`'s type, the accent;
+  `--ar-rule-color` on the element or around it changes it, and a tone class with the rule wins
+  over that: `.rule-accent`, `-neutral`, `-info`, `-success`, `-warning`, `-danger`,
+  `-important` (`Card.rule-top.rule-success`; alone, a tone class draws nothing).
 - **Corners** come from the theme's `--ar-radius` and its steps (`-sm`, `-md`, `-lg`, `-pill`);
   what is rounded inside a card (a table, a `Callout`, a card) takes the corners left inside it.
 - **Colour never says it alone.** A status is in the words: a badge's words, a delta's sign, a
@@ -88,7 +94,7 @@ Where each is described in full (read those, not the library's source):
   are translucent, and its muted colour is the theme's. A section recolours only its own text (its
   title, the kicker in its header, a `.muted` line straight on it): an accent badge or card on a
   section whose background is the accent does not stand out, nor does a neutral badge in the
-  theme's grey read, so pick another tone there, or give the slide a `layout-bg` of its own.
+  theme's grey read, so pick another tone there, or give the slide a `layout-bg-color` of its own.
 - **They shrink with the slide.** Their sizes are in `em`: `Slide(fit)`, `Slide(scale="80")`,
   `.scale-*` and `.text-sm` on them or around them size them whole.
 
@@ -108,7 +114,9 @@ column (`th.num` for `120 ms`, `th.text` for ports, codes, years as labels); on 
 on the table, `num` every column but the first, `text` none. On the table: `compact` (more rows);
 `elevated` raises it inside a card or a `Callout` (it is raised already on the slide). A column
 highlighted: `th.highlight` on its header in the `thead` (its header in the accent, its total
-included). On a row or a cell: `highlight`, `accent`, `muted`; the marks `yes`, `no`, `partial` (green, red, amber: the success, danger and
+included). On a row or a cell: `highlight`, `accent`, `muted`; a highlight in a tone:
+`highlight-success` (or `-accent`, `-neutral`, `-info`, `-warning`, `-danger`,
+`-important`) with `highlight`, on text, a row, a cell or a column's header; the marks `yes`, `no`, `partial` (green, red, amber: the success, danger and
 warning tones), drawn before the cell's words, which are
 what is read (`td.yes Yes`; the mark alone: `td.yes: span.visually-hidden Yes`). Too many rows:
 `table.compact`, then `Slide(fit)`, then two slides.
@@ -170,7 +178,7 @@ lint warns).
 
 `Callout(type="important" title="Takeaway") One starter, one way to ship.` Types, GitHub's
 alerts: `note` (default), `tip`, `important`, `warning`, `caution` (its colour, its icon and the
-word a screen reader says). `key` and `danger` are gone: `important` and `caution`. No
+word a screen reader says). No
 title unless `title="…"`, in the deck's language. `icon="lucide:…"` another icon, `icon="none"`
 none. One look: a faint tint of its type's colour, no border, its icon centred beside the
 content, raised. A rule is opt-in: `Callout.rule-start`. One per slide, after the list it
@@ -210,8 +218,9 @@ put it and the next block in a `.stack`.
 `Compare` holds two to four `CompareOption`s, each what it is: its first `h3` (after a badge or a
 kicker) its name, then its text, lists, a card, a `StatCard`. Plain columns, equal height, a faint
 line between them, content centred. Props: `marker="vs"` (short words, one line) or
-`marker="→"` (a drawn arrow, for a before and an after), `:divider="false"` (no line). The rest
-are tokens in its `style`: `--ar-compare-columns` (`2fr 1fr`), `--ar-compare-gap` (a length),
+`marker="→"` (a drawn arrow, for a before and an after; every arrow, `←`, `↔`, `↓`, `=>`…, is
+drawn as an icon), `:divider="false"` (no line). The rest
+are tokens in its `style` (its options are always as wide as each other): `--ar-compare-gap` (a length),
 `--ar-compare-align: start` (lists and tables; on one option too), `--ar-compare-marker-*-color`.
 A box per option: a `Card` as all the option holds (it is as tall as the option); the pick, a
 `Card(tone="accent")` with `Badge(tone="accent" pin) Recommended`. Options that are `StatCard`s share their
@@ -224,7 +233,8 @@ anywhere, not only in a Compare.
 mark in the accent (`mark="«"`, `mark="none"`), its author under it. `Statement(value="90 %") of
 our releases ship on a Friday`: the value huge in the accent, the slot small and muted under it;
 no heading, so give its slide an `h2` (or `h2.visually-hidden`) for the jump menu. As the whole
-slide, either goes in a `Slide(align="center")`. `Caption(file="city.jpg" alt="…") Taken from the hill`: a
+slide, either goes in a `Slide(align="center")`. Both are always centred inside their box (no
+`align` prop): the slide or the block only places the box. `Caption(file="city.jpg" alt="…") Taken from the hill`: a
 picture (an `Img`'s props) as big as the room under the title allows, whole, its caption under it.
 
 ### Kicker
@@ -232,8 +242,8 @@ picture (an `Img`'s props) as big as the room under the title allows, whole, its
 `p.kicker Part 2 · Architecture` right before the slide's `h1`/`h2`: in the header, above the
 title, which still names the slide. Small tracked capitals in the accent (in a section's
 header, the slide's text colour), a short rule before
-them. `.kicker-pill`: the words on a soft pill of its colour; `.kicker-plain`: the words alone; a
-theme sets the default (`--ar-kicker-look: line | pill | plain`). One line, its words in normal case (the capitals are its
+them. `.kicker-plain`: the words alone (a pill: a `Badge` in it); a theme sets the default
+(`--ar-kicker-look: line | plain`). One line, its words in normal case (the capitals are its
 style). One kicker, and nothing else before the title (else it all becomes body:
 `template(#title)` for a richer header). Above an `h3` (a side, a card, a `CompareOption`) it looks
 the same and the `h3` stays the heading.

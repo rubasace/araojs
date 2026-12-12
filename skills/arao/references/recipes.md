@@ -92,12 +92,12 @@ Slide
     li …
 
 Slide(kind="section")
-  p.kicker.kicker-pill Part 2            //- on a pill, centred as the title
+  p.kicker.kicker-plain: Badge(tone="accent") Part 2   //- a pill: a badge in a plain kicker
   h1 Architecture
 ```
 One `p.kicker`, right before the heading, on one line; words in normal case (the capitals are
-its style). A short rule before its words; `.kicker-pill` puts them on a soft pill of its colour,
-`.kicker-plain` leaves them alone; a theme sets the default (`--ar-kicker-look`). On a section it
+its style). A short rule before its words; `.kicker-plain` leaves them alone (a
+pill: a `Badge` in a plain kicker); a theme sets the default (`--ar-kicker-look`). On a section it
 takes the slide's text colour. Muted or in its own case: the theme's
 `--ar-kicker-*` tokens, or `p.kicker.muted` on one. A badge in it
 (`p.kicker.kicker-plain: Badge(tone="success") Shipped`) is drawn at the kicker's size. Above a
@@ -319,7 +319,7 @@ Slide
     TimelineItem(label="2024") Four offices
 Slide
   h2 Our method
-  //- a band of arrows, the step's number in each; every step shown, one further at each step:
+  //- a band of chevrons, the step's number in each; every step shown, one further at each step:
   //- advance takes a step per ProcessStep, after those of what comes before it (none here);
   //- with four, the line under it is step 5
   .stack
@@ -334,7 +334,7 @@ play one after the other); `v-step-from="n"` on the list pins its start at step 
 The current item gets `aria-current="step"`; the other states are drawn: say them in the words when
 they matter. `.text-sm` on the list makes all of it smaller; it is drawn the same on a section (its
 accent there is the section's background: set `--ar-timeline-color` / `--ar-process-color` for
-`.layout-section`, or give the slide a `layout-bg` of its own). More: [components.md](components.md#timeline-and-process).
+`.layout-section`, or give the slide a `layout-bg-color` of its own). More: [components.md](components.md#timeline-and-process).
 
 ## Options to choose between, pros and cons (Compare)
 ```pug
@@ -388,7 +388,7 @@ Slide(layout="split")
 ```
 Each `CompareOption` is an option (2 to 4), its `h3` its name, all as tall as the tallest. Compare
 draws no box and no mark: the pick is said by what is in it (`Card(tone="accent")`, a `Badge(pin)` on its
-edge), in the talk's language. `marker` is short words on one line, or `→` for a drawn arrow;
+edge), in the talk's language. `marker` is short words on one line, or an arrow (`→`, `↔`, `->`…) drawn as an icon;
 `:divider="false"` drops the line. Every prop and token: [components.md](components.md#compare-pros-and-cons).
 
 ## Inside a block: utility classes
@@ -506,7 +506,7 @@ Slide
     .veil
   h2 A softened background
 ```
-with `.veil { background: color-mix(in srgb, var(--ar-bg) 70%, transparent); }`. A video works the
+with `.veil { background: color-mix(in srgb, var(--ar-bg-color) 70%, transparent); }`. A video works the
 same: `Background` → `video(src="/loop.mp4" autoplay muted loop)`.
 
 ## The same background on every slide (the deck's Background)
@@ -530,7 +530,7 @@ Slide(style="background: linear-gradient(135deg, #1d2b4a, #0f1115); --ar-slide-b
 ```
 `--ar-slide-bg-image: none` drops the theme's own background picture, if any, which is drawn over
 the slide's colour. For a colour used more than once, a class: `Slide.dark` with
-`.dark { background: var(--ar-fg); color: var(--ar-bg); }`.
+`.dark { background: var(--ar-fg-color); color: var(--ar-bg-color); }`.
 
 ## Speaker notes
 ```pug
@@ -645,11 +645,12 @@ Slide
   cell (or `col.num`). One whose numbers are names (ports, codes, years as labels): `th.text`. A
   cell: `td.num`, `td.text`. What a figure is: `docs/guide/slides-and-layouts.md#figures`.
 - `td.muted`, `tr.accent` colour a cell or a row as any text;
-  `td.highlight` tints one cell; a `th.highlight` over several columns (`colspan`) highlights each.
+  `td.highlight` tints one cell; a `th.highlight` over several columns (`colspan`) highlights each;
+  `tr.highlight.highlight-warning` (or `-success`, `-danger`…) in that tone.
 - Rows revealed one by one: `tr(v-for="(r, i) in rows" v-step="i + 1")`.
 - Too many rows: `table.compact`, then `Slide(fit)`; past that, two slides.
 - A line between rows instead of the bands: `--ar-table-border` (a CSS border) and
-  `--ar-table-stripe: none`, on the table or the deck.
+  `--ar-table-stripe-tint: none`, on the table or the deck.
 
 ## A layout of your own (one CSS file, nothing to import)
 `src/layouts/epigraph.css` styles `Slide(layout="epigraph")`: the plugin loads every file there, after
@@ -690,11 +691,11 @@ numbers, `fr` tracks, strings, durations are fine. Vite warns about each literal
  * @param size    the epigraph's size (default .45 x `--ar-title`)
  */
 :where(.layout-epigraph) {
-  --_ar-epigraph-size: var(--ar-layout-epigraph-size, calc(var(--ar-title) * .45));
+  --_ar-layout-epigraph-size: var(--ar-layout-epigraph-size, calc(var(--ar-title) * .45));
 }
 .layout-epigraph > .ar-body > blockquote {
   align-self: flex-end; max-width: 60%; margin: 0;
-  font-size: var(--_ar-epigraph-size); font-style: italic;
+  font-size: var(--_ar-layout-epigraph-size); font-style: italic;
 }
 .layout-epigraph > .ar-body > blockquote + p { align-self: flex-end; margin: .4em 0 1.2em; }
 .layout-epigraph > .ar-footer { display: none; }      /* the deck's footer hidden */
@@ -713,4 +714,4 @@ layout's attribute): it is generated (don't edit it), and committed like any sou
 What a slide renders, to style: `.ar-header` (its opening heading), `.ar-body` (the rest),
 `.ar-zone-<name>` for each `template(#<name>)`, `.ar-footer`. Defaults that are other tokens go
 in the `:where(.layout-<name>)` block, never at `:root` (there `var()` resolves once, and a
-theme's `--ar-accent` would never reach it).
+theme's `--ar-accent-color` would never reach it).

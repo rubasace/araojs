@@ -68,8 +68,8 @@ onBeforeUnmount(() => {
   position: absolute; top: 50%; left: 50%;
   transform-origin: center center;
   overflow: hidden;
-  background: var(--ar-bg);
-  color: var(--ar-fg);
+  background: var(--ar-bg-color);
+  color: var(--ar-fg-color);
   font-family: var(--ar-font-sans);
   font-size: var(--ar-text-base);
   line-height: 1.35;

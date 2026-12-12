@@ -1,8 +1,7 @@
 # Built-in themes
 
 The library ships six themes, one CSS file each in its `themes/` folder: `meridian`, the one a
-deck that lists no theme wears; `base`, the engine's defaults as they are (what every deck wore
-before `meridian`); and four more with a character of their own. That folder is a theme source
+deck that lists no theme wears; `base`, the engine's defaults as they are; and four more with a character of their own. That folder is a theme source
 like a project's ([Where themes are found](themes.md#where-themes-are-found)): every deck can wear
 them, with nothing to install, import or configure.
 
@@ -61,14 +60,9 @@ and striped rows, sections in a navy-to-teal gradient.
 ## base
 
 The engine's defaults ([Theme tokens](../reference/theme-tokens.md)): a warm light page, Gelasio (a
-web font with Georgia's metrics, fetched by every build), a blue accent, a light code window. Every
-deck wore it before `meridian`, under the name `default`: a deck lists it to keep that look
-(`Deck(:themes="['base']")`, or first in its list). Its file names it and sets nothing, so that
-a project's own `:root { --ar-accent: … }` still changes what `base` wears.
-
-Arao ships no theme named `default` any more: unless a project theme takes that name, a deck that
-lists it, or `?theme=default`, gets one `[arao]` warning, as for any name that is no theme, and
-the deck wears the first of its themes (`meridian`, for a deck that lists none).
+web font with Georgia's metrics, fetched by every build), a blue accent, a light code window. A deck
+lists it to wear that look (`Deck(:themes="['base']")`, or first in its list). Its file names it and sets nothing, so that
+a project's own `:root { --ar-accent-color: … }` still changes what `base` wears.
 
 | Headings | Text | Code | Background | Text | Accent |
 |---|---|---|---|---|---|
@@ -143,7 +137,7 @@ code highlights included), at each slide's last step. The lowest ratio of each k
 | line numbers | **3.0** | 6.1 | 7.3 | 5.5 | 5.0 | 6.3 |
 | code window title | 8.3 | 10.8 | 10.4 | 7.9 | 7.5 | 7.9 |
 
-The palette's tones as text, on the theme's background (`--ar-bg`) and on their own tint (a soft
+The palette's tones as text, on the theme's background (`--ar-bg-color`) and on their own tint (a soft
 badge, a `Callout`), the lower of the two, rounded down (a badge's words and a `Callout`'s title are large text at the default sizes, bold and 29 px or more):
 
 | | base | aurora | carbon | folio | meridian | terminal |
@@ -162,7 +156,7 @@ text only.
 What these numbers leave out:
 
 - **Code colours the tour's code does not show**: every colour of each theme's code theme was
-  checked against its code window and its highlight background too (`--ar-code-hl-bg`): the
+  checked against its code window and its highlight background too (`--ar-code-hl-tint`): the
   palest of all, code comments, keep 4.5:1 on a highlighted line or word in each of the five
   (not in `base`, whose `github-light` colours are below it even unhighlighted).
 - **Dimmed lines** (the ones a highlight step leaves out) are faded on purpose, in every theme.
@@ -183,7 +177,7 @@ What these numbers leave out:
   so once. A project's own `meridian` is then what a deck that lists no theme wears. A project's
   own `base` replaces the built-in one, which sets nothing: it refines the defaults while a deck
   wears it.
-- **The defaults**: a project's `:root { --ar-accent: … }` changes `base` (and every token a
+- **The defaults**: a project's `:root { --ar-accent-color: … }` changes `base` (and every token a
   theme leaves alone), not what a built-in theme sets, `meridian` included, which a deck that lists
   no theme wears; `:root, [data-theme] { … }` changes it in every theme
   ([Overriding tokens](themes.md#overriding-tokens)).

@@ -93,15 +93,15 @@ const query = kept.length ? `?${kept.join('&')}` : ''
    states it depends on go in :where(), so that a later rule of the same class wins (the
    reduced-motion ones below). */
 html:has(.ar-decks) {
-  background: var(--ar-selector-bg);
+  background: var(--ar-selector-bg-color);
   color-scheme: dark;
 }
 .ar-decks {
   box-sizing: border-box;
   min-height: 100%;
   padding: clamp(28px, 6vw, 72px) clamp(16px, 4vw, 48px) clamp(40px, 6vw, 80px);
-  background: var(--ar-selector-bg);
-  color: var(--ar-selector-fg);
+  background: var(--ar-selector-bg-color);
+  color: var(--ar-selector-fg-color);
   font: var(--ar-ui-text)/1.45 var(--ar-ui-font);
 }
 .ar-decks-page { max-width: 1200px; margin-inline: auto; }
@@ -114,14 +114,14 @@ html:has(.ar-decks) {
 .ar-decks-heading::before {
   content: ''; display: block;
   width: 48px; height: 5px; margin-bottom: 18px;
-  border-radius: 3px; background: var(--ar-selector-accent);
+  border-radius: 3px; background: var(--ar-selector-accent-color);
 }
-.ar-decks-count { margin: 8px 0 0; color: var(--ar-selector-dim); font-size: calc(var(--ar-ui-text) * .9375); font-variant-numeric: tabular-nums; }
+.ar-decks-count { margin: 8px 0 0; color: var(--ar-selector-dim-color); font-size: calc(var(--ar-ui-text) * .9375); font-variant-numeric: tabular-nums; }
 
 .ar-decks-missing {
   margin: 0 0 28px; padding: 14px 18px;
-  border: 1px solid var(--ar-selector-line); border-left: 4px solid var(--ar-selector-accent);
-  border-radius: calc(var(--ar-selector-radius) * 5 / 7); background: var(--ar-selector-panel);
+  border: 1px solid var(--ar-selector-line-color); border-left: 4px solid var(--ar-selector-accent-color);
+  border-radius: calc(var(--ar-selector-radius) * 5 / 7); background: var(--ar-selector-panel-color);
   overflow-wrap: anywhere;
 }
 
@@ -134,39 +134,39 @@ html:has(.ar-decks) {
 .ar-decks-card {
   position: relative;
   display: flex; flex-direction: column;
-  border: 1px solid var(--ar-selector-line); border-radius: var(--ar-selector-radius);
-  background: var(--ar-selector-panel);
+  border: 1px solid var(--ar-selector-line-color); border-radius: var(--ar-selector-radius);
+  background: var(--ar-selector-panel-color);
   transition: border-color var(--ar-ui-duration) ease, background-color var(--ar-ui-duration) ease,
     box-shadow var(--ar-ui-duration) ease, translate var(--ar-ui-duration) ease;
 }
 .ar-decks-card:where(:hover) {
-  border-color: var(--ar-selector-line-hover);
-  background: var(--ar-selector-raised);
+  border-color: var(--ar-selector-line-hover-color);
+  background: var(--ar-selector-raised-color);
   box-shadow: var(--ar-selector-shadow);
   translate: 0 -2px;
 }
 /* its link is the card's one focusable element (the cover is inert) */
 .ar-decks-card:where(:has(:focus-visible)) {
-  border-color: var(--ar-selector-accent);
-  outline: 2px solid var(--ar-selector-accent); outline-offset: 3px;
+  border-color: var(--ar-selector-accent-color);
+  outline: 2px solid var(--ar-selector-accent-color); outline-offset: 3px;
 }
 
 /* the cover's frame: 16:9, its own edge drawn over it; empty (a soft sheen going by) until the
    cover is drawn in it, or says it cannot be. A cover of another shape is letterboxed in the
    frame's own colour */
 .ar-decks-preview {
-  position: relative; overflow: hidden; color: var(--ar-selector-dim);
+  position: relative; overflow: hidden; color: var(--ar-selector-dim-color);
   aspect-ratio: 16 / 9; margin: 7px 7px 0;
   border-radius: calc(var(--ar-selector-radius) * .5);
-  background: var(--ar-selector-frame);
+  background: var(--ar-selector-frame-color);
 }
 .ar-decks-preview::after {
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  border-radius: inherit; box-shadow: inset 0 0 0 1px var(--ar-selector-edge);
+  border-radius: inherit; box-shadow: inset 0 0 0 1px var(--ar-selector-edge-color);
 }
 .ar-decks-preview:where(:not(:has(.ar-thumb, .ar-cover-failed)))::before {
   content: ''; position: absolute; inset: 0;
-  background: linear-gradient(100deg, transparent 20%, var(--ar-selector-sheen) 50%, transparent 80%);
+  background: linear-gradient(100deg, transparent 20%, var(--ar-selector-sheen-color) 50%, transparent 80%);
   animation: ar-decks-sheen calc(var(--ar-ui-duration) * 7) ease-in-out infinite;
 }
 @keyframes ar-decks-sheen { from { translate: -100% 0; } to { translate: 100% 0; } }
@@ -188,28 +188,28 @@ html:has(.ar-decks) {
   line-height: calc(var(--ar-ui-text) * 1.375); height: calc(var(--ar-ui-text) * 1.375);
 }
 .ar-decks-sub {
-  font-size: calc(var(--ar-ui-text) * .875); color: var(--ar-selector-dim);
+  font-size: calc(var(--ar-ui-text) * .875); color: var(--ar-selector-dim-color);
   line-height: calc(var(--ar-ui-text) * 1.25); height: calc(var(--ar-ui-text) * 1.25);
 }
 .ar-decks-foot { margin-top: 6px; display: flex; align-items: center; gap: 12px; }
 .ar-decks-path {
   flex: 1; min-width: 0;
-  font: calc(var(--ar-ui-text) * .8125)/1.3 var(--ar-ui-mono); color: var(--ar-selector-dim);
+  font: calc(var(--ar-ui-text) * .8125)/1.3 var(--ar-ui-mono); color: var(--ar-selector-dim-color);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .ar-decks-go {
   flex: none; width: 18px; height: 18px;
-  fill: none; stroke: var(--ar-selector-dim); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  fill: none; stroke: var(--ar-selector-dim-color); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
   transition: stroke var(--ar-ui-duration) ease, translate var(--ar-ui-duration) ease;
 }
-:where(.ar-decks-card:is(:hover, :has(:focus-visible))) .ar-decks-go { stroke: var(--ar-selector-accent); translate: 3px 0; }
+:where(.ar-decks-card:is(:hover, :has(:focus-visible))) .ar-decks-go { stroke: var(--ar-selector-accent-color); translate: 3px 0; }
 
-.ar-decks-empty { margin: 0; color: var(--ar-selector-dim); }
+.ar-decks-empty { margin: 0; color: var(--ar-selector-dim-color); }
 
 /* nothing moves: no lift, no arrow going by, no fade-in; a still tint instead of the sheen */
 @media (prefers-reduced-motion: reduce) {
   .ar-decks-card, .ar-decks-go { transition: none; translate: none; }
   .ar-decks-preview .ar-thumb { animation: none; }
-  .ar-decks-preview::before { animation: none; background: var(--ar-selector-still); }
+  .ar-decks-preview::before { animation: none; background: var(--ar-selector-still-color); }
 }
 </style>

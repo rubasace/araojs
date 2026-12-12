@@ -19,7 +19,7 @@
                          (--ar-stat-icon-up, -down, -flat), ar-stat-up, ar-stat-down or
                          ar-stat-flat on it; and its tone, ar-stat-good, ar-stat-bad or
                          ar-stat-neutral, the Badge's success, danger or neutral (in the Stat's
-                         own colours: --ar-stat-good, -bad, -neutral)
+                         own colours: --ar-stat-good-color, -bad-color, -neutral-color)
        ar-stat-caption   the default slot: a source, a period, a footnote (small, muted). A
                          pinned Badge in it pins to the surface around the Stat (its StatCard);
                          a slot of pinned badges alone is no caption (no room, no margin): they
@@ -34,7 +34,7 @@
      theme, a slide, a block around it or the Stat's own style (style="--ar-stat-delta-place:
      top-end").
      It is no surface: no box, so no shadow and no rule (a rule class on it draws nothing, and the
-     layout lint says so: styles/modifiers/rule.css); a key figure on a surface is a StatCard
+     lint says so, a modifier warning: styles/modifiers/rule.css); a key figure on a surface is a StatCard
      (StatCard.rule-start). In development it warns about a trend or a good it does not
      know, about a delta whose sign does not say its trend: none (the mark alone would show it, in
      no text) or another one (+ or − with trend="flat" too), and about .elevated on it (it has no
@@ -157,11 +157,13 @@ if (import.meta.env.DEV) watchEffect(() => {
      --ar-stat-delta-place  where the delta is: below, top-end, bottom-end (below)
      --ar-stat-icon-up, --ar-stat-icon-down, --ar-stat-icon-flat
                             the trend's mark, a CSS image (a triangle up, one down, a bar)
-     --ar-stat-good         a change for the better (the success tone, --ar-success-color)
-     --ar-stat-bad          a change for the worse (the danger tone, --ar-danger-color)
-     --ar-stat-neutral      neither: flat, no trend, good="none" (the neutral tone,
+     --ar-stat-good-color         a change for the better (the success tone, --ar-success-color)
+     --ar-stat-bad-color          a change for the worse (the danger tone, --ar-danger-color)
+     --ar-stat-neutral-color      neither: flat, no trend, good="none" (the neutral tone,
                             --ar-neutral-color)
-     --ar-stat-card-pad     StatCard's padding (StatCard.vue), the card's --ar-card-pad (.75em)
+     --ar-stat-card-pad-y, --ar-stat-card-pad-x
+                            StatCard's padding (StatCard.vue), the card's --ar-card-pad-y and -x
+                            (.75em, .85em)
    The colours that are other tokens are read through a private --_ar-stat-… (tokens.css). It is
    drawn the same on any slide: a section sets none of them.
    The parts are divs, never a p or a heading: a layout's rule for the paragraphs of its blocks
@@ -240,7 +242,7 @@ if (import.meta.env.DEV) watchEffect(() => {
    above or below it of its own, so the pill sits where the text is aligned: at the start;
    centred in a centred slide; at the end in text aligned to the end */
 .ar-slide .ar-stat-delta-row { line-height: 0; }
-/* the ratio registered as a number: a length written there (.8em, the old form) is no number,
+/* the ratio registered as a number: a length written there (.8em) is no number,
    and is taken as its initial value, 1 (the label's size), not as an invalid font size */
 @property --ar-stat-delta-size { syntax: '<number>'; inherits: true; initial-value: 1; }
 .ar-slide .ar-badge.ar-stat-delta {
@@ -255,21 +257,21 @@ if (import.meta.env.DEV) watchEffect(() => {
   word-spacing: -.06em;
   white-space: nowrap;
 }
-/* its tone in the Stat's own colours: --ar-stat-good, -bad, -neutral (tokens.css: each its tone's
+/* its tone in the Stat's own colours: --ar-stat-good-color, -bad-color, -neutral-color (tokens.css: each its tone's
    colour unless set), and its tint, the tone's, or, where the Stat's colour is set, that colour at
    12 %, so that the fill follows it (--_ar-stat-tint exists only there: its var() has no
    fallback, so where the colour is unset it is invalid, and the fill falls back) */
 .ar-slide .ar-badge.ar-stat-good {
-  --_ar-stat-tint: color-mix(in srgb, var(--ar-stat-good) 12%, transparent);
-  --_ar-badge-tone: var(--_ar-stat-good); --_ar-badge-tone-tint: var(--_ar-stat-tint, var(--_ar-success-tint));
+  --_ar-stat-tint: color-mix(in srgb, var(--ar-stat-good-color) 12%, transparent);
+  --_ar-badge-tone: var(--_ar-stat-good-color); --_ar-badge-tone-tint: var(--_ar-stat-tint, var(--_ar-success-tint));
 }
 .ar-slide .ar-badge.ar-stat-bad {
-  --_ar-stat-tint: color-mix(in srgb, var(--ar-stat-bad) 12%, transparent);
-  --_ar-badge-tone: var(--_ar-stat-bad); --_ar-badge-tone-tint: var(--_ar-stat-tint, var(--_ar-danger-tint));
+  --_ar-stat-tint: color-mix(in srgb, var(--ar-stat-bad-color) 12%, transparent);
+  --_ar-badge-tone: var(--_ar-stat-bad-color); --_ar-badge-tone-tint: var(--_ar-stat-tint, var(--_ar-danger-tint));
 }
 .ar-slide .ar-badge.ar-stat-neutral {
-  --_ar-stat-tint: color-mix(in srgb, var(--ar-stat-neutral) 12%, transparent);
-  --_ar-badge-tone: var(--_ar-stat-neutral); --_ar-badge-tone-tint: var(--_ar-stat-tint, var(--_ar-neutral-tint));
+  --_ar-stat-tint: color-mix(in srgb, var(--ar-stat-neutral-color) 12%, transparent);
+  --_ar-badge-tone: var(--_ar-stat-neutral-color); --_ar-badge-tone-tint: var(--_ar-stat-tint, var(--_ar-neutral-tint));
 }
 /* the mark, in the delta's colour, standing on its baseline and as tall as its capitals (the cap
    unit: the font's own, whatever the theme's), so it runs from the baseline to the top of its
@@ -295,12 +297,12 @@ if (import.meta.env.DEV) watchEffect(() => {
   margin-top: .7em;
   font-size: .62em;
   line-height: 1.3;
-  color: var(--ar-muted);
+  color: var(--ar-muted-color);
 }
 .ar-slide .ar-stat-caption > :last-child { margin-bottom: 0; }
 
 /* where the delta is: --ar-stat-delta-place, a keyword read
-   with a container style query, as --ar-rule-side is (styles/modifiers/rule.css). The query asks the
+   with a container style query. The query asks the
    delta row's parent (its figure: display: contents, but a container of styles all the same),
    which inherits the token from the Stat. below, the default (and what any other word, or a
    browser without style queries, draws): the rules before these, its row the fourth. Each place

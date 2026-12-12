@@ -9,36 +9,25 @@
 // "[arao] overflow: …", one per slide and step: what overflows, by how many px, and how to fix
 // it; the script waits on every step, so each is measured), the layout lint's findings (Arao's
 // "[arao] layout: …" warnings, as many: what fits but wraps, nearly wraps or misaligns without
-// being meant to), Slide API that is gone (a removed
-// prop is no error in Vue: it lands on the slide as a plain HTML attribute and does nothing; the
-// agenda layout, gone too, when neither araojs nor the project has one), components that are
-// gone (Cols, Rows, Grid: Vue renders an element of that name that lays nothing out), each with its
-// replacement, and saves a screenshot of every step in outDir (default ./deck-check), named
-// s<slide>-<step>.png. Exit code 1 if any warning, error, overflow, removed Slide API or
-// component, quirks mode (no <!doctype html>) or no slide rendered. The layout lint's findings
-// are read, not counted: they leave the exit code alone, unless --strict-layout.
+// being meant to), the modifier lint's ("[arao] modifier: …": a modifier's class where it draws
+// nothing, a rule on what is no surface), and saves a screenshot of every step in outDir (default
+// ./deck-check), named s<slide>-<step>.png. Exit code 1 if any warning, error, overflow, quirks
+// mode (no <!doctype html>) or no slide rendered. The layout lint's and the modifier lint's
+// findings are read, not counted: they leave the exit code alone, unless --strict-layout.
 // Themes and engines: the deck is walked once per theme it offers (--themes all, the default:
 // the themes its "t" key cycles through; --themes a,b: those, each one of them), in Chromium, and
 // with --webkit in WebKit too (Playwright's: npx playwright-core install webkit, or a WebKit
 // named by ARAO_WEBKIT; a WebKit that cannot start is said, and fails the check). With more than
 // one walk, each is reported under its own heading (theme, engine), its screenshots in
 // outDir/<theme>-<engine>/, and then what one engine finds that the other does not, theme by
-// theme. The checks of the deck's source (removed API and components, zones, subtitles) are made
-// once, on the first walk.
-// It warns, without failing, about what may be gone or may be the deck's own: a center element
-// (the Center component, or HTML's old <center>), the class small (now text-sm, or a class of
-// the deck's), the modifier classes that are gone (rule-left and rule-right, now rule-start and
-// rule-end; table.highlight-1 … highlight-6, now th.highlight on the column's header; kicker.line,
-// now the kicker's default), each of which may be the deck's own, a timeline or process class on
-// a list, ol or ul (now Timeline and Process), and layout="agenda" when a stylesheet styles
-// .layout-agenda (a hook for a theme's rules, or the removed layout). As a hint, it says which
-// slides look like a section (layout="section") and are none (no kind: an Agenda lists only the
-// slides of kind section). It also
-// warns, without failing, about named templates that are no zone of their slide's layout (the
-// project's layouts and their zones from `arao layouts --json`, run in the project; not checked
-// when that fails, as with an older araojs): the layout's CSS does not place them, but a theme or
-// the deck's own CSS may (.ar-zone-<name>), and then the type check needs them declared
-// (ProjectLayoutZones: docs/guide/slides-and-layouts.md). And about a slide whose header has an
+// theme. The checks of the deck's source (sections, zones, subtitles) are made once, on the first
+// walk.
+// As a hint, it says which slides look like a section (layout="section") and are none (no kind:
+// an Agenda lists only the slides of kind section). It warns, without failing, about named
+// templates that are no zone of their slide's layout (the project's layouts and their zones from
+// `arao layouts --json`, run in the project; not checked when that fails): the layout's CSS does
+// not place them, but a theme or the deck's own CSS may (.ar-zone-<name>), and then the type
+// check needs them declared (ProjectLayoutZones: docs/guide/slides-and-layouts.md). And about a slide whose header has an
 // h3 subtitle (the h3 right after its title) while its body goes on with h3 headings: the first
 // one was most likely meant as a heading of the body too.
 import { spawnSync } from 'node:child_process'
@@ -82,7 +71,7 @@ mkdirSync(outDir, { recursive: true })
 
 
 // the zones of each layout the project has (name → zone names), from the araojs it has installed:
-// null when that cannot be asked (an araojs without arao layouts, a config that does not load)
+// null when that cannot be asked (the command fails: a config that does not load)
 const zonesOf = (() => {
   try {
     const bin = join(dirname(require.resolve('araojs/package.json')), 'bin', 'arao.js')
@@ -127,6 +116,8 @@ async function open(engine, theme, rec) {
     if (m.type() === 'warning' && text.startsWith('[arao] overflow: ')) rec.overflow.add(text.slice('[arao] overflow: '.length))
     // the layout warning's last sentence, what to do, is the same in each: said once, in the report
     else if (m.type() === 'warning' && text.startsWith('[arao] layout: ')) rec.layout.add(text.slice('[arao] layout: '.length).replace(/ Fix the slide \(.*$/, ''))
+    // a modifier's finding says what to do itself
+    else if (m.type() === 'warning' && text.startsWith('[arao] modifier: ')) rec.modifier.add(text.slice('[arao] modifier: '.length))
     else if (m.type() === 'warning' || m.type() === 'error') rec.problems.push(`${m.type()}: ${text.split('\n')[0]}`)
   })
   page.on('pageerror', (e) => rec.problems.push(`pageerror: ${e.message}`))
@@ -177,7 +168,7 @@ async function walk(page, dir) {
 }
 
 // ---- a first look: Chromium, the deck as its URL has it --------------------------------------
-const record = () => ({ problems: [], overflow: new Set(), layout: new Set() })
+const record = () => ({ problems: [], overflow: new Set(), layout: new Set(), modifier: new Set() })
 const fail = async (message, rec) => {
   console.log(message)
   if (rec?.problems.length) console.log(`console problems (${rec.problems.length}):\n  ${rec.problems.join('\n  ')}`)
@@ -207,96 +198,21 @@ const unknown = offered.length ? themes.filter((t) => !offered.includes(t)) : []
 if (unknown.length) await fail(`--themes: the deck offers no theme ${unknown.join(', ')} (its themes: ${offered.join(', ')})`)
 if (!themes.length) themes.push(null) // a page without the deck's viewport: as it is
 
-// Slide API that is gone (araojs 0.5): its props fall through to the slide's section as plain
-// attributes, and template(#background) is a zone like any other (.ar-zone-background), as are
-// split's old #left and #right. And the agenda layout: a name with no CSS is the default layout,
-// where an Agenda looks the same (its look is its own), but the layout's parameters are plain
-// attributes and a hand-written ol is a plain list. Said only when the project's layouts are
-// known (arao layouts --json) and none is agenda: not its own src/layouts/agenda.css, nor the
-// library's of an older araojs. And only as a warning, which does not fail the check, when a
-// stylesheet of the page names .layout-agenda (a theme's [data-theme="x"] .layout-agenda h2, the
-// deck's own): the name may be kept on purpose, as a hook for those rules.
-// And, as a hint, a slide of the section layout with no kind: it looks like a section and is none
-// (no Agenda lists it)
-const agendaGone = zonesOf != null && !Object.hasOwn(zonesOf, 'agenda')
-const { removed, agendaHooks, kindless } = await page.evaluate((agendaGone) => {
-  const now = {
-    bg: 'Background(src="…") inside the slide, or style="background: …" for a colour',
-    bgopacity: 'Background(opacity)', bgposition: 'Background(position)', bgblur: 'Background(blur)', bgfit: 'Background(fit)',
-    ratio: 'layout-columns="2fr 1fr", a parameter of image-left, image-right and split',
-    title: "the slide's first heading, which names it",
-  }
-  const kindless = []
-  // a rule of a stylesheet of the page that names .layout-agenda (its cssText holds the rules
-  // nested in it, @media, @layer…; a sheet of another origin, unreadable, names nothing)
-  const styled = agendaGone && [...document.styleSheets].some((sheet) => {
-    try {
-      return [...sheet.cssRules].some((rule) => /\.layout-agenda(?![\w-])/.test(rule.cssText))
-    } catch {
-      return false
-    }
-  })
-  const agendaHooks = []
-  const removed = [...document.querySelectorAll('.ar-slide')].flatMap((slide, i) => {
-    const found = [...slide.attributes].map((a) => a.name).filter((n) => now[n.replace(/-/g, '')])
-      .map((n) => `${n} (now ${now[n.replace(/-/g, '')]})`)
-    if (slide.querySelector(':scope > .ar-zone-background')) found.push('template(#background) (now Background inside the slide)')
-    if (slide.matches('.layout-split') && slide.querySelector(':scope > :is(.ar-zone-left, .ar-zone-right)'))
-      found.push('template(#left) / template(#right) on split (now its two sides are the body\'s two children, a div each)')
-    if (agendaGone && slide.matches('.layout-agenda')) {
-      if (styled) agendaHooks.push(`slide ${i + 1}`)
-      else found.push('layout="agenda" (now a Slide with Agenda in it, which has its own look; its parameters are --ar-agenda-* tokens, style="--ar-agenda-done-opacity: 1"; a hand-written ol is ol.agenda)')
-    }
-    if (slide.matches('.layout-section') && !slide.hasAttribute('data-ar-kind')) kindless.push(`slide ${i + 1}`)
-    return found.length ? [`slide ${i + 1}: ${found.join('; ')}`] : []
-  })
-  return { removed, agendaHooks, kindless }
-}, agendaGone)
-
-// components and classes that are gone (araojs 0.5): Cols, Rows, Grid and Center are no
-// components (Vue warns once and renders an element of that name, cols, rows, grid, center, that
-// lays nothing out), and the class small is text-sm. A slide's columns are its layout (split,
-// grid); inside a block, the utility classes (src/styles/utilities.css: npx arao layouts). Gone
-// later, the modifiers' classes rule-left, rule-right, table.highlight-1 … 6 and kicker.line,
-// each with what replaces it.
-// cols, rows and grid are no HTML elements: found, they are the removed components, and fail the
-// check. A center element may be HTML's own old <center>, and a class small (or one of the
-// modifiers') the deck's own: those are warnings, which do not fail it. So are the timeline and
-// process classes on an ol or a ul (both styled up to araojs 0.5, gone since: the Timeline and
-// Process components), which may be the deck's own classes too
-const { gone, maybeGone } = await page.evaluate(() => {
-  const now = {
-    cols: 'Cols (now: Slide(layout="split") for two sides, layout="grid" for blocks; inside a block, .cols, uneven with style="--ar-cols: 2fr 1fr")',
-    rows: 'Rows (now: .stack, with .grow on what fills; or .rows, style="--ar-rows: auto 1fr")',
-    grid: 'Grid (now: Slide(layout="grid"), a div per block, layout-columns="3", a Card per block for boxes; inside a block, .cols-2, .cols-3, .cols-4)',
-  }
-  const maybe = {
-    center: 'a center element: the removed Center? (now: .center.grow; .stack.center.grow around a picture with a size; nothing around a Snippet)',
-    '.small': 'the class small: the removed one? (now text-sm)',
-    ':is(.rule-left, .rule-right)': 'the class rule-left or rule-right: the removed ones? (now rule-start, rule-end; a rule is drawn on a surface: a Card, a StatCard, a Callout, a table, a block .elevated)',
-    'table:is(.highlight-1, .highlight-2, .highlight-3, .highlight-4, .highlight-5, .highlight-6)': 'table.highlight-1 … highlight-6: the removed column highlight? (now th.highlight on the column\'s header, in the thead)',
-    '.kicker.line': 'the class line on a kicker: the removed one? (a kicker is a line by default: p.kicker; kicker-pill and kicker-plain its other looks)',
-    ':is(ol, ul).timeline': 'ol.timeline or ul.timeline: the removed class? (now: Timeline, a TimelineItem(label="…") per li, its leading strong the label; .horizontal is direction="horizontal", li.current the Timeline\'s current="n" or v-step on the items)',
-    ':is(ol, ul).process': 'ol.process or ul.process: the removed class? (now: Process, a ProcessStep(title="…") per li, its leading strong the title; li.current is the Process\'s current="n", or v-step on the steps)',
-  }
-  const per = (table) => [...document.querySelectorAll('.ar-slide')].flatMap((slide, i) => {
-    const found = Object.keys(table).filter((sel) => slide.querySelector(sel)).map((sel) => table[sel])
-    return found.length ? [`slide ${i + 1}: ${found.join('; ')}`] : []
-  })
-  return { gone: per(now), maybeGone: per(maybe) }
-})
+// a slide of the section layout with no kind, as a hint: it looks like a section and is none (no
+// Agenda lists it)
+const kindless = await page.evaluate(() => [...document.querySelectorAll('.ar-slide')].flatMap((slide, i) =>
+  slide.matches('.layout-section') && !slide.hasAttribute('data-ar-kind') ? [`slide ${i + 1}`] : []))
 
 // named templates that are no zone of their slide's layout: its CSS does not place them (a theme
 // or the deck's CSS may), and the type check turns them down unless they are declared. A warning:
-// it does not fail the check. A layout the project has no file for is not judged, nor
-// template(#background) (removed Slide API, above)
+// it does not fail the check. A layout the project has no file for is not judged
 const strayZones = zonesOf == null ? [] : await page.evaluate((zones) => [...document.querySelectorAll('.ar-slide')].flatMap((slide, i) => {
   const layout = [...slide.classList].find((c) => c.startsWith('layout-'))?.slice('layout-'.length) ?? 'default'
   const own = zones[layout]
   if (!own) return []
   const stray = [...slide.querySelectorAll(':scope > .ar-zone')]
     .flatMap((z) => [...z.classList].filter((c) => c.startsWith('ar-zone-')).map((c) => c.slice('ar-zone-'.length)))
-    .filter((n) => n !== 'background' && !own.includes(n))
+    .filter((n) => !own.includes(n))
   return stray.length ? [`slide ${i + 1} (layout ${layout}): ${stray.map((n) => `template(#${n})`).join(', ')}; its zones: ${own.length ? own.map((n) => `#${n}`).join(', ') : 'none'}`] : []
 }), zonesOf)
 
@@ -344,6 +260,7 @@ for (const r of runs) {
   console.log(`steps per slide: ${Object.entries(r.steps).map(([k, v]) => `${k}:${v}`).join(' ')}`)
   list('content that does not fit (each says how to fix it; npm run export lists the same)', [...r.rec.overflow])
   list(`layout warnings (each a slide to look at: fix it, shorter text, more room, a smaller size, or mark what is meant data-ar-wrap-ok; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.layout])
+  list(`modifier warnings (each a class that draws nothing where it is, and what to do; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.modifier])
   if (r.rec.problems.length) console.log(`console problems (${r.rec.problems.length}):\n  ${r.rec.problems.join('\n  ')}`)
   else console.log('console: clean')
 }
@@ -355,7 +272,7 @@ if (opts.values.webkit) {
   for (const theme of themes) {
     const [c, w] = ['chromium', 'webkit'].map((e) => runs.find((r) => r.theme === theme && r.engine === e))
     if (c.error || w.error) continue
-    const found = (r) => new Map([...[...r.rec.overflow].map((t) => `overflow: ${t}`), ...[...r.rec.layout].map((t) => `layout: ${t}`)].map((t) => [gist(t), t]))
+    const found = (r) => new Map([...[...r.rec.overflow].map((t) => `overflow: ${t}`), ...[...r.rec.layout].map((t) => `layout: ${t}`), ...[...r.rec.modifier].map((t) => `modifier: ${t}`)].map((t) => [gist(t), t]))
     const [fc, fw] = [found(c), found(w)]
     for (const [g, t] of fc) if (!fw.has(g)) diffs.push(`${theme ?? 'deck'}, Chromium only: ${t}`)
     for (const [g, t] of fw) if (!fc.has(g)) diffs.push(`${theme ?? 'deck'}, WebKit only: ${t}`)
@@ -365,15 +282,11 @@ if (opts.values.webkit) {
   else if (runs.every((r) => !r.error)) console.log('engines: Chromium and WebKit find the same')
 }
 if (several) console.log('')
-list('removed Slide API (slides)', removed)
 if (kindless.length) console.log(`hint: these slides look like a section (layout="section") and are none: no Agenda lists them. If one starts a section, write Slide(kind="section") (its layout follows); if it is only the look, leave it (${kindless.length} slides):\n  ${kindless.join(', ')}`)
-if (agendaHooks.length) console.log(`warning: layout="agenda" is no layout any more, but a stylesheet of the page styles .layout-agenda: kept as a hook for it? If not, a Slide with Agenda in it (its look is its own; the layout's parameters are --ar-agenda-* tokens; a hand-written ol is ol.agenda) (${agendaHooks.length} slides; troubleshooting.md, decks written for an older Arao):\n  ${agendaHooks.join(', ')}`)
-if (gone.length) console.log(`removed components (${gone.length} slides; troubleshooting.md, decks written for an older Arao):\n  ${gone.join('\n  ')}`)
-if (maybeGone.length) console.log(`warning: maybe removed, maybe the deck's own (${maybeGone.length} slides; troubleshooting.md, decks written for an older Arao):\n  ${maybeGone.join('\n  ')}`)
 if (zonesOf == null) console.log('zones: not checked (npx arao layouts --json failed)')
 else if (strayZones.length) console.log(`warning: templates that are no zone of their layout, placed only if a theme or the deck's CSS styles .ar-zone-<name> (${strayZones.length} slides; npx arao layouts):\n  ${strayZones.join('\n  ')}`)
 if (subtitleHeadings.length) console.log(`warning: an h3 right after the title is its subtitle, and these slides have more h3 in the body: did you mean a body heading? Put something before it (a p), or use template(#title) for the header (${subtitleHeadings.length} slides):\n  ${subtitleHeadings.join('\n  ')}`)
 if (several) console.log(`themes: ${themes.join(', ')}${offered.length > themes.length ? ` (the deck offers ${offered.join(', ')}; --themes all for every one)` : ''}; engines: ${opts.values.webkit ? 'Chromium, WebKit' : 'Chromium (--webkit for WebKit too)'}`)
 console.log(`screenshots: ${outDir}/${several ? '<theme>-<engine>/' : ''}`)
-const bad = runs.some((r) => r.error || r.rec.problems.length || r.rec.overflow.size || (opts.values['strict-layout'] && r.rec.layout.size))
-process.exit(bad || removed.length || gone.length ? 1 : 0)
+const bad = runs.some((r) => r.error || r.rec.problems.length || r.rec.overflow.size || (opts.values['strict-layout'] && (r.rec.layout.size || r.rec.modifier.size)))
+process.exit(bad ? 1 : 0)

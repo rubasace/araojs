@@ -83,7 +83,7 @@ the next save of a file that uses it.
 ## Look
 
 The colour is `currentColor`: the icon takes the colour of the text, and is styled like
-text (`color: var(--ar-accent)`). Multicolour sets keep their own colours. It is `1em` tall by
+text (`color: var(--ar-accent-color)`). Multicolour sets keep their own colours. It is `1em` tall by
 default, so it follows the font size where it sits (in a heading it is as tall as the heading's
 text; a class with `font-size` resizes it); `size` sets px, which `Slide(fit)` and the scales
 shrink with the rest of what they shrink. It sits on the text's baseline like a glyph and never

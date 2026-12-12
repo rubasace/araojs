@@ -3,7 +3,6 @@
 ## Contents
 
 - Props and attributes
-- Decks written for an older Arao
 - Pictures and icons
 - Layout surprises
 - Titles, covers and the deck list
@@ -20,145 +19,6 @@
   `file="App.java"`, `Background(opacity="0.25")`, `Icon(size="64")`, `Slide(scale="80")`.
 - A boolean prop is its name alone to say yes, bound to say no: `Slide(fit)`, `Slide(footer)`,
   `Slide(:footer="false")` (Pug drops `footer=false`: the layout decides then).
-
-## Decks written for an older Arao
-
-A deck for araojs 0.5 or older that lists no theme looks different: it wears `meridian` now (a
-cool white page, navy titles, a teal accent, Manrope and Source Sans 3), where it wore `default`
-(a warm light page, Gelasio, a blue accent). That look is the `base` theme now, and no theme is
-named `default`: to keep it, list `base`, `Deck(:themes="['base']")` (first, if it lists
-others). A deck that lists `'default'`, or a `?theme=default` link, gets an `[arao]` warning
-(`Deck themes: no theme "default"`, `?theme=default: no theme "default"`) and wears the first
-of its themes: replace `default` with `base`. A project theme file declaring
-`[data-theme="default"]` to refine the defaults is now just a theme of its own named `default`:
-rename its selector to `base`. A plain `:root { --ar-… }` rule of the project's no longer
-reaches a deck that wears meridian where meridian sets the token: write
-`:root, [data-theme] { … }`, or list `base`.
-
-A `Callout`'s types are GitHub's alerts now: `type="key"` is `type="important"`, and
-`type="danger"` is `type="caution"` (the old names warn and draw a note). A theme's
-`--ar-success`, `--ar-warning`, `--ar-danger` are `--ar-success-color`, `--ar-warning-color`,
-`--ar-danger-color`. A `Callout`'s colour tokens take `-color`, and the two renamed types their
-new names: `--ar-callout-note` is `--ar-callout-note-color`, `--ar-callout-tip` is
-`--ar-callout-tip-color`, `--ar-callout-warning` is `--ar-callout-warning-color`,
-`--ar-callout-key` is `--ar-callout-important-color` and `--ar-callout-danger` is
-`--ar-callout-caution-color` (`--ar-callout-key-color` and `--ar-callout-danger-color` do
-nothing). A `section` no longer recolours the cards, badges, Callouts, Stats, tables,
-timelines, pros and cons and agendas on it, nor a kicker or a `.muted` line in a card: they are
-drawn in the theme's palette and muted colour, as on any slide; it dims only its own text.
-
-The modifiers of araojs 0.5 and older, renamed or gone, none of them warning on its own (only
-`check-deck.mjs` says, without failing, where a removed class is left): `rule-left` and
-`rule-right` are `rule-start` and `rule-end`, and `--ar-rule-side` takes `start`, `end`, `top`,
-`bottom` (`left` and `right` draw at the start). A rule is drawn on a surface only (a card, a
-`StatCard`, a `Callout`, a table, a block `.elevated`): on a `Stat` it draws nothing and the layout
-lint says so, put it on its `StatCard`; `--ar-stat-rule-color` does nothing. `table.highlight-3`
-is `th.highlight` on that column's header, in the thead. A kicker is a line by default:
-`p.kicker.line` is `p.kicker` (`.line` does nothing; `kicker-plain` for none). `--ar-elevation` is the shadow itself now: `off` is `none`, and a theme's
-`--ar-elevated-shadow` is its `--ar-elevation` (`on` is no value: drop it). Tables are raised now,
-as cards are: `--ar-table-elevation: none` lays them flat.
-
-What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `kind`, `layout`, `align`,
-`footer`, `fit`, `scale`):
-- **A removed prop is silently an HTML attribute on the slide**, no warning: `title`, `ratio`,
-  `bg`, `bg-opacity`, `bg-position`, `bg-blur`, `bg-fit` do nothing (a `title` even shows as a
-  tooltip). `check-deck.mjs` reports them as "removed Slide API". Fix:
-  - `title="…"` → drop it; the slide's first heading names it.
-  - `ratio="3 2"` → `layout-columns="3fr 2fr"`, the layout's parameter (`image-left`,
-    `image-right`, `split`: `--ar-layout-<layout>-columns`).
-  - `bg="city.jpg" bg-opacity="0.4"` → `Background(src="city.jpg" opacity="0.4")` inside the
-    slide (`position`, `blur`, `fit` likewise); `bg="#1d2b4a"` or a gradient →
-    `style="background: …"` on the slide.
-- **A leftover `template(#background)` renders as a zone** (`.ar-zone-background`, in the flow,
-  under the body) instead of behind the slide: put its content in a `Background`.
-- **Slides start at the top now.** The body sits right under the title on every slide (it used to
-  be centred): `Slide(align="center")` centres one, or a theme sets `--ar-body-align: center`.
-- `layout="two-cols"` is gone: use `layout="split"`.
-- **`Cols`, `Rows`, `Grid` and `Center` are gone** (BREAKING): written in a deck, Vue warns
-  "Failed to resolve component" and renders an element of that name that lays nothing out (its
-  content one block under another); `check-deck.mjs` reports `Cols`, `Rows` and `Grid` as
-  "removed components", with the replacement, and warns about a `center` element (it may be
-  HTML's old `<center>`). A slide's
-  columns are its layout; inside one block, utility classes:
-  - `Cols` of two sides, the whole slide → `Slide(layout="split")`, a `div` per side;
-    `ratio="2 1"` → `layout-columns="2fr 1fr"`; `gap="lg"` is split's default
-    (`layout-gap="96px"` for another).
-  - `Cols` of three or more columns of text, the whole slide →
-    `Slide(layout="grid" align="top-start" layout-align="start" layout-text-size="1em")`, a
-    `div` per column: `align="top-start"` keeps them under the title, at the start (grid centres
-    its rows), `layout-text-size="1em"` keeps the slide's text size (a block's `p` is a caption's
-    size by default).
-  - `Cols` of three or more blocks with an icon, or `Grid` of cards or logos, the whole slide →
-    `Slide(layout="grid")`, a `div` per block (an icon, an `h3`, a `p`). It balances the rows by
-    count, the last one centred, as `Grid(ratio="2:1")` did; `Grid(cols="4")` →
-    `layout-columns="4"`; a card per block → a `Card` as the block; an `Icon(size)` in a
-    block → `layout-icon-size="140px"` (the layout sizes a block's leading icon).
-  - `Cols` inside a block → `.cols`; `ratio="2 1"` → `.cols(style="--ar-cols: 2fr 1fr")`, whole
-    `fr` (`fr` adding up to less than 1 fill only that part: `.3fr .2fr` is half the width).
-    `Grid(cols="3")` inside a block → `.cols-3` (`.cols-2`, `.cols-4`).
-  - `Rows(ratio="auto 1")` → `.stack` with `.grow` on what fills (or `.rows` with
-    `style="--ar-rows: auto 1fr"` and a height, `.grow`).
-  - `Center` → `.center.grow` (`Center` filled the space left; in a cell of `.cols` it fills
-    anyway); around a picture with a size, `.stack.center.grow`; around a `Snippet`, drop it (a
-    snippet fills and centres its window).
-  - `align="start"` / `"center"` / `"end"` → `.top` / `.middle` / `.bottom` on the columns (or on a
-    side of `split`); `gap="sm"` / `"md"` / `"lg"` → `.gap-sm` / `.gap` / `.gap-lg`.
-  - The classes are as tall as their content, as the pieces were not: a `Snippet` (or an `Img`
-    that should fill) inside `.cols` needs `.grow` on them.
-- **`Agenda`'s current section is the one the talk is in** (BREAKING): the last section slide at
-  or before the `Agenda`'s slide, not the first one at or after it. An agenda on the opening
-  slides marks none current, every part upcoming (it used to mark the first current); one on a
-  slide after section 2 marks 1 done, 2 current, 3 upcoming (it used to mark 1 and 2 done, 3
-  current); one on a section slide is unchanged. An agenda that announces the part coming next
-  ("Coming up", on a slide before its section) forces it: `Agenda(:current="3")` or
-  `Agenda(current="<its title>")`. One that should mark nothing: `Agenda(:highlight="false")`
-  (bound, in Pug too).
-- **The `agenda` layout is gone** (BREAKING): `Agenda` has its own look now, in any slide.
-  `Slide(layout="agenda")` → `Slide`, with its `h2` and `Agenda` as before (an `agenda` left
-  there is a layout with no CSS, the default one: the `Agenda` still looks right, but the
-  layout's parameters do nothing, and `vue-tsc` turns the name down; `check-deck.mjs` reports
-  it as "removed Slide API", or only warns when a stylesheet styles `.layout-agenda`: a name
-  kept on purpose, as a hook for a theme's rules, is fine). Its parameters are `--ar-agenda-*` tokens, set in a theme or in the
-  slide's `style`: `done-opacity="1"` → `style="--ar-agenda-done-opacity: 1"`, and so on for
-  `size`, `gap`, `number-color` and each state's `-color`, `-number-color`, `-opacity` and
-  `-weight` (a theme's `--ar-layout-agenda-<thing>` is `--ar-agenda-<thing>`). A hand-written
-  `ol` on an `agenda` slide → `ol.agenda`, the same rows with no state.
-- **`ol.timeline` and `ol.process` are components now** (BREAKING, after 0.5): the classes draw
-  nothing, on an `ol` or a `ul`; `check-deck.mjs` warns about both ("maybe removed").
-  `ol.timeline` (or `ul.timeline`) → `Timeline`, each `li` a `TimelineItem` whose leading
-  `strong` is its `label` (`TimelineItem(label="Q1") Twelve interviews`), `.horizontal` →
-  `direction="horizontal"`; `ol.process` (or `ul.process`) → `Process`, each `li` a
-  `ProcessStep` whose leading `strong` is its `title` (`ProcessStep(title="Build") The smallest
-  fix`). `li.current` → the list's `current="n"` (or `v-step` on the items: the last shown is
-  current); `li.done` / `li.upcoming` → an item's `state`. A theme's `--ar-process-chevron-gap`
-  is a length now: `.3` → `.3em`.
-- **`.small` is `.text-sm` now** (BREAKING): `.small` does nothing. With it come `.text-lg` and
-  `.text-xl`, and `.middle` on a block (centred top to bottom, the text as it is).
-- **`split` has no `#left`/`#right` now** (they render below the body, and fail `vue-tsc`): its
-  sides are the body's two children, a `div` each, each starting with its `h3` if it has one. A
-  lead line under the title is its subtitle: an `h3` right after the `h2`.
-- **An `h1` title looks like an `h2` one now**: the title's look is the tokens' and the layout's,
-  never the tag's (`h1` on a cover or a section, `h2` elsewhere). A bigger title on one slide:
-  `style="--ar-title-size: 80px"`.
-- **An `h3` right after the title is its subtitle, not a heading of the body**, even when the
-  slide's later `h3` are body headings: in `h2 Pillars` / `h3 Logging` / `p …` / `h3 Metrics`,
-  "Logging" is drawn under the title, muted and smaller, and "Metrics" as a heading. To make the
-  first one a body heading too, put something before it (a `p`, a lead line), or write the header
-  in `template(#title)` (then the whole default slot is the body). `scripts/check-deck.mjs` warns
-  about a slide with an `h3` subtitle and more `h3` in its body.
-- A theme's `--ar-layout-cover-title` / `--ar-layout-section-title` does nothing now: they are
-  `--ar-layout-cover-title-size` / `--ar-layout-section-title-size` (`layout-title-size` on the
-  slide).
-- A hand-written `declare module 'araojs' { interface SlideLayouts { wide: true } }` fails the type
-  check now: it is `interface ProjectLayouts { wide: {} }`. A generated `src/arao-layouts.d.ts`
-  of an older Arao is rewritten the next time Vite starts.
-- A theme's `--ar-image-inset` does nothing now: it is `--ar-layout-image-left-inset` and
-  `--ar-layout-image-right-inset`, one per layout.
-- A theme's `--ar-pad` does nothing now: it is two tokens, `--ar-pad-y` (top and bottom) and
-  `--ar-pad-x` (both sides). The bottom padding is always at least `--ar-footer-height`.
-- `.center` on a block used to set `text-align: center` only; it now also centres the block's
-  content vertically when the block is taller than it (`align-content`). For the old effect
-  alone, `style="text-align: center"`.
 
 ## Pictures and icons
 
@@ -193,7 +53,7 @@ What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `kind`, `la
   `layout-align` (`.center` on it centres top to bottom only).
 - **A colour or size class beats an inline style on the same element**: `.accent`, `.muted`,
   `.text-*`, `.highlight` and `.upper` are `!important`. Drop the class, or change the theme's
-  token (`--ar-accent`, `--ar-text-large`…).
+  token (`--ar-accent-color`, `--ar-text-large`…).
 - **A class of another framework's name changes look inside a slide**: `.row`, `.stack`,
   `.highlight`, `.text-sm`… are Arao's there (Bootstrap's `.row`, Pygments' `.highlight` around
   pasted code). Rename yours, or keep it outside the slides.
@@ -229,6 +89,15 @@ What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `kind`, `la
 
 - **The slide's name (jump menu, presenter, notes pages) is its first heading**, never one inside a
   `Background` or the footer. A slide with no heading has no name: give it one.
+- **The title's look is the tokens' and the layout's, never the tag's** (`h1` on a cover or a
+  section, `h2` elsewhere): an `h1` on a content slide looks like an `h2`. A bigger title on
+  one slide: `style="--ar-title-size: 80px"`.
+- **An `h3` right after the title is its subtitle, not a heading of the body**, even when the
+  slide's later `h3` are body headings: in `h2 Pillars` / `h3 Logging` / `p …` / `h3 Metrics`,
+  "Logging" is drawn under the title, muted and smaller, and "Metrics" as a heading. To make the
+  first one a body heading too, put something before it (a `p`, a lead line), or write the header
+  in `template(#title)` (then the whole default slot is the body). `scripts/check-deck.mjs` warns
+  about a slide with an `h3` subtitle and more `h3` in its body.
 - A content slide with something before its heading has no header: a line above the title is a
   `p.kicker` (one, right before the heading, and no heading itself: an `h3.kicker` stays
   body); anything more, `template(#title)`.
@@ -242,6 +111,9 @@ What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `kind`, `la
 - A theme name in `Deck(:themes)` that no source gives is skipped with an `[arao]` warning: check
   the selector `[data-theme="<name>"]` and that its folder or package is in `arao({ themes })`.
   A list left with no theme wears `meridian`, as a deck with no list does.
+- **A plain `:root { --ar-… }` rule of the project's does not reach a deck whose theme sets that
+  token** (a theme's rule is `[data-theme="<name>"]`, nearer the slide): write
+  `:root, [data-theme] { … }`, or make it a theme of the project's.
 - Theme CSS imported by hand is not a theme a deck can wear. See [themes-and-fonts.md](themes-and-fonts.md).
 - A web font not showing: the first build needs the network; a font no provider has needs its own
   `@font-face`; `--ar-ui-font` is never fetched.
@@ -252,7 +124,7 @@ What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `kind`, `la
 |---|---|---|
 | `[Vue warn]: Invalid prop: type check failed …` | a number/boolean/array written without `:` (a word in `Slide`'s `footer`, a boolean) | `:size="36"`, `:line-numbers="false"`, `Slide(footer)` / `Slide(:footer="false")` |
 | `[Vue warn]: Invalid prop: custom validator check failed …` | a value the prop doesn't take (`fit="fill"`) | see the prop in `docs/reference/components.md` |
-| `[Vue warn]: Failed to resolve component: Cols` (`Rows`, `Grid`, `Center`) | a component Arao no longer has | a layout (`split`, `grid`) or a utility class (`.cols`, `.cols-3`, `.stack`, `.center`): [Decks written for an older Arao](#decks-written-for-an-older-arao) |
+| `[Vue warn]: Failed to resolve component: …` | a name that is no component of Arao's or the project's (a typo, a case: `card` for `Card`) | the components: `docs/reference/components.md`; columns are a layout (`split`, `grid`) or a utility class (`.cols`, `.stack`) |
 | `[arao] … not found` (image, snippet) | wrong file name or folder, or case | names are relative to `src/images/` / `src/snippets/`, case-sensitive |
 | `[arao]` icon warning, dashed box | icon name not written out, or set not installed | write the full name in the source; install `@iconify-json/<prefix>` |
 | `[arao] v-step outside a Slide` / `Notes outside a Slide` | directive or notes outside any `Slide` | move it inside the slide |
@@ -262,8 +134,9 @@ What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `kind`, `la
 | `[arao] Stat "…": trend="…" is none of up, down, flat, none` (or `good="…" is none of up, down, none`) | a value the prop does not take | `trend`: `up`, `down`, `flat`, `none`; `good`: `up`, `down`, `none` |
 | `[arao] Stat "…": .elevated on a Stat raises nothing …` | a box asked of a Stat, which draws none | `StatCard(…)` (a card with the Stat in it, raised as every card), or a `Card` around the Stat |
 | `[arao] Card tone="…" is none of …` (or `look="…"`; `Badge tone="…"`, `look="…"`, `pin="…"`) | a value the prop does not take | `tone`: `neutral`, `accent`, `info`, `success`, `warning`, `danger`; a card's `look`: `soft`, `outlined`; a badge's: `soft`, `solid`, `outlined`; `pin`: alone, or `top-start`, `top`, `top-end`, `bottom-start`, `bottom`, `bottom-end` |
-| `[arao] Callout type="…" is none of note, tip, important, warning, caution` | a type the component does not know (`info`, or `key` and `danger`, the names of araojs 0.5 and older): it draws a note | `note`, `tip`, `important` (was `key`), `warning` or `caution` (was `danger`) |
-| `[arao] layout: …` | it fits, but wraps or misaligns: a title on 3+ lines, an element marked `data-ar-nowrap` on more lines, a line that fits by a few px (fragile), cards side by side that do not line up; or a rule class on what is no surface (`Stat.rule-top`, a plain `div.rule`), which draws nothing | fix the slide, or mark what is meant `data-ar-wrap-ok`: [verify.md](verify.md#layout-warnings) |
+| `[arao] Callout type="…" is none of note, tip, important, warning, caution` | a type the component does not know (`info`, a tone's name: `danger`): it draws a note | `note`, `tip`, `important`, `warning` or `caution` |
+| `[arao] layout: …` | it fits, but wraps or misaligns: a title on 3+ lines, an element marked `data-ar-nowrap` on more lines, a line that fits by a few px (fragile), cards side by side that do not line up | fix the slide, or mark what is meant `data-ar-wrap-ok`: [verify.md](verify.md#layout-warnings) |
+| `[arao] modifier: …` | a modifier's class where it draws nothing: a rule on what is no surface (`Stat.rule-top`, a plain `div.rule`, a `Snippet`, a `CompareOption`), a tone class with no rule or highlight (`Card.rule-info` alone) | what the finding says: the rule on the surface around it, the tone with its modifier, or drop it: [verify.md](verify.md#layout-warnings) |
 | `[arao] Deck themes: no theme …` | theme name no source gives | fix the name or add its source |
 | `[arao] … duration …` | `Deck(duration)` not a length | `duration="30m"`, `"1h30"`, `"45:00"` |
 | `[arao] src/layouts/x.css: --ar-layout-x-titleSize is no attribute of Slide(layout="x"): "titleSize" is not written in lower case, kebab-case …` | a layout token whose `<thing>` is not lower-case kebab-case | rename it (`--ar-layout-x-title-size`, the attribute `layout-title-size`); until then it works in `style` and themes only |
@@ -271,7 +144,7 @@ What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `kind`, `la
 | `[arao] Slide align="…": it takes one of top-start, top, …` | a point that is none of the nine (`middle`, `left`, `top-left`) | `top-start`, `top`, `top-end`, `start`, `center`, `end`, `bottom-start`, `bottom`, `bottom-end` |
 | `[arao] Slide scale="…": it takes a percentage, a number above 0 …` | `scale="80%"` (a `%`), a word, `0` or less | `scale="80"`: a percentage, a number alone (`0.8` is 0.8 %, not 80 %) |
 | `[arao] Slide kind="…": it takes cover, section, end` | a kind it does not know (`title`, `divider`): the slide has none | `cover`, `section` or `end`; a look alone is a `layout` |
-| `[arao] src/layouts/x.css: line 12, color: #fff is a literal colour; …` (or `… 6px is a fixed length; …`) | a project layout writes a colour or a length as a literal, not as a theme token | a token (`var(--ar-fg)`, `var(--ar-accent)`, `color-mix()` of them) or a length relative to one (`calc(var(--ar-gap-sm) * .5)`, `em`, `%`); a colour the theme lacks is a token of the theme's |
+| `[arao] src/layouts/x.css: line 12, color: #fff is a literal colour; …` (or `… 6px is a fixed length; …`) | a project layout writes a colour or a length as a literal, not as a theme token | a token (`var(--ar-fg-color)`, `var(--ar-accent-color)`, `color-mix()` of them) or a length relative to one (`calc(var(--ar-gap-sm) * .5)`, `em`, `%`); a colour the theme lacks is a token of the theme's |
 | `[arao] src/layouts/x.css: @param y names no token …` (or another doc block problem) | the layout's doc block describes a token its CSS does not read, has an unknown tag, a zone twice, or no first line | fix the doc block (or the token's name); `npx arao layouts` lists each layout's problems |
 | `Property 'image' does not exist on type '{ default?: SlideSlot …` (`vue-tsc`, the editor) | a named template that is not a zone of the slide's layout | use the layout's zones (`npx arao layouts`); in a project layout, declare it in its doc block (`@zone image …`); a zone a theme or the deck's CSS places on a library layout: declare it in a `.d.ts` of the project, the layout's own zones restated: `declare module 'araojs' { interface ProjectLayoutZones { split: { left: true; right: true; caption: true } } }` |
 | `[arao] src/shortcuts.ts: …` (Vite stops) | reserved key, unknown command or duplicate key | see [shortcuts.md](shortcuts.md) |

@@ -9,7 +9,7 @@
    Where they apply:
    - At the root, with zero specificity (:where(:root)): they reach everything Arao draws, inside a
      theme or not (the presenter view and its notes, the deck selector), and any rule of the
-     project's own wins over them, :root { --ar-accent: … } included. A theme's rule, on the
+     project's own wins over them, :root { --ar-accent-color: … } included. A theme's rule, on the
      element that wears it (the audience's viewport, each Stage, the export's book), wins over
      both (that element's own declaration beats what it inherits from the root): a project's
      :root rule reaches `base` and the tokens a theme (meridian, worn by a deck that lists
@@ -19,12 +19,12 @@
      ([data-theme="x"] .layout-section { … }) is overridden for every theme by
      [data-theme] .layout-section { … }, not at the root (docs/guide/themes.md#overriding-tokens).
    - An element that shows a theme apart from the one around it (a theme's swatch in the
-     controls) carries data-ar-theme-root: it takes the slide's colours (--ar-bg, --ar-fg,
-     --ar-muted, --ar-accent, --ar-accent-fg) as the root has them, the defaults with the
+     controls) carries data-ar-theme-root: it takes the slide's colours (--ar-bg-color, --ar-fg-color,
+     --ar-muted-color, --ar-accent-color, --ar-accent-foreground) as the root has them, the defaults with the
      project's :root rules over them, not from the theme it sits in. So the swatch of `base`
      shows what `base` wears, and a theme's swatch what that theme changes over it.
-   - A token whose default is another token (--ar-footer-color is --ar-muted unless set) cannot be
-     declared at the root: var() is resolved where it is declared, so the root's --ar-muted would
+   - A token whose default is another token (--ar-footer-color is --ar-muted-color unless set) cannot be
+     declared at the root: var() is resolved where it is declared, so the root's --ar-muted-color would
      stick and a theme's would never reach it. Its default is in the :where(*) block, resolved on
      every element into a private --_ar-… (from the tokens that element inherits): components read
      the private one, deck authors and themes set the public one, anywhere.
@@ -48,14 +48,14 @@
    project). */
 :where(:root) {
   /* ---- the slide: colours and type (Stage.vue, Slide.vue) ---- */
-  --ar-bg: #f6f3ec;                  /* slide background */
-  --ar-fg: #1b2a3a;                  /* text */
-  --ar-muted: #5b6b7b;               /* secondary text: .muted, the slide number, the footer */
-  --ar-accent: #2a7de1;              /* h2, cover bar, section background (layouts/), progress,
+  --ar-bg-color: #f6f3ec;            /* slide background */
+  --ar-fg-color: #1b2a3a;            /* text */
+  --ar-muted-color: #5b6b7b;         /* secondary text: .muted, the slide number, the footer */
+  --ar-accent-color: #2a7de1;        /* h2, cover bar, section background (layouts/), progress,
                                         highlights; the accent tone of the palette (below) */
-  --ar-accent-fg: #fff;              /* text on the accent: a process's numbers, compare's
+  --ar-accent-foreground: #fff;      /* text on the accent: a process's numbers, compare's
                                         marker, a section's text (layouts/section.css) */
-  --ar-letterbox: #1b2a3a;           /* around the canvas when the window shape differs */
+  --ar-letterbox-color: #1b2a3a;     /* around the canvas when the window shape differs */
   --ar-font-sans: "Gelasio", Georgia, serif;   /* Gelasio: Georgia's metrics, fetched by the build
                                                   (vite/fonts.js); Georgia never is */
   --ar-font-mono: ui-monospace, Menlo, monospace;
@@ -73,38 +73,38 @@
                                         a Stat's delta, compare's marker, the cover's bar (a
                                         theme may square them: terminal) */
   /* --ar-radius-sm, --ar-radius-md, --ar-radius-lg: below (their defaults are --ar-radius's) */
-  --ar-placeholder: currentColor;    /* the missing picture or icon box (the text colour where drawn) */
+  --ar-placeholder-color: currentColor;    /* the missing picture or icon box (the text colour where drawn) */
 
   /* ---- the tones: six meanings, one palette (what a Badge, a Card's tone, a Callout, a Stat's
      delta, a table's marks, pros and cons are drawn in). Each tone has a colour (its text, its
      icon, its mark, a solid fill, a toned card's edge), a tint (a soft background: the fill of a
-     soft badge, of a Callout, of a toned card) and an on-colour (text on the colour itself: a solid
+     soft badge, of a Callout, of a toned card) and a foreground (text on the colour itself: a solid
      badge's words, black or white, whichever reads better on it). A theme sets the palette once;
-     each component's own tokens (--ar-stat-good, --ar-callout-tip-color, --ar-card-tint,
-     --ar-table-yes…) default to it, for a tweak of one component alone.
+     each component's own tokens (--ar-stat-good-color, --ar-callout-tip-color, --ar-card-tint,
+     --ar-table-yes-color…) default to it, for a tweak of one component alone.
        neutral  a label with no meaning of its own, a change that is neither good nor bad
-       accent   the theme's accent: what stands out (--ar-accent: above)
+       accent   the theme's accent: what stands out (--ar-accent-color: above)
        info     something to know (a note)
        success  good news, done, a gain
        warning  a caution, a risk, in part
        danger   bad news, what breaks, a cost
-     The colours with a literal default are here; neutral's (--ar-muted), every tint and every
-     on-colour default to other tokens, in the :where(*) block below. The status defaults are a
+     The colours with a literal default are here; neutral's (--ar-muted-color), every tint and every
+     foreground default to other tokens, in the :where(*) block below. The status defaults are a
      hue mixed with the text colour, so they are dark on a light slide and light on a dark one;
      each built-in theme sets its own, tuned against its accent (themes/). */
   --ar-info-color: color-mix(in oklab, #6a5be0 68%, currentColor);     /* an indigo */
   --ar-success-color: color-mix(in oklab, #1f7a4d 68%, currentColor);  /* a green */
   --ar-warning-color: color-mix(in oklab, #b86e00 68%, currentColor);  /* an amber */
   --ar-danger-color: color-mix(in oklab, #c0282d 68%, currentColor);   /* a red */
-  /* --ar-neutral-color, --ar-<tone>-tint, --ar-<tone>-on-color: below */
-  /* the on-colour of whatever colour it is drawn on: black or white, whichever has the higher
+  /* --ar-neutral-color, --ar-<tone>-tint, --ar-<tone>-foreground: below */
+  /* the foreground of whatever colour it is drawn on: black or white, whichever has the higher
      contrast with the colour of the element it is used on (currentColor, worked out where it is
      used: a solid badge's fill), by WCAG's relative luminance (its channels in linear sRGB: under
      .1791 white wins, from there black). Opaque. No var() in it: declared once, here (and once
      more, below, for a browser without relative colour syntax). From the colour alone: a tone
      given a translucent colour gets the pick of that colour, not of what shows through it, so a
      tone's colour is opaque (Badge.vue warns in development about a solid one that is not) */
-  --_ar-on-auto: color(from currentColor srgb-linear
+  --_ar-foreground-auto: color(from currentColor srgb-linear
     clamp(0, (.1791 - (.2126 * r + .7152 * g + .0722 * b)) * 1000000, 1)
     clamp(0, (.1791 - (.2126 * r + .7152 * g + .0722 * b)) * 1000000, 1)
     clamp(0, (.1791 - (.2126 * r + .7152 * g + .0722 * b)) * 1000000, 1) / 1);
@@ -117,7 +117,7 @@
   --ar-label-case: uppercase;        /* a text-transform: uppercase | none | capitalize */
   --ar-label-tracking: .06em;        /* its letter-spacing */
   --ar-label-weight: 700;
-  /* --ar-label-color: below (its default is --ar-muted) */
+  /* --ar-label-color: below (its default is --ar-muted-color) */
 
   /* ---- the slide: spacing ---- */
   --ar-pad-y: 110px;                 /* slide padding, the safe margin: top and bottom */
@@ -143,7 +143,7 @@
   --ar-background-tint-reach: 85%;   /* a gradient's reach from its side: a percentage of the slide */
   --ar-background-tint-soft: .6;     /* how soon a gradient fades: 0..1 (0 holds the full tint up
                                         to its reach, 1 fades from the edge on) */
-  /* --ar-background-tint-color: below (its default is --ar-bg) */
+  /* --ar-background-tint-color: below (its default is --ar-bg-color) */
 
   /* ---- slide zones (Slide.vue) ---- */
   --ar-body-align: start;            /* the body's place, top to bottom: start | center | end (a
@@ -156,18 +156,14 @@
   /* the kicker, a line above the title (.kicker: modifiers/kicker.css; in the header: Slide.vue) */
   --ar-kicker-gap: .5em;             /* under it, above the title (em: its own size) */
   --ar-kicker-look: line;            /* the look of a kicker that names none: line (a short rule
-                                        before its words), pill (its words on a soft pill) or plain
-                                        (its words alone); read on its parent: set by a theme, the
-                                        project's :root, a slide or a block around it (on one
-                                        kicker, its class: kicker-line, kicker-pill, kicker-plain) */
+                                        before its words) or plain (its words alone); read on its
+                                        parent: set by a theme, the project's :root, a slide or a
+                                        block around it (on one kicker, its class: kicker-line,
+                                        kicker-plain) */
   --ar-kicker-line-width: 1.6em;     /* the line's rule: its length (em: the kicker's size) */
   --ar-kicker-line-color: currentColor; /* the line's rule: its text's colour */
-  --ar-kicker-pill-pad: .4em .7em;   /* the pill's padding around its words, from the top of their
-                                        short letters (in capitals, of their capitals) to their
-                                        baseline, as a badge's (em: of its text) */
   /* --ar-kicker-size, --ar-kicker-case, --ar-kicker-tracking, --ar-kicker-weight: below (the
-     label's); --ar-kicker-color: below (the accent); --ar-kicker-pill-tint,
-     --ar-kicker-pill-radius: below */
+     label's); --ar-kicker-color: below (the accent) */
   --ar-footer-height: 88px;
   --ar-footer-size: 24px;
   --ar-footer-align: space-between;
@@ -179,16 +175,13 @@
                                         below, so Slide(fit) and the scales shrink them with it) */
   --ar-timeline-gap: .8em;           /* between its items: down a vertical one, across a
                                         horizontal one */
-  --ar-timeline-line: color-mix(in srgb, currentColor 25%, transparent);
+  --ar-timeline-line-color: color-mix(in srgb, currentColor 25%, transparent);
                                      /* the line from dot to dot: its text colour, faint, so it
                                         reads on any background, a section's too */
-  --ar-process-size: 1.6em;          /* the height of a process's arrows */
+  --ar-process-chevron-size: 1.6em;  /* the height of a process's chevrons */
   --ar-process-gap: 1em;             /* between its steps' columns */
-  --ar-process-chevron-gap: .3em;    /* the gap between two arrows, a length (em: of the list's
-                                        text: it is worked out on the list, registered there,
-                                        Process.vue; one that is no length is 0) */
   --ar-process-chevron-shade: linear-gradient(to right, rgb(0 0 0 / .08), rgb(255 255 255 / .08));
-                                     /* a CSS image laid over each arrow's fill (none: flat): by
+                                     /* a CSS image laid over each chevron's fill (none: flat): by
                                         default a little darker at its start and lighter at its
                                         point, along the flow; white or black at a few percent, so
                                         it shades whatever the fill is (the accent, a faint
@@ -200,26 +193,28 @@
   /* --ar-pros-color, --ar-cons-color: below */
 
   /* ---- tables (Slide.vue: a plain table; utilities.css: the classes that vary it) ---- */
-  --ar-table-pad: .5em .8em;         /* cell padding */
-  --ar-table-compact-pad: .22em .6em;  /* cell padding of table.compact */
-  --ar-table-head-bg: none;          /* the header cells' background (thead th) */
+  --ar-table-pad-y: .5em;            /* a cell's padding, at its top and bottom */
+  --ar-table-pad-x: .8em;            /* … and at its sides */
+  --ar-table-compact-pad-y: .22em;   /* a cell's padding in table.compact, top and bottom */
+  --ar-table-compact-pad-x: .6em;    /* … and sides */
+  --ar-table-head-bg-color: transparent; /* the header cells' background (thead th) */
   --ar-table-border: none;           /* a line between body rows, a CSS border (none: the bands
                                         alone tell the rows apart) */
   /* --ar-table-head-color, --ar-table-head-size, --ar-table-head-case,
-     --ar-table-head-tracking, --ar-table-head-weight, --ar-table-head-rule, --ar-table-stripe,
-     --ar-table-radius, --ar-table-highlight, --ar-table-highlight-color, --ar-table-yes,
-     --ar-table-no, --ar-table-partial: below (their defaults are other tokens) */
+     --ar-table-head-tracking, --ar-table-head-weight, --ar-table-head-rule, --ar-table-stripe-tint,
+     --ar-table-radius, --ar-table-yes-color,
+     --ar-table-no-color, --ar-table-partial-color: below (their defaults are other tokens) */
 
   /* ---- code windows (Snippet.vue) ---- */
   --ar-code-theme: github-light;     /* the Shiki theme (read by script) */
   --ar-code-size: 42px;
   --ar-code-width: 1520px;
   --ar-code-aspect: 16 / 9;
-  --ar-code-bg: #ffffff;
-  --ar-code-bar: #e9e6df;            /* the title bar */
-  --ar-code-fg: #24292e;
-  --ar-code-muted: #8b95a1;          /* line numbers */
-  --ar-code-title: #3b4048;          /* the file name in the title bar */
+  --ar-code-bg-color: #ffffff;
+  --ar-code-bar-color: #e9e6df;      /* the title bar */
+  --ar-code-fg-color: #24292e;
+  --ar-code-muted-color: #8b95a1;    /* line numbers */
+  --ar-code-title-color: #3b4048;    /* the file name in the title bar */
   --ar-code-title-size: 34px;
   /* --ar-code-radius: below (the large radius step) */
   --ar-code-shadow: 0 30px 70px rgba(0, 0, 0, .35), 0 8px 20px rgba(0, 0, 0, .2),
@@ -228,11 +223,11 @@
                                         a zone (which clip what is wider than them): at least the
                                         shadow's sideways reach, its blur + spread + x offset (the
                                         widest of its shadows) */
-  --ar-code-light-1: #ff5f57;        /* the title bar's three lights, left to right */
-  --ar-code-light-2: #febc2e;
-  --ar-code-light-3: #28c840;
+  --ar-code-light-1-color: #ff5f57;  /* the title bar's three lights, left to right */
+  --ar-code-light-2-color: #febc2e;
+  --ar-code-light-3-color: #28c840;
   --ar-code-duration: .3s;           /* lines and words dimming and lighting up */
-  /* --ar-code-hl, --ar-code-hl-bg: below */
+  /* --ar-code-hl-color, --ar-code-hl-tint: below */
 
   /* ---- key figures (Stat.vue, StatCard.vue) ---- */
   --ar-stat-size: 2.6em;             /* the figure's size (em: of the Stat's text, so a text-* class
@@ -256,15 +251,17 @@
                                      /* a triangle down */
   --ar-stat-icon-flat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 106 100'%3E%3Cpath d='M0 36h106v28H0z'/%3E%3C/svg%3E");
                                      /* a bar */
-  --ar-stat-card-pad: .75em;         /* StatCard's padding (its card's --ar-card-pad), narrower
-                                        than a card's: a figure in a third of the row fits (em: of
-                                        its text) */
-  /* --ar-stat-good, --ar-stat-bad, --ar-stat-neutral: below */
+  --ar-stat-card-pad-y: .75em;       /* StatCard's padding (its card's --ar-card-pad-y and -x),
+                                        narrower than a card's: a figure in a third of the row fits
+                                        (em: of its text): at its top and bottom */
+  --ar-stat-card-pad-x: .85em;       /* … and at its sides */
+  /* --ar-stat-good-color, --ar-stat-bad-color, --ar-stat-neutral-color: below */
 
   /* ---- callouts (Callout.vue): a boxed note, one tone per type ---- */
-  --ar-callout-pad: .55em;           /* its padding, a length: at its top and bottom; at its sides
-                                        .25em more (em: of its text, so Slide(fit), the scales and a
-                                        text-* class on it size it with the rest) */
+  --ar-callout-pad-y: .55em;         /* its padding at its top and bottom (em: of its text, so
+                                        Slide(fit), the scales and a text-* class on it size it
+                                        with the rest) */
+  --ar-callout-pad-x: .8em;          /* … and at its sides */
   --ar-callout-icon-align: center;   /* its icon beside its content: center, in the middle of its
                                         height; start, on its first line */
   /* --ar-callout-note-color, --ar-callout-tip-color, --ar-callout-important-color,
@@ -287,15 +284,18 @@
                                         style) or any block around it: none lays flat the surfaces
                                         there; a Snippet's window and a pinned badge keep their own
                                         shadows (--ar-code-shadow, --ar-badge-pin-shadow) */
-  --ar-rule-width: .22em;            /* a rule's thickness (em: of the text of what it is on) */
+  --ar-elevated-pad-y: 0px;          /* a ruled block .elevated makes a surface: its padding on the
+                                        side the rule is on, top or bottom, under the rule's room
+                                        (0px: the room alone). Nothing else: a block with no rule,
+                                        and a ruled one's other sides, keep their own padding */
+  --ar-elevated-pad-x: 0px;          /* … the same, on the start or the end */
+  --ar-rule-width: .22em;            /* a rule's thickness (em: of the text of what it is on); the
+                                        side it is on is padded 3.2 times as much at least */
   --ar-rule-look: band;              /* how a rule is drawn: band, the whole side, its ends cut by
                                         the rounded corners; capsule, a rounded bar inset from the
                                         corners; short, a short rounded bar at the side's start */
-  --ar-rule-side: start;             /* the side of a .rule that names none: start | end | top |
-                                        bottom (a rule-start, rule-top… class names its own; start
-                                        is the left, end the right) */
-  /* --ar-rule-color, and each surface's own, --ar-card-rule-color, --ar-callout-rule-color,
-     --ar-table-rule-color: not declared, read where the rule is drawn (modifiers/rule.css) */
+  /* --ar-rule-color: not declared, read where the rule is drawn (modifiers/rule.css): unset, the
+     accent, a Callout's type's colour, a toned card's tone */
 
   /* ---- addons ---- */
   --ar-progress-height: 8px;         /* ProgressBar */
@@ -303,27 +303,24 @@
   --ar-slide-number-size: 24px;      /* SlideNumber */
 
   /* ---- cards and badges (components/Card.vue, Badge.vue) ---- */
-  --ar-card-pad: .9em;               /* a card's padding, a length: at its top and bottom; at its
-                                        sides .1em more (em: of its text, so fit and the scales
-                                        shrink it with the rest). One length, so that what is
-                                        inside takes the corners left inside it (--_ar-radius-in,
-                                        below) */
-  --ar-card-bg: color-mix(in srgb, currentColor 6%, transparent);
-                                     /* a soft card's fill with no tone: its text colour, faint,
-                                        so it reads on any background, a section's too */
+  --ar-card-pad-y: .9em;             /* a card's padding at its top and bottom (em: of its text, so
+                                        fit and the scales shrink it with the rest); what is inside
+                                        takes the corners left inside it (--_ar-radius-in, below) */
+  --ar-card-pad-x: 1em;              /* … and at its sides */
   --ar-card-border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
                                      /* an outlined card's edge with no tone, a CSS border */
-  /* --ar-card-radius, --ar-card-accent, --ar-card-tint, --ar-card-tone-border: below */
-  --ar-badge-pad: .4em .7em;         /* its padding around a line as tall as its capitals, its
-                                        words in the middle of it (from the top of their short
-                                        letters, the x-height, or of their capitals, to their
-                                        baseline): the same above and below keeps them in the
+  /* --ar-card-radius, --ar-card-accent-color, --ar-card-tint, --ar-card-tone-border: below */
+  --ar-badge-pad-y: .4em;            /* its padding above and below a line as tall as its
+                                        capitals, its words in the middle of it (from the top of
+                                        their short letters, the x-height, or of their capitals, to
+                                        their baseline): the same above and below keeps them in the
                                         middle, every badge of one height (em: of its own text) */
+  --ar-badge-pad-x: .7em;            /* … and at its sides */
   --ar-badge-case: none;             /* its words as written (a text-transform: uppercase for
                                         capitals) */
   --ar-badge-tracking: .02em;        /* its letter-spacing */
   /* --ar-badge-size, --ar-badge-weight (the label's), --ar-badge-tint, --ar-badge-radius: below */
-  --ar-badge-pin-x: .5;            /* a pinned Badge (Badge(pin), its place none) across its
+  --ar-badge-pin-x: .5;              /* a pinned Badge (Badge(pin), its place none) across its
                                         surface's edge: 0 at the surface's content start, .5 in the
                                         middle, 1 at its end (a fraction) */
   --ar-badge-pin-y: 0;               /* and down: 0 on its top edge, 1 on its bottom one (past
@@ -345,110 +342,110 @@
 
   /* the controls (Controls.vue): frosted glass, floating over the slides or docked in the
      presenter view; and the notice above them (AudienceView.vue) */
-  --ar-controls-bg: rgba(28, 28, 34, .84);
-  --ar-controls-panel-bg: rgba(28, 28, 34, .92);   /* the jump menu, the theme picker */
+  --ar-controls-bg-color: rgba(28, 28, 34, .84);
+  --ar-controls-panel-bg-color: rgba(28, 28, 34, .92);   /* the jump menu, the theme picker */
   --ar-controls-sheen: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04) 45%, rgba(255, 255, 255, .02));
   --ar-controls-blur: blur(28px) saturate(180%) brightness(1.05);
   --ar-controls-shadow: 0 18px 50px rgba(0, 0, 0, .35), 0 2px 8px rgba(0, 0, 0, .2),
     inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -1px 0 rgba(255, 255, 255, .05),
     inset 0 0 0 .5px rgba(255, 255, 255, .08);
-  --ar-controls-border: rgba(255, 255, 255, .16);
-  --ar-controls-fg: rgba(255, 255, 255, .94);
-  --ar-controls-dim: rgba(255, 255, 255, .5);
-  --ar-controls-line: rgba(255, 255, 255, .14);    /* dividers, the search field, swatch edges */
-  --ar-controls-hover: rgba(255, 255, 255, .1);
+  --ar-controls-border-color: rgba(255, 255, 255, .16);
+  --ar-controls-fg-color: rgba(255, 255, 255, .94);
+  --ar-controls-dim-color: rgba(255, 255, 255, .5);
+  --ar-controls-line-color: rgba(255, 255, 255, .14);    /* dividers, the search field, swatch edges */
+  --ar-controls-hover-color: rgba(255, 255, 255, .1);
   --ar-controls-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, .1);
-  --ar-controls-active: rgba(255, 255, 255, .16);  /* the button of the open panel */
-  --ar-controls-field-bg: rgba(255, 255, 255, .08);
+  --ar-controls-active-color: rgba(255, 255, 255, .16);  /* the button of the open panel */
+  --ar-controls-field-bg-color: rgba(255, 255, 255, .08);
   --ar-controls-field-shadow: inset 0 1px 2px rgba(0, 0, 0, .25);
-  --ar-controls-scrollbar: rgba(255, 255, 255, .2);
+  --ar-controls-scrollbar-color: rgba(255, 255, 255, .2);
   --ar-controls-radius: 8px;         /* items; buttons and the search field 1.125x, the bar and
                                         panels 2x, the notice 1.5x, swatches .625x */
-  /* --ar-controls-accent: below */
-  --ar-toast-bg: #1c1c22;
+  /* --ar-controls-accent-color: below */
+  --ar-toast-bg-color: #1c1c22;
   --ar-toast-shadow: 0 12px 32px rgba(0, 0, 0, .35);
-  --ar-toast-link: #8ab4ff;
+  --ar-toast-link-color: #8ab4ff;
 
   /* the presenter view (PresenterView.vue, its bar: PresenterBar.vue) */
-  --ar-presenter-bg: #14161b;
-  --ar-presenter-bar: #101216;
-  --ar-presenter-panel: #1c1f26;     /* the next step, the notes, buttons */
-  --ar-presenter-hover: #272b34;     /* a button under the pointer */
-  --ar-presenter-frame: #0d0f13;     /* where the next step would be, after the last one */
-  --ar-presenter-line: #2b2f39;
-  --ar-presenter-edge: rgba(255, 255, 255, .16);   /* the slides' own edge */
-  --ar-presenter-fg: #eceef2;
-  --ar-presenter-dim: #949bab;
-  --ar-presenter-strong: #fff;       /* bold text in the notes */
-  --ar-presenter-accent: #5b9dff;    /* the notes of the step just reached, a changed length, focus */
-  --ar-presenter-low: #f5b13d;       /* the countdown's last minutes */
-  --ar-presenter-over: #ff5a4f;      /* the countdown past the end, an invalid length */
-  --ar-presenter-code-bg: #2a2e38;   /* inline code in the notes */
-  --ar-presenter-scrollbar: #3a3f4b;
+  --ar-presenter-bg-color: #14161b;
+  --ar-presenter-bar-color: #101216;
+  --ar-presenter-panel-color: #1c1f26;     /* the next step, the notes, buttons */
+  --ar-presenter-hover-color: #272b34;     /* a button under the pointer */
+  --ar-presenter-frame-color: #0d0f13;     /* where the next step would be, after the last one */
+  --ar-presenter-line-color: #2b2f39;
+  --ar-presenter-edge-color: rgba(255, 255, 255, .16);   /* the slides' own edge */
+  --ar-presenter-fg-color: #eceef2;
+  --ar-presenter-dim-color: #949bab;
+  --ar-presenter-strong-color: #fff;       /* bold text in the notes */
+  --ar-presenter-accent-color: #5b9dff;    /* the notes of the step just reached, a changed length, focus */
+  --ar-presenter-low-color: #f5b13d;       /* the countdown's last minutes */
+  --ar-presenter-over-color: #ff5a4f;      /* the countdown past the end, an invalid length */
+  --ar-presenter-code-bg-color: #2a2e38;   /* inline code in the notes */
+  --ar-presenter-scrollbar-color: #3a3f4b;
   /* the length editor; the presenter's tokens are set at the root (the view sits in no theme), so
      its background can be read here */
-  --ar-presenter-shadow: 0 16px 40px color-mix(in srgb, var(--ar-presenter-bg) 85%, transparent);
+  --ar-presenter-shadow: 0 16px 40px color-mix(in srgb, var(--ar-presenter-bg-color) 85%, transparent);
   --ar-presenter-radius: 10px;       /* buttons, the slides' corners; panels 1.4x, the length
                                         editor 1.2x, its fields .8x, inline code .5x */
   --ar-presenter-notes-size: clamp(18px, .85vw + 9px, 28px);
 
   /* the list of decks (views/DeckSelectorView.vue, a cover's frame in it; its type: multiples of
      --ar-ui-text). It sits in no theme, as the presenter view: a :root rule restyles it */
-  --ar-selector-bg: #14161b;
-  --ar-selector-panel: #1c1f26;      /* a card, the notice of a missing deck */
-  --ar-selector-raised: #222631;     /* a card under the pointer */
-  --ar-selector-frame: #0d0f13;      /* a cover's frame, around the cover and until it is drawn */
-  --ar-selector-line: #2b2f39;
-  --ar-selector-line-hover: #3c4252; /* a card's border under the pointer */
-  --ar-selector-edge: rgba(255, 255, 255, .08);    /* a cover frame's own edge */
-  --ar-selector-sheen: rgba(255, 255, 255, .11);   /* going by in a frame until its cover is drawn */
-  --ar-selector-still: rgba(255, 255, 255, .05);   /* the sheen, still (reduced motion) */
-  --ar-selector-fg: #eceef2;
-  --ar-selector-dim: #949bab;        /* the count, a cover's heading, a path, the arrow */
-  --ar-selector-accent: #5b9dff;     /* the heading's bar, the notice's edge, focus, the arrow */
+  --ar-selector-bg-color: #14161b;
+  --ar-selector-panel-color: #1c1f26;      /* a card, the notice of a missing deck */
+  --ar-selector-raised-color: #222631;     /* a card under the pointer */
+  --ar-selector-frame-color: #0d0f13;      /* a cover's frame, around the cover and until it is drawn */
+  --ar-selector-line-color: #2b2f39;
+  --ar-selector-line-hover-color: #3c4252; /* a card's border under the pointer */
+  --ar-selector-edge-color: rgba(255, 255, 255, .08);    /* a cover frame's own edge */
+  --ar-selector-sheen-color: rgba(255, 255, 255, .11);   /* going by in a frame until its cover is drawn */
+  --ar-selector-still-color: rgba(255, 255, 255, .05);   /* the sheen, still (reduced motion) */
+  --ar-selector-fg-color: #eceef2;
+  --ar-selector-dim-color: #949bab;        /* the count, a cover's heading, a path, the arrow */
+  --ar-selector-accent-color: #5b9dff;     /* the heading's bar, the notice's edge, focus, the arrow */
   --ar-selector-shadow: 0 18px 40px rgba(0, 0, 0, .38), 0 2px 8px rgba(0, 0, 0, .24);  /* a card under the pointer */
   --ar-selector-radius: 14px;        /* a card; a cover's frame .5x, the notice 5/7 */
 
   /* the export (ExportView.vue): behind the pages on screen, and the notes pages (&notes), in
      canvas px */
-  --ar-export-bg: #2a2a2e;
-  --ar-notes-page-bg: #fff;
-  --ar-notes-page-fg: #1c1c22;
-  --ar-notes-page-muted: #5c5c66;    /* the slide's number and title, at the top */
-  --ar-notes-page-line: #d4d4da;
-  --ar-notes-page-step: #8a5a00;     /* "Desde el paso n" over a step's notes */
+  --ar-export-bg-color: #2a2a2e;
+  --ar-notes-page-bg-color: #fff;
+  --ar-notes-page-fg-color: #1c1c22;
+  --ar-notes-page-muted-color: #5c5c66;    /* the slide's number and title, at the top */
+  --ar-notes-page-line-color: #d4d4da;
+  --ar-notes-page-step-color: #8a5a00;     /* "Desde el paso n" over a step's notes */
   --ar-notes-page-text: 34px;
   --ar-notes-page-head-size: 28px;
   --ar-notes-page-step-size: 24px;
 
   /* the slide's colours as the root has them, for data-ar-theme-root (below): declared here, they
      are resolved here, with the project's :root rules, and no theme below changes them */
-  --_ar-root-bg: var(--ar-bg);
-  --_ar-root-fg: var(--ar-fg);
-  --_ar-root-muted: var(--ar-muted);
-  --_ar-root-accent: var(--ar-accent);
-  --_ar-root-accent-fg: var(--ar-accent-fg);
+  --_ar-root-bg-color: var(--ar-bg-color);
+  --_ar-root-fg-color: var(--ar-fg-color);
+  --_ar-root-muted-color: var(--ar-muted-color);
+  --_ar-root-accent-color: var(--ar-accent-color);
+  --_ar-root-accent-foreground: var(--ar-accent-foreground);
 }
 
 /* a browser that cannot work out black or white (no relative colour syntax from currentColor,
-   above: older ones): an on-colour is the theme's background where it is drawn (a theme's tones
+   above: older ones): a foreground is the theme's background where it is drawn (a theme's tones
    are set against it), the accent's the text the theme sets on its accent (Badge.vue). Not the
-   fill's own colour, which an --_ar-on-auto it cannot work out would leave a solid badge's words
+   fill's own colour, which an --_ar-foreground-auto it cannot work out would leave a solid badge's words
    in: unseen. Not safe for every colour (a deck's own, the default tones on a section, which
-   follow its text): --ar-<tone>-on-color is, there. On every element, as --ar-bg is a theme's (on
+   follow its text): --ar-<tone>-foreground is, there. On every element, as --ar-bg-color is a theme's (on
    its element, not the root's) */
 @supports not (color: color(from currentColor srgb-linear r g b / 1)) {
-  :where(*) { --_ar-on-auto: var(--ar-bg); }
+  :where(*) { --_ar-foreground-auto: var(--ar-bg-color); }
 }
 
 /* an element that shows a theme apart from the one around it (a theme's swatch): the root's
    colours, under its own [data-theme] rule (any theme rule wins over this one) */
 :where([data-ar-theme-root]) {
-  --ar-bg: var(--_ar-root-bg);
-  --ar-fg: var(--_ar-root-fg);
-  --ar-muted: var(--_ar-root-muted);
-  --ar-accent: var(--_ar-root-accent);
-  --ar-accent-fg: var(--_ar-root-accent-fg);
+  --ar-bg-color: var(--_ar-root-bg-color);
+  --ar-fg-color: var(--_ar-root-fg-color);
+  --ar-muted-color: var(--_ar-root-muted-color);
+  --ar-accent-color: var(--_ar-root-accent-color);
+  --ar-accent-foreground: var(--_ar-root-accent-foreground);
 }
 
 /* Defaults that are other tokens, resolved on every element (see above). Each line: the private
@@ -456,59 +453,54 @@
      --ar-title-size, --ar-title-color, --ar-title-gap: the slide's title (Slide.vue), whatever its
        tag; the gap, under the header, counts in the title's size
      --ar-subtitle-size, --ar-subtitle-color: its subtitle
-     --ar-highlight: the marker behind .highlight text (modifiers/highlight.css), a CSS background
+     --ar-highlight-color: a highlight's colour (modifiers/highlight.css): the accent
      --ar-table-*: a table's (Slide.vue, and its classes in utilities.css):
        head-color    the header cells' text: the label's colour (--ar-label-color)
        head-size, head-case, head-tracking, head-weight   their size, text-transform,
                      letter-spacing and weight: the label's
        head-rule     the strong line under the header and over a tfoot, a CSS border: 2px of the
                      header's colour
-       stripe        the band of every other body row: the text colour at 5 %
+       stripe-tint   the band of every other body row: the text colour at 5 %
        radius        its corners: the large radius step (never more than a line of its text:
                      utilities.css, Tables)
-       highlight     a highlighted row, column or cell (.highlight: modifiers/highlight.css):
-                     the accent at 13 %
-       highlight-color   a highlighted column's header cells: --ar-accent
        yes, no, partial   the marks of td.yes (the success tone), td.no (danger), td.partial
                      (warning) */
 :where(*) {
-  /* the tones (above, at the root): neutral's colour, --ar-muted; each tone's tint, its colour
+  /* the tones (above, at the root): neutral's colour, --ar-muted-color; each tone's tint, its colour
      at 12 % over transparent (a soft background, translucent: it takes the colour of what is under
-     it too); each tone's on-colour, black or white by contrast with the colour it is drawn on
-     (--_ar-on-auto, at the root), never the background around it. A colour mixed with the text
+     it too); each tone's foreground, black or white by contrast with the colour it is drawn on
+     (--_ar-foreground-auto, at the root), never the background around it. A colour mixed with the text
      colour (the status defaults) is worked out where it is drawn, its tint too */
-  --_ar-neutral-color: var(--ar-neutral-color, var(--ar-muted));
+  --_ar-neutral-color: var(--ar-neutral-color, var(--ar-muted-color));
   --_ar-neutral-tint: var(--ar-neutral-tint, color-mix(in srgb, var(--_ar-neutral-color) 12%, transparent));
-  --_ar-neutral-on-color: var(--ar-neutral-on-color, var(--_ar-on-auto));
-  --_ar-accent-tint: var(--ar-accent-tint, color-mix(in srgb, var(--ar-accent) 12%, transparent));
+  --_ar-neutral-foreground: var(--ar-neutral-foreground, var(--_ar-foreground-auto));
+  --_ar-accent-tint: var(--ar-accent-tint, color-mix(in srgb, var(--ar-accent-color) 12%, transparent));
   --_ar-info-tint: var(--ar-info-tint, color-mix(in srgb, var(--ar-info-color) 12%, transparent));
-  --_ar-info-on-color: var(--ar-info-on-color, var(--_ar-on-auto));
+  --_ar-info-foreground: var(--ar-info-foreground, var(--_ar-foreground-auto));
   --_ar-success-tint: var(--ar-success-tint, color-mix(in srgb, var(--ar-success-color) 12%, transparent));
-  --_ar-success-on-color: var(--ar-success-on-color, var(--_ar-on-auto));
+  --_ar-success-foreground: var(--ar-success-foreground, var(--_ar-foreground-auto));
   --_ar-warning-tint: var(--ar-warning-tint, color-mix(in srgb, var(--ar-warning-color) 12%, transparent));
-  --_ar-warning-on-color: var(--ar-warning-on-color, var(--_ar-on-auto));
+  --_ar-warning-foreground: var(--ar-warning-foreground, var(--_ar-foreground-auto));
   --_ar-danger-tint: var(--ar-danger-tint, color-mix(in srgb, var(--ar-danger-color) 12%, transparent));
-  --_ar-danger-on-color: var(--ar-danger-on-color, var(--_ar-on-auto));
+  --_ar-danger-foreground: var(--ar-danger-foreground, var(--_ar-foreground-auto));
   /* labels (above): their colour, the muted text colour */
-  --_ar-label-color: var(--ar-label-color, var(--ar-muted));
-  --_ar-footer-color: var(--ar-footer-color, var(--ar-muted));
+  --_ar-label-color: var(--ar-label-color, var(--ar-muted-color));
+  --_ar-footer-color: var(--ar-footer-color, var(--ar-muted-color));
   --_ar-table-head-color: var(--ar-table-head-color, var(--_ar-label-color));
   --_ar-table-head-size: var(--ar-table-head-size, var(--ar-label-size));
   --_ar-table-head-case: var(--ar-table-head-case, var(--ar-label-case));
   --_ar-table-head-tracking: var(--ar-table-head-tracking, var(--ar-label-tracking));
   --_ar-table-head-weight: var(--ar-table-head-weight, var(--ar-label-weight));
   --_ar-table-head-rule: var(--ar-table-head-rule, 2px solid var(--_ar-table-head-color));
-  --_ar-table-stripe: var(--ar-table-stripe, color-mix(in srgb, var(--ar-fg) 5%, transparent));
+  --_ar-table-stripe-tint: var(--ar-table-stripe-tint, color-mix(in srgb, var(--ar-fg-color) 5%, transparent));
   --_ar-table-radius: var(--ar-table-radius, var(--_ar-radius-lg));
-  --_ar-table-highlight: var(--ar-table-highlight, color-mix(in srgb, var(--ar-accent) 13%, transparent));
-  --_ar-table-highlight-color: var(--ar-table-highlight-color, var(--ar-accent));
-  --_ar-table-yes: var(--ar-table-yes, var(--ar-success-color));
-  --_ar-table-no: var(--ar-table-no, var(--ar-danger-color));
-  --_ar-table-partial: var(--ar-table-partial, var(--ar-warning-color));
-  --_ar-code-hl: var(--ar-code-hl, var(--ar-accent));
-  --_ar-code-hl-line: var(--ar-code-hl-bg, color-mix(in srgb, var(--_ar-code-hl) 14%, transparent));
-  --_ar-code-hl-word: var(--ar-code-hl-bg, color-mix(in srgb, var(--_ar-code-hl) 22%, transparent));
-  --_ar-controls-accent: var(--ar-controls-accent, var(--ar-accent));
+  --_ar-table-yes-color: var(--ar-table-yes-color, var(--ar-success-color));
+  --_ar-table-no-color: var(--ar-table-no-color, var(--ar-danger-color));
+  --_ar-table-partial-color: var(--ar-table-partial-color, var(--ar-warning-color));
+  --_ar-code-hl-color: var(--ar-code-hl-color, var(--ar-accent-color));
+  --_ar-code-hl-line: var(--ar-code-hl-tint, color-mix(in srgb, var(--_ar-code-hl-color) 14%, transparent));
+  --_ar-code-hl-word: var(--ar-code-hl-tint, color-mix(in srgb, var(--_ar-code-hl-color) 22%, transparent));
+  --_ar-controls-accent-color: var(--ar-controls-accent-color, var(--ar-accent-color));
   /* the radius steps, made of the theme's --ar-radius: every component reads one, never a
      multiple of its own (a theme sets --ar-radius, and a step where its look asks):
        --ar-radius-sm   half of it: the marker behind .highlight text
@@ -531,15 +523,15 @@
   --_ar-code-radius: var(--ar-code-radius, var(--_ar-radius-lg));
   /* a Stat's (Stat.vue): a change for the better, the success tone; for the worse, danger; one
      that is neither (flat, no trend, good="none"), neutral */
-  --_ar-stat-good: var(--ar-stat-good, var(--ar-success-color));
-  --_ar-stat-bad: var(--ar-stat-bad, var(--ar-danger-color));
-  --_ar-stat-neutral: var(--ar-stat-neutral, var(--_ar-neutral-color));
+  --_ar-stat-good-color: var(--ar-stat-good-color, var(--ar-success-color));
+  --_ar-stat-bad-color: var(--ar-stat-bad-color, var(--ar-danger-color));
+  --_ar-stat-neutral-color: var(--ar-stat-neutral-color, var(--_ar-neutral-color));
   /* a Callout's (Callout.vue), its type's tone: a note's colour, info; a tip's, success; an
      important one's, the accent; a warning's, warning; a caution's, danger; its fill, its tone's
      tint (--ar-callout-tint, set, for every type: Callout.vue); its corners, the middle step */
   --_ar-callout-note-color: var(--ar-callout-note-color, var(--ar-info-color));
   --_ar-callout-tip-color: var(--ar-callout-tip-color, var(--ar-success-color));
-  --_ar-callout-important-color: var(--ar-callout-important-color, var(--ar-accent));
+  --_ar-callout-important-color: var(--ar-callout-important-color, var(--ar-accent-color));
   --_ar-callout-warning-color: var(--ar-callout-warning-color, var(--ar-warning-color));
   --_ar-callout-caution-color: var(--ar-callout-caution-color, var(--ar-danger-color));
   --_ar-callout-radius: var(--ar-callout-radius, var(--_ar-radius-md));
@@ -548,14 +540,13 @@
      Stat's good and bad, a table's yes and no, are the same pair) */
   --_ar-pros-color: var(--ar-pros-color, var(--ar-success-color));
   --_ar-cons-color: var(--ar-cons-color, var(--ar-danger-color));
-  /* rules (modifiers/rule.css): a rule's colour, wherever it is set (the theme, the project's
-     :root, a slide, a block around it, the element itself): its surface's own token first
-     (--ar-card-rule-color, --ar-callout-rule-color, --ar-table-rule-color), then
-     --ar-rule-color, then its surface's default: a card's accent, a Callout's type's colour, the
-     accent on a table or an .elevated block. Each surface declares its own on itself (Card.vue;
-     Callout.vue; a table's row groups: modifiers/rule.css), over this one, which
-     is an .elevated block's */
-  --_ar-rule-color: var(--ar-rule-color, var(--ar-accent));
+  /* rules (modifiers/rule.css): a rule's colour: a tone class on the element (rule-info…:
+     --_ar-rule-tone, never inherited), then --ar-rule-color, wherever it is set (the theme, the
+     project's :root, a slide, a block around it, the element itself), then its surface's default:
+     a card's accent or its tone, a Callout's type's colour, the accent on a table or an .elevated
+     block. modifiers/rule.css declares each surface's on it (a card, a Callout, a table's row
+     groups), over this one, which is an .elevated block's */
+  --_ar-rule-color: var(--_ar-rule-tone, var(--ar-rule-color, var(--ar-accent-color)));
   /* elevation (modifiers/elevation.css): each surface's shadow, its own token, else the system's
      --ar-elevation, wherever either is set (none: flat), read by its box-shadow (Card.vue;
      Tables: utilities.css; Callout.vue) */
@@ -563,35 +554,35 @@
   --_ar-callout-elevation: var(--ar-callout-elevation, var(--ar-elevation));
   --_ar-table-elevation: var(--ar-table-elevation, var(--ar-elevation));
   --_ar-title-size: var(--ar-title-size, calc(var(--ar-title) * .6));
-  --_ar-title-color: var(--ar-title-color, var(--ar-accent));
+  --_ar-title-color: var(--ar-title-color, var(--ar-accent-color));
   --_ar-title-gap: var(--ar-title-gap, calc(var(--_ar-title-size) * .6));
   --_ar-subtitle-size: var(--ar-subtitle-size, calc(var(--ar-title) * .45));
-  --_ar-subtitle-color: var(--ar-subtitle-color, var(--ar-muted));
+  --_ar-subtitle-color: var(--ar-subtitle-color, var(--ar-muted-color));
   /* the kicker (modifiers/kicker.css): a label, its size, case, tracking and weight the label's,
      its colour the accent (in the header of a section, the slide's text colour, as the title's:
-     its layout); its pill (the pill look) its colour's tint, its colour at
-     12 % (as the palette's tints), and round, the pill step */
+     its layout) */
   --_ar-kicker-size: var(--ar-kicker-size, var(--ar-label-size));
   --_ar-kicker-case: var(--ar-kicker-case, var(--ar-label-case));
   --_ar-kicker-tracking: var(--ar-kicker-tracking, var(--ar-label-tracking));
   --_ar-kicker-weight: var(--ar-kicker-weight, var(--ar-label-weight));
-  --_ar-kicker-color: var(--ar-kicker-color, var(--ar-accent));
-  --_ar-kicker-pill-tint: var(--ar-kicker-pill-tint, color-mix(in srgb, currentColor 12%, transparent));
-  --_ar-kicker-pill-radius: var(--ar-kicker-pill-radius, var(--ar-radius-pill));
-  --_ar-highlight: var(--ar-highlight, color-mix(in srgb, var(--ar-accent) 25%, transparent));
+  --_ar-kicker-color: var(--ar-kicker-color, var(--ar-accent-color));
+  /* a highlight's colour (modifiers/highlight.css): the accent; in text, at 25 %, in a table at
+     13 % (a highlight-<tone> class on one, its tone) */
+  --_ar-highlight-color: var(--ar-highlight-color, var(--ar-accent-color));
   /* cards and badges (components/Card.vue, Badge.vue):
        --ar-card-radius         a card's corners: the large step
-       --ar-card-accent         the accent of a card with no tone: the Icon first in it, its rule:
-                                --ar-accent
-       --ar-card-tint           a toned soft card's fill: its tone's tint (--ar-<tone>-tint), read
-                                on the card (Card.vue), where its tone is known
+       --ar-card-accent-color   the accent of a card with no tone: the Icon first in it, its rule:
+                                --ar-accent-color
+       --ar-card-tint           a soft card's fill: its tone's tint (--ar-<tone>-tint), with no
+                                tone its text colour at 6 %, read on the card (Card.vue), where
+                                its tone is known
        --ar-card-tone-border    a toned card's edge, a CSS border: 2px of its tone's colour, read
                                 on the card too
        --ar-badge-size, -weight a badge's text: the label's (its case and its tracking: above)
        --ar-badge-tint          a soft badge's fill: its tone's tint (Badge.vue)
        --ar-badge-radius        a badge's corners (its dot's too): round, the pill step */
   --_ar-card-radius: var(--ar-card-radius, var(--_ar-radius-lg));
-  --_ar-card-accent: var(--ar-card-accent, var(--ar-accent));
+  --_ar-card-accent-color: var(--ar-card-accent-color, var(--ar-accent-color));
   --_ar-badge-size: var(--ar-badge-size, var(--ar-label-size));
   --_ar-badge-weight: var(--ar-badge-weight, var(--ar-label-weight));
   --_ar-badge-radius: var(--ar-badge-radius, var(--ar-radius-pill));
@@ -603,17 +594,17 @@
    reaches it.
    A timeline's items (Timeline.vue), each read on the item, so that one set on an item counts:
      --ar-timeline-color          its dots, its line up to the current item, the current item's
-                                  label: --ar-accent
+                                  label: --ar-accent-color
      and each state's, as an Agenda's (done, current, upcoming: Agenda.vue):
      --ar-timeline-<state>-color  the item's text, its label and its text: the text colour
-                                  (currentColor), upcoming --ar-muted. Unset, the current item's
+                                  (currentColor), upcoming --ar-muted-color. Unset, the current item's
                                   label is in --ar-timeline-color; set, it is that colour too
      --ar-timeline-<state>-dot-color   its dot: --ar-timeline-color; upcoming, the hollow dot's
                                   ring, its text's colour
      --ar-timeline-<state>-opacity     its opacity: 1
      --ar-timeline-<state>-weight      its text's weight: 400 (its label is bold) */
 :where(.ar-timeline-item) {
-  --_ar-timeline-color: var(--ar-timeline-color, var(--ar-accent));
+  --_ar-timeline-color: var(--ar-timeline-color, var(--ar-accent-color));
   --_ar-timeline-done-color: var(--ar-timeline-done-color, currentColor);
   --_ar-timeline-done-dot-color: var(--ar-timeline-done-dot-color, var(--_ar-timeline-color));
   --_ar-timeline-done-opacity: var(--ar-timeline-done-opacity, 1);
@@ -623,29 +614,29 @@
   --_ar-timeline-current-dot-color: var(--ar-timeline-current-dot-color, var(--_ar-timeline-color));
   --_ar-timeline-current-opacity: var(--ar-timeline-current-opacity, 1);
   --_ar-timeline-current-weight: var(--ar-timeline-current-weight, 400);
-  --_ar-timeline-upcoming-color: var(--ar-timeline-upcoming-color, var(--ar-muted));
+  --_ar-timeline-upcoming-color: var(--ar-timeline-upcoming-color, var(--ar-muted-color));
   --_ar-timeline-upcoming-dot-color: var(--ar-timeline-upcoming-dot-color, var(--_ar-timeline-upcoming-color));
   --_ar-timeline-upcoming-opacity: var(--ar-timeline-upcoming-opacity, 1);
   --_ar-timeline-upcoming-weight: var(--ar-timeline-upcoming-weight, 400);
 }
 /* A process's steps (Process.vue), each read on the step:
-     --ar-process-color           its arrows, the pointer under the current step, that step's
-                                  title: --ar-accent
-     --ar-process-number-color    the numbers in the arrows: --ar-accent-fg (the accent's
-                                  on-colour)
+     --ar-process-color           its chevrons, the pointer under the current step, that step's
+                                  title: --ar-accent-color
+     --ar-process-number-color    the numbers in the chevrons: --ar-accent-foreground (the accent's
+                                  foreground)
      and each state's:
      --ar-process-<state>-color   the step's text, its title and its text: the text colour
-                                  (currentColor), upcoming --ar-muted. Unset, the current step's
+                                  (currentColor), upcoming --ar-muted-color. Unset, the current step's
                                   title is in --ar-process-color; set, it is that colour too
-     --ar-process-<state>-chevron-color   its arrow's fill (and the current one's pointer):
+     --ar-process-<state>-chevron-color   its chevron's fill (and the current one's pointer):
                                   --ar-process-color; upcoming, its text's colour at 18 % (faint)
      --ar-process-<state>-number-color    its number: --ar-process-number-color; upcoming, its
                                   text's colour
      --ar-process-<state>-opacity  its opacity: 1
      --ar-process-<state>-weight   its text's weight: 400 (its title is bold) */
 :where(.ar-process-step) {
-  --_ar-process-color: var(--ar-process-color, var(--ar-accent));
-  --_ar-process-number-color: var(--ar-process-number-color, var(--ar-accent-fg));
+  --_ar-process-color: var(--ar-process-color, var(--ar-accent-color));
+  --_ar-process-number-color: var(--ar-process-number-color, var(--ar-accent-foreground));
   --_ar-process-done-color: var(--ar-process-done-color, currentColor);
   --_ar-process-done-chevron-color: var(--ar-process-done-chevron-color, var(--_ar-process-color));
   --_ar-process-done-number-color: var(--ar-process-done-number-color, var(--_ar-process-number-color));
@@ -657,7 +648,7 @@
   --_ar-process-current-number-color: var(--ar-process-current-number-color, var(--_ar-process-number-color));
   --_ar-process-current-opacity: var(--ar-process-current-opacity, 1);
   --_ar-process-current-weight: var(--ar-process-current-weight, 400);
-  --_ar-process-upcoming-color: var(--ar-process-upcoming-color, var(--ar-muted));
+  --_ar-process-upcoming-color: var(--ar-process-upcoming-color, var(--ar-muted-color));
   --_ar-process-upcoming-chevron-color: var(--ar-process-upcoming-chevron-color, color-mix(in srgb, var(--_ar-process-upcoming-color) 18%, transparent));
   --_ar-process-upcoming-number-color: var(--ar-process-upcoming-number-color, var(--_ar-process-upcoming-color));
   --_ar-process-upcoming-opacity: var(--ar-process-upcoming-opacity, 1);
@@ -669,21 +660,18 @@
                                  marker and the line, placed from an option, would read it as a
                                  share of the option's width): 1.5 times --ar-gap-lg, room for the
                                  marker on the line
-     --ar-compare-columns        their widths, left to right, as CSS grid columns: none, one equal
-                                 column each
      --ar-compare-divider        the line between two, a CSS border: .05em, the text colour at 22 %
-     --ar-compare-marker-bg-color    the marker's disc: --ar-accent
-     --ar-compare-marker-fg-color    its sign, on the disc: --ar-accent-fg
-     --ar-compare-marker-ring-color  the ring around it, that parts it from the line: --ar-bg (over
+     --ar-compare-marker-bg-color    the marker's disc: --ar-accent-color
+     --ar-compare-marker-fg-color    its sign, on the disc: --ar-accent-foreground
+     --ar-compare-marker-ring-color  the ring around it, that parts it from the line: --ar-bg-color (over
                                  a Background picture, a colour of it, or transparent)
      --ar-compare-align          an option's content across: center, or start */
 :where(.ar-compare) {
   --_ar-compare-gap: var(--ar-compare-gap, calc(var(--ar-gap-lg) * 1.5));
-  --_ar-compare-columns: var(--ar-compare-columns, none);
   --_ar-compare-divider: var(--ar-compare-divider, .05em solid color-mix(in srgb, currentColor 22%, transparent));
-  --_ar-compare-marker-bg-color: var(--ar-compare-marker-bg-color, var(--ar-accent));
-  --_ar-compare-marker-fg-color: var(--ar-compare-marker-fg-color, var(--ar-accent-fg));
-  --_ar-compare-marker-ring-color: var(--ar-compare-marker-ring-color, var(--ar-bg));
+  --_ar-compare-marker-bg-color: var(--ar-compare-marker-bg-color, var(--ar-accent-color));
+  --_ar-compare-marker-fg-color: var(--ar-compare-marker-fg-color, var(--ar-accent-foreground));
+  --_ar-compare-marker-ring-color: var(--ar-compare-marker-ring-color, var(--ar-bg-color));
 }
 :where(.ar-compare-option) {
   --_ar-compare-align: var(--ar-compare-align, center);
@@ -691,43 +679,43 @@
 /* Quote (Quote.vue):
      --ar-quote-size          the quote's size: 0.8x --ar-title (from the title's token, so
                               Slide(fit) and the scales shrink it as they shrink the title's)
-     --ar-quote-mark-color    its decorative mark: --ar-accent
-     --ar-quote-author-color  its author, under it: --ar-muted
+     --ar-quote-mark-color    its decorative mark: --ar-accent-color
+     --ar-quote-author-color  its author, under it: --ar-muted-color
    Statement (Statement.vue):
      --ar-statement-size        its figure or phrase: 1.5x --ar-title
-     --ar-statement-value-color its colour: --ar-accent
-     --ar-statement-text-color  what explains it, under it: --ar-muted
+     --ar-statement-value-color its colour: --ar-accent-color
+     --ar-statement-text-color  what explains it, under it: --ar-muted-color
    Caption (Caption.vue):
      --ar-caption-size    its text, under its picture: --ar-text-small
-     --ar-caption-color   its colour: --ar-muted
+     --ar-caption-color   its colour: --ar-muted-color
      --ar-caption-align   its alignment: center (start, end) */
 :where(.ar-quote) {
   --_ar-quote-size: var(--ar-quote-size, calc(var(--ar-title) * .8));
-  --_ar-quote-mark-color: var(--ar-quote-mark-color, var(--ar-accent));
-  --_ar-quote-author-color: var(--ar-quote-author-color, var(--ar-muted));
+  --_ar-quote-mark-color: var(--ar-quote-mark-color, var(--ar-accent-color));
+  --_ar-quote-author-color: var(--ar-quote-author-color, var(--ar-muted-color));
 }
 :where(.ar-statement) {
   --_ar-statement-size: var(--ar-statement-size, calc(var(--ar-title) * 1.5));
-  --_ar-statement-value-color: var(--ar-statement-value-color, var(--ar-accent));
-  --_ar-statement-text-color: var(--ar-statement-text-color, var(--ar-muted));
+  --_ar-statement-value-color: var(--ar-statement-value-color, var(--ar-accent-color));
+  --_ar-statement-text-color: var(--ar-statement-text-color, var(--ar-muted-color));
 }
 :where(.ar-caption) {
   --_ar-caption-size: var(--ar-caption-size, var(--ar-text-small));
-  --_ar-caption-color: var(--ar-caption-color, var(--ar-muted));
+  --_ar-caption-color: var(--ar-caption-color, var(--ar-muted-color));
   --_ar-caption-align: var(--ar-caption-align, center);
 }
 
 /* A Background's tint (Background.vue), read on the tint:
      --ar-background-tint-color   its colour, where tint names none (Background(tint)): the slide
-                                  background, --ar-bg (tint="bg" is that one, whatever this says) */
+                                  background, --ar-bg-color (tint="bg" is that one, whatever this says) */
 :where(.ar-background-tint) {
-  --_ar-background-tint-color: var(--ar-background-tint-color, var(--ar-bg));
+  --_ar-background-tint-color: var(--ar-background-tint-color, var(--ar-bg-color));
 }
 
 /* docked in the presenter view, the controls sit in no theme, so they have no accent to take:
    their accent defaults to their text colour. On them and inside them (each element resolves
-   the private token again), after the block above, which it overrides; --ar-controls-accent set
+   the private token again), after the block above, which it overrides; --ar-controls-accent-color set
    anywhere above them (:root included) still wins. */
 :where(.ar-controls.docked, .ar-controls.docked *) {
-  --_ar-controls-accent: var(--ar-controls-accent, var(--ar-controls-fg));
+  --_ar-controls-accent-color: var(--ar-controls-accent-color, var(--ar-controls-fg-color));
 }

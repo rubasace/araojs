@@ -32,7 +32,7 @@ stay JavaScript with JSDoc types, checked by `npm run typecheck`.
 `plugin.ts` is the Vue plugin, `app.ts` is `createDeckApp`: it renders the deck the URL's path
 names (the first segment after Vite's base), or `views/DeckSelectorView.vue` (a plain page, outside
 every `Deck`) when there is no deck to open. It is the one place that reads the path: it puts the
-URL in its one form first (`?deck=x` → `/x`, `/X/` → `/x`, with `history.replaceState`), and
+URL in its one form first (`/X/` → `/x`, with `history.replaceState`), and
 tells the deck which one it is (`provideDeckRoute(app, { name, path })`, state/deck.ts): its file
 name and its path as the list writes it. The sync key and the presenter window's URL use that path,
 not the address bar's, so a project's only deck, which opens at `/` and stays `/` there, is one
@@ -216,12 +216,12 @@ picker) carries `data-ar-theme-root` and takes the slide's colours as the root h
 defaults with the project's `:root` rules: private `--_ar-root-…` copies, resolved at the root),
 not the theme it sits in. A token whose default is
 another token cannot sit at the root (var() is resolved where it is declared: the root's
-`--ar-muted` would stick to `--ar-footer-color` whatever the theme), so its default is resolved on
+`--ar-muted-color` would stick to `--ar-footer-color` whatever the theme), so its default is resolved on
 every element (`:where(*)`) into a private `--_ar-…` that the components read: the footer colour,
 a table's head colour, rule, bands, corners, highlight and marks, the code highlight, the controls' accent (with a block of
 its own for the docked controls, whose default is their text colour), the slide title's size,
 colour and gap (one each for an `h1` and an `h2` title, and for the gap under a header band),
-the palette's tints and on-colours (`--_ar-<tone>-tint`, `--_ar-<tone>-on-color`), the label's
+the palette's tints and foregrounds (`--_ar-<tone>-tint`, `--_ar-<tone>-foreground`), the label's
 colour and the label tokens of a kicker, a table's head and a badge, the radius steps every
 rounded thing reads (`--_ar-radius-sm`, `-md`, `-lg`, made of `--ar-radius`), a card's corners
 and its accent, a rule's colour, the accent and the muted colour of a timeline and of a process, and a
@@ -288,7 +288,7 @@ own), its parameters and zones hold theirs, and the zones are typed too (`Librar
 with `ProjectLayoutZones` over them: `SlideLayoutZones`), so `Slide`'s slots are its layout's:
 `default`, `#title` and its zones (those of any of them where the layout may be one of several), through a mapped type that keeps each zone's doc. The library
 build stops on a library layout that is not documented in full. Their defaults are other tokens
-(`--ar-accent`, `--ar-title`), so, as in `tokens.css`, they cannot sit at the root; each file
+(`--ar-accent-color`, `--ar-title`), so, as in `tokens.css`, they cannot sit at the root; each file
 resolves them on its own slides (`:where(.layout-<name>)`) into private `--_ar-…` properties its
 rules read, and a theme, the project's `:root` or one slide sets the public ones. What every
 layout shares is the engine's: where the body sits (`--ar-body-align`, which the slide's `align`

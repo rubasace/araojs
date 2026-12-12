@@ -1,7 +1,7 @@
 import { nextTick } from 'vue'
 import { t } from '../i18n/i18n'
 import type { Stage } from '../state/stage'
-import { describeLint, lintSlide, type LintKind } from './lint'
+import { describeLint, lintModifiers, lintSlide, type LintKind } from './lint'
 import { deckOutline } from './outline'
 import { describeOverflow, fitSlide, measureSlide, overflowFixes, type Fix } from './overflow'
 
@@ -13,8 +13,7 @@ export interface ExportOptions { perStep: boolean; notes: boolean }
 
 // Export mode: the deck as a book of pages for printing to PDF (npm run export, or the browser's
 // own Print → Save as PDF on the same URL). Every page is exactly the canvas size, unscaled.
-//   ?export             one page per step of every slide (the default: &per-step says the same,
-//                       and &per-step=0 does not change it; only &per-slide does)
+//   ?export             one page per step of every slide (the default; &per-slide changes it)
 //   ?export&per-slide   one page per slide, the slide as it stands at its last step: every
 //                       v-step revealed, its snippets at their last highlight. What shows only at
 //                       an earlier step (v-step.only) is not on it.
@@ -40,7 +39,7 @@ export interface ExportOptions { perStep: boolean; notes: boolean }
 // A blurred text-shadow stays a soft mask: see docs/guide/export.md, Printing.
 //
 // Ready: window.__araoReady = { pages, slides, steps, width, height, missing, stalled, overflow, layout,
-// bookmarks }
+// modifiers, bookmarks }
 // once every page is in the book with its fonts and pictures loaded; { error } if the export
 // cannot be made (with code: 'theme-not-listed' and the deck's themes when the theme is not one of
 // them). The export view adds deck to each: the name of the deck printed (null when the app named
@@ -53,7 +52,9 @@ export interface ExportOptions { perStep: boolean; notes: boolean }
 // (Slide(fit), on a slide with fit (data-ar-fit)), then measured, then copied.
 // layout: the pages where the layout lint finds something (core/lint.ts: what fits but wraps,
 // nearly wraps or misaligns), { slide, step, steps, title, what, kinds }: as overflow's, what it
-// found in words and the kinds found (lines, title, tight, row, modifier, pin: core/lint.ts LintKind).
+// found in words and the kinds found (lines, title, tight, row, pin: core/lint.ts LintKind).
+// modifiers: the pages where the modifier lint finds something (core/lint.ts: a modifier's class
+// where it draws nothing), the same way (its kinds: modifier).
 // bookmarks: the PDF's outline, as the CLI writes it into the file (bin/pdf-outline.js): the deck's
 // outline (core/outline.ts), its top entries in order, each { title, page, slides }: a section, or
 // a slide outside every section, by its title (Slide n, in the reader's language, for one without)
@@ -433,7 +434,8 @@ async function pictures(book: Element, stalled: Set<string>) {
 //   title(i) the title of slide i, for the notes pages
 // a page whose slide does not fit (Ready's overflow, above)
 export interface OverflowPage { slide: number; step: number; steps: number; title: string; what: string; fixes: Fix[] }
-// a page where the layout lint finds something (Ready's layout, above)
+// a page where the layout lint, or the modifier lint, finds something (Ready's layout and
+// modifiers, above)
 export interface LayoutPage { slide: number; step: number; steps: number; title: string; what: string; kinds: LintKind[] }
 // a bookmark of the PDF (Ready's bookmarks, above): a slide's title and its first page (1-based)
 export interface Bookmark { title: string; page: number }
@@ -459,6 +461,7 @@ export async function buildBook({ stage, canvas, book, notes, title, perStep, wi
   const starts: number[] = [] // each slide's first page (1-based)
   const overflow: OverflowPage[] = []
   const layout: LayoutPage[] = []
+  const modifiers: LayoutPage[] = []
   const stalled = new Set<string>() // what a page gave up on, by the name in its data-ar-busy
   const drawn = new Map<string, Promise<Picture | string | null>>() // printableShadows and printableFilters: the pictures they have made
   for (let i = 0; i < stage.list.length; i++) {
@@ -482,6 +485,8 @@ export async function buildBook({ stage, canvas, book, notes, title, perStep, wi
       if (found.length) overflow.push({ slide: i + 1, step: s, steps: total, title: title(i), what: describeOverflow(found), fixes: overflowFixes(found, fit) })
       const lint = lintSlide(slide)
       if (lint.length) layout.push({ slide: i + 1, step: s, steps: total, title: title(i), what: describeLint(lint), kinds: [...new Set(lint.map((f) => f.kind))] })
+      const mods = lintModifiers(slide)
+      if (mods.length) modifiers.push({ slide: i + 1, step: s, steps: total, title: title(i), what: describeLint(mods), kinds: ['modifier'] })
       const copy = page(width, height, 'ar-page', copyCanvas(canvas, slide))
       book.append(copy)
       await printableShadows(copy, drawn)
@@ -507,5 +512,5 @@ export async function buildBook({ stage, canvas, book, notes, title, perStep, wi
   // without one) at its first page
   const mark = (i: number): Bookmark => ({ title: title(i) || t('slide', i + 1), page: starts[i] })
   const bookmarks = deckOutline(stage.view.slides.value).map((e) => ({ ...mark(e.index), slides: e.slides.map(mark) }))
-  return { pages, slides: stage.list.length, steps, width, height, missing, stalled: [...stalled], overflow, layout, bookmarks }
+  return { pages, slides: stage.list.length, steps, width, height, missing, stalled: [...stalled], overflow, layout, modifiers, bookmarks }
 }

@@ -111,12 +111,12 @@ html:has(.ar-export), html:has(.ar-export) body, html:has(.ar-export) #app { hei
 /* a page of speaker notes (&notes): plain, for paper, the same whatever the deck theme unless the
    theme sets the --ar-notes-page-* tokens */
 .ar-notes-page {
-  padding: 96px 120px; background: var(--ar-notes-page-bg); color: var(--ar-notes-page-fg);
+  padding: 96px 120px; background: var(--ar-notes-page-bg-color); color: var(--ar-notes-page-fg-color);
   font: var(--ar-notes-page-text)/1.45 var(--ar-ui-font);
 }
 .ar-notes-head {
-  margin-bottom: 40px; padding-bottom: 20px; border-bottom: 2px solid var(--ar-notes-page-line);
-  font-size: var(--ar-notes-page-head-size); font-weight: 600; color: var(--ar-notes-page-muted);
+  margin-bottom: 40px; padding-bottom: 20px; border-bottom: 2px solid var(--ar-notes-page-line-color);
+  font-size: var(--ar-notes-page-head-size); font-weight: 600; color: var(--ar-notes-page-muted-color);
 }
 .ar-notes-body .ar-note { margin-bottom: 28px; }
 .ar-notes-body .ar-note > :first-child { margin-top: 0; }
@@ -125,12 +125,12 @@ html:has(.ar-export), html:has(.ar-export) body, html:has(.ar-export) #app { hei
 .ar-notes-body .ar-step-collapsed { display: revert !important; }
 .ar-notes-body :is([data-ar-step]:not([data-ar-step="1"]), [data-ar-step-only])::before {
   content: var(--_ar-from-step-before) attr(data-ar-step) var(--_ar-from-step-after); display: block; margin-bottom: 6px;
-  font-size: var(--ar-notes-page-step-size); font-weight: 600; color: var(--ar-notes-page-step);
+  font-size: var(--ar-notes-page-step-size); font-weight: 600; color: var(--ar-notes-page-step-color);
 }
 .ar-notes-body [data-ar-step][data-ar-step-only]::before { content: var(--_ar-at-step-before) attr(data-ar-step) var(--_ar-at-step-after); }
 /* on screen (?export opened in a browser), the pages one under the other */
 @media screen {
-  .ar-viewport.ar-export { background: var(--ar-export-bg); }
+  .ar-viewport.ar-export { background: var(--ar-export-bg-color); }
   .ar-book { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding: 24px; }
 }
 </style>

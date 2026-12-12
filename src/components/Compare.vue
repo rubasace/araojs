@@ -23,8 +23,9 @@
      Badge(tone="accent") over its name, a Badge(pin) on the card's edge). Its props:
        marker    a sign between two options, in a disc of one size, centred on the gap and on the
                  row of options, whatever their heights and the theme's font: short words, on one
-                 line (it never wraps: two or three letters, vs, or); → draws an arrow, for a
-                 before and an after (drawn, not the font's). none, or not given: no sign
+                 line (it never wraps: two or three letters, vs, or); an arrow (→, ←, ↔, ↑, ↓,
+                 ↕, the diagonals, their double and long forms, ->, =>, <->) is drawn as an
+                 icon, for a before and an after (never the font's). none, or not given: no sign
        divider   a faint line between two options (true by default; :divider="false" for none)
      Options that are a Stat or a StatCard, or hold one alone, share their rows: their figures on
      one line, their labels on the next, then their deltas and captions (a part one has and
@@ -39,23 +40,22 @@
 
 <script setup lang="ts">
 import { computed, provide } from 'vue'
-import { COMPARE } from './compare'
+import { COMPARE, arrowOf } from './compare'
 
 defineOptions({ name: 'Compare' })
 
 const props = defineProps({
-  // a sign between two options ("vs"; "→" an arrow); none, or not given: none
+  // a sign between two options ("vs"; "→", "↔"… an arrow); none, or not given: none
   marker: String,
   // a faint line between two options; :divider="false" for none
   divider: { type: Boolean, default: true },
 })
 
-provide(COMPARE, {
-  marker: computed(() => {
-    const sign = (props.marker ?? '').trim()
-    return sign && sign !== 'none' ? sign : null
-  }),
+const marker = computed(() => {
+  const sign = (props.marker ?? '').trim()
+  return sign && sign !== 'none' ? sign : null
 })
+provide(COMPARE, { marker, arrow: computed(() => arrowOf(marker.value)) })
 </script>
 
 <style>
@@ -63,15 +63,14 @@ provide(COMPARE, {
    project's :root, a slide or the Compare in its style:
      --ar-compare-gap                the space between its options, a length (1.5 times
                                      --ar-gap-lg: room for the marker on the line)
-     --ar-compare-columns            their widths, as CSS grid columns (one equal column each)
      --ar-compare-align              an option's content across: center (the default) or start;
                                      one option's own in its style
      --ar-compare-divider            the line, a CSS border (.05em, the text colour at 22 %)
-     --ar-compare-marker-bg-color    the marker's disc (--ar-accent)
-     --ar-compare-marker-fg-color    its sign (--ar-accent-fg)
-     --ar-compare-marker-ring-color  the ring that parts it from the line (--ar-bg)
-   A grid, a column per option (grid-auto-flow: column, unless --ar-compare-columns gives the
-   tracks), in one row as tall as the tallest. Its gap is worked out on it (registered: em there
+     --ar-compare-marker-bg-color    the marker's disc (--ar-accent-color)
+     --ar-compare-marker-fg-color    its sign (--ar-accent-foreground)
+     --ar-compare-marker-ring-color  the ring that parts it from the line (--ar-bg-color)
+   A grid, a column per option, every one as wide (grid-auto-flow: column), in one row as tall
+   as the tallest. Its gap is worked out on it (registered: em there
    is its text), so the options, whose text may be smaller, place the marker and the line in it
    alike. How it lays its options out is its own, also where a layout lays out its blocks (a side
    of split is a column, (0,3,0)): (0,3,1). An option is a column of its own; it does not clip:
@@ -80,7 +79,6 @@ provide(COMPARE, {
 @property --_ar-compare-gap { syntax: '<length>'; inherits: true; initial-value: 0px; }
 .ar-slide div.ar-compare {
   display: grid;
-  grid-template-columns: var(--_ar-compare-columns);
   grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
   column-gap: var(--_ar-compare-gap);
 }
@@ -182,13 +180,17 @@ provide(COMPARE, {
     text-box: trim-both ex alphabetic;
   }
 }
-/* →: an arrow, drawn (not a character of the theme's font, which sits at its own height in each
-   font): a shaft and a head of two strokes, with round ends, in the sign's colour on the disc, as
-   an icon set's arrow is drawn (24 units a side, strokes of 2.5; the shaft from 5 to 19 at 12, the
-   head from 12,5 to the point at 19,12 and back to 12,19), each part a gradient in the disc's
-   middle (--_ar-compare-glyph a side, in the marker's em), so it is centred by its geometry. It
-   has no text: a screen reader reads the options alone */
-.ar-slide .ar-compare > .ar-compare-option[data-ar-marker="→"]:nth-child(n + 2 of .ar-compare-option:not([hidden], .ar-step-collapsed))::before {
+/* an arrow (data-ar-arrow, CompareOption.vue: its direction, compare.ts), drawn as an icon, not
+   a character of the theme's font (which sits at its own height in each font): strokes with round
+   ends, in the sign's colour on the disc, as an icon set's arrows are drawn (24 units a side,
+   strokes of 2.5), each part a gradient in the disc's middle (--_ar-compare-glyph a side, in the
+   marker's em), so it is centred by its geometry. Three drawings: → (the shaft from 5 to 19 at
+   12, the head from 12,5 to the point at 19,12 and back to 12,19), ↔ (the same shaft, a head of 5
+   at each end) and ↗ (the head from 7,7 to the corner at 17,7 and down to 17,17, the shaft from
+   7,17 to 17,7); every other direction is one of them turned a quarter or a half (the disc, round
+   or the square of a theme with square pills, turns into itself). It has no text: a screen
+   reader reads the options alone */
+.ar-slide .ar-compare > .ar-compare-option[data-ar-arrow]:nth-child(n + 2 of .ar-compare-option:not([hidden], .ar-step-collapsed))::before {
   --_u: calc(var(--_ar-compare-glyph) / 24);
   --_h: calc(var(--_u) * 1.25);
   --_o: calc((var(--_ar-compare-disc) - var(--_ar-compare-glyph)) / 2);
@@ -205,6 +207,35 @@ provide(COMPARE, {
     radial-gradient(circle at calc(var(--_o) + var(--_u) * 12) calc(var(--_o) + var(--_u) * 19), var(--_fg) calc(var(--_h) - var(--_aa)), transparent calc(var(--_h) + var(--_aa))) content-box,
     var(--_ar-compare-marker-bg-color) padding-box;
 }
+.ar-slide .ar-compare > .ar-compare-option:is([data-ar-arrow="left-right"], [data-ar-arrow="up-down"]):nth-child(n + 2 of .ar-compare-option:not([hidden], .ar-step-collapsed))::before {
+  background:
+    linear-gradient(var(--_fg), var(--_fg)) calc(var(--_o) + var(--_u) * 5) calc(var(--_o) + var(--_u) * 12 - var(--_h)) / calc(var(--_u) * 14) calc(var(--_h) * 2) no-repeat content-box,
+    linear-gradient(45deg, transparent calc(50% - var(--_h) - var(--_aa)), var(--_fg) calc(50% - var(--_h) + var(--_aa)) calc(50% + var(--_h) - var(--_aa)), transparent calc(50% + var(--_h) + var(--_aa))) calc(var(--_o) + var(--_u) * 14) calc(var(--_o) + var(--_u) * 7) / calc(var(--_u) * 5) calc(var(--_u) * 5) no-repeat content-box,
+    linear-gradient(135deg, transparent calc(50% - var(--_h) - var(--_aa)), var(--_fg) calc(50% - var(--_h) + var(--_aa)) calc(50% + var(--_h) - var(--_aa)), transparent calc(50% + var(--_h) + var(--_aa))) calc(var(--_o) + var(--_u) * 14) calc(var(--_o) + var(--_u) * 12) / calc(var(--_u) * 5) calc(var(--_u) * 5) no-repeat content-box,
+    linear-gradient(135deg, transparent calc(50% - var(--_h) - var(--_aa)), var(--_fg) calc(50% - var(--_h) + var(--_aa)) calc(50% + var(--_h) - var(--_aa)), transparent calc(50% + var(--_h) + var(--_aa))) calc(var(--_o) + var(--_u) * 5) calc(var(--_o) + var(--_u) * 7) / calc(var(--_u) * 5) calc(var(--_u) * 5) no-repeat content-box,
+    linear-gradient(45deg, transparent calc(50% - var(--_h) - var(--_aa)), var(--_fg) calc(50% - var(--_h) + var(--_aa)) calc(50% + var(--_h) - var(--_aa)), transparent calc(50% + var(--_h) + var(--_aa))) calc(var(--_o) + var(--_u) * 5) calc(var(--_o) + var(--_u) * 12) / calc(var(--_u) * 5) calc(var(--_u) * 5) no-repeat content-box,
+    radial-gradient(circle at calc(var(--_o) + var(--_u) * 5) calc(var(--_o) + var(--_u) * 12), var(--_fg) calc(var(--_h) - var(--_aa)), transparent calc(var(--_h) + var(--_aa))) content-box,
+    radial-gradient(circle at calc(var(--_o) + var(--_u) * 19) calc(var(--_o) + var(--_u) * 12), var(--_fg) calc(var(--_h) - var(--_aa)), transparent calc(var(--_h) + var(--_aa))) content-box,
+    radial-gradient(circle at calc(var(--_o) + var(--_u) * 14) calc(var(--_o) + var(--_u) * 7), var(--_fg) calc(var(--_h) - var(--_aa)), transparent calc(var(--_h) + var(--_aa))) content-box,
+    radial-gradient(circle at calc(var(--_o) + var(--_u) * 14) calc(var(--_o) + var(--_u) * 17), var(--_fg) calc(var(--_h) - var(--_aa)), transparent calc(var(--_h) + var(--_aa))) content-box,
+    radial-gradient(circle at calc(var(--_o) + var(--_u) * 10) calc(var(--_o) + var(--_u) * 7), var(--_fg) calc(var(--_h) - var(--_aa)), transparent calc(var(--_h) + var(--_aa))) content-box,
+    radial-gradient(circle at calc(var(--_o) + var(--_u) * 10) calc(var(--_o) + var(--_u) * 17), var(--_fg) calc(var(--_h) - var(--_aa)), transparent calc(var(--_h) + var(--_aa))) content-box,
+    var(--_ar-compare-marker-bg-color) padding-box;
+}
+.ar-slide .ar-compare > .ar-compare-option:is([data-ar-arrow="up-right"], [data-ar-arrow="down-right"], [data-ar-arrow="down-left"], [data-ar-arrow="up-left"]):nth-child(n + 2 of .ar-compare-option:not([hidden], .ar-step-collapsed))::before {
+  background:
+    linear-gradient(var(--_fg), var(--_fg)) calc(var(--_o) + var(--_u) * 7) calc(var(--_o) + var(--_u) * 7 - var(--_h)) / calc(var(--_u) * 10) calc(var(--_h) * 2) no-repeat content-box,
+    linear-gradient(var(--_fg), var(--_fg)) calc(var(--_o) + var(--_u) * 17 - var(--_h)) calc(var(--_o) + var(--_u) * 7) / calc(var(--_h) * 2) calc(var(--_u) * 10) no-repeat content-box,
+    linear-gradient(135deg, transparent calc(50% - var(--_h) - var(--_aa)), var(--_fg) calc(50% - var(--_h) + var(--_aa)) calc(50% + var(--_h) - var(--_aa)), transparent calc(50% + var(--_h) + var(--_aa))) calc(var(--_o) + var(--_u) * 7) calc(var(--_o) + var(--_u) * 7) / calc(var(--_u) * 10) calc(var(--_u) * 10) no-repeat content-box,
+    radial-gradient(circle at calc(var(--_o) + var(--_u) * 7) calc(var(--_o) + var(--_u) * 7), var(--_fg) calc(var(--_h) - var(--_aa)), transparent calc(var(--_h) + var(--_aa))) content-box,
+    radial-gradient(circle at calc(var(--_o) + var(--_u) * 17) calc(var(--_o) + var(--_u) * 7), var(--_fg) calc(var(--_h) - var(--_aa)), transparent calc(var(--_h) + var(--_aa))) content-box,
+    radial-gradient(circle at calc(var(--_o) + var(--_u) * 17) calc(var(--_o) + var(--_u) * 17), var(--_fg) calc(var(--_h) - var(--_aa)), transparent calc(var(--_h) + var(--_aa))) content-box,
+    radial-gradient(circle at calc(var(--_o) + var(--_u) * 7) calc(var(--_o) + var(--_u) * 17), var(--_fg) calc(var(--_h) - var(--_aa)), transparent calc(var(--_h) + var(--_aa))) content-box,
+    var(--_ar-compare-marker-bg-color) padding-box;
+}
+.ar-slide .ar-compare > .ar-compare-option:is([data-ar-arrow="down"], [data-ar-arrow="up-down"], [data-ar-arrow="down-right"]):nth-child(n + 2 of .ar-compare-option:not([hidden], .ar-step-collapsed))::before { rotate: 90deg; }
+.ar-slide .ar-compare > .ar-compare-option:is([data-ar-arrow="left"], [data-ar-arrow="down-left"]):nth-child(n + 2 of .ar-compare-option:not([hidden], .ar-step-collapsed))::before { rotate: 180deg; }
+.ar-slide .ar-compare > .ar-compare-option:is([data-ar-arrow="up"], [data-ar-arrow="up-left"]):nth-child(n + 2 of .ar-compare-option:not([hidden], .ar-step-collapsed))::before { rotate: -90deg; }
 /* the line: in the middle of the gap before every option with another in a column before it
    (drawn by it, from its top to its bottom, as the marker is: its right side the gap's half from
    the option's left edge, moved by half its own width) */

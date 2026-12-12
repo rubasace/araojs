@@ -17,8 +17,8 @@ start from one, copy it into `src/themes/` under another name.
 
 1. `src/themes/acme.css` with `[data-theme="acme"] { }`; wear it with `?theme=acme` or
    `Deck(:themes="['acme']")`.
-2. Colours: `--ar-bg`, `--ar-fg`, `--ar-muted`, `--ar-accent`, `--ar-accent-fg`, `--ar-letterbox`;
-   `--ar-title-color: var(--ar-fg)` when the titles should not be in the accent.
+2. Colours: `--ar-bg-color`, `--ar-fg-color`, `--ar-muted-color`, `--ar-accent-color`, `--ar-accent-foreground`, `--ar-letterbox-color`;
+   `--ar-title-color: var(--ar-fg-color)` when the titles should not be in the accent.
 3. Fonts: `--ar-font-heading`, `--ar-font-sans`, `--ar-font-mono`. The build fetches families
    Google Fonts, Bunny Fonts, Fontshare or Fontsource have; another needs its `@font-face` in the
    theme file; system fonts need nothing.
@@ -30,40 +30,40 @@ start from one, copy it into `src/themes/` under another name.
    `--ar-elevation: none` for a flat look (the pin's and the code window's shadows are their own:
    `none` too), `--ar-badge-pin-shadow`; code: `--ar-code-shadow` with
    `--ar-code-shadow-room` as wide as it reaches sideways.
-6. A dark page: the code window too (`--ar-code-theme`, a Shiki theme; `--ar-code-bg`, `-bar`,
-   `-fg`, `-muted`, `-title`): the defaults are a light window. The highlight follows the accent
-   (`--ar-code-hl`, `-hl-bg` from it) unless the code theme's colours need another.
+6. A dark page: the code window too (`--ar-code-theme`, a Shiki theme; `--ar-code-bg-color`, `-bar-color`,
+   `-fg-color`, `-muted-color`, `-title-color`): the defaults are a light window. The highlight follows the accent
+   (`--ar-code-hl-color`, `--ar-code-hl-tint` from it) unless the code theme's colours need another.
 7. The palette, six tones (`neutral`, `accent`, `info`, `success`, `warning`, `danger`): set
    `--ar-info-color`, `--ar-success-color`, `--ar-warning-color`, `--ar-danger-color` (badge
    tones, Stat deltas, Callout types, table marks, pros and cons), hues no one mistakes for the
-   accent (a green accent: a lime success; a red one: a wine danger), each at 4.5:1 on `--ar-bg`.
-   Each tone has a tint (`--ar-<tone>-tint`, 12 % by default) and an on-colour
-   (`--ar-<tone>-on-color`: black or white by contrast with the tone, worked out from it; the
+   accent (a green accent: a lime success; a red one: a wine danger), each at 4.5:1 on `--ar-bg-color`.
+   Each tone has a tint (`--ar-<tone>-tint`, 12 % by default) and a foreground
+   (`--ar-<tone>-foreground`: black or white by contrast with the tone, worked out from it; the
    accent's too): a solid badge's words, on a section too. Tone colours are opaque (the pick is
    of the colour alone; a solid badge on a translucent one warns in dev). The neutral tone is
-   `--ar-muted`. Labels (table head, kicker, badge): `--ar-label-size`, `-case`,
+   `--ar-muted-color`. Labels (table head, kicker, badge): `--ar-label-size`, `-case`,
    `-tracking`, `-weight`, `-color` (the muted colour; a kicker is in the accent, a badge in its
    tone, its words as written: `--ar-badge-case`).
-8. Only where the look calls for it, a component's own tokens: tables (`--ar-table-head-bg`,
-   `-head-color`, `-stripe`, `-head-case`, `-head-tracking`, `-border`), cards (`--ar-card-bg`,
-   `-border`, `-accent`), badges (`--ar-badge-tint`, `--ar-badge-pin-x` / `-y`), `Stat`
-   (`--ar-stat-value-color`, `-label-color`, `--ar-stat-good` / `-bad` / `-neutral`,
+8. Only where the look calls for it, a component's own tokens: tables (`--ar-table-head-bg-color`,
+   `-head-color`, `-stripe-tint`, `-head-case`, `-head-tracking`, `-border`), cards (`--ar-card-tint`,
+   `-border`, `-accent-color`), badges (`--ar-badge-tint`, `--ar-badge-pin-x` / `-y`), `Stat`
+   (`--ar-stat-value-color`, `-label-color`, `--ar-stat-good-color` / `-bad-color` / `-neutral-color`,
    `--ar-stat-delta-place`, `--ar-stat-delta-size`, the trend's marks `--ar-stat-icon-up` /
    `-down` / `-flat`, CSS images drawn as a mask in the delta's colour), `Callout` (`--ar-callout-note-color` /
    `-tip-color` / `-important-color` / `-warning-color` / `-caution-color`, each also moving its
    fill, at 12 %; `--ar-callout-tint`), process and timeline (`--ar-process-color`,
-   `--ar-process-number-color`, `--ar-process-chevron-shade`, `--ar-process-chevron-gap` (a length),
+   `--ar-process-number-color`, `--ar-process-chevron-shade`,
    `--ar-timeline-color`, each state's `--ar-process-done-color`, `--ar-timeline-upcoming-opacity`…),
-   rules (`--ar-rule-look`, `--ar-rule-side`, `--ar-rule-color`; one surface's:
-   `--ar-card-rule-color`, `--ar-callout-rule-color`, `--ar-table-rule-color`), kicker
-   (`--ar-kicker-color`, `-case`, `-tracking`, `-weight`, `--ar-kicker-look`: `line`, `pill`,
+   rules (`--ar-rule-look`, `--ar-rule-color`, one colour for every
+   surface), kicker
+   (`--ar-kicker-color`, `-case`, `-tracking`, `-weight`, `--ar-kicker-look`: `line`,
    `plain`), `Compare`'s marker (`--ar-compare-marker-bg-color`, `-fg-color`), `Quote` and
    `Statement` (`--ar-quote-mark-color`, `--ar-statement-value-color`).
-9. Sections: `--ar-layout-section-bg` / `-fg`, a gradient with
+9. Sections: `--ar-layout-section-bg-color` / `-fg-color`, a gradient with
    `[data-theme="acme"] .layout-section { --ar-slide-bg-image: … }`.
    A section recolours its own text only (its title, the kicker in its header, its `.muted` lines
    straight on it): components on it, a kicker or `.muted` line in a card too, are drawn in the
-   palette and the theme's `--ar-muted` and `--ar-bg`, as on any slide (set their tokens on
+   palette and the theme's `--ar-muted-color` and `--ar-bg-color`, as on any slide (set their tokens on
    `.layout-section` if the theme wants them otherwise; its header's kicker on
    `.layout-section > .ar-header`).
 
@@ -72,16 +72,16 @@ start from one, copy it into `src/themes/` under another name.
 4.5:1 for text, 3:1 for titles, marks and icons, measured over what is really behind them (a
 `--ar-slide-bg-image` gradient included).
 
-- `--ar-fg` and `--ar-muted` on the page; the accent as text (titles, kicker): a pale accent on a
-  light page fails, so titles go to `--ar-fg`.
-- `--ar-accent-fg` on `--ar-accent`: a section's text, a process's
+- `--ar-fg-color` and `--ar-muted-color` on the page; the accent as text (titles, kicker): a pale accent on a
+  light page fails, so titles go to `--ar-fg-color`.
+- `--ar-accent-foreground` on `--ar-accent-color`: a section's text, a process's
   numbers (`--ar-process-number-color`), `Compare`'s marker (`--ar-compare-marker-fg-color`), all
   from it. A light accent wants dark text there (`aurora`'s is its night).
-- The palette: each status colour on `--ar-bg` and on its own tint.
-- Section slides: `--ar-layout-section-fg` on `--ar-layout-section-bg` (and its gradient). What is
+- The palette: each status colour on `--ar-bg-color` and on its own tint.
+- Section slides: `--ar-layout-section-fg-color` on `--ar-layout-section-bg-color` (and its gradient). What is
   on a section is drawn as on any slide: an accent badge, or a neutral one in the theme's grey, on
   an accent section is the deck's call.
-- Code: every colour of the code theme on `--ar-code-bg` and on `--ar-code-hl-bg`; a `Callout`'s
+- Code: every colour of the code theme on `--ar-code-bg-color` and on `--ar-code-hl-tint`; a `Callout`'s
   title on its tint.
 
 ## The limit
@@ -96,10 +96,9 @@ for.
   `--ar-title` and the margins `--ar-pad-x` / `-y` change the room every slide has: the
   built-ins keep 34 to 42 px and 88 to 104 px);
   radius; depth (shadows, `--ar-elevation`); textures and gradients (`--ar-slide-bg-image`,
-  `--ar-process-chevron-shade`); small `em` spacing within what the built-ins do (`--ar-list-gap` `0` to `.3em`,
-  `--ar-process-chevron-gap`); closed sets of fixed slots, each reserving the same room:
-  `--ar-stat-delta-place` (`below`, `top-end`, `bottom-end`), `--ar-rule-side`,
-  `--ar-badge-pin-x` / `-y`.
+  `--ar-process-chevron-shade`); small `em` spacing within what the built-ins do (`--ar-list-gap` `0` to `.3em`);
+  closed sets of fixed slots, each reserving the same room:
+  `--ar-stat-delta-place` (`below`, `top-end`, `bottom-end`), `--ar-badge-pin-x` / `-y`.
 - Not allowed: composition (grid's `columns`, `rows`, `align`, the columns of `split` and the
   image layouts, `Compare`'s columns: the deck's, per slide); which
   variant a component has (one look each: no outlined-by-default cards, no solid-by-default

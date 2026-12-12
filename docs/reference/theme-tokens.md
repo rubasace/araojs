@@ -10,7 +10,7 @@ How themes are written, found and applied: [Themes](../guide/themes.md).
 
 To override a token from the project's own CSS ([Overriding tokens](../guide/themes.md#overriding-tokens)):
 
-- `:root, [data-theme] { --ar-accent: … }` in every theme. A plain `:root` reaches only `base`
+- `:root, [data-theme] { --ar-accent-color: … }` in every theme. A plain `:root` reaches only `base`
   (and the tokens a theme leaves alone, `meridian` included, which a deck that lists none wears):
   each theme declares its tokens on the deck's element (`[data-theme="x"]`), and an element's own
   declaration beats what it inherits from `:root`.
@@ -19,19 +19,38 @@ To override a token from the project's own CSS ([Overriding tokens](../guide/the
 - The project's CSS loads after araojs's, as it does from `src/main.js` (imported after `araojs`)
   or a deck's `<style>`: at equal specificity, the later rule wins.
 
-The layouts' colours and sizes default to the tokens below, so `--ar-accent` restyles every
+The layouts' colours and sizes default to the tokens below, so `--ar-accent-color` restyles every
 layout at once.
+
+Every token is named the same way:
+
+- a colour ends in `-color` (`--ar-accent-color`, `--ar-card-accent-color`), and what is drawn on
+  a colour, in `-foreground` (`--ar-accent-foreground`, `--ar-<tone>-foreground`);
+- a soft fill, a colour too, ends in `-tint` (`--ar-<tone>-tint`, `--ar-card-tint`,
+  `--ar-badge-tint`, `--ar-callout-tint`, `--ar-table-stripe-tint`);
+- a padding is two lengths, `-pad-y` at the top and bottom and `-pad-x` at the sides
+  (`--ar-pad-y`, `--ar-card-pad-x`); a size ends in `-size`, a gap in `-gap`;
+- a side is `start`, `end`, `top` or `bottom` (`.rule-end`), a place one of the nine points,
+  `top-start` … `bottom-end` (`--ar-stat-delta-place: top-end`);
+- a component's tokens start with its name (`--ar-card-…`, `--ar-process-chevron-…`), a layout's
+  with `--ar-layout-<name>-…` (each also `layout-<thing>` on its slide);
+- a keyword token names every value it takes, its default included (`--ar-rule-look: band`,
+  `--ar-kicker-look: line`, `--ar-stat-delta-place: below`), so a theme or a slide can ask for
+  the default by name.
+
+What the engine works out from a token is a private copy of the same name, `--_ar-…`
+(`--ar-card-tint` → `--_ar-card-tint`): never set one, it is no part of the API.
 
 ## Colours and type
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-bg` | `#f6f3ec` | slide background colour |
-| `--ar-fg` | `#1b2a3a` | text colour |
-| `--ar-muted` | `#5b6b7b` | secondary text (`.muted`, slide number, footer), and the neutral tone ([Palette](#palette)); the same on every slide: a `.muted` line straight on a `section` is its text colour at 85 % (the layout dims its own text; one in a card keeps this) |
-| `--ar-accent` | `#2a7de1` | `h2`, cover bar, section background (their layouts' defaults), progress, highlights |
-| `--ar-accent-fg` | `#fff` | text on the accent: a section's text, a process's numbers, a `Compare`'s marker |
-| `--ar-letterbox` | `#1b2a3a` | around the canvas when the window shape differs |
+| `--ar-bg-color` | `#f6f3ec` | slide background colour |
+| `--ar-fg-color` | `#1b2a3a` | text colour |
+| `--ar-muted-color` | `#5b6b7b` | secondary text (`.muted`, slide number, footer), and the neutral tone ([Palette](#palette)); the same on every slide: a `.muted` line straight on a `section` is its text colour at 85 % (the layout dims its own text; one in a card keeps this) |
+| `--ar-accent-color` | `#2a7de1` | `h2`, cover bar, section background (their layouts' defaults), progress, highlights |
+| `--ar-accent-foreground` | `#fff` | text on the accent: a section's text, a process's numbers, a `Compare`'s marker |
+| `--ar-letterbox-color` | `#1b2a3a` | around the canvas when the window shape differs |
 | `--ar-font-sans` | `"Gelasio", Georgia, serif` | text font; a web font named here is fetched at build time ([Fonts](../guide/themes.md#fonts)), as `base`'s Gelasio is (Georgia's metrics; Georgia where it cannot be fetched) |
 | `--ar-font-mono` | `ui-monospace, Menlo, monospace` | code font; a web font named here is fetched at build time |
 | `--ar-font-heading` | none: the font around the heading (the text font) | the headings' font (`h1`–`h6` in a slide, the cover's and the section's titles included); a web font named here is fetched at build time |
@@ -40,13 +59,13 @@ layout at once.
 | `--ar-text-small` | `.75em` | `.text-sm` ([utility classes](components.md#utility-classes)) |
 | `--ar-text-large` | `1.25em` | `.text-lg` |
 | `--ar-text-xlarge` | `1.6em` | `.text-xl` |
-| `--ar-highlight` | `--ar-accent` at 25 % over transparent | the marker behind `.highlight` text: a CSS background (a colour or a gradient) |
-| `--ar-placeholder` | `currentColor` (the text colour where drawn) | colour of the missing-picture and missing-icon boxes |
+| `--ar-highlight-color` | `--ar-accent-color` | a highlight's colour, a colour: the marker behind `.highlight` text is it at 25 %; a highlighted row, cell or column of a table, at 13 %, and the header of a highlighted column, in it. A `highlight-<tone>` class on one wins |
+| `--ar-placeholder-color` | `currentColor` (the text colour where drawn) | colour of the missing-picture and missing-icon boxes |
 
 ## Palette
 
 Six tones, the colours a component draws a meaning in: `neutral`, `accent`, `info`, `success`,
-`warning`, `danger`. Each has a colour, a soft background (its tint) and an on-colour (the colour
+`warning`, `danger`. Each has a colour, a soft background (its tint) and a foreground (the colour
 of what is drawn on the tone itself: a solid badge's words). A badge takes any of them by its
 class; a `Callout`'s types, a `Stat`'s delta, a table's marks and the checks and crosses of
 `ul.pros` and `ul.cons` read them too (each in its section below). A theme sets the palette
@@ -54,14 +73,14 @@ once; each component's own token still wins, for a tweak of one component alone.
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-neutral-color` | `--ar-muted` | the neutral tone: a neutral badge, a `Stat`'s flat delta |
-| `--ar-accent` | `#2a7de1` | the accent tone ([Colours and type](#colours-and-type)) |
+| `--ar-neutral-color` | `--ar-muted-color` | the neutral tone: a neutral badge, a `Stat`'s flat delta |
+| `--ar-accent-color` | `#2a7de1` | the accent tone ([Colours and type](#colours-and-type)) |
 | `--ar-info-color` | an indigo (`#6a5be0`) at 68 % mixed with the text colour | something to know: an `info` badge, a `note` Callout |
 | `--ar-success-color` | a green (`#1f7a4d`) at 68 % mixed with the text colour | good news: a `success` badge, a `tip` Callout, a Stat's good delta, a table's yes, a pro's check |
 | `--ar-warning-color` | an amber (`#b86e00`) at 68 % mixed with the text colour | a risk: a `warning` badge, a `warning` Callout, a table's partial |
 | `--ar-danger-color` | a red (`#c0282d`) at 68 % mixed with the text colour | bad news: a `danger` badge, a `caution` Callout, a Stat's bad delta, a table's no, a con's cross |
 | `--ar-<tone>-tint` | the tone at 12 % over transparent | its soft background: a soft badge's fill, a `Callout`'s, an accent card's (`--ar-accent-tint`) |
-| `--ar-<tone>-on-color` | black or white, whichever has the higher contrast with the tone's colour where it is drawn | what is drawn on the tone: a solid badge's words and dot. Worked out from the colour itself, not the background around it, so it reads on any opaque colour (at 4.5:1 at least: every colour has that with black or with white), a section's tone included; the accent's is worked out the same way, and has no token. A tone's colour is opaque: of a translucent one, it is the pick of that colour alone, not of what shows through it (in development, a solid badge on one warns). In a browser without relative colour syntax from `currentColor` (CSS `color(from currentColor …)`, which older browsers lack), the theme's background where it is drawn (`--ar-bg`), and the accent's `--ar-accent-fg`: a theme's palette is set against them, but a colour of the deck's may not read on them, nor the default tones on a section (they follow its text colour); set `--ar-<tone>-on-color` where those browsers matter |
+| `--ar-<tone>-foreground` | black or white, whichever has the higher contrast with the tone's colour where it is drawn | what is drawn on the tone: a solid badge's words and dot. Worked out from the colour itself, not the background around it, so it reads on any opaque colour (at 4.5:1 at least: every colour has that with black or with white), a section's tone included; the accent's is worked out the same way, and has no token. A tone's colour is opaque: of a translucent one, it is the pick of that colour alone, not of what shows through it (in development, a solid badge on one warns). In a browser without relative colour syntax from `currentColor` (CSS `color(from currentColor …)`, which older browsers lack), the theme's background where it is drawn (`--ar-bg-color`), and the accent's `--ar-accent-foreground`: a theme's palette is set against them, but a colour of the deck's may not read on them, nor the default tones on a section (they follow its text colour); set `--ar-<tone>-foreground` where those browsers matter |
 
 Mixed with the text colour (`currentColor`, resolved where each is drawn), the default status
 colours are dark on a light slide and light on a dark one. A theme gives its own hues, picked so
@@ -78,10 +97,10 @@ that none is mistaken for its accent and each reads on its background (4.5:1 at 
 
 A tint is translucent: on a section, or over a picture, it is a tint of what is under it. The
 palette is the same on every slide, a section's included, and so is the muted colour
-(`--ar-muted`: a section dims only its own text); a solid badge's words are black or white by
+(`--ar-muted-color`: a section dims only its own text); a solid badge's words are black or white by
 the colour of its fill. A tone drawn on a background of its own hue (an accent badge on
 a section whose background is the accent), or a neutral one on a background it does not read
-on, is the deck's call: a `layout-bg` of the slide's own, or another tone.
+on, is the deck's call: a `layout-bg-color` of the slide's own, or another tone.
 
 A component's own colour moves its fill too: a `Callout`'s `--ar-callout-<type>-color`, where it
 is set, gives it a fill of that colour at 12 %, so a purple tip is on a purple tint, not on the
@@ -102,10 +121,10 @@ written, a little spaced (`--ar-badge-case`, `--ar-badge-tracking`).
 | `--ar-label-case` | `uppercase` | its `text-transform`: `uppercase`, `none`, `capitalize` (a badge's is its own) |
 | `--ar-label-tracking` | `.06em` | its `letter-spacing` (a theme that drops the capitals sets it to `0`; a badge's is its own) |
 | `--ar-label-weight` | `700` | its weight |
-| `--ar-label-color` | `--ar-muted` | its colour: a table header's, a `CompareOption`'s `h4`'s (a kicker is in the accent, a badge in its tone) |
+| `--ar-label-color` | `--ar-muted-color` | its colour: a table header's, a `CompareOption`'s `h4`'s (a kicker is in the accent, a badge in its tone) |
 
 ```css
-[data-theme="venue"] { --ar-label-case: none; --ar-label-tracking: 0; --ar-label-color: var(--ar-accent); }
+[data-theme="venue"] { --ar-label-case: none; --ar-label-tracking: 0; --ar-label-color: var(--ar-accent-color); }
 ```
 
 ## Spacing and shape
@@ -144,7 +163,7 @@ Sizes in `em` there are worked out on the slide, in the slide's text, before the
 | `--ar-slide-bg-image` | `none` | default slide background: a gradient, or `url(…)` relative to the theme file; drawn over the slide's own colour (a section's accent, `style="background: …"`), not on a slide with a `Background` (its own, or the deck's) |
 | `--ar-slide-bg-position` | `center` | its position |
 | `--ar-slide-bg-opacity` | `1` | its opacity |
-| `--ar-background-tint-color` | `--ar-bg` | a `Background`'s tint where `tint` names no colour (`Background(tint)`); `tint="bg"` is always `--ar-bg` |
+| `--ar-background-tint-color` | `--ar-bg-color` | a `Background`'s tint where `tint` names no colour (`Background(tint)`); `tint="bg"` is always `--ar-bg-color` |
 | `--ar-background-tint-opacity` | `.5` | how strong a tint is, `0`..`1` (its `tint-opacity`) |
 | `--ar-background-tint-reach` | `85%` | how far a tint's gradient goes from its side, a percentage of the slide (its `tint-reach`) |
 | `--ar-background-tint-soft` | `.6` | how soon a tint's gradient fades, `0`..`1`: `0` holds the full tint up to its reach, `1` fades from the edge (its `tint-soft`) |
@@ -172,18 +191,18 @@ text colour; on a `full` slide the title is read, not drawn.
 | Token | Default | Meaning |
 |---|---|---|
 | `--ar-title-size` | 0.6x `--ar-title` | the title's font size, whatever its tag |
-| `--ar-title-color` | `--ar-accent` | the title's colour |
+| `--ar-title-color` | `--ar-accent-color` | the title's colour |
 | `--ar-title-align` | `match-parent` (as the slide's text) | `start`, `center`, `end`: the title's and its subtitle's, on the slides that give no `align` (a slide's `align` sets it on that slide) |
 | `--ar-title-gap` | 0.6x the title's size | space under the header (the title and its subtitle), before the body; a length (em there is the slide's text size) |
 | `--ar-subtitle-size` | 0.45x `--ar-title` | the subtitle's font size |
-| `--ar-subtitle-color` | `--ar-muted` (on a section: its text colour) | the subtitle's colour |
+| `--ar-subtitle-color` | `--ar-muted-color` (on a section: its text colour) | the subtitle's colour |
 | `--ar-subtitle-gap` | `.2em` (of the subtitle) | space above the subtitle, under the title |
 | `--ar-header-height` | `auto` (as tall as the title) | a length: a header band, at least this tall, the title centred in it, `--ar-title-gap` under the band |
 | `--ar-body-align` | `start` | `start`, `center` or `end`: where the body sits, top to bottom (on one slide, its `align` sets it: [Placing the content](../guide/slides-and-layouts.md#placing-the-content)); anything else is `start` |
 | `--ar-list-gap` | `0` | space between list items |
 | `--ar-footer-height` | `88px` | the footer band, at the bottom of the slide, in its bottom padding (made at least this tall where the footer shows) |
 | `--ar-footer-size` | `24px` | footer text size |
-| `--ar-footer-color` | `--ar-muted` (on a section: its text colour) | footer text colour |
+| `--ar-footer-color` | `--ar-muted-color` (on a section: its text colour) | footer text colour |
 | `--ar-footer-align` | `space-between` | how the footer's children spread: `flex-start`, `center`, `flex-end`, `space-between` |
 
 A table's ([Tables](../guide/slides-and-layouts.md#tables)): a plain one, and the classes that vary
@@ -191,28 +210,22 @@ it.
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-table-pad` | `.5em .8em` | cell padding; set on the table or around it, its `em` are the table's text, the header's cells included (their smaller text keeps it); set on a row group, a row or a cell, it pads those cells, in their own `em` |
-| `--ar-table-compact-pad` | `.22em .6em` | cell padding of `table.compact` |
-| `--ar-table-stripe` | the text colour at 5 % | the band of every other body row (`none`: no bands) |
+| `--ar-table-pad-y` | `.5em` | a cell's padding at its top and bottom; set on the table or around it, its `em` are the table's text, the header's cells included (their smaller text keeps it); set on a row group, a row or a cell, it pads those cells, in their own `em` |
+| `--ar-table-pad-x` | `.8em` | and at its sides, read the same way |
+| `--ar-table-compact-pad-y` / `--ar-table-compact-pad-x` | `.22em` / `.6em` | a cell's padding in `table.compact` |
+| `--ar-table-stripe-tint` | the text colour at 5 % | the band of every other body row (`none`: no bands) |
 | `--ar-table-border` | `none` | a line between body rows (a CSS `border`; none under the last, which the table's end or the `tfoot`'s rule closes), with the bands or instead of them |
 | `--ar-table-radius` | `--ar-radius-lg` | its corners; never more than a line of its text, and inside a surface that leaves less room in its corners, that |
-| `--ar-table-head-bg` | `none` | the header cells' background (the `th` of a `thead`) |
-| `--ar-table-head-color` | `--ar-label-color` (`--ar-muted`) | their text colour |
+| `--ar-table-head-bg-color` | `transparent` | the header cells' background (the `th` of a `thead`) |
+| `--ar-table-head-color` | `--ar-label-color` (`--ar-muted-color`) | their text colour |
 | `--ar-table-head-size` | `--ar-label-size` (`.72em`) | their size, of the table's text |
 | `--ar-table-head-case` | `--ar-label-case` (`uppercase`) | their `text-transform`: `uppercase`, `none`, `capitalize` |
 | `--ar-table-head-tracking` | `--ar-label-tracking` (`.06em`) | their `letter-spacing` (a theme that drops the capitals sets it to `0`) |
 | `--ar-table-head-weight` | `--ar-label-weight` (`700`) | their weight |
 | `--ar-table-head-rule` | `2px solid` the header's colour | the strong line under the header and over a `tfoot` (a CSS `border`) |
-| `--ar-table-highlight` | `--ar-accent` at 13 % | behind a highlighted row, cell or column (`tr.highlight`, `td.highlight`, `thead th.highlight`) |
-| `--ar-table-highlight-color` | `--ar-accent` | the text of a highlighted column's header (its other cells keep theirs) |
-| `--ar-table-yes` | `--ar-success-color` | the check mark of `td.yes` |
-| `--ar-table-no` | `--ar-danger-color` | the cross of `td.no` |
-| `--ar-table-partial` | `--ar-warning-color` | the half-filled circle of `td.partial` |
-
-Up to 0.5, a plain table had a line under every row (`--ar-table-border`, 2px) and no bands unless
-a theme set `--ar-table-stripe`. Now it has the bands and no line: a theme or a deck that set
-`--ar-table-border` still gets its line, with the bands (`--ar-table-stripe: none` drops them).
-The built-in themes no longer set it.
+| `--ar-table-yes-color` | `--ar-success-color` | the check mark of `td.yes` |
+| `--ar-table-no-color` | `--ar-danger-color` | the cross of `td.no` |
+| `--ar-table-partial-color` | `--ar-warning-color` | the half-filled circle of `td.partial` |
 
 A table is drawn the same on every slide, a `section` included: its marks in the palette's
 tones, its header in the label's colour, its bands and its highlight translucent, a tint of what
@@ -227,17 +240,16 @@ Tokens may be set per layout, or on any element, like every token:
 ```
 
 ```pug
-table.dense(style="--ar-table-pad: 12px 20px")
+table.dense(style="--ar-table-pad-y: 12px; --ar-table-pad-x: 20px")
 //- one row of a table tighter, in its own em
-tr(style="--ar-table-pad: .2em .8em")
+tr(style="--ar-table-pad-y: .2em")
 ```
 
 ## Kicker
 
-The `.kicker` line above a title, and its looks: `line`, the default, `pill` and `plain`
+The `.kicker` line above a title, and its looks: `line`, the default, and `plain`
 ([Kicker](../guide/slides-and-layouts.md#kicker)). Its line follows its text's colour
-(`currentColor`), and its pill is a tint of it, so a mark on it (`p.kicker.muted`, `.accent`)
-recolours them too. Its size,
+(`currentColor`), so a mark on it (`p.kicker.muted`, `.accent`) recolours it too. Its size,
 case, tracking and weight are a label's ([Labels](#labels)) unless set here; its colour is the
 accent. In the header of a `section`, whose background is the accent, the section sets its
 colour to its text colour (`currentColor`), as its title's: it is part of its header. It sets
@@ -245,30 +257,27 @@ it on the header alone: a kicker further in (a card's, a side's) is in the accen
 slide. Change the header's for `.layout-section > .ar-header`
 (a theme's `--ar-kicker-color` for `.layout-section` alone reaches the kickers in its cards, not
 its header's). A badge in
-the kicker (`p.kicker.kicker-plain: Badge(tone="success") Shipped`, a pill of another tone) is drawn at
+the kicker (`p.kicker.kicker-plain: Badge(tone="success") Shipped`: a pill above a title) is drawn at
 the kicker's size with the badge's tokens ([Cards and badges](#cards-and-badges)).
 
 | Token | Default | Meaning |
 |---|---|---|
 | `--ar-kicker-size` | `--ar-label-size` (`.72em`, of the text around it: the slide's, in the header) | its font size |
-| `--ar-kicker-color` | `--ar-accent` (in the header of a section: its text colour) | its colour (`--ar-muted` for a quieter one) |
+| `--ar-kicker-color` | `--ar-accent-color` (in the header of a section: its text colour) | its colour (`--ar-muted-color` for a quieter one) |
 | `--ar-kicker-case` | `--ar-label-case` (`uppercase`) | its `text-transform`: `uppercase`, `none`, `capitalize` |
 | `--ar-kicker-tracking` | `--ar-label-tracking` (`.06em`) | its `letter-spacing` (a smaller one, `0`, reads better with `--ar-kicker-case: none`) |
 | `--ar-kicker-weight` | `--ar-label-weight` (`700`) | its weight |
 | `--ar-kicker-gap` | `.5em` (of its own size) | the space under it, above the title |
-| `--ar-kicker-look` | `line` | the look of a kicker that names none: `line` (a short rule before its words), `pill` (its words on a soft pill) or `plain` (its words alone); read on its parent, so a theme, the project's `:root`, a slide or a block around it sets it (a class on one kicker, `kicker-line`, `kicker-pill` or `kicker-plain`, wins) |
+| `--ar-kicker-look` | `line` | the look of a kicker that names none: `line` (a short rule before its words) or `plain` (its words alone); read on its parent, so a theme, the project's `:root`, a slide or a block around it sets it (a class on one kicker, `kicker-line` or `kicker-plain`, wins) |
 | `--ar-kicker-line-width` | `1.6em` (of its size) | the line's rule: its length |
 | `--ar-kicker-line-color` | its text's colour (`currentColor`) | the line's rule: its colour |
-| `--ar-kicker-pill-pad` | `.4em .7em` (of its text) | the pill's padding, around its words from the top of their short letters (in capitals, of their capitals: its case, `uppercase` by default, or `.upper`) to their baseline, as a badge's |
-| `--ar-kicker-pill-tint` | its colour at 12 % over transparent | the pill's fill |
-| `--ar-kicker-pill-radius` | `--ar-radius-pill`, round | the pill's corners |
 
 Its font is the heading font (`--ar-font-heading`, else the slide's). `--ar-kicker-look` is read
 with a container style query; a browser without them draws the line.
 
 ```css
 /* quieter kickers: muted, in their own case */
-[data-theme="venue"] { --ar-kicker-color: var(--ar-muted); --ar-kicker-case: none; --ar-kicker-tracking: 0; }
+[data-theme="venue"] { --ar-kicker-color: var(--ar-muted-color); --ar-kicker-case: none; --ar-kicker-tracking: 0; }
 ```
 
 ## Elevation and rules
@@ -283,8 +292,8 @@ edge and rounds nothing), and it is drawn the same on any slide, a `section` inc
 fill, translucent, a tint of what is under it). Its shadow is its surface's own
 token, else `--ar-elevation`; a table inside another surface (a card, a `Callout`, an
 `.elevated` block, another table) lies flat unless `.elevated` is on it. A rule is drawn inside the element's
-box, its rounded corners kept; its colour is its surface's own token, else `--ar-rule-color`,
-wherever either is set (the theme, the project's `:root`, a slide, a block around it, the
+box, its rounded corners kept; its colour is a tone class on it (`.rule-success`…), else `--ar-rule-color`,
+wherever it is set (the theme, the project's `:root`, a slide, a block around it, the
 element's `style`), else a card's tone (its accent with none), a `Callout`'s type colour, the accent on a table or an
 `.elevated` block.
 
@@ -294,16 +303,14 @@ element's `style`), else a card's tone (its accent with none), a `Callout`'s typ
 | `--ar-card-elevation` | unset: `--ar-elevation` | a card's shadow (a `StatCard`'s too), a CSS `box-shadow` (`none`: flat); where set, it wins over `--ar-elevation`, wherever that one is set: a theme that sets it keeps its cards raised in a block set `--ar-elevation: none` (set this one there) |
 | `--ar-callout-elevation` | unset: `--ar-elevation` | a `Callout`'s shadow, the same way |
 | `--ar-table-elevation` | unset: `--ar-elevation` | a table's shadow, the same way; inside another surface a table lies flat whatever it says |
-| `--ar-rule-width` | `.22em` | a rule's thickness, of the element's text |
+| `--ar-elevated-pad-y` | `0px` | the padding of a ruled block `.elevated` makes a surface (a `div`, a figure; not a card, a `Callout` or a table, which have their own) on the side its rule is on, top or bottom, under the rule's room: `0px`, the room alone. It pads nothing else: a block with no rule, and a ruled one's other sides, keep their own padding. A length (`0px`, not `0`, which cannot be added to) |
+| `--ar-elevated-pad-x` | `0px` | … the same, on the start or the end |
+| `--ar-rule-width` | `.22em` | a rule's thickness, of the element's text. The side it is on has room for 3.2 times as much, so a thick rule never covers the text: on a card, a `StatCard`, a `Callout` and a table, its padding there (its own where that is more); on an `.elevated` block, its padding token there (`--ar-elevated-pad-y` or `-x`) and that room (on a plain list's start, the browser's indent for its markers too), the bar inside its border (its other sides, its size, its edge, its shadow and what it clips are its own). A padding written on an `.elevated` block's ruled side itself (its `style`), not through its token, is its own: that room is not kept |
 | `--ar-rule-look` | `band` | how a rule is drawn: `band`, the whole side, its ends cut by the rounded corners; `capsule`, a rounded bar inset from the corners; `short`, a short rounded bar at the side's start |
-| `--ar-rule-side` | `start` | the side of a `.rule` that names none: `start` (the left), `end` (the right), `top` or `bottom` (a `rule-*` class on it wins); read on the element, so a theme, a slide or the element's `style` sets it |
-| `--ar-rule-color` | unset: the surface's own colour | a rule's colour, set anywhere (a theme, the project's `:root`, a slide, a block around it, the element's `style`): over a card's tone (its accent with none), a `Callout`'s type colour and the accent on a table or an `.elevated` block. A surface's own token, where set, wins |
-| `--ar-card-rule-color` | unset | a rule's colour on a card or a `StatCard`, over `--ar-rule-color` |
-| `--ar-callout-rule-color` | unset | a rule's colour on a `Callout`, over `--ar-rule-color` |
-| `--ar-table-rule-color` | unset | a rule's colour on a table, over `--ar-rule-color` |
+| `--ar-rule-color` | unset: the surface's own colour | a rule's colour, set anywhere (a theme, the project's `:root`, a slide, a block around it, the element's `style`): over a card's tone (its accent with none), a `Callout`'s type colour and the accent on a table or an `.elevated` block. A tone class on the element (`.rule-info`…) wins |
 
-`--ar-rule-look` and `--ar-rule-side` are read with a container style query; a browser without
-them draws a band, and a plain `.rule` on the left.
+`--ar-rule-look` is read with a container style query; a browser without them draws a band. The
+side is a class: `.rule` alone is on the start, as `.rule-start`.
 
 ## Layouts
 
@@ -314,16 +321,16 @@ own, `--ar-layout-<layout>-<thing>`. Set them in a theme, in the project's CSS (
 Whether a layout shows the deck's footer is its own CSS, no token; a slide's `footer` prop
 (`footer`, `:footer="false"`) wins over it. The tokens' defaults, and every colour and size a layout
 draws with, are the tokens above or proportions of them, never literals
-([Its values](../guide/slides-and-layouts.md#its-values)): a theme that changes `--ar-accent` or
+([Its values](../guide/slides-and-layouts.md#its-values)): a theme that changes `--ar-accent-color` or
 `--ar-title` changes the layouts with it. `full` has none: it places one thing on the whole
 canvas, and draws nothing.
 
 | Token | Attribute | Default | Meaning |
 |---|---|---|---|
 | `--ar-layout-cover-title-size` | `layout-title-size` | 1.25x `--ar-title` | the cover's title size (its `h1`), and its `.bar`'s in proportion |
-| `--ar-layout-cover-bar` | `layout-bar` | `--ar-accent` | the colour of its `.bar` |
-| `--ar-layout-section-bg` | `layout-bg` | `--ar-accent` | a section's background (the theme's `--ar-slide-bg-image` is drawn over it) |
-| `--ar-layout-section-fg` | `layout-fg` | `--ar-accent-fg` | its own text: its title, the kicker in its header, its footer, the text straight on it, and a `.muted` line straight on it at 85 % (what is on it, a card or a badge, is drawn as on any slide) |
+| `--ar-layout-cover-bar-color` | `layout-bar-color` | `--ar-accent-color` | the colour of its `.bar` |
+| `--ar-layout-section-bg-color` | `layout-bg-color` | `--ar-accent-color` | a section's background (the theme's `--ar-slide-bg-image` is drawn over it) |
+| `--ar-layout-section-fg-color` | `layout-fg-color` | `--ar-accent-foreground` | its own text: its title, the kicker in its header, its footer, the text straight on it, and a `.muted` line straight on it at 85 % (what is on it, a card or a badge, is drawn as on any slide) |
 | `--ar-layout-section-title-size` | `layout-title-size` | 1.4x `--ar-title` | its title size (its `h1`) |
 | `--ar-layout-split-columns` | `layout-columns` | `1fr 1fr` | the two sides' widths (the body's two children), left to right, as CSS grid columns |
 | `--ar-layout-split-gap` | `layout-gap` | `--ar-gap-lg` | the space between them |
@@ -341,8 +348,8 @@ canvas, and draws nothing.
 
 ```css
 [data-theme="venue"] {
-  --ar-layout-section-bg: #0b3d2e;
-  --ar-layout-image-right-footer-bg: linear-gradient(transparent, color-mix(in srgb, var(--ar-bg) 70%, transparent));
+  --ar-layout-section-bg-color: #0b3d2e;
+  --ar-layout-image-right-footer-bg: linear-gradient(transparent, color-mix(in srgb, var(--ar-bg-color) 70%, transparent));
 }
 ```
 
@@ -354,18 +361,18 @@ canvas, and draws nothing.
 | `--ar-code-size` | `42px` | standard code font size |
 | `--ar-code-width` | `1520px` | standard window width |
 | `--ar-code-aspect` | `16 / 9` | window shape (width / height); the window is as large as fits with this shape |
-| `--ar-code-bg` | `#ffffff` | window background |
-| `--ar-code-bar` | `#e9e6df` | title bar |
-| `--ar-code-fg` | `#24292e` | text before colours load |
-| `--ar-code-muted` | `#8b95a1` | line numbers |
-| `--ar-code-title` | `#3b4048` | title bar text |
+| `--ar-code-bg-color` | `#ffffff` | window background |
+| `--ar-code-bar-color` | `#e9e6df` | title bar |
+| `--ar-code-fg-color` | `#24292e` | text before colours load |
+| `--ar-code-muted-color` | `#8b95a1` | line numbers |
+| `--ar-code-title-color` | `#3b4048` | title bar text |
 | `--ar-code-title-size` | `34px` | title bar text size |
-| `--ar-code-hl` | `--ar-accent` | highlight colour: the line numbers of highlighted lines, and the highlight background unless `--ar-code-hl-bg` says |
-| `--ar-code-hl-bg` | `--ar-code-hl` at 14 % (a line) or 22 % (a word) | background of highlighted lines and words; a pale colour keeps the code's colours legible on a light window (the tint of a dark highlight colour lowers their contrast) |
+| `--ar-code-hl-color` | `--ar-accent-color` | highlight colour: the line numbers of highlighted lines, and the highlight background unless `--ar-code-hl-tint` says |
+| `--ar-code-hl-tint` | `--ar-code-hl-color` at 14 % (a line) or 22 % (a word) | background of highlighted lines and words; a pale colour keeps the code's colours legible on a light window (the tint of a dark highlight colour lowers their contrast) |
 | `--ar-code-radius` | `--ar-radius-lg`, the large step | window corner radius |
 | `--ar-code-shadow` | `0 30px 70px rgba(0,0,0,.35), 0 8px 20px rgba(0,0,0,.2), inset 0 0 0 1px rgba(255,255,255,.06)` | the window's shadow |
 | `--ar-code-shadow-room` | `70px` | room kept on each side of the window in a column of `.cols`, `.cols-*` or `.rows`, a side of `split` or a zone (they clip what is wider than them), so its shadow is not cut: keep it at least the shadow's sideways reach, its blur + spread + x offset (the widest of its shadows; `aurora` sets `90px`, `carbon` `80px`). Only sideways: they clip no height |
-| `--ar-code-light-1` / `-2` / `-3` | `#ff5f57` / `#febc2e` / `#28c840` | the title bar's three lights, left to right |
+| `--ar-code-light-1-color` / `-2` / `-3` | `#ff5f57` / `#febc2e` / `#28c840` | the title bar's three lights, left to right |
 | `--ar-code-duration` | `.3s` | lines and words dimming and lighting up between steps |
 
 ## Timelines and processes
@@ -374,8 +381,8 @@ The look of [`Timeline`](components.md#timeline) and [`Process`](components.md#p
 ([Timelines and processes](../guide/composition.md#timelines-and-processes)). Their sizes are in
 `em` of the list's text (worked out on the list, so the items, their text a size down, share
 them): `Slide(fit)`, the scales and a `.text-*` class on the list shrink or grow them with it. A
-timeline's line, the muted text of what is still to come and its faint arrows are tints of the
-text colour (`currentColor`, `--ar-muted`), so they read on any background. They are drawn the
+timeline's line, the muted text of what is still to come and its faint chevrons are tints of the
+text colour (`currentColor`, `--ar-muted-color`), so they read on any background. They are drawn the
 same on every slide, a `section` included, in the theme's colours, its muted one too: on one
 whose background is the accent, set their colours for `.layout-section`, as `--ar-title-color`.
 Set them in a theme, at the project's `:root`, on one slide, on the list in its `style`, or on one
@@ -383,22 +390,21 @@ item (the colours and each state's tokens are read on the item).
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-timeline-color` | `--ar-accent` | a timeline's dots, its line up to the last done or current item, the current item's label and the ring around its dot |
-| `--ar-timeline-line` | the text colour at 25 % over transparent | the line from dot to dot (a CSS colour) |
+| `--ar-timeline-color` | `--ar-accent-color` | a timeline's dots, its line up to the last done or current item, the current item's label and the ring around its dot |
+| `--ar-timeline-line-color` | the text colour at 25 % over transparent | the line from dot to dot (a CSS colour) |
 | `--ar-timeline-dot-size` | `.55em` | the dots' size (round: `--ar-radius-pill`, square in `terminal`) |
 | `--ar-timeline-gap` | `.8em` | the space between items: down a vertical timeline, across a horizontal one |
 | `--ar-timeline-done-color` / `-dot-color` / `-opacity` / `-weight` | `currentColor` / `--ar-timeline-color` / `1` / `400` | an item done: its text (its label and the rest), its dot, its opacity, its text's weight (its label stays bold) |
 | `--ar-timeline-current-color` / `-dot-color` / `-opacity` / `-weight` | `currentColor` / `--ar-timeline-color` / `1` / `400` | the current item; unset, its label is in `--ar-timeline-color`, set, in this colour too |
-| `--ar-timeline-upcoming-color` / `-dot-color` / `-opacity` / `-weight` | `--ar-muted` / its colour / `1` / `400` | an item still to come: its text, its hollow dot's ring |
-| `--ar-process-color` | `--ar-accent` | a process's arrows, the pointer under the current step, that step's title |
-| `--ar-process-number-color` | `--ar-accent-fg` | the numbers in the arrows |
-| `--ar-process-size` | `1.6em` | the arrows' height (their numbers are 0.42x, their points 0.4x deep) |
+| `--ar-timeline-upcoming-color` / `-dot-color` / `-opacity` / `-weight` | `--ar-muted-color` / its colour / `1` / `400` | an item still to come: its text, its hollow dot's ring |
+| `--ar-process-color` | `--ar-accent-color` | a process's chevrons, the pointer under the current step, that step's title |
+| `--ar-process-number-color` | `--ar-accent-foreground` | the numbers in the chevrons |
+| `--ar-process-chevron-size` | `1.6em` | the chevrons' height (their numbers are 0.42x, their points 0.4x deep) |
 | `--ar-process-gap` | `1em` | the space between the steps' columns |
-| `--ar-process-chevron-gap` | `.3em` | the gap between two arrows, along their edge: a length (`em`: of the list's text); one that is no length is `0` |
-| `--ar-process-chevron-shade` | `linear-gradient(to right, rgb(0 0 0 / .08), rgb(255 255 255 / .08))` | a CSS image laid over each arrow's fill, darker at its start and lighter at its point; `none`: flat arrows |
-| `--ar-process-done-color` / `-chevron-color` / `-number-color` / `-opacity` / `-weight` | `currentColor` / `--ar-process-color` / `--ar-process-number-color` / `1` / `400` | a step done: its text (its title and the rest), its arrow's fill, its number, its opacity, its text's weight (its title stays bold) |
-| `--ar-process-current-color` / `-chevron-color` / `-number-color` / `-opacity` / `-weight` | `currentColor` / `--ar-process-color` / `--ar-process-number-color` / `1` / `400` | the current step (its arrow's colour is its pointer's too); unset, its title is in `--ar-process-color`, set, in this colour too |
-| `--ar-process-upcoming-color` / `-chevron-color` / `-number-color` / `-opacity` / `-weight` | `--ar-muted` / its colour at 18 % / its colour / `1` / `400` | a step still to come: its text, its faint arrow, its number |
+| `--ar-process-chevron-shade` | `linear-gradient(to right, rgb(0 0 0 / .08), rgb(255 255 255 / .08))` | a CSS image laid over each chevron's fill, darker at its start and lighter at its point; `none`: flat chevrons |
+| `--ar-process-done-color` / `-chevron-color` / `-number-color` / `-opacity` / `-weight` | `currentColor` / `--ar-process-color` / `--ar-process-number-color` / `1` / `400` | a step done: its text (its title and the rest), its chevron's fill, its number, its opacity, its text's weight (its title stays bold) |
+| `--ar-process-current-color` / `-chevron-color` / `-number-color` / `-opacity` / `-weight` | `currentColor` / `--ar-process-color` / `--ar-process-number-color` / `1` / `400` | the current step (its chevron's colour is its pointer's too); unset, its title is in `--ar-process-color`, set, in this colour too |
+| `--ar-process-upcoming-color` / `-chevron-color` / `-number-color` / `-opacity` / `-weight` | `--ar-muted-color` / its colour at 18 % / its colour / `1` / `400` | a step still to come: its text, its faint chevron, its number |
 
 An item with no state (a list with no `current`, no `v-step` and no `state`) is drawn in
 `--ar-timeline-color` and `--ar-process-color`, its text in the text colour.
@@ -406,14 +412,10 @@ An item with no state (a list with no `current`, no `v-step` and no `state`) is 
 ```css
 [data-theme="venue"] {
   --ar-timeline-dot-size: .7em;
-  --ar-process-chevron-shade: none;    /* flat arrows */
-  --ar-process-chevron-gap: .2em;
+  --ar-process-chevron-shade: none;    /* flat chevrons */
   --ar-process-done-opacity: .6;       /* the steps done, dimmed */
 }
 ```
-
-Earlier versions took a number for `--ar-process-chevron-gap` (`.3`, in `em`): write it as a length
-now (`.3em`).
 
 ## Pros and cons
 
@@ -433,8 +435,8 @@ slide, or on the list.
 
 ```css
 [data-theme="venue"] {
-  --ar-pros-color: var(--ar-accent);
-  --ar-cons-color: var(--ar-muted);
+  --ar-pros-color: var(--ar-accent-color);
+  --ar-cons-color: var(--ar-muted-color);
 }
 ```
 
@@ -451,16 +453,16 @@ state, whatever these say.
 |---|---|---|
 | `--ar-agenda-size` | 0.65x `--ar-title` | the rows' size: a length (px, `em`: the slide's text, or from the title's tokens), which `Slide(fit)` and the scales shrink with the rest of the body; read from the slide (a theme, `:root`, the `Slide`), not from the `Agenda` itself |
 | `--ar-agenda-gap` | `.35em` | the space between rows |
-| `--ar-agenda-number-color` | `--ar-accent` | the numbers' colour |
-| `--ar-agenda-done-color` / `-number-color` / `-opacity` / `-weight` | `--ar-muted` at 80 % / its colour / `1` / `400` | a part already given (`ar-agenda-done`): dimmed by its colour, at least 3:1 on every built-in theme |
-| `--ar-agenda-current-color` / `-number-color` / `-opacity` / `-weight` | `--ar-accent` / `--ar-agenda-number-color` / `1` / `700` | the part the talk is in (`ar-agenda-current`) |
+| `--ar-agenda-number-color` | `--ar-accent-color` | the numbers' colour |
+| `--ar-agenda-done-color` / `-number-color` / `-opacity` / `-weight` | `--ar-muted-color` at 80 % / its colour / `1` / `400` | a part already given (`ar-agenda-done`): dimmed by its colour, at least 3:1 on every built-in theme |
+| `--ar-agenda-current-color` / `-number-color` / `-opacity` / `-weight` | `--ar-accent-color` / `--ar-agenda-number-color` / `1` / `700` | the part the talk is in (`ar-agenda-current`) |
 | `--ar-agenda-upcoming-color` / `-number-color` / `-opacity` / `-weight` | `currentColor` / `--ar-agenda-number-color` / `1` / `400` | the parts still to come (`ar-agenda-upcoming`): those after the current one, every one before the first section |
 
 ```css
 [data-theme="venue"] {
   /* an agenda that shows no state: the three states alike */
   --ar-agenda-done-color: currentColor;
-  --ar-agenda-done-number-color: var(--ar-accent);
+  --ar-agenda-done-number-color: var(--ar-accent-color);
   --ar-agenda-current-color: currentColor;
   --ar-agenda-current-weight: 400;
 }
@@ -482,23 +484,24 @@ with it; a card's edge, corners and shadow are lengths (px, as a table's rules),
 fills and edges are tints of the text colour (`currentColor`) or of a tone ([Palette](#palette)),
 translucent, so they read on any background, a section's or a picture's too. They are drawn the
 same on every slide, a `section` included: an accent card or badge on a section whose background
-is the accent is the deck's call (another tone, or a `layout-bg` of the slide's own). A card's shadow is
+is the accent is the deck's call (another tone, or a `layout-bg-color` of the slide's own). A card's shadow is
 `--ar-card-elevation`, else `--ar-elevation` ([Elevation and rules](#elevation-and-rules)).
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-card-pad` | `.9em` | a card's padding, one length: at its top and bottom; its sides .1em more (one length, so that what is inside the card takes the corners left inside it) |
+| `--ar-card-pad-y` | `.9em` | a card's padding at its top and bottom |
+| `--ar-card-pad-x` | `1em` | and at its sides; what is inside the card takes the corners left inside it, its corners less the smaller of the two |
 | `--ar-card-radius` | `--ar-radius-lg`, the large step | its corners (inside another card, never more than the corners left inside it) |
-| `--ar-card-bg` | the text colour at 6 % over transparent | a soft card's fill, with no tone (the default look) |
 | `--ar-card-border` | `2px solid` the text colour at 22 % | an outlined card's edge, with no tone, a CSS `border`; every card keeps its room, unseen on a soft one with no tone, so that the content of every card sits alike |
-| `--ar-card-accent` | `--ar-accent` | the accent of a card with no tone: the `Icon` first in it, its rule (a toned card's are its tone's) |
-| `--ar-card-tint` | its tone's tint (`--ar-<tone>-tint`) | a toned soft card's fill, a colour, for every tone (an outlined one has none) |
+| `--ar-card-accent-color` | `--ar-accent-color` | the accent of a card with no tone: the `Icon` first in it, its rule (a toned card's are its tone's) |
+| `--ar-card-tint` | its tone's tint (`--ar-<tone>-tint`); with no tone, the text colour at 6 % | a soft card's fill, a colour, for every tone and for none (an outlined one has none) |
 | `--ar-card-tone-border` | `2px solid` its tone's colour | a toned card's edge, a CSS `border`, for every tone |
 | `--ar-badge-size` | `--ar-label-size` (`.72em`) | a badge's text, of the text around it (of a heading's in a heading) |
 | `--ar-badge-weight` | `--ar-label-weight` (`700`) | its weight ([Labels](#labels)) |
 | `--ar-badge-case` | `none`: its words as written | its `text-transform` (`uppercase`: in capitals, as `.upper` does for one badge) |
 | `--ar-badge-tracking` | `.02em` | its `letter-spacing` |
-| `--ar-badge-pad` | `.4em .7em` | its padding, around a line as tall as its capitals, its words in the middle of it (from the top of their short letters, the x-height, to their baseline; in capitals, from the top of their capitals): the same above and below keeps them in the middle, whatever the font, and every badge of one height |
+| `--ar-badge-pad-y` | `.4em` | its padding above and below a line as tall as its capitals, its words in the middle of it (from the top of their short letters, the x-height, to their baseline; in capitals, from the top of their capitals): the same above and below keeps them in the middle, whatever the font, and every badge of one height |
+| `--ar-badge-pad-x` | `.7em` | and at its sides |
 | `--ar-badge-radius` | `--ar-radius-pill`, round | its corners (`terminal`: square, its pill step `0px`) |
 | `--ar-badge-tint` | its tone's tint (`--ar-<tone>-tint`) | a soft badge's fill (the default style), a colour, for every tone |
 | `--ar-badge-pin-x` | `.5` | a pinned badge (`Badge(pin)`, anywhere in a surface) across its surface's edge, a fraction: `0` at the start of the surface's content, `.5` in the middle, `1` at its end |
@@ -507,7 +510,7 @@ is the accent is the deck's call (another tone, or a `layout-bg` of the slide's 
 | `--ar-badge-pin-shadow` | a hairline shadow and a soft one under it | its lift above its surface, a CSS `box-shadow` (`none`: flat; its own: `--ar-elevation` leaves it) |
 
 A badge's tones are the palette's six ([Palette](#palette)): its words in the tone, on the tone's
-tint; a solid one on the tone, its words in the tone's on-colour (`--ar-<tone>-on-color`): black
+tint; a solid one on the tone, its words in the tone's foreground (`--ar-<tone>-foreground`): black
 or white, whichever reads better on its fill, worked out from the fill itself, on a section as on
 any slide.
 
@@ -526,7 +529,7 @@ no room in its surface, wherever it is.
 
 ```pug
 //- one card a little tighter
-Card(style="--ar-card-pad: .6em")
+Card(style="--ar-card-pad-y: .6em")
 ```
 
 ## Stat
@@ -549,20 +552,20 @@ is ignored, and the delta keeps the label's size). It is drawn the same on every
 | `--ar-stat-icon-up` | a triangle up (an SVG `data:` URI) | the mark before a delta that went up: any CSS image, its shape (its alpha) drawn in the delta's colour, as large as fits a box as tall as the delta's capitals and a little wider, in its middle (an image, not `none`: a mask of none hides nothing, and the whole box is drawn; `trend="none"` on a Stat drops its mark) |
 | `--ar-stat-icon-down` | a triangle down | the mark before a delta that went down |
 | `--ar-stat-icon-flat` | a bar | the mark before a flat delta |
-| `--ar-stat-good` | `--ar-success-color` | a change for the better: dark on a light slide, light on a dark one |
-| `--ar-stat-bad` | `--ar-danger-color` | a change for the worse, mixed the same way |
-| `--ar-stat-neutral` | `--ar-neutral-color` (`--ar-muted`) | a change that is neither: flat, no trend, `good="none"` |
-| `--ar-stat-card-pad` | `.75em` | [`StatCard`](components.md#statcard)'s padding, its card's `--ar-card-pad`: at its top and bottom, its sides .1em more; narrower than a card's, so that a figure in a third of the row fits. Its fill, edge, corners and lift are the card's ([Cards and badges](#cards-and-badges)) |
+| `--ar-stat-good-color` | `--ar-success-color` | a change for the better: dark on a light slide, light on a dark one |
+| `--ar-stat-bad-color` | `--ar-danger-color` | a change for the worse, mixed the same way |
+| `--ar-stat-neutral-color` | `--ar-neutral-color` (`--ar-muted-color`) | a change that is neither: flat, no trend, `good="none"` |
+| `--ar-stat-card-pad-y` / `--ar-stat-card-pad-x` | `.75em` / `.85em` | [`StatCard`](components.md#statcard)'s padding, its card's `--ar-card-pad-y` and `-x`; narrower than a card's, so that a figure in a third of the row fits. Its fill, edge, corners and lift are the card's ([Cards and badges](#cards-and-badges)) |
 
-`--ar-stat-delta-place` is read with a container style query, as `--ar-rule-side` is: on the
+`--ar-stat-delta-place` is read with a container style query: on the
 Stat's own parts, from the Stat, so it may be set on the Stat itself, or anywhere around it.
 
 ```css
 [data-theme="venue"] {
-  --ar-stat-value-color: var(--ar-accent);   /* the figures in the accent */
-  --ar-stat-label-color: var(--ar-muted);
-  --ar-stat-good: #0b7a4b;                   /* a brand's own green and red */
-  --ar-stat-bad: #b42318;
+  --ar-stat-value-color: var(--ar-accent-color);   /* the figures in the accent */
+  --ar-stat-label-color: var(--ar-muted-color);
+  --ar-stat-good-color: #0b7a4b;                   /* a brand's own green and red */
+  --ar-stat-bad-color: #b42318;
   --ar-stat-delta-place: top-end;            /* every delta above its figure */
   --ar-stat-icon-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5 12l7-7 7 7'/%3E%3C/svg%3E");
                                              /* an arrow up for a rise (its stroke the shape) */
@@ -582,22 +585,21 @@ Slide(style="--ar-stat-delta-size: 1.2; --ar-stat-delta-place: bottom-end")
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-compare-columns` | one equal column per option | the options' widths, left to right, as CSS grid columns (`2fr 1fr`) |
 | `--ar-compare-gap` | 1.5 times `--ar-gap-lg`, room for the marker on the line | the space between them, a length (not a percentage: the marker and the line, placed from an option, would read it as a share of the option's width) |
 | `--ar-compare-divider` | `.05em solid` the text colour at 22 % | the line between two options, a CSS border (`Compare(:divider="false")` for none) |
 | `--ar-compare-align` | `center` | an option's content across: `center` (a list a block in the middle, its items at their start; a table or a card in its own alignment) or `start` |
-| `--ar-compare-marker-bg-color` | `--ar-accent` | the marker's disc |
-| `--ar-compare-marker-fg-color` | `--ar-accent-fg` | its sign, on the disc |
-| `--ar-compare-marker-ring-color` | `--ar-bg` | the ring that parts the marker from the line; over a `Background` picture, a colour of it, or `transparent` |
+| `--ar-compare-marker-bg-color` | `--ar-accent-color` | the marker's disc |
+| `--ar-compare-marker-fg-color` | `--ar-accent-foreground` | its sign, on the disc |
+| `--ar-compare-marker-ring-color` | `--ar-bg-color` | the ring that parts the marker from the line; over a `Background` picture, a colour of it, or `transparent` |
 
 The marker's sign is `--ar-compare-marker-fg-color` on `--ar-compare-marker-bg-color`: a theme
-whose `--ar-accent-fg` is faint on its accent sets the first.
+whose `--ar-accent-foreground` is faint on its accent sets the first.
 
 ## Callout
 
 [`Callout`](components.md#callout)'s look, in any slide. Set them in a theme, at the project's
-`:root`, on one slide or on one Callout, in its `style` (`Callout(style="--ar-callout-pad: .4em")`).
-A type's colour is its icon, its title and a rule on it (`--ar-callout-rule-color` or
+`:root`, on one slide or on one Callout, in its `style` (`Callout(style="--ar-callout-pad-y: .4em")`).
+A type's colour is its icon, its title and a rule on it (a tone class on the rule, or
 `--ar-rule-color`, where set, win there); its text keeps the text colour. Its fill
 is its tone's tint, or, where its colour is set (`--ar-callout-<type>-color`), that colour at
 12 %: a tip given a brand's purple is on a purple tint (`--ar-callout-tint`, set, wins over
@@ -614,10 +616,11 @@ where they should read on a section's background.
 |---|---|---|
 | `--ar-callout-note-color` | `--ar-info-color` | a note's colour |
 | `--ar-callout-tip-color` | `--ar-success-color` | a tip's: dark on a light slide, light on a dark one |
-| `--ar-callout-important-color` | `--ar-accent` | an important one's |
+| `--ar-callout-important-color` | `--ar-accent-color` | an important one's |
 | `--ar-callout-warning-color` | `--ar-warning-color` | a warning's |
 | `--ar-callout-caution-color` | `--ar-danger-color` | a caution's |
-| `--ar-callout-pad` | `.55em` | its padding, one length: at its top and bottom; its sides .25em more |
+| `--ar-callout-pad-y` | `.55em` | its padding at its top and bottom |
+| `--ar-callout-pad-x` | `.8em` | and at its sides |
 | `--ar-callout-radius` | `--ar-radius-md`, the middle step | its corners (inside a card, never more than the corners left inside it) |
 | `--ar-callout-tint` | its type's tone's tint (`--ar-<tone>-tint`); where its type's colour is set, that colour at 12 % | its fill, a colour, for every type |
 | `--ar-callout-icon-align` | `center` | its icon beside its content: `center`, in the middle of its height; `start`, on its first line |
@@ -628,7 +631,7 @@ too (its icon needs 3:1).
 
 ```css
 [data-theme="venue"] {
-  --ar-callout-important-color: var(--ar-fg); /* the important one in the text colour */
+  --ar-callout-important-color: var(--ar-fg-color); /* the important one in the text colour */
   --ar-callout-tip-color: #0b6e4f;            /* a brand's own green, on a tint of it */
   --ar-callout-icon-align: start;             /* the icon on the first line */
 }
@@ -644,13 +647,13 @@ title's token, so `Slide(fit)` and the scales shrink them as they shrink the tit
 | Token | Default | Meaning |
 |---|---|---|
 | `--ar-quote-size` | 0.8x `--ar-title` | the quote's size |
-| `--ar-quote-mark-color` | `--ar-accent` | its decorative mark (the mark itself is the `mark` prop) |
-| `--ar-quote-author-color` | `--ar-muted` | its author, under it |
+| `--ar-quote-mark-color` | `--ar-accent-color` | its decorative mark (the mark itself is the `mark` prop) |
+| `--ar-quote-author-color` | `--ar-muted-color` | its author, under it |
 | `--ar-statement-size` | 1.5x `--ar-title` | the statement's figure or phrase |
-| `--ar-statement-value-color` | `--ar-accent` | its colour |
-| `--ar-statement-text-color` | `--ar-muted` | what explains it, under it (at the text's size) |
+| `--ar-statement-value-color` | `--ar-accent-color` | its colour |
+| `--ar-statement-text-color` | `--ar-muted-color` | what explains it, under it (at the text's size) |
 | `--ar-caption-size` | `--ar-text-small` | a Caption's text, under its picture |
-| `--ar-caption-color` | `--ar-muted` | its colour |
+| `--ar-caption-color` | `--ar-muted-color` | its colour |
 | `--ar-caption-align` | `center` | its alignment: `center`, `start` or `end` |
 
 ## Interface
@@ -673,40 +676,40 @@ Controls (frosted glass) and the notice above them (the presenter window was blo
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-controls-bg` | `rgba(28, 28, 34, .84)` | the bar's tint |
-| `--ar-controls-panel-bg` | `rgba(28, 28, 34, .92)` | the jump menu's and theme picker's tint |
+| `--ar-controls-bg-color` | `rgba(28, 28, 34, .84)` | the bar's tint |
+| `--ar-controls-panel-bg-color` | `rgba(28, 28, 34, .92)` | the jump menu's and theme picker's tint |
 | `--ar-controls-sheen` | a white top-down gradient, `.16` → `.02` | the glass's sheen, over the tint |
 | `--ar-controls-blur` | `blur(28px) saturate(180%) brightness(1.05)` | the backdrop filter |
 | `--ar-controls-shadow` | a drop shadow and a specular edge | the bar's and panels' `box-shadow` |
-| `--ar-controls-border` | `rgba(255, 255, 255, .16)` | the bar's and panels' border |
-| `--ar-controls-fg` | `rgba(255, 255, 255, .94)` | text and icons |
-| `--ar-controls-dim` | `rgba(255, 255, 255, .5)` | secondary text, step dots |
-| `--ar-controls-line` | `rgba(255, 255, 255, .14)` | dividers, the search field's border, swatch edges |
-| `--ar-controls-hover` / `--ar-controls-hover-shadow` | `rgba(255, 255, 255, .1)` / `inset 0 1px 0 rgba(255, 255, 255, .1)` | a button or item under the pointer |
-| `--ar-controls-active` | `rgba(255, 255, 255, .16)` | the button of the open panel |
-| `--ar-controls-field-bg` / `--ar-controls-field-shadow` | `rgba(255, 255, 255, .08)` / `inset 0 1px 2px rgba(0, 0, 0, .25)` | the search field |
-| `--ar-controls-scrollbar` | `rgba(255, 255, 255, .2)` | the jump menu's scrollbar |
-| `--ar-controls-accent` | `--ar-accent` (docked in the presenter view: `--ar-controls-fg`) | the current step dot, the current slide's number, the focused field |
+| `--ar-controls-border-color` | `rgba(255, 255, 255, .16)` | the bar's and panels' border |
+| `--ar-controls-fg-color` | `rgba(255, 255, 255, .94)` | text and icons |
+| `--ar-controls-dim-color` | `rgba(255, 255, 255, .5)` | secondary text, step dots |
+| `--ar-controls-line-color` | `rgba(255, 255, 255, .14)` | dividers, the search field's border, swatch edges |
+| `--ar-controls-hover-color` / `--ar-controls-hover-shadow` | `rgba(255, 255, 255, .1)` / `inset 0 1px 0 rgba(255, 255, 255, .1)` | a button or item under the pointer |
+| `--ar-controls-active-color` | `rgba(255, 255, 255, .16)` | the button of the open panel |
+| `--ar-controls-field-bg-color` / `--ar-controls-field-shadow` | `rgba(255, 255, 255, .08)` / `inset 0 1px 2px rgba(0, 0, 0, .25)` | the search field |
+| `--ar-controls-scrollbar-color` | `rgba(255, 255, 255, .2)` | the jump menu's scrollbar |
+| `--ar-controls-accent-color` | `--ar-accent-color` (docked in the presenter view: `--ar-controls-fg-color`) | the current step dot, the current slide's number, the focused field |
 | `--ar-controls-radius` | `8px` | items; buttons and the field 1.125x, the bar and panels 2x, the notice 1.5x, swatches .625x |
-| `--ar-toast-bg` / `--ar-toast-shadow` / `--ar-toast-link` | `#1c1c22` / `0 12px 32px rgba(0, 0, 0, .35)` / `#8ab4ff` | the notice (its text and border are the controls') |
+| `--ar-toast-bg-color` / `--ar-toast-shadow` / `--ar-toast-link-color` | `#1c1c22` / `0 12px 32px rgba(0, 0, 0, .35)` / `#8ab4ff` | the notice (its text and border are the controls') |
 
 Presenter view (its own dark look, whatever the deck theme):
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-presenter-bg` | `#14161b` | the page |
-| `--ar-presenter-bar` | `#101216` | the top bar |
-| `--ar-presenter-panel` | `#1c1f26` | the next step's and the notes' panels, buttons, the length editor |
-| `--ar-presenter-hover` | `#272b34` | a button under the pointer |
-| `--ar-presenter-frame` | `#0d0f13` | where the next step would be, after the last one |
-| `--ar-presenter-line` | `#2b2f39` | borders |
-| `--ar-presenter-edge` | `rgba(255, 255, 255, .16)` | the slides' own edge |
-| `--ar-presenter-fg` / `-dim` / `-strong` | `#eceef2` / `#949bab` / `#fff` | text, secondary text, bold text in the notes |
-| `--ar-presenter-accent` | `#5b9dff` | the notes of the step just reached, a changed length, focus rings |
-| `--ar-presenter-low` / `-over` | `#f5b13d` / `#ff5a4f` | the countdown's last minutes / past the end (and an invalid length) |
-| `--ar-presenter-code-bg` | `#2a2e38` | inline code in the notes |
-| `--ar-presenter-scrollbar` | `#3a3f4b` | the notes' scrollbar |
-| `--ar-presenter-shadow` | `0 16px 40px color-mix(in srgb, var(--ar-presenter-bg) 85%, transparent)` | the length editor's shadow (it follows `--ar-presenter-bg` set at `:root`) |
+| `--ar-presenter-bg-color` | `#14161b` | the page |
+| `--ar-presenter-bar-color` | `#101216` | the top bar |
+| `--ar-presenter-panel-color` | `#1c1f26` | the next step's and the notes' panels, buttons, the length editor |
+| `--ar-presenter-hover-color` | `#272b34` | a button under the pointer |
+| `--ar-presenter-frame-color` | `#0d0f13` | where the next step would be, after the last one |
+| `--ar-presenter-line-color` | `#2b2f39` | borders |
+| `--ar-presenter-edge-color` | `rgba(255, 255, 255, .16)` | the slides' own edge |
+| `--ar-presenter-fg-color` / `-dim-color` / `-strong-color` | `#eceef2` / `#949bab` / `#fff` | text, secondary text, bold text in the notes |
+| `--ar-presenter-accent-color` | `#5b9dff` | the notes of the step just reached, a changed length, focus rings |
+| `--ar-presenter-low-color` / `-over-color` | `#f5b13d` / `#ff5a4f` | the countdown's last minutes / past the end (and an invalid length) |
+| `--ar-presenter-code-bg-color` | `#2a2e38` | inline code in the notes |
+| `--ar-presenter-scrollbar-color` | `#3a3f4b` | the notes' scrollbar |
+| `--ar-presenter-shadow` | `0 16px 40px color-mix(in srgb, var(--ar-presenter-bg-color) 85%, transparent)` | the length editor's shadow (it follows `--ar-presenter-bg-color` set at `:root`) |
 | `--ar-presenter-radius` | `10px` | buttons, the slides' corners; panels 1.4x, the length editor 1.2x, its fields .8x, inline code .5x |
 | `--ar-presenter-notes-size` | `clamp(18px, .85vw + 9px, 28px)` | the notes' text size |
 
@@ -715,14 +718,14 @@ List of decks (`/`, its own dark look, whatever the decks' themes; its text size
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-selector-bg` | `#14161b` | the page |
-| `--ar-selector-panel` / `-raised` | `#1c1f26` / `#222631` | a card (and the notice of a missing deck) / a card under the pointer |
-| `--ar-selector-frame` | `#0d0f13` | a cover's frame: around a cover of another shape, and until it is drawn |
-| `--ar-selector-line` / `-line-hover` | `#2b2f39` / `#3c4252` | borders / a card's border under the pointer |
-| `--ar-selector-edge` | `rgba(255, 255, 255, .08)` | a cover frame's own edge |
-| `--ar-selector-sheen` / `-still` | `rgba(255, 255, 255, .11)` / `rgba(255, 255, 255, .05)` | going by in a frame until its cover is drawn / its still tint (reduced motion) |
-| `--ar-selector-fg` / `-dim` | `#eceef2` / `#949bab` | text / the count, a cover's heading, a path, the arrow |
-| `--ar-selector-accent` | `#5b9dff` | the heading's bar, the notice's edge, focus rings, the arrow under the pointer |
+| `--ar-selector-bg-color` | `#14161b` | the page |
+| `--ar-selector-panel-color` / `-raised-color` | `#1c1f26` / `#222631` | a card (and the notice of a missing deck) / a card under the pointer |
+| `--ar-selector-frame-color` | `#0d0f13` | a cover's frame: around a cover of another shape, and until it is drawn |
+| `--ar-selector-line-color` / `-line-hover-color` | `#2b2f39` / `#3c4252` | borders / a card's border under the pointer |
+| `--ar-selector-edge-color` | `rgba(255, 255, 255, .08)` | a cover frame's own edge |
+| `--ar-selector-sheen-color` / `-still-color` | `rgba(255, 255, 255, .11)` / `rgba(255, 255, 255, .05)` | going by in a frame until its cover is drawn / its still tint (reduced motion) |
+| `--ar-selector-fg-color` / `-dim-color` | `#eceef2` / `#949bab` | text / the count, a cover's heading, a path, the arrow |
+| `--ar-selector-accent-color` | `#5b9dff` | the heading's bar, the notice's edge, focus rings, the arrow under the pointer |
 | `--ar-selector-shadow` | `0 18px 40px rgba(0, 0, 0, .38), 0 2px 8px rgba(0, 0, 0, .24)` | a card under the pointer |
 | `--ar-selector-radius` | `14px` | a card; a cover's frame .5x, the notice 5/7 |
 
@@ -730,10 +733,10 @@ Export (`?export`; canvas px for the notes pages):
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-export-bg` | `#2a2a2e` | behind the pages, on screen |
-| `--ar-notes-page-bg` / `-fg` | `#fff` / `#1c1c22` | a notes page (`&notes`) |
-| `--ar-notes-page-muted` / `-line` | `#5c5c66` / `#d4d4da` | its head (the slide's number and title) and the rule under it |
-| `--ar-notes-page-step` | `#8a5a00` | "From step n" over a step's notes |
+| `--ar-export-bg-color` | `#2a2a2e` | behind the pages, on screen |
+| `--ar-notes-page-bg-color` / `-fg-color` | `#fff` / `#1c1c22` | a notes page (`&notes`) |
+| `--ar-notes-page-muted-color` / `-line-color` | `#5c5c66` / `#d4d4da` | its head (the slide's number and title) and the rule under it |
+| `--ar-notes-page-step-color` | `#8a5a00` | "From step n" over a step's notes |
 | `--ar-notes-page-text` / `-head-size` / `-step-size` | `34px` / `28px` / `24px` | its text sizes |
 
 Set by the engine, read-only: `--ar-scale` (the stage's current scale factor; `1` in export).

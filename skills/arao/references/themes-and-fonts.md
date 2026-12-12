@@ -22,31 +22,31 @@ A theme is a `[data-theme="<name>"] { --ar-…: …; }` block in a CSS file of `
 ```css
 /* src/themes/midnight.css: a dark venue, an orange accent and a dark code window */
 [data-theme="midnight"] {
-  --ar-bg: #11151b;
-  --ar-fg: #e9e6df;
-  --ar-muted: #8e99a6;
-  --ar-accent: #ff6a3d;
-  --ar-accent-fg: #11151b;
-  --ar-letterbox: #0a0d11;
+  --ar-bg-color: #11151b;
+  --ar-fg-color: #e9e6df;
+  --ar-muted-color: #8e99a6;
+  --ar-accent-color: #ff6a3d;
+  --ar-accent-foreground: #11151b;
+  --ar-letterbox-color: #0a0d11;
   --ar-font-sans: "Inter", system-ui, sans-serif;
   --ar-title-align: center;
   /* the code window: its defaults are light */
   --ar-code-theme: github-dark-default;
-  --ar-code-bg: #0d1117;
-  --ar-code-bar: #1b2129;
-  --ar-code-fg: #e6edf3;
-  --ar-code-muted: #6e7681;
-  --ar-code-title: #c9d1d9;
-  --ar-code-hl: #58a6ff;
+  --ar-code-bg-color: #0d1117;
+  --ar-code-bar-color: #1b2129;
+  --ar-code-fg-color: #e6edf3;
+  --ar-code-muted-color: #6e7681;
+  --ar-code-title-color: #c9d1d9;
+  --ar-code-hl-color: #58a6ff;
 }
 ```
 
 - **A dark theme sets the code tokens too**: the code window's defaults are light
-  (`--ar-code-theme: github-light`, a white `--ar-code-bg`), so a dark page with them shows a
+  (`--ar-code-theme: github-light`, a white `--ar-code-bg-color`), so a dark page with them shows a
   white window. `--ar-code-theme` is a Shiki theme name (`github-dark-default`,
   `material-theme-darker`…). Tables follow the theme's colours (their bands are the text colour
   at 5 %, the header's rule the header's colour, a highlight the accent, the marks the palette's
-  success, danger and warning), so they need nothing; a header background is `--ar-table-head-bg`, the bands `--ar-table-stripe`, a line
+  success, danger and warning), so they need nothing; a header background is `--ar-table-head-bg-color`, the bands `--ar-table-stripe-tint`, a line
   between rows `--ar-table-border`, a header without capitals `--ar-table-head-case: none` with
   `--ar-table-head-tracking: 0` (or every label: `--ar-label-case`, `--ar-label-tracking`). Corners: set `--ar-radius` alone; every component reads a step
   made of it (`--ar-radius-sm`, `-md`, `-lg`, `--ar-radius-pill`).
@@ -57,26 +57,24 @@ A theme is a `[data-theme="<name>"] { --ar-…: …; }` block in a CSS file of `
   ships it, and it sets nothing over the defaults). A theme, `meridian` included, changes some
   of them; a project theme starts from the defaults, not from `meridian`.
 - A deck that lists no theme wears `meridian` (always there too). For the defaults' look (a warm
-  light page, Gelasio, a blue accent), list `base`: `Deck(:themes="['base']")`. No built-in
-  theme is named `default` (that look's name in araojs 0.5 and older): unless a project theme
-  takes the name, `'default'` in a list, or `?theme=default`, warns and is no theme.
+  light page, Gelasio, a blue accent), list `base`: `Deck(:themes="['base']")`.
 - Title colour, size, alignment and gap, list spacing, table look, footer position: tokens
   (`--ar-title-*`, `--ar-list-gap`, `--ar-table-*`, `--ar-footer-*`), set in the theme. A slide's
   `align` wins over `--ar-title-align` on that slide.
 - Where the body sits on every slide: `--ar-body-align` (`start`, the default: right under the
   title; `center`; `end`). A slide's `align` wins over it.
 - A `Background`'s tint: `--ar-background-tint-color` (what a bare `Background(tint)` draws; the
-  slide background, `--ar-bg`, by default), `--ar-background-tint-opacity` (`.5`),
+  slide background, `--ar-bg-color`, by default), `--ar-background-tint-opacity` (`.5`),
   `--ar-background-tint-reach` (`85%`) and `--ar-background-tint-soft` (`.6`). Its props win
   over them on that one `Background`.
 - Each layout has tokens of its own, `--ar-layout-<name>-<thing>`, each described by
   `npx arao layouts` (its parameters): `--ar-layout-cover-title-size`,
-  `--ar-layout-section-bg`, `--ar-layout-image-right-columns`,
+  `--ar-layout-section-bg-color`, `--ar-layout-image-right-columns`,
   `--ar-layout-image-right-footer-bg` (a backdrop that keeps the footer legible over photos)…
   Set them in the theme like any token; on one slide they are attributes too, prefixed `layout-`
-  (`Slide(kind="section" layout-bg="#0b3d2e")`).
+  (`Slide(kind="section" layout-bg-color="#0b3d2e")`).
 - A token whose default is another token follows it (`--ar-footer-color` defaults to
-  `--ar-muted`): change the base one unless you mean to split them.
+  `--ar-muted-color`): change the base one unless you mean to split them.
 - The library ships six themes: `meridian` (what a deck that lists none wears), `base`,
   `aurora`, `carbon`, `folio`, `terminal` (`docs/guide/built-in-themes.md`: their look, fonts
   and contrast). The plugin loads them all unless `arao({ builtinThemes: false })` (or a list of
@@ -92,17 +90,17 @@ From the project's own CSS, which must load after araojs's (a file imported in `
 `araojs`, or a deck's `<style>`):
 
 ```css
-:root, [data-theme] { --ar-accent: #e8590c; }                /* every theme */
-[data-theme="aurora"] { --ar-accent-fg: #fff; }               /* one theme */
+:root, [data-theme] { --ar-accent-color: #e8590c; }                /* every theme */
+[data-theme="aurora"] { --ar-accent-foreground: #fff; }               /* one theme */
 [data-theme] .layout-section { --ar-slide-bg-image: none; }   /* what a theme sets inside a layout */
 ```
 
 - A plain `:root` reaches only `base` (and the tokens a theme leaves alone): a theme declares
   its tokens on the deck's element, which beats what that element inherits from `:root`. So a
   deck that lists no theme (it wears `meridian`) keeps meridian's accent under a plain
-  `:root { --ar-accent: … }`: write `:root, [data-theme]`, or list `base`.
+  `:root { --ar-accent-color: … }`: write `:root, [data-theme]`, or list `base`.
 - The theme picker's swatches follow: each shows what its theme wears. Don't exclude them.
-- Layout tokens default to the design-system ones: change `--ar-accent`, not each layout's.
+- Layout tokens default to the design-system ones: change `--ar-accent-color`, not each layout's.
 
 ## Choosing themes per deck
 
@@ -171,8 +169,8 @@ Options and limits: `docs/guide/themes.md#fonts`, `docs/reference/vite-plugin.md
 When a deck needs a local class, use tokens so every theme still works:
 
 ```css
-.hot { color: var(--ar-accent); }
-.panel { background: color-mix(in srgb, var(--ar-fg) 8%, var(--ar-bg)); }
+.hot { color: var(--ar-accent-color); }
+.panel { background: color-mix(in srgb, var(--ar-fg-color) 8%, var(--ar-bg-color)); }
 ```
 
 - No literal colours or font names in decks; no `vw`/`vh`/`%` font sizes or media queries.

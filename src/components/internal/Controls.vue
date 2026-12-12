@@ -278,13 +278,13 @@ useKeyboard({ Escape: close })
   position: absolute; left: 50%; bottom: 48px; z-index: 100;
   display: flex; align-items: center; gap: 4px;
   padding: 8px;
-  background: var(--ar-controls-sheen), var(--ar-controls-bg);
+  background: var(--ar-controls-sheen), var(--ar-controls-bg-color);
   backdrop-filter: var(--ar-controls-blur);
   -webkit-backdrop-filter: var(--ar-controls-blur);
-  border: 1px solid var(--ar-controls-border);
+  border: 1px solid var(--ar-controls-border-color);
   border-radius: calc(var(--ar-controls-radius) * 2);
   box-shadow: var(--ar-controls-shadow);
-  color: var(--ar-controls-fg);
+  color: var(--ar-controls-fg-color);
   font: 500 var(--ar-ui-text)/1 var(--ar-ui-font);
   font-variant-numeric: tabular-nums;
   opacity: 0;
@@ -303,8 +303,8 @@ useKeyboard({ Escape: close })
   border: 0; border-radius: calc(var(--ar-controls-radius) * 1.125); background: transparent; color: inherit;
   cursor: pointer; transition: background var(--ar-ui-duration-fast), opacity var(--ar-ui-duration-fast);
 }
-.ar-btn:hover:not(:disabled) { background: var(--ar-controls-hover); box-shadow: var(--ar-controls-hover-shadow); }
-.ar-btn.active { background: var(--ar-controls-active); }
+.ar-btn:hover:not(:disabled) { background: var(--ar-controls-hover-color); box-shadow: var(--ar-controls-hover-shadow); }
+.ar-btn.active { background: var(--ar-controls-active-color); }
 .ar-btn:disabled { opacity: .28; cursor: default; }
 .ar-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8;
   stroke-linecap: round; stroke-linejoin: round; }
@@ -316,29 +316,29 @@ useKeyboard({ Escape: close })
   padding: 6px 12px; border-radius: var(--ar-controls-radius); font: inherit;
   font-size: calc(var(--ar-ui-text) * 1.0625); transition: background var(--ar-ui-duration-fast);
 }
-.ar-counter:hover { background: var(--ar-controls-hover); }
-.ar-counter.active { background: var(--ar-controls-active); }
-.ar-counter .sep, .ar-counter .tot { color: var(--ar-controls-dim); }
+.ar-counter:hover { background: var(--ar-controls-hover-color); }
+.ar-counter.active { background: var(--ar-controls-active-color); }
+.ar-counter .sep, .ar-counter .tot { color: var(--ar-controls-dim-color); }
 .ar-counter .sep { margin: 0 5px; }
 
 .ar-dots { display: flex; gap: 5px; }
 .ar-dot {
   width: 7px; height: 4px; padding: 0; border: 0; border-radius: 2px;
-  background: var(--ar-controls-dim); opacity: .45; cursor: pointer; transition: all var(--ar-ui-duration);
+  background: var(--ar-controls-dim-color); opacity: .45; cursor: pointer; transition: all var(--ar-ui-duration);
 }
-.ar-dot.on { background: var(--_ar-controls-accent); opacity: 1; width: 16px; }
+.ar-dot.on { background: var(--_ar-controls-accent-color); opacity: 1; width: 16px; }
 
-.ar-divider { width: 1px; height: 26px; background: var(--ar-controls-line); margin: 0 6px; }
+.ar-divider { width: 1px; height: 26px; background: var(--ar-controls-line-color); margin: 0 6px; }
 
 /* popover panels */
 .ar-panel {
   position: absolute; bottom: calc(100% + 12px);
   display: flex; flex-direction: column;
   padding: 8px;
-  background: var(--ar-controls-sheen), var(--ar-controls-panel-bg);
+  background: var(--ar-controls-sheen), var(--ar-controls-panel-bg-color);
   backdrop-filter: var(--ar-controls-blur);
   -webkit-backdrop-filter: var(--ar-controls-blur);
-  border: 1px solid var(--ar-controls-border); border-radius: calc(var(--ar-controls-radius) * 2);
+  border: 1px solid var(--ar-controls-border-color); border-radius: calc(var(--ar-controls-radius) * 2);
   box-shadow: var(--ar-controls-shadow);
 }
 .ar-slides { left: 50%; transform: translateX(-50%); width: min(380px, calc(100vw - 24px)); }
@@ -355,15 +355,15 @@ useKeyboard({ Escape: close })
 
 .ar-search {
   margin: 0 0 8px; padding: 11px 13px;
-  border: 1px solid var(--ar-controls-line); border-radius: calc(var(--ar-controls-radius) * 1.125); outline: none;
-  background: var(--ar-controls-field-bg); color: inherit; font: inherit;
+  border: 1px solid var(--ar-controls-line-color); border-radius: calc(var(--ar-controls-radius) * 1.125); outline: none;
+  background: var(--ar-controls-field-bg-color); color: inherit; font: inherit;
   box-shadow: var(--ar-controls-field-shadow);
 }
-.ar-search:focus { border-color: color-mix(in srgb, var(--_ar-controls-accent) 70%, transparent); }
-.ar-search::placeholder { color: var(--ar-controls-dim); }
+.ar-search:focus { border-color: color-mix(in srgb, var(--_ar-controls-accent-color) 70%, transparent); }
+.ar-search::placeholder { color: var(--ar-controls-dim-color); }
 .ar-list { max-height: min(50vh, 440px); overflow-y: auto; scrollbar-width: thin;
-  scrollbar-color: var(--ar-controls-scrollbar) transparent; }
-.ar-empty { padding: 14px; color: var(--ar-controls-dim); text-align: center; }
+  scrollbar-color: var(--ar-controls-scrollbar-color) transparent; }
+.ar-empty { padding: 14px; color: var(--ar-controls-dim-color); text-align: center; }
 
 .ar-item, .ar-group-label {
   display: flex; gap: 12px; align-items: center; width: 100%;
@@ -371,9 +371,9 @@ useKeyboard({ Escape: close })
   background: transparent; color: inherit; font: inherit; font-size: calc(var(--ar-ui-text) * .9375);
   text-align: left; cursor: pointer;
 }
-.ar-item:hover, .ar-item.sel { background: var(--ar-controls-hover); }
-:is(.ar-item, .ar-group-label) .n { color: var(--ar-controls-dim); min-width: 1.8em; text-align: right; }
-.ar-item.current .n { color: var(--_ar-controls-accent); }
+.ar-item:hover, .ar-item.sel { background: var(--ar-controls-hover-color); }
+:is(.ar-item, .ar-group-label) .n { color: var(--ar-controls-dim-color); min-width: 1.8em; text-align: right; }
+.ar-item.current .n { color: var(--_ar-controls-accent-color); }
 .ar-item.current .t { font-weight: 650; }
 :is(.ar-item, .ar-group-label) .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -381,18 +381,18 @@ useKeyboard({ Escape: close })
    a line that starts under its number; a section shown only as the heading of its slides that
    match is dimmed and no item; a cover or an end says so in a tag after its title */
 .ar-outline, .ar-outline ul { margin: 0; padding: 0; list-style: none; }
-.ar-outline ul { margin: 0 0 4px calc(12px + .9em); padding-left: 6px; border-left: 1px solid var(--ar-controls-line); }
+.ar-outline ul { margin: 0 0 4px calc(12px + .9em); padding-left: 6px; border-left: 1px solid var(--ar-controls-line-color); }
 .ar-outline > .ar-group:not(:first-child) { margin-top: 4px; }
 .ar-group-head .t, .ar-group-label .t { font-weight: 600; }
-.ar-group-label { color: var(--ar-controls-dim); cursor: default; }
+.ar-group-label { color: var(--ar-controls-dim-color); cursor: default; }
 .ar-item-kind {
-  flex: none; padding: 2px 8px; border: 1px solid var(--ar-controls-line); border-radius: var(--ar-controls-radius);
-  color: var(--ar-controls-dim); font-size: .8em; line-height: 1.3;
+  flex: none; padding: 2px 8px; border: 1px solid var(--ar-controls-line-color); border-radius: var(--ar-controls-radius);
+  color: var(--ar-controls-dim-color); font-size: .8em; line-height: 1.3;
 }
 .ar-item .swatch {
   width: 18px; height: 18px; border-radius: calc(var(--ar-controls-radius) * .625); flex: none;
-  background: linear-gradient(135deg, var(--ar-bg) 50%, var(--ar-accent) 50%);
-  border: 1px solid var(--ar-controls-line);
+  background: linear-gradient(135deg, var(--ar-bg-color) 50%, var(--ar-accent-color) 50%);
+  border: 1px solid var(--ar-controls-line-color);
 }
 .ar-item .check { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2;
   stroke-linecap: round; stroke-linejoin: round; }

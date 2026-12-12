@@ -13,7 +13,7 @@ Prints decks to PDF. With `"export": "arao export"` in the project's scripts, `n
 (`npx arao export …` works too). A walkthrough: [Export to PDF](../guide/export.md).
 
 ```
-arao export [--deck <name>] [--theme <name>] [--per-slide | --per-step] [--notes] [--out <path>] [--url <url>] [--strict] [--strict-layout]
+arao export [--deck <name>] [--theme <name>] [--per-slide] [--notes] [--out <path>] [--url <url>] [--strict] [--strict-layout]
 ```
 
 | Option | Meaning |
@@ -21,12 +21,11 @@ arao export [--deck <name>] [--theme <name>] [--per-slide | --per-step] [--notes
 | `--deck <name>` | just this deck of the decks folder, `src/decks` (default: every deck, one PDF each) |
 | `--theme <name>` | one of the deck's themes (default its first); with several decks, only the decks that list it use it |
 | `--per-slide` | one page per slide, each at its last step, instead of one per step |
-| `--per-step` | one page per step: the default, still accepted (not together with `--per-slide`) |
 | `--notes` | a page with the speaker notes after each slide that has them |
 | `--out <path>` | output file or folder (default `exports/<deck>[-<theme>][-slides][-notes].pdf`); with several decks always a folder (a path ending in `.pdf` is an error) |
 | `--url <url>` | print from a running server instead of building: the site's URL, its base (`http://127.0.0.1:5173/`, or `…/talks/` under a base) |
 | `--strict` | exit with code 1 when a slide's content does not fit it (the PDFs are written all the same); without it, a warning |
-| `--strict-layout` | exit with code 1 when the layout lint finds something (below; the PDFs are written all the same); without it, and with `--strict` alone, a warning |
+| `--strict-layout` | exit with code 1 when the layout lint or the modifier lint finds something (below; the PDFs are written all the same); without it, and with `--strict` alone, a warning |
 | `-h`, `--help` | print the usage and exit; an unknown option prints the error and the usage, and exits with code 1 |
 
 ### Behaviour
@@ -37,10 +36,8 @@ Vite config to a temp folder, serves it with `vite preview` (under the config's 
 each deck's `/<deck>?export` with one headless Chromium, checks each page count, writes each PDF
 atomically, with bookmarks by section ([Bookmarks](../guide/export.md#bookmarks): a slide of kind
 `section` with its slides nested under it, every other slide at the top, each opening the slide's
-first page; a PDF they cannot be written into is written without them, and the run says so). One page per step by default; `--per-slide` gives one per slide (`--per-step` is
-accepted, and is an error together with `--per-slide`). Default output
-`exports/<deck>[-<theme>][-slides][-notes].pdf` (before 0.4 the default was per slide and
-`-steps` marked a per-step file; now `-slides` marks a per-slide one); an `--out` that is a
+first page; a PDF they cannot be written into is written without them, and the run says so). One page per step by default; `--per-slide` gives one per slide. Default output
+`exports/<deck>[-<theme>][-slides][-notes].pdf`; an `--out` that is a
 folder (exists, or ends in `/`) gets that name inside. With several decks `--out` is always a
 folder, and a path ending in `.pdf` is an error. Output: one summary line per PDF (`<path>: <n>
 pages (<s> slides, <t> steps), <w>x<h> px, theme <name>`) and, with several decks, a total
@@ -74,7 +71,10 @@ per slide (its steps found alike together),
 `<deck>, slide <n> "<title>"[, steps <a>-<b> of <s>]: <what was found>`, and what to do once at
 the end (fix the slide, or mark what is meant `data-ar-wrap-ok`). What it finds and the attributes that steer it:
 [When it fits, but wraps or misaligns](../guide/composition.md#when-it-fits-but-wraps-or-misaligns).
-Exit code 0, `--strict` included, unless `--strict-layout`.
+Then the modifier lint: `<n> slides have modifier warnings (…):`, a line per slide the same
+way, each finding with what to do (a modifier's class where it draws nothing: a rule on what is
+no surface, a rule's or a highlight's colour alone). Exit code 0, `--strict` included, unless
+`--strict-layout`, for either.
 
 - `--url <url>`: no build and no server of its own; prints from the server already running at
   that URL, the site's base (`npm run dev`: `http://127.0.0.1:5173/`; under a base,
@@ -142,7 +142,7 @@ epigraph (project, src/layouts/epigraph.css)
 
   Zones: none
   Parameters:
-    layout-mark  the rule's colour (default `--ar-accent`)
+    layout-mark-color  the rule's colour (default `--ar-accent-color`)
     layout-size  the epigraph's size (default .45 x `--ar-title`)
 ```
 

@@ -1,12 +1,12 @@
 /* docs/examples/themes/ocean.css: a theme declares only the tokens it changes */
 [data-theme="ocean"] {
-  --ar-bg: #1b2a3a;
-  --ar-fg: #edf1f4;
-  --ar-muted: #9aabbb;
-  --ar-accent: #6aaee8;
-  --ar-accent-fg: #1b2a3a;
-  --ar-letterbox: #111c27;
+  --ar-bg-color: #1b2a3a;
+  --ar-fg-color: #edf1f4;
+  --ar-muted-color: #9aabbb;
+  --ar-accent-color: #6aaee8;
+  --ar-accent-foreground: #1b2a3a;
+  --ar-letterbox-color: #111c27;
   --ar-font-sans: "Inter", system-ui, sans-serif;
   --ar-title-align: center;
-  --ar-footer-color: var(--ar-accent);
+  --ar-footer-color: var(--ar-accent-color);
 }

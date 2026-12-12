@@ -74,12 +74,11 @@
 //      each (the fourth deck's cut), each cover in its deck's first theme (the fourth's THEME, the
 //      fifth's IMPORTED, the second's base, the others' meridian), and the page's URL left as it was; each link (the first
 //      followed with the keyboard) opens its deck; the links keep the page's query, and the
-//      covers stay covers on /?presenter; ?deck=<name> is moved to /<name>, keeping the rest of
-//      the query and the hash; an unknown path, and an unknown ?deck=, show the list with a
-//      notice and one warning
+//      covers stay covers on /?presenter; an unknown path shows the list with a notice and one
+//      warning
 //   4b. a layout's parameters as Slide's attributes, under both servers: the second deck's cover
-//      (kind="cover", which gives it the cover layout) binds layout-bar to a ref (BAR), which is
-//      --ar-layout-cover-bar in its section's style (its .bar painted with it), not an attribute,
+//      (kind="cover", which gives it the cover layout) binds layout-bar-color to a ref (BAR), which is
+//      --ar-layout-cover-bar-color in its section's style (its .bar painted with it), not an attribute,
 //      in the audience view, the presenter view, export mode and its thumbnail in the list, and
 //      follows the ref; an attribute that is no parameter (data-smoke, an ARIA role) still reaches the section;
 //      the playground's image-right (the library's layout) takes layout-columns="3fr 2fr", its
@@ -126,7 +125,7 @@
 //      every built-in theme: done, current and upcoming, each item's text and number (in the
 //      section's text colour by the tokens the deck sets on it: a section recolours no component),
 //      and the p.muted (the section's own), at 3:1 at least against the section's background
-//      (not the --ar-bg the theme's --ar-muted is made for), measured on the pixels
+//      (not the --ar-bg-color the theme's --ar-muted-color is made for), measured on the pixels
 //   4h. the jump menu by sections, under both servers: on the sixth deck, its slides nested under
 //      their sections (OUTLINE_TREE: its first two slides, its end and the slide after the end at
 //      the top, a section with no slide, a slide that only looks like a section in the section
@@ -149,9 +148,9 @@
 //      theme, at 1920x1080, each slide measured once the faces its badges and kickers are drawn in
 //      are loaded (a face of their family, weight and style: none registered, or not loaded in
 //      15 s, a failure): a Badge in each look (soft, solid, outlined, with a dot) in a heading, a table's
-//      cell, a kicker and pinned on a Card, and a pill kicker, their words in their middle: in
+//      cell, a kicker and pinned on a Card, their words in their middle: in
 //      short letters (their ink the x-height) on their x-height, in capitals (typed so, by .upper,
-//      by --ar-badge-case; a pill kicker's by its case) on their capitals' height, each Badge
+//      by --ar-badge-case) on their capitals' height, each Badge
 //      saying which (data-ar-case: "upper" in capitals, "lower" not) and its line trimmed to that height: the gap
 //      from the top edge to the top of their ink and the one from their baseline to the bottom edge
 //      within BADGE_CENTRING px of each other (its value for each), measured on the pixels, on
@@ -165,7 +164,7 @@
 //      none winning over the uppercase of the line it is in; a solid badge of each tone,
 //      the accent too, on a slide and on a section, in the theme's colours and in STANDARD_FILLS: its words (black or white, by its fill) at 4.5:1 at
 //      least on its fill, and in a browser without relative colour syntax (its @supports not
-//      rules lifted out of it) the theme's background, the accent's its --ar-accent-fg; a pinned badge in a Card, a StatCard's caption, a Callout's text, a block
+//      rules lifted out of it) the theme's background, the accent's its --ar-accent-foreground; a pinned badge in a Card, a StatCard's caption, a Callout's text, a block
 //      .elevated and a table's header cell, and in what the library positions inside a surface (a
 //      ruled table's rows, a pro's item, a Timeline's item, a Process's step): its middle on its
 //      surface's top edge and in the middle across, within PIN_PLACED px, at its surface's badge
@@ -201,8 +200,8 @@
 //      project's own wins over a default in 'base' (and a default that is another token follows
 //      it), a theme wins over that rule (meridian, worn with no ?theme=, too), and the picker's
 //      swatch of 'base' shows it; :root
-//      { --ar-controls-accent } reaches the presenter view's docked controls, and its length
-//      editor's shadow follows :root { --ar-presenter-bg }; ?theme=default (no theme is named so)
+//      { --ar-controls-accent-color } reaches the presenter view's docked controls, and its length
+//      editor's shadow follows :root { --ar-presenter-bg-color }; ?theme=nosuch (no theme is named so)
 //      gives one [arao] warning and the deck wears meridian. On the fifth deck, IMPORTED (the theme
 //      package's) is worn with no warning
 //   5c. speaker notes, under the dev server, on the third deck: the v-steps inside Notes add no step
@@ -249,7 +248,7 @@
 //      ("p" at / opens /<second>?presenter); createDeckApp({ deckList: 'always' }) lists it at /,
 //      with its cover; createDeckApp({ deckList: 'sometimes' }) opens it, with one [arao]
 //      warning. On a decks folder holding a deck that lists a theme there is not before THEME, and
-//      one that lists only 'default' (no theme is named so: the defaults' theme is base): / lists
+//      one that lists only 'missing' (no theme is named so): / lists
 //      them with no warning, their covers in THEME and in meridian; each opens in that theme, with
 //      one [arao] warning. On a decks folder of 14
 //      decks, at 390x844: the
@@ -266,7 +265,12 @@
 //      still); a list that starts empty (no step: the list after it from step 1), then filled (its
 //      items the first steps); a list that loses its only item (the list after it moves back a
 //      step) and gets it back; an advancing list in an item of another (the outer one first); with
-//      as many step dots as steps at each. On a decks folder holding TINTS, Backgrounds (4k)
+//      as many step dots as steps at each. On a decks folder holding TINTS, Backgrounds (4k). On
+//      a decks folder holding RULED, at 1600x900: a side of split and a column of cols-2, each a
+//      block .elevated with a rule on its start, holding a picture wider than itself that reaches
+//      its neighbour: the picture drawn up to its edge and none of it past it, over the gap or its
+//      neighbour, and its rule drawn whole at its padding edge, from its top to its bottom (on the
+//      pixels); its padding there its token's and the rule's room, what it holds starting past it
 //  10. <bin> export                    no --deck: every deck, one PDF each, at its default name
 //                                      (exports/<deck>.pdf); each PDF must have (its pages counted
 //                                      in the file itself) as many pages as its summary line says
@@ -285,8 +289,8 @@
 //      second deck opens>: fails on the deck printed, with no warning; both exit 1 and write
 //      nothing
 //  13. a site under a sub-path (vite.config.js with base: '/sub/', then put back): vite build writes
-//      404.html; under vite preview /sub/ lists every deck at /sub/<name>, /sub/?deck=<name> is
-//      moved to /sub/<name>, and the deck opens there; <bin> export --deck <name> prints it
+//      404.html; under vite preview /sub/ lists every deck at /sub/<name>, and the deck opens
+//      there; <bin> export --deck <name> prints it
 //  14. the CLI's other cases, each on a decks folder of tiny decks of its own (vite.config.js
 //      rewritten for each, and put back), with --out <folder> and several decks:
 //        --url <vite preview of a site built under /talks/, with a deck Talks>: a warning (the
@@ -348,14 +352,14 @@ const WEB_FONT = 'Lora'
 const BRAND = ['brand.css', `/* the smoke project's own theme: a [data-theme] rule in src/themes, nothing to import */
 @import './parts/extra.css';
 [data-theme="${THEME}"] {
-  --ar-bg: ${SAMPLE.bg};
-  --ar-fg: rgb(240, 240, 240);
-  --ar-accent: ${SAMPLE.accent};
+  --ar-bg-color: ${SAMPLE.bg};
+  --ar-fg-color: rgb(240, 240, 240);
+  --ar-accent-color: ${SAMPLE.accent};
   --ar-font-sans: "${WEB_FONT}", sans-serif;
 }
 `]
 // a partial brand.css @import-s, with a theme of its own: the plugin follows the @import
-const EXTRA = [`parts/extra.css`, `[data-theme="${THEME}-extra"] { --ar-accent: rgb(0, 150, 136); }
+const EXTRA = [`parts/extra.css`, `[data-theme="${THEME}-extra"] { --ar-accent-color: rgb(0, 150, 136); }
 `]
 // a theme from a package the project installs (a local one, vendor/<HALL_PKG>, depended on with
 // file:), named in arao({ themes }): its CSS in css/, the folder its package.json names
@@ -364,11 +368,11 @@ const HALL = { bg: 'rgb(40, 20, 10)' }
 const HALL_PKG = 'arao-hall-themes'
 const HALL_FILES = {
   [`vendor/${HALL_PKG}/package.json`]: JSON.stringify({ name: HALL_PKG, version: '1.0.0', arao: { themes: 'css' } }, null, 2),
-  [`vendor/${HALL_PKG}/css/hall.css`]: `[data-theme="${IMPORTED}"]{--ar-bg:${HALL.bg};--ar-fg:rgb(250, 240, 230)}\n`,
+  [`vendor/${HALL_PKG}/css/hall.css`]: `[data-theme="${IMPORTED}"]{--ar-bg-color:${HALL.bg};--ar-fg-color:rgb(250, 240, 230)}\n`,
 }
 // a theme in a second folder of the project's, src/venues
 const ROOM = 'room'
-const ROOM_FILE = ['src/venues/room.css', `[data-theme="${ROOM}"] { --ar-accent: rgb(63, 81, 181); }
+const ROOM_FILE = ['src/venues/room.css', `[data-theme="${ROOM}"] { --ar-accent-color: rgb(63, 81, 181); }
 `]
 // a scoped theme package linked from outside the project (as npm link or a workspace does): a
 // symlink in node_modules to a folder next to the project, its CSS in themes/ (the default)
@@ -380,13 +384,13 @@ const DURATION = 15 * 60000
 // utility classes arao layouts --json must list (src/styles/utilities.css): one of each group
 const UTILITY_CLASSES = ['cols', 'cols-2', 'rows', 'stack', 'row', 'middle', 'gap-sm', 'grow', 'text-lg', 'scale-80', 'accent', 'highlight']
 // Its cover (kind="cover": the cover layout) has a parameter of its layout, bound to a ref the page
-// can change (window.__bar), the colour of its .bar (layout-bar, --ar-layout-cover-bar: BAR), and
+// can change (window.__bar), the colour of its .bar (layout-bar-color, --ar-layout-cover-bar-color: BAR), and
 // two attributes that are none: data-smoke, and an ARIA role (role="region"), no prop of a slide
 const BAR = ['rgb(1, 2, 3)', 'rgb(4, 5, 6)']
 const SECOND = ['Second.vue', `<template lang="pug">
 Deck(:themes="['base', '${THEME}']" duration="15m")
   Faces
-  Slide(kind="cover" :layout-bar="bar" data-smoke="kept" role="region")
+  Slide(kind="cover" :layout-bar-color="bar" data-smoke="kept" role="region")
     .bar
     h1 ${MARK}
   Slide
@@ -518,7 +522,7 @@ const OUTLINE_STATES = [
 // them: 3:1, large text's
 const OUTLINE_SECTION = 4
 const SECTION_CONTRAST = 3
-// a badge's words in its middle, and a pill kicker's (4j): the gap over its words' ink (the top of
+// a badge's words in its middle (4j): the gap over its words' ink (the top of
 // its short letters; in capitals, of its capitals) and the one under their baseline, in px at
 // 1920x1080, each the mean of the element drawn at BADGE_SHIFTS (moved down by a fraction of a
 // pixel: its edges and its baseline are each rounded to whole pixels, which at one position alone
@@ -535,10 +539,9 @@ const BADGE_CENTRING = { cap: 1.5, ex: 2.25 }
 const BADGE_SHIFTS = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875]
 // the badges measured (4j): each look, in a heading, a table's cell, a kicker and pinned on a Card;
 // their words, of short letters only (no tall letter, no descender: their ink is the x-height),
-// and in capitals (typed so, or .upper on the second: in capitals as drawn), and a pill kicker's
-// (its case none, then uppercase)
+// and in capitals (typed so, or .upper on the second: in capitals as drawn)
 const BADGE_LOOKS = ['', ' look="solid"', ' look="outlined"', ' dot']
-const BADGE_WORDS = [['ex', ['success', 'neuva', 'renew', 'access'], 'renew'], ['cap', ['NEW', 'hot', 'TOP', 'LIVE'], 'tile']]
+const BADGE_WORDS = [['ex', ['success', 'neuva', 'renew', 'access']], ['cap', ['NEW', 'hot', 'TOP', 'LIVE']]]
 // one height for every Badge, in short letters or in capitals (4j): their heights in each look and
 // place, and in a row of both their top and bottom edges, within this, in px
 const BADGE_HEIGHTS = 0.5
@@ -646,15 +649,25 @@ const places = ${JSON.stringify(PLACES).replace(/"/g, "'")}
 
 // a ninth deck of the smoke project only: its cover (kind="cover", LATE_HEADING) after a first
 // slide, as a talk that opens on a notice; its card in the list draws that cover and shows its
-// heading, not its first slide (a deck with no cover, OUTLINE, shows its first)
+// heading, not its first slide (a deck with no cover, OUTLINE, shows its first), and never mounts
+// what is in that first slide, not even for a moment (its Probe counts its mounts on the window)
 const LATE_HEADING = 'The cover after a notice'
 const LATE = ['LateCover.vue', `<template lang="pug">
 Deck
   Slide
     h2 Phones on silent
+    Probe
   Slide(kind="cover")
     h1 ${LATE_HEADING}
 </template>
+
+<script setup>
+import { defineComponent, h, onMounted } from 'vue'
+const Probe = defineComponent({ setup() {
+  onMounted(() => { window.smokeLateMounts = (window.smokeLateMounts ?? 0) + 1 })
+  return () => h('p', 'Thank you')
+} })
+</script>
 `]
 
 // a tenth deck of the smoke project only, Badge components (4j). Its first slide: a solid badge
@@ -667,7 +680,7 @@ Deck
 // box's; its fifth, two Stats whose delta went up, one with the default mark, one with
 // --ar-stat-icon-up set to STAT_ICON (a square): the two marks drawn differ; its sixth and its
 // seventh, BADGE_WORDS (data-smoke-band: ex, cap), a Badge in each look in a heading, a table's
-// cell, a kicker and pinned on a Card, and a pill kicker, each in a box marked
+// cell, a kicker and pinned on a Card, each in a box marked
 // data-smoke-centred (their words in their middle, the box moved down a fraction of a pixel to
 // measure them), the sixth in short letters (and two Badges whose words change,
 // data-smoke-word: one by its slot, on a click, one by its text node), the seventh in capitals
@@ -680,7 +693,7 @@ Deck
 // glide), in a sticky one, on the bottom edge of a Card it grows, on the top edge of one; in
 // each, a line after it that glides (data-smoke-witness)
 const STAT_ICON = `url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 10 10%22%3E%3Crect width=%2210%22 height=%2210%22/%3E%3C/svg%3E')`
-const STANDARD_STYLE = Object.entries(STANDARD_FILLS).map(([t, c]) => `--ar-${t === 'accent' ? 'accent' : `${t}-color`}: ${c}`).join('; ')
+const STANDARD_STYLE = Object.entries(STANDARD_FILLS).map(([t, c]) => `--ar-${t}-color: ${c}`).join('; ')
 const BADGES = ['Badges.vue', `<template lang="pug">
 Deck
   Slide
@@ -741,7 +754,7 @@ Deck
     .cols-2
       Stat(value="12" label="Its theme's" delta="+3" data-smoke-icon="the default")
       Stat(value="12" label="Its own" delta="+3" data-smoke-icon="its own" style="--ar-stat-icon-up: ${STAT_ICON}")
-${BADGE_WORDS.map(([band, words, kicker], n) => `  Slide(data-smoke-band="${band}")
+${BADGE_WORDS.map(([band, words], n) => `  Slide(data-smoke-band="${band}")
     h2(data-smoke-centred="a heading") In ${band === 'ex' ? 'short letters' : 'capitals'} ${BADGE_LOOKS.map((look, i) => `#[Badge${band === 'cap' && i === 1 ? '.upper' : ''}(tone="accent"${look}) ${words[i]}]`).join(' ')}
     Table(data-smoke-centred="a table's cell" style="margin-bottom: 1.2em")
       tbody
@@ -752,8 +765,6 @@ ${BADGE_LOOKS.map((look, i) => `          td: Badge${band === 'cap' && i === 1 ?
 ${BADGE_LOOKS.map((look, i) => `      Card
         Badge${band === 'cap' && i === 1 ? '.upper' : ''}(tone="warning"${look} pin="top") ${words[i]}
         p Pinned`).join('\n')}
-    div(data-smoke-centred="a pill kicker" style="--ar-kicker-case: ${band === 'ex' ? 'none' : 'uppercase'}")
-      p.kicker.kicker-pill ${kicker}
 ${band === 'ex' ? `    p(data-smoke-word)
       Badge(@click="flip") {{ word }}
       | &nbsp;
@@ -940,10 +951,14 @@ const OVERFLOW_TITLE = 'Too long from step 2'
 // side, one 22px shorter (its own margin); its third, a line 2px short of its box (a box as wide as
 // its text and an empty span padded 2px after it, which the lint does not count: tight, in any
 // font, and no overflow); its fourth, a rule on what is no surface (a kicker and a pro, whose
-// ::before is a mark of their own, which the lint does not take for the rule), and one on a Card,
-// which draws it, and a Badge pinned in no surface (drawn where it is written), one in a filtered
-// box in a Card (placed against that box) and one on a Card whose own overflow clips it (cut); its
-// fifth, all of that again, on a slide marked data-ar-wrap-ok: nothing said
+// ::before is a mark of their own, which the modifier lint does not take for the rule), and one
+// on a Card, which draws it, and a Badge pinned in no surface (drawn where it is written), one in
+// a filtered box in a Card (placed against that box) and one on a Card whose own overflow clips
+// it (cut); its fifth, all of that again, on a slide marked data-ar-wrap-ok: no layout finding
+// said, the misplaced rule still (a modifier's finding is no wrapping); its sixth, marked too, a
+// rule on a Snippet (what the layout lint does not go into) and on a CompareOption made
+// .elevated (its ::before its Compare's marker, which the rule leaves alone: drawn as the marker
+// of a Compare beside it whose options have no rule), and a rule's colour with no rule
 const LINT_TITLE = 'A title long enough to go on and on, line after line, well past the two lines a slide title is allowed by default here, in any theme, whatever the size its headings are drawn at, and then some more words again'
 const LINTING = ['Linting.vue', `<template lang="pug">
 Deck
@@ -986,6 +1001,21 @@ Deck
     div(style="width: max-content")
       p a tight line#[span(style="padding-right: 2px")]
     p.kicker.rule-top Part 2
+  Slide(data-ar-wrap-ok)
+    h2 Modifiers
+    Snippet.rule-start(code="let a = 1" lang="js" fit)
+    Card.rule-info
+      p A colour, no rule
+    Compare(marker="vs")
+      CompareOption
+        h3 One
+      CompareOption.elevated.rule
+        h3 Two
+    Compare(marker="vs")
+      CompareOption
+        h3 Three
+      CompareOption
+        h3 Four
 </template>
 `]
 // what the lint says of each of LINTING's first four slides (the dev warning's and the export's words)
@@ -993,9 +1023,60 @@ const LINT_SAID = [
   /the title wraps onto \d+ lines \(2 allowed: a title; data-ar-title-lines changes it\); a span in the body wraps onto \d+ lines \(1 allowed: data-ar-nowrap\)/,
   /a div\.cols-3 in the body stretches its children to one height, but child 2 \(div\) ends 22px above the row's bottom: their boxes do not line up/,
   /a p in the body fills its line to within 2\.0px of its box: another font or engine may wrap it \(fragile\)/,
-  /a p\.kicker in the body has rule-top, a rule, which is drawn on a surface only \([^)]*\): here nothing is drawn \([^)]*\); a li\.rule in the body has rule, a rule, which is drawn on a surface only \([^)]*\): here nothing is drawn \([^)]*\); a span\.ar-badge in the body is pinned, but in no surface \([^)]*\): it is drawn where it is written \([^)]*\); a span\.ar-badge in the body is pinned, but to a div between it and its surface \(a div\.ar-card\), not to that surface's edge: [^;]*; a span\.ar-badge in the body is pinned on a div\.ar-card that clips what overflows it \([^)]*\), so the half of the badge outside its edge is cut \([^)]*\)/,
+  /a span\.ar-badge in the body is pinned, but in no surface \([^)]*\): it is drawn where it is written \([^)]*\); a span\.ar-badge in the body is pinned, but to a div between it and its surface \(a div\.ar-card\), not to that surface's edge: [^;]*; a span\.ar-badge in the body is pinned on a div\.ar-card that clips what overflows it \([^)]*\), so the half of the badge outside its edge is cut \([^)]*\)/,
+]
+// what the modifier lint says of its fourth, fifth and sixth slides (a finding says what to do)
+const NO_SURFACE = 'a rule, which is drawn on a surface only \\([^)]*\\): here nothing is drawn \\([^)]*\\)'
+const MOD_SAID = [
+  [4, 'Rules', new RegExp(`a p\\.kicker in the body has rule-top, ${NO_SURFACE}; a li\\.rule in the body has rule, ${NO_SURFACE}`)],
+  [5, LINT_TITLE, new RegExp(`a p\\.kicker in the body has rule-top, ${NO_SURFACE}`)],
+  [6, 'Modifiers', new RegExp(`a div\\.[\\w-]+ in the body has rule-start, ${NO_SURFACE}; a div\\.rule-info in the body has rule-info, the colour of a rule, but no rule: nothing is drawn \\(add rule or a side, rule-start, rule-end, rule-top, rule-bottom, or drop the colour\\); a div\\.elevated in the body has rule, ${NO_SURFACE}`)],
 ]
 const LINT_FIX = / Fix the slide \(shorter text, more room, a smaller size\), or, if it is meant, mark it data-ar-wrap-ok\./
+// a deck whose only finding is a modifier's (a rule's colour with no rule): no layout warning, nothing
+// that does not fit, so that --strict-layout is seen to fail on the modifier lint alone
+const MODIFIED = ['Modified.vue', `<template lang="pug">
+Deck
+  Slide
+    h2 Only a colour
+    Card.rule-info
+      p A colour, no rule
+</template>
+`]
+// a deck of a decks folder of its own (src/ruled): a rule on a block .elevated that is a track,
+// a side of split, then a column of cols-2, holding a picture wider than itself (RULED_WIDE's
+// colour, as wide as two sides: it reaches the one beside it; data-ar-bleed, the overflow lint
+// leaves it out), its rule a band RULED_RULE px wide in RULED_BAR's colour; the block beside it
+// holds a line, the rest of it empty
+const RULED_WIDE = [255, 0, 255]
+const RULED_BAR = [0, 200, 80]
+const RULED_RULE = 12
+const RULED_BLOCK = `.elevated.rule(data-smoke-ruled style="--ar-rule-width: ${RULED_RULE}px; --ar-rule-look: band; --ar-rule-color: rgb(${RULED_BAR.join(', ')})")`
+const RULED_PICTURE = 'img(data-smoke-wide data-ar-bleed :src="wide" alt="" style="display: block; width: 2400px; max-width: none; height: 60px")'
+const RULED = ['Ruled.vue', `<template lang="pug">
+Deck
+  Slide(layout="split")
+    h2 A ruled side
+    ${RULED_BLOCK}
+      p Wider than its side
+      ${RULED_PICTURE}
+    div
+      p The other side
+  Slide
+    h2 A ruled column
+    .cols-2
+      ${RULED_BLOCK}
+        p Wider than its column
+        ${RULED_PICTURE}
+      div
+        p The other column
+</template>
+
+<script setup>
+const wide = \`data:image/svg+xml,\${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="60"><rect width="2400" height="60" fill="rgb(${RULED_WIDE.join(',')})"/></svg>')}\`
+</script>
+`]
+const MODIFIED_SAID = /^  Modified, slide 1 "Only a colour": a div\.rule-info in the body has rule-info, the colour of a rule, but no rule: nothing is drawn \(add rule or a side, rule-start, rule-end, rule-top, rule-bottom, or drop the colour\)$/m
 
 // the first theme each deck's cover wears in the list, by deck name, and its canvas's background
 // (SAMPLE's, HALL's; null: the theme's, whatever it is); a deck not here lists no theme, and wears
@@ -1160,7 +1241,7 @@ try {
   const linked = `${project}-linked`
   await mkdir(join(linked, 'themes'), { recursive: true })
   await writeFile(join(linked, 'package.json'), JSON.stringify({ name: LINKED_PKG, version: '1.0.0' }))
-  await writeFile(join(linked, 'themes', 'linked.css'), `[data-theme="${LINKED}"] { --ar-accent: rgb(121, 85, 72); }\n`)
+  await writeFile(join(linked, 'themes', 'linked.css'), `[data-theme="${LINKED}"] { --ar-accent-color: rgb(121, 85, 72); }\n`)
   await mkdir(join(project, 'node_modules', '@smoke'), { recursive: true })
   await symlink(linked, join(project, 'node_modules', LINKED_PKG), 'dir')
 
@@ -1283,12 +1364,12 @@ try {
     await fake('arao-empty-themes', {}, ':root { --x: 1; }\n')
     await fake('arao-escape-themes', { arao: { themes: '../../src/themes' } }, '[data-theme="x"] {}\n')
     await mkdir(join(project, 'src', 'dupes'), { recursive: true })
-    await writeFile(join(project, 'src', 'dupes', 'room.css'), `[data-theme="${ROOM}"] { --ar-accent: rgb(1, 1, 1); }\n`)
+    await writeFile(join(project, 'src', 'dupes', 'room.css'), `[data-theme="${ROOM}"] { --ar-accent-color: rgb(1, 1, 1); }\n`)
     // a project theme named like a built-in one: it replaces it (the built-in file is not loaded),
     // and a message says so; a project's own base says nothing (the built-in one sets no token)
     const over = (await builtins()).find((n) => n !== 'meridian' && n !== 'base')
     await mkdir(join(project, 'src', 'over'), { recursive: true })
-    await writeFile(join(project, 'src', 'over', 'mine.css'), `[data-theme="${over}"] { --ar-accent: rgb(2, 2, 2); }\n[data-theme="base"] { --ar-accent: rgb(3, 3, 3); }\n`)
+    await writeFile(join(project, 'src', 'over', 'mine.css'), `[data-theme="${over}"] { --ar-accent-color: rgb(2, 2, 2); }\n[data-theme="base"] { --ar-accent-color: rgb(3, 3, 3); }\n`)
     const cases = [
       { add: ['arao-no-such-themes'], says: /\[arao\] themes: no package "arao-no-such-themes" installed/ },
       { add: ['arao-empty-themes'], says: /\[arao\] themes: package "arao-empty-themes" gives no theme/ },
@@ -1299,10 +1380,10 @@ try {
       { add: ['./src/over', PKG], passes: true, says: new RegExp(`\\[arao\\] theme "${over}" of \\./src/over replaces the built-in one`), not: new RegExp(`\\[arao\\] theme "(?!${over}")`),
         // the built-in file's own background is nowhere in the built CSS
         check: async () => {
-          const bg = (await readFile(join(project, 'node_modules', PKG, 'themes', `${over}.css`), 'utf8')).match(/--ar-bg:\s*(#[0-9a-f]+)/i)?.[1]
+          const bg = (await readFile(join(project, 'node_modules', PKG, 'themes', `${over}.css`), 'utf8')).match(/--ar-bg-color:\s*(#[0-9a-f]+)/i)?.[1]
           const assets = join(project, 'dist', 'assets')
           const css = (await Promise.all((await readdir(assets)).filter((f) => f.endsWith('.css')).map((f) => readFile(join(assets, f), 'utf8')))).join('\n')
-          return !bg ? `themes/${over}.css sets no --ar-bg to look for` : css.toLowerCase().includes(bg.toLowerCase()) ? `the built-in ${over}'s CSS (--ar-bg: ${bg}) is in the build` : null
+          return !bg ? `themes/${over}.css sets no --ar-bg-color to look for` : css.toLowerCase().includes(bg.toLowerCase()) ? `the built-in ${over}'s CSS (--ar-bg-color: ${bg}) is in the build` : null
         } },
     ]
     try {
@@ -1378,14 +1459,14 @@ try {
     else if (missing.length) fail(`vite build: no CSS for the layouts ${missing.join(', ')} in the build`)
     else if (typed !== own.join(', ')) fail(`vite build: src/arao-layouts.d.ts ${typed == null ? 'not written' : `lists ${typed || 'no layout'}`}, not ${own.join(', ')}`)
     else console.log(`  layouts: ${library.join(', ')} (the library's) and ${own.join(', ')} (the project's) in the build, and the project's in src/arao-layouts.d.ts`)
-    // the playground's epigraph.css reads --ar-layout-epigraph-mark and -size: its parameters,
-    // the attributes layout-mark and layout-size; it places no zone
+    // the playground's epigraph.css reads --ar-layout-epigraph-mark-color and -size: its parameters,
+    // the attributes layout-mark-color and layout-size; it places no zone
     const epigraph = await typedParams('epigraph')
     const epigraphZones = await typedZones('epigraph')
-    if (epigraph !== 'layoutMark, layoutSize') fail(`vite build: src/arao-layouts.d.ts types epigraph's parameters as ${epigraph ?? 'nothing'}, not layoutMark, layoutSize (layout-mark, layout-size)`)
+    if (epigraph !== 'layoutMarkColor, layoutSize') fail(`vite build: src/arao-layouts.d.ts types epigraph's parameters as ${epigraph ?? 'nothing'}, not layoutMarkColor, layoutSize (layout-mark-color, layout-size)`)
     else if (epigraphZones !== '') fail(`vite build: src/arao-layouts.d.ts types epigraph's zones as ${epigraphZones ?? 'nothing'}, not none`)
     else console.log(`  layout parameters: epigraph's (${epigraph}) in src/arao-layouts.d.ts, and its zones (none)`)
-    // the project's cover replaces the library's, its parameters too: layout-pad, not layout-bar
+    // the project's cover replaces the library's, its parameters too: layout-pad, not layout-bar-color
     // and layout-title-size; its --ar-layout-cover-titleColor is none (not in
     // kebab-case: no attribute), with a warning.
     // Its doc block, after a licence header, names a zone (aside), and its CSS styles another
@@ -1434,7 +1515,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       else if (said.match(/\[arao\] src\/layouts\/cover\.css: line \d+, color: #c0ffee is a literal colour/g)?.length !== 1) fail(`${what}: the warning that cover.css writes a literal colour (#c0ffee) is given ${said.match(/#c0ffee is a literal colour/g)?.length ?? 0} times, not once`)
       else if (said.match(/\[arao\] src\/layouts\/cover\.css: @param nope names no token of the layout/g)?.length !== 1) fail(`${what}: the warning that cover.css's @param nope names no token is given ${said.match(/@param nope names no token/g)?.length ?? 0} times, not once`)
       else if (!['--smoke-own-cover', '--smoke-bad', '--smoke-plain'].every((t) => css.includes(t))) fail(`${what}: the project's files are not all in the build`)
-      else if (css.includes('--_ar-cover-bar')) fail(`${what}: the library's cover.css is in the build`)
+      else if (css.includes('--_ar-layout-cover-bar-color')) fail(`${what}: the library's cover.css is in the build`)
       else console.log('  layouts: a project cover replaces the library\'s, saying so, its parameters too (one typed as its values), its zones and its doc typed; a token not in kebab-case, a @param naming no token and a literal colour warn once; a file with a bad name, and one naming no layout, warn and load; the valid names are typed')
 
       // arao layouts, with those files: every layout the project has, each with its doc. As JSON
@@ -1486,7 +1567,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         if ((by.split?.zones ?? []).length) complaints.push(`split's zones are ${names(by.split.zones)}, not none (its sides are its body's children)`)
         const q = by.epigraph
         if (!q?.documented || q.source !== 'project' || q.file !== 'src/layouts/epigraph.css' || q.replaces || !q.summary || !q.example.includes('Slide(layout="epigraph"')) complaints.push('the playground\'s epigraph is not the project\'s src/layouts/epigraph.css, with its summary and example')
-        else if (names(q.params) !== 'layout-mark, layout-size' || q.params.some((p) => !p.description)) complaints.push(`epigraph's parameters are ${names(q.params)}, not layout-mark, layout-size, each described`)
+        else if (names(q.params) !== 'layout-mark-color, layout-size' || q.params.some((p) => !p.description)) complaints.push(`epigraph's parameters are ${names(q.params)}, not layout-mark-color, layout-size, each described`)
         const c = by.cover
         if (c?.source !== 'project' || !c.replaces || c.file !== 'src/layouts/cover.css') complaints.push('cover is not the project\'s src/layouts/cover.css, replacing the library\'s')
         else {
@@ -1507,7 +1588,6 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         if (!groups.length || groups.some((g) => !g.summary || !g.example || !g.classes?.length)) complaints.push('a group of classes has no summary, no example or no class')
         if (groups.some((g) => new Set(g.classes.map((c) => c.name)).size !== g.classes.length)) complaints.push('a group lists a class twice')
         if ('classes' in printed) complaints.push('it has a flat classes list beside classGroups')
-        if (classes.some((c) => ['Cols', 'Rows', 'Grid', 'Center'].includes(c.name))) complaints.push('it lists a removed component as a class')
         for (const x of complaints) fail(`${BIN} layouts --json: ${x}`)
         if (!complaints.length) console.log(`  ${BIN} layouts --json: version ${printed.version}; ${names(got)}; each library layout described, the project's epigraph and cover as their doc blocks say (cover replacing the library's, its literal colour a problem; after a licence header; its zones its own; its example with an @ line), plain and "bad name" with their problems; the config's own output on stderr; ${classes.length} utility classes in ${groups.length} groups, each described`)
       }
@@ -1632,8 +1712,8 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
 
   // the deck selector: / lists every deck, a card each with its cover drawn in it (the page's URL
   // left as it was), and each link opens its deck; on /?<query> each link keeps the query (not the
-  // hash) and the covers are still covers; ?deck=<name> is moved to /<name>; an unknown path or
-  // ?deck= shows the list too, with a warning naming it (the only console message expected here).
+  // hash) and the covers are still covers; an unknown path shows the list too, with a warning
+  // naming it (the only console message expected here).
   // base is the site's URL: / or a sub-path, which every path here is under.
   async function selector(base, mode) {
     const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } })
@@ -1707,6 +1787,8 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         return slides.map((s, i) => `${i + 1}${s.querySelector(':scope > .ar-slide-bg') ? ' drawn' : ''}${s.style.display === 'none' ? ' hidden' : ''}`).join(', ')
       }, `${site}${basename(LATE[0], '.vue').toLowerCase()}`)
       if (late !== '1 hidden, 2 drawn') complaints.push(`${where}: the card of ${basename(LATE[0], '.vue')} draws its slides as "${late}", not "1 hidden, 2 drawn" (its cover, the second slide)`)
+      const lateMounts = await page.evaluate(() => window.smokeLateMounts ?? 0)
+      if (lateMounts) complaints.push(`${where}: the card of ${basename(LATE[0], '.vue')} mounted what is in its first slide (${lateMounts} times), which it never draws`)
       const now = await page.locator('.ar-decks-card').evaluateAll((cs) => cs.map((c) => [c.querySelector('a')?.getAttribute('href'), c.querySelector('.ar-decks-title')?.textContent.trim() ?? null]))
       if (first && JSON.stringify(now) !== JSON.stringify(first.cards)) complaints.push(`${where}: the titles changed once the covers were drawn, from ${named(first.cards)} to ${named(now)}`)
       const long = `${site}${encodeURIComponent(basename(LONG[0], '.vue').toLowerCase())}`
@@ -1786,19 +1868,8 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await page.goto(new URL(`?${query}#/2/1`, base).href)
       await listed(`${site}?${query}#/2/1`, `?${query}`)
       await covers(`${site}?${query}#/2/1`)
-      // the old form: moved to the path, with the rest of the query and the hash (and the name as
-      // the list writes it)
-      const old = `?deck=${second.toUpperCase()}&theme=${THEME}#/2/1`
-      await page.goto(new URL(old, base).href)
-      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 }).catch(() => {})
-      await pause(300)
-      const moved = await page.evaluate(() => location.pathname + location.search + location.hash)
-      const meant = `${site}${second}?theme=${THEME}#/2/1`
-      if (moved !== meant) complaints.push(`${site}${old}: at ${moved}, not ${meant}`)
-      const heading = await page.locator('.ar-slide:visible h2').first().textContent({ timeout: 5_000 }).catch(() => '')
-      if (!heading.includes('Picked from the list')) complaints.push(`${site}${old}: not on the second deck's slide 2 (${heading || 'no heading'})`)
-      // a name that is no deck, as a path and in the old form: the list, with a notice and a warning
-      for (const [path, name] of [['no-such-deck', 'no-such-deck'], ['?deck=nor-this-one', 'nor-this-one']]) {
+      // a name that is no deck: the list, with a notice and a warning
+      for (const [path, name] of [['no-such-deck', 'no-such-deck']]) {
         expected = `"${name}"`
         await page.goto(new URL(path, base).href)
         await listed(`${site}${path}`)
@@ -1954,7 +2025,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       if (theme && getComputedStyle(theme).display !== 'none') problems.push("the theme's default background is drawn")
       const probe = layer.appendChild(document.createElement('i'))
       const named = Object.fromEntries(['bg', 'accent'].map((t) => {
-        probe.style.color = `var(--ar-${t})`
+        probe.style.color = `var(--ar-${t}-color)`
         return [getComputedStyle(probe).color, t]
       }))
       probe.remove()
@@ -2065,7 +2136,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
   }
 
   // a layout's parameters, set as attributes: on the second deck's cover (kind="cover", of the
-  // cover layout, its kind's), layout-bar (a ref, BAR[0]) is --ar-layout-cover-bar in the
+  // cover layout, its kind's), layout-bar-color (a ref, BAR[0]) is --ar-layout-cover-bar-color in the
   // section's style, which the .bar is painted with, in the audience view, the presenter view (its
   // slide and its preview's copy), export mode and the list's thumbnail; not an attribute of the
   // section, where data-smoke and role="region" (no parameters) are. The ref changed (BAR[1]): the bar follows. On the
@@ -2076,13 +2147,13 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     const complaints = []
     page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`console ${m.type()}: ${m.text()}`))
     page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
-    const token = '--ar-layout-cover-bar'
+    const token = '--ar-layout-cover-bar-color'
     // every cover of the second deck in the page (in the list, its card's), as found
     const covers = (where) => page.evaluate(({ where, token }) => {
       const scope = where === 'list' ? [...document.querySelectorAll('.ar-decks-card')].find((c) => /\/second$/i.test(c.querySelector('a')?.getAttribute('href') ?? '')) : document
       return [...(scope?.querySelectorAll('.ar-slide.layout-cover') ?? [])].map((s) => ({
         token: s.style.getPropertyValue(token).trim(),
-        attr: s.hasAttribute('layout-bar') || s.hasAttribute('bar'),
+        attr: s.hasAttribute('layout-bar-color') || s.hasAttribute('bar'),
         smoke: s.getAttribute('data-smoke'),
         aria: s.getAttribute('role'),
         bar: s.querySelector('.bar') && getComputedStyle(s.querySelector('.bar')).backgroundColor,
@@ -2094,7 +2165,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       for (const c of found) {
         if (c.token !== color) complaints.push(`${what}: the cover's ${token} is "${c.token}", not ${color}`)
         else if (c.bar && c.bar !== color) complaints.push(`${what}: the cover's .bar is ${c.bar}, not ${color}`)
-        if (c.attr) complaints.push(`${what}: layout-bar is an attribute of the cover's section too`)
+        if (c.attr) complaints.push(`${what}: layout-bar-color is an attribute of the cover's section too`)
         if (c.smoke !== 'kept') complaints.push(`${what}: data-smoke="kept" did not reach the cover's section (${c.smoke})`)
         if (c.aria !== 'region') complaints.push(`${what}: role="region" did not reach the cover's section (${c.aria})`)
       }
@@ -2634,7 +2705,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
             small: getComputedStyle(s).getPropertyValue('--ar-gap-sm').trim(),
             lg: parseFloat(style('.text-lg')?.fontSize) / text,
             sm: parseFloat(style('p.text-sm')?.fontSize) / text,
-            accent: style('span.accent')?.color === resolve('--ar-accent'),
+            accent: style('span.accent')?.color === resolve('--ar-accent-color'),
             highlight: style('.highlight')?.backgroundColor,
           }
         }, n - 1)
@@ -2656,7 +2727,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
 
   // an Agenda and a muted line on a section slide (header, 4g), whose background is the accent the
   // Agenda draws in elsewhere (so the deck sets its tokens there, SECTION_AGENDA: a section
-  // recolours no component), not the --ar-bg the theme's --ar-muted is made for: on the
+  // recolours no component), not the --ar-bg-color the theme's --ar-muted-color is made for: on the
   // outline's second section (done, current, upcoming, and its p.muted), in every built-in theme,
   // each item's text and its number, and the muted line, keep SECTION_CONTRAST against the
   // background beside them. Measured on the pixels of a screenshot (the section's background may
@@ -2840,7 +2911,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
           const marked = await page.evaluate((visible) => {
             const slide = new Function(`return (${visible})()`)()
             const where = (e) => e.closest('[data-smoke-centred]').getAttribute('data-smoke-centred')
-            return [...slide.querySelectorAll('[data-smoke-centred] :is(.ar-badge, .kicker-pill)')].map((e) => ({
+            return [...slide.querySelectorAll('[data-smoke-centred] .ar-badge')].map((e) => ({
               name: e.classList.contains('kicker') ? where(e) : `${[...e.classList].find((c) => /^ar-badge-(soft|solid|outlined)$/.test(c)).slice(9)}${e.classList.contains('ar-badge-dot') ? ' with a dot' : ''} badge "${e.textContent.trim()}" in ${where(e)}`,
               badge: e.classList.contains('ar-badge'), said: e.getAttribute('data-ar-case'),
               edge: getComputedStyle(e).textBoxEdge ?? null,
@@ -2848,8 +2919,8 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
               box: e.getBoundingClientRect().height,
             }))
           }, visible.toString())
-          const want = band === 'ex' ? 17 : 21
-          if (marked.length !== want) complaints.push(`${theme}: ${marked.length} badges and pill kickers to measure on slide ${n}, not ${want}`)
+          const want = band === 'ex' ? 16 : 20
+          if (marked.length !== want) complaints.push(`${theme}: ${marked.length} badges to measure on slide ${n}, not ${want}`)
           for (const m of marked) {
             if (m.badge && m.said !== (band === 'cap' ? 'upper' : 'lower')) complaints.push(`${theme}: the ${m.name} says data-ar-case="${m.said}", not "${band === 'cap' ? 'upper' : 'lower'}"`)
             if (m.edge != null && !m.edge.startsWith(band)) complaints.push(`${theme}: the ${m.name}'s line is trimmed to ${m.edge}, not to ${band === 'ex' ? 'its short letters (ex)' : 'its capitals (cap)'}`)
@@ -2874,7 +2945,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
             const move = (flat) => page.evaluate(([visible, shift, flat]) => {
               const slide = new Function(`return (${visible})()`)()
               for (const c of slide.querySelectorAll('[data-smoke-centred]')) { c.style.position = 'relative'; c.style.top = `${shift}px` }
-              for (const e of slide.querySelectorAll('[data-smoke-centred] :is(.ar-badge, .kicker-pill)')) {
+              for (const e of slide.querySelectorAll('[data-smoke-centred] .ar-badge')) {
                 for (const p of ['background', 'border-color', '-webkit-text-fill-color', 'box-shadow']) {
                   if (flat) e.style.setProperty(p, p === 'box-shadow' ? 'none' : '#f0f', 'important')
                   else e.style.removeProperty(p)
@@ -2907,7 +2978,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
               const pink = [255, 0, 255]
               const cover = (p, out) => Math.min(1, Math.max(0, dist(p, out) / (dist(pink, out) || 1)))
               const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
-              return [...slide.querySelectorAll('[data-smoke-centred] :is(.ar-badge, .kicker-pill)')].map((e) => {
+              return [...slide.querySelectorAll('[data-smoke-centred] .ar-badge')].map((e) => {
                 // around it, at whole px: its edges on the flat shot's middle column of its words
                 const r = e.getBoundingClientRect()
                 const ox = Math.floor(r.left * dpr) - 2, oy = Math.floor(r.top * dpr) - 2
@@ -3059,7 +3130,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
           }
           // in a browser without relative colour syntax (the rules under its @supports not, the
           // tokens' and the Badge's, lifted out of it on this page): the words the theme's
-          // background where they are drawn, the accent's the theme's --ar-accent-fg
+          // background where they are drawn, the accent's the theme's --ar-accent-foreground
           const lifted = await page.evaluate((visible) => {
             const slide = new Function(`return (${visible})()`)()
             const sheet = new CSSStyleSheet()
@@ -3079,7 +3150,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
               rules: sheet.cssRules.length,
               badges: [...slide.querySelectorAll('[data-smoke-solid] > .ar-badge')].map((e) => {
                 const cs = getComputedStyle(e), tone = e.textContent.trim()
-                return { set: e.parentElement.getAttribute('data-smoke-solid'), tone, fill: over(rgba(cs.backgroundColor), under(e)), words: rgba(cs.webkitTextFillColor), want: rgba(cs.getPropertyValue(tone === 'accent' ? '--ar-accent-fg' : '--ar-bg')) }
+                return { set: e.parentElement.getAttribute('data-smoke-solid'), tone, fill: over(rgba(cs.backgroundColor), under(e)), words: rgba(cs.webkitTextFillColor), want: rgba(cs.getPropertyValue(tone === 'accent' ? '--ar-accent-foreground' : '--ar-bg-color')) }
               }),
             }
             document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== sheet)
@@ -3087,7 +3158,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
           }, visible.toString())
           if (lifted.rules < 2) complaints.push(`${theme}: ${lifted.rules} rules for a browser without relative colour syntax (@supports not), not 2 at least (the tokens', the Badge's)`)
           for (const { set, tone, fill, words, want } of lifted.badges) {
-            if (words.some((v, i) => Math.abs(v - want[i]) > 1)) complaints.push(`${theme}: without relative colour syntax, a solid ${tone} badge ${where} in ${set} has its words rgba(${words.join(', ')}), not ${tone === 'accent' ? "the theme's --ar-accent-fg" : "the theme's background"}, rgba(${want.join(', ')})`)
+            if (words.some((v, i) => Math.abs(v - want[i]) > 1)) complaints.push(`${theme}: without relative colour syntax, a solid ${tone} badge ${where} in ${set} has its words rgba(${words.join(', ')}), not ${tone === 'accent' ? "the theme's --ar-accent-foreground" : "the theme's background"}, rgba(${want.join(', ')})`)
             else if (set === "its theme's colours") fallbackContrast[n === 2 ? 'section' : 'slide'] = Math.min(fallbackContrast[n === 2 ? 'section' : 'slide'], ratio(fill, words))
           }
         }
@@ -3222,7 +3293,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     } finally {
       await page.context().close()
     }
-    console.log(`  ${mode} badges: ${complaints.length ? 'problems below' : `words in the middle, each look in a heading, a table's cell, a kicker and pinned on a Card, and a pill kicker: ${measured.ex} of short letters on their x-height (within ${BADGE_CENTRING.ex}px: at most ${worstGap.ex.toFixed(1)}px apart on average, ${worstShifted.ex.toFixed(1)}px at one position), ${measured.cap} in capitals on their capitals' height (within ${BADGE_CENTRING.cap}px: ${worstGap.cap.toFixed(1)}px, ${worstShifted.cap.toFixed(1)}px), typed so, by .upper and by --ar-badge-case; one height in both (${heightsCompared} pairs, within ${BADGE_HEIGHTS}px: at most ${worstHeight.toFixed(2)}px apart), and ${rowsMeasured} rows of both on one line (${worstRow.toFixed(2)}px at most); a Badge's case read again when its words change, and when --ar-badge-case around it does (none, then uppercase; with no transition on it, on entering its slide again: in ${casedAround} themes), its own --ar-badge-case: none winning over a line in capitals; solid ones' words at 4.5:1 at least on their fill (lowest ${worstContrast.toFixed(2)}:1) in every tone, the accent's too, on a slide and on a section, in the theme's colours and the standard ones, and without relative colour syntax the theme's background (the accent's: its --ar-accent-fg), in the theme's colours at ${fallbackContrast.slide.toFixed(2)}:1 at least on a slide, ${fallbackContrast.section.toFixed(2)}:1 on a section (not checked against 4.5:1); ${pinsPlaced} pins on their surface's edge, at its badge size, through a ruled table's rows, a pro, a Timeline's item and a Process's step, and ${pinsGliding} at every frame while a collapse step glides, forward and back (in a heading that holds it, a sticky one too, which lands at once and does not glide; on a growing Card's bottom edge; on a Card's top edge: ${glideFrames} frames of the step gliding); a Stat's trend mark its token's (set, ${Math.round(marksApart * 100)} % of its pixels apart from the default at least), in ${themes.join(', ')}`}`)
+    console.log(`  ${mode} badges: ${complaints.length ? 'problems below' : `words in the middle, each look in a heading, a table's cell, a kicker and pinned on a Card: ${measured.ex} of short letters on their x-height (within ${BADGE_CENTRING.ex}px: at most ${worstGap.ex.toFixed(1)}px apart on average, ${worstShifted.ex.toFixed(1)}px at one position), ${measured.cap} in capitals on their capitals' height (within ${BADGE_CENTRING.cap}px: ${worstGap.cap.toFixed(1)}px, ${worstShifted.cap.toFixed(1)}px), typed so, by .upper and by --ar-badge-case; one height in both (${heightsCompared} pairs, within ${BADGE_HEIGHTS}px: at most ${worstHeight.toFixed(2)}px apart), and ${rowsMeasured} rows of both on one line (${worstRow.toFixed(2)}px at most); a Badge's case read again when its words change, and when --ar-badge-case around it does (none, then uppercase; with no transition on it, on entering its slide again: in ${casedAround} themes), its own --ar-badge-case: none winning over a line in capitals; solid ones' words at 4.5:1 at least on their fill (lowest ${worstContrast.toFixed(2)}:1) in every tone, the accent's too, on a slide and on a section, in the theme's colours and the standard ones, and without relative colour syntax the theme's background (the accent's: its --ar-accent-foreground), in the theme's colours at ${fallbackContrast.slide.toFixed(2)}:1 at least on a slide, ${fallbackContrast.section.toFixed(2)}:1 on a section (not checked against 4.5:1); ${pinsPlaced} pins on their surface's edge, at its badge size, through a ruled table's rows, a pro, a Timeline's item and a Process's step, and ${pinsGliding} at every frame while a collapse step glides, forward and back (in a heading that holds it, a sticky one too, which lands at once and does not glide; on a growing Card's bottom edge; on a Card's top edge: ${glideFrames} frames of the step gliding); a Stat's trend mark its token's (set, ${Math.round(marksApart * 100)} % of its pixels apart from the default at least), in ${themes.join(', ')}`}`)
     for (const c of complaints) fail(`${mode} badges: ${c}`)
   }
 
@@ -3770,7 +3841,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       return page
     }
     // the theme worn (the viewport's), the canvas's background, the title colour of slide 2 (an
-    // h2: its default is the accent), and the root's --ar-bg (a default)
+    // h2: its default is the accent), and the root's --ar-bg-color (a default)
     const look = (page) => page.evaluate(() => {
       const css = (el, p) => (el ? getComputedStyle(el).getPropertyValue(p).trim() : null)
       const title = document.querySelectorAll('.ar-slide')[1]?.querySelector('h2')
@@ -3778,7 +3849,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         theme: document.querySelector('.ar-viewport')?.dataset.theme,
         bg: css(document.querySelector('.ar-canvas'), 'background-color'),
         title: css(title, 'color'),
-        root: css(document.documentElement, '--ar-bg'),
+        root: css(document.documentElement, '--ar-bg-color'),
         picker: document.querySelectorAll('.ar-controls .ar-btn[title^="Theme"]').length,
       }
     })
@@ -3795,7 +3866,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       let page = await open('')
       const plain = await look(page)
       if (plain.theme !== 'meridian') complaints.push(`no ?theme=: wears "${plain.theme}", not meridian`)
-      if (!plain.root) complaints.push('no default --ar-bg at the root')
+      if (!plain.root) complaints.push('no default --ar-bg-color at the root')
       if (!plain.picker) complaints.push('no theme picker in the controls: the deck has one theme, not meridian, ' + THEME + ' and more')
       // every theme there is: THEME-extra comes from a partial of brand.css (the plugin follows it)
       const offered = (await picker(page)).map((t) => t.name)
@@ -3833,63 +3904,63 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         const css = (p) => getComputedStyle(box).getPropertyValue(p).trim()
         const dot = document.querySelector('.ar-controls.docked .ar-dot.on')
         const root = getComputedStyle(document.documentElement)
-        return { placeholder: css('--ar-placeholder'), bg: css('--ar-bg'), root: root.getPropertyValue('--ar-bg').trim(),
+        return { placeholder: css('--ar-placeholder-color'), bg: css('--ar-bg-color'), root: root.getPropertyValue('--ar-bg-color').trim(),
           dot: dot && getComputedStyle(dot).backgroundColor, shadow: root.getPropertyValue('--ar-presenter-shadow') }
       })
       page = await open('&presenter#/2/1')
       const outside = await presenter(page)
       if (outside.placeholder !== 'currentColor' || !outside.bg || outside.bg !== outside.root)
-        complaints.push(`presenter view, outside every theme: --ar-placeholder "${outside.placeholder}", --ar-bg "${outside.bg}" (the root's: "${outside.root}")`)
-      const FG = 'rgba(255, 255, 255, 0.94)' // --ar-controls-fg, the docked controls' accent unless set
+        complaints.push(`presenter view, outside every theme: --ar-placeholder-color "${outside.placeholder}", --ar-bg-color "${outside.bg}" (the root's: "${outside.root}")`)
+      const FG = 'rgba(255, 255, 255, 0.94)' // --ar-controls-fg-color, the docked controls' accent unless set
       if (outside.dot !== FG) complaints.push(`presenter view: the docked controls' step dot is ${outside.dot}, not their text colour ${FG}`)
       await page.close()
       // :root rules reach the presenter view: the docked controls' accent, and the length editor's
       // shadow, which follows the presenter's background
       const ACCENT = 'rgb(4, 5, 6)'
       const PBG = 'rgb(7, 8, 9)'
-      page = await open('&presenter#/2/1', `:root { --ar-controls-accent: ${ACCENT}; --ar-presenter-bg: ${PBG}; }`)
+      page = await open('&presenter#/2/1', `:root { --ar-controls-accent-color: ${ACCENT}; --ar-presenter-bg-color: ${PBG}; }`)
       const set = await presenter(page)
-      if (set.dot !== ACCENT) complaints.push(`:root { --ar-controls-accent: ${ACCENT} }: the docked controls' step dot is ${set.dot}`)
-      if (!set.shadow.includes(PBG)) complaints.push(`:root { --ar-presenter-bg: ${PBG} }: --ar-presenter-shadow is "${set.shadow.trim()}", not drawn from it`)
+      if (set.dot !== ACCENT) complaints.push(`:root { --ar-controls-accent-color: ${ACCENT} }: the docked controls' step dot is ${set.dot}`)
+      if (!set.shadow.includes(PBG)) complaints.push(`:root { --ar-presenter-bg-color: ${PBG} }: --ar-presenter-shadow is "${set.shadow.trim()}", not drawn from it`)
       await page.close()
 
-      // no theme is named default (the defaults' theme is base): ?theme=default is a name that is
-      // no theme, so one [arao] warning naming it, and the deck wears its first theme, meridian
+      // ?theme=nosuch is a name that is no theme: one [arao] warning naming it, and the deck wears
+      // its first theme, meridian
       const said = []
-      page = await open('&theme=default', null, untimed, said)
-      const gone = await look(page)
-      if (gone.theme !== 'meridian') complaints.push(`?theme=default: wears "${gone.theme}", not meridian`)
-      if (said.length !== 1 || !/^\[arao\] \?theme=default: no theme "default" .*the deck wears meridian$/.test(said[0]))
-        complaints.push(`?theme=default: said ${said.length ? said.join(' | ') : 'nothing'}, not one [arao] warning that there is no theme "default"`)
+      page = await open('&theme=nosuch', null, untimed, said)
+      const none = await look(page)
+      if (none.theme !== 'meridian') complaints.push(`?theme=nosuch: wears "${none.theme}", not meridian`)
+      if (said.length !== 1 || !/^\[arao\] \?theme=nosuch: no theme "nosuch" .*the deck wears meridian$/.test(said[0]))
+        complaints.push(`?theme=nosuch: said ${said.length ? said.join(' | ') : 'nothing'}, not one [arao] warning that there is no theme "nosuch"`)
       await page.close()
 
       // a :root rule of the project's own wins over a default, and the h2 title (whose default is
       // the accent) follows it, in base (the defaults as they are); a theme's own value wins
       // over the rule: meridian's, which the deck wears with no ?theme=, and THEME's
       const MINE = 'rgb(1, 2, 3)'
-      page = await open('&theme=base', `:root { --ar-accent: ${MINE}; }`)
+      page = await open('&theme=base', `:root { --ar-accent-color: ${MINE}; }`)
       const mine = await look(page)
-      if (mine.theme !== 'base' || mine.title !== MINE) complaints.push(`:root { --ar-accent: ${MINE} } and ?theme=base: wears "${mine.theme}", the h2 title ${mine.title}, not ${MINE}`)
+      if (mine.theme !== 'base' || mine.title !== MINE) complaints.push(`:root { --ar-accent-color: ${MINE} } and ?theme=base: wears "${mine.theme}", the h2 title ${mine.title}, not ${MINE}`)
       // the picker's swatches: base's shows the rule (what base wears), THEME's and
       // meridian's their own accent
       const swatches = Object.fromEntries((await picker(page)).map((t) => [t.name, t.swatch]))
-      if (!swatches.base?.includes(MINE)) complaints.push(`:root { --ar-accent: ${MINE} }: the swatch of base is ${swatches.base}`)
-      if (!swatches[THEME]?.includes(SAMPLE.accent)) complaints.push(`:root { --ar-accent: ${MINE} }: the swatch of ${THEME} is ${swatches[THEME]}, not its own accent ${SAMPLE.accent}`)
-      if (!swatches.meridian || swatches.meridian.includes(MINE)) complaints.push(`:root { --ar-accent: ${MINE} }: the swatch of meridian is ${swatches.meridian}, not its own accent`)
+      if (!swatches.base?.includes(MINE)) complaints.push(`:root { --ar-accent-color: ${MINE} }: the swatch of base is ${swatches.base}`)
+      if (!swatches[THEME]?.includes(SAMPLE.accent)) complaints.push(`:root { --ar-accent-color: ${MINE} }: the swatch of ${THEME} is ${swatches[THEME]}, not its own accent ${SAMPLE.accent}`)
+      if (!swatches.meridian || swatches.meridian.includes(MINE)) complaints.push(`:root { --ar-accent-color: ${MINE} }: the swatch of meridian is ${swatches.meridian}, not its own accent`)
       await page.close()
-      page = await open('', `:root { --ar-accent: ${MINE}; }`)
+      page = await open('', `:root { --ar-accent-color: ${MINE}; }`)
       const kept = await look(page)
-      if (kept.theme !== 'meridian' || kept.title === MINE) complaints.push(`:root { --ar-accent: ${MINE} } and no ?theme=: wears "${kept.theme}", the h2 title ${kept.title}, not meridian's own`)
+      if (kept.theme !== 'meridian' || kept.title === MINE) complaints.push(`:root { --ar-accent-color: ${MINE} } and no ?theme=: wears "${kept.theme}", the h2 title ${kept.title}, not meridian's own`)
       await page.close()
-      page = await open(`&theme=${THEME}`, `:root { --ar-accent: ${MINE}; }`)
+      page = await open(`&theme=${THEME}`, `:root { --ar-accent-color: ${MINE}; }`)
       const over = await look(page)
-      if (over.title !== SAMPLE.accent) complaints.push(`:root { --ar-accent } and ?theme=${THEME}: the h2 title is ${over.title}, not the theme's ${SAMPLE.accent}`)
+      if (over.title !== SAMPLE.accent) complaints.push(`:root { --ar-accent-color } and ?theme=${THEME}: the h2 title is ${over.title}, not the theme's ${SAMPLE.accent}`)
       await page.close()
 
       // a theme added to the linked package (outside the root) while the dev server runs: offered
       // by the next page (the plugin watches the package where its files are)
       const LATE = 'late'
-      await writeFile(join(`${project}-linked`, 'themes', 'late.css'), `[data-theme="${LATE}"] { --ar-accent: rgb(2, 2, 2); }\n`)
+      await writeFile(join(`${project}-linked`, 'themes', 'late.css'), `[data-theme="${LATE}"] { --ar-accent-color: rgb(2, 2, 2); }\n`)
       try {
         let offeredLate = []
         for (let i = 0; i < 20 && !offeredLate.includes(LATE); i++) {
@@ -3909,7 +3980,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       const hall = await look(page)
       if (hall.theme !== IMPORTED || hall.bg !== HALL.bg) complaints.push(`/${venue}: wears "${hall.theme}" (background ${hall.bg}), not ${IMPORTED} (${HALL.bg})`)
       await page.close()
-      console.log(`  dev themes: ${complaints.length ? 'problems below' : `meridian worn, ${all.join(', ')} listed, t and ?theme= wear ${THEME}, ?theme= each built-in theme, ?theme=default warns and wears meridian, defaults outside themes, :root wins over defaults (and reaches the docked controls and base's swatch), themes (meridian too) over :root, ${IMPORTED} (a theme package's) worn`}`)
+      console.log(`  dev themes: ${complaints.length ? 'problems below' : `meridian worn, ${all.join(', ')} listed, t and ?theme= wear ${THEME}, ?theme= each built-in theme, ?theme=nosuch warns and wears meridian, defaults outside themes, :root wins over defaults (and reaches the docked controls and base's swatch), themes (meridian too) over :root, ${IMPORTED} (a theme package's) worn`}`)
     } finally {
       await context.close()
     }
@@ -4285,11 +4356,11 @@ throw new Error('smoke: this deck throws as it is drawn')
   // own, given the site's URL.
   const solo = 'src/solo' // a decks folder holding the second deck alone
   // a decks folder holding two copies of the second deck: one lists a theme there is not before
-  // THEME, the other only 'default', which is no theme (the defaults' theme is base)
+  // THEME, the other only 'missing', which is no theme
   const listed = 'src/listed'
   const LISTED = {
     'Listed.vue': SECOND[1].replace(`:themes="['base', '${THEME}']"`, `:themes="['nosuch', '${THEME}']"`),
-    'Nameless.vue': SECOND[1].replace(`:themes="['base', '${THEME}']"`, `:themes="['default']"`),
+    'Nameless.vue': SECOND[1].replace(`:themes="['base', '${THEME}']"`, `:themes="['missing']"`),
   }
   const crowd = 'src/crowd' // a decks folder of many decks, one of which cannot be drawn
   const asIs = { 'src/main.js': files['src/main.js'], 'vite.config.js': files['vite.config.js'] }
@@ -4516,14 +4587,17 @@ Deck
   // The layout lint warns in development, once per slide and step, naming the deck, the slide and
   // its title, and what it found (LINT_SAID), then what to do; nothing for what is marked as meant
   // (data-ar-wrap-ok on an element, on a slide); the same finding said once (back at a slide
-  // already said: nothing)
+  // already said: nothing). The modifier lint the same, on its own channel (MOD_SAID), marked as
+  // meant or not, with no line on what to do (each finding says it)
   async function layoutWarnings(base, variant) {
     const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
     const complaints = []
     const warned = []
+    const modded = []
     page.on('console', (m) => {
       if (!['warning', 'error'].includes(m.type())) return
       if (m.type() === 'warning' && m.text().startsWith('[arao] layout: ')) warned.push(m.text())
+      else if (m.type() === 'warning' && m.text().startsWith('[arao] modifier: ')) modded.push(m.text())
       else complaints.push(`console ${m.type()}: ${m.text()}`)
     })
     page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
@@ -4531,14 +4605,111 @@ Deck
       await page.goto(new URL('linting#/1/1', base).href)
       await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
       await pause(1500)
-      for (const hash of ['#/2/1', '#/3/1', '#/4/1', '#/5/1', '#/1/1']) {
+      let markers = null
+      for (const hash of ['#/2/1', '#/3/1', '#/4/1', '#/5/1', '#/6/1', '#/1/1']) {
         await page.evaluate((h) => { location.hash = h }, hash)
         await pause(1500)
+        // slide 6: the marker a CompareOption.elevated.rule draws (its ::before), against the one
+        // of the Compare beside it, whose options have no rule: the same sign, disc and place
+        if (hash === '#/6/1') markers = await page.evaluate(() => {
+          const [ruled, plain] = [...document.querySelector('.ar-stage').querySelectorAll('.ar-compare')].map((c) => c.querySelectorAll(':scope > .ar-compare-option')[1])
+          if (!ruled || !plain) return null
+          const read = (o) => {
+            const b = getComputedStyle(o, '::before')
+            const keys = ['content', 'position', 'display', 'width', 'height', 'marginRight', 'borderRadius', 'backgroundColor', 'color', 'translate']
+            return { ...Object.fromEntries(keys.map((k) => [k, b[k]])), top: (parseFloat(b.top) / o.clientHeight).toFixed(3), right: (parseFloat(b.right) / o.clientWidth).toFixed(3), rule: b.getPropertyValue('--_ar-rule-drawn').trim() }
+          }
+          return { ruled: read(ruled), plain: read(plain), on: ruled.matches('.elevated.rule') }
+        })
+      }
+      if (!markers?.on) complaints.push(`slide 6: no CompareOption.elevated.rule beside a Compare of plain options to measure (${JSON.stringify(markers)})`)
+      else {
+        const { ruled, plain } = markers
+        if (!/vs/.test(plain.content) || plain.position !== 'absolute' || !(parseFloat(plain.width) > 0) || /rgba\(0, 0, 0, 0\)|transparent/.test(plain.backgroundColor)) complaints.push(`slide 6: the plain Compare draws no vs marker to measure against (${JSON.stringify(plain)})`)
+        const off = Object.keys(plain).filter((k) => ruled[k] !== plain[k])
+        if (off.length) complaints.push(`slide 6: the marker of CompareOption.elevated.rule is not its Compare's (a rule's ::before over it?): ${off.map((k) => `${k} ${ruled[k]} (plain: ${plain[k]})`).join(', ')}`)
       }
       const want = [`slide 1 "${LINT_TITLE}"`, 'slide 2 "Cards"', 'slide 3 "Tight"', 'slide 4 "Rules"']
         .map((where, i) => new RegExp(`^\\[arao\\] layout: deck "Linting", ${where}: ${LINT_SAID[i].source}\\.${LINT_FIX.source}$`))
-      if (warned.length !== 4 || want.some((re, i) => !re.test(warned[i]))) complaints.push(`not one layout warning for each of slides 1-4 (${want.join(', ')}), and none for slide 5 or again, but ${warned.length}: ${warned.join(' | ') || 'none'}`)
-      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one layout warning per slide (a title and a nowrap, a row, a tight line, a rule on no surface and pins off the edge of their surface), none for what is marked as meant, none again'}`)
+      if (warned.length !== 4 || want.some((re, i) => !re.test(warned[i]))) complaints.push(`not one layout warning for each of slides 1-4 (${want.join(', ')}), and none for slides 5 and 6 or again, but ${warned.length}: ${warned.join(' | ') || 'none'}`)
+      const wantMods = MOD_SAID.map(([n, title, re]) => new RegExp(`^\\[arao\\] modifier: deck "Linting", slide ${n} "${title}": ${re.source}\\.$`))
+      if (modded.length !== 3 || wantMods.some((re, i) => !re.test(modded[i]))) complaints.push(`not one modifier warning for each of slides 4-6 (${wantMods.join(', ')}), and none again, but ${modded.length}: ${modded.join(' | ') || 'none'}`)
+      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one layout warning per slide (a title and a nowrap, a row, a tight line, pins off the edge of their surface), none for what is marked as meant, none again; one modifier warning per slide (a rule on no surface, a Snippet and a CompareOption included, a rule\'s colour with no rule), marked as meant or not; a CompareOption.elevated.rule draws its vs marker as one with no rule does'}`)
+    } finally {
+      await page.context().close()
+    }
+    for (const c of complaints) fail(`dev ${variant.name}: ${c}`)
+  }
+
+  // A rule on a block .elevated that is a track (RULED: a side of split, a column of cols-2),
+  // holding a picture wider than itself: the track clips it at its edge, and the rule, drawn
+  // inside the block at its padding edge, is not cut. On the pixels of a screenshot: the picture
+  // drawn up to the block's edge (what clips it is that edge) and none of it past it, over the gap
+  // and the block beside it; the rule's colour through its width, from the block's top to its
+  // bottom. Its padding on the rule's side its token's (0) and the room (3.2 times the rule's
+  // width), what it holds starting past that room
+  async function ruledTracks(base, variant) {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
+    const complaints = []
+    page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`console ${m.type()}: ${m.text()}`))
+    page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    const room = RULED_RULE * 3.2
+    try {
+      for (const [n, what] of [[1, 'a side of split'], [2, 'a column of cols-2']]) {
+        await page.goto(new URL(`ruled#/${n}/1`, base).href)
+        await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+        await pause(1200)
+        const b = await page.evaluate(() => {
+          const slide = [...document.querySelectorAll('.ar-viewport .ar-slide')].find((s) => s.getBoundingClientRect().width > 0 && s.querySelector('[data-smoke-ruled]'))
+          const block = slide?.querySelector('[data-smoke-ruled]')
+          const wide = block?.querySelector('[data-smoke-wide]')
+          const other = block?.nextElementSibling
+          if (!block || !wide || !other) return null
+          const rect = (e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom } }
+          const cs = getComputedStyle(block)
+          return { block: rect(block), wide: rect(wide), other: rect(other), slide: rect(slide), k: block.getBoundingClientRect().width / block.offsetWidth,
+            pad: parseFloat(cs.paddingLeft), border: parseFloat(cs.borderLeftWidth), loaded: wide.complete && wide.naturalWidth > 0 }
+        })
+        if (!b) {
+          complaints.push(`${what}: no ruled block holding a wide picture, a block beside it`)
+          continue
+        }
+        const png = (await page.screenshot()).toString('base64')
+        const got = await page.evaluate(async ({ png, b, wideColour, barColour, rule }) => {
+          const img = new Image()
+          img.src = `data:image/png;base64,${png}`
+          await img.decode()
+          const canvas = document.createElement('canvas')
+          canvas.width = img.width
+          canvas.height = img.height
+          const g = canvas.getContext('2d', { willReadFrequently: true })
+          g.drawImage(img, 0, 0)
+          // the pixels of a box (whole pixels inside it) of a colour, and how many it has
+          const count = (x0, y0, x1, y1, want) => {
+            const [x, y, w, h] = [Math.ceil(x0), Math.ceil(y0), Math.floor(x1) - Math.ceil(x0), Math.floor(y1) - Math.ceil(y0)]
+            if (w <= 0 || h <= 0) return { hits: 0, of: 0 }
+            const d = g.getImageData(x, y, w, h).data
+            let hits = 0
+            for (let i = 0; i < d.length; i += 4) if (want.every((v, c) => Math.abs(d[i + c] - v) <= 10)) hits++
+            return { hits, of: d.length / 4 }
+          }
+          const edge = b.block.left + b.border * b.k
+          return {
+            inside: count(b.wide.left + 2, b.wide.top + 2, b.block.right - 2, b.wide.bottom - 2, wideColour),
+            past: count(b.block.right + 1, b.wide.top + 2, b.slide.right - 1, b.wide.bottom - 2, wideColour),
+            bar: count(edge + 1, b.block.top + 2, edge + rule * b.k - 1, b.block.bottom - 2, barColour),
+          }
+        }, { png, b, wideColour: RULED_WIDE, barColour: RULED_BAR, rule: RULED_RULE })
+        if (!b.loaded) complaints.push(`${what}: its picture did not load`)
+        if (!(b.wide.right > b.other.left)) complaints.push(`${what}: its picture (to ${b.wide.right.toFixed(0)}px) does not reach the block beside it (from ${b.other.left.toFixed(0)}px): nothing to clip`)
+        if (!(got.inside.of > 0 && got.inside.hits / got.inside.of > 0.98)) complaints.push(`${what}: its picture is not drawn up to its edge (${got.inside.hits} of ${got.inside.of} pixels)`)
+        if (got.past.hits) complaints.push(`${what}: its picture is painted past its edge, over the gap or the block beside it (${got.past.hits} pixels)`)
+        if (!(got.bar.of > 0 && got.bar.hits === got.bar.of)) complaints.push(`${what}: its rule is not drawn whole at its padding edge (${got.bar.hits} of ${got.bar.of} pixels in its colour): cut?`)
+        if (Math.abs(b.pad - room) > 0.5) complaints.push(`${what}: its padding on the rule's side is ${b.pad}px, not its token's and the room (0px + ${room.toFixed(1)}px)`)
+        const start = (b.wide.left - b.block.left) / b.k - b.border
+        if (start < room - 0.5) complaints.push(`${what}: what it holds starts ${start.toFixed(1)}px in, within the rule's room (${room.toFixed(1)}px)`)
+      }
+      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'a side of split and a column of cols-2 made .elevated.rule: what is wider is clipped at its edge, none painted over the block beside it; its rule drawn whole at its padding edge, its room kept'}`)
     } finally {
       await page.context().close()
     }
@@ -4548,6 +4719,7 @@ Deck
   const overflowing = 'src/overflowing' // a decks folder holding OVERFLOWING and LINTING
   const changingDecks = 'src/changing' // a decks folder holding CHANGING
   const tintDecks = 'src/tints' // a decks folder holding TINTS
+  const ruledDecks = 'src/ruled' // a decks folder holding RULED
   const variants = [
     { name: 'a deck that overflows', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${overflowing}',`) },
       checks: [overflowWarnings, layoutWarnings] },
@@ -4563,11 +4735,13 @@ Deck
       checks: [(base) => changing(base, 'dev')] },
     { name: 'Backgrounds moved, right to left, empty and by steps', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${tintDecks}',`) },
       checks: [tints] },
+    { name: 'a ruled .elevated track holding what is wider', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${ruledDecks}',`) },
+      checks: [ruledTracks] },
     { name: 'layout parameters and Slide props given values they do not take', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${valued}', layouts: '${valuedLayouts}', dts: false,`) },
       checks: [valueWarnings] },
-    { name: `Deck(:themes="['nosuch', '${THEME}']") and Deck(:themes="['default']")`, files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${listed}',`) },
+    { name: `Deck(:themes="['nosuch', '${THEME}']") and Deck(:themes="['missing']")`, files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${listed}',`) },
       visits: [{ path: '', list: 2, covers: { listed: THEME, nameless: 'meridian' } },
-        { path: 'listed', deck: true, theme: THEME, warns: '"nosuch"' }, { path: 'nameless', deck: true, theme: 'meridian', warns: 'no theme "default"' }] },
+        { path: 'listed', deck: true, theme: THEME, warns: '"nosuch"' }, { path: 'nameless', deck: true, theme: 'meridian', warns: 'no theme "missing"' }] },
   ]
 
   async function visit(base, variant, { path, deck, list, warns, theme, covers }) {
@@ -4627,6 +4801,8 @@ Deck
   await writeFile(join(project, changingDecks, CHANGING[0]), CHANGING[1])
   await mkdir(join(project, tintDecks), { recursive: true })
   await writeFile(join(project, tintDecks, TINTS[0]), TINTS[1])
+  await mkdir(join(project, ruledDecks), { recursive: true })
+  await writeFile(join(project, ruledDecks, RULED[0]), RULED[1])
   await mkdir(join(project, valued), { recursive: true })
   for (const [name, text] of Object.entries(VALUED)) await writeFile(join(project, valued, name), text)
   await mkdir(join(project, valuedLayouts), { recursive: true })
@@ -4649,6 +4825,7 @@ Deck
     await rm(join(project, listed), { recursive: true, force: true })
     await rm(join(project, overflowing), { recursive: true, force: true })
     await rm(join(project, changingDecks), { recursive: true, force: true })
+    await rm(join(project, ruledDecks), { recursive: true, force: true })
     await rm(join(project, valued), { recursive: true, force: true })
     await rm(join(project, valuedLayouts), { recursive: true, force: true })
   }
@@ -4884,19 +5061,33 @@ Deck
       code: 1, pdfs: { 'overflowing.pdf': 6 },
       errs: [/^3 slides do not fit \(--strict: exit 1\):$/m, new RegExp(`^  Overflowing, slide 1 "${OVERFLOW_TITLE}", steps 2-3 of 3: `, 'm')] },
     // the layout lint: its slides listed at the end, each with what was found (LINT_SAID), what to
-    // do once; the slide marked data-ar-wrap-ok not listed; a warning: exit 0, with --strict too
-    // (that one is about overflow); --strict-layout makes it 1
+    // do once; the slides marked data-ar-wrap-ok not listed. Then the modifier lint's (MOD_SAID),
+    // marked or not, with no line on what to do. Warnings: exit 0, with --strict too (that one is
+    // about overflow); --strict-layout makes either 1 (a misplaced modifier fails the build)
     { name: 'layout', args: ['--strict'],
       files: { [LINTING[0]]: LINTING[1] },
-      code: 0, pdfs: { 'linting.pdf': 5 },
+      code: 0, pdfs: { 'linting.pdf': 6 },
       errs: [/^4 slides have layout warnings \(a warning: --strict-layout makes it an error\):$/m,
         ...LINT_SAID.map((re, i) => new RegExp(`^  Linting, slide ${i + 1} .*: ${re.source}$`, 'm')),
-        new RegExp(`^ ${LINT_FIX.source}$`, 'm')],
-      notErrs: [/slide 5/, /do not fit/] },
+        new RegExp(`^ ${LINT_FIX.source}\n\n3 slides have modifier warnings \\(a warning: --strict-layout makes it an error\\):$`, 'm'),
+        ...MOD_SAID.map(([n, , re]) => new RegExp(`^  Linting, slide ${n} .*: ${re.source}$`, 'm'))],
+      notErrs: [/do not fit/, /modifier warnings[^]*Fix the slide/] },
     { name: 'strict-layout', args: ['--strict-layout'],
       files: { [LINTING[0]]: LINTING[1] },
-      code: 1, pdfs: { 'linting.pdf': 5 },
-      errs: [/^4 slides have layout warnings \(--strict-layout: exit 1\):$/m] },
+      code: 1, pdfs: { 'linting.pdf': 6 },
+      errs: [/^4 slides have layout warnings \(--strict-layout: exit 1\):$/m, /^3 slides have modifier warnings \(--strict-layout: exit 1\):$/m] },
+    // a modifier warning alone: said, exit 0; --strict-layout fails on it alone (exit 1), with no
+    // layout warning and no line on wrapping
+    { name: 'modifier', args: [],
+      files: { [MODIFIED[0]]: MODIFIED[1] },
+      code: 0, pdfs: { 'modified.pdf': 1 },
+      errs: [/^1 slide has modifier warnings \(a warning: --strict-layout makes it an error\):$/m, MODIFIED_SAID],
+      notErrs: [/layout warnings/, /Fix the slide/, /data-ar-wrap-ok/, /do not fit/] },
+    { name: 'strict-modifier', args: ['--strict-layout'],
+      files: { [MODIFIED[0]]: MODIFIED[1] },
+      code: 1, pdfs: { 'modified.pdf': 1 },
+      errs: [/^1 slide has modifier warnings \(--strict-layout: exit 1\):$/m, MODIFIED_SAID],
+      notErrs: [/layout warnings/, /Fix the slide/, /data-ar-wrap-ok/, /do not fit/] },
   ]
   try {
     for (const c of cases) {

@@ -1,21 +1,27 @@
 /* The highlight modifier: a word marked, a row, a cell or a column of a table highlighted
-   (highlight). One of the modifiers (styles/modifiers/, one file each: rule, elevation,
-   highlight, kicker), documented and checked as the utility classes are (utilities.css's header;
-   the library build checks this file with them, vite.config.js). Imported after utilities.css and
-   Slide.vue (src/plugin.ts), whose plain table it marks. */
+   (highlight), in a tone (highlight-accent…). One of the modifiers (styles/modifiers/, one file
+   each: rule, elevation, highlight, kicker), documented and checked as the utility classes are
+   (utilities.css's header; the library build checks this file with them, vite.config.js).
+   Imported after utilities.css and Slide.vue (src/plugin.ts), whose plain table it marks. */
 
 /**
  * Highlight: a word marked in text, or a row, a cell or a whole column of a table highlighted.
  * Its meaning depends on where it is. In text (a `span`, a `strong`, any element but a table's
- * row or cell) it is a marker behind the words (`--ar-highlight`, the accent, light), its ends
- * rounded a little, broken across lines as the words are. In a table it is a tint behind the
- * cells (`--ar-table-highlight`, the accent at 13 %, fainter than the marker: behind a whole row
- * or column, a light one reads): on a row (`tr.highlight`), every cell of it; on a cell
- * (`td.highlight`, a row's header `th.highlight` in the body), that cell; on a header cell of the
- * table's head (`thead th.highlight`), its whole column, from the header down, the total
- * (`tfoot`) included, the header's words in the accent (`--ar-table-highlight-color`). A header
- * over several columns (`colspan`) highlights every column under it; a cell over several columns
- * is highlighted when every column it spans is (a label across the total row is not).
+ * row or cell) it is a marker behind the words, its colour at 25 %, its ends rounded a little,
+ * broken across lines as the words are. In a table it is a tint behind the cells, its colour at
+ * 13 % (fainter than the marker: behind a whole row or column, a light one reads): on a row
+ * (`tr.highlight`), every cell of it; on a cell (`td.highlight`, a row's header `th.highlight` in
+ * the body), that cell; on a header cell of the table's head (`thead th.highlight`), its whole
+ * column, from the header down, the total (`tfoot`) included, the header's words in its colour. A
+ * header over several columns (`colspan`) highlights every column under it; a cell over several
+ * columns is highlighted when every column it spans is (a label across the total row is not).
+ * Its colour: a tone class with it (`highlight-accent`, `highlight-neutral`, `highlight-info`,
+ * `highlight-success`, `highlight-warning`, `highlight-danger`, `highlight-important`: the
+ * palette's tone, `important` a Callout's important colour), else `--ar-highlight-color`, the
+ * accent unless a theme, a slide or a block around it says. A tone on a row is its cells'; on a
+ * column's header, the column's; a cell's own (`td.highlight.highlight-info`) wins over both, and
+ * a column's over a row's. A tone class names the colour, not the highlight: it goes with
+ * `highlight` (`span.highlight.highlight-success`).
  * It is colour: say in words what is marked (the slide's title, the text), as a screen reader and
  * the PDF's text have the words only.
  * @example
@@ -32,28 +38,60 @@
  *       td EMEA
  *       td 4.1
  *       td 5.3
- *     tr.highlight
+ *     tr.highlight.highlight-warning
  *       td Americas
  *       td 6.0
  *       td 7.2
- * @class highlight  in text: a marker behind the words (`--ar-highlight`); on a table's row or
- *                   cell: a tint behind it (`--ar-table-highlight`); on a header cell of the
- *                   table's head: its whole column, the total included, its header in the accent
+ * @class highlight            in text: a marker behind the words; on a table's row or cell: a
+ *                             tint behind it; on a header cell of the table's head: its whole
+ *                             column, the total included, its header in the colour
+ *                             (`--ar-highlight-color`, the accent)
+ * @class highlight-accent     with highlight: in the accent (`--ar-accent-color`)
+ * @class highlight-neutral    with highlight: in the neutral tone (`--ar-neutral-color`)
+ * @class highlight-info       with highlight: in the info tone (`--ar-info-color`)
+ * @class highlight-success    with highlight: in the success tone (`--ar-success-color`)
+ * @class highlight-warning    with highlight: in the warning tone (`--ar-warning-color`)
+ * @class highlight-danger     with highlight: in the danger tone (`--ar-danger-color`)
+ * @class highlight-important  with highlight: in a Callout's important colour
+ *                             (`--ar-callout-important-color`, the accent unless set)
  */
-/* in text: the marker, its look (so !important, as the marks of utilities.css), a little room
-   at its ends, its corners the small step, each line's piece drawn whole (box-decoration-break) */
+/* its colour: a tone class names it on the element alone (registered, not inherited: a highlight
+   inside a toned one keeps its own), a row's on its cells, a column's header's on the column's
+   cells (Slide marks them data-ar-highlight="<tone>": core/figures.ts); else
+   --ar-highlight-color, wherever it is set (tokens.css: --_ar-highlight-color, the accent).
+   Zero specificity, in order: a row's, then a column's, then the element's own class, so that a
+   cell's own tone wins over its column's and its row's, and a column's over a row's */
+@property --_ar-highlight-tone { syntax: '*'; inherits: false; }
+:where(.ar-slide tr.highlight > *) { --_ar-highlight-tone: inherit; }
+:where(.ar-slide [data-ar-highlight="accent"]) { --_ar-highlight-tone: var(--ar-accent-color); }
+:where(.ar-slide [data-ar-highlight="neutral"]) { --_ar-highlight-tone: var(--_ar-neutral-color); }
+:where(.ar-slide [data-ar-highlight="info"]) { --_ar-highlight-tone: var(--ar-info-color); }
+:where(.ar-slide [data-ar-highlight="success"]) { --_ar-highlight-tone: var(--ar-success-color); }
+:where(.ar-slide [data-ar-highlight="warning"]) { --_ar-highlight-tone: var(--ar-warning-color); }
+:where(.ar-slide [data-ar-highlight="danger"]) { --_ar-highlight-tone: var(--ar-danger-color); }
+:where(.ar-slide [data-ar-highlight="important"]) { --_ar-highlight-tone: var(--_ar-callout-important-color); }
+:where(.ar-slide .highlight-accent) { --_ar-highlight-tone: var(--ar-accent-color); }
+:where(.ar-slide .highlight-neutral) { --_ar-highlight-tone: var(--_ar-neutral-color); }
+:where(.ar-slide .highlight-info) { --_ar-highlight-tone: var(--ar-info-color); }
+:where(.ar-slide .highlight-success) { --_ar-highlight-tone: var(--ar-success-color); }
+:where(.ar-slide .highlight-warning) { --_ar-highlight-tone: var(--ar-warning-color); }
+:where(.ar-slide .highlight-danger) { --_ar-highlight-tone: var(--ar-danger-color); }
+:where(.ar-slide .highlight-important) { --_ar-highlight-tone: var(--_ar-callout-important-color); }
+/* in text: the marker, its colour at 25 %, its look (so !important, as the marks of
+   utilities.css), a little room at its ends, its corners the small step, each line's piece drawn
+   whole (box-decoration-break) */
 .ar-slide .highlight:not(tr, th, td) {
-  background: var(--_ar-highlight) !important;
+  background: color-mix(in srgb, var(--_ar-highlight-tone, var(--_ar-highlight-color)) 25%, transparent) !important;
   padding: 0 .15em; border-radius: var(--_ar-radius-sm);
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
-/* in a table: a row's cells, a cell, and a column's cells. A column is the head's: Slide marks
-   every cell under a thead th.highlight data-ar-highlight, its header and its total included
-   (core/figures.ts, markColumns: the columns a header cell spans counted, as the figures' are;
-   CSS cannot find a cell's column). The look, so !important, as the marker's */
+/* in a table: a row's cells, a cell, and a column's cells, its colour at 13 %. A column is the
+   head's: Slide marks every cell under a thead th.highlight data-ar-highlight, its header and its
+   total included (core/figures.ts, markColumns: the columns a header cell spans counted, as the
+   figures' are; CSS cannot find a cell's column). The look, so !important, as the marker's */
 .ar-slide :is(tr.highlight > *, td.highlight, th.highlight, :is(td, th)[data-ar-highlight]) {
-  background: var(--_ar-table-highlight) !important;
+  background: color-mix(in srgb, var(--_ar-highlight-tone, var(--_ar-highlight-color)) 13%, transparent) !important;
 }
-/* a highlighted column's header cells in the accent (--ar-table-highlight-color; not !important:
-   accent and muted still win) */
-.ar-slide thead :is(th.highlight, :is(td, th)[data-ar-highlight]) { color: var(--_ar-table-highlight-color); }
+/* a highlighted column's header cells in its colour (not !important: accent and muted still
+   win) */
+.ar-slide thead :is(th.highlight, :is(td, th)[data-ar-highlight]) { color: var(--_ar-highlight-tone, var(--_ar-highlight-color)); }

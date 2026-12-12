@@ -20,7 +20,7 @@
      drawn above it, never blurred, and its opacity is its own (the Background's opacity and blur
      are the picture's alone). It never touches the text's colour: how much the text stands out is
      the colour and the opacity picked, and the contrast is the author's to check.
-       tint           a colour (#000, rgb(…), var(--x)…), bg (the theme's slide background, --ar-bg),
+       tint           a colour (#000, rgb(…), var(--x)…), bg (the theme's slide background, --ar-bg-color),
                       or alone (Background(tint)) the theme's tint colour (--ar-background-tint-color,
                       by default the slide background too). Without it, no tint
        tint-opacity   0..1, how strong (--ar-background-tint-opacity, .5)
@@ -231,7 +231,7 @@ const isColour = (v: string) => typeof CSS === 'undefined' || CSS.supports('colo
 const tintColour = computed(() => {
   const v = typeof props.tint === 'string' ? props.tint.trim() : ''
   if (!v) return undefined
-  if (v === 'bg') return 'var(--ar-bg)'
+  if (v === 'bg') return 'var(--ar-bg-color)'
   return isColour(v) ? v : undefined
 })
 const from = computed(() => (FROMS.includes(props.tintFrom) ? props.tintFrom : 'none'))

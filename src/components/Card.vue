@@ -21,7 +21,7 @@
               means, the one that stands out (the recommended plan) in the accent. Its edge and its
               heading in the tone's colour, its Icon and its rule too, and, soft, a fill of its
               tint; its text keeps its colour. None: a card of no tone, a faint fill of its text
-              colour, its Icon and its rule in its accent (--ar-card-accent, the theme's accent)
+              colour, its Icon and its rule in its accent (--ar-card-accent-color, the theme's accent)
        look   soft (the default, named: a fill, no edge unless it has a tone) or outlined (an
               edge, no fill)
      It is a surface: raised above the slide by default, a shadow under it (--ar-card-elevation,
@@ -29,7 +29,7 @@
      and it takes the modifiers as classes on it: a rule (Card.rule-start, rule-top…:
      styles/modifiers/rule.css), elevated. A Badge with pin anywhere in it, its nearest surface,
      sits on its edge (Badge.vue). Its classes and its style are its root's (a div), so a placement
-     class on it (row, stack, center, grow) and a token in its style (style="--ar-card-pad: .6em")
+     class on it (row, stack, center, grow) and a token in its style (style="--ar-card-pad-y: .6em")
      are the card's. It exists as the component: its classes (ar-card, ar-card-<look>,
      ar-card-<tone>) are its own rendering, not written by hand, and not documented; a theme or a
      deck changes its look through its tokens.
@@ -63,15 +63,15 @@ if (import.meta.env.DEV) watchEffect(() => {
 <style>
 /* Its look, in any slide. Every look is a token (tokens.css), each with its default (a theme sets
    them, the project's :root, a slide or one Card in its style):
-     --ar-card-pad          its padding, a length: top and bottom; the sides .1em more (.9em)
-     --ar-card-bg           a soft card's fill, with no tone (its text colour at 6 %)
+     --ar-card-pad-y        its padding at its top and bottom (.9em)
+     --ar-card-pad-x        its padding at its sides (1em)
      --ar-card-border       an outlined card's edge, with no tone, a CSS border
      --ar-card-radius       its corners (the large step, --ar-radius-lg)
-     --ar-card-accent       the accent of a card with no tone: its Icon, its rule (--ar-accent)
-     --ar-card-tint         a toned soft card's fill (its tone's tint, --ar-<tone>-tint)
+     --ar-card-accent-color       the accent of a card with no tone: its Icon, its rule (--ar-accent-color)
+     --ar-card-tint         a soft card's fill (its tone's tint, --ar-<tone>-tint; with no tone,
+                            its text colour at 6 %)
      --ar-card-tone-border  a toned card's edge, a CSS border (2px of its tone's colour)
      --ar-card-elevation    its shadow (--ar-elevation; none: flat)
-     --ar-card-rule-color   a rule's colour on it (--ar-rule-color, else its accent or its tone)
    Its padding is in em, so Slide.fit and the scales shrink it with the text (its edge, corners
    and shadow stay as the theme sets them). It is drawn the same on any slide (a section's too):
    its fills are translucent, a tint of what is under them, and its tones the theme's palette.
@@ -82,29 +82,26 @@ if (import.meta.env.DEV) watchEffect(() => {
    one set in its style or around it counts (styles/modifiers/elevation.css: .elevated over it).
    Every card has an edge (the outlined one's, or its tone's), unseen on a soft one with no tone:
    its room kept, so that the content of every card sits alike, side by side. Its colour,
-   --_ar-card-tone: its tone's, or with none its accent (--ar-card-accent), which its Icon and a
-   rule on it read. Positioned: a surface, the box a rule is drawn in (styles/modifiers/rule.css,
-   which reads what it sets here: the rule's colour, its edge, its corners, its padding) and a
-   pinned Badge is placed in (Badge.vue: --_ar-pin-inset, its content's start and end, its padding
-   across); --_ar-surface names it one (the layout lint reads it: core/lint.ts). Its padding is one
-   length, at its top and bottom, .1em more at its sides. Its corners (--_ar-card-corner) are its
+   --_ar-card-tone: its tone's, or with none its accent (--ar-card-accent-color), which its Icon reads
+   (and a rule on it). Positioned: a surface, the box a rule is drawn in
+   (styles/modifiers/rule.css, which reads its colour, its edge, its corners and its padding off
+   it) and a pinned Badge is placed in (Badge.vue: --_ar-pin-inset, its content's start and end, its padding
+   across); --_ar-surface names it one (the layout lint reads it: core/lint.ts). Its padding is two
+   lengths, at its top and bottom and at its sides. Its corners (--_ar-card-corner) are its
    own (--_ar-card-radius, the large step), or the corners left inside the surface it is in where
    those are smaller (--_ar-radius-in: Corners inside corners, below) */
 .ar-slide .ar-card {
   --_ar-card-corner: min(var(--_ar-card-radius), var(--_ar-radius-in, var(--_ar-card-radius)));
-  --_ar-card-fill: var(--ar-card-bg);
+  --_ar-card-tone-tint: color-mix(in srgb, currentColor 6%, transparent);
+  --_ar-card-fill: var(--ar-card-tint, var(--_ar-card-tone-tint));
   --_ar-card-edge: var(--ar-card-border);
-  --_ar-card-tone: var(--_ar-card-accent);
-  --_ar-rule-color: var(--ar-card-rule-color, var(--ar-rule-color, var(--_ar-card-tone)));
-  --_ar-rule-radius: var(--_ar-card-corner);
-  --_ar-rule-edge: 2px;
-  --_ar-rule-from: var(--ar-card-pad); --_ar-rule-start: calc(var(--ar-card-pad) + .1em);
-  --_ar-pin-inset: calc(var(--ar-card-pad) + .1em);
+  --_ar-card-tone: var(--_ar-card-accent-color);
+  --_ar-pin-inset: var(--ar-card-pad-x);
   --_ar-surface: card;
   position: relative;
   box-sizing: border-box; min-width: 0;
   margin-inline: 0 !important;
-  padding: var(--ar-card-pad) calc(var(--ar-card-pad) + .1em) !important;
+  padding: var(--ar-card-pad-y) var(--ar-card-pad-x) !important;
   border: var(--_ar-card-edge) !important;
   border-radius: var(--_ar-card-corner) !important;
   background: var(--_ar-card-fill) !important;
@@ -121,7 +118,8 @@ if (import.meta.env.DEV) watchEffect(() => {
    --_ar-card-inner-up, which it inherits instead of declaring */
 @property --_ar-card-inner { syntax: '<length>'; inherits: true; initial-value: 0px; }
 .ar-slide .ar-card {
-  --_ar-card-inner: max(var(--_ar-card-corner) - var(--ar-card-pad), var(--_ar-card-corner) * .5);
+  --_ar-card-inner: max(var(--_ar-card-corner) - min(var(--ar-card-pad-x), var(--ar-card-pad-y)),
+                        var(--_ar-card-corner) * .5);
   --_ar-card-inner-up: var(--_ar-card-inner);
 }
 .ar-slide .ar-card > * { --_ar-radius-in: var(--_ar-card-inner); }
@@ -133,13 +131,12 @@ if (import.meta.env.DEV) watchEffect(() => {
 .ar-slide .ar-card-soft:not(.ar-card-toned) { border-color: transparent !important; }
 .ar-slide .ar-card-outlined { --_ar-card-fill: transparent; }
 .ar-slide .ar-card-neutral { --_ar-card-tone: var(--_ar-neutral-color); --_ar-card-tone-tint: var(--_ar-neutral-tint); }
-.ar-slide .ar-card-accent { --_ar-card-tone: var(--ar-accent); --_ar-card-tone-tint: var(--_ar-accent-tint); }
+.ar-slide .ar-card-accent { --_ar-card-tone: var(--ar-accent-color); --_ar-card-tone-tint: var(--_ar-accent-tint); }
 .ar-slide .ar-card-info { --_ar-card-tone: var(--ar-info-color); --_ar-card-tone-tint: var(--_ar-info-tint); }
 .ar-slide .ar-card-success { --_ar-card-tone: var(--ar-success-color); --_ar-card-tone-tint: var(--_ar-success-tint); }
 .ar-slide .ar-card-warning { --_ar-card-tone: var(--ar-warning-color); --_ar-card-tone-tint: var(--_ar-warning-tint); }
 .ar-slide .ar-card-danger { --_ar-card-tone: var(--ar-danger-color); --_ar-card-tone-tint: var(--_ar-danger-tint); }
 .ar-slide .ar-card-toned { --_ar-card-edge: var(--ar-card-tone-border, 2px solid var(--_ar-card-tone)); }
-.ar-slide .ar-card-soft.ar-card-toned { --_ar-card-fill: var(--ar-card-tint, var(--_ar-card-tone-tint)); }
 /* its content: a column, as a side of split or a zone is; zero specificity, so a placement class
    on it (.row, .cols-2, .stack) or a layout's rule for its blocks says otherwise */
 :where(.ar-slide .ar-card) { display: flex; flex-direction: column; }

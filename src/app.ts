@@ -10,8 +10,7 @@
 // createDeckApp({ deckList: 'always' }). A name that is no deck warns and shows the list, with a
 // notice: it never opens another deck in its place.
 // The URL is put in its one form, without a reload (history.replaceState), keeping the query and
-// the hash: the old ?deck=<name> becomes /<name>, and a deck's path is written as the list writes
-// it (/Talk/ → /talk), so every window of a deck has the same path (core/sync.ts keys on it).
+// the hash: a deck's path is written as the list writes it (/Talk/ → /talk), so every window of a deck has the same path (core/sync.ts keys on it).
 // A project's only deck stays at / in the address bar: the deck is told its path
 // (provideDeckRoute), so its windows at / and at /talk are in step, and its presenter window
 // opens at /talk?presenter.
@@ -53,10 +52,9 @@ const decode = (s: string) => {
     return s
   }
 }
-// this URL at another path, with its query (but ?deck=) and its hash; a flag stays a flag
+// this URL at another path, with its query and its hash; a flag stays a flag
 function moveTo(path: string) {
   const query = [...new URLSearchParams(location.search)]
-    .filter(([key]) => key !== 'deck')
     .map(([key, value]) => encodeURIComponent(key) + (value ? `=${encodeURIComponent(value)}` : ''))
   history.replaceState(history.state, '', path + (query.length ? `?${query.join('&')}` : '') + location.hash)
 }
@@ -64,8 +62,6 @@ function moveTo(path: string) {
 // what to render: { name } of a deck, or {} for the list ({ missing } names one that is no deck)
 type DeckList = 'auto' | 'always'
 function pick(base: string, deckList: DeckList): { name?: string; missing?: string } {
-  const asked = new URLSearchParams(location.search).get('deck')
-  if (asked != null) moveTo(asked.trim() ? base + encodeURIComponent(asked.trim()) : base)
   // the first segment after the base; index.html is the base itself
   const rest = location.pathname.startsWith(base) ? location.pathname.slice(base.length) : ''
   const wanted = decode(rest.split('/')[0]).trim()

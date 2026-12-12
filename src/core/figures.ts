@@ -7,7 +7,8 @@
 // functions, tested by scripts/figures-test.mjs.
 //
 //   markColumns(section)    every cell of a column of figures marked data-ar-num, every cell of a
-//                           highlighted column data-ar-highlight, the rest not
+//                           highlighted column data-ar-highlight (its value the header's tone,
+//                           or empty), the rest not
 //   figureColumn(cells)     whether a column's body cells, as their texts, are figures
 //   figureUnit(text)        a cell's text as a figure: null when it is none, else its unit
 //   blankCell(text)         a cell that says nothing ('', '-', '–', '—', '−'), which no rule counts
@@ -48,7 +49,10 @@
 // (colspan) highlights each of them. Its cells are marked data-ar-highlight, from its header down,
 // the total (the tfoot) included: every cell over highlighted columns only (one over several
 // columns, of which one is not highlighted, is not: a label across the total row). A th .highlight
-// elsewhere (a row's header, in the body) is a cell highlighted, its own class, no column.
+// elsewhere (a row's header, in the body) is a cell highlighted, its own class, no column. A
+// header's tone class (highlight-success…: highlight.css) is its column's: the mark's value is
+// the tone (data-ar-highlight="success"), empty with none; a cell over several columns takes
+// theirs where it is one, none where they differ.
 // The cost: the text of each table's cells, read once per render of the slide (no layout is read);
 // a mark is written only where it changes. A table that a component of the slide draws and
 // changes on its own, without the slide drawing again, keeps the marks of the slide's last render.
@@ -198,6 +202,8 @@ export function spansLit(col: number, span: number, columns: ReadonlySet<number>
 
 const NUM = 'data-ar-num'
 const LIT = 'data-ar-highlight'
+// a highlight's tones (styles/modifiers/highlight.css): a class highlight-<tone>
+const TONES = ['accent', 'neutral', 'info', 'success', 'warning', 'danger', 'important']
 const has = (el: Element | undefined, name: string) => !!el && el.classList.contains(name)
 type Cell = HTMLTableCellElement
 type Section = HTMLTableSectionElement
@@ -262,12 +268,24 @@ export function markColumns(root: ParentNode): void {
     const width = Math.max(0, ...[...head, ...body, ...foot].map(([, c, span]) => c + span))
     const figures: boolean[] = []
     for (let col = 0; col < width; col++) figures.push(figuresIn(table, col, byCol(head, col), byCol(body, col), cols))
-    const lit = litColumns(head, (cell) => cell.tagName === 'TH' && has(cell, 'highlight'))
+    const heads = (cell: Cell) => cell.tagName === 'TH' && has(cell, 'highlight')
+    const lit = litColumns(head, heads)
+    // each highlighted column's tone: its header's tone class, '' for none
+    const tones: string[] = []
+    for (const [cell, col, span] of head) {
+      if (!heads(cell)) continue
+      const tone = TONES.find((t) => has(cell, `highlight-${t}`)) ?? ''
+      for (let k = col; k < col + span; k++) tones[k] ??= tone
+    }
     for (const [cell, col, span] of [...head, ...body, ...foot]) {
       const marked = span === 1 && figures[col] && !has(cell, 'text')
       if (cell.hasAttribute(NUM) !== marked) cell.toggleAttribute(NUM, marked)
-      const highlighted = spansLit(col, span, lit)
-      if (cell.hasAttribute(LIT) !== highlighted) cell.toggleAttribute(LIT, highlighted)
+      const spanned = tones.slice(col, col + span)
+      const tone = spansLit(col, span, lit) ? (spanned.every((t) => t === spanned[0]) ? spanned[0] : '') : null
+      if (cell.getAttribute(LIT) !== tone) {
+        if (tone == null) cell.removeAttribute(LIT)
+        else cell.setAttribute(LIT, tone)
+      }
     }
   }
 }

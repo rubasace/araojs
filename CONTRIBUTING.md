@@ -121,9 +121,8 @@ theme from outside `src/themes`, declared in its own `<style>`. Then it:
    theme (the fifth's from outside `src/themes`, the others' discovered), and the page's URL
    untouched;
    each link must open its deck (the first one followed with the keyboard) and keep the page's
-   query, and the covers stay covers on `/?presenter`; `?deck=<name>` must move to `/<name>`
-   keeping the rest of the query and the hash; an unknown path, and an unknown `?deck=`, must show
-   the list with a notice and one warning;
+   query, and the covers stay covers on `/?presenter`; an unknown path must show the list with a
+   notice and one warning;
 4. checks `useDeck()` on the second deck, under the dev server: the object is frozen, writes
    through its refs change nothing, `setTheme` of a name the deck has not gives one `[arao]`
    warning, and in the presenter view's preview no function acts; and the themes, on the third
@@ -132,7 +131,7 @@ theme from outside `src/themes`, declared in its own `<style>`. Then it:
    `?theme=` wear the project's first, `?theme=` wears each built-in theme (a background of its
    own), the
    defaults reach the presenter view (outside every theme), and a `:root` rule of the project's
-   wins over a default in `base` (its swatch shows it, and `--ar-controls-accent` reaches the
+   wins over a default in `base` (its swatch shows it, and `--ar-controls-accent-color` reaches the
    docked controls) while a theme wins over that rule; the fifth deck wears its theme from outside
    `src/themes` with no warning;
 5. checks `Background` with steps on the playground's slide "A background", under the dev server:
