@@ -22,6 +22,25 @@ To override a token from the project's own CSS ([Overriding tokens](../guide/the
 The layouts' colours and sizes default to the tokens below, so `--ar-accent-color` restyles every
 layout at once.
 
+Every token is named the same way:
+
+- a colour ends in `-color` (`--ar-accent-color`, `--ar-card-accent-color`), and what is drawn on
+  a colour, in `-foreground` (`--ar-accent-foreground`, `--ar-<tone>-foreground`);
+- a soft fill, a colour too, ends in `-tint` (`--ar-<tone>-tint`, `--ar-card-tint`,
+  `--ar-badge-tint`, `--ar-callout-tint`, `--ar-table-stripe-tint`);
+- a padding is two lengths, `-pad-y` at the top and bottom and `-pad-x` at the sides
+  (`--ar-pad-y`, `--ar-card-pad-x`); a size ends in `-size`, a gap in `-gap`;
+- a side is `start`, `end`, `top` or `bottom` (`--ar-rule-side: end`), a place one of the nine
+  points, `top-start` … `bottom-end`;
+- a component's tokens start with its name (`--ar-card-…`, `--ar-process-chevron-…`), a layout's
+  with `--ar-layout-<name>-…` (each also `layout-<thing>` on its slide);
+- a keyword token names every value it takes, its default included (`--ar-rule-look: band`,
+  `--ar-kicker-look: line`, `--ar-stat-delta-place: below`), so a theme or a slide can ask for
+  the default by name.
+
+What the engine works out from a token is a private copy of the same name, `--_ar-…`
+(`--ar-card-tint` → `--_ar-card-tint`): never set one, it is no part of the API.
+
 ## Colours and type
 
 | Token | Default | Meaning |
@@ -355,7 +374,7 @@ The look of [`Timeline`](components.md#timeline) and [`Process`](components.md#p
 ([Timelines and processes](../guide/composition.md#timelines-and-processes)). Their sizes are in
 `em` of the list's text (worked out on the list, so the items, their text a size down, share
 them): `Slide(fit)`, the scales and a `.text-*` class on the list shrink or grow them with it. A
-timeline's line, the muted text of what is still to come and its faint arrows are tints of the
+timeline's line, the muted text of what is still to come and its faint chevrons are tints of the
 text colour (`currentColor`, `--ar-muted-color`), so they read on any background. They are drawn the
 same on every slide, a `section` included, in the theme's colours, its muted one too: on one
 whose background is the accent, set their colours for `.layout-section`, as `--ar-title-color`.
@@ -371,15 +390,15 @@ item (the colours and each state's tokens are read on the item).
 | `--ar-timeline-done-color` / `-dot-color` / `-opacity` / `-weight` | `currentColor` / `--ar-timeline-color` / `1` / `400` | an item done: its text (its label and the rest), its dot, its opacity, its text's weight (its label stays bold) |
 | `--ar-timeline-current-color` / `-dot-color` / `-opacity` / `-weight` | `currentColor` / `--ar-timeline-color` / `1` / `400` | the current item; unset, its label is in `--ar-timeline-color`, set, in this colour too |
 | `--ar-timeline-upcoming-color` / `-dot-color` / `-opacity` / `-weight` | `--ar-muted-color` / its colour / `1` / `400` | an item still to come: its text, its hollow dot's ring |
-| `--ar-process-color` | `--ar-accent-color` | a process's arrows, the pointer under the current step, that step's title |
-| `--ar-process-number-color` | `--ar-accent-foreground` | the numbers in the arrows |
-| `--ar-process-chevron-size` | `1.6em` | the arrows' height (their numbers are 0.42x, their points 0.4x deep) |
+| `--ar-process-color` | `--ar-accent-color` | a process's chevrons, the pointer under the current step, that step's title |
+| `--ar-process-number-color` | `--ar-accent-foreground` | the numbers in the chevrons |
+| `--ar-process-chevron-size` | `1.6em` | the chevrons' height (their numbers are 0.42x, their points 0.4x deep) |
 | `--ar-process-gap` | `1em` | the space between the steps' columns |
-| `--ar-process-chevron-gap` | `.3em` | the gap between two arrows, along their edge: a length (`em`: of the list's text); one that is no length is `0` |
-| `--ar-process-chevron-shade` | `linear-gradient(to right, rgb(0 0 0 / .08), rgb(255 255 255 / .08))` | a CSS image laid over each arrow's fill, darker at its start and lighter at its point; `none`: flat arrows |
-| `--ar-process-done-color` / `-chevron-color` / `-number-color` / `-opacity` / `-weight` | `currentColor` / `--ar-process-color` / `--ar-process-number-color` / `1` / `400` | a step done: its text (its title and the rest), its arrow's fill, its number, its opacity, its text's weight (its title stays bold) |
-| `--ar-process-current-color` / `-chevron-color` / `-number-color` / `-opacity` / `-weight` | `currentColor` / `--ar-process-color` / `--ar-process-number-color` / `1` / `400` | the current step (its arrow's colour is its pointer's too); unset, its title is in `--ar-process-color`, set, in this colour too |
-| `--ar-process-upcoming-color` / `-chevron-color` / `-number-color` / `-opacity` / `-weight` | `--ar-muted-color` / its colour at 18 % / its colour / `1` / `400` | a step still to come: its text, its faint arrow, its number |
+| `--ar-process-chevron-gap` | `.3em` | the gap between two chevrons, along their edge: a length (`em`: of the list's text); one that is no length is `0` |
+| `--ar-process-chevron-shade` | `linear-gradient(to right, rgb(0 0 0 / .08), rgb(255 255 255 / .08))` | a CSS image laid over each chevron's fill, darker at its start and lighter at its point; `none`: flat chevrons |
+| `--ar-process-done-color` / `-chevron-color` / `-number-color` / `-opacity` / `-weight` | `currentColor` / `--ar-process-color` / `--ar-process-number-color` / `1` / `400` | a step done: its text (its title and the rest), its chevron's fill, its number, its opacity, its text's weight (its title stays bold) |
+| `--ar-process-current-color` / `-chevron-color` / `-number-color` / `-opacity` / `-weight` | `currentColor` / `--ar-process-color` / `--ar-process-number-color` / `1` / `400` | the current step (its chevron's colour is its pointer's too); unset, its title is in `--ar-process-color`, set, in this colour too |
+| `--ar-process-upcoming-color` / `-chevron-color` / `-number-color` / `-opacity` / `-weight` | `--ar-muted-color` / its colour at 18 % / its colour / `1` / `400` | a step still to come: its text, its faint chevron, its number |
 
 An item with no state (a list with no `current`, no `v-step` and no `state`) is drawn in
 `--ar-timeline-color` and `--ar-process-color`, its text in the text colour.
@@ -387,7 +406,7 @@ An item with no state (a list with no `current`, no `v-step` and no `state`) is 
 ```css
 [data-theme="venue"] {
   --ar-timeline-dot-size: .7em;
-  --ar-process-chevron-shade: none;    /* flat arrows */
+  --ar-process-chevron-shade: none;    /* flat chevrons */
   --ar-process-chevron-gap: .2em;
   --ar-process-done-opacity: .6;       /* the steps done, dimmed */
 }

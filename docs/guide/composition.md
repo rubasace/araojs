@@ -592,19 +592,19 @@ Deck
 
 A sequence is a list of steps: a roadmap, a migration plan, how a request flows, how we got here,
 a method in four steps. A `Timeline` holds a `TimelineItem` per milestone, a `Process` a
-`ProcessStep` per step, and draws the rest: the line and the dots of a timeline, the arrows of a
+`ProcessStep` per step, and draws the rest: the line and the dots of a timeline, the chevrons of a
 process and the numbers in them.
 
 | Write | What it draws |
 |---|---|
 | `Timeline` | milestones down the block: a dot beside each item's label, a line from dot to dot, the text from the start. In a centred block (`Slide(align="center")`, a `.center` block) the list is centred, its text still from the start |
 | `Timeline(direction="horizontal")` | milestones across the block: a column per item, the dots on one line, each label and text centred under its dot |
-| `Process` | the steps across the block: a band of arrows (chevrons), the step's number in each (`01`, `02`), a little darker at its start and lighter at its point, a narrow gap between two; its title and text centred under it |
+| `Process` | the steps across the block: a band of chevrons, the step's number in each (`01`, `02`), a little darker at its start and lighter at its point, a narrow gap between two; its title and text centred under it |
 
 A `TimelineItem`'s label is its `label` prop (a date, a quarter), bold on a line of its own; its
 text is its default slot, a size down. A `ProcessStep`'s title is its `title` prop (a word or
-two), the same way. A process has one look, the arrows; a theme or a deck tunes it through its tokens (its colour, the shade along each
-arrow, the gap between two).
+two), the same way. A process has one look, the chevrons; a theme or a deck tunes it through its tokens (its colour, the shade along each
+chevron, the gap between two).
 
 Each item is `done`, `current` or `upcoming`, or has no state. Where the list stands is its
 `current`, in one of four ways:
@@ -622,9 +622,9 @@ automatic one.
 
 | State | Its look |
 |---|---|
-| `current` | the item the story is at: a timeline's dot ringed, a pointer under a process's arrow; its label in the accent |
+| `current` | the item the story is at: a timeline's dot ringed, a pointer under a process's chevron; its label in the accent |
 | `done` | done: its marker in the accent (a timeline's line up to it too) |
-| `upcoming` | still to come: a timeline's dot hollow, a process's arrow faint, its text muted |
+| `upcoming` | still to come: a timeline's dot hollow, a process's chevron faint, its text muted |
 | (none, in a list with no state) | every marker in the accent (a timeline's on a faint line) |
 
 ```pug
@@ -682,7 +682,7 @@ Slide
   and `current` on one list, `advance` wins, and a warning says so in development.
 - **Steps.** A timeline's line to the last item shown is drawn when one after it shows, so the
   line never runs to an empty place; revealed out of order, the line to an item still hidden
-  waits for it too. A process's arrow comes with its step: with a plain `v-step` the hidden steps
+  waits for it too. A process's chevron comes with its step: with a plain `v-step` the hidden steps
   keep their columns, and the band grows into them; with `v-step.collapse` the shown steps take
   the middle of the block, wider as they come.
 - **How many.** A vertical timeline takes 3 to 6 items with a label and a line of text under the
@@ -706,17 +706,17 @@ Slide
   opacity and a weight per state among them
   ([Theme tokens](../reference/theme-tokens.md#timelines-and-processes)); set them on the list or
   on one item to change it (`Timeline(style="--ar-timeline-dot-size: .8em")`,
-  `Process(style="--ar-process-chevron-shade: none")` for flat arrows,
+  `Process(style="--ar-process-chevron-shade: none")` for flat chevrons,
   `Process(style="--ar-process-done-opacity: .6")` to dim the steps done).
 - **Corners.** None to set: a timeline's dots are round (the pill step, as a badge's dot; square
-  in `terminal`), a process's arrows are their points.
+  in `terminal`), a process's chevrons are their points.
 - **Under it.** The list has no margin of its own: in a `.stack` the stack's gap sets it apart
   from the next block; straight in the body, give the block after it room (`.stack` around both,
   or a margin).
 - **What a screen reader reads.** The list, as an ordered one, and each item's words, as written.
   A process's numbers are the list's own count (`Process(start="4")` starts at 4, `reversed`
-  counts down), and they are read before the step's title (an arrow's `01` is read as 1, where
-  the browser supports alternative text for generated content). The dots, the lines, the arrows
+  counts down), and they are read before the step's title (a chevron's `01` is read as 1, where
+  the browser supports alternative text for generated content). The dots, the lines, the chevrons
   and the pointer are drawn: nothing to read. The current item has `aria-current="step"`, which a
   screen reader announces; the other states are drawn, not said: say them in the words when they
   matter (`Q2 · now`).

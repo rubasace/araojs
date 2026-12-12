@@ -814,10 +814,10 @@ Timeline(direction="horizontal" current="2")
 
 ## Process
 
-The steps of a method or a pipeline, across the block: a band of arrows (chevrons), one per
+The steps of a method or a pipeline, across the block: a band of chevrons, one per
 `ProcessStep`, its number in it (`01`, `02`), its title and its text centred under it.
 Horizontal only: steps down the block are a [`Timeline`](#timeline)'s items. What is drawn (an
-arrow, its number, the pointer under the current one) is the steps' own `::before` and `::after`,
+chevron, its number, the pointer under the current one) is the steps' own `::before` and `::after`,
 so the list keeps its semantics: an `ol`, an `li` per step, its numbers the list's own count.
 
 | Prop | Type | Default | |
@@ -850,23 +850,23 @@ Process(current="2")
 
 | State | Its look |
 |---|---|
-| `done` | its arrow in the process's colour (`--ar-process-color`), its number in `--ar-process-number-color` |
-| `current` | the same, a pointer under its arrow, its title in the process's colour; it also has `aria-current="step"` |
-| `upcoming` | its arrow faint (its text's colour at 18 %), its number and its text muted |
-| (none) | every arrow in the process's colour |
+| `done` | its chevron in the process's colour (`--ar-process-color`), its number in `--ar-process-number-color` |
+| `current` | the same, a pointer under its chevron, its title in the process's colour; it also has `aria-current="step"` |
+| `upcoming` | its chevron faint (its text's colour at 18 %), its number and its text muted |
+| (none) | every chevron in the process's colour |
 
 - 3 to 6 steps across the slide, 7 short ones at most (a column is then about 200 px wide); in a
   side of `split`, 3 or 4 short ones. Its columns are of equal width, at most 8 `em` of its text:
   two or three steps sit together in the middle of the block. A text that wraps makes its column
   taller, never wider.
-- `v-step` on a step reveals its arrow with it: with a plain `v-step` the hidden steps keep their
-  columns, with `v-step.collapse` they take none, and the last arrow shown ends at its column.
-- Its sizes are in `em` of its text, as a Timeline's; its look is `--ar-process-*`, the arrows'
+- `v-step` on a step reveals its chevron with it: with a plain `v-step` the hidden steps keep their
+  columns, with `v-step.collapse` they take none, and the last chevron shown ends at its column.
+- Its sizes are in `em` of its text, as a Timeline's; its look is `--ar-process-*`, the chevrons'
   height, the gap between two (`--ar-process-chevron-gap`, a length), their shade, and a colour,
-  an arrow colour, a number colour, an opacity and a weight per state
+  a chevron colour, a number colour, an opacity and a weight per state
   ([Timelines and processes](theme-tokens.md#timelines-and-processes)).
 - It runs left to right, whatever the page's `dir`. It is not raised: a band on the slide.
-- A screen reader reads the list, and each step's number before its title (an arrow's `01` is
+- A screen reader reads the list, and each step's number before its title (a chevron's `01` is
   read as 1, where the browser supports alternative text for generated content).
 
 ### Which item is current

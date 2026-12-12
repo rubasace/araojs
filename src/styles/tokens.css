@@ -48,14 +48,14 @@
    project). */
 :where(:root) {
   /* ---- the slide: colours and type (Stage.vue, Slide.vue) ---- */
-  --ar-bg-color: #f6f3ec;                  /* slide background */
-  --ar-fg-color: #1b2a3a;                  /* text */
-  --ar-muted-color: #5b6b7b;               /* secondary text: .muted, the slide number, the footer */
-  --ar-accent-color: #2a7de1;              /* h2, cover bar, section background (layouts/), progress,
+  --ar-bg-color: #f6f3ec;            /* slide background */
+  --ar-fg-color: #1b2a3a;            /* text */
+  --ar-muted-color: #5b6b7b;         /* secondary text: .muted, the slide number, the footer */
+  --ar-accent-color: #2a7de1;        /* h2, cover bar, section background (layouts/), progress,
                                         highlights; the accent tone of the palette (below) */
-  --ar-accent-foreground: #fff;              /* text on the accent: a process's numbers, compare's
+  --ar-accent-foreground: #fff;      /* text on the accent: a process's numbers, compare's
                                         marker, a section's text (layouts/section.css) */
-  --ar-letterbox-color: #1b2a3a;           /* around the canvas when the window shape differs */
+  --ar-letterbox-color: #1b2a3a;     /* around the canvas when the window shape differs */
   --ar-font-sans: "Gelasio", Georgia, serif;   /* Gelasio: Georgia's metrics, fetched by the build
                                                   (vite/fonts.js); Georgia never is */
   --ar-font-mono: ui-monospace, Menlo, monospace;
@@ -170,13 +170,13 @@
   --ar-timeline-line-color: color-mix(in srgb, currentColor 25%, transparent);
                                      /* the line from dot to dot: its text colour, faint, so it
                                         reads on any background, a section's too */
-  --ar-process-chevron-size: 1.6em;          /* the height of a process's arrows */
+  --ar-process-chevron-size: 1.6em;  /* the height of a process's chevrons */
   --ar-process-gap: 1em;             /* between its steps' columns */
-  --ar-process-chevron-gap: .3em;    /* the gap between two arrows, a length (em: of the list's
+  --ar-process-chevron-gap: .3em;    /* the gap between two chevrons, a length (em: of the list's
                                         text: it is worked out on the list, registered there,
                                         Process.vue; one that is no length is 0) */
   --ar-process-chevron-shade: linear-gradient(to right, rgb(0 0 0 / .08), rgb(255 255 255 / .08));
-                                     /* a CSS image laid over each arrow's fill (none: flat): by
+                                     /* a CSS image laid over each chevron's fill (none: flat): by
                                         default a little darker at its start and lighter at its
                                         point, along the flow; white or black at a few percent, so
                                         it shades whatever the fill is (the accent, a faint
@@ -206,10 +206,10 @@
   --ar-code-width: 1520px;
   --ar-code-aspect: 16 / 9;
   --ar-code-bg-color: #ffffff;
-  --ar-code-bar-color: #e9e6df;            /* the title bar */
+  --ar-code-bar-color: #e9e6df;      /* the title bar */
   --ar-code-fg-color: #24292e;
-  --ar-code-muted-color: #8b95a1;          /* line numbers */
-  --ar-code-title-color: #3b4048;          /* the file name in the title bar */
+  --ar-code-muted-color: #8b95a1;    /* line numbers */
+  --ar-code-title-color: #3b4048;    /* the file name in the title bar */
   --ar-code-title-size: 34px;
   /* --ar-code-radius: below (the large radius step) */
   --ar-code-shadow: 0 30px 70px rgba(0, 0, 0, .35), 0 8px 20px rgba(0, 0, 0, .2),
@@ -218,7 +218,7 @@
                                         a zone (which clip what is wider than them): at least the
                                         shadow's sideways reach, its blur + spread + x offset (the
                                         widest of its shadows) */
-  --ar-code-light-1-color: #ff5f57;        /* the title bar's three lights, left to right */
+  --ar-code-light-1-color: #ff5f57;  /* the title bar's three lights, left to right */
   --ar-code-light-2-color: #febc2e;
   --ar-code-light-3-color: #28c840;
   --ar-code-duration: .3s;           /* lines and words dimming and lighting up */
@@ -313,7 +313,7 @@
                                         capitals) */
   --ar-badge-tracking: .02em;        /* its letter-spacing */
   /* --ar-badge-size, --ar-badge-weight (the label's), --ar-badge-tint, --ar-badge-radius: below */
-  --ar-badge-pin-x: .5;            /* a pinned Badge (Badge(pin), its place none) across its
+  --ar-badge-pin-x: .5;              /* a pinned Badge (Badge(pin), its place none) across its
                                         surface's edge: 0 at the surface's content start, .5 in the
                                         middle, 1 at its end (a fraction) */
   --ar-badge-pin-y: 0;               /* and down: 0 on its top edge, 1 on its bottom one (past
@@ -613,15 +613,15 @@
   --_ar-timeline-upcoming-weight: var(--ar-timeline-upcoming-weight, 400);
 }
 /* A process's steps (Process.vue), each read on the step:
-     --ar-process-color           its arrows, the pointer under the current step, that step's
+     --ar-process-color           its chevrons, the pointer under the current step, that step's
                                   title: --ar-accent-color
-     --ar-process-number-color    the numbers in the arrows: --ar-accent-foreground (the accent's
+     --ar-process-number-color    the numbers in the chevrons: --ar-accent-foreground (the accent's
                                   foreground)
      and each state's:
      --ar-process-<state>-color   the step's text, its title and its text: the text colour
                                   (currentColor), upcoming --ar-muted-color. Unset, the current step's
                                   title is in --ar-process-color; set, it is that colour too
-     --ar-process-<state>-chevron-color   its arrow's fill (and the current one's pointer):
+     --ar-process-<state>-chevron-color   its chevron's fill (and the current one's pointer):
                                   --ar-process-color; upcoming, its text's colour at 18 % (faint)
      --ar-process-<state>-number-color    its number: --ar-process-number-color; upcoming, its
                                   text's colour

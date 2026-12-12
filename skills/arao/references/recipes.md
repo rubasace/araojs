@@ -319,7 +319,7 @@ Slide
     TimelineItem(label="2024") Four offices
 Slide
   h2 Our method
-  //- a band of arrows, the step's number in each; every step shown, one further at each step:
+  //- a band of chevrons, the step's number in each; every step shown, one further at each step:
   //- advance takes a step per ProcessStep, after those of what comes before it (none here);
   //- with four, the line under it is step 5
   .stack

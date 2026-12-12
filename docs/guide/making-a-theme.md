@@ -129,7 +129,7 @@ with `--ar-code-shadow-room` as wide as it reaches sideways.
 **Backgrounds and textures.** `--ar-slide-bg-image` (a gradient, or `url(…)` relative to the theme
 file) over every slide but one with a `Background` of its own, or over one layout's (`[data-theme="acme"] .layout-cover { … }`, as
 `meridian`'s and `aurora`'s covers and sections); `--ar-process-chevron-shade`, the gradient over a
-process's arrows (`none`: flat ones).
+process's chevrons (`none`: flat ones).
 
 **The code window.** `--ar-code-theme` (a Shiki theme), `--ar-code-bg-color`, `--ar-code-bar-color`,
 `--ar-code-fg-color`, `--ar-code-muted-color`, `--ar-code-title-color`, `--ar-code-hl-color` and `--ar-code-hl-tint` (the
