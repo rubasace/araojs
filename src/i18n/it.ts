@@ -19,6 +19,8 @@ export default {
   untitled: 'Senza titolo',
   noMatch: 'Nessun risultato',
   theme: 'Tema',
+  kindCover: 'Copertina',
+  kindEnd: 'Chiusura',
 
   presenterBlocked: 'Il browser ha bloccato la finestra del relatore.',
   openItHere: 'Aprila qui',

@@ -10,6 +10,9 @@
 // per step of every slide (or, --per-slide, one page per slide, each slide as it stands at its
 // last step), every page the canvas size (1920x1080 px, which a PDF measures as 1440x810 pt),
 // text as text. Needs no dev server running.
+// Each PDF gets bookmarks by section (bin/pdf-outline.js, from what the page reports: a slide of
+// kind section with its slides nested under it, every other slide at the top, each opening its
+// slide's first page); a PDF they cannot be written into is written without them, with a warning.
 // Each PDF is checked (one page per page of the deck, and of the deck asked for: the page says
 // which deck it printed) and put in place only once complete: an export that fails or is stopped
 // leaves no half file, and an earlier PDF at its place as it was. --url is the site's base: one
@@ -43,6 +46,7 @@ import { constants, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
+import { addOutline } from './pdf-outline.js'
 import { projectPlugin } from './project.js'
 
 /**
@@ -52,9 +56,11 @@ import { projectPlugin } from './project.js'
  * @typedef {{ slide: number, step: number, steps: number, title: string, what: string, fixes: Fix[] }} OverflowPage
  * layout: the pages where the layout lint finds something, said by the page (src/core/lint.ts).
  * @typedef {{ slide: number, step: number, steps: number, title: string, what: string, kinds: string[] }} LayoutPage
+ * bookmarks: the PDF's outline (src/core/outline.ts), its top entries, a section's slides nested.
+ * @typedef {import('./pdf-outline.js').Bookmark} Bookmark
  * @typedef {{ deck?: string | null, error?: string, code?: string, themes?: string[], theme?: string,
  *   pages: number, slides: number, steps: number, width: number, height: number,
- *   missing: string[], stalled?: string[], overflow?: OverflowPage[], layout?: LayoutPage[] }} Ready
+ *   missing: string[], stalled?: string[], overflow?: OverflowPage[], layout?: LayoutPage[], bookmarks?: Bookmark[] }} Ready
  */
 
 const HELP = `Usage: arao export [options]     (in a project: npm run export -- [options])
@@ -83,6 +89,9 @@ Vite config gives the arao() plugin (src/decks by default).
 Every step is a page by default. With --per-slide a slide's page shows it at its last step:
 everything revealed, the last highlight of its snippets; what only shows at an earlier step
 (v-step.only) is not on it.
+Every PDF has bookmarks by section: one per Slide(kind="section"), its slides nested under it,
+one at the top per slide in no section (the cover, the end, before the first section), each its
+slide's title, opening its first page.
 Prints one line per PDF and, with several decks, a total. A build error stops the run; a deck
 that fails after it is reported and the others go on; exits with 1 if any deck failed.
 Every page is checked for content that does not fit its slide (cut off at the bottom, under the
@@ -369,12 +378,26 @@ async function exportDeck(base, deck, { theme, fallback = false } = {}) {
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page(?![a-zA-Z])/g) || []).length
   if (!pages) console.warn(`  the PDF's pages are not readable as plain text: not checked against the deck's ${ready.pages}`)
   else if (pages !== ready.pages) fail(`the PDF came out with ${pages} pages, the deck made ${ready.pages}: ${where} not written`)
+  // its bookmarks, written into the file (bin/pdf-outline.js); a file they cannot be written into,
+  // or a page that reports none (a deck of one slide or more always has one: a page served, with
+  // --url, by an Arao without them), is written without them, with a warning
+  let file = pdf
+  /** @param {string} why */
+  const noBookmarks = (why) => console.warn(`  no bookmarks (${why}): the PDF is written without them`)
+  if (!ready.bookmarks?.length) noBookmarks('the export page reported none: is it served by an older araojs?')
+  else {
+    try {
+      file = addOutline(pdf, ready.bookmarks)
+    } catch (e) {
+      noBookmarks(/** @type {Error} */ (e).message)
+    }
+  }
   if (await isDir(out)) fail(`cannot write ${where}: there is a folder of that name`)
   claim(out, deck)
   // next to its place first, then moved in whole
   partial = `${out}.tmp`
   try {
-    await writeFile(partial, pdf)
+    await writeFile(partial, file)
     await rename(partial, out)
   } catch (e) {
     try {

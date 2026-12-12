@@ -1,7 +1,7 @@
 # Export to PDF
 
 `arao export` prints every deck of the project to PDF, one page per step (or per slide), text
-kept as text, with optional notes pages. In a slides project (`"export": "arao export"` in its
+kept as text, with bookmarks by section and optional notes pages. In a slides project (`"export": "arao export"` in its
 scripts; `npx arao export …` works too):
 
 ```bash
@@ -41,7 +41,42 @@ A warning too, which `--strict` leaves alone: `--strict-layout` makes it exit 1.
   Fix the slide (shorter text, more room, a smaller size), or, if it is meant, mark it data-ar-wrap-ok.
 ```
 
-Opening `/<deck>?export` in a normal browser and printing to PDF gives the same pages.
+Opening `/<deck>?export` in a normal browser and printing to PDF gives the same pages, without
+bookmarks ([Bookmarks](#bookmarks)).
+
+## Bookmarks
+
+Every PDF `arao export` writes has bookmarks (the outline a PDF reader shows beside the pages),
+by the deck's sections ([The kind of a slide](slides-and-layouts.md#the-kind-of-a-slide)): one
+for each `Slide(kind="section")`, the slides of its section nested under it, and one at the top
+for each slide in no section (before the first section, the cover, the end, after the end). Each
+one is its slide's title (its first heading, as in the jump menu; `Slide n` for a slide without
+one) and opens the slide's first page, the whole page in the window; a notes page is never one.
+Sections are open: their slides show. Nothing to set: a deck with no section gets one bookmark
+per slide.
+
+```
+Arao in practice          → page 1 (the cover)
+Agenda                    → page 2
+Layouts                   → page 3 (a section)
+  A centred body          → page 4
+  Two sides               → page 5 (its two steps: pages 5 and 6)
+Building blocks           → page 7
+  …
+The end                   → page 40
+```
+
+The command writes them into the PDF Chromium prints, as an incremental update of the file (the
+printed bytes stay as they are, the outline is added after them). If the file is not as Chromium
+writes it (a newer Chromium that writes it otherwise), or the export page reports no bookmarks (a
+deck served with `--url` by an older araojs), the PDF is written without bookmarks and the run
+says why (`no bookmarks (…): the PDF is written without them`); the export does not fail.
+
+A PDF printed from the browser's own dialog (`/<deck>?export`, Print → Save as PDF) gets no
+bookmarks from Arao: they are written by `arao export`, into the file it is given. A browser may
+add an outline of its own, made from the page's headings; for a deck that is every heading of
+every page (each step's page repeats its slide's), not its sections. The pages are the same; for
+bookmarks by section, use `arao export`.
 
 ## Export mode
 
@@ -70,7 +105,7 @@ div(:data-ar-busy="loading ? '' : undefined")
 
 A named value (Img uses its URL) is given up on once, for all later pages; an empty value is
 waited for on every page. When done, `window.__araoReady` is
-`{ pages, slides, steps, width, height, missing, stalled, overflow, layout, theme }` or `{ error }`; for a
+`{ pages, slides, steps, width, height, missing, stalled, overflow, layout, bookmarks, theme }` or `{ error }`; for a
 theme the deck does not list, `{ error, code: 'theme-not-listed', themes }`. `overflow` lists the
 pages whose slide does not fit, each `{ slide, step, steps, title, what, fixes }` (the slide's
 number from 1, its step of `steps`, its title, what overflows and by how much, and how to fix it):
@@ -79,7 +114,9 @@ blocks), `floor` (`fit` at 60% and still too much), `stuck` (`fit` cannot shrink
 by hand, or transformed) or `placed` (past the top or the left: mark it, or move it back in).
 `layout` lists the pages where the layout lint finds something, each `{ slide, step, steps,
 title, what, kinds }`: as `overflow`'s, what it found in words, and the kinds found (`lines`,
-`title`, `tight`, `row`, `modifier`).
+`title`, `tight`, `row`, `modifier`). `bookmarks` is what the CLI writes as the PDF's bookmarks:
+the top entries in order, each `{ title, page, slides }` (its title, its first page from 1, and
+for a section its slides, each `{ title, page }`).
 
 ## Printing
 

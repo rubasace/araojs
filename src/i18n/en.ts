@@ -20,6 +20,9 @@ const en = {
   untitled: 'Untitled',
   noMatch: 'Nothing matches',
   theme: 'Theme',
+  // what a slide is, beside its title in the jump list: a cover or an end (Slide(kind))
+  kindCover: 'Cover',
+  kindEnd: 'End',
 
   // the audience view: the browser blocked the presenter window (views/AudienceView.vue)
   presenterBlocked: 'The browser blocked the presenter window.',

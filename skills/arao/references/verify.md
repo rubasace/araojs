@@ -134,6 +134,8 @@ npm run export -- --deck <name>
 
 Read the summary line: pages (one per step by default; `--per-slide` for one per slide), slides,
 steps, missing pictures. Without `--deck` it exports every deck. Options: `docs/reference/cli.md`.
+The PDF has bookmarks by section (each `Slide(kind="section")` with its slides nested under it):
+a line `no bookmarks (…)` means they could not be written (the PDF is complete without them).
 
 Then read the end of the output: every slide whose content does not fit is listed there, after
 the total, with what overflows and by how many px:
