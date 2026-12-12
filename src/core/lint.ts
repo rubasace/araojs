@@ -66,6 +66,7 @@
 // text of a block inside it is that block's).
 
 import { OPAQUE, named, paints } from './overflow'
+import { holdsFixed } from './fixed'
 
 // a title on more lines than this is most likely not meant (data-ar-title-lines changes it)
 export const TITLE_LINES = 2
@@ -309,18 +310,6 @@ function surfaceOf(el: Element): Element | null {
     if (getComputedStyle(e).getPropertyValue('--_ar-surface').trim()) return e
   }
   return null
-}
-
-// whether an element is the containing block of what is fixed in it (CSS: a transform of any
-// kind, a filter, a perspective, layout or paint containment, a size container, what will-change
-// names of those), so of a pinned Badge in it
-const HOLDS_FIXED_CHANGE = /transform|translate|rotate|scale|perspective|filter|contain/
-function holdsFixed(cs: CSSStyleDeclaration): boolean {
-  return cs.transform !== 'none' || cs.translate !== 'none' || cs.rotate !== 'none' || cs.scale !== 'none'
-    || cs.perspective !== 'none' || cs.filter !== 'none' || cs.backdropFilter !== 'none'
-    || cs.transformStyle === 'preserve-3d'
-    || /layout|paint|strict|content/.test(cs.contain) || (cs.containerType || 'normal') !== 'normal'
-    || cs.contentVisibility === 'auto' || HOLDS_FIXED_CHANGE.test(cs.willChange)
 }
 
 // a pinned Badge not on its surface's edge: no surface around it, another box its containing
