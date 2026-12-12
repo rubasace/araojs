@@ -180,8 +180,14 @@
 //      alone), in the audience view, the presenter view (its slide and its preview), the deck's
 //      cover in the list and the export's book (DECK_BACKGROUNDS); each tint above its picture,
 //      never blurred, at its own opacity (the Background's opacity is its picture's), its
-//      gradient's direction and stops where tint-from, tint-reach and tint-soft put them; the
-//      theme's default background drawn on none
+//      gradient's direction and stops where tint-from, tint-reach and tint-soft put them, its
+//      colour the theme's slide background for tint="bg" and a bare tint (the theme's tint colour);
+//      the theme's default background drawn on none. And, under the dev server, on a decks folder
+//      holding TINTS (9): Backgrounds moved by a keyed v-for (the deck's and a slide's) stacked in
+//      their new order, the tint opacity a prop gives over a class's over the theme's, a gradient
+//      from the start inside a dir="rtl" element running right to left, an empty Background (the
+//      deck's not drawn, the theme's not either), and one a step reveals, hidden before it (the
+//      export's page for step 1 too) and shown from it
 //   5. useDeck()'s face, under the dev server, on the second deck: its slides, each with its
 //      layout and its kind (the cover's its kind's); frozen, its refs read-only all
 //      the way down, setTheme refuses a name the deck has not (one [arao] warning), and in the
@@ -260,7 +266,7 @@
 //      still); a list that starts empty (no step: the list after it from step 1), then filled (its
 //      items the first steps); a list that loses its only item (the list after it moves back a
 //      step) and gets it back; an advancing list in an item of another (the outer one first); with
-//      as many step dots as steps at each
+//      as many step dots as steps at each. On a decks folder holding TINTS, Backgrounds (4k)
 //  10. <bin> export                    no --deck: every deck, one PDF each, at its default name
 //                                      (exports/<deck>.pdf); each PDF must have (its pages counted
 //                                      in the file itself) as many pages as its summary line says
@@ -839,6 +845,62 @@ const { order, advancing, filled, kept } = (window.__arChanging ??= { order: ref
 </script>
 `]
 
+// a deck of a decks folder of its own (src/tints), for the Backgrounds the playground's deck
+// Backgrounds does not show (4k), each marked data-smoke-tint: two of the deck's and two of its
+// second slide's in keyed v-fors, which the deck moves once mounted (the same elements, none
+// mounted again: before, how many were drawn by then) and the page moves back (window.__tints);
+// a bare tint whose opacity is the theme's, a class's (.smoke-faint) and a prop's over the class's;
+// a gradient from the start in a dir="rtl" element; an empty Background; one a step reveals
+const TINTS = ['Tints.vue', `<template lang="pug">
+Deck
+  Background(v-for="k in tints.deck" :key="k" :data-smoke-tint="k")
+  Slide
+    h2 The deck's, moved
+  Slide
+    h2 Its own, moved
+    Background(v-for="k in tints.slide" :key="k" :data-smoke-tint="k")
+  Slide
+    h2 Theme, class, prop
+    Background(data-smoke-tint="theme" tint)
+    Background.smoke-faint(data-smoke-tint="class" tint)
+    Background.smoke-faint(data-smoke-tint="prop" tint tint-opacity=".8")
+  Slide
+    h2 Right to left
+    div(dir="rtl")
+      Background(data-smoke-tint="rtl" tint tint-from="start")
+  Slide
+    h2 An empty one
+    Background
+  Slide
+    h2 By a step
+    Background(v-step="2" data-smoke-tint="step" tint)
+</template>
+
+<script setup>
+import { onMounted, reactive } from 'vue'
+const tints = (window.__tints = reactive({ deck: ['a', 'b'], slide: ['x', 'y'], before: 0 }))
+onMounted(() => {
+  tints.before = document.querySelectorAll('.ar-background-anchor').length
+  tints.deck = ['b', 'a']
+  tints.slide = ['y', 'x']
+})
+</script>
+
+<style>
+.smoke-faint { --ar-background-tint-opacity: .2; }
+</style>
+`]
+// what each slide of TINTS draws, bottom to top (as DECK_BACKGROUNDS), its Backgrounds by their
+// data-smoke-tint, once the deck has moved them; hidden: by a step (its slide at its step 1)
+const TINTS_DRAWN = [
+  'b a',
+  'y x',
+  'theme+tint(flat 0.5 bg) class+tint(flat 0.2 bg) prop+tint(flat 0.8 bg)',
+  'rtl+tint(start to left 0 34 59.5 85 0.5 bg)',
+  'empty',
+  'step hidden+tint(flat 0.5 bg)',
+]
+
 // a deck of a decks folder of its own (src/overflowing), for the overflow warnings: a footer, and
 // a list too long for its slide from step 2 on, alike at step 3 (what step 3 brings changes no
 // size: a word inside the first item); its second slide reaches past its box only by design (a
@@ -941,19 +1003,21 @@ const LINT_FIX = / Fix the slide \(shorter text, more room, a smaller size\), or
 const COVER_THEMES = { [basename(LONG[0], '.vue')]: [THEME, SAMPLE.bg], Venue: [IMPORTED, HALL.bg], [basename(SECOND[0], '.vue')]: ['base', null] }
 
 // what each slide of the playground's deck Backgrounds draws in its background layer, bottom to
-// top (deckBackgrounds): its picture (cies, shapes) or content, then its tint: where it is
-// strongest (flat: none), the way its gradient runs and its stops (%), its opacity. The deck's
+// top (backgroundLayers): its picture (cies, shapes) or content (empty: none), then its tint:
+// where it is strongest (flat: none), the way its gradient runs and its stops (%), its opacity,
+// its colour (bg: the theme's slide background; accent: its accent; else as computed). The deck's
 // Background (a gradient from the start, reaching the whole slide, soft .6: full to 40 %, half at
-// 70 %, none at 100 %) on the slides with none of their own: the cover, the second and the eighth
-const DECK_BACKGROUND = 'cies+tint(start to right 0 40 70 100 0.9)'
+// 70 %, none at 100 %) on the slides with none of their own: the cover, the second and the eighth.
+// The fifth's is a bare tint: the theme's tint colour, its slide background when it sets none
+const DECK_BACKGROUND = 'cies+tint(start to right 0 40 70 100 0.9 bg)'
 const DECK_BACKGROUNDS = [
   DECK_BACKGROUND,
   DECK_BACKGROUND,
-  'cies+tint(flat 0.75)',
-  'cies+tint(top to bottom 0 24 42 60 0.9)',
-  'cies+tint(top-start to right bottom 0 59.5 72.25 85 0.9)',
-  'cies+tint(flat 0.7)',
-  'content+tint(top-end to left bottom 0 24 42 60 0.3)',
+  'cies+tint(flat 0.75 bg)',
+  'cies+tint(top to bottom 0 24 42 60 0.9 bg)',
+  'cies+tint(top-start to right bottom 0 59.5 72.25 85 0.9 bg)',
+  'cies+tint(flat 0.7 rgb(11, 22, 34))',
+  'empty+tint(top-end to left bottom 0 24 42 60 0.3 accent)',
   DECK_BACKGROUND,
   'shapes',
 ]
@@ -1870,55 +1934,73 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
   // picture, its Background whole), a gradient's stops where tint-reach and tint-soft put them
   // (the full tint to reach × (1 − soft), half of it halfway to reach, none at reach) and away
   // from its side; the theme's default background is drawn on none of them; and nothing warns
+  // Every slide of a drawing in the page (scope: a stage, the export's book; list: the card of the
+  // deck named card), in order: what its background layer draws, bottom to top, as
+  // DECK_BACKGROUNDS and TINTS_DRAWN write it ('' for a slide that draws no layer: a thumbnail's
+  // slides but the cover), and its problems. Each Background drawn: its data-smoke-tint, or its
+  // picture (cies, shapes; drawn: redrawn by the export, a blob:) or content (empty: none), then
+  // hidden while a step hides it, then its tint (DECK_BACKGROUNDS). Its colour: bg or accent when it
+  // is the theme's slide background or accent (read in the layer), else as computed
+  const backgroundLayers = (page, scope, card = 'backgrounds') => page.evaluate(({ scope, card }) => {
+    const root = scope === 'list'
+      ? [...document.querySelectorAll('.ar-decks-card')].find((c) => new RegExp(`/${card}$`, 'i').test(c.querySelector('a')?.getAttribute('href') ?? ''))
+      : document.querySelector(scope)
+    const stops = (image) => [...image.matchAll(/(\d+(?:\.\d+)?)%/g)].map((m) => Number(m[1]))
+    return [...(root?.querySelectorAll('.ar-slide') ?? [])].map((s) => {
+      const layer = s.querySelector(':scope > .ar-slide-bg')
+      if (!layer) return { drawn: '', problems: [] }
+      const problems = []
+      const theme = layer.querySelector(':scope > .ar-slide-bg-theme')
+      if (theme && getComputedStyle(theme).display !== 'none') problems.push("the theme's default background is drawn")
+      const probe = layer.appendChild(document.createElement('i'))
+      const named = Object.fromEntries(['bg', 'accent'].map((t) => {
+        probe.style.color = `var(--ar-${t})`
+        return [getComputedStyle(probe).color, t]
+      }))
+      probe.remove()
+      const drawn = [...layer.querySelectorAll(':scope > .ar-background')]
+        .sort((a, b) => Number(getComputedStyle(a).zIndex) - Number(getComputedStyle(b).zIndex))
+        .map((b) => {
+          const content = b.querySelector(':scope > .ar-background-content')
+          const tint = b.querySelector(':scope > .ar-background-tint')
+          const img = content?.querySelector('img')
+          const src = img ? decodeURIComponent(img.getAttribute('src') ?? '') : ''
+          const picture = b.dataset.smokeTint ?? (!img ? (content?.childElementCount ? 'content' : 'empty') : /^blob:/.test(src) ? 'drawn' : /cies|1b2a3a/i.test(src) ? 'cies' : /shapes|e63946/i.test(src) ? 'shapes' : `? ${src.slice(0, 40)}`)
+          const hidden = b.classList.contains('ar-step-hidden')
+          if (!hidden && getComputedStyle(b).opacity !== '1') problems.push(`its Background's opacity is ${getComputedStyle(b).opacity}, not 1 (opacity is its picture's)`)
+          if (img && content && picture === 'shapes' && getComputedStyle(content).opacity !== '0.15') problems.push(`its picture's opacity is ${getComputedStyle(content).opacity}, not .15`)
+          const what = `${picture}${hidden ? ' hidden' : ''}`
+          if (!tint) return what
+          const cs = getComputedStyle(tint)
+          if (tint.previousElementSibling !== content) problems.push('its tint is not right after its picture or content')
+          if (cs.position !== 'absolute' || cs.zIndex !== 'auto' || getComputedStyle(content).zIndex !== 'auto') problems.push(`its tint is not stacked above its picture (${cs.position}, z-index ${cs.zIndex})`)
+          if (cs.filter !== 'none' || getComputedStyle(b).filter !== 'none') problems.push(`its tint is blurred (${cs.filter}, its Background's ${getComputedStyle(b).filter})`)
+          const image = cs.backgroundImage
+          // a gradient: its direction (Chromium leaves out the default, to bottom) and its stops,
+          // its colour the first stop's; flat, the tint's background colour
+          const way = image === 'none' ? '' : ` ${/^linear-gradient\((to [a-z ]+),/.exec(image)?.[1] ?? 'to bottom'} ${stops(image).join(' ')}`
+          const colour = image === 'none' ? cs.backgroundColor : /rgba?\([^)]*\)/.exec(image)?.[0] ?? '?'
+          return `${what}+tint(${tint.dataset.arFrom ?? 'flat'}${way} ${Number(cs.opacity)} ${named[colour] ?? colour})`
+        })
+      return { drawn: drawn.join(' '), problems }
+    })
+  }, { scope, card })
+  // what backgroundLayers read (got) against what each slide must draw (want), as complaints
+  const compareLayers = (complaints, what, got, want) => {
+    if (got.length !== want.length) return complaints.push(`${what}: ${got.length} slides, not ${want.length}`)
+    got.forEach(({ drawn, problems }, i) => {
+      if (drawn !== want[i]) complaints.push(`${what}, slide ${i + 1}: draws "${drawn}", not "${want[i]}"`)
+      for (const p of problems) complaints.push(`${what}, slide ${i + 1}: ${p}`)
+    })
+  }
+
   async function deckBackgrounds(base, mode) {
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
     const complaints = []
     page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`console ${m.type()}: ${m.text()}`))
     page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
-    // every slide of a drawing (the page, a stage, a card, the book), in order: what its layer
-    // draws, as DECK_BACKGROUNDS writes it ('' for a slide that draws no layer: a thumbnail's
-    // slides but the cover), and its problems
-    const read = (scope) => page.evaluate(({ scope }) => {
-      const root = scope === 'list'
-        ? [...document.querySelectorAll('.ar-decks-card')].find((c) => /\/backgrounds$/i.test(c.querySelector('a')?.getAttribute('href') ?? ''))
-        : document.querySelector(scope)
-      const stops = (image) => [...image.matchAll(/(\d+(?:\.\d+)?)%/g)].map((m) => Number(m[1]))
-      return [...(root?.querySelectorAll('.ar-slide') ?? [])].map((s) => {
-        const layer = s.querySelector(':scope > .ar-slide-bg')
-        if (!layer) return { drawn: '', problems: [] }
-        const problems = []
-        const theme = layer.querySelector(':scope > .ar-slide-bg-theme')
-        if (theme && getComputedStyle(theme).display !== 'none') problems.push("the theme's default background is drawn")
-        const drawn = [...layer.querySelectorAll(':scope > .ar-background')]
-          .sort((a, b) => Number(getComputedStyle(a).zIndex) - Number(getComputedStyle(b).zIndex))
-          .map((b) => {
-            const content = b.querySelector(':scope > .ar-background-content')
-            const tint = b.querySelector(':scope > .ar-background-tint')
-            const img = content?.querySelector('img')
-            const src = img ? decodeURIComponent(img.getAttribute('src') ?? '') : ''
-            const picture = !img ? 'content' : /^blob:/.test(src) ? 'drawn' : /cies|1b2a3a/i.test(src) ? 'cies' : /shapes|e63946/i.test(src) ? 'shapes' : `? ${src.slice(0, 40)}`
-            if (getComputedStyle(b).opacity !== '1') problems.push(`its Background's opacity is ${getComputedStyle(b).opacity}, not 1 (opacity is its picture's)`)
-            if (img && content && picture === 'shapes' && getComputedStyle(content).opacity !== '0.15') problems.push(`its picture's opacity is ${getComputedStyle(content).opacity}, not .15`)
-            if (!tint) return picture
-            const cs = getComputedStyle(tint)
-            if (tint.previousElementSibling !== content) problems.push('its tint is not right after its picture or content')
-            if (cs.position !== 'absolute' || cs.zIndex !== 'auto' || getComputedStyle(content).zIndex !== 'auto') problems.push(`its tint is not stacked above its picture (${cs.position}, z-index ${cs.zIndex})`)
-            if (cs.filter !== 'none' || getComputedStyle(b).filter !== 'none') problems.push(`its tint is blurred (${cs.filter}, its Background's ${getComputedStyle(b).filter})`)
-            const image = cs.backgroundImage
-            // a gradient: its direction (Chromium leaves out the default, to bottom) and its stops
-            const way = image === 'none' ? '' : ` ${/^linear-gradient\((to [a-z ]+),/.exec(image)?.[1] ?? 'to bottom'} ${stops(image).join(' ')}`
-            return `${picture}+tint(${tint.dataset.arFrom ?? 'flat'}${way} ${Number(cs.opacity)})`
-          })
-        return { drawn: drawn.join(' '), problems }
-      })
-    }, { scope })
-    const check = (what, got, want) => {
-      if (got.length !== want.length) return complaints.push(`${what}: ${got.length} slides, not ${want.length}`)
-      got.forEach(({ drawn, problems }, i) => {
-        if (drawn !== want[i]) complaints.push(`${what}, slide ${i + 1}: draws "${drawn}", not "${want[i]}"`)
-        for (const p of problems) complaints.push(`${what}, slide ${i + 1}: ${p}`)
-      })
-    }
+    const read = (scope) => backgroundLayers(page, scope)
+    const check = (what, got, want) => compareLayers(complaints, what, got, want)
     const open = async (path, selector = '.ar-slide') => {
       await page.goto(new URL(path, base).href)
       await page.waitForSelector(selector, { state: 'attached', timeout: 60_000 })
@@ -1931,16 +2013,55 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       check('presenter view', await read('.ar-p-current .ar-stage'), DECK_BACKGROUNDS)
       check("presenter view's preview", await read('.ar-p-next .ar-stage'), DECK_BACKGROUNDS)
       await open('backgrounds?export', '.ar-export-done')
-      check('export', await read('.ar-book'), DECK_BACKGROUNDS.map((d) => d.replace(/^cies(?=\+tint\(flat 0\.7\))/, 'drawn')))
+      check('export', await read('.ar-book'), DECK_BACKGROUNDS.map((d) => d.replace(/^cies(?=\+tint\(flat 0\.7 )/, 'drawn')))
       await page.goto(base)
       await page.waitForFunction(() => [...document.querySelectorAll('.ar-decks-card')].every((c) => c.querySelector('.ar-thumb .ar-slide')), null, { timeout: 30_000 }).catch(() => {})
       await pause(300)
       check("the list's cover", await read('list'), DECK_BACKGROUNDS.map((d, i) => (i ? '' : d)))
-      console.log(`  ${mode} deck background: ${complaints.length ? 'problems below' : `on the ${DECK_BACKGROUNDS.filter((d) => d === DECK_BACKGROUNDS[0]).length} slides with none of their own, and theirs alone on the others, in audience, presenter (slide and preview), the list's cover and the export; each tint above its picture, unblurred, at its own opacity, its gradient's stops where reach and soft put them`}`)
+      console.log(`  ${mode} deck background: ${complaints.length ? 'problems below' : `on the ${DECK_BACKGROUNDS.filter((d) => d === DECK_BACKGROUNDS[0]).length} slides with none of their own, and theirs alone on the others, in audience, presenter (slide and preview), the list's cover and the export; each tint above its picture, unblurred, at its own opacity and colour, its gradient's stops where reach and soft put them`}`)
     } finally {
       await page.context().close()
     }
     for (const c of complaints) fail(`${mode} deck background: ${c}`)
+  }
+
+  // Backgrounds where the playground's deck has none (header, 4k), on the deck TINTS, under the
+  // dev server: what each slide draws (TINTS_DRAWN) once the deck has moved its keyed v-fors (each
+  // Background drawn by then: none mounted again), in the audience view at the last slide's step
+  // 2 (its Background shown), the presenter view at the first (its slide and its preview: hidden)
+  // and the export's book (a page per step: hidden, then shown); and in the audience view, moved
+  // back from the page: each stack in its order again
+  async function tints(base) {
+    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
+    const complaints = []
+    page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`console ${m.type()}: ${m.text()}`))
+    page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    const deck = basename(TINTS[0], '.vue').toLowerCase()
+    const check = (what, got, want) => compareLayers(complaints, what, got, want)
+    const shown = TINTS_DRAWN.at(-1).replace(' hidden', '')
+    const open = async (path, selector = '.ar-slide') => {
+      await page.goto(new URL(path, base).href)
+      await page.waitForSelector(selector, { state: 'attached', timeout: 60_000 })
+      await pause(500)
+      const before = await page.evaluate(() => window.__tints?.before)
+      if (!(before > 0)) complaints.push(`${path}: the deck moved its Backgrounds before any was drawn (${before})`)
+    }
+    try {
+      await open(`${deck}#/6/2`)
+      check('audience', await backgroundLayers(page, '.ar-viewport > .ar-stage'), [...TINTS_DRAWN.slice(0, -1), shown])
+      await page.evaluate(() => Object.assign(window.__tints, { deck: ['a', 'b'], slide: ['x', 'y'] }))
+      await pause(300)
+      check('audience, moved back', (await backgroundLayers(page, '.ar-viewport > .ar-stage')).slice(0, 2), ['a b', 'x y'])
+      await open(`${deck}?presenter#/1/1`, '.ar-p-next .ar-slide')
+      check('presenter view', await backgroundLayers(page, '.ar-p-current .ar-stage'), TINTS_DRAWN)
+      check("presenter view's preview", await backgroundLayers(page, '.ar-p-next .ar-stage'), TINTS_DRAWN)
+      await open(`${deck}?export`, '.ar-export-done')
+      check('export', await backgroundLayers(page, '.ar-book'), [...TINTS_DRAWN, shown])
+      console.log(`  dev Backgrounds: ${complaints.length ? 'problems below' : 'moved by a keyed v-for, stacked in their new order and back; the tint opacity of the prop over the class over the theme; start inside dir="rtl" from the right; an empty one drawing nothing, the deck\'s neither; one a step reveals hidden then shown, in the export too'}`)
+    } finally {
+      await page.context().close()
+    }
+    for (const c of complaints) fail(`dev Backgrounds: ${c}`)
   }
 
   // a layout's parameters, set as attributes: on the second deck's cover (kind="cover", of the
@@ -4426,6 +4547,7 @@ Deck
 
   const overflowing = 'src/overflowing' // a decks folder holding OVERFLOWING and LINTING
   const changingDecks = 'src/changing' // a decks folder holding CHANGING
+  const tintDecks = 'src/tints' // a decks folder holding TINTS
   const variants = [
     { name: 'a deck that overflows', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${overflowing}',`) },
       checks: [overflowWarnings, layoutWarnings] },
@@ -4439,6 +4561,8 @@ Deck
       checks: [lazy] },
     { name: 'advancing lists that change while shown', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${changingDecks}',`) },
       checks: [(base) => changing(base, 'dev')] },
+    { name: 'Backgrounds moved, right to left, empty and by steps', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${tintDecks}',`) },
+      checks: [tints] },
     { name: 'layout parameters and Slide props given values they do not take', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${valued}', layouts: '${valuedLayouts}', dts: false,`) },
       checks: [valueWarnings] },
     { name: `Deck(:themes="['nosuch', '${THEME}']") and Deck(:themes="['default']")`, files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${listed}',`) },
@@ -4501,6 +4625,8 @@ Deck
   await writeFile(join(project, overflowing, LINTING[0]), LINTING[1])
   await mkdir(join(project, changingDecks), { recursive: true })
   await writeFile(join(project, changingDecks, CHANGING[0]), CHANGING[1])
+  await mkdir(join(project, tintDecks), { recursive: true })
+  await writeFile(join(project, tintDecks, TINTS[0]), TINTS[1])
   await mkdir(join(project, valued), { recursive: true })
   for (const [name, text] of Object.entries(VALUED)) await writeFile(join(project, valued, name), text)
   await mkdir(join(project, valuedLayouts), { recursive: true })
