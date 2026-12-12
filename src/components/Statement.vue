@@ -8,13 +8,18 @@
        default   what explains it, under it (a few words, a p or two; none: the value alone)
      Its parts are divs, never a heading (as a Stat's): a Statement never names its slide (its
      first heading does: an h2 over it, or a visually hidden one, names it in the jump menu), and a
-     layout's rule for the headings of its blocks does not reach it. Its alignment is the block's
-     it is in: centred in a centred slide, at the start elsewhere. Sizes from the title's token:
-     Slide(fit) and the scales shrink it as they shrink the title. The same on any slide. -->
+     layout's rule for the headings of its blocks does not reach it. Its design is its own: always
+     centred inside its box, what explains it centred under the value. The block or the slide it
+     is in only places that box, as wide as its content: at the start of a slide aligned at the
+     start, in the middle of a centred one, at the end (the text alignment around it). No align
+     prop. Sizes from the title's token: Slide(fit) and the scales shrink it as they shrink the
+     title. The same on any slide. -->
 <template>
   <div class="ar-statement">
-    <div class="ar-statement-value">{{ value }}</div>
-    <div class="ar-statement-text" v-if="$slots.default"><slot /></div>
+    <div class="ar-statement-box">
+      <div class="ar-statement-value">{{ value }}</div>
+      <div class="ar-statement-text" v-if="$slots.default"><slot /></div>
+    </div>
   </div>
 </template>
 
@@ -35,7 +40,16 @@ defineProps({
      --ar-statement-size         its value's size (1.5x --ar-title)
      --ar-statement-value-color  its colour (--ar-accent-color)
      --ar-statement-text-color   what explains it (--ar-muted-color), at the text's size
-   (0,2,0) under .ar-slide: a theme's or a deck's rule as specific, loaded after this file, wins. */
+   (0,2,0) under .ar-slide: a theme's or a deck's rule as specific, loaded after this file, wins.
+   Its box (ar-statement-box) is a line's inline-block, as wide as its content (never wider than
+   the block), so the text alignment around it places it (start, center, end), and everything in
+   it is centred. Its root is a block (a line of its own), the box on it from its top
+   (vertical-align: top: no room under it) */
+.ar-slide .ar-statement-box {
+  display: inline-block; vertical-align: top;
+  max-width: 100%; box-sizing: border-box;
+  text-align: center;
+}
 .ar-slide .ar-statement-value {
   font-family: var(--ar-font-heading, inherit);
   font-size: var(--_ar-statement-size);

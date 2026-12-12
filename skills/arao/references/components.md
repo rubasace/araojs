@@ -230,7 +230,8 @@ anywhere, not only in a Compare.
 mark in the accent (`mark="«"`, `mark="none"`), its author under it. `Statement(value="90 %") of
 our releases ship on a Friday`: the value huge in the accent, the slot small and muted under it;
 no heading, so give its slide an `h2` (or `h2.visually-hidden`) for the jump menu. As the whole
-slide, either goes in a `Slide(align="center")`. `Caption(file="city.jpg" alt="…") Taken from the hill`: a
+slide, either goes in a `Slide(align="center")`. Both are always centred inside their box (no
+`align` prop): the slide or the block only places the box. `Caption(file="city.jpg" alt="…") Taken from the hill`: a
 picture (an `Img`'s props) as big as the room under the title allows, whole, its caption under it.
 
 ### Kicker

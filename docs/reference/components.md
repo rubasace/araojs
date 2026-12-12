@@ -1295,11 +1295,13 @@ Slide(align="center")
   Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
 ```
 
-- A `figure`: the quote a `blockquote`, its author the `figcaption`, so a screen reader reads the
-  quote and then who said it. The mark is drawn (`aria-hidden`): a screen reader reads the words
-  alone.
-- Its alignment is the block's it is in: centred in a centred slide, at the start elsewhere (a
-  side of `split`). The quote is at most 24 `em` of its own text wide.
+- A `figure` in a block: the quote a `blockquote`, its author the `figcaption`, so a screen
+  reader reads the quote and then who said it. The mark is drawn (`aria-hidden`): a screen reader
+  reads the words alone.
+- It is always centred inside its box: the mark, the lines and the author. The block or the slide
+  it is in only places that box: in the middle in a centred slide, at the start elsewhere (a side
+  of `split`). It has no `align` prop. The quote is at most 24 `em` of its own text wide, that
+  box centred in the figure.
 - Its size is a part of the title's token: `Slide(fit)` and the scales shrink it as they shrink the
   title. Its tokens: [Quote, Statement, Caption](theme-tokens.md#quote-statement-caption).
 
@@ -1324,8 +1326,10 @@ Slide(align="center")
 - Its parts are `div`s, never a heading (as a `Stat`'s): a Statement never names its slide. Its
   slide's name in the jump menu is its first heading: an `h2` over it, or a visually hidden one
   (`h2.visually-hidden Releases`).
-- Its alignment is the block's it is in, as a Quote's. Its size is a part of the title's token
-  (1.5x `--ar-title`): `Slide(fit)` and the scales shrink it as they shrink the title.
+- It is always centred inside its box, as a Quote: the block or the slide it is in only places
+  that box (in the middle in a centred slide, at the start elsewhere). It has no `align` prop. Its
+  size is a part of the title's token (1.5x `--ar-title`): `Slide(fit)` and the scales shrink it
+  as they shrink the title.
 - A figure with its label, its change or its source is a [`Stat`](#stat).
 - Its tokens: [Quote, Statement, Caption](theme-tokens.md#quote-statement-caption).
 

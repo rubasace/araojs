@@ -8,14 +8,19 @@
                 for none)
      A figure: the quote a blockquote, its author the figure's figcaption, so a screen reader reads
      the quote and then who said it. The mark is drawn (aria-hidden: a screen reader reads the words
-     alone). Its alignment is the block's it is in: centred in a centred slide, at the start
-     elsewhere; the quote at most 24em of its own text wide. Sizes from the title's token: Slide(fit)
-     and the scales shrink it as they shrink the title. The same on any slide. -->
+     alone). Its design is its own: always centred inside its box, the quote at most 24em of its
+     own text wide and in the middle of it, its mark and its author centred over and under it. The
+     block or the slide it is in only places that box, as wide as its content: at the start of a
+     slide aligned at the start, in the middle of a centred one, at the end (the text alignment
+     around it). No align prop. Sizes from the title's token: Slide(fit) and the scales shrink it
+     as they shrink the title. The same on any slide. -->
 <template>
-  <figure class="ar-quote">
-    <blockquote class="ar-quote-text"><span class="ar-quote-mark" aria-hidden="true" v-if="sign">{{ sign }}</span><slot /></blockquote>
-    <figcaption class="ar-quote-author" v-if="author">{{ author }}</figcaption>
-  </figure>
+  <div class="ar-quote">
+    <figure class="ar-quote-box">
+      <blockquote class="ar-quote-text"><span class="ar-quote-mark" aria-hidden="true" v-if="sign">{{ sign }}</span><slot /></blockquote>
+      <figcaption class="ar-quote-author" v-if="author">{{ author }}</figcaption>
+    </figure>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -43,11 +48,22 @@ const sign = computed(() => {
      --ar-quote-mark-color    its mark (--ar-accent-color)
      --ar-quote-author-color  its author (--ar-muted-color)
    Its author is small (--ar-text-small) and upright, after a dash. (0,2,0) under .ar-slide: a
-   theme's or a deck's rule as specific, loaded after this file, wins. */
+   theme's or a deck's rule as specific, loaded after this file, wins.
+   Its box (ar-quote-box) is a line's inline-block, as wide as its content (never wider than the
+   block), so the text alignment around it places it (start, center, end: a slide's align, a
+   .center block, a card's), and everything in it is centred: its quote, at most 24em, in the
+   middle of the box (auto margins), whatever its length. Its root is a block (a line of its own),
+   the box on it from its top (vertical-align: top: no room under it) */
 .ar-slide .ar-quote { margin: 0; }
+.ar-slide .ar-quote-box {
+  display: inline-block; vertical-align: top;
+  max-width: 100%; box-sizing: border-box;
+  margin: 0;
+  text-align: center;
+}
 .ar-slide .ar-quote-text {
   max-width: 24em;
-  margin: 0 0 .6em;
+  margin: 0 auto .6em;
   font-family: var(--ar-font-heading, inherit);
   font-size: var(--_ar-quote-size);
   line-height: 1.2;
