@@ -16,10 +16,12 @@
      as they shrink the title. The same on any slide. -->
 <template>
   <div class="ar-quote">
-    <figure class="ar-quote-box">
-      <blockquote class="ar-quote-text"><span class="ar-quote-mark" aria-hidden="true" v-if="sign">{{ sign }}</span><slot /></blockquote>
-      <figcaption class="ar-quote-author" v-if="author">{{ author }}</figcaption>
-    </figure>
+    <div class="ar-quote-place">
+      <figure class="ar-quote-box">
+        <blockquote class="ar-quote-text"><span class="ar-quote-mark" aria-hidden="true" v-if="sign">{{ sign }}</span><slot /></blockquote>
+        <figcaption class="ar-quote-author" v-if="author">{{ author }}</figcaption>
+      </figure>
+    </div>
   </div>
 </template>
 
@@ -52,9 +54,12 @@ const sign = computed(() => {
    Its box (ar-quote-box) is a line's inline-block, as wide as its content (never wider than the
    block), so the text alignment around it places it (start, center, end: a slide's align, a
    .center block, a card's), and everything in it is centred: its quote, at most 24em, in the
-   middle of the box (auto margins), whatever its length. Its root is a block (a line of its own),
-   the box on it from its top (vertical-align: top: no room under it) */
+   middle of the box (auto margins), whatever its length. The box sits on a line of its own
+   (ar-quote-place, a block as wide as the root, from its top: vertical-align: top, no room under
+   it), so that a root a layout lays out as a flex column (a side of split) still places it by the
+   text alignment, never stretched across */
 .ar-slide .ar-quote { margin: 0; }
+.ar-slide .ar-quote-place { display: block; min-width: 0; }
 .ar-slide .ar-quote-box {
   display: inline-block; vertical-align: top;
   max-width: 100%; box-sizing: border-box;

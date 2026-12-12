@@ -16,9 +16,11 @@
      title. The same on any slide. -->
 <template>
   <div class="ar-statement">
-    <div class="ar-statement-box">
-      <div class="ar-statement-value">{{ value }}</div>
-      <div class="ar-statement-text" v-if="$slots.default"><slot /></div>
+    <div class="ar-statement-place">
+      <div class="ar-statement-box">
+        <div class="ar-statement-value">{{ value }}</div>
+        <div class="ar-statement-text" v-if="$slots.default"><slot /></div>
+      </div>
     </div>
   </div>
 </template>
@@ -43,8 +45,10 @@ defineProps({
    (0,2,0) under .ar-slide: a theme's or a deck's rule as specific, loaded after this file, wins.
    Its box (ar-statement-box) is a line's inline-block, as wide as its content (never wider than
    the block), so the text alignment around it places it (start, center, end), and everything in
-   it is centred. Its root is a block (a line of its own), the box on it from its top
-   (vertical-align: top: no room under it) */
+   it is centred. The box sits on a line of its own (ar-statement-place, a block as wide as the
+   root, from its top: vertical-align: top, no room under it), so that a root a layout lays out as
+   a flex column (a side of split) still places it by the text alignment, never stretched across */
+.ar-slide .ar-statement-place { display: block; min-width: 0; }
 .ar-slide .ar-statement-box {
   display: inline-block; vertical-align: top;
   max-width: 100%; box-sizing: border-box;
