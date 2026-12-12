@@ -1,5 +1,215 @@
 # Changelog
 
+## [0.6.0](https://github.com/rubasace/araojs/compare/0.5.0...0.6.0) (2026-12-12)
+
+
+### ⚠ BREAKING CHANGES
+
+* **elevation:** a block .elevated (not a card, a Callout, a CompareOption or a table) is padded by --ar-elevated-pad-y and -x, 0px by default: a list made .elevated loses the browser's start padding for its markers.
+* **rule:** the side is a class, and every surface keeps room for a thick rule
+* **process:** the chevron gap is the Process's own, no token
+* ?deck=<name> no longer moves to /<name> (the path is the deck's only URL); arao export --per-step is gone (one page per step is the default; --per-slide changes it), and so is ?export&per-step in the docs; no theme name gets a word of its own (?theme=default is a name that is no theme, as any other).
+* **quote,statement:** a Quote or a Statement in a start-aligned block no longer sets its lines at the start; its root is a div holding the figure (ar-quote-box) and the statement's parts sit in ar-statement-box.
+* **compare:** --ar-compare-columns is gone: a Compare's options are one equal column each.
+* **kicker:** kicker-pill, --ar-kicker-look: pill, --ar-kicker-pill-pad, --ar-kicker-pill-tint and --ar-kicker-pill-radius are gone.
+* **highlight:** --ar-highlight-color is a colour, no longer a background (25 % is applied for you); --ar-table-highlight and --ar-table-highlight-color are gone (--ar-highlight-color).
+* **rule:** --ar-card-rule-color, --ar-callout-rule-color and --ar-table-rule-color are gone: --ar-rule-color is the one colour, and a rule-<tone> class sets one element's. Modifier findings are no longer in the layout warnings (Ready.layout) but in Ready.modifiers.
+* --ar-card-pad, --ar-callout-pad, --ar-stat-card-pad, --ar-badge-pad, --ar-table-pad and --ar-table-compact-pad are now -pad-y and -pad-x each. --ar-card-bg is gone: --ar-card-tint is every soft card's fill, a toned one's or one with no tone. --ar-table-head-bg-color defaults to transparent.
+* the renamed tokens and layout parameters have no old names.
+* **badge:** a badge of small letters is trimmed to its x-height, so its pill is shorter than before by the difference between the capitals' height and the short letters'. A solid badge's words default to black or white by contrast with its fill: --ar-<tone>-on-color no longer defaults to --ar-bg, and a solid accent badge no longer uses --ar-accent-fg. Stat and StatCard no longer take place: set --ar-stat-delta-place instead.
+* **decks:** the list of decks no longer always draws a deck's first
+* **layouts:** --ar-layout-cover-footer, --ar-layout-section-footer, --ar-layout-image-left-footer, --ar-layout-image-right-footer and the layout-footer parameter are removed; Slide's footer prop shows or hides the footer.
+* **slide:** the Agenda no longer lists slides of layout section: write Slide(role="section") for a section (its layout follows).
+* **layouts:** Slide(layout="compare" | "quote" | "statement" | "caption" | "overlay") is the default layout. Use the Compare, Quote, Statement and Caption components, and a Background for text over a picture. The tokens --ar-on-image and --ar-scrim are gone.
+* **layouts:** Slide(layout="grid") takes no cards parameter, and its icons and descriptions are in the text colour.
+* **slide:** the slide classes top, middle, center, bottom, fit, no-footer, with-footer and scale-90/80/70 on a Slide do nothing any more: use align="top-start" | "start" | "center" | "bottom-start", fit, :footer="false" | footer and scale="90" | "80" | "70". The scale classes stay for a block. A layout parameter written bare (columns="2fr 1fr") is a plain attribute now: write layout-columns="2fr 1fr".
+* **components:** the classes card and badge are gone, with no alias: .card is Card (.card.accent is Card(tone="accent"), .card.outlined Card(look="outlined")), span.badge is Badge (.badge.success.solid.dot is Badge(tone="success" look="solid" dot); .pin is pin, and .pin-start.pin-top pin="top-start"). Their classes are now ar-card and ar-badge. --ar-card-accent-bg and --ar-card-accent-border are --ar-card-tint and --ar-card-tone-border, for every tone; --ar-card-accent is the accent of a card with no tone. Card, Badge and Table are global component names: a project's own global component of one of these names clashes with them. Every .elevated block is positioned (a surface).
+* **components:** ol.process, ol.timeline (and .horizontal, li.done, li.current, li.upcoming) no longer style anything: use Process/ProcessStep and Timeline/TimelineItem. --ar-process-chevron-gap takes a length (.3em), not a number.
+* **modifiers:** rule-left and rule-right are gone: rule-start and rule-end. --ar-rule-side takes start, end, top or bottom (start by default). a rule draws on a surface only: Stat.rule (and any rule class on a plain element) draws nothing; put it on the StatCard. --ar-stat-rule-color is gone. --ar-elevation is a box-shadow value, not on/off: off is now none, and --ar-elevated-shadow is gone (a theme sets --ar-elevation). It no longer lays flat a Snippet's window or a pinned badge: their own shadows, --ar-code-shadow and --ar-badge-pin-shadow, do. tables are raised by default (--ar-table-elevation: none lays them flat). .card.flat is gone: a card with no variant has that look. table.highlight-1 to highlight-6 are gone: th.highlight on the column's header, in the thead. the kicker's .line is gone: a kicker is a line by default (kicker-plain for its words alone).
+* **theme:** on a section or an overlay, components use the theme's --ar-muted and --ar-bg: a neutral badge, a Stat's flat delta, an Agenda's parts already given and a timeline's or process's upcoming items are in the theme's muted colour, a solid badge's words in the theme's background. A theme sets the kicker colour of a section's header on .layout-section > .ar-header. A Callout or accent card whose colour is overridden gets a fill of that colour. The kicker is .72em, 700 and .06em (was .7em, 600, .12em); a badge is .72em and 700 (was .65em, 600).
+* **callout:** the key and danger types are gone, with no alias (they warn and draw a note): key is important, danger is caution. --ar-callout-note, -tip, -key, -warning and -danger are --ar-callout-note-color, -tip-color, -important-color, -warning-color and -caution-color; the classes ar-callout-key and ar-callout-danger are ar-callout-important and ar-callout-caution.
+* **theme:** --ar-success, --ar-warning and --ar-danger are --ar-success-color, --ar-warning-color and --ar-danger-color; --ar-badge-accent, --ar-badge-accent-color and --ar-elevated-surface are gone; --ar-badge-tint and --ar-callout-tint are a fill colour, not a percentage; a table's yes, no and partial marks are green, red and amber (were the accent and the muted colour); a neutral badge is the muted colour; badges are set in capitals; base's table head is in the accent; sections and overlays no longer recolour cards, badges, Callouts, Stats, tables, timelines, processes, pros and cons, rules or an Agenda.
+* **tables:** --ar-table-border is a line under each body row, none by default; a theme's own line no longer shows unless it sets it.
+* **tables:** --ar-table-stripe is the band of table.striped, and a table without that class has none: a theme that set it striped every table, now only the striped ones (meridian, aurora and carbon's plain tables are lined). The plain table's line under every row is 1px (was 2px) and its padding .5em .8em (was .4em .8em).
+* **themes:** the theme named default is renamed base (themes/base.css, [data-theme="base"]), and no theme is named default any more. It is the look a deck that lists no theme wore before meridian (a warm light page, Gelasio, a blue accent): to keep it, list base, Deck(:themes="['base']"), or use ?theme=base. Deck(:themes="['default']") and ?theme=default now warn ([arao]) and the deck wears its first theme instead, meridian for a deck that lists none: replace default with base. A project theme file declaring [data-theme="default"] to refine the defaults is now a theme of its own named default, offered among the project's: rename its selector to base. builtinThemes: false, or a list, keeps meridian and base.
+* **themes:** a deck that lists no theme looks different. It wears meridian (a cool white page, navy titles, a teal accent, Manrope, Source Sans 3 and Source Code Pro, tables with a tinted head and striped rows, sections in a navy-to-teal gradient) instead of the token defaults alone (a warm light page, Gelasio, a blue accent, titles in the accent). To keep the old look, list base first, the theme of the token defaults alone: Deck(:themes="['base']"), or ?theme=base. A plain :root { --ar-... } rule of the project's no longer reaches such a deck for the tokens meridian sets (colours, fonts, radius, list gap, title colour, table, code window): write :root, [data-theme] { ... }, or list base. builtinThemes: false, or a list, now keeps meridian, and its three font families, in the build: an offline build leaves them out with fonts: false, or with Manrope, Source Sans 3 and Source Code Pro named in fonts.families with provider: 'none'. The theme picker and t start at meridian, and the other built-in themes follow it.
+
+### Features
+
+* **background:** a tint over the picture, and the deck's own Background ([a0b8c80](https://github.com/rubasace/araojs/commit/a0b8c80e4cddc78067504d9669a97bf496296ff9))
+* **background:** a tint over the picture, and the deck's own Background ([87cc5c6](https://github.com/rubasace/araojs/commit/87cc5c66f4b985259665fe0e5bd14879c1244e7b))
+* **callout:** Callout, a boxed note in its type's colour ([7f6afeb](https://github.com/rubasace/araojs/commit/7f6afeb8fcea94ddea666e6384d0023b92760244))
+* **callout:** Callout, a boxed note in its type's colour, raised like a card ([af928da](https://github.com/rubasace/araojs/commit/af928dafce62fcc74db0e014462a954ccb236a25))
+* **callout:** GitHub's alert types: note, tip, important, warning, caution ([ba240c7](https://github.com/rubasace/araojs/commit/ba240c763c6382d95f42ec4dce6bb9ed7f6c0fa9))
+* **cards:** raised by default, flat badges with tones and styles, a pinned badge, rules ([30003ec](https://github.com/rubasace/araojs/commit/30003ec57509b4fb3c003a9a05c928bf1773e52e))
+* **compare:** every arrow marker drawn as an icon; options always equal ([4540015](https://github.com/rubasace/araojs/commit/454001586ee1c252f4e84cf13dbecc5ffe7761be))
+* **components:** an advancing list takes the next steps in document order ([0bf35ea](https://github.com/rubasace/araojs/commit/0bf35ea3996f4fab03135e1f3243f2e5d1efa684))
+* **components:** Card, Badge, StatCard, Stat delta and Table ([6583c45](https://github.com/rubasace/araojs/commit/6583c45cba85985141ae19e92eef78fa32222538))
+* **components:** Process and Timeline advance, a step of the slide per item ([8d8ec0a](https://github.com/rubasace/araojs/commit/8d8ec0a9b6c4bef1d4436bf78eff84b1785898ce))
+* **components:** Process and Timeline advance, a step of the slide per item ([2e70713](https://github.com/rubasace/araojs/commit/2e707138a02eea651b0f15c28caa80ffcb38ce1c))
+* **components:** Process, Timeline, Compare, Quote, Statement and Caption ([37e93bc](https://github.com/rubasace/araojs/commit/37e93bc77b09fa243ad507d0e12224f098ed69e4))
+* **components:** ProcessStep takes its title as a prop ([86b19e0](https://github.com/rubasace/araojs/commit/86b19e017ae77569993a1126e19c014e4098a2d4))
+* **controls:** the jump menu lists the slides by section ([8282c4d](https://github.com/rubasace/araojs/commit/8282c4dfbc5d2d988b2ef49790805e6e1a996615))
+* **decks:** the list of decks draws a deck's first cover ([6c91917](https://github.com/rubasace/araojs/commit/6c91917dd854ea06b87a6adc844f283e96c5cd1b))
+* **elevation:** a block .elevated is padded by its own token; a rule's room is calc() on it ([81c7605](https://github.com/rubasace/araojs/commit/81c76050011915aceb0a84abc80b63c60491820b))
+* **export:** PDF bookmarks by section ([3a7a147](https://github.com/rubasace/araojs/commit/3a7a147c6018667ad44be6abbcb336d806a52f23))
+* **highlight:** tone classes, one colour token ([bf0ba38](https://github.com/rubasace/araojs/commit/bf0ba3892a3d841de70fbe94f018006c8ae3f8c0))
+* **kicker:** the pill look is gone; a kicker is line or plain ([186e948](https://github.com/rubasace/araojs/commit/186e948394c84eda32cf62daddc0871dd82aa6fb))
+* **layouts:** compare, options side by side to choose between; pros and cons lists ([e480a20](https://github.com/rubasace/araojs/commit/e480a20a22cf5e907146018357b276ce330a4c05))
+* **layouts:** compare, options side by side; pros and cons lists ([1fc0a6f](https://github.com/rubasace/araojs/commit/1fc0a6fc7462aad52613c4bcd2ee33668682d3b9))
+* **layouts:** remove compare, quote, statement, caption and overlay; add full ([df9bd9e](https://github.com/rubasace/araojs/commit/df9bd9ea372545e203f5214ddc813597949d442e))
+* **layouts:** the slide's footer prop is the only footer switch ([3ba1951](https://github.com/rubasace/araojs/commit/3ba19517e3b07e67e36922635083b3adf9c32bed))
+* **lint:** a badge is checked as one line; it no longer refuses to wrap ([4d704e2](https://github.com/rubasace/araojs/commit/4d704e2bbb05822bdc35eae9f3105a302dabbfdf))
+* **lint:** check-deck collects layout warnings, per theme and engine (--themes, --webkit) ([0a27601](https://github.com/rubasace/araojs/commit/0a2760141cdd82a3e40c8e557598a9832682563b))
+* **lint:** layout lint — warn on unintended wraps, tight fits and misaligned rows, not only overflow ([a0103f7](https://github.com/rubasace/araojs/commit/a0103f7dc539ad0faf5bbab6fea5927e4723f369))
+* **lint:** layout lint next to the overflow check (wraps, tight fits, rows) ([8133f43](https://github.com/rubasace/araojs/commit/8133f43f92743db406c02d3de570f08f14bee4b0))
+* **lint:** NOWRAP, the selector a class-only part of the library joins ([b593b67](https://github.com/rubasace/araojs/commit/b593b6715a06a541b020f07de6f834354a24d459))
+* **modifiers:** rule, elevation, highlight and kicker as modifiers on surfaces ([aaa40cc](https://github.com/rubasace/araojs/commit/aaa40cce1715b9878a02aef28dbfbda4c627bcac))
+* navigation by sections: the jump menu and the PDF's bookmarks ([e17d549](https://github.com/rubasace/araojs/commit/e17d5490b4a82d859d34fc4a744c5299eae2a2ee))
+* no legacy: old forms are neither detected, warned about nor documented ([5be7ea3](https://github.com/rubasace/araojs/commit/5be7ea32d00d0ebf2aa58d0514b24ef56ef5e5d8))
+* **process:** the chevron gap is the Process's own, no token ([6344c11](https://github.com/rubasace/araojs/commit/6344c11abc10a905c2514bdd9ddf2e8f1c5dff67))
+* **quote,statement:** always centred inside; the slide only places the box ([a7affb4](https://github.com/rubasace/araojs/commit/a7affb41b36cd24fafd17836afdb43a478e34a5e))
+* **rule:** the rule owns its placement; tone classes, one colour token, room for a thick rule ([7fdc1c2](https://github.com/rubasace/araojs/commit/7fdc1c212a8746c4e68571a024ffe2b9c3d82319))
+* **rule:** the side is a class, and every surface keeps room for a thick rule ([ee64fe2](https://github.com/rubasace/araojs/commit/ee64fe23ee2713a6ece180f17edc8bfe69a5d397))
+* **skill:** check-deck reports the slide classes, parameters and layouts that are gone ([d8bad8c](https://github.com/rubasace/araojs/commit/d8bad8cf8c05d02f40376557cba0ec8726009266))
+* **skill:** check-deck warns about the removed card and badge classes ([7e60b22](https://github.com/rubasace/araojs/commit/7e60b22027659199826e6d5b56f6fb9600b8f65b))
+* **skill:** check-deck warns about the removed modifier classes ([d99a417](https://github.com/rubasace/araojs/commit/d99a4176112aa00dc5226a59f724e99162049a41))
+* **slide:** a kicker line above the title, part of the header ([8769b80](https://github.com/rubasace/araojs/commit/8769b801fad0e28cf3b1cce77aadd543cdddd481))
+* **slide:** a kicker line before the title is part of the header ([6093f37](https://github.com/rubasace/araojs/commit/6093f376e5611f37df14e7ed3121087e14a30d11))
+* **slide:** a slide's align wins over a theme's --ar-title-align ([400c742](https://github.com/rubasace/araojs/commit/400c742a35aa9e3914406d22630fe69e34d5ddb6))
+* **slide:** align, footer, fit and scale props; layout parameters as layout- attributes ([815b041](https://github.com/rubasace/araojs/commit/815b041ad95e22cba8ecda23f4b0a7d82e3a4a7d))
+* **slide:** kind says what a slide is in the deck ([e646cb7](https://github.com/rubasace/araojs/commit/e646cb7490240f0e438fb4242e4e0b347592668c))
+* **slide:** role prop, what a slide is: cover, section or end ([958f4d6](https://github.com/rubasace/araojs/commit/958f4d640fba24a9e671683585d2bd930aebe1ea))
+* **stat:** Stat and StatCard, a key figure with its label, delta and caption ([59a25af](https://github.com/rubasace/araojs/commit/59a25afeb7a3e0e2624be475678109ad35b2924c))
+* **stat:** Stat and StatCard, key figures with a delta in a fixed row ([b6ada13](https://github.com/rubasace/araojs/commit/b6ada1318d14dc1ca4af4e3624dc263f123e4b81))
+* **tables:** a set table by default, variants and marks as classes ([c85cdc3](https://github.com/rubasace/araojs/commit/c85cdc3acdb518f5bde2228adbc6d59ff0b9e3f4))
+* **tables:** columns of figures right-aligned on their own; num and text on a column's header or col ([eaad06a](https://github.com/rubasace/araojs/commit/eaad06af5e0540b8f9dd4c112a7e46c32ab8f952))
+* **tables:** columns of figures right-aligned on their own; num and text on a column's header or col ([57dc7ed](https://github.com/rubasace/araojs/commit/57dc7edb0af1fdfa9c9209bc5059ab0620b662b8))
+* **tables:** striped by default, compact and elevated the only classes on the table ([d94e04e](https://github.com/rubasace/araojs/commit/d94e04e7d3ded1ddfb062e9e7fdc67437f90c059))
+* **theme:** a six-tone palette and label tokens; sections and overlays recolour no component ([e3acd44](https://github.com/rubasace/araojs/commit/e3acd44f007cc30eb7849d0280690d176e39562b))
+* **themes:** meridian is the theme a deck wears when it lists none ([60c8654](https://github.com/rubasace/araojs/commit/60c86541d0ee3c93e65278a3ca9cd833bdf3631a))
+* **themes:** the defaults' theme is base, and no theme is named default ([069674a](https://github.com/rubasace/araojs/commit/069674aed615a6ae170170ec7fb140223366bb73))
+* **types:** Slide takes an ARIA role ([143261a](https://github.com/rubasace/araojs/commit/143261aff4ff0899eab4215bc7b6a60c81068c83))
+* **utilities:** cards and badges ([cd16d13](https://github.com/rubasace/araojs/commit/cd16d13c5b7c281985385e06e3581f5d33b06a37))
+* **utilities:** cards, badges and rules ([ee9ed7a](https://github.com/rubasace/araojs/commit/ee9ed7adfefbb8fa9d7230c52d4a0d4209e4ae5f))
+* **utilities:** timelines and processes, a process a band of arrows ([7892601](https://github.com/rubasace/araojs/commit/7892601022e915f6b6f9cbac542ee92788ae7912))
+* **utilities:** timelines and processes, classes on a plain ol ([a5ead11](https://github.com/rubasace/araojs/commit/a5ead11f1f14af09d3524e617a2252183b209502))
+* **utilities:** visually-hidden, and table marks that carry their words ([975e11d](https://github.com/rubasace/araojs/commit/975e11dcbc6ecfddcf7becfdf71a46be012cefb8))
+
+
+### Bug Fixes
+
+* **background:** stack in the current document order, start and end where it is written ([2d6c6fb](https://github.com/rubasace/araojs/commit/2d6c6fb513ed55c3a32f13046619ceb3836c3df1))
+* **badge:** a solid badge's words without relative colour syntax; tone colours opaque ([d0ca0dd](https://github.com/rubasace/araojs/commit/d0ca0dd5da10a0ecf63f5a94a67ac7f81fcb9822))
+* **badge:** its own case wins, and is read again when the case around it changes ([e120305](https://github.com/rubasace/araojs/commit/e120305f19412e764616148fe1e5fb644b59c4e2))
+* **badge:** one pill height, in capitals or in short letters ([e7fc3fe](https://github.com/rubasace/araojs/commit/e7fc3fe66f7ba228087c8f65387d26b2887714ab))
+* **badge:** read its case again on entering its slide ([ca01615](https://github.com/rubasace/araojs/commit/ca01615cd15542e28b3c3d57eee17db3bd91aa98))
+* **badge:** words centred on their letters, black or white on solid, pins on their surface ([83d0cc7](https://github.com/rubasace/araojs/commit/83d0cc7c9d7b980797194baeb8f957a826d79967))
+* **badge:** words in the middle, measured; solid ones in the page's colours on a section ([1ca641e](https://github.com/rubasace/araojs/commit/1ca641ea31b1299fb0df24c6d454a22a4759802f))
+* **cards:** text after a pinned badge starts as without it, a muted card stays muted ([b1dfc87](https://github.com/rubasace/araojs/commit/b1dfc8751ad4f68f8ef51f02752a72e9d8ed8d4a))
+* **components:** advancing lists worked out in one pass, in document order ([dbbf41f](https://github.com/rubasace/araojs/commit/dbbf41ff8a4b726bb679c248cb67ff0c02c1d9b6))
+* **components:** nested advancing lists play the outer one first ([56731ec](https://github.com/rubasace/araojs/commit/56731ecdc7a5994884b730a04fedfd4196b31c2a))
+* **cover:** a theme's --ar-title-align reaches a cover that starts with .bar ([7b0cd3b](https://github.com/rubasace/araojs/commit/7b0cd3be23d89c7b2d96a2785a001250ae7f142e))
+* **elevation:** an unruled .elevated keeps its own padding; the token pads the ruled side only ([fa85149](https://github.com/rubasace/araojs/commit/fa85149b7760d09dd1c7ad959303504e18208ac7))
+* **export:** read the page tree's kids as tokens, so a comment is no page ([d4ff9ca](https://github.com/rubasace/araojs/commit/d4ff9ca3d2723b3872cacac611a5ac4854d467c5))
+* **export:** warn when the export page reports no bookmarks ([01080cb](https://github.com/rubasace/araojs/commit/01080cb31f775bab889a33933bda834033a461b7))
+* **flip:** a box that holds a pin anchored outside it lands at once ([5def3be](https://github.com/rubasace/araojs/commit/5def3be2847b39bd0a36025fb68788a8e363c280))
+* **flip:** a pinned badge stays on its surface's edge while a step glides ([bc65e01](https://github.com/rubasace/araojs/commit/bc65e01e1e1dd6aaca87ab47a4183f70dbf7f7f7))
+* **highlight:** a cell's own tone wins over its column's and its row's ([47a7b45](https://github.com/rubasace/araojs/commit/47a7b4583af98cbe583c9c89bb8bfe55cdb91236))
+* **kicker:** a block of its own, whatever its element, so its gap and alignment apply ([b6359c6](https://github.com/rubasace/araojs/commit/b6359c6fb34b3aacab03fb4fb49aca4f523761b1))
+* **layouts:** a class on a split side places it again; full covers the canvas with a picture ([aee5945](https://github.com/rubasace/araojs/commit/aee5945b9fdeb65d0ceac3b2ccfe0863a47971b5))
+* **layouts:** grid places and sizes its blocks, and colours nothing ([e5e1f40](https://github.com/rubasace/araojs/commit/e5e1f405f2f535ae0e5bb3f3cc4cdc872aece270))
+* **layouts:** review fixes: a Stat as an option a grid again, the last row of Stats takes the slack, gaps lengths only, two to four options, fallbacks said ([ecd4c8e](https://github.com/rubasace/araojs/commit/ecd4c8eedbe976c96150e7f24b202c1f6be89a1b))
+* **layouts:** Stat rows only from shown Stats; middle and bottom from their classes too ([c1d2151](https://github.com/rubasace/araojs/commit/c1d21519fc94cacebf1b370a2ec275fd042dd72c))
+* **lint:** a zone sized by its content (a section's body) counts for a line's tight fit ([5c606a6](https://github.com/rubasace/araojs/commit/5c606a6c76abdbd7daeee7cb382bad154698737f))
+* **lint:** review fixes: deep line counts, inline markup in tight, rows by layout position, shrink-to-fit lines, a slide on screen in check-deck ([7b2e88f](https://github.com/rubasace/araojs/commit/7b2e88f9dfe7cc7d287dd0de8fd6fdb05519020c))
+* **lint:** shrink-to-fit looked for up to the zone, a zone's own text checked for tight ([1c300fb](https://github.com/rubasace/araojs/commit/1c300fbf9cd116b6ddbd4cc40ecb3ea96576052d))
+* **modifiers:** lint rules by surface, no rule on marked hosts, nested tables flat ([30d2484](https://github.com/rubasace/araojs/commit/30d248483662b0652ad3bb40f0a43564b4185b7c))
+* **overflow:** a line of text is never taken as shorter than its font's size ([69781eb](https://github.com/rubasace/araojs/commit/69781eb68da74172f442e66fdeb993192459ca74))
+* **overflow:** an inline element's text is measured by its lines, as a block's own text is ([df469e5](https://github.com/rubasace/araojs/commit/df469e59a4e87b99876b3de003fc582d11ef0269))
+* **quote,statement:** the box keeps its width as a side of split ([2a1f95e](https://github.com/rubasace/araojs/commit/2a1f95e34c7176e010bb9c9a217322f898d3a3ac))
+* raised content on sections, rules, pins, Stat places, lint marks, compare marker ([2822680](https://github.com/rubasace/araojs/commit/2822680dbb3032cff4ff387e875f21a3662a26ba))
+* raised content on sections, rules, pins, Stat places, lint marks, compare marker ([88a64b9](https://github.com/rubasace/araojs/commit/88a64b9d43885a44eff9282905a98bd2c7add3f4))
+* **section:** an elevated table's header legible on a section ([7981179](https://github.com/rubasace/araojs/commit/7981179060391ee88b5e5940f4322e729a9294dd))
+* **skill:** check-deck and the skill describe the current Slide API only ([fc8b6fe](https://github.com/rubasace/araojs/commit/fc8b6fe38df241b04db099abb6dd5acab9a371ae))
+* **skill:** check-deck warns on ul.timeline and ul.process too ([52fb719](https://github.com/rubasace/araojs/commit/52fb71950ba100e0baf129ecb1853d4180e8909c))
+* **slide:** a header with only visually hidden headings takes no room ([de07796](https://github.com/rubasace/araojs/commit/de077961caedf814c45fc4c48a28f53a8f7e4f7a))
+* **split:** a Snippet that is a side follows the slide's align top to bottom ([7f8fc6d](https://github.com/rubasace/araojs/commit/7f8fc6dc276eeceefa826de5cddc03130e6268ac))
+* **stat:** a block beside Stats grows their last row only; the delta ratio a registered number; review fixes in docs ([736adcf](https://github.com/rubasace/araojs/commit/736adcfde97849502f5cb803eba3776528ed6936))
+* **stat:** no bottom margin on Stats that share their rows (WebKit leaves it out of the columns) ([e44b741](https://github.com/rubasace/araojs/commit/e44b74135ff6cc8eb677d5879b92d0167df03209))
+* **stat:** the delta at the label's size where its ratio cannot be worked out ([6e0571f](https://github.com/rubasace/araojs/commit/6e0571f707ec06baf57eac256b1ec73f4912126a))
+* **tables:** bands rounded at the corners, one header and one total rule ([edc1776](https://github.com/rubasace/araojs/commit/edc1776e59777e955d5216aab4b51650dcf832bb))
+* **theme:** sections and overlays dim only their own text; fills follow a component's colour; badges as written ([b6b9b87](https://github.com/rubasace/araojs/commit/b6b9b878233bd4f15afdc89f40de963a9909a8d8))
+* **thumbnail:** a deck card never mounts the slide before its cover ([119bc1f](https://github.com/rubasace/araojs/commit/119bc1f9b5e9539a1f17d887be722f483d88267b))
+* **utilities:** review fixes: a horizontal sequence left to right whatever dir; a timeline's line past three collapsed items ([cb9a508](https://github.com/rubasace/araojs/commit/cb9a508b5912d75052ddb1cd5bd8a1132301739d))
+
+
+### Refactoring
+
+* colour tokens end in -color, foregrounds and tints named alike ([f4333c4](https://github.com/rubasace/araojs/commit/f4333c49f6f7a9a85e72226dc93d0a7009760d61))
+* one padding convention, -pad-y and -pad-x; one soft card fill, --ar-card-tint ([d4ca574](https://github.com/rubasace/araojs/commit/d4ca574d20099992e2d0d6718fca1a81f35ed808))
+* **tables:** the highlighted column's header rule, each case whole ([9fd8a30](https://github.com/rubasace/araojs/commit/9fd8a3009310cd83756a3ac85200fb26e206ca28))
+* the background tint in the current names ([09aa483](https://github.com/rubasace/araojs/commit/09aa483dda3d1adcad6eb15e5726fbb9097daaeb))
+
+
+### Documentation
+
+* an advancing list takes the next steps, in the order the slide is written ([17ed55b](https://github.com/rubasace/araojs/commit/17ed55be829537ae60572dc5140492f8fd9f5ad4))
+* Background's tint and the deck's background ([a711d0a](https://github.com/rubasace/araojs/commit/a711d0a7f60242ab74973d168b5ec8f479942d39))
+* **badge:** only a browser without relative colour syntax falls back to the theme's background ([41bd05a](https://github.com/rubasace/araojs/commit/41bd05acf956ca6d0ef28eb2fdb60c4e4aae6eb4))
+* bound sequences, v-step-from, ProcessStep's title, Statement's name ([79ea56a](https://github.com/rubasace/araojs/commit/79ea56adabc622aaf4acee2c4c0392952daa7e4e))
+* **callout:** reference, composition guide, tokens, playground slides and skill ([d1b8f0e](https://github.com/rubasace/araojs/commit/d1b8f0e099afac03373662c0b27c6698690eb3fb))
+* **callout:** review fixes: the icon comment, the type word when the title says it ([6fb51a4](https://github.com/rubasace/araojs/commit/6fb51a4d7514b37624d0ff1dc54cc8ef85cbe6cb))
+* **callout:** the callout screenshot, in meridian ([af8c9ea](https://github.com/rubasace/araojs/commit/af8c9ea00392df0dd7cf5b265dd9409576f59d03))
+* Card, Badge and Table components; pinned badges on any surface; a Stat's delta is a Badge ([7835ef2](https://github.com/rubasace/araojs/commit/7835ef2c42c310aafe8a5125eb94ad2e48086355))
+* **changelog:** [@zone](https://github.com/zone) in backticks, so GitHub doesn't read it as a user mention ([d11c276](https://github.com/rubasace/araojs/commit/d11c276658ba66f0b653687e6866203d06090907))
+* **changelog:** [@zone](https://github.com/zone) in backticks, so GitHub doesn't read it as a user mention ([0fbcaf9](https://github.com/rubasace/araojs/commit/0fbcaf98dc61ae42306c3f665d891e759b0c5f57))
+* compare and pros and cons in the guides, the references and the skill ([561daae](https://github.com/rubasace/araojs/commit/561daae32fc7a75b22d37a57bdfc713c1b0082d2))
+* compare's screenshot, columns and a pinned badge, in meridian ([5cc04eb](https://github.com/rubasace/araojs/commit/5cc04eb56cbec8215e9502904d27459d476457fb))
+* **composition:** a solid badge's words are black or white by its fill ([e1a7686](https://github.com/rubasace/araojs/commit/e1a7686c41a943bf3d26d0fb1d261b0001075dd5))
+* **highlight:** a cell's own tone wins over its column's and its row's ([5c70089](https://github.com/rubasace/araojs/commit/5c700899c67471ab368d0855d9dfc3c23bcaed15))
+* **layouts:** compare's doc block rewrapped ([0a69a02](https://github.com/rubasace/araojs/commit/0a69a0235d2a5423c9af15b6a5a83e2b751aad85))
+* **lint:** cli reference line the docs build can parse ([2e3c24d](https://github.com/rubasace/araojs/commit/2e3c24dcd5b54a025f62c7c5406f115d990cc977))
+* **lint:** layout warnings in the guide, the CLI reference and the arao skill; smoke checks ([cab3fb4](https://github.com/rubasace/araojs/commit/cab3fb4da78e1c6fd8b1a5dc6cda818f0ab75f0b))
+* modifiers on surfaces, the kicker's looks, column highlight ([c4f0f6f](https://github.com/rubasace/araojs/commit/c4f0f6f851895cdc4c4f30df39005df9c5a1cd14))
+* nested advancing lists play the outer one first ([9c37e04](https://github.com/rubasace/araojs/commit/9c37e04d23f46786737af5eaeb739f64473d35f0))
+* nested tables lie flat; kickers, list items, cells and badges take no rule ([6b1e3ba](https://github.com/rubasace/araojs/commit/6b1e3ba78ba6da605f30fa8b27cbd73a5d03f20a))
+* Process and Timeline advance; the bound workaround lines go ([71d49a5](https://github.com/rubasace/araojs/commit/71d49a54de1575aba02bd971acb157615fe761be))
+* requireSteps(0) asks for no step; an advancing list counts its own steps ([331a1ac](https://github.com/rubasace/araojs/commit/331a1acdd963f84d365881299d5fe59ec9f2b897))
+* role, align, footer, fit, scale, layout- attributes and full; the removed layouts gone ([82da831](https://github.com/rubasace/araojs/commit/82da831938dc8c9bd522c6b4314d687d339f531e))
+* sections dim only their own text, fills follow a component's colour, badges as written ([8155553](https://github.com/rubasace/araojs/commit/8155553ba047c8f5df2a23f751c834bf541d8bf3))
+* sections navigate the deck: the jump menu and the PDF's bookmarks ([36bd7a2](https://github.com/rubasace/araojs/commit/36bd7a25e6396802997eb1a8d42dd0b142d565e8))
+* **skill, themes:** part classes take a colour or type in deck CSS too; small spacings among the limit's bounded exceptions ([254eea7](https://github.com/rubasace/araojs/commit/254eea799ff7ffb1f021d0a627a8eb1ac4ee61c8))
+* **skill, themes:** review fixes: a Stat's place follows the token, the arrow marker written out, type and margins as the limit's one exception, code highlight follows the accent ([3d6e03d](https://github.com/rubasace/araojs/commit/3d6e03daa8638b462b938fda8977a5abdc211ff5))
+* **skill:** a theme-authoring reference, linked from SKILL.md ([7febb65](https://github.com/rubasace/araojs/commit/7febb6552a7462988f0ec89bdb6246606d991408))
+* **skill:** an advancing list takes the next steps, in the order the slide is written ([c42bb20](https://github.com/rubasace/araojs/commit/c42bb206cd377f23556879266b1b108f3e2b9834))
+* **skill:** bound sequences need steps; ProcessStep's title prop ([4823ab2](https://github.com/rubasace/araojs/commit/4823ab294bdd3f750c5683ab466f97f8e33f0d1b))
+* **skill:** Card, Badge and Table; pinned badges on any surface; migration notes ([cca43e6](https://github.com/rubasace/araojs/commit/cca43e64f70069c165d4e28b4502bf419d3cbc65))
+* **skill:** Process and Timeline advance ([0611bdd](https://github.com/rubasace/araojs/commit/0611bdd8d954b0626fddae615a28fb6f0bc3b29c))
+* **skill:** role, align, footer, fit, scale and layout- attributes in the arao skill ([4d4bff6](https://github.com/rubasace/araojs/commit/4d4bff696277ee0f3c6e373775d32759d8dabdb8))
+* **skill:** sections nest the jump menu and the PDF's bookmarks ([2f16176](https://github.com/rubasace/araojs/commit/2f161767f50f29bd5abd29a79ce67418bbeeb9c6))
+* **skill:** the visual components as one system, a reference to choose and write them ([cbbde95](https://github.com/rubasace/araojs/commit/cbbde95baa4adcce9dbacda87afeb138e2c86552))
+* **skill:** the visual components as one system, and a guide to making a theme ([0d22d4e](https://github.com/rubasace/araojs/commit/0d22d4e538fa652784f4ef0513de919e1ecb0c96))
+* **skill:** write timelines, processes, Compare, Quote, Statement, Caption ([9dd7b61](https://github.com/rubasace/araojs/commit/9dd7b61063e5f9256cbdc50a92c0c2ef5cbaa3e7))
+* **stat:** reference, key figures guide, tokens, playground slides and skill ([e43f3f3](https://github.com/rubasace/araojs/commit/e43f3f3349ca17e3b019f4419e82b6464853df57))
+* **stat:** the key figures screenshot, in meridian ([92f0889](https://github.com/rubasace/araojs/commit/92f0889be2079b17966b6ab5c52c3c35d3478517))
+* **tables:** a banded table by default, compact and elevated, radius steps and elevation ([c2048f6](https://github.com/rubasace/araojs/commit/c2048f6648accbad74a7f8d5eeb0131577232330))
+* **tables:** how to keep the bands --ar-table-stripe gave every table ([bc10cde](https://github.com/rubasace/araojs/commit/bc10cde8cce69099a7a1ce6feae84dad7e5e7f4c))
+* **tables:** the table and matrix pictures in meridian, the default theme ([9824b3a](https://github.com/rubasace/araojs/commit/9824b3ad8819585d1b482756536861ca7df173f2))
+* the compare picture, its options on Cards ([70fd23b](https://github.com/rubasace/araojs/commit/70fd23b1bca29f2747779c3c13281a11b8af63e4))
+* the current API only; full and the footer band; a cover role in the README ([8083ad6](https://github.com/rubasace/araojs/commit/8083ad669a2bca9869e25ad7cfa76109f8c5c4ac))
+* the kicker's example and picture, in meridian ([cbc07a7](https://github.com/rubasace/araojs/commit/cbc07a7698e9e69914bf739eafe2d677d52facc9))
+* the naming rule written down; a process's chevrons are chevrons ([6d7fd8f](https://github.com/rubasace/araojs/commit/6d7fd8f70b8dfb2bc0366ced7be566a3d0545e9d))
+* the palette, the label tokens, GitHub's callout types, sections that recolour nothing ([9544cd5](https://github.com/rubasace/araojs/commit/9544cd548a053ceaa25981627994c4fc0a37729c))
+* the pictures in meridian, the theme a deck that lists none now wears ([dc36cbf](https://github.com/rubasace/araojs/commit/dc36cbf398851bc79e4bafd7831992a1c281e99d))
+* the stat colours and the table head default in full; the skill's modifier warnings and its version need ([307ee10](https://github.com/rubasace/araojs/commit/307ee10846edb1e4514d49f9567a30ea58b476a6))
+* the tint helps the text stand out; its strength is the author's ([9414450](https://github.com/rubasace/araojs/commit/9414450b03a8112d3f3684b6005d6f96ebc53df0))
+* **themes:** making a theme, from scratch to checked; the skill's references point to it ([a845c11](https://github.com/rubasace/araojs/commit/a845c11d86c3b19b689aaec2371ffbe1faa2f37d))
+* **themes:** no built-in theme is named default; a project's may be ([7e3987f](https://github.com/rubasace/araojs/commit/7e3987f7309ce0ee45d0cac693fe7565d893ea09))
+* Timeline, Process, Compare, Quote, Statement and Caption ([ae87d69](https://github.com/rubasace/araojs/commit/ae87d6969073f912340d4561a094d1942d5604ab))
+* **utilities:** the timeline example's texts clear of their columns' edge in every theme; layouts' types regenerated ([c15b095](https://github.com/rubasace/araojs/commit/c15b095d8f9aac685e467ce0faad2b0e7a03ab04))
+* **utilities:** timelines and processes in the guide, the reference, the tokens and the skill ([c7ba992](https://github.com/rubasace/araojs/commit/c7ba99231d2f9b0f6c914ac60854b7e826059a4d))
+
 ## [0.5.0](https://github.com/rubasace/araojs/compare/0.4.0...0.5.0) (2026-11-23)
 
 
