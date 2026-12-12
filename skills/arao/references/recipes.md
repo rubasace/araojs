@@ -313,17 +313,20 @@ Slide
     TimelineItem(label="2014") A script on one laptop
     TimelineItem(label="2018") Open-sourced
     TimelineItem(label="2024") Four offices
-Slide(v-slot="{ step }")
+Slide
   h2 Our method
-  //- a band of arrows, the step's number in each; every step shown, one further at each step.
-  //- A bound Process adds no step: the slide's steps are the lines under it, one at a time
+  //- a band of arrows, the step's number in each; every step shown, one further at each step:
+  //- advance takes a step per ProcessStep, after those of what comes before it (none here);
+  //- with four, the line under it is step 5
   .stack
-    Process(:current="step")
+    Process(advance)
       ProcessStep(v-for="s in steps" :key="s.name" :title="s.name")
         p {{ s.what }}
-    p.muted(v-for="(s, i) in steps" :key="s.name" v-step.only.collapse="i + 1") {{ s.note }}
+    p.muted(v-step="5") Then again, with what we measured
 ```
 `current` is a number or `false` (none current, what shows done); `state="done"` on one item wins.
+`advance` takes the steps after those of what comes before it on the slide (two advancing lists
+play one after the other); `v-step-from="n"` on the list pins its start at step `n`.
 The current item gets `aria-current="step"`; the other states are drawn: say them in the words when
 they matter. `.text-sm` on the list makes all of it smaller; it is drawn the same on a section (its
 accent there is the section's background: set `--ar-timeline-color` / `--ar-process-color` for

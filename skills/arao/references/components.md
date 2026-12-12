@@ -163,24 +163,27 @@ cards beside them; one alone, `Slide(align="center")`.
 the text. Down the block by default, `Timeline(direction="horizontal")` across (3 to 6 items).
 `Process` holds `ProcessStep`s: the numbered steps of a method, a band of chevrons (the number in
 each, from the list's own count), one look; a step's title is its `title` prop, as an item's
-`label`: `ProcessStep(title="Build") The smallest fix`. Where it stands is
-`current`, a number or `false`, three ways:
+`label`: `ProcessStep(title="Build") The smallest fix`. Where it stands, four ways:
 
 - automatic: `v-step` on each item (`v-step="i + 1"` in a `v-for`), no `current`: the last item
   shown is current, those before it done (the ones to come are hidden, so never drawn upcoming);
+- advancing: `Process(advance)` / `Timeline(advance)`, the items without `v-step`: every item
+  shown from the start, the current one a step further at each step of the slide. The list takes
+  a step per item, the next ones in the order the slide is written: after the steps of what
+  comes before it (a `v-step`, a Snippet's highlights, another advancing list), so two advancing
+  lists play one after the other and, after a `p(v-step="2")`, item 1 is current at step 3.
+  Number what comes after it yourself: `p(v-step="5")` after four items that start the slide is
+  step 5, all done there. A `v-step` on the list only shows it at that step. To pin its start:
+  `v-step-from="n"` on the list or a block around it (none current before step `n`);
 - fixed: `current="2"` (before it done, after it upcoming, all shown);
-- bound: `Slide(v-slot="{ step }")` and `Process(:current="step")`, one further per step. A
-  bound list adds no step to its slide: give the slide its steps with a `v-step` on something
-  else, or `step` stays 1 and the next key leaves the slide. A line per step:
-  `p.muted(v-for="(s, i) in steps" :key="s.name" v-step.only.collapse="i + 1") {{ s.note }}`
-  under the list, both in a `.stack`. Inside `v-step-from="n"`, `step` is still the slide's:
-  `:current="step - n + 1"` follows the block's steps from its first item, `step - n + 2` starts
-  with the first done.
+- bound, for what `advance` does not do: `Slide(v-slot="{ step }")` and
+  `Process(:current="step - 1")`. A bound `current` adds no step to its slide (the slide's steps
+  come from what else is on it); inside `v-step-from="n"`, `step` is still the slide's.
 
 `:current="false"`: none current, what shows done. `state="done|current|upcoming"` on one item
-wins over all of it. `ol.timeline` / `ol.process` (on a `ul` too) / `li.current` are gone: they
-draw nothing. In a side of `split`: a vertical timeline, or a process of 3 or 4 short steps.
-Nothing under it gets a margin from it: put it and the next block in a `.stack`.
+wins over all of it; `advance` wins over `current` (both on one list warn). In a side of `split`:
+a vertical timeline, or a process of 3 or 4 short steps. Nothing under it gets a margin from it:
+put it and the next block in a `.stack`.
 
 ### Compare, pros and cons
 

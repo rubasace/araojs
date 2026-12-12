@@ -41,18 +41,22 @@
     <!-- @vue-expect-error type is note, tip, important, warning or caution: key and danger are gone -->
     <Callout type="danger" />
     <!-- a timeline, a process: current a place (a number, or one written) or false; a direction
-         and an item's state from their words; a process numbered from 4 -->
+         and an item's state from their words; a process numbered from 4; advance a boolean -->
     <Timeline current="2" direction="horizontal">
       <TimelineItem label="Q1" state="done">Discovery</TimelineItem>
       <TimelineItem label="Q2" v-step="2">A private beta</TimelineItem>
     </Timeline>
     <Timeline :current="false" />
+    <Timeline advance direction="horizontal" v-step-from="2" />
+    <Process :advance="false" current="2" />
     <Process :current="2" start="4">
       <ProcessStep title="Build" state="current">The smallest fix</ProcessStep>
       <ProcessStep v-step="3" />
     </Process>
     <!-- @vue-expect-error direction is vertical or horizontal -->
     <Timeline direction="diagonal" />
+    <!-- @vue-expect-error advance is a boolean: bound, :advance="false" -->
+    <Process advance="yes" />
     <!-- @vue-expect-error current is a place or false, not true -->
     <Process :current="true" />
     <!-- @vue-expect-error an item's state is done, current or upcoming -->

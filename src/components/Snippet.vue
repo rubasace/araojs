@@ -173,7 +173,7 @@ const rules = computed(() =>
   }),
 )
 const slide = useSlide()
-slide.requireSteps(() => Math.max(1, ...rules.value.map((r) => r.step)))
+slide.requireSteps(() => Math.max(0, ...rules.value.map((r) => r.step)))
 
 // ---- render model ------------------------------------------------------------------
 type Piece = { text: string; style: Record<string, string | undefined> | null; cls?: 'hl' | 'dim' | null }

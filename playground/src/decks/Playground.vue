@@ -555,14 +555,43 @@ Deck
       ProcessStep(v-for="(s, i) in method" :key="s.name" :title="s.name" v-step="i + 1")
         p {{ s.what }}
 
-  //- bound to the slide's step: a step further at each step. A bound Process adds no step: the
-  //- slide's four come from the v-step on the line under it
-  Slide(v-slot="{ step }")
-    h2 Where we are
-    Process(:current="step")
-      ProcessStep(v-for="s in method" :key="s.name" :title="s.name")
-        p {{ s.what }}
-    p.muted(v-step="4") The current step follows the slide's.
+  //- advance: every step shown, the current one a step further at each step of the slide; the
+  //- Process takes a step of the slide per ProcessStep (four: nothing before it asks for one), and
+  //- the line under it is step 5, where all four are done
+  Slide
+    h2 The method, one step at a time
+    .stack.gap-lg
+      Process(advance)
+        ProcessStep(v-for="s in method" :key="s.name" :title="s.name")
+          p {{ s.what }}
+      p.muted(v-step="5") Then again, with what we measured.
+
+  //- advance pinned by v-step-from="2": the timeline's steps from the slide's second; at step 1
+  //- the line above it shows, none of the quarters current yet
+  Slide
+    h2 This year, quarter by quarter
+    .stack.gap-lg
+      p One release a quarter, each one shipped before the next starts.
+      Timeline(direction="horizontal" advance v-step-from="2")
+        TimelineItem(label="Q1") Twelve customer interviews
+        TimelineItem(label="Q2") A private beta
+        TimelineItem(label="Q3") The public beta
+        TimelineItem(label="Q4") General availability
+
+  //- advancing lists take the next steps in the order they are written: the line before them
+  //- first (step 2), then the timeline's three (3 to 5), then the process's three (6 to 8)
+  Slide
+    h2 First the quarters, then the method
+    .stack.gap-lg
+      p.muted(v-step="2") Each list takes the next steps, in the order it is written.
+      Timeline(direction="horizontal" advance)
+        TimelineItem(label="Q1") Interviews
+        TimelineItem(label="Q2") A private beta
+        TimelineItem(label="Q3") General availability
+      Process(advance)
+        ProcessStep(title="Discover") Who needs it
+        ProcessStep(title="Build") The smallest fix
+        ProcessStep(title="Measure") Then decide
 
   //- options side by side (Compare): a sign between them; the pick said by what is in it (an
   //- accent card, a pinned badge); pros and cons said by their aria-label

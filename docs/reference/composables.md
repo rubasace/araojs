@@ -50,4 +50,4 @@ than just appear. Throws outside a `Slide`.
 | Field | Meaning |
 |---|---|
 | `step` | readonly ref: this slide's current step (1-based; the last step once passed, 1 before reached) |
-| `requireSteps(n)` | the slide has at least `n` steps (same as a `v-step="n"`). `n` may be a number, a ref or a getter; changes are followed; released on unmount. Returns a function that releases it early. |
+| `requireSteps(n)` | the slide has at least `n` steps (same as a `v-step="n"`); `0` asks for none. `n` may be a number, a ref or a getter; changes are followed; released on unmount. Returns a function that releases it early. |
