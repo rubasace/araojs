@@ -286,7 +286,7 @@ is drawn: the words say what it is.
 | `.text-sm`, `.text-lg`, `.text-xl` | smaller, larger, much larger text: `--ar-text-small` (`.75em`), `--ar-text-large` (`1.25em`), `--ar-text-xlarge` (`1.6em`) |
 | `.scale-90`, `.scale-80`, `.scale-70` | everything in it at 90, 80, 70%: its text of the size it inherits, what is in em with it, and what the theme sizes in px (the headings from `--ar-title`, the gaps, an `Agenda`, a layout's own sizes, an `Icon` given a size): on a block (a side of `split`, a block of `grid`, a card), that block; on a `Slide`, nothing (its body at a percentage is `Slide(scale="80")`). With a `.text-*` on the same element, both: `p.text-sm.scale-80` is 80% of a small text. A size in px written by hand does not follow ([When it does not fit](../guide/composition.md#when-it-does-not-fit)) |
 | `.accent`, `.muted` | text (an `Icon` too) in `--ar-accent-color`, in `--ar-muted-color` |
-| `.highlight` | a modifier: a marker behind inline text, `--ar-highlight-color` (default the accent, light); on a table's row, cell or column header, the table's tint (below) |
+| `.highlight` | a modifier: a marker behind inline text, `--ar-highlight-color` (default the accent) at 25 %; on a table's row, cell or column header, a tint of it at 13 % (below). With a tone class, `.highlight-accent`, `-neutral`, `-info`, `-success`, `-warning`, `-danger`, `-important` (a `Callout`'s important colour), that tone (`span.highlight.highlight-success`); alone, a tone class draws nothing (the lint says so) |
 | `.upper` | text in capitals |
 | `.visually-hidden` | its text unseen and taking no room, still read by a screen reader: the words of a picture shown alone (a table's mark: `td.yes: span.visually-hidden Yes`, an `Icon`). Not drawn, so not in the PDF's text either |
 
@@ -317,7 +317,7 @@ On its rows, its columns and its cells, and two more on the `table`:
 |---|---|
 | `.num` | on a cell: a figure, right-aligned, its digits of one width; on a column's header cell (`th.num` in the `thead`) or its `col`: that whole column, whatever its cells say (`120 ms`); on a table: every column but the first, the header too |
 | `.text` | on a cell: text, at the start, in a column of figures too (it is no figure when the column is looked at); on a column's header cell or its `col`: that column is text, though its cells look like figures (ports, codes, years as labels); on a table: no column is found to hold figures |
-| `.highlight` | on a row (`tr.highlight`) or a cell: a tint behind it, `--ar-table-highlight` (default the accent at 13 %); on a header cell of the `thead` (`thead th.highlight`): its whole column, its header (in the accent, `--ar-table-highlight-color`) and its total included; with `colspan`, every column under it |
+| `.highlight` | on a row (`tr.highlight`) or a cell: a tint behind it, `--ar-highlight-color` (default the accent) at 13 %; on a header cell of the `thead` (`thead th.highlight`): its whole column, its header (in that colour) and its total included; with `colspan`, every column under it. A tone class with it (`tr.highlight.highlight-warning`, `th.highlight.highlight-success`) is that row's, cell's or column's tone |
 | `.yes`, `.no`, `.partial` | on a cell: a check mark (`--ar-table-yes-color`), a cross (`--ar-table-no-color`), a half-filled circle (`--ar-table-partial-color`), before its words (`td.yes Yes`); drawn, not text, so the words are what a screen reader and the PDF's text get (in a `.visually-hidden` for the mark alone) |
 | `.accent`, `.muted` | on a row or a cell, its text, as anywhere |
 

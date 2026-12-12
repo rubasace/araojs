@@ -111,7 +111,9 @@ column (`th.num` for `120 ms`, `th.text` for ports, codes, years as labels); on 
 on the table, `num` every column but the first, `text` none. On the table: `compact` (more rows);
 `elevated` raises it inside a card or a `Callout` (it is raised already on the slide). A column
 highlighted: `th.highlight` on its header in the `thead` (its header in the accent, its total
-included). On a row or a cell: `highlight`, `accent`, `muted`; the marks `yes`, `no`, `partial` (green, red, amber: the success, danger and
+included). On a row or a cell: `highlight`, `accent`, `muted`; a highlight in a tone:
+`highlight-success` (or `-accent`, `-neutral`, `-info`, `-warning`, `-danger`,
+`-important`) with `highlight`, on text, a row, a cell or a column's header; the marks `yes`, `no`, `partial` (green, red, amber: the success, danger and
 warning tones), drawn before the cell's words, which are
 what is read (`td.yes Yes`; the mark alone: `td.yes: span.visually-hidden Yes`). Too many rows:
 `table.compact`, then `Slide(fit)`, then two slides.

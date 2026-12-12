@@ -615,7 +615,8 @@ Slide
   cell (or `col.num`). One whose numbers are names (ports, codes, years as labels): `th.text`. A
   cell: `td.num`, `td.text`. What a figure is: `docs/guide/slides-and-layouts.md#figures`.
 - `td.muted`, `tr.accent` colour a cell or a row as any text;
-  `td.highlight` tints one cell; a `th.highlight` over several columns (`colspan`) highlights each.
+  `td.highlight` tints one cell; a `th.highlight` over several columns (`colspan`) highlights each;
+  `tr.highlight.highlight-warning` (or `-success`, `-danger`…) in that tone.
 - Rows revealed one by one: `tr(v-for="(r, i) in rows" v-step="i + 1")`.
 - Too many rows: `table.compact`, then `Slide(fit)`; past that, two slides.
 - A line between rows instead of the bands: `--ar-table-border` (a CSS border) and

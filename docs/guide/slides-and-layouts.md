@@ -869,8 +869,8 @@ The marks, on a row, a cell, or the table:
 | `text` | a cell | text, at the start, in a column of figures too; it is no figure when its column is looked at |
 | `text` | a column's header cell, its `col` | the column text, though its cells look like figures (ports, codes, years as labels) |
 | `text` | the table | no column of figures is looked for (`num` on a column still makes one) |
-| `highlight` | a row, a cell | a tint behind it (`--ar-table-highlight`: the accent, light) |
-| `highlight` | a header cell of the `thead` (`thead th.highlight`) | its whole column highlighted, its header (in the accent) and its total included; over several columns (`colspan`), every column under it |
+| `highlight` | a row, a cell | a tint behind it (`--ar-highlight-color`, the accent, at 13 %; `highlight-success`… with it, that tone) |
+| `highlight` | a header cell of the `thead` (`thead th.highlight`) | its whole column highlighted, its header (in the highlight's colour) and its total included, in its tone (`th.highlight.highlight-warning`); over several columns (`colspan`), every column under it |
 | `yes`, `no`, `partial` | a cell | a check mark (`--ar-table-yes-color`, the success tone), a cross (`--ar-table-no-color`, the danger tone), a half-filled circle (`--ar-table-partial-color`, the warning tone), before the cell's words (`td.yes Yes`, `td.partial 30 days`) |
 | `accent`, `muted` | a row, a cell | its text in the accent, muted ([Utility classes](../reference/components.md#utility-classes)) |
 

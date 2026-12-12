@@ -40,7 +40,7 @@ layout at once.
 | `--ar-text-small` | `.75em` | `.text-sm` ([utility classes](components.md#utility-classes)) |
 | `--ar-text-large` | `1.25em` | `.text-lg` |
 | `--ar-text-xlarge` | `1.6em` | `.text-xl` |
-| `--ar-highlight-color` | `--ar-accent-color` at 25 % over transparent | the marker behind `.highlight` text: a CSS background (a colour or a gradient) |
+| `--ar-highlight-color` | `--ar-accent-color` | a highlight's colour, a colour: the marker behind `.highlight` text is it at 25 %; a highlighted row, cell or column of a table, at 13 %, and the header of a highlighted column, in it. A `highlight-<tone>` class on one wins |
 | `--ar-placeholder-color` | `currentColor` (the text colour where drawn) | colour of the missing-picture and missing-icon boxes |
 
 ## Palette
@@ -198,8 +198,6 @@ it.
 | `--ar-table-head-tracking` | `--ar-label-tracking` (`.06em`) | their `letter-spacing` (a theme that drops the capitals sets it to `0`) |
 | `--ar-table-head-weight` | `--ar-label-weight` (`700`) | their weight |
 | `--ar-table-head-rule` | `2px solid` the header's colour | the strong line under the header and over a `tfoot` (a CSS `border`) |
-| `--ar-table-highlight` | `--ar-accent-color` at 13 % | behind a highlighted row, cell or column (`tr.highlight`, `td.highlight`, `thead th.highlight`) |
-| `--ar-table-highlight-color` | `--ar-accent-color` | the text of a highlighted column's header (its other cells keep theirs) |
 | `--ar-table-yes-color` | `--ar-success-color` | the check mark of `td.yes` |
 | `--ar-table-no-color` | `--ar-danger-color` | the cross of `td.no` |
 | `--ar-table-partial-color` | `--ar-warning-color` | the half-filled circle of `td.partial` |

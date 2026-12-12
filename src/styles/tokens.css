@@ -201,7 +201,7 @@
                                         alone tell the rows apart) */
   /* --ar-table-head-color, --ar-table-head-size, --ar-table-head-case,
      --ar-table-head-tracking, --ar-table-head-weight, --ar-table-head-rule, --ar-table-stripe-tint,
-     --ar-table-radius, --ar-table-highlight, --ar-table-highlight-color, --ar-table-yes-color,
+     --ar-table-radius, --ar-table-yes-color,
      --ar-table-no-color, --ar-table-partial-color: below (their defaults are other tokens) */
 
   /* ---- code windows (Snippet.vue) ---- */
@@ -450,19 +450,16 @@
      --ar-title-size, --ar-title-color, --ar-title-gap: the slide's title (Slide.vue), whatever its
        tag; the gap, under the header, counts in the title's size
      --ar-subtitle-size, --ar-subtitle-color: its subtitle
-     --ar-highlight-color: the marker behind .highlight text (modifiers/highlight.css), a CSS background
+     --ar-highlight-color: a highlight's colour (modifiers/highlight.css): the accent
      --ar-table-*: a table's (Slide.vue, and its classes in utilities.css):
        head-color    the header cells' text: the label's colour (--ar-label-color)
        head-size, head-case, head-tracking, head-weight   their size, text-transform,
                      letter-spacing and weight: the label's
        head-rule     the strong line under the header and over a tfoot, a CSS border: 2px of the
                      header's colour
-       stripe        the band of every other body row: the text colour at 5 %
+       stripe-tint   the band of every other body row: the text colour at 5 %
        radius        its corners: the large radius step (never more than a line of its text:
                      utilities.css, Tables)
-       highlight     a highlighted row, column or cell (.highlight: modifiers/highlight.css):
-                     the accent at 13 %
-       highlight-color   a highlighted column's header cells: --ar-accent-color
        yes, no, partial   the marks of td.yes (the success tone), td.no (danger), td.partial
                      (warning) */
 :where(*) {
@@ -494,8 +491,6 @@
   --_ar-table-head-rule: var(--ar-table-head-rule, 2px solid var(--_ar-table-head-color));
   --_ar-table-stripe-tint: var(--ar-table-stripe-tint, color-mix(in srgb, var(--ar-fg-color) 5%, transparent));
   --_ar-table-radius: var(--ar-table-radius, var(--_ar-radius-lg));
-  --_ar-table-highlight: var(--ar-table-highlight, color-mix(in srgb, var(--ar-accent-color) 13%, transparent));
-  --_ar-table-highlight-color: var(--ar-table-highlight-color, var(--ar-accent-color));
   --_ar-table-yes-color: var(--ar-table-yes-color, var(--ar-success-color));
   --_ar-table-no-color: var(--ar-table-no-color, var(--ar-danger-color));
   --_ar-table-partial-color: var(--ar-table-partial-color, var(--ar-warning-color));
@@ -571,7 +566,9 @@
   --_ar-kicker-color: var(--ar-kicker-color, var(--ar-accent-color));
   --_ar-kicker-pill-tint: var(--ar-kicker-pill-tint, color-mix(in srgb, currentColor 12%, transparent));
   --_ar-kicker-pill-radius: var(--ar-kicker-pill-radius, var(--ar-radius-pill));
-  --_ar-highlight-color: var(--ar-highlight-color, color-mix(in srgb, var(--ar-accent-color) 25%, transparent));
+  /* a highlight's colour (modifiers/highlight.css): the accent; in text, at 25 %, in a table at
+     13 % (a highlight-<tone> class on one, its tone) */
+  --_ar-highlight-color: var(--ar-highlight-color, var(--ar-accent-color));
   /* cards and badges (components/Card.vue, Badge.vue):
        --ar-card-radius         a card's corners: the large step
        --ar-card-accent-color   the accent of a card with no tone: the Icon first in it, its rule:

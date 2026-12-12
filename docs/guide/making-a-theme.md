@@ -141,7 +141,7 @@ theme's colours need another.
 **Tables.** `--ar-table-head-bg-color`, `--ar-table-head-color` (the label's colour, the muted one, by default),
 `--ar-table-stripe-tint` (the bands), `--ar-table-head-case` with `--ar-table-head-tracking` (a header
 without capitals: `none` and `0`; the label's by default), `--ar-table-border` (a line between
-rows), `--ar-table-highlight`.
+rows); a highlighted row, cell or column takes `--ar-highlight-color` (the accent), at 13 %.
 
 **The components' own.** Each component's colours follow the tokens above; set its own only where
 the theme calls for it:
