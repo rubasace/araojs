@@ -308,8 +308,8 @@ StatCard(value="98.6%" label="Uptime")
   (a column, a side of `split`) cuts nothing of it.
 - Reveal cards one at a time with `v-step` on each.
 - A card and a badge are drawn the same on every slide, a `section` or a picture included: their
-  tones are the theme's palette, its muted colour and its background (a solid badge's words), their
-  fills translucent, a tint of what is under them. On a section whose background is the accent,
+  tones are the theme's palette and its muted colour, a solid badge's words black or white by its
+  fill, their soft fills translucent, a tint of what is under them. On a section whose background is the accent,
   an accent card or badge does not stand out from it, and a neutral badge, in the theme's grey,
   may not read: that is the deck's call, another tone (a status one, a `Card` with no tone) or
   a `layout-bg` of the slide's own.
