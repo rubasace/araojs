@@ -92,8 +92,12 @@ export function createSlide({ el, layer, layout, kind }: { el: Readonly<Ref<HTML
   const index = stage.register({ id, steps, el, layout: computed(layout), kind: computed(kind), title })
   const active = computed(() => stage.index.value === index.value)
   // whether its content is drawn: always, but in a thumbnail (only the cover shows there, so only
-  // the cover mounts what is in it: its pictures, snippets and components)
-  const drawn = computed(() => stage.role !== 'thumbnail' || active.value)
+  // the cover mounts what is in it: its pictures, snippets and components), and there only once
+  // the slides have registered (a cover that is not the first slide is not known before)
+  const drawn = computed(() => stage.role !== 'thumbnail' || (stage.settled.value && active.value))
+  // its content drawn or dropped re-renders only what is inside its Transition, not the slide:
+  // its title is read again then (a cover that starts with .bar has none until drawn)
+  watch(drawn, readTitle, { flush: 'post' })
   // a slide already passed shows everything; one not reached yet shows step 1
   const step = computed(() =>
     active.value ? stage.step.value : stage.index.value > index.value ? steps.value : 1,

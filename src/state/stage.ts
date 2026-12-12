@@ -82,6 +82,10 @@ export function createStage({ follow, onMove, role = 'audience' }: StageOptions 
   const index: Ref<number> | WritableComputedRef<number> = follow ? computed({ get: () => follow().index, set() {} }) : ref(0)
   const step: Ref<number> | WritableComputedRef<number> = follow ? computed({ get: () => follow().step, set() {} }) : ref(1)
   const current = computed((): StageSlide | undefined => list[index.value])
+  // whether its first slides have registered and been put in order (the first settle, below): a
+  // thumbnail draws no slide before, so that the slide it stands at while its cover has not
+  // registered yet (its first) never mounts its content (state/slide.ts)
+  const settled = ref(role !== 'thumbnail')
 
   const noop = () => {}
   const move = <A extends unknown[]>(fn: (...args: A) => void) => (...args: A) => {
@@ -145,6 +149,7 @@ export function createStage({ follow, onMove, role = 'audience' }: StageOptions 
   function settle() {
     const { before, vacancy } = pending!
     pending = null
+    settled.value = true
     const placed = list.filter((s) => s.el.value?.isConnected)
     placed.sort((a, b) => (a.el.value!.compareDocumentPosition(b.el.value!) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
     const sorted = [...placed, ...list.filter((s) => !placed.includes(s))]
@@ -200,7 +205,7 @@ export function createStage({ follow, onMove, role = 'audience' }: StageOptions 
   }
 
   return {
-    role, list, index, step, current, view, register, unregister, change,
+    role, list, index, step, current, settled: readonly(settled), view, register, unregister, change,
     place: go, go: view.go, next: view.next, prev: view.prev, first: view.first, last: view.last,
   }
 }

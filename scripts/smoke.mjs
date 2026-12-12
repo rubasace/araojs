@@ -630,15 +630,25 @@ const places = ${JSON.stringify(PLACES).replace(/"/g, "'")}
 
 // a ninth deck of the smoke project only: its cover (kind="cover", LATE_HEADING) after a first
 // slide, as a talk that opens on a notice; its card in the list draws that cover and shows its
-// heading, not its first slide (a deck with no cover, OUTLINE, shows its first)
+// heading, not its first slide (a deck with no cover, OUTLINE, shows its first), and never mounts
+// what is in that first slide, not even for a moment (its Probe counts its mounts on the window)
 const LATE_HEADING = 'The cover after a notice'
 const LATE = ['LateCover.vue', `<template lang="pug">
 Deck
   Slide
     h2 Phones on silent
+    Probe
   Slide(kind="cover")
     h1 ${LATE_HEADING}
 </template>
+
+<script setup>
+import { defineComponent, h, onMounted } from 'vue'
+const Probe = defineComponent({ setup() {
+  onMounted(() => { window.smokeLateMounts = (window.smokeLateMounts ?? 0) + 1 })
+  return () => h('p', 'Thank you')
+} })
+</script>
 `]
 
 // a tenth deck of the smoke project only, Badge components (4j). Its first slide: a solid badge
@@ -1632,6 +1642,8 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         return slides.map((s, i) => `${i + 1}${s.querySelector(':scope > .ar-slide-bg') ? ' drawn' : ''}${s.style.display === 'none' ? ' hidden' : ''}`).join(', ')
       }, `${site}${basename(LATE[0], '.vue').toLowerCase()}`)
       if (late !== '1 hidden, 2 drawn') complaints.push(`${where}: the card of ${basename(LATE[0], '.vue')} draws its slides as "${late}", not "1 hidden, 2 drawn" (its cover, the second slide)`)
+      const lateMounts = await page.evaluate(() => window.smokeLateMounts ?? 0)
+      if (lateMounts) complaints.push(`${where}: the card of ${basename(LATE[0], '.vue')} mounted what is in its first slide (${lateMounts} times), which it never draws`)
       const now = await page.locator('.ar-decks-card').evaluateAll((cs) => cs.map((c) => [c.querySelector('a')?.getAttribute('href'), c.querySelector('.ar-decks-title')?.textContent.trim() ?? null]))
       if (first && JSON.stringify(now) !== JSON.stringify(first.cards)) complaints.push(`${where}: the titles changed once the covers were drawn, from ${named(first.cards)} to ${named(now)}`)
       const long = `${site}${encodeURIComponent(basename(LONG[0], '.vue').toLowerCase())}`
