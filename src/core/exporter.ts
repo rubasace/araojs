@@ -2,6 +2,7 @@ import { nextTick } from 'vue'
 import { t } from '../i18n/i18n'
 import type { Stage } from '../state/stage'
 import { describeLint, lintSlide, type LintKind } from './lint'
+import { deckOutline } from './outline'
 import { describeOverflow, fitSlide, measureSlide, overflowFixes, type Fix } from './overflow'
 
 declare global {
@@ -38,7 +39,8 @@ export interface ExportOptions { perStep: boolean; notes: boolean }
 //     Chromium blurs only what is inside the clip, and the edge of the blur shows.
 // A blurred text-shadow stays a soft mask: see docs/guide/export.md, Printing.
 //
-// Ready: window.__araoReady = { pages, slides, steps, width, height, missing, stalled, overflow, layout }
+// Ready: window.__araoReady = { pages, slides, steps, width, height, missing, stalled, overflow, layout,
+// bookmarks }
 // once every page is in the book with its fonts and pictures loaded; { error } if the export
 // cannot be made (with code: 'theme-not-listed' and the deck's themes when the theme is not one of
 // them). The export view adds deck to each: the name of the deck printed (null when the app named
@@ -52,6 +54,11 @@ export interface ExportOptions { perStep: boolean; notes: boolean }
 // layout: the pages where the layout lint finds something (core/lint.ts: what fits but wraps,
 // nearly wraps or misaligns), { slide, step, steps, title, what, kinds }: as overflow's, what it
 // found in words and the kinds found (lines, title, tight, row, modifier, pin: core/lint.ts LintKind).
+// bookmarks: the PDF's outline, as the CLI writes it into the file (bin/pdf-outline.js): the deck's
+// outline (core/outline.ts), its top entries in order, each { title, page, slides }: a section, or
+// a slide outside every section, by its title (Slide n, in the reader's language, for one without)
+// and its first page (1-based: a notes page is never one), and, for a section, its slides as
+// { title, page }.
 // Content that arrives late marks itself with the attribute data-ar-busy while it does (Snippet
 // until its colours are in, Img until its picture has loaded or failed); a page is copied once
 // its slide and the addons have none left. Any component may do the same:
@@ -428,6 +435,8 @@ async function pictures(book: Element, stalled: Set<string>) {
 export interface OverflowPage { slide: number; step: number; steps: number; title: string; what: string; fixes: Fix[] }
 // a page where the layout lint finds something (Ready's layout, above)
 export interface LayoutPage { slide: number; step: number; steps: number; title: string; what: string; kinds: LintKind[] }
+// a bookmark of the PDF (Ready's bookmarks, above): a slide's title and its first page (1-based)
+export interface Bookmark { title: string; page: number }
 export interface BookOptions {
   stage: Stage
   canvas: HTMLElement
@@ -447,6 +456,7 @@ export async function buildBook({ stage, canvas, book, notes, title, perStep, wi
   await document.fonts.ready
   let pages = 0
   let steps = 0
+  const starts: number[] = [] // each slide's first page (1-based)
   const overflow: OverflowPage[] = []
   const layout: LayoutPage[] = []
   const stalled = new Set<string>() // what a page gave up on, by the name in its data-ar-busy
@@ -454,6 +464,7 @@ export async function buildBook({ stage, canvas, book, notes, title, perStep, wi
   for (let i = 0; i < stage.list.length; i++) {
     const total = stage.list[i].steps.value
     steps += total
+    starts[i] = pages + 1
     for (let s = perStep ? 1 : total; s <= total; s++) {
       stage.place(i, s)
       const slide = stage.list[i].el.value!
@@ -492,5 +503,9 @@ export async function buildBook({ stage, canvas, book, notes, title, perStep, wi
   await pictures(book, stalled)
   await document.fonts.ready
   const missing = [...new Set([...book.querySelectorAll('.ar-img-missing .ar-img-file')].map((el) => el.textContent ?? ''))]
-  return { pages, slides: stage.list.length, steps, width, height, missing, stalled: [...stalled], overflow, layout }
+  // the PDF's bookmarks: the deck's outline (core/outline.ts), each slide by its title (Slide n
+  // without one) at its first page
+  const mark = (i: number): Bookmark => ({ title: title(i) || t('slide', i + 1), page: starts[i] })
+  const bookmarks = deckOutline(stage.view.slides.value).map((e) => ({ ...mark(e.index), slides: e.slides.map(mark) }))
+  return { pages, slides: stage.list.length, steps, width, height, missing, stalled: [...stalled], overflow, layout, bookmarks }
 }

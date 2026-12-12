@@ -35,7 +35,9 @@ Without `--deck`, **every deck** of the decks folder, one
 PDF each, in name order; `--deck <name>` exports that one. Builds the project once with its own
 Vite config to a temp folder, serves it with `vite preview` (under the config's `base`), prints
 each deck's `/<deck>?export` with one headless Chromium, checks each page count, writes each PDF
-atomically. One page per step by default; `--per-slide` gives one per slide (`--per-step` is
+atomically, with bookmarks by section ([Bookmarks](../guide/export.md#bookmarks): a slide of kind
+`section` with its slides nested under it, every other slide at the top, each opening the slide's
+first page; a PDF they cannot be written into is written without them, and the run says so). One page per step by default; `--per-slide` gives one per slide (`--per-step` is
 accepted, and is an error together with `--per-slide`). Default output
 `exports/<deck>[-<theme>][-slides][-notes].pdf` (before 0.4 the default was per slide and
 `-steps` marked a per-step file; now `-slides` marks a per-slide one); an `--out` that is a

@@ -5,8 +5,12 @@
        in the middle of the window shows it for 4 s, another hides it (composables/useAutoHide.ts);
        the pointer over it or a list open keeps it shown. Read once, when it mounts: it does not
        change afterwards. Without auto-hide (and not docked) it is always shown.
-     Where the deck is and what it does come from useDeck() (the slides' titles too); the themes
-     from useTheme(). Which list is open and what is typed in it are its own.
+     Where the deck is and what it does come from useDeck() (the slides' titles and kinds too); the
+     themes from useTheme(). Which list is open and what is typed in it are its own.
+     The jump list shows the deck by its sections (core/outline.ts): each slide of kind section
+     heads a list of its slides, nested under it; the slides outside every section (before the
+     first one, a cover, an end, the slides after an end) are at the top; a cover and an end say
+     so beside their title. The slide on screen is marked (aria-current="page").
      Its keys: the menu command opens or closes the jump list (a shortcut: g by default,
      composables/useShortcuts.ts, remappable in the project's src/shortcuts.ts); Escape closes any
      list (reserved, not a shortcut). Typing a slide number jumps with no list on screen
@@ -94,18 +98,37 @@
           @keydown.enter.prevent="matches[sel] && jump(matches[sel].i)"
           @keydown.esc.prevent="close"
         />
-        <div class="ar-list" ref="listEl">
+        <!-- one slide of the list: its number, its title, and its kind when it is a cover or an end -->
+        <DefineItem v-slot="{ row }">
           <button
             class="ar-item"
-            v-for="(m, k) in matches" :key="m.i"
-            :class="{ current: m.i === deck.index.value, sel: k === sel }"
-            @click="jump(m.i)"
-            @mousemove="sel = k"
+            :class="{ current: row.i === deck.index.value, sel: row.i === selected, 'ar-group-head': row.kind === 'section' }"
+            :aria-current="row.i === deck.index.value ? 'page' : undefined"
+            @click="jump(row.i)"
+            @mousemove="hover(row.i)"
           >
-            <span class="n">{{ m.i + 1 }}</span>
-            <span class="t" :lang="m.t ? deckLang : undefined">{{ m.t || t('untitled') }}</span>
+            <span class="n">{{ row.i + 1 }}</span>
+            <span class="t" :id="`${uid}-${row.i}`" :lang="row.t ? deckLang : undefined">{{ row.t || t('untitled') }}</span>
+            <span class="ar-item-kind" v-if="row.kind === 'cover' || row.kind === 'end'">{{ t(row.kind === 'cover' ? 'kindCover' : 'kindEnd') }}</span>
           </button>
-          <div class="ar-empty" v-if="!matches.length">{{ t('noMatch') }}</div>
+        </DefineItem>
+        <div class="ar-list" ref="listEl">
+          <!-- the deck by its sections: each section's slides in a list of their own, under it and
+               named by its title -->
+          <ul class="ar-outline" role="list" v-if="matches.length">
+            <li v-for="e in listed" :key="e.row.i" :class="{ 'ar-group': e.row.kind === 'section' }">
+              <ReuseItem v-if="e.row.hit" :row="e.row" />
+              <!-- a section that does not match, over its slides that do: their heading, no item -->
+              <div class="ar-group-label" v-else>
+                <span class="n">{{ e.row.i + 1 }}</span>
+                <span class="t" :id="`${uid}-${e.row.i}`" :lang="e.row.t ? deckLang : undefined">{{ e.row.t || t('untitled') }}</span>
+              </div>
+              <ul v-if="e.rows.length" role="list" :aria-labelledby="`${uid}-${e.row.i}`">
+                <li v-for="r in e.rows" :key="r.i"><ReuseItem :row="r" /></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="ar-empty" v-else>{{ t('noMatch') }}</div>
         </div>
       </div>
     </Transition>
@@ -130,8 +153,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { createReusableTemplate } from '@vueuse/core'
+import { deckOutline } from '../../core/outline'
 import { useDeck } from '../../state/deck'
+import type { DeckSlide, SlideKind } from '../../state/stage'
 import { useTheme } from '../../state/theme'
 import { useKeyboard } from '../../composables/useKeyboard'
 import { useShortcuts } from '../../composables/useShortcuts'
@@ -160,21 +186,43 @@ const shown = props.autoHide ? useAutoHide({ after: 2500, tap: 4000 }).visible :
 const visible = computed(() => props.docked || !shown || shown.value || hovering.value || !!open.value)
 
 // ---- jump list --------------------------------------------------------------
+// The deck by its sections (core/outline.ts): a section's slides nested under it, the slides
+// outside every section (before the first, a cover, an end, after an end) at the top. What is
+// typed filters it: a slide is listed if it matches, and a section that does not match is still
+// shown, as the heading of its slides that do (no item: ↑/↓ and Enter move through the slides
+// that match, in the deck's order).
 const query = ref('')
 const sel = ref(0)
 const search = ref<HTMLInputElement>()
 const listEl = ref<HTMLElement>()
-// every slide's title, read when the list opens
-const titles = ref<string[]>([])
-// a number matches by slide number prefix; text matches the title
-const matches = computed(() => {
-  const q = query.value.trim().toLowerCase()
-  const all = titles.value.map((t, i) => ({ i, t }))
-  if (!q) return all
-  if (/^\d+$/.test(q)) return all.filter((m) => String(m.i + 1).startsWith(q))
-  return all.filter((m) => m.t.toLowerCase().includes(q))
+// the ids of the slides' titles in the list (a section's names the list of its slides)
+const uid = useId()
+const [DefineItem, ReuseItem] = createReusableTemplate<{ row: Row }>()
+// every slide (its title, its kind), read when the list opens
+const slides = ref<readonly DeckSlide[]>([])
+// a slide of the list: its place (0-based), its title, its kind, and whether it matches
+type Row = { i: number; t: string; kind: SlideKind | null; hit: boolean }
+// a number matches by slide number prefix; text matches the title; nothing typed, every slide
+const matching = (q: string) => (s: DeckSlide) => !q || (/^\d+$/.test(q) ? String(s.index + 1).startsWith(q) : s.title.toLowerCase().includes(q))
+// what the list shows: the outline's top entries, each with those of its slides that match (an
+// entry that does not match, a section, is shown for those)
+const listed = computed(() => {
+  const all = slides.value
+  const hit = matching(query.value.trim().toLowerCase())
+  const row = (i: number): Row => ({ i, t: all[i].title, kind: all[i].kind, hit: hit(all[i]) })
+  return deckOutline(all)
+    .map((e) => ({ row: row(e.index), rows: e.slides.map(row).filter((r) => r.hit) }))
+    .filter((e) => e.row.hit || e.rows.length)
 })
+// the slides that match, in the list's order (the deck's)
+const matches = computed(() => listed.value.flatMap((e) => [e.row, ...e.rows]).filter((r) => r.hit))
+// the slide ↑/↓ have selected (Enter goes to it)
+const selected = computed(() => matches.value[sel.value]?.i ?? -1)
 watch(query, () => { sel.value = 0 })
+function hover(i: number) {
+  const k = matches.value.findIndex((m) => m.i === i)
+  if (k >= 0) sel.value = k
+}
 function move(d: number) {
   const n = matches.value.length
   if (!n) return
@@ -182,7 +230,7 @@ function move(d: number) {
   nextTick(() => listEl.value?.querySelector('.sel')?.scrollIntoView({ block: 'nearest' }))
 }
 async function openSlides(initial = '') {
-  titles.value = deck.titles()
+  slides.value = deck.slides.value
   query.value = initial
   open.value = 'slides'
   await nextTick()
@@ -317,17 +365,30 @@ useKeyboard({ Escape: close })
   scrollbar-color: var(--ar-controls-scrollbar) transparent; }
 .ar-empty { padding: 14px; color: var(--ar-controls-dim); text-align: center; }
 
-.ar-item {
+.ar-item, .ar-group-label {
   display: flex; gap: 12px; align-items: center; width: 100%;
   padding: 10px 12px; border: 0; border-radius: var(--ar-controls-radius);
   background: transparent; color: inherit; font: inherit; font-size: calc(var(--ar-ui-text) * .9375);
   text-align: left; cursor: pointer;
 }
 .ar-item:hover, .ar-item.sel { background: var(--ar-controls-hover); }
-.ar-item .n { color: var(--ar-controls-dim); min-width: 1.8em; text-align: right; }
+:is(.ar-item, .ar-group-label) .n { color: var(--ar-controls-dim); min-width: 1.8em; text-align: right; }
 .ar-item.current .n { color: var(--_ar-controls-accent); }
 .ar-item.current .t { font-weight: 650; }
-.ar-item .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(.ar-item, .ar-group-label) .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* the jump list by sections: a section's title a little heavier, its slides nested under it along
+   a line that starts under its number; a section shown only as the heading of its slides that
+   match is dimmed and no item; a cover or an end says so in a tag after its title */
+.ar-outline, .ar-outline ul { margin: 0; padding: 0; list-style: none; }
+.ar-outline ul { margin: 0 0 4px calc(12px + .9em); padding-left: 6px; border-left: 1px solid var(--ar-controls-line); }
+.ar-outline > .ar-group:not(:first-child) { margin-top: 4px; }
+.ar-group-head .t, .ar-group-label .t { font-weight: 600; }
+.ar-group-label { color: var(--ar-controls-dim); cursor: default; }
+.ar-item-kind {
+  flex: none; padding: 2px 8px; border: 1px solid var(--ar-controls-line); border-radius: var(--ar-controls-radius);
+  color: var(--ar-controls-dim); font-size: .8em; line-height: 1.3;
+}
 .ar-item .swatch {
   width: 18px; height: 18px; border-radius: calc(var(--ar-controls-radius) * .625); flex: none;
   background: linear-gradient(135deg, var(--ar-bg) 50%, var(--ar-accent) 50%);
