@@ -61,7 +61,7 @@
     <Callout type="warning" title="Watch the quota" v-step="2">10k a day.</Callout>
     <Callout type="important" icon="lucide:rocket" />
     <Callout type="caution" icon="none" class="rule-start" />
-    <!-- @vue-expect-error type is note, tip, important, warning or caution: key and danger are gone -->
+    <!-- @vue-expect-error type is note, tip, important, warning or caution: danger is a tone -->
     <Callout type="danger" />
     <!-- a timeline, a process: current a place (a number, or one written) or false; a direction
          and an item's state from their words; a process numbered from 4; advance a boolean -->

@@ -74,9 +74,8 @@
 //      each (the fourth deck's cut), each cover in its deck's first theme (the fourth's THEME, the
 //      fifth's IMPORTED, the second's base, the others' meridian), and the page's URL left as it was; each link (the first
 //      followed with the keyboard) opens its deck; the links keep the page's query, and the
-//      covers stay covers on /?presenter; ?deck=<name> is moved to /<name>, keeping the rest of
-//      the query and the hash; an unknown path, and an unknown ?deck=, show the list with a
-//      notice and one warning
+//      covers stay covers on /?presenter; an unknown path shows the list with a notice and one
+//      warning
 //   4b. a layout's parameters as Slide's attributes, under both servers: the second deck's cover
 //      (kind="cover", which gives it the cover layout) binds layout-bar-color to a ref (BAR), which is
 //      --ar-layout-cover-bar-color in its section's style (its .bar painted with it), not an attribute,
@@ -188,7 +187,7 @@
 //      it), a theme wins over that rule (meridian, worn with no ?theme=, too), and the picker's
 //      swatch of 'base' shows it; :root
 //      { --ar-controls-accent-color } reaches the presenter view's docked controls, and its length
-//      editor's shadow follows :root { --ar-presenter-bg-color }; ?theme=default (no theme is named so)
+//      editor's shadow follows :root { --ar-presenter-bg-color }; ?theme=nosuch (no theme is named so)
 //      gives one [arao] warning and the deck wears meridian. On the fifth deck, IMPORTED (the theme
 //      package's) is worn with no warning
 //   5c. speaker notes, under the dev server, on the third deck: the v-steps inside Notes add no step
@@ -235,7 +234,7 @@
 //      ("p" at / opens /<second>?presenter); createDeckApp({ deckList: 'always' }) lists it at /,
 //      with its cover; createDeckApp({ deckList: 'sometimes' }) opens it, with one [arao]
 //      warning. On a decks folder holding a deck that lists a theme there is not before THEME, and
-//      one that lists only 'default' (no theme is named so: the defaults' theme is base): / lists
+//      one that lists only 'missing' (no theme is named so): / lists
 //      them with no warning, their covers in THEME and in meridian; each opens in that theme, with
 //      one [arao] warning. On a decks folder of 14
 //      decks, at 390x844: the
@@ -271,8 +270,8 @@
 //      second deck opens>: fails on the deck printed, with no warning; both exit 1 and write
 //      nothing
 //  13. a site under a sub-path (vite.config.js with base: '/sub/', then put back): vite build writes
-//      404.html; under vite preview /sub/ lists every deck at /sub/<name>, /sub/?deck=<name> is
-//      moved to /sub/<name>, and the deck opens there; <bin> export --deck <name> prints it
+//      404.html; under vite preview /sub/ lists every deck at /sub/<name>, and the deck opens
+//      there; <bin> export --deck <name> prints it
 //  14. the CLI's other cases, each on a decks folder of tiny decks of its own (vite.config.js
 //      rewritten for each, and put back), with --out <folder> and several decks:
 //        --url <vite preview of a site built under /talks/, with a deck Talks>: a warning (the
@@ -1434,7 +1433,6 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         if (!groups.length || groups.some((g) => !g.summary || !g.example || !g.classes?.length)) complaints.push('a group of classes has no summary, no example or no class')
         if (groups.some((g) => new Set(g.classes.map((c) => c.name)).size !== g.classes.length)) complaints.push('a group lists a class twice')
         if ('classes' in printed) complaints.push('it has a flat classes list beside classGroups')
-        if (classes.some((c) => ['Cols', 'Rows', 'Grid', 'Center'].includes(c.name))) complaints.push('it lists a removed component as a class')
         for (const x of complaints) fail(`${BIN} layouts --json: ${x}`)
         if (!complaints.length) console.log(`  ${BIN} layouts --json: version ${printed.version}; ${names(got)}; each library layout described, the project's epigraph and cover as their doc blocks say (cover replacing the library's, its literal colour a problem; after a licence header; its zones its own; its example with an @ line), plain and "bad name" with their problems; the config's own output on stderr; ${classes.length} utility classes in ${groups.length} groups, each described`)
       }
@@ -1559,8 +1557,8 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
 
   // the deck selector: / lists every deck, a card each with its cover drawn in it (the page's URL
   // left as it was), and each link opens its deck; on /?<query> each link keeps the query (not the
-  // hash) and the covers are still covers; ?deck=<name> is moved to /<name>; an unknown path or
-  // ?deck= shows the list too, with a warning naming it (the only console message expected here).
+  // hash) and the covers are still covers; an unknown path shows the list too, with a warning
+  // naming it (the only console message expected here).
   // base is the site's URL: / or a sub-path, which every path here is under.
   async function selector(base, mode) {
     const context = await browser.newContext({ viewport: { width: 1920, height: 1080 } })
@@ -1713,19 +1711,8 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await page.goto(new URL(`?${query}#/2/1`, base).href)
       await listed(`${site}?${query}#/2/1`, `?${query}`)
       await covers(`${site}?${query}#/2/1`)
-      // the old form: moved to the path, with the rest of the query and the hash (and the name as
-      // the list writes it)
-      const old = `?deck=${second.toUpperCase()}&theme=${THEME}#/2/1`
-      await page.goto(new URL(old, base).href)
-      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 }).catch(() => {})
-      await pause(300)
-      const moved = await page.evaluate(() => location.pathname + location.search + location.hash)
-      const meant = `${site}${second}?theme=${THEME}#/2/1`
-      if (moved !== meant) complaints.push(`${site}${old}: at ${moved}, not ${meant}`)
-      const heading = await page.locator('.ar-slide:visible h2').first().textContent({ timeout: 5_000 }).catch(() => '')
-      if (!heading.includes('Picked from the list')) complaints.push(`${site}${old}: not on the second deck's slide 2 (${heading || 'no heading'})`)
-      // a name that is no deck, as a path and in the old form: the list, with a notice and a warning
-      for (const [path, name] of [['no-such-deck', 'no-such-deck'], ['?deck=nor-this-one', 'nor-this-one']]) {
+      // a name that is no deck: the list, with a notice and a warning
+      for (const [path, name] of [['no-such-deck', 'no-such-deck']]) {
         expected = `"${name}"`
         await page.goto(new URL(path, base).href)
         await listed(`${site}${path}`)
@@ -3635,14 +3622,14 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       if (!set.shadow.includes(PBG)) complaints.push(`:root { --ar-presenter-bg-color: ${PBG} }: --ar-presenter-shadow is "${set.shadow.trim()}", not drawn from it`)
       await page.close()
 
-      // no theme is named default (the defaults' theme is base): ?theme=default is a name that is
-      // no theme, so one [arao] warning naming it, and the deck wears its first theme, meridian
+      // ?theme=nosuch is a name that is no theme: one [arao] warning naming it, and the deck wears
+      // its first theme, meridian
       const said = []
-      page = await open('&theme=default', null, untimed, said)
-      const gone = await look(page)
-      if (gone.theme !== 'meridian') complaints.push(`?theme=default: wears "${gone.theme}", not meridian`)
-      if (said.length !== 1 || !/^\[arao\] \?theme=default: no theme "default" .*the deck wears meridian$/.test(said[0]))
-        complaints.push(`?theme=default: said ${said.length ? said.join(' | ') : 'nothing'}, not one [arao] warning that there is no theme "default"`)
+      page = await open('&theme=nosuch', null, untimed, said)
+      const none = await look(page)
+      if (none.theme !== 'meridian') complaints.push(`?theme=nosuch: wears "${none.theme}", not meridian`)
+      if (said.length !== 1 || !/^\[arao\] \?theme=nosuch: no theme "nosuch" .*the deck wears meridian$/.test(said[0]))
+        complaints.push(`?theme=nosuch: said ${said.length ? said.join(' | ') : 'nothing'}, not one [arao] warning that there is no theme "nosuch"`)
       await page.close()
 
       // a :root rule of the project's own wins over a default, and the h2 title (whose default is
@@ -3691,7 +3678,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       const hall = await look(page)
       if (hall.theme !== IMPORTED || hall.bg !== HALL.bg) complaints.push(`/${venue}: wears "${hall.theme}" (background ${hall.bg}), not ${IMPORTED} (${HALL.bg})`)
       await page.close()
-      console.log(`  dev themes: ${complaints.length ? 'problems below' : `meridian worn, ${all.join(', ')} listed, t and ?theme= wear ${THEME}, ?theme= each built-in theme, ?theme=default warns and wears meridian, defaults outside themes, :root wins over defaults (and reaches the docked controls and base's swatch), themes (meridian too) over :root, ${IMPORTED} (a theme package's) worn`}`)
+      console.log(`  dev themes: ${complaints.length ? 'problems below' : `meridian worn, ${all.join(', ')} listed, t and ?theme= wear ${THEME}, ?theme= each built-in theme, ?theme=nosuch warns and wears meridian, defaults outside themes, :root wins over defaults (and reaches the docked controls and base's swatch), themes (meridian too) over :root, ${IMPORTED} (a theme package's) worn`}`)
     } finally {
       await context.close()
     }
@@ -4066,11 +4053,11 @@ throw new Error('smoke: this deck throws as it is drawn')
   // own, given the site's URL.
   const solo = 'src/solo' // a decks folder holding the second deck alone
   // a decks folder holding two copies of the second deck: one lists a theme there is not before
-  // THEME, the other only 'default', which is no theme (the defaults' theme is base)
+  // THEME, the other only 'missing', which is no theme
   const listed = 'src/listed'
   const LISTED = {
     'Listed.vue': SECOND[1].replace(`:themes="['base', '${THEME}']"`, `:themes="['nosuch', '${THEME}']"`),
-    'Nameless.vue': SECOND[1].replace(`:themes="['base', '${THEME}']"`, `:themes="['default']"`),
+    'Nameless.vue': SECOND[1].replace(`:themes="['base', '${THEME}']"`, `:themes="['missing']"`),
   }
   const crowd = 'src/crowd' // a decks folder of many decks, one of which cannot be drawn
   const asIs = { 'src/main.js': files['src/main.js'], 'vite.config.js': files['vite.config.js'] }
@@ -4348,9 +4335,9 @@ Deck
       checks: [(base) => changing(base, 'dev')] },
     { name: 'layout parameters and Slide props given values they do not take', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${valued}', layouts: '${valuedLayouts}', dts: false,`) },
       checks: [valueWarnings] },
-    { name: `Deck(:themes="['nosuch', '${THEME}']") and Deck(:themes="['default']")`, files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${listed}',`) },
+    { name: `Deck(:themes="['nosuch', '${THEME}']") and Deck(:themes="['missing']")`, files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${listed}',`) },
       visits: [{ path: '', list: 2, covers: { listed: THEME, nameless: 'meridian' } },
-        { path: 'listed', deck: true, theme: THEME, warns: '"nosuch"' }, { path: 'nameless', deck: true, theme: 'meridian', warns: 'no theme "default"' }] },
+        { path: 'listed', deck: true, theme: THEME, warns: '"nosuch"' }, { path: 'nameless', deck: true, theme: 'meridian', warns: 'no theme "missing"' }] },
   ]
 
   async function visit(base, variant, { path, deck, list, warns, theme, covers }) {

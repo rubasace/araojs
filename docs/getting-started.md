@@ -154,8 +154,8 @@ More: [Export to PDF](guide/export.md).
 
 Arao ships a skill for coding agents: Claude Code, Codex, Cursor and any other agent that reads
 [Agent Skills](https://github.com/vercel-labs/skills). It teaches the agent to set up a project,
-write decks the Arao way and check them. Install it in your slides project (it needs `araojs`
-0.5.0 or newer):
+write decks the Arao way and check them. Install it in your slides project (it needs an
+`araojs` newer than 0.5.0):
 
 ```bash
 npx skills add rubasace/araojs

@@ -1,8 +1,7 @@
 # Built-in themes
 
 The library ships six themes, one CSS file each in its `themes/` folder: `meridian`, the one a
-deck that lists no theme wears; `base`, the engine's defaults as they are (what every deck wore
-before `meridian`); and four more with a character of their own. That folder is a theme source
+deck that lists no theme wears; `base`, the engine's defaults as they are; and four more with a character of their own. That folder is a theme source
 like a project's ([Where themes are found](themes.md#where-themes-are-found)): every deck can wear
 them, with nothing to install, import or configure.
 
@@ -61,14 +60,9 @@ and striped rows, sections in a navy-to-teal gradient.
 ## base
 
 The engine's defaults ([Theme tokens](../reference/theme-tokens.md)): a warm light page, Gelasio (a
-web font with Georgia's metrics, fetched by every build), a blue accent, a light code window. Every
-deck wore it before `meridian`, under the name `default`: a deck lists it to keep that look
-(`Deck(:themes="['base']")`, or first in its list). Its file names it and sets nothing, so that
+web font with Georgia's metrics, fetched by every build), a blue accent, a light code window. A deck
+lists it to wear that look (`Deck(:themes="['base']")`, or first in its list). Its file names it and sets nothing, so that
 a project's own `:root { --ar-accent-color: … }` still changes what `base` wears.
-
-Arao ships no theme named `default` any more: unless a project theme takes that name, a deck that
-lists it, or `?theme=default`, gets one `[arao]` warning, as for any name that is no theme, and
-the deck wears the first of its themes (`meridian`, for a deck that lists none).
 
 | Headings | Text | Code | Background | Text | Accent |
 |---|---|---|---|---|---|

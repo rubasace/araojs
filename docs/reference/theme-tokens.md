@@ -202,11 +202,6 @@ it.
 | `--ar-table-no-color` | `--ar-danger-color` | the cross of `td.no` |
 | `--ar-table-partial-color` | `--ar-warning-color` | the half-filled circle of `td.partial` |
 
-Up to 0.5, a plain table had a line under every row (`--ar-table-border`, 2px) and no bands unless
-a theme set `--ar-table-stripe-tint`. Now it has the bands and no line: a theme or a deck that set
-`--ar-table-border` still gets its line, with the bands (`--ar-table-stripe-tint: none` drops them).
-The built-in themes no longer set it.
-
 A table is drawn the same on every slide, a `section` included: its marks in the palette's
 tones, its header in the label's colour, its bands and its highlight translucent, a tint of what
 is under them. On a section whose background is the accent, set the ones that should read there
@@ -397,9 +392,6 @@ An item with no state (a list with no `current`, no `v-step` and no `state`) is 
   --ar-process-done-opacity: .6;       /* the steps done, dimmed */
 }
 ```
-
-Earlier versions took a number for `--ar-process-chevron-gap` (`.3`, in `em`): write it as a length
-now (`.3em`).
 
 ## Pros and cons
 

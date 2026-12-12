@@ -2,7 +2,7 @@
 
 A slides project is a Vite app that depends on `araojs` (with `vue` and `vite`, its peers). The
 engine is the library: nothing of it is copied into the project. Needs Node 20.19 or newer, and
-araojs 0.5.0 or later for everything this skill describes.
+an araojs newer than 0.5.0 for everything this skill describes.
 
 ## From an empty folder
 
@@ -76,7 +76,6 @@ Every option: `docs/reference/vite-plugin.md`.
 - `/<name>`: the deck (file name, case-insensitive). `/` alone: the list of decks.
 - `?presenter`: presenter view; `?theme=<name>`: wear a theme; `?export`: print layout.
 - `#/<slide>/<step>`: position, both 1-based.
-- The old `/?deck=<name>` still works and turns into `/<name>`.
 - Under a Vite `base` (`/talks/`) every path is under it; hosting a build: `docs/guide/hosting.md`.
 
 All of them: `docs/reference/urls.md`.

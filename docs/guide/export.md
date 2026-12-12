@@ -73,9 +73,8 @@ The end                   → page 40
 
 The command writes them into the PDF Chromium prints, as an incremental update of the file (the
 printed bytes stay as they are, the outline is added after them). If the file is not as Chromium
-writes it (a newer Chromium that writes it otherwise), or the export page reports no bookmarks (a
-deck served with `--url` by an older araojs), the PDF is written without bookmarks and the run
-says why (`no bookmarks (…): the PDF is written without them`); the export does not fail.
+writes it (a newer Chromium that writes it otherwise), or the export page reports no bookmarks, the PDF is written without
+bookmarks and the run says why (`no bookmarks (…): the PDF is written without them`); the export does not fail.
 
 A PDF printed from the browser's own dialog (`/<deck>?export`, Print → Save as PDF) gets no
 bookmarks from Arao: they are written by `arao export`, into the file it is given. A browser may
@@ -92,7 +91,6 @@ controls, no keyboard, no transitions, no sync with other windows; `useDeck().ro
 |---|---|
 | `export` | one page per step of every slide |
 | `per-slide` | one page per slide instead, each at its **last** step (everything revealed, last snippet highlight); `v-step.only` content of earlier steps is not on it |
-| `per-step` | one page per step: the default, accepted and ignored (`per-step=0` does not make it per slide; only `per-slide` does, and wins if both are given) |
 | `notes` | after the page(s) of a slide with notes, a white page with its notes |
 | `theme=<name>` | must be one of the deck's `themes`, else an error |
 

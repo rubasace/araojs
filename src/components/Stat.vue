@@ -242,7 +242,7 @@ if (import.meta.env.DEV) watchEffect(() => {
    above or below it of its own, so the pill sits where the text is aligned: at the start;
    centred in a centred slide; at the end in text aligned to the end */
 .ar-slide .ar-stat-delta-row { line-height: 0; }
-/* the ratio registered as a number: a length written there (.8em, the old form) is no number,
+/* the ratio registered as a number: a length written there (.8em) is no number,
    and is taken as its initial value, 1 (the label's size), not as an invalid font size */
 @property --ar-stat-delta-size { syntax: '<number>'; inherits: true; initial-value: 1; }
 .ar-slide .ar-badge.ar-stat-delta {

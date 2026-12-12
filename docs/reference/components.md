@@ -290,9 +290,7 @@ is drawn: the words say what it is.
 | `.upper` | text in capitals |
 | `.visually-hidden` | its text unseen and taking no room, still read by a screen reader: the words of a picture shown alone (a table's mark: `td.yes: span.visually-hidden Yes`, an `Icon`). Not drawn, so not in the PDF's text either |
 
-Timelines and processes are components: [`Timeline`](#timeline) and [`Process`](#process). The
-`timeline` and `process` classes of earlier versions (`ol.timeline`, `ul.process`…) draw nothing
-any more.
+Timelines and processes are components: [`Timeline`](#timeline) and [`Process`](#process).
 
 **Tables**: a plain `table`, or a [`Table`](#table) (its header row in `thead`, a total in `tfoot`, its source in a
 `caption`) is set already: every other body row on a band (`--ar-table-stripe-tint`), its corners
@@ -1199,8 +1197,7 @@ sentence, paragraphs, a list, a `Snippet`.
 | `warning` | a risk, a pitfall | `lucide:alert-triangle` | the warning tone, an amber (`--ar-callout-warning-color`, `--ar-warning-color`) |
 | `caution` | what breaks, or cannot be undone | `lucide:alert-octagon` | the danger tone, a red (`--ar-callout-caution-color`, `--ar-danger-color`) |
 
-Up to 0.5 the types were `note`, `tip`, `key`, `warning` and `danger`: `key` is now `important`,
-`danger` is `caution`, and the old names warn and draw a note.
+A type it does not know warns and draws a note.
 
 It has one look: the box faintly tinted with its colour (its tone's tint, or its own colour's where that is set; `--ar-callout-tint`), its icon centred
 beside its content (`--ar-callout-icon-align: start` puts it on its first line), raised above the

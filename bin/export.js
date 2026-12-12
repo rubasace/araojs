@@ -73,7 +73,6 @@ const HELP = `Usage: arao export [options]     (in a project: npm run export -- 
                   decks that list it are printed in it, the others in their first theme (a
                   theme no deck lists is an error)
   --per-slide     one page per slide, each at its last step, instead of one per step
-  --per-step      one page per step: the default (accepted for older scripts)
   --notes         after each slide with speaker notes, a page with its notes
   --out <path>    where to write it (default: exports/<deck>[-<theme>][-slides][-notes].pdf);
                   a folder (one that exists, or a path ending in /) gets that default name in it.
@@ -124,7 +123,7 @@ const usage = (msg) => {
   process.exit(1)
 }
 
-/** @type {{ deck?: string, theme?: string, 'per-slide': boolean, 'per-step': boolean, notes: boolean, out?: string, url?: string, strict: boolean, 'strict-layout': boolean, help: boolean }} */
+/** @type {{ deck?: string, theme?: string, 'per-slide': boolean, notes: boolean, out?: string, url?: string, strict: boolean, 'strict-layout': boolean, help: boolean }} */
 let args
 try {
   args = parseArgs({
@@ -133,7 +132,6 @@ try {
       deck: { type: 'string' },
       theme: { type: 'string' },
       'per-slide': { type: 'boolean', default: false },
-      'per-step': { type: 'boolean', default: false },
       notes: { type: 'boolean', default: false },
       out: { type: 'string' },
       url: { type: 'string' },
@@ -149,7 +147,6 @@ if (args.help) {
   console.log(HELP)
   process.exit(0)
 }
-if (args['per-slide'] && args['per-step']) usage('--per-slide and --per-step are each other\'s opposite: give one')
 if (args.url != null && !URL.canParse(args.url)) usage(`--url ${args.url} is not a URL (http://127.0.0.1:5173/)`)
 const perSlide = args['per-slide']
 
@@ -384,12 +381,11 @@ async function exportDeck(base, deck, { theme, fallback = false } = {}) {
   if (!pages) console.warn(`  the PDF's pages are not readable as plain text: not checked against the deck's ${ready.pages}`)
   else if (pages !== ready.pages) fail(`the PDF came out with ${pages} pages, the deck made ${ready.pages}: ${where} not written`)
   // its bookmarks, written into the file (bin/pdf-outline.js); a file they cannot be written into,
-  // or a page that reports none (a deck of one slide or more always has one: a page served, with
-  // --url, by an Arao without them), is written without them, with a warning
+  // or a page that reports none, is written without them, with a warning
   let file = pdf
   /** @param {string} why */
   const noBookmarks = (why) => console.warn(`  no bookmarks (${why}): the PDF is written without them`)
-  if (!ready.bookmarks?.length) noBookmarks('the export page reported none: is it served by an older araojs?')
+  if (!ready.bookmarks?.length) noBookmarks('the export page reported none')
   else {
     try {
       file = addOutline(pdf, ready.bookmarks)

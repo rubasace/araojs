@@ -10,7 +10,6 @@ A deck is a path; how it shows is the query; where it stands is the hash:
 | `presenter` | `?presenter` | the presenter view |
 | `export` | `?export` | export mode (wins over `presenter`); `export=0\|false\|no\|off` = off |
 | `per-slide` | `?export&per-slide` | export: one page per slide, each at its last step (default: one per step) |
-| `per-step` | `?export&per-step` | export: one page per step (the default) |
 | `notes` | `?export&notes` | export: notes pages |
 | hash | `#/12/3` | slide 12, step 3 (1-based); kept up to date while presenting |
 
@@ -18,9 +17,6 @@ A deck is a path; how it shows is the query; where it stands is the hash:
   `/framework/anything` become `/framework`, the query and the hash kept. Every window of a deck
   (audience, presenter) then has the same path, which is what keeps them in step (and keeps two
   decks apart).
-- `?deck=framework`, the URL of Arao before 0.4, still opens the deck: the address bar turns it
-  into `/framework`, keeping the rest of the query and the hash (`/?deck=framework&theme=x#/3` →
-  `/framework?theme=x#/3`).
 - Under a base (Vite's `base: '/talks/'`) every path is under it: `/talks/` is the list,
   `/talks/framework` the deck. With a relative base (`base: './'`) the base is the page's folder,
   so the deck must be the last segment of the path (`…/framework`, no trailing slash).

@@ -9,14 +9,8 @@ Arao turns a Vue single-file component into a slide deck: `Deck` → `Slide` →
 *what* each slide says; the theme decides *how it looks*. This skill is how to write decks the
 Arao way and how to check them.
 
-**Version:** this skill describes araojs 0.5.0 or later (theme sources, fetched web fonts,
-`src/shortcuts.ts`, `Background`, layouts as CSS files, self-documented layouts and `arao layouts`,
-the utility classes, overflow warnings in dev and in the export, `.scale-*`). `Slide`'s props
-`kind`, `align`, `footer`, `fit` and `scale`, a layout's parameters written `layout-<thing>`, the
-`full` layout, the visual components (tables, `Card`, `Badge`, `Stat`, `StatCard`,
-`Callout`, `Timeline` and `Process`, `Compare`, `Quote`, `Statement`, `Caption`, the kicker),
-`meridian` as the default theme and the layout lint need an araojs newer than 0.5.0. With an older
-araojs in the project, upgrade it (`npm install araojs@latest`) or read its own
+**Version:** this skill describes the araojs of the repository it ships from, newer than 0.5.0.
+With an older araojs in the project, upgrade it (`npm install araojs@latest`) or read its own
 `node_modules/araojs/docs/`.
 
 The full manual ships with the package: in a slides project it is under

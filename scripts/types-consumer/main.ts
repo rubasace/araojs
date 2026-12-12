@@ -163,11 +163,3 @@ void slideComponent
 // @ts-expect-error a component is not a number
 const components: number[] = [Deck, Slide, Background, Img, Icon, Snippet, Notes, Agenda, Stat, StatCard, Callout, ProgressBar, SlideNumber]
 void components
-
-// Cols, Rows, Grid and Center are gone: no export, no global component (layouts and utility
-// classes instead)
-// @ts-expect-error no export Cols
-import type { Cols } from 'araojs'
-// @ts-expect-error no global component Center
-type GlobalCenter = import('vue').GlobalComponents['Center']
-export type { Cols, GlobalCenter }

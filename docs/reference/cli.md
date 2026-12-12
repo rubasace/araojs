@@ -13,7 +13,7 @@ Prints decks to PDF. With `"export": "arao export"` in the project's scripts, `n
 (`npx arao export …` works too). A walkthrough: [Export to PDF](../guide/export.md).
 
 ```
-arao export [--deck <name>] [--theme <name>] [--per-slide | --per-step] [--notes] [--out <path>] [--url <url>] [--strict] [--strict-layout]
+arao export [--deck <name>] [--theme <name>] [--per-slide] [--notes] [--out <path>] [--url <url>] [--strict] [--strict-layout]
 ```
 
 | Option | Meaning |
@@ -21,7 +21,6 @@ arao export [--deck <name>] [--theme <name>] [--per-slide | --per-step] [--notes
 | `--deck <name>` | just this deck of the decks folder, `src/decks` (default: every deck, one PDF each) |
 | `--theme <name>` | one of the deck's themes (default its first); with several decks, only the decks that list it use it |
 | `--per-slide` | one page per slide, each at its last step, instead of one per step |
-| `--per-step` | one page per step: the default, still accepted (not together with `--per-slide`) |
 | `--notes` | a page with the speaker notes after each slide that has them |
 | `--out <path>` | output file or folder (default `exports/<deck>[-<theme>][-slides][-notes].pdf`); with several decks always a folder (a path ending in `.pdf` is an error) |
 | `--url <url>` | print from a running server instead of building: the site's URL, its base (`http://127.0.0.1:5173/`, or `…/talks/` under a base) |
@@ -37,10 +36,8 @@ Vite config to a temp folder, serves it with `vite preview` (under the config's 
 each deck's `/<deck>?export` with one headless Chromium, checks each page count, writes each PDF
 atomically, with bookmarks by section ([Bookmarks](../guide/export.md#bookmarks): a slide of kind
 `section` with its slides nested under it, every other slide at the top, each opening the slide's
-first page; a PDF they cannot be written into is written without them, and the run says so). One page per step by default; `--per-slide` gives one per slide (`--per-step` is
-accepted, and is an error together with `--per-slide`). Default output
-`exports/<deck>[-<theme>][-slides][-notes].pdf` (before 0.4 the default was per slide and
-`-steps` marked a per-step file; now `-slides` marks a per-slide one); an `--out` that is a
+first page; a PDF they cannot be written into is written without them, and the run says so). One page per step by default; `--per-slide` gives one per slide. Default output
+`exports/<deck>[-<theme>][-slides][-notes].pdf`; an `--out` that is a
 folder (exists, or ends in `/`) gets that name inside. With several decks `--out` is always a
 folder, and a path ending in `.pdf` is an error. Output: one summary line per PDF (`<path>: <n>
 pages (<s> slides, <t> steps), <w>x<h> px, theme <name>`) and, with several decks, a total

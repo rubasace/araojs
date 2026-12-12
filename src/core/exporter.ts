@@ -13,8 +13,7 @@ export interface ExportOptions { perStep: boolean; notes: boolean }
 
 // Export mode: the deck as a book of pages for printing to PDF (npm run export, or the browser's
 // own Print → Save as PDF on the same URL). Every page is exactly the canvas size, unscaled.
-//   ?export             one page per step of every slide (the default: &per-step says the same,
-//                       and &per-step=0 does not change it; only &per-slide does)
+//   ?export             one page per step of every slide (the default; &per-slide changes it)
 //   ?export&per-slide   one page per slide, the slide as it stands at its last step: every
 //                       v-step revealed, its snippets at their last highlight. What shows only at
 //                       an earlier step (v-step.only) is not on it.

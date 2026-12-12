@@ -175,7 +175,7 @@ lint warns).
 
 `Callout(type="important" title="Takeaway") One starter, one way to ship.` Types, GitHub's
 alerts: `note` (default), `tip`, `important`, `warning`, `caution` (its colour, its icon and the
-word a screen reader says). `key` and `danger` are gone: `important` and `caution`. No
+word a screen reader says). No
 title unless `title="…"`, in the deck's language. `icon="lucide:…"` another icon, `icon="none"`
 none. One look: a faint tint of its type's colour, no border, its icon centred beside the
 content, raised. A rule is opt-in: `Callout.rule-start`. One per slide, after the list it

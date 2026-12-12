@@ -32,7 +32,7 @@ stay JavaScript with JSDoc types, checked by `npm run typecheck`.
 `plugin.ts` is the Vue plugin, `app.ts` is `createDeckApp`: it renders the deck the URL's path
 names (the first segment after Vite's base), or `views/DeckSelectorView.vue` (a plain page, outside
 every `Deck`) when there is no deck to open. It is the one place that reads the path: it puts the
-URL in its one form first (`?deck=x` → `/x`, `/X/` → `/x`, with `history.replaceState`), and
+URL in its one form first (`/X/` → `/x`, with `history.replaceState`), and
 tells the deck which one it is (`provideDeckRoute(app, { name, path })`, state/deck.ts): its file
 name and its path as the list writes it. The sync key and the presenter window's URL use that path,
 not the address bar's, so a project's only deck, which opens at `/` and stays `/` there, is one

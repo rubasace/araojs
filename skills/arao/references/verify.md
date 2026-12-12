@@ -33,20 +33,10 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
 - collects `console` warnings/errors and page errors: expect none. Two kinds:
   - Vue's own, `[Vue warn]: Invalid prop: …`, when a prop fails its type or validator
     (`size="36"` without the colon, `fit="fill"`), and `Failed to resolve component` for a
-    component Arao no longer has (`Cols`, `Rows`, `Grid`, `Center`);
+    name that is no component of Arao's or the project's (a typo);
   - Arao's, prefixed `[arao]`: missing files or icons, values it cannot use (`duration`),
     `v-step`, `Notes` or `Background` outside a slide, a path that names no deck, an unknown
     theme name;
-- reports "removed Slide API": a slide carrying a prop older Arao had (`title`, `ratio`, `bg`,
-  `bg-*`), which is now a plain HTML attribute that does nothing, or a leftover
-  `template(#background)` (a `.ar-zone-background` zone), or `layout="agenda"` (gone: `Agenda`
-  in any slide); and "removed components":
-  `Cols`, `Rows`, `Grid` (rendered as plain elements of those names), each with its replacement.
-  It warns, without failing, about a `center` element (the removed `Center`, or HTML's old
-  `<center>`), the class `.small` (now `.text-sm`, unless it is the deck's own) and
-  `layout="agenda"` when a stylesheet styles `.layout-agenda` (maybe a hook kept on purpose);
-  the fixes:
-  [troubleshooting.md](troubleshooting.md#decks-written-for-an-older-arao);
 - hints (without failing) at a slide with `layout="section"` and no `kind`: it looks like a
   section and is none, since an `Agenda` lists only the slides of `kind="section"`. Write
   `Slide(kind="section")` if it starts a section; leave it if it is only the look;
@@ -54,8 +44,8 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
   (`template(#image)` on a `split`): its CSS does not place them. Fix the name, unless a theme or
   the deck's CSS places that zone on purpose: then declare it for the type check
   ([troubleshooting.md](troubleshooting.md#warnings-and-what-they-mean)). It asks
-  `npx arao layouts --json` for each layout's zones; where that fails (an older araojs) it says
-  the zones were not checked;
+  `npx arao layouts --json` for each layout's zones; where that fails it says the zones were not
+  checked;
 - flags quirks mode (an `index.html` without `<!doctype html>`: tables lose their theme);
 - counts the slides and presses `→` until the hash stops changing, recording the highest step per
   slide: compare with what you meant;
@@ -67,10 +57,10 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
   and the modifier warnings (`[arao] modifier: …`): a class that draws nothing where it is;
 - saves a screenshot of every step (`deck-check/s<slide>-<step>.png`): look at them.
 
-It exits 1 on any warning, error, removed Slide API or component, quirks mode or content that does not fit, and when no slide
+It exits 1 on any warning, error, quirks mode or content that does not fit, and when no slide
 renders at the URL (wrong URL or port, server not running): it then prints the console problems
-it collected. The layout warnings leave the exit code alone (`--strict-layout` makes them fail
-it): they are there to be read.
+it collected. The layout and modifier warnings leave the exit code alone (`--strict-layout`
+makes them fail it): they are there to be read.
 Without the script, do the same with Playwright by hand.
 
 ### Every theme, and WebKit
