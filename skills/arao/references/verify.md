@@ -35,7 +35,8 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
     (`size="36"` without the colon, `fit="fill"`), and `Failed to resolve component` for a
     component Arao no longer has (`Cols`, `Rows`, `Grid`, `Center`);
   - Arao's, prefixed `[arao]`: missing files or icons, values it cannot use (`duration`),
-    `v-step`, `Notes` or `Background` outside a slide, a path that names no deck, an unknown
+    `v-step` or `Notes` outside a slide, `Background` outside a deck, a `Background` tint value it
+    cannot take (`tint-from="left"`) or a `tint-*` without `tint`, a path that names no deck, an unknown
     theme name;
 - reports "removed Slide API": a slide carrying a prop older Arao had (`title`, `ratio`, `bg`,
   `bg-*`), which is now a plain HTML attribute that does nothing, or a leftover

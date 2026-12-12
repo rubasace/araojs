@@ -119,7 +119,7 @@ before and after the number as private custom properties (`--_ar-from-step-befor
 | thumbnail | `provideThumbnail` (in `DeckCover`) | `createDeck` | that the deck inside is a thumbnail, and the ref its cover's title goes in |
 | route | `provideDeckRoute` (`createDeckApp`, on the app) | `createDeck` (not in a thumbnail) | the deck's file name and path: the sync key, the presenter window's URL, the name the export reports |
 | stage | `provideStage` (in the `Stage` part) | `useStage()`: `createSlide`, and `useDeck()` (which merges the stage's position into the face) | the stage a component is drawn in |
-| slide | `createSlide` (in `Slide`) | `useSlide()`, `useSlideForNotes()` (Notes), `useSlideLayer()` (Background) | the slide's step, its step registry, its background layer (a Teleport target) |
+| slide | `createSlide` (in `Slide`) | `useSlide()`, `useSlideForNotes()` (Notes), `useSlideLayer()` (Background) | the slide's step, its step registry, its background layer (a Teleport target) and the count of its own Backgrounds (the stage lists both, for `useDeckLayers()`: the deck's Background) |
 | notes | `useNotesOutlet` (presenter view, export) | `useNotesTarget()` (Notes) | where the Notes of the slide on screen draw themselves (a Teleport target) |
 | footer | `provideFooter` (in `Deck`) | `createSlide` | the Deck's `#footer` slot, drawn by every slide |
 
@@ -302,7 +302,10 @@ its content. A slide's background is a component, `Background`, which renders a 
 written (what `v-step` applies to) and teleports what it draws into the slide's background layer
 (`useSlideLayer()`), where a CSS rule hides the theme's default background behind it; the drawn
 layer follows the step classes of that element and of the elements around it, and stacks in their
-document order.
+document order. Each slide counts its own; a `Background` written in the deck, outside every slide,
+teleports a copy into the layer of every slide of its stage that holds none (`useDeckLayers()`),
+so every view (the presenter's preview, a thumbnail's cover, the export's book) draws it with the
+slide.
 
 ## Themes
 

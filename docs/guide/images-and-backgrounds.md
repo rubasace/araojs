@@ -34,8 +34,9 @@ centres the sized avatar in its column: [utility classes](../reference/component
 ## Backgrounds
 
 A slide's background is a layer under its content, as big as the slide, that never catches the
-pointer. Without anything of the slide's own, it shows the theme's default background, if the theme
-sets one (`--ar-slide-bg-*`, [Theme tokens](../reference/theme-tokens.md#background-motion-addons)).
+pointer. Without anything of the slide's own, it shows the deck's background, if the deck has one
+([The deck's background](#the-deck-s-background)), else the theme's default background, if the
+theme sets one (`--ar-slide-bg-*`, [Theme tokens](../reference/theme-tokens.md#background-motion-addons)).
 
 ### A picture, a video, anything: Background
 
@@ -53,9 +54,11 @@ Slide
   there shows as a dashed box with its name, and warns.
 - `opacity` (`0`..`1`, over the slide's colour), `blur` (px), `position` (what stays in view when
   cropped, as CSS `object-position`), `fit` (`cover`, the default, or `contain`).
+- `tint`: a colour over the picture ([below](#a-tint-over-the-picture)).
 - Without `src`, what is inside it is the background: a video, an `svg`, a `div` with a gradient.
-  Each element of it covers the whole slide, stacked in order (a picture, then a tint over it);
-  `fit` and `position` apply to its pictures and videos, `opacity` and `blur` to all of it.
+  Each element of it covers the whole slide, stacked in order (a picture, then a veil over it);
+  `fit` and `position` apply to its pictures and videos, `opacity` and `blur` to all of it (not
+  to a `tint`, which has its own).
 - Steps: `v-step` on it (`Background(v-step="2")`), on an element around it or inside it works as
   anywhere in the slide: the background fades in at that step.
 - A class or a style on it goes on what it draws (`Background.dim(src="city.jpg")`), and the
@@ -79,8 +82,8 @@ Slide
 `.veil { background: color-mix(in srgb, var(--ar-bg) 70%, transparent); }`.)
 
 Text over a picture is any layout with a `Background` under it: nothing recolours the text, so
-keep the picture faint (`opacity`, towards the slide's colour) or soft (`blur`), and put the text
-where the picture leaves room with the slide's `align`
+keep the picture faint (`opacity`, towards the slide's colour), soft (`blur`) or under a tint
+(below), and put the text where the picture leaves room with the slide's `align`
 ([Text over a picture](slides-and-layouts.md#text-over-a-picture)):
 
 ```pug
@@ -89,6 +92,74 @@ Slide(align="bottom-start")
   h2 The Cíes islands
   p Where the talk was written, one summer.
 ```
+
+### A tint over the picture
+
+`tint` draws a colour over the picture (or over the content), to keep the text on it legible. It
+is drawn above the picture, never blurred, and its strength is its own: `opacity` and `blur` are
+the picture's alone. The text is never recoloured, so the colour is the choice that keeps it
+legible: `tint="bg"`, the theme's slide background, keeps the theme's text readable in any theme.
+
+```pug
+Slide
+  Background(src="cies.svg" tint="bg" tint-opacity=".75")
+  h2 The slide's colour over the whole picture
+
+Slide
+  Background(src="cies.svg" tint="bg" tint-opacity=".9" tint-from="top" tint-reach="60")
+  h2 Strongest under the title, gone by 60 % of the slide
+
+Slide.on-dark
+  Background(src="cies.svg" tint="#0b1622" tint-opacity=".7" blur="3")
+  h2 A dark tint, and the slide's text made light by the deck
+```
+
+(`.on-dark` is a class of the deck: `.on-dark { color: #f4f6f8; --ar-title-color: #fff; }`.)
+
+- `tint`: any CSS colour (`"#000"`, `"var(--ar-accent)"`), `bg` (the slide background,
+  `--ar-bg`), or alone, `Background(tint)`: the theme's tint colour (`--ar-background-tint-color`,
+  the slide background unless the theme sets another).
+- `tint-opacity`: `0`..`1`, how strong (`.5`).
+- `tint-from`: `none`, the default, is flat, the whole slide alike. A side or a corner (`top`,
+  `bottom`, `start`, `end`, `top-start`, `top-end`, `bottom-start`, `bottom-end`; `start` and
+  `end` follow the writing direction) makes it a gradient, strongest there and fading away.
+- `tint-reach`: how far the gradient goes from its side, a percentage of the slide (`85`).
+- `tint-soft`: `0`..`1`, how soon it fades (`.6`): at `0` the full tint holds up to its reach and
+  stops there; at `1` it fades from the edge on. The full tint holds up to `reach × (1 − soft)`,
+  is at half halfway from there to `reach`, and is gone at `reach`.
+- A tint alone, with no picture (`Background(tint="var(--ar-accent)" tint-from="top-end")`), is
+  a glow over the slide's colour, which replaces the theme's default background like any `Background`.
+
+Their defaults are tokens a theme can change (`--ar-background-tint-*`,
+[Theme tokens](../reference/theme-tokens.md#background-motion-addons)).
+
+### The deck's background
+
+A `Background` written in the `Deck`, outside every `Slide`, is the deck's: every slide that
+has no `Background` of its own draws it, as if it were written in each one. Every view has it:
+the audience's and the presenter's (the slide and the next), the deck's cover in the list of
+decks, and the export.
+
+```pug
+Deck
+  Background(src="cies.svg" tint="bg" tint-opacity=".9" tint-from="start")
+  Slide(kind="cover")
+    h1 Over the deck's background
+  Slide
+    h2 This one too
+  Slide
+    Background(src="shapes.svg" opacity="0.15")
+    h2 Not this one: it has its own
+  Slide
+    Background
+    h2 Nor this one: an empty Background is none at all
+```
+
+- A slide with a `Background` of its own shows its own, and none of the deck's (they do not
+  stack); an empty `Background` leaves the slide with no background at all, neither the deck's
+  nor the theme's default.
+- Several in the deck stack in the order they are written. Steps mean nothing there: `v-step` on
+  one warns, as anywhere outside a slide.
 
 ### A colour or a gradient: CSS
 

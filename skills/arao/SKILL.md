@@ -153,9 +153,13 @@ Do:
   Covers, sections and `full` hide it; `Slide(:footer="false")` hides it on one slide,
   `Slide(footer)` shows it, whatever the layout says.
 - A picture behind a slide: `Background(src="city.jpg" opacity="0.3")` inside it (`position`,
-  `blur`, `fit` too; or content instead of `src`: a video, a tint). Text over a picture is that,
-  in any layout: the text keeps the slide's colours, so fade (`opacity`) or soften (`blur`) the
-  picture until it reads. A plain colour or gradient is CSS on the slide:
+  `blur`, `fit` too; or content instead of `src`: a video, a veil). Text over a picture is that,
+  in any layout: the text keeps the slide's colours, so fade (`opacity`), soften (`blur`) or tint
+  the picture until it reads: `tint="bg"` (the slide's colour over it; a colour works too) with
+  `tint-opacity` (.5), flat or from a side (`tint-from="top|bottom|start|end|top-start|…"`,
+  `tint-reach` 85, `tint-soft` .6); the tint is never blurred. A `Background` in the `Deck`,
+  outside every slide, is drawn on every slide with none of its own (an empty `Background` opts
+  a slide out). A plain colour or gradient is CSS on the slide:
   `Slide(style="background: #1d2b4a")`.
 - A look one talk repeats that no library layout gives is a layout: `src/layouts/<name>.css`,
   tokens named `--ar-layout-<name>-<thing>`, each one an attribute of its slides,

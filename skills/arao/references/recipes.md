@@ -477,10 +477,25 @@ Slide(align="bottom-start")
   h2 Built for the city
   p Every line drawn on the map
 ```
-No layout recolours the text: it keeps the slide's colours, so the picture is faded (`opacity`)
-and softened (`blur`) until the text reads over it, in every theme the deck offers. `align`
+No layout recolours the text: it keeps the slide's colours, so the picture is faded (`opacity`),
+softened (`blur`) or tinted until the text reads over it, in every theme the deck offers. `align`
 places the text (`bottom-start`, `center`…); a picture that should stay vivid goes beside the
 text instead (`image-left`, `image-right`) or alone (`full`).
+
+A tint: the slide's own background colour over the picture, flat or fading from a side. It reads
+in every theme, as the text keeps the theme's colours:
+```pug
+Slide
+  Background(src="city.jpg" tint="bg" tint-opacity=".85" tint-from="start")
+  h2 Built for the city
+  p On the side the tint covers
+```
+`tint` takes any CSS colour too (`"#000"`: then the slide's text colour is the deck's to set),
+or nothing (`Background(tint)`: the theme's `--ar-background-tint-color`, the slide background by
+default). `tint-opacity` (.5); `tint-from`: `none` (flat, the default), `top`, `bottom`, `start`,
+`end`, `top-start`, `top-end`, `bottom-start`, `bottom-end` (strongest there); `tint-reach` (how far
+the gradient goes, % of the slide, 85); `tint-soft` (0..1, .6: 0 holds the full tint to its reach).
+The tint is above the picture, never blurred, and `opacity`/`blur` do not touch it.
 
 Layered: give it content instead of `src`; each element covers the slide, in order.
 ```pug
@@ -492,6 +507,20 @@ Slide
 ```
 with `.veil { background: color-mix(in srgb, var(--ar-bg) 70%, transparent); }`. A video works the
 same: `Background` → `video(src="/loop.mp4" autoplay muted loop)`.
+
+## The same background on every slide (the deck's Background)
+```pug
+Deck
+  Background(src="venue.jpg" tint="bg" tint-opacity=".9" tint-from="start")
+  Slide(kind="cover")
+    h1 Over the venue
+  Slide
+    Background(src="team.jpg")
+    h2 This one shows its own instead
+```
+A `Background` in the `Deck`, outside every slide, is drawn on every slide that has none of its own
+(audience, presenter, the deck's cover in the list, the export). A slide's own replaces it (they do
+not stack); an empty `Background` gives a slide no background at all.
 
 ## Plain colour or gradient (CSS on the slide, no component)
 ```pug
