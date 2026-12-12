@@ -136,25 +136,31 @@
 //      goes there; on the playground's deck, its cover first and its end last, each tagged, its
 //      three sections with their slides, every slide once and in order
 //   4i. badges, under both servers, on the tenth deck (Badge components), in every built-in
-//      theme, at 1920x1080, each slide measured once its fonts are loaded (not loaded in 15 s: a
-//      failure): a Badge in each look (soft, solid, outlined, with a dot) in a heading, a table's
+//      theme, at 1920x1080, each slide measured once the faces its badges and kickers are drawn in
+//      are loaded (a face of their family, weight and style: none registered, or not loaded in
+//      15 s, a failure): a Badge in each look (soft, solid, outlined, with a dot) in a heading, a table's
 //      cell, a kicker and pinned on a Card, and a pill kicker, their words in their middle: in
 //      short letters (their ink the x-height) on their x-height, in capitals (typed so, by .upper,
 //      by --ar-badge-case; a pill kicker's by its case) on their capitals' height, each Badge
-//      saying which (data-ar-case="upper" in capitals) and its line trimmed to that height: the gap
+//      saying which (data-ar-case: "upper" in capitals, "lower" not) and its line trimmed to that height: the gap
 //      from the top edge to the top of their ink and the one from their baseline to the bottom edge
 //      within BADGE_CENTRING px of each other (its value for each), measured on the pixels, on
 //      average over eight positions an eighth of a pixel apart (BADGE_SHIFTS); one height for a
 //      Badge in short letters and one in capitals, in each look and each place (its box's, and its
 //      edges' on the pixels), and in a row of both, in a heading and in a line in each look, the
 //      same top and bottom edges, within BADGE_HEIGHTS px; a Badge's case read
-//      again when its words change (its slot's, and its text node's); a solid badge of each tone,
+//      again when its words change (its slot's, and its text node's), and when --ar-badge-case
+//      around it changes on the page (none, then uppercase again), and its own --ar-badge-case:
+//      none winning over the uppercase of the line it is in; a solid badge of each tone,
 //      the accent too, on a slide and on a section, in the theme's colours and in STANDARD_FILLS: its words (black or white, by its fill) at 4.5:1 at
-//      least on its fill; a pinned badge in a Card, a StatCard's caption, a Callout's text, a block
+//      least on its fill, and in a browser without relative colour syntax (its @supports not
+//      rules lifted out of it) the theme's background, the accent's its --ar-accent-fg; a pinned badge in a Card, a StatCard's caption, a Callout's text, a block
 //      .elevated and a table's header cell, and in what the library positions inside a surface (a
 //      ruled table's rows, a pro's item, a Timeline's item, a Process's step): its middle on its
 //      surface's top edge and in the middle across, within PIN_PLACED px, at its surface's badge
-//      size; a Stat's trend mark, --ar-stat-icon-up set on one Stat (a square), drawn otherwise
+//      size, and so at every frame while a collapse step glides (step 2 of slide 9 and back: in a
+//      heading that glides, on a Card's bottom edge as it grows, on a Card's top edge; the heading
+//      gliding 3 frames at least each way); a Stat's trend mark, --ar-stat-icon-up set on one Stat (a square), drawn otherwise
 //      than the default (a quarter of its pixels apart at least), its mask the token's
 //   5. useDeck()'s face, under the dev server, on the second deck: its slides, each with its
 //      layout and its kind (the cover's its kind's); frozen, its refs read-only all
@@ -633,7 +639,11 @@ Deck
 // data-smoke-word: one by its slot, on a click, one by its text node), the seventh in capitals
 // (and a line whose Badges are in capitals by --ar-badge-case); its eighth, rows of BADGE_MIXED
 // (data-smoke-row), Badges in short letters and in capitals side by side, in a heading and in a
-// line in each look: one height, their edges on one line
+// line in each look: one height, their edges on one line; and a line in capitals by
+// --ar-badge-case (data-smoke-own), one Badge in it with --ar-badge-case: none of its own; its
+// ninth, three Cards (data-smoke-glide) whose step 2 brings a collapsed line, each with a pinned
+// Badge: in a heading the line pushes down (it glides), on the bottom edge of a Card it grows,
+// on the top edge of one whose last line glides
 const STAT_ICON = `url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 10 10%22%3E%3Crect width=%2210%22 height=%2210%22/%3E%3C/svg%3E')`
 const STANDARD_STYLE = Object.entries(STANDARD_FILLS).map(([t, c]) => `--ar-${t === 'accent' ? 'accent' : `${t}-color`}: ${c}`).join('; ')
 const BADGES = ['Badges.vue', `<template lang="pug">
@@ -717,6 +727,26 @@ ${BADGE_LOOKS.map((look, i) => `      Badge(tone="danger"${look}) ${words[i].toL
   Slide
     h2(data-smoke-row="a heading") One height ${BADGE_MIXED.map((w) => `#[Badge(tone="accent") ${w}]`).join(' ')}
 ${BADGE_LOOKS.map((look) => `    p(data-smoke-row="a line, ${/"(\w+)"/.exec(look)?.[1] ?? (look ? 'soft, with a dot' : 'soft')}") A row ${BADGE_MIXED.map((w) => `#[Badge(tone="success"${look}) ${w}]`).join(' ')}`).join('\n')}
+    p(data-smoke-own style="--ar-badge-case: uppercase")
+      Badge(style="--ar-badge-case: none") renew
+      | &nbsp;
+      Badge renew
+  Slide
+    h2 Gliding
+    .cols
+      Card(data-smoke-glide="a Card, in a heading that glides")
+        p(v-step.collapse="2") A line that comes and pushes the heading down
+        h3 Heading #[Badge(pin) Moved]
+        p Its text
+      Card(data-smoke-glide="a Card, on its bottom edge, as it grows")
+        Badge(pin="bottom") Grows
+        p First
+        p(v-step.collapse="2") A line that comes and grows the card
+        p Last
+      Card(data-smoke-glide="a Card, on its top edge")
+        Badge(pin) Stays
+        p(v-step.collapse="2") A line that comes
+        p Last
 </template>
 
 <script setup>
@@ -2255,10 +2285,14 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     const measured = { ex: 0, cap: 0 }
     let worstHeight = 0, worstRow = 0, heightsCompared = 0, rowsMeasured = 0
     let worstContrast = Infinity
-    let pinsPlaced = 0
+    let pinsPlaced = 0, pinsGliding = 0, glideFrames = 0
+    let casedAround = 0
+    const fallbackContrast = { slide: Infinity, section: Infinity }
     let marksApart = 1
     const visible = () => [...document.querySelectorAll('.ar-viewport .ar-slide')].find((s) => getComputedStyle(s).display !== 'none')
-    // the slide on screen, its fonts loaded; false (said) when they are not
+    // the slide on screen, the faces its badges and kickers are drawn in loaded: a face of their
+    // family (the first in their font-family), weight (in its range) and style, registered and
+    // loaded (any of them: a family's faces for other scripts are not); false (said) when not
     const open = async (theme, n) => {
       await page.goto(new URL(`${deck}?theme=${theme}#/${n}/1`, base).href)
       await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
@@ -2266,17 +2300,26 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await pause(1200) // the slide's fade
       const missing = await page.evaluate(async (visible) => {
         const slide = new Function(`return (${visible})()`)()
-        const out = []
+        const unquoted = (v) => v.trim().replace(/^["']|["']$/g, '')
+        const weight = (v) => (v === 'normal' ? 400 : v === 'bold' ? 700 : Number(v))
+        const styled = (v) => (v.startsWith('oblique') ? 'oblique' : v)
+        const out = new Set()
         for (const e of slide.querySelectorAll('.ar-badge, .kicker')) {
           const cs = getComputedStyle(e)
-          const family = cs.fontFamily.split(',')[0].trim().replace(/^["']|["']$/g, '')
-          const faces = [...document.fonts].filter((f) => f.family.replace(/^["']|["']$/g, '') === family)
-          if (faces.length && !faces.some((f) => f.status === 'loaded')) out.push(family)
+          const family = unquoted(cs.fontFamily.split(',')[0])
+          const w = weight(cs.fontWeight), style = styled(cs.fontStyle)
+          const faces = [...document.fonts].filter((f) => {
+            const [from, to = from] = f.weight.trim().split(/\s+/).map(weight)
+            return unquoted(f.family) === family && w >= from && w <= to && styled(f.style) === style
+          })
+          const face = `${family} ${cs.fontWeight}${style === 'normal' ? '' : ` ${style}`}`
+          if (!faces.length) out.add(`${face}: no face registered`)
+          else if (!faces.some((f) => f.status === 'loaded')) out.add(`${face}: not loaded`)
         }
-        return [...new Set(out)]
+        return [...out]
       }, visible.toString())
       if (!settled || missing.length) {
-        complaints.push(`${theme}: slide ${n}'s fonts did not load in 15 s (${missing.join(', ') || 'still loading'}): not measured`)
+        complaints.push(`${theme}: slide ${n}'s fonts ${missing.length ? `are not there (${missing.join(', ')})` : 'did not load in 15 s'}: not measured`)
         return false
       }
       return true
@@ -2299,7 +2342,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
             const where = (e) => e.closest('[data-smoke-centred]').getAttribute('data-smoke-centred')
             return [...slide.querySelectorAll('[data-smoke-centred] :is(.ar-badge, .kicker-pill)')].map((e) => ({
               name: e.classList.contains('kicker') ? where(e) : `${[...e.classList].find((c) => /^ar-badge-(soft|solid|outlined)$/.test(c)).slice(9)}${e.classList.contains('ar-badge-dot') ? ' with a dot' : ''} badge "${e.textContent.trim()}" in ${where(e)}`,
-              badge: e.classList.contains('ar-badge'), upper: e.getAttribute('data-ar-case') === 'upper',
+              badge: e.classList.contains('ar-badge'), said: e.getAttribute('data-ar-case'),
               edge: getComputedStyle(e).textBoxEdge ?? null,
               key: e.classList.contains('ar-badge') ? `${[...e.classList].find((c) => /^ar-badge-(soft|solid|outlined)$/.test(c)).slice(9)}${e.classList.contains('ar-badge-dot') ? ' with a dot' : ''} badge in ${where(e)}` : null,
               box: e.getBoundingClientRect().height,
@@ -2308,7 +2351,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
           const want = band === 'ex' ? 17 : 21
           if (marked.length !== want) complaints.push(`${theme}: ${marked.length} badges and pill kickers to measure on slide ${n}, not ${want}`)
           for (const m of marked) {
-            if (m.badge && m.upper !== (band === 'cap')) complaints.push(`${theme}: the ${m.name} ${band === 'cap' ? 'does not say it is' : 'says it is'} in capitals (data-ar-case="upper")`)
+            if (m.badge && m.said !== (band === 'cap' ? 'upper' : 'lower')) complaints.push(`${theme}: the ${m.name} says data-ar-case="${m.said}", not "${band === 'cap' ? 'upper' : 'lower'}"`)
             if (m.edge != null && !m.edge.startsWith(band)) complaints.push(`${theme}: the ${m.name}'s line is trimmed to ${m.edge}, not to ${band === 'ex' ? 'its short letters (ex)' : 'its capitals (cap)'}`)
           }
           if (band === 'ex') {
@@ -2323,7 +2366,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
               for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r))
               return { before, after: said(), words: [clicked.textContent, typed.textContent] }
             }, visible.toString())
-            if (flips.before.some((v) => v != null) || flips.words[0] !== 'NEUVA' || flips.after.some((v) => v !== 'upper'))
+            if (flips.before.some((v) => v !== 'lower') || flips.words[0] !== 'NEUVA' || flips.after.some((v) => v !== 'upper'))
               complaints.push(`${theme}: a Badge's case is not read again when its words change: "neuva" ${flips.before.join('/')}, then ${flips.words.map((w) => `"${w}"`).join(' and ')} (its slot's, then its text node's) ${flips.after.join('/')}`)
           }
           const at = marked.map(() => [])
@@ -2432,19 +2475,41 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
             const slide = new Function(`return (${visible})()`)()
             return [...slide.querySelectorAll('[data-smoke-row]')].map((row) => ({
               name: row.getAttribute('data-smoke-row'),
-              badges: [...row.querySelectorAll('.ar-badge')].map((e) => { const r = e.getBoundingClientRect(); return { words: e.textContent.trim(), upper: e.getAttribute('data-ar-case') === 'upper', top: r.top, bottom: r.bottom } }),
+              badges: [...row.querySelectorAll('.ar-badge')].map((e) => { const r = e.getBoundingClientRect(); return { words: e.textContent.trim(), said: e.getAttribute('data-ar-case'), top: r.top, bottom: r.bottom } }),
             }))
           }, visible.toString())
           if (rows.length !== BADGE_LOOKS.length + 1) complaints.push(`${theme}: ${rows.length} rows of badges in short letters and capitals on slide 8, not ${BADGE_LOOKS.length + 1}`)
           for (const { name, badges } of rows) {
-            const said = badges.map((b) => b.upper).join()
-            if (badges.length !== BADGE_MIXED.length || said !== 'false,true,false,true') { complaints.push(`${theme}: the row in ${name}: its badges ${badges.map((b) => `"${b.words}"${b.upper ? ' (in capitals)' : ''}`).join(', ')}, not ${BADGE_MIXED.join(', ')} with NEW and 42 in capitals`); continue }
+            const said = badges.map((b) => b.said).join()
+            if (badges.length !== BADGE_MIXED.length || said !== 'lower,upper,lower,upper') { complaints.push(`${theme}: the row in ${name}: its badges ${badges.map((b) => `"${b.words}" (${b.said})`).join(', ')}, not ${BADGE_MIXED.join(', ')} with NEW and 42 in capitals (upper), the others not (lower)`); continue }
             rowsMeasured++
             const spread = (k) => Math.max(...badges.map((b) => b[k])) - Math.min(...badges.map((b) => b[k]))
             const apart = Math.max(spread('top'), spread('bottom'))
             worstRow = Math.max(worstRow, apart)
             if (apart > BADGE_HEIGHTS) complaints.push(`${theme}: the row in ${name}: its badges' edges are not on one line: tops ${badges.map((b) => b.top.toFixed(2)).join(', ')}, bottoms ${badges.map((b) => b.bottom.toFixed(2)).join(', ')} (${badges.map((b) => b.words).join(', ')}), more than ${BADGE_HEIGHTS}px apart`)
           }
+          // in a line in capitals by --ar-badge-case: a Badge with --ar-badge-case: none of its own
+          // in short letters, the other in capitals; that line's token set to none, then back, on
+          // the page (nothing in the Badges changes): the other one read again each time
+          const cased = await page.evaluate(async (visible) => {
+            const slide = new Function(`return (${visible})()`)()
+            const line = slide.querySelector('[data-smoke-own]')
+            const badges = [...line.querySelectorAll('.ar-badge')]
+            const read = () => badges.map((e) => { const cs = getComputedStyle(e); return `${e.getAttribute('data-ar-case')}/${cs.textTransform}/${cs.getPropertyValue('--_ar-badge-edge').trim()}` })
+            const settle = async () => { await new Promise((r) => setTimeout(r, 150)); for (let i = 0; i < 2; i++) await new Promise((r) => requestAnimationFrame(r)) }
+            const first = read()
+            line.style.setProperty('--ar-badge-case', 'none')
+            await settle()
+            const unset = read()
+            line.style.setProperty('--ar-badge-case', 'uppercase')
+            await settle()
+            return { first, unset, reset: read() }
+          }, visible.toString())
+          const lower = 'lower/none/ex', upper = 'upper/uppercase/cap'
+          const shown = (v) => v.map((c) => c.replace(/\//g, ', ')).join(' and ')
+          if (cased.first[0] !== lower || cased.first[1] !== upper) complaints.push(`${theme}: in a line in capitals by --ar-badge-case, a Badge with --ar-badge-case: none of its own and one without (case said, text-transform, line trimmed to) are ${shown(cased.first)}, not ${lower.replace(/\//g, ', ')} and ${upper.replace(/\//g, ', ')}`)
+          else if (cased.unset[1] !== lower || cased.reset[1] !== upper) complaints.push(`${theme}: a Badge's case is not read again when --ar-badge-case around it changes: none, then uppercase again, and it is ${cased.unset[1].replace(/\//g, ', ')}, then ${cased.reset[1].replace(/\//g, ', ')}`)
+          else casedAround++
         }
         // 2. a solid one's words on its fill, on a slide and on a section
         for (const n of [1, 2]) {
@@ -2472,6 +2537,39 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
             const r = ratio(fill, words)
             worstContrast = Math.min(worstContrast, r)
             if (!(r >= 4.5)) complaints.push(`${theme}: a solid ${tone} badge ${where} in ${set} has its words, rgb(${words.slice(0, 3).join(', ')}), at ${r.toFixed(2)}:1 on its fill, rgb(${fill.map(Math.round).join(', ')}), not 4.5:1`)
+          }
+          // in a browser without relative colour syntax (the rules under its @supports not, the
+          // tokens' and the Badge's, lifted out of it on this page): the words the theme's
+          // background where they are drawn, the accent's the theme's --ar-accent-fg
+          const lifted = await page.evaluate((visible) => {
+            const slide = new Function(`return (${visible})()`)()
+            const sheet = new CSSStyleSheet()
+            const lift = (rules) => {
+              for (const r of rules) {
+                if (r instanceof CSSSupportsRule && /^not\b/.test(r.conditionText.trim()) && r.conditionText.includes('color(from currentColor')) for (const x of r.cssRules) sheet.insertRule(x.cssText, sheet.cssRules.length)
+                else if (r.cssRules) lift(r.cssRules)
+              }
+            }
+            for (const s of document.styleSheets) { try { lift(s.cssRules) } catch { /* another origin's */ } }
+            document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
+            const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+            const rgba = (v) => { c.clearRect(0, 0, 1, 1); c.fillStyle = '#000'; c.fillStyle = v; c.fillRect(0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255] }
+            const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3]))
+            const under = (e) => { for (let p = e.parentElement; p; p = p.parentElement) { const b = rgba(getComputedStyle(p).backgroundColor); if (b[3] > 0.99) return b } return [255, 255, 255, 1] }
+            const out = {
+              rules: sheet.cssRules.length,
+              badges: [...slide.querySelectorAll('[data-smoke-solid] > .ar-badge')].map((e) => {
+                const cs = getComputedStyle(e), tone = e.textContent.trim()
+                return { set: e.parentElement.getAttribute('data-smoke-solid'), tone, fill: over(rgba(cs.backgroundColor), under(e)), words: rgba(cs.webkitTextFillColor), want: rgba(cs.getPropertyValue(tone === 'accent' ? '--ar-accent-fg' : '--ar-bg')) }
+              }),
+            }
+            document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== sheet)
+            return out
+          }, visible.toString())
+          if (lifted.rules < 2) complaints.push(`${theme}: ${lifted.rules} rules for a browser without relative colour syntax (@supports not), not 2 at least (the tokens', the Badge's)`)
+          for (const { set, tone, fill, words, want } of lifted.badges) {
+            if (words.some((v, i) => Math.abs(v - want[i]) > 1)) complaints.push(`${theme}: without relative colour syntax, a solid ${tone} badge ${where} in ${set} has its words rgba(${words.join(', ')}), not ${tone === 'accent' ? "the theme's --ar-accent-fg" : "the theme's background"}, rgba(${want.join(', ')})`)
+            else if (set === "its theme's colours") fallbackContrast[n === 2 ? 'section' : 'slide'] = Math.min(fallbackContrast[n === 2 ? 'section' : 'slide'], ratio(fill, words))
           }
         }
         // 3. pinned: on its surface's edge, through what is positioned in it
@@ -2535,11 +2633,65 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
             else marksApart = Math.min(marksApart, apart)
           }
         }
+        // 5. pinned, while a collapse step glides (slide 9): forward to step 2 and back, each pin's
+        // middle on its surface's edge, in the middle across, within PIN_PLACED, at every frame;
+        // the heading that holds one gliding for 3 frames at least each way
+        if (await open(theme, 9)) {
+          for (const [key, want] of [['ArrowRight', '#/9/2'], ['ArrowLeft', '#/9/1']]) {
+            await page.evaluate((visible) => {
+              const slide = new Function(`return (${visible})()`)()
+              const cards = [...slide.querySelectorAll('[data-smoke-glide]')]
+              const heading = cards[0]?.querySelector('h3')
+              const frames = (window.__smokeGlide = [])
+              const t0 = performance.now()
+              const tick = () => {
+                frames.push({
+                  t: performance.now() - t0,
+                  gliding: !!heading && heading.getAnimations().some((a) => a.playState === 'running'),
+                  pins: cards.map((card) => {
+                    const b = card.querySelector('.ar-badge-pin')
+                    let s = b?.parentElement
+                    while (s && !getComputedStyle(s).getPropertyValue('--_ar-surface').trim()) s = s.parentElement
+                    if (!b || s !== card) return { label: card.getAttribute('data-smoke-glide'), lost: true }
+                    const r = b.getBoundingClientRect(), c = card.getBoundingClientRect()
+                    const k = c.width / card.offsetWidth
+                    const bottom = b.classList.contains('ar-badge-pin-bottom')
+                    return {
+                      label: card.getAttribute('data-smoke-glide'), edge: bottom ? 'bottom' : 'top',
+                      dy: (r.top + r.height / 2 - c.top) / k - card.clientTop - (bottom ? card.clientHeight : 0),
+                      dx: (r.left + r.width / 2 - c.left) / k - card.clientLeft - card.clientWidth / 2,
+                    }
+                  }),
+                })
+                if (performance.now() - t0 < 1000) requestAnimationFrame(tick)
+              }
+              requestAnimationFrame(tick)
+            }, visible.toString())
+            await page.keyboard.press(key)
+            await pause(1300)
+            const { frames, at } = await page.evaluate(() => ({ frames: window.__smokeGlide, at: location.hash }))
+            const way = key === 'ArrowRight' ? 'forward' : 'back'
+            if (!at.startsWith(want)) { complaints.push(`${theme}: ${key} on slide 9 went to ${at}, not ${want}`); break }
+            const glided = frames.filter((f) => f.gliding).length
+            if (frames[0]?.pins.length !== 3) complaints.push(`${theme}: ${frames[0]?.pins.length ?? 0} Cards with a pinned badge on slide 9, not 3`)
+            else if (glided < 3) complaints.push(`${theme}: the heading on slide 9 glides ${glided} frames going ${way} a step, not 3 at least: the pins not measured while it glides`)
+            else {
+              glideFrames += glided
+              for (let i = 0; i < 3; i++) {
+                const off = frames.map((f) => ({ t: f.t, ...f.pins[i] })).filter((p) => p.lost || Math.abs(p.dy) > PIN_PLACED || Math.abs(p.dx) > PIN_PLACED)
+                const p = off[0]
+                if (!p) { pinsGliding++; continue }
+                if (p.lost) complaints.push(`${theme}: the pinned badge in ${p.label} on slide 9 has another surface around it than its Card, ${Math.round(p.t)}ms after going ${way} a step`)
+                else complaints.push(`${theme}: the pinned badge in ${p.label} leaves its ${p.edge} edge while a collapse step glides, going ${way}: ${off.length} of ${frames.length} frames, the first ${Math.round(p.t)}ms in, its middle ${p.dx.toFixed(1)}px across and ${p.dy.toFixed(1)}px down from there`)
+              }
+            }
+          }
+        }
       }
     } finally {
       await page.context().close()
     }
-    console.log(`  ${mode} badges: ${complaints.length ? 'problems below' : `words in the middle, each look in a heading, a table's cell, a kicker and pinned on a Card, and a pill kicker: ${measured.ex} of short letters on their x-height (within ${BADGE_CENTRING.ex}px: at most ${worstGap.ex.toFixed(1)}px apart on average, ${worstShifted.ex.toFixed(1)}px at one position), ${measured.cap} in capitals on their capitals' height (within ${BADGE_CENTRING.cap}px: ${worstGap.cap.toFixed(1)}px, ${worstShifted.cap.toFixed(1)}px), typed so, by .upper and by --ar-badge-case; one height in both (${heightsCompared} pairs, within ${BADGE_HEIGHTS}px: at most ${worstHeight.toFixed(2)}px apart), and ${rowsMeasured} rows of both on one line (${worstRow.toFixed(2)}px at most); a Badge's case read again when its words change; solid ones' words at 4.5:1 at least on their fill (lowest ${worstContrast.toFixed(2)}:1) in every tone, the accent's too, on a slide and on a section, in the theme's colours and the standard ones; ${pinsPlaced} pins on their surface's edge, at its badge size, through a ruled table's rows, a pro, a Timeline's item and a Process's step; a Stat's trend mark its token's (set, ${Math.round(marksApart * 100)} % of its pixels apart from the default at least), in ${themes.join(', ')}`}`)
+    console.log(`  ${mode} badges: ${complaints.length ? 'problems below' : `words in the middle, each look in a heading, a table's cell, a kicker and pinned on a Card, and a pill kicker: ${measured.ex} of short letters on their x-height (within ${BADGE_CENTRING.ex}px: at most ${worstGap.ex.toFixed(1)}px apart on average, ${worstShifted.ex.toFixed(1)}px at one position), ${measured.cap} in capitals on their capitals' height (within ${BADGE_CENTRING.cap}px: ${worstGap.cap.toFixed(1)}px, ${worstShifted.cap.toFixed(1)}px), typed so, by .upper and by --ar-badge-case; one height in both (${heightsCompared} pairs, within ${BADGE_HEIGHTS}px: at most ${worstHeight.toFixed(2)}px apart), and ${rowsMeasured} rows of both on one line (${worstRow.toFixed(2)}px at most); a Badge's case read again when its words change, and when --ar-badge-case around it does (none, then uppercase: in ${casedAround} themes), its own --ar-badge-case: none winning over a line in capitals; solid ones' words at 4.5:1 at least on their fill (lowest ${worstContrast.toFixed(2)}:1) in every tone, the accent's too, on a slide and on a section, in the theme's colours and the standard ones, and without relative colour syntax the theme's background (the accent's: its --ar-accent-fg), in the theme's colours at ${fallbackContrast.slide.toFixed(2)}:1 at least on a slide, ${fallbackContrast.section.toFixed(2)}:1 on a section (not checked against 4.5:1); ${pinsPlaced} pins on their surface's edge, at its badge size, through a ruled table's rows, a pro, a Timeline's item and a Process's step, and ${pinsGliding} at every frame while a collapse step glides, forward and back (in a heading that glides, on a growing Card's bottom edge, on a Card's top edge: ${glideFrames} frames of the heading gliding); a Stat's trend mark its token's (set, ${Math.round(marksApart * 100)} % of its pixels apart from the default at least), in ${themes.join(', ')}`}`)
     for (const c of complaints) fail(`${mode} badges: ${c}`)
   }
 
