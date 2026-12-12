@@ -681,8 +681,9 @@ in it (a `translate` of the deck's on it, any but `none`, keeps that). So:
 - A surface with a pin is a stacking context (its `translate`): the badge's `z-index` counts
   inside it.
 - A step that opens or closes (`v-step.collapse`) and makes what is around it glide leaves the
-  badge on its surface's edge: the surface carries it when it glides, and a box between them
-  glides by its offsets, not by a `translate`, which would take the badge.
+  badge on its surface's edge: the surface carries it when it glides, and a box between them that
+  holds it (a heading it is written in) does not glide, whatever its position: it lands in its
+  new place at once, as a glide would take the badge.
 - Outside any surface it is not pinned: it is drawn where it is written.
 - A table's box holds its caption: a pin on the edge on its caption's side (the bottom one, for a
   caption under it) sits on the caption, not on the rows.

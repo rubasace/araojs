@@ -316,8 +316,8 @@ if (import.meta.env.DEV) watchEffect(() => {
    containing block of what is fixed (transformed, filtered, contained, a size container: a
    Snippet) catches the badge instead; the layout lint says so (core/lint.ts). A collapse step's
    glide (core/flip.ts) leaves it there: it never glides the badge (fixed: its surface carries
-   it), and a box between them glides by its offsets, not by a translate, which would catch it;
-   the badge's own centring is a transform, which no glide animates.
+   it), nor a box between them that holds it (a translate would catch it: that box lands in its
+   new place at once); the badge's own centring is a transform, which no glide animates.
    The surface sets on itself what the badge reads of it (registered: lengths, worked out there
    and inherited as such):
      --_ar-pin-inset  its content's start and end across, its padding at its sides (a Card's and

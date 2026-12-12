@@ -3,7 +3,7 @@
 // rotate, scale), a filter, a perspective, layout or paint containment, a size container, what
 // will-change names of those (CSS). The layout lint reads it (core/lint.ts: a pinned Badge placed
 // against a box other than its surface), and so does the glide of a collapse step (core/flip.ts:
-// a glide that would make a box the containing block of what is fixed in it moves it otherwise).
+// a box that holds a fixed box placed against one outside it does not glide).
 
 const HOLDS_FIXED_CHANGE = /transform|translate|rotate|scale|perspective|filter|contain/
 
