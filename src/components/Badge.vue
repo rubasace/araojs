@@ -56,7 +56,7 @@
      In development it warns about a tone, a look or a pin it does not know (and draws neutral,
      soft, the theme's pin), once per page. -->
 <template>
-  <span ref="root" :class="['ar-badge', `ar-badge-${hue}`, `ar-badge-${shape}`, dot && 'ar-badge-dot', pinned && 'ar-badge-pin', place && `ar-badge-pin-${place}`]" :data-ar-case="upper ? 'upper' : undefined"><slot /></span>
+  <span ref="root" :class="['ar-badge', `ar-badge-${hue}`, `ar-badge-${shape}`, dot && 'ar-badge-dot', pinned && 'ar-badge-pin', place && `ar-badge-pin-${place}`]" :data-ar-case="said"><slot /></span>
 </template>
 
 <script lang="ts">
@@ -97,15 +97,18 @@ const pinned = computed(() => props.pin !== false && props.pin != null)
 const place = computed(() => (typeof props.pin === 'string' && PINS.includes(props.pin) ? props.pin : null))
 
 // In capitals: its words as drawn have no small letter (typed in capitals, figures alone, or
-// set in capitals by a text-transform), and it says so on itself (data-ar-case="upper"), so that
-// its words are centred on their capitals' height, not on the short letters' (the CSS: below).
-// Read on the page once it is there: its text nodes, each in its own element's text-transform
-// (computed: whatever sets it, the theme's --ar-badge-case, .upper, a rule of the deck's), and
-// read again when its text, a class or a style inside it changes (a MutationObserver: what a
-// component in its slot changes on its own too) and when the deck wears another theme
-// (data-theme, on the element that wears it). Before that (its first render, a render on a
-// server), its slot's text as written: the CSS reads the case .upper and --ar-badge-case give
-// without it (below)
+// set in capitals by a text-transform), and it says so on itself (data-ar-case="upper"; in short
+// letters, "lower"), so that its words are centred on their capitals' height, not on the short
+// letters' (the CSS: below). Read on the page once it is there: its text nodes, each in its own
+// element's text-transform (computed: whatever sets it, --ar-badge-case on it or around it, the
+// theme's, .upper, a rule of the deck's), and read again when its text, a class or a style
+// inside it changes (a MutationObserver: what a component in its slot changes on its own too),
+// when its own text-transform changes, whatever changes it (a --ar-badge-case set or unset
+// around it, a class on a block, another theme: the CSS gives that a transition of 1ms, whose
+// end is the signal, below) and when the deck wears another theme (data-theme, on the element
+// that wears it). Before that (its first render, a render on a server), its slot's text as
+// written, and "upper" alone said: the CSS reads the case .upper and --ar-badge-case around it
+// give on a badge that says neither (below)
 const slots = useSlots()
 const root = ref<HTMLElement | null>(null)
 const drawn = ref<string | null>(null)
@@ -133,11 +136,16 @@ const upper = computed(() => {
   const words = drawn.value ?? written(slots.default?.() ?? [])
   return words.trim() !== '' && !/\p{Ll}/u.test(words)
 })
+// what it says: once read on the page, upper or lower; before, upper alone
+const said = computed(() => (upper.value ? 'upper' : drawn.value === null ? undefined : 'lower'))
+// its own text-transform changed (its transition ended): its words read again
+const recased = (e: TransitionEvent) => { if (e.target === root.value && e.propertyName === 'text-transform') read() }
 let observers: MutationObserver[] = []
 onMounted(() => {
   read()
   const el = root.value
   if (!el) return
+  el.addEventListener('transitionend', recased)
   const inside = new MutationObserver(read)
   inside.observe(el, { subtree: true, childList: true, characterData: true, attributeFilter: ['class', 'style'] })
   observers = [inside]
@@ -148,7 +156,10 @@ onMounted(() => {
     observers.push(theme)
   }
 })
-onBeforeUnmount(() => { for (const o of observers) o.disconnect() })
+onBeforeUnmount(() => {
+  for (const o of observers) o.disconnect()
+  root.value?.removeEventListener('transitionend', recased)
+})
 
 if (import.meta.env.DEV) watchEffect(() => {
   if (!TONES.includes(props.tone)) warn(`Badge tone="${props.tone}" is none of ${TONES.join(', ')}: it is drawn neutral`)
@@ -224,10 +235,17 @@ if (import.meta.env.DEV) watchEffect(() => {
   letter-spacing: var(--ar-badge-tracking) !important;
   font-style: normal; line-height: 1; text-box: trim-both var(--_ar-badge-edge) alphabetic;
   text-indent: 0; vertical-align: calc(.12em + (1cap - var(--_ar-badge-band)) / 2);
+  /* its text-transform changed, whatever changed it: a transition of 1ms (discrete: it flips
+     half way), whose end tells the component to read its case again (above). A browser that
+     cannot transition a discrete property drops it, and reads it on the changes it observes */
+  transition: text-transform 1ms allow-discrete;
 }
+/* in capitals: as the component says, or by .upper on it; before it has read its words (it says
+   neither), a --ar-badge-case: uppercase around it counts too. Once read, its own case wins,
+   whatever is around it (a --ar-badge-case: none on it, inside a block in capitals) */
 .ar-slide .ar-badge:is([data-ar-case="upper"], .upper) { --_ar-badge-edge: cap; --_ar-badge-band: 1cap; }
 @container style(--ar-badge-case: uppercase) {
-  .ar-slide .ar-badge { --_ar-badge-edge: cap; --_ar-badge-band: 1cap; }
+  .ar-slide .ar-badge:not([data-ar-case]) { --_ar-badge-edge: cap; --_ar-badge-band: 1cap; }
 }
 @supports not (text-box: trim-both ex alphabetic) {
   .ar-slide .ar-badge { line-height: var(--_ar-badge-band); }

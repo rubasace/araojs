@@ -632,8 +632,9 @@ from their top to the baseline, the same padding over and under them, so a word 
 (new, sale) is in the middle, and a capital or a tall letter rises into the padding above, a
 descender hangs into the one below; in capitals (its words as drawn have no small letter: `NEW`,
 `42`, `.upper`, `--ar-badge-case: uppercase`), trimmed to the capitals instead, so they are in
-the middle (the `Badge` reads its words and says so on itself, `data-ar-case="upper"`, again
-when they change). Either way the pill is of one height, its padding around a line as tall as
+the middle (the `Badge` reads its words and says so on itself, `data-ar-case="upper"`, or
+`"lower"` in short letters, again when they change and when its case changes, a
+`--ar-badge-case` set or unset on it or around it; its own wins over the one around it). Either way the pill is of one height, its padding around a line as tall as
 its capitals, its words in the middle of that line, so that badges side by side line up, their
 tops and bottoms; in a browser without CSS `text-box`, near the middle, where the font puts them; flat: one fill, no gradient, no shadow. `.muted` on it makes it
 quieter (a solid one, a pill of the muted colour), `.upper` sets it in capitals.
