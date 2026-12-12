@@ -2,7 +2,9 @@
 // sequence stands (core/sequence.ts), read in the drawing it is in.
 //   provideSequence   in Process and Timeline: reads the items it holds (its root's children of
 //                     the item's class) as they are drawn, and gives each its state; with advance,
-//                     asks its slide for a step per item and follows the slide's step
+//                     takes a step of its slide per item, the next ones in document order (after
+//                     those of what comes before it, state/slide.ts stepsBefore; from its scope's
+//                     first with a v-step-from), and follows the slide's step
 //   useSequenceState  in ProcessStep and TimelineItem: the item's state, its own state prop first
 // The items' steps are read from the DOM, not from the slide's step: whether an item carries
 // v-step (directives/step.ts keeps its record on it) and whether it shows (its classes,
@@ -37,18 +39,25 @@ const SHOWN_NOT = '.ar-step-hidden, .ar-step-collapsed, [hidden]'
 export function provideSequence(kind: SequenceKind, root: Ref<HTMLElement | null>, item: string, current: () => unknown, advance: () => boolean, name: string) {
   // bumped when what is read below may have changed: an item added, removed, shown or hidden
   const drawn = ref(0)
-  // the slide's step, relative to a v-step-from around it (null outside a slide)
+  // the slide's step, relative to a v-step-from around it, and what comes before it (null outside
+  // a slide)
   const slide = useSlideSteps()
   const items = computed(() => {
     void drawn.value
     return root.value ? [...root.value.children].filter((c) => c.classList.contains(item)) : []
   })
+  // advance: its first step. Pinned by a v-step-from, its scope's first (1, in the scope's
+  // relative steps); else the one after every step asked for before it in the slide, as a run of
+  // v-steps goes on: what comes before it (a v-step, a Snippet's highlights, another advancing
+  // list) takes its steps first (absolute: no scope applies)
+  const first = computed(() => (slide && !slide.pinned.value ? slide.before.value + 1 : 1))
   const place = computed(() => {
     const value = current()
     const advancing = advance()
     if (advancing && value != null && value !== '') warnOnce(`${name} has both advance and current="${String(value)}": advance moves the current item with the slide's steps, and current is left out`)
-    // the step read only when it advances: a list that does not is not worked out again at each step
-    const read = sequencePlace(advancing, value, advancing && slide ? slide.step.value : null)
+    // the step read only when it advances: a list that does not is not worked out again at each
+    // step. Counted from its first: 1, its first item current
+    const read = sequencePlace(advancing, value, advancing && slide ? slide.step.value - first.value + 1 : null)
     if (read === null) {
       warnOnce(`${name}'s current="${String(value)}" is no place: a whole number (the current item, 1 the first) or false (none current); it is read as not given`)
       return undefined
@@ -61,13 +70,13 @@ export function provideSequence(kind: SequenceKind, root: Ref<HTMLElement | null
     items.value.forEach((c, i) => map.set(c, given[i]))
     return map
   })
-  // advance: a step of its slide per item, numbered as a v-step's (from step 1 of the slide, or of
-  // the v-step-from around it), as long as it advances; released when it stops, and on unmount
+  // advance: a step of its slide per item, from its first, as long as it advances; released when it
+  // stops, and on unmount. Registered where it is (its root), for an advancing list after it
   if (slide) {
     let release: (() => void) | null = null
     watch(advance, (on) => {
       release?.()
-      release = on ? slide.requireSteps(() => items.value.length) : null
+      release = on ? slide.requireSteps(() => first.value - 1 + items.value.length) : null
     }, { immediate: true })
   }
   let observer: MutationObserver | null = null

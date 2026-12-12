@@ -24,7 +24,7 @@ export interface StepSlide {
   active: ComputedRef<boolean>
   still: boolean
   elements: Set<StepElement>
-  registerStep: (n: number) => () => void
+  registerStep: (n: number, at?: () => Element | null) => () => void
 }
 type StepBinding = DirectiveBinding<number | string, 'only' | 'collapse'>
 interface StepRecord {
@@ -70,7 +70,7 @@ function attach(el: StepElement, binding: StepBinding) {
   // in the presenter view only, and the audience must count the same steps. It says its step on
   // the element, for the export's notes pages (they print every step of the notes, labelled)
   const inNotes = !!el.closest('[data-ar-notes]')
-  const unregister = inNotes ? () => {} : slide.registerStep(n)
+  const unregister = inNotes ? () => {} : slide.registerStep(n, () => el)
   if (inNotes) {
     el.dataset.arStep = String(n)
     if (only) el.dataset.arStepOnly = ''

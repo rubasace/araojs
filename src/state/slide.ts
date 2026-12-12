@@ -1,4 +1,4 @@
-import { computed, getCurrentInstance, inject, onBeforeUnmount, onMounted, onUpdated, provide, reactive, ref, toValue, watch, type ComputedRef, type InjectionKey, type MaybeRefOrGetter, type Ref, type ShallowRef, type Slot } from 'vue'
+import { computed, getCurrentInstance, inject, onBeforeUnmount, onMounted, onUpdated, provide, reactive, ref, shallowReactive, shallowRef, toValue, watch, type ComputedRef, type InjectionKey, type MaybeRefOrGetter, type Ref, type ShallowRef, type Slot } from 'vue'
 import { addSlide, scopesVersion, stepOffset, sweep, type StepElement } from '../directives/step'
 import { titleIn, useStage, type Role, type SlideKind } from './stage'
 
@@ -6,7 +6,9 @@ interface SlideContext {
   id: string
   index: ComputedRef<number>
   step: ComputedRef<number>
-  registerStep: (n: number) => () => void
+  registerStep: (n: number, at?: () => Element | null) => () => void
+  stepsBefore: (el: Element | null) => number
+  placed: () => void
   active: ComputedRef<boolean>
   role: Role
   layer: Readonly<ShallowRef<HTMLElement | null>>
@@ -15,6 +17,14 @@ interface SlideContext {
 export interface SlideControls {
   readonly step: ComputedRef<number>
   requireSteps(n: MaybeRefOrGetter<number | string>): () => void
+}
+// what useSlideSteps() gives Process and Timeline: useSlide()'s, and where they stand among the
+// slide's steps (state/slide.ts, below)
+export interface SlideSteps extends SlideControls {
+  /** the highest step of the slide (absolute) that what comes before it asks for; 0: none */
+  readonly before: ComputedRef<number>
+  /** a v-step-from applies to it (on its root or around it): its steps start where that says */
+  readonly pinned: Readonly<Ref<boolean>>
 }
 
 // One slide's state: its place in the stage it is drawn in, and its steps.
@@ -80,14 +90,38 @@ export function createSlide({ el, layer, layout, kind }: { el: Readonly<Ref<HTML
   const elements = new Set<StepElement>()
   onUpdated(() => sweep(elements))
 
-  function registerStep(n: number) {
+  // each step asked for, with where it is asked (at: the element of the v-step, the root of the
+  // component that requires it; a getter, as a component's root is known once it is mounted), so
+  // that an advancing list takes the steps after those of what comes before it (stepsBefore).
+  // moved is bumped when a component that may ask is mounted: its place is known from then on
+  const placed = shallowReactive(new Set<{ n: number; at: () => Element | null }>())
+  const moved = ref(0)
+  function registerStep(n: number, at?: () => Element | null) {
     counts.set(n, (counts.get(n) || 0) + 1)
+    const entry = at && { n, at }
+    if (entry) placed.add(entry)
     return () => {
       const c = (counts.get(n) ?? 0) - 1
       c > 0 ? counts.set(n, c) : counts.delete(n)
+      if (entry) placed.delete(entry)
     }
   }
-  provide(KEY, { id, index, step, registerStep, active, role: stage.role, layer })
+  // the highest step asked for before el in the slide, in document order (0: none): by what comes
+  // before it, not by what holds it (a v-step around it places it, it starts nothing after it)
+  // nor by what it holds
+  function stepsBefore(el: Element | null) {
+    void moved.value
+    let max = 0
+    if (!el) return max
+    for (const { n, at } of placed) {
+      const other = at()
+      if (!other || other === el) continue
+      const where = el.compareDocumentPosition(other)
+      if (where & Node.DOCUMENT_POSITION_PRECEDING && !(where & Node.DOCUMENT_POSITION_CONTAINS)) max = Math.max(max, n)
+    }
+    return max
+  }
+  provide(KEY, { id, index, step, registerStep, stepsBefore, placed: () => moved.value++, active, role: stage.role, layer })
   const removeSlide = addSlide(id, { step, active, still, elements, registerStep })
 
   onBeforeUnmount(() => {
@@ -112,12 +146,14 @@ export function createSlide({ el, layer, layout, kind }: { el: Readonly<Ref<HTML
 export function useSlide(): SlideControls {
   const controls = useSlideSteps()
   if (!controls) throw new Error('[arao] useSlide() must be used inside <Slide>')
-  return controls
+  return { step: controls.step, requireSteps: controls.requireSteps }
 }
 
 // Process and Timeline (components/sequence.ts): useSlide() inside a Slide, null outside one,
-// where a component may still be drawn (it then has no step to follow), instead of throwing
-export function useSlideSteps(): SlideControls | null {
+// where a component may still be drawn (it then has no step to follow), instead of throwing; and
+// where it stands among the slide's steps: before, the highest step that what comes before it asks
+// for (absolute), and pinned, whether a v-step-from numbers its steps instead
+export function useSlideSteps(): SlideSteps | null {
   const slide = inject(KEY, null)
   if (!slide) return null
   // inside Notes it reads the step but requires none: notes are drawn in the presenter view only,
@@ -127,26 +163,34 @@ export function useSlideSteps(): SlideControls | null {
   const releases: (() => void)[] = []
   const instance = getCurrentInstance()
   const offset = ref(0)
+  const pinned = ref(false)
+  // its root element, once mounted: where the steps it requires are asked, among the slide's
+  const root = shallowRef<HTMLElement | null>(null)
   if (instance) {
     onBeforeUnmount(() => releases.splice(0).forEach((r) => r()))
     const read = () => {
       let el: Node | null = instance.vnode.el as Node | null
       while (el && el.nodeType !== 1) el = el.parentElement ?? el.nextSibling // fragment/text roots
       // the component's own root may carry v-step-from: it applies to what the component renders
-      const root = el as HTMLElement | null
-      offset.value = root ? stepOffset(root) + (root.dataset?.arStepFrom ? Number(root.dataset.arStepFrom) - 1 : 0) : 0
+      const r = (root.value = el as HTMLElement | null)
+      offset.value = r ? stepOffset(r) + (r.dataset?.arStepFrom ? Number(r.dataset.arStepFrom) - 1 : 0) : 0
+      let scoped = false
+      for (let e: HTMLElement | null = r; e && !e.dataset.arSlide; e = e.parentElement) if (e.dataset.arStepFrom) scoped = true
+      pinned.value = scoped
     }
-    onMounted(() => { read(); watch(scopesVersion, read) })
+    onMounted(() => { read(); slide.placed(); watch(scopesVersion, read) })
   }
 
   return {
     step: computed(() => slide.step.value - offset.value),
+    before: computed(() => slide.stepsBefore(root.value)),
+    pinned,
     requireSteps(n: MaybeRefOrGetter<number | string>) {
       if (inNotes) return () => {}
       let release = () => {}
       const stop = watch(() => (Number(toValue(n)) || 1) + offset.value, (v) => {
         release()
-        release = slide.registerStep(v)
+        release = slide.registerStep(v, () => root.value)
       }, { immediate: true })
       // released once, whether early, on unmount or both: a second release would take away a
       // step that another v-step or component registered

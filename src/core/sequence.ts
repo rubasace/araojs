@@ -7,12 +7,13 @@
 // What decides it, most specific first (sequencePlace and sequenceState, below):
 //   1. an item's own state prop (state="done"), for that item alone
 //   2. the sequence's advance prop: every item shown, the current one a step further at each step
-//      of its slide (item 1 current at step 1). The place of the current item is the slide's step
-//      as useSlide() gives it (relative inside a v-step-from), and the sequence asks its slide for
-//      a step per item (components/sequence.ts), numbered as a v-step's: from step 1 of the slide,
-//      or of the v-step-from around it, among the slide's other steps. Before its first step none
-//      is current (all upcoming); past its last, all done. With current too, current is left out
-//      (the component warns)
+//      of its slide. It takes a step of its slide per item, the next ones in document order, as a
+//      run of v-steps goes on (components/sequence.ts): after every step that what comes before it
+//      asks for (a v-step, a Snippet's highlights, another advancing sequence), or from the first
+//      step of a v-step-from on it or around it, which pins its start. The place of the current
+//      item is the slide's step counted from its first (1: its first item current). Before its
+//      first step none is current (all upcoming); past its last, all done. With current too,
+//      current is left out (the component warns)
 //   3. the sequence's current prop: a number, the place of the current item, 1-based; those before
 //      it done, those after it upcoming (0: none started, all upcoming; past the last: all done).
 //      Bound to the slide's step (Slide(v-slot="{ step }"): :current="step + 1") it moves with
@@ -60,8 +61,8 @@ export function readCurrent(value: unknown): number | false | undefined | null {
 }
 
 /**
- * Where the sequence stands, as its props say (rules 2 and 3 above): with advance, the slide's
- * step (as useSlide() gives it: relative inside a v-step-from, 0 or less before it starts), the
+ * Where the sequence stands, as its props say (rules 2 and 3 above): with advance, step, the
+ * slide's step counted from the sequence's first (1 at its first, 0 or less before it), is the
  * place of the current item; otherwise what current says (readCurrent). Outside a slide (step
  * null) advance has no step to follow, and current decides.
  */

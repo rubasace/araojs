@@ -9,10 +9,11 @@
      drawn (an arrow, its number, the pointer under the current one) is the steps' own ::before
      and ::after, so the list keeps its semantics: an ol, an li per step, its numbers the list's
      own count. Its props:
-       advance   every step shown, the current one a step further at each step of the slide:
-                 the first current at step 1, the second at step 2… (core/sequence.ts). It gives
-                 its slide a step per ProcessStep, numbered as a v-step's (from step 1 of the
-                 slide, or of a v-step-from around it), and wins over current (which warns)
+       advance   every step shown, the current one a step further at each step of the slide
+                 (core/sequence.ts). It takes a step of the slide per ProcessStep, the next ones in
+                 the order the slide is written: after the steps of what comes before it (a
+                 v-step, another advancing list), or from the first step of a v-step-from on it or
+                 around it. It wins over current (which warns)
        current   where the process stands (core/sequence.ts): the place of the current step,
                  1-based (current="2", :current="step + 1"); false, none current and what shows
                  done. Without it, steps that carry v-step make it automatic: the last one shown is

@@ -11,10 +11,11 @@
                   label, its text from the start; horizontal: across the block, a column per
                   item, of equal width, the dots on one line, each label and text centred under
                   its dot (3 to 6 items, 7 short ones at most), left to right
-       advance    every item shown, the current one a step further at each step of the slide:
-                  the first current at step 1, the second at step 2… (core/sequence.ts). It gives
-                  its slide a step per TimelineItem, numbered as a v-step's (from step 1 of the
-                  slide, or of a v-step-from around it), and wins over current (which warns)
+       advance    every item shown, the current one a step further at each step of the slide
+                  (core/sequence.ts). It takes a step of the slide per TimelineItem, the next
+                  ones in the order the slide is written: after the steps of what comes before it
+                  (a v-step, another advancing list), or from the first step of a v-step-from on
+                  it or around it. It wins over current (which warns)
        current    where the timeline stands (core/sequence.ts): the place of the current item,
                   1-based (current="2", :current="step + 1"); false, none current and what shows
                   done. Without it, items that carry v-step make it automatic: the last one shown
