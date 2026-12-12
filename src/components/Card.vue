@@ -72,7 +72,6 @@ if (import.meta.env.DEV) watchEffect(() => {
                             its text colour at 6 %)
      --ar-card-tone-border  a toned card's edge, a CSS border (2px of its tone's colour)
      --ar-card-elevation    its shadow (--ar-elevation; none: flat)
-     --ar-card-rule-color   a rule's colour on it (--ar-rule-color, else its accent or its tone)
    Its padding is in em, so Slide.fit and the scales shrink it with the text (its edge, corners
    and shadow stay as the theme sets them). It is drawn the same on any slide (a section's too):
    its fills are translucent, a tint of what is under them, and its tones the theme's palette.
@@ -83,10 +82,10 @@ if (import.meta.env.DEV) watchEffect(() => {
    one set in its style or around it counts (styles/modifiers/elevation.css: .elevated over it).
    Every card has an edge (the outlined one's, or its tone's), unseen on a soft one with no tone:
    its room kept, so that the content of every card sits alike, side by side. Its colour,
-   --_ar-card-tone: its tone's, or with none its accent (--ar-card-accent-color), which its Icon and a
-   rule on it read. Positioned: a surface, the box a rule is drawn in (styles/modifiers/rule.css,
-   which reads what it sets here: the rule's colour, its edge, its corners, its padding) and a
-   pinned Badge is placed in (Badge.vue: --_ar-pin-inset, its content's start and end, its padding
+   --_ar-card-tone: its tone's, or with none its accent (--ar-card-accent-color), which its Icon reads
+   (and a rule on it). Positioned: a surface, the box a rule is drawn in
+   (styles/modifiers/rule.css, which reads its colour, its edge, its corners and its padding off
+   it) and a pinned Badge is placed in (Badge.vue: --_ar-pin-inset, its content's start and end, its padding
    across); --_ar-surface names it one (the layout lint reads it: core/lint.ts). Its padding is two
    lengths, at its top and bottom and at its sides. Its corners (--_ar-card-corner) are its
    own (--_ar-card-radius, the large step), or the corners left inside the surface it is in where
@@ -97,10 +96,6 @@ if (import.meta.env.DEV) watchEffect(() => {
   --_ar-card-fill: var(--ar-card-tint, var(--_ar-card-tone-tint));
   --_ar-card-edge: var(--ar-card-border);
   --_ar-card-tone: var(--_ar-card-accent-color);
-  --_ar-rule-color: var(--ar-card-rule-color, var(--ar-rule-color, var(--_ar-card-tone)));
-  --_ar-rule-radius: var(--_ar-card-corner);
-  --_ar-rule-edge: 2px;
-  --_ar-rule-from: var(--ar-card-pad-y); --_ar-rule-start: var(--ar-card-pad-x);
   --_ar-pin-inset: var(--ar-card-pad-x);
   --_ar-surface: card;
   position: relative;

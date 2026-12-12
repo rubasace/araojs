@@ -870,10 +870,14 @@ const OVERFLOW_TITLE = 'Too long from step 2'
 // side, one 22px shorter (its own margin); its third, a line 2px short of its box (a box as wide as
 // its text and an empty span padded 2px after it, which the lint does not count: tight, in any
 // font, and no overflow); its fourth, a rule on what is no surface (a kicker and a pro, whose
-// ::before is a mark of their own, which the lint does not take for the rule), and one on a Card,
-// which draws it, and a Badge pinned in no surface (drawn where it is written), one in a filtered
-// box in a Card (placed against that box) and one on a Card whose own overflow clips it (cut); its
-// fifth, all of that again, on a slide marked data-ar-wrap-ok: nothing said
+// ::before is a mark of their own, which the modifier lint does not take for the rule), and one
+// on a Card, which draws it, and a Badge pinned in no surface (drawn where it is written), one in
+// a filtered box in a Card (placed against that box) and one on a Card whose own overflow clips
+// it (cut); its fifth, all of that again, on a slide marked data-ar-wrap-ok: no layout finding
+// said, the misplaced rule still (a modifier's finding is no wrapping); its sixth, marked too, a
+// rule on a Snippet (what the layout lint does not go into) and on a CompareOption made
+// .elevated (its ::before its Compare's marker, which the rule leaves alone), and a rule's colour
+// with no rule
 const LINT_TITLE = 'A title long enough to go on and on, line after line, well past the two lines a slide title is allowed by default here, in any theme, whatever the size its headings are drawn at, and then some more words again'
 const LINTING = ['Linting.vue', `<template lang="pug">
 Deck
@@ -916,6 +920,16 @@ Deck
     div(style="width: max-content")
       p a tight line#[span(style="padding-right: 2px")]
     p.kicker.rule-top Part 2
+  Slide(data-ar-wrap-ok)
+    h2 Modifiers
+    Snippet.rule-start(code="let a = 1" lang="js" fit)
+    Card.rule-info
+      p A colour, no rule
+    Compare
+      CompareOption
+        h3 One
+      CompareOption.elevated.rule
+        h3 Two
 </template>
 `]
 // what the lint says of each of LINTING's first four slides (the dev warning's and the export's words)
@@ -923,7 +937,14 @@ const LINT_SAID = [
   /the title wraps onto \d+ lines \(2 allowed: a title; data-ar-title-lines changes it\); a span in the body wraps onto \d+ lines \(1 allowed: data-ar-nowrap\)/,
   /a div\.cols-3 in the body stretches its children to one height, but child 2 \(div\) ends 22px above the row's bottom: their boxes do not line up/,
   /a p in the body fills its line to within 2\.0px of its box: another font or engine may wrap it \(fragile\)/,
-  /a p\.kicker in the body has rule-top, a rule, which is drawn on a surface only \([^)]*\): here nothing is drawn \([^)]*\); a li\.rule in the body has rule, a rule, which is drawn on a surface only \([^)]*\): here nothing is drawn \([^)]*\); a span\.ar-badge in the body is pinned, but in no surface \([^)]*\): it is drawn where it is written \([^)]*\); a span\.ar-badge in the body is pinned, but to a div between it and its surface \(a div\.ar-card\), not to that surface's edge: [^;]*; a span\.ar-badge in the body is pinned on a div\.ar-card that clips what overflows it \([^)]*\), so the half of the badge outside its edge is cut \([^)]*\)/,
+  /a span\.ar-badge in the body is pinned, but in no surface \([^)]*\): it is drawn where it is written \([^)]*\); a span\.ar-badge in the body is pinned, but to a div between it and its surface \(a div\.ar-card\), not to that surface's edge: [^;]*; a span\.ar-badge in the body is pinned on a div\.ar-card that clips what overflows it \([^)]*\), so the half of the badge outside its edge is cut \([^)]*\)/,
+]
+// what the modifier lint says of its fourth, fifth and sixth slides (a finding says what to do)
+const NO_SURFACE = 'a rule, which is drawn on a surface only \\([^)]*\\): here nothing is drawn \\([^)]*\\)'
+const MOD_SAID = [
+  [4, 'Rules', new RegExp(`a p\\.kicker in the body has rule-top, ${NO_SURFACE}; a li\\.rule in the body has rule, ${NO_SURFACE}`)],
+  [5, LINT_TITLE, new RegExp(`a p\\.kicker in the body has rule-top, ${NO_SURFACE}`)],
+  [6, 'Modifiers', new RegExp(`a div\\.[\\w-]+ in the body has rule-start, ${NO_SURFACE}; a div\\.rule-info in the body has rule-info, the colour of a rule, but no rule: nothing is drawn \\(add rule or a side, rule-start, rule-end, rule-top, rule-bottom, or drop the colour\\); a div\\.elevated in the body has rule, ${NO_SURFACE}`)],
 ]
 const LINT_FIX = / Fix the slide \(shorter text, more room, a smaller size\), or, if it is meant, mark it data-ar-wrap-ok\./
 
@@ -4279,14 +4300,17 @@ Deck
   // The layout lint warns in development, once per slide and step, naming the deck, the slide and
   // its title, and what it found (LINT_SAID), then what to do; nothing for what is marked as meant
   // (data-ar-wrap-ok on an element, on a slide); the same finding said once (back at a slide
-  // already said: nothing)
+  // already said: nothing). The modifier lint the same, on its own channel (MOD_SAID), marked as
+  // meant or not, with no line on what to do (each finding says it)
   async function layoutWarnings(base, variant) {
     const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
     const complaints = []
     const warned = []
+    const modded = []
     page.on('console', (m) => {
       if (!['warning', 'error'].includes(m.type())) return
       if (m.type() === 'warning' && m.text().startsWith('[arao] layout: ')) warned.push(m.text())
+      else if (m.type() === 'warning' && m.text().startsWith('[arao] modifier: ')) modded.push(m.text())
       else complaints.push(`console ${m.type()}: ${m.text()}`)
     })
     page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
@@ -4294,14 +4318,16 @@ Deck
       await page.goto(new URL('linting#/1/1', base).href)
       await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
       await pause(1500)
-      for (const hash of ['#/2/1', '#/3/1', '#/4/1', '#/5/1', '#/1/1']) {
+      for (const hash of ['#/2/1', '#/3/1', '#/4/1', '#/5/1', '#/6/1', '#/1/1']) {
         await page.evaluate((h) => { location.hash = h }, hash)
         await pause(1500)
       }
       const want = [`slide 1 "${LINT_TITLE}"`, 'slide 2 "Cards"', 'slide 3 "Tight"', 'slide 4 "Rules"']
         .map((where, i) => new RegExp(`^\\[arao\\] layout: deck "Linting", ${where}: ${LINT_SAID[i].source}\\.${LINT_FIX.source}$`))
-      if (warned.length !== 4 || want.some((re, i) => !re.test(warned[i]))) complaints.push(`not one layout warning for each of slides 1-4 (${want.join(', ')}), and none for slide 5 or again, but ${warned.length}: ${warned.join(' | ') || 'none'}`)
-      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one layout warning per slide (a title and a nowrap, a row, a tight line, a rule on no surface and pins off the edge of their surface), none for what is marked as meant, none again'}`)
+      if (warned.length !== 4 || want.some((re, i) => !re.test(warned[i]))) complaints.push(`not one layout warning for each of slides 1-4 (${want.join(', ')}), and none for slides 5 and 6 or again, but ${warned.length}: ${warned.join(' | ') || 'none'}`)
+      const wantMods = MOD_SAID.map(([n, title, re]) => new RegExp(`^\\[arao\\] modifier: deck "Linting", slide ${n} "${title}": ${re.source}\\.$`))
+      if (modded.length !== 3 || wantMods.some((re, i) => !re.test(modded[i]))) complaints.push(`not one modifier warning for each of slides 4-6 (${wantMods.join(', ')}), and none again, but ${modded.length}: ${modded.join(' | ') || 'none'}`)
+      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one layout warning per slide (a title and a nowrap, a row, a tight line, pins off the edge of their surface), none for what is marked as meant, none again; one modifier warning per slide (a rule on no surface, a Snippet and a CompareOption included, a rule\'s colour with no rule), marked as meant or not'}`)
     } finally {
       await page.context().close()
     }
@@ -4642,19 +4668,21 @@ Deck
       code: 1, pdfs: { 'overflowing.pdf': 6 },
       errs: [/^3 slides do not fit \(--strict: exit 1\):$/m, new RegExp(`^  Overflowing, slide 1 "${OVERFLOW_TITLE}", steps 2-3 of 3: `, 'm')] },
     // the layout lint: its slides listed at the end, each with what was found (LINT_SAID), what to
-    // do once; the slide marked data-ar-wrap-ok not listed; a warning: exit 0, with --strict too
-    // (that one is about overflow); --strict-layout makes it 1
+    // do once; the slides marked data-ar-wrap-ok not listed. Then the modifier lint's (MOD_SAID),
+    // marked or not, with no line on what to do. Warnings: exit 0, with --strict too (that one is
+    // about overflow); --strict-layout makes either 1 (a misplaced modifier fails the build)
     { name: 'layout', args: ['--strict'],
       files: { [LINTING[0]]: LINTING[1] },
-      code: 0, pdfs: { 'linting.pdf': 5 },
+      code: 0, pdfs: { 'linting.pdf': 6 },
       errs: [/^4 slides have layout warnings \(a warning: --strict-layout makes it an error\):$/m,
         ...LINT_SAID.map((re, i) => new RegExp(`^  Linting, slide ${i + 1} .*: ${re.source}$`, 'm')),
-        new RegExp(`^ ${LINT_FIX.source}$`, 'm')],
-      notErrs: [/slide 5/, /do not fit/] },
+        new RegExp(`^ ${LINT_FIX.source}\n\n3 slides have modifier warnings \\(a warning: --strict-layout makes it an error\\):$`, 'm'),
+        ...MOD_SAID.map(([n, , re]) => new RegExp(`^  Linting, slide ${n} .*: ${re.source}$`, 'm'))],
+      notErrs: [/do not fit/, /modifier warnings[^]*Fix the slide/] },
     { name: 'strict-layout', args: ['--strict-layout'],
       files: { [LINTING[0]]: LINTING[1] },
-      code: 1, pdfs: { 'linting.pdf': 5 },
-      errs: [/^4 slides have layout warnings \(--strict-layout: exit 1\):$/m] },
+      code: 1, pdfs: { 'linting.pdf': 6 },
+      errs: [/^4 slides have layout warnings \(--strict-layout: exit 1\):$/m, /^3 slides have modifier warnings \(--strict-layout: exit 1\):$/m] },
   ]
   try {
     for (const c of cases) {

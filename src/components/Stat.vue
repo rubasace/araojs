@@ -34,7 +34,7 @@
      theme, a slide, a block around it or the Stat's own style (style="--ar-stat-delta-place:
      top-end").
      It is no surface: no box, so no shadow and no rule (a rule class on it draws nothing, and the
-     layout lint says so: styles/modifiers/rule.css); a key figure on a surface is a StatCard
+     lint says so, a modifier warning: styles/modifiers/rule.css); a key figure on a surface is a StatCard
      (StatCard.rule-start). In development it warns about a trend or a good it does not
      know, about a delta whose sign does not say its trend: none (the mark alone would show it, in
      no text) or another one (+ or − with trend="flat" too), and about .elevated on it (it has no

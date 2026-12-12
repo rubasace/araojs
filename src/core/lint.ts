@@ -1,12 +1,15 @@
 // The layout lint: what still fits on a slide but wraps, nearly wraps or misaligns without being
-// meant to, measured on its section as it is laid out now, in canvas px. Next to the overflow
-// check (core/overflow.ts) and in the same channels: the slide's own watch in development
-// (composables/useOverflow.ts, "[arao] layout: …"), the export (exporter.ts, Ready's layout, which
-// the CLI lists), the skill's check-deck script. Warnings, never failures, unless asked for
-// (arao export --strict-layout). DOM only, no Vue.
+// meant to, measured on its section as it is laid out now, in canvas px; and the modifier lint: a
+// modifier's class where it draws nothing. Next to the overflow check (core/overflow.ts) and in
+// the same channels, each its own: the slide's own watch in development
+// (composables/useOverflow.ts, "[arao] layout: …" and "[arao] modifier: …"), the export
+// (exporter.ts, Ready's layout and modifiers, which the CLI lists), the skill's check-deck
+// script. Warnings, never failures, unless asked for (arao export --strict-layout, both). DOM
+// only, no Vue.
 //
-//   lintSlide(section)    [] when nothing is found; else each finding { kind, box, text }
-//   describeLint(found)   the findings in words (the warnings say it)
+//   lintSlide(section)      [] when nothing is found; else each finding { kind, box, text }
+//   lintModifiers(section)  the same, for the modifiers (kind modifier)
+//   describeLint(found)     the findings in words (the warnings say it)
 //
 // What is checked, on what shows (as for overflow: not hidden, not a step still to come, not
 // visibility hidden; the background layer and the footer are no zone), in the slide's zones:
@@ -34,13 +37,6 @@
 //     of its own, a max-height, a transform). Children that paint nothing show no box, and are not
 //     compared; nor are those with a ratio of their own (a picture, aspect-ratio), which normal
 //     does not stretch;
-//   - modifier: a rule (rule, rule-start, rule-end, rule-top, rule-bottom: styles/modifiers/
-//     rule.css) on what is no surface (a card, a StatCard, a Callout, a table, a block .elevated
-//     makes one; not a list item, a cell, a kicker or a badge, whose ::before is a mark of its
-//     own): the stylesheet draws it on a surface only, so there it draws nothing. Asked of the
-//     stylesheet, the one place that says what a surface is: its rule's ::before (a table's, its
-//     row groups') carries --_ar-rule-drawn, which no other ::before does; a ::before of the
-//     element's own (a kicker's line, a pro's check) is no rule;
 //   - pin: a pinned Badge (ar-badge-pin: components/Badge.vue) that is not on the edge of its
 //     surface, the nearest element around it that names itself one (--_ar-surface, set on itself
 //     by a Card, a Callout, a table, a block .elevated makes one: never inherited): with no
@@ -57,7 +53,19 @@
 //     caption-side), it is on the caption's edge, not on its rows': a table's box holds its
 //     caption.
 // Not checked: what an element marked data-ar-wrap-ok holds, or is (the element, or any element
-// around it: on a slide, the whole slide; on the deck, every slide). The lint is read by eye: a
+// around it: on a slide, the whole slide; on the deck, every slide).
+// The modifier lint (lintModifiers), on what shows in the slide's zones, data-ar-wrap-ok or not
+// (it says what a class does not draw, not how text wraps), and in what the layout lint does not
+// go into (a Snippet, a picture: the element itself, not what it holds):
+//   - a rule (rule, rule-start, rule-end, rule-top, rule-bottom: styles/modifiers/rule.css) on
+//     what is no surface (a card, a StatCard, a Callout, a table, a block .elevated makes one;
+//     not a list item, a cell, a kicker, a badge, a Snippet or a CompareOption, whose ::before is
+//     a mark of their own): the stylesheet draws it on a surface only, so there it draws nothing.
+//     Asked of the stylesheet, the one place that says what a surface is: its rule's ::before (a
+//     table's, its row groups') carries --_ar-rule-drawn, which no other ::before does; a ::before
+//     of the element's own (a kicker's line, a pro's check, a Compare's marker) is no rule;
+//   - a tone class of a modifier (rule-info…, highlight-info…: rule.css, highlight.css) with no
+//     class of that modifier: it names a colour, and draws nothing. The lint is read by eye: a
 // finding is a slide to look at, then fix or mark as meant.
 // How lines are counted: the boxes of the element's text (each line's piece of each text node)
 // and of what it holds that is drawn whole (an icon, a picture, an inline-block), grouped into
@@ -295,12 +303,28 @@ const RULES = ['rule', 'rule-start', 'rule-end', 'rule-top', 'rule-bottom']
 const PIECES = ':scope > :is(thead, tbody, tfoot, tr)'
 const ruled = (el: Element) => getComputedStyle(el, '::before').getPropertyValue('--_ar-rule-drawn').trim() !== ''
 
-// a rule class on what draws no rule (not a surface): it is drawn nowhere
-function checkRule(el: Element, w: Walk) {
-  const named = RULES.filter((r) => el.classList.contains(r))
-  if (!named.length) return
-  if (el.localName === 'table' ? [...el.querySelectorAll(PIECES)].some(ruled) : ruled(el)) return
-  w.found.push({ kind: 'modifier', box: what(el, w), text: `has ${named.join(', ')}, a rule, which is drawn on a surface only (a card, a StatCard, a Callout, a table, a block .elevated makes one; not a list item, a cell, a kicker or a badge): here nothing is drawn (put it on the surface around it; a Stat's on its StatCard)` })
+// the tone classes of the modifiers that have them (rule.css, highlight.css): a colour, which
+// goes with a class of its modifier
+const TONES = ['accent', 'neutral', 'info', 'success', 'warning', 'danger', 'important']
+const TONED: { name: string; classes: string[]; tones: string[] }[] = [
+  { name: 'rule', classes: RULES, tones: TONES.map((t) => `rule-${t}`) },
+  { name: 'highlight', classes: ['highlight'], tones: TONES.map((t) => `highlight-${t}`) },
+]
+const MODIFIED = [...RULES, ...TONED.flatMap((m) => m.tones)].map((c) => `.${c}`).join(', ')
+
+// a rule class on what draws no rule (not a surface): it is drawn nowhere; a tone class with no
+// class of its modifier: a colour of nothing
+function checkModifiers(el: Element, w: Walk) {
+  const rules = RULES.filter((r) => el.classList.contains(r))
+  if (rules.length && !(el.localName === 'table' ? [...el.querySelectorAll(PIECES)].some(ruled) : ruled(el))) {
+    w.found.push({ kind: 'modifier', box: what(el, w), text: `has ${rules.join(', ')}, a rule, which is drawn on a surface only (a card, a StatCard, a Callout, a table, a block .elevated makes one; not a list item, a cell, a kicker, a badge, a Snippet or a CompareOption): here nothing is drawn (put it on the surface around it, a Stat's on its StatCard, or drop it)` })
+  }
+  for (const m of TONED) {
+    const tones = m.tones.filter((t) => el.classList.contains(t))
+    if (tones.length && !m.classes.some((c) => el.classList.contains(c))) {
+      w.found.push({ kind: 'modifier', box: what(el, w), text: `has ${tones.join(', ')}, the colour of a ${m.name}, but no ${m.name}: nothing is drawn (add ${m.classes.length > 1 ? `${m.name} or a side, ${m.classes.slice(1).join(', ')}` : m.name}, or drop the colour)` })
+    }
+  }
 }
 
 // the surface around an element: the nearest element that names itself one (--_ar-surface, on
@@ -364,7 +388,6 @@ function walk(el: Element, w: Walk) {
     checkLines(child, w)
     checkTight(child, cs, w)
     checkRow(child, cs, w)
-    checkRule(child, w)
     checkPin(child, cs, w)
     walk(child, w)
   }
@@ -391,6 +414,28 @@ export function lintSlide(slide: HTMLElement): Lint[] {
   return found
 }
 
+// whether an element is drawn, as far as a modifier goes: not hidden, nor inside what is (display
+// none, visibility hidden, transparent: a step still to come)
+const visible = (el: Element) => !el.closest('[hidden]') && (typeof el.checkVisibility === 'function'
+  ? el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+  : el.getClientRects().length > 0 && shown(getComputedStyle(el)))
+
+/**
+ * What the modifier lint finds on the slide (its section), as laid out now: [] when nothing. Every
+ * element in its zones with a modifier's class that shows is asked, data-ar-wrap-ok or not, in a
+ * Snippet or a picture too (the element that has the class).
+ */
+export function lintModifiers(slide: HTMLElement): Lint[] {
+  if (!slide.offsetWidth) return []
+  const found: Lint[] = []
+  for (const zone of slide.querySelectorAll(ZONES)) {
+    if (!shown(getComputedStyle(zone))) continue
+    const w: Walk = { k: 1, zone, zoneName: zoneName(zone), found, titleLines: TITLE_LINES }
+    for (const el of zone.querySelectorAll(MODIFIED)) if (visible(el)) checkModifiers(el, w)
+  }
+  return found
+}
+
 /**
  * The findings in words, one part per finding (split by ;): "the title wraps onto 3 lines (2
  * allowed: a title; data-ar-title-lines changes it); a p in the body fills its line to within
@@ -398,5 +443,5 @@ export function lintSlide(slide: HTMLElement): Lint[] {
  */
 export const describeLint = (found: readonly Lint[]) => found.map((f) => `${f.box} ${f.text}`).join('; ')
 
-/** What to do about it, said once after the findings. */
+/** What to do about the layout lint's findings, said once after them (a modifier's says its own). */
 export const LINT_FIX = 'Fix the slide (shorter text, more room, a smaller size), or, if it is meant, mark it data-ar-wrap-ok'

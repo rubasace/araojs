@@ -54,8 +54,8 @@ start from one, copy it into `src/themes/` under another name.
    fill, at 12 %; `--ar-callout-tint`), process and timeline (`--ar-process-color`,
    `--ar-process-number-color`, `--ar-process-chevron-shade`, `--ar-process-chevron-gap` (a length),
    `--ar-timeline-color`, each state's `--ar-process-done-color`, `--ar-timeline-upcoming-opacity`…),
-   rules (`--ar-rule-look`, `--ar-rule-side`, `--ar-rule-color`; one surface's:
-   `--ar-card-rule-color`, `--ar-callout-rule-color`, `--ar-table-rule-color`), kicker
+   rules (`--ar-rule-look`, `--ar-rule-side`, `--ar-rule-color`, one colour for every
+   surface), kicker
    (`--ar-kicker-color`, `-case`, `-tracking`, `-weight`, `--ar-kicker-look`: `line`, `pill`,
    `plain`), `Compare`'s marker (`--ar-compare-marker-bg-color`, `-fg-color`), `Quote` and
    `Statement` (`--ar-quote-mark-color`, `--ar-statement-value-color`).

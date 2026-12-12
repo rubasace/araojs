@@ -264,14 +264,18 @@ raised by `.elevated`:
 table, a block `.elevated` makes one), inside its box: it takes no room, and its rounded corners
 stay round ([Theme tokens](theme-tokens.md#elevation-and-rules)). On a table it runs along its
 rows, its caption outside it. On anything that is no surface (a `Stat`, a paragraph, a plain
-`div`; a kicker, a list item, a table's cell or a badge, which draw marks of their own, even
-`.elevated`) it draws nothing, and the layout lint says so: a `Stat`'s rule goes on its `StatCard`. It
+`div`; a kicker, a list item, a table's cell, a badge, a `Snippet` or a `CompareOption`, which
+draw marks of their own, even `.elevated`) it draws nothing, and the lint says so (a modifier
+warning): a `Stat`'s rule goes on its `StatCard`. On a card, a `StatCard`, a `Callout` and a
+table, the side it is on is padded at least 3.2 times its width (its own padding where that is
+more), so a thick rule never covers the text. It
 is drawn: the words say what it is.
 
 | Class | Effect |
 |---|---|
 | `.rule` | a rule on the side `--ar-rule-side` names (`start`, `end`, `top`, `bottom`; the start by default), set by a theme, a slide or the element's `style`; a side class with it wins |
-| `.rule-start`, `.rule-end`, `.rule-top`, `.rule-bottom` | a rule along that side (start is the left, end the right; `--ar-rule-width`, `--ar-rule-look`: `band`, the default, `capsule` or `short`), in its surface's own token where it is set (`--ar-card-rule-color`, `--ar-callout-rule-color`, `--ar-table-rule-color`), else `--ar-rule-color` (a theme, a slide, a block around it, the element's `style`), else a `Card`'s tone (with none, `--ar-card-accent-color`), a `Callout`'s type colour or, on a table or an `.elevated` block, the accent |
+| `.rule-start`, `.rule-end`, `.rule-top`, `.rule-bottom` | a rule along that side (start is the left, end the right; `--ar-rule-width`, `--ar-rule-look`: `band`, the default, `capsule` or `short`), in `--ar-rule-color` (a theme, a slide, a block around it, the element's `style`), else a `Card`'s tone (with none, `--ar-card-accent-color`), a `Callout`'s type colour or, on a table or an `.elevated` block, the accent |
+| `.rule-accent`, `.rule-neutral`, `.rule-info`, `.rule-success`, `.rule-warning`, `.rule-danger`, `.rule-important` | with `.rule` or a side class: the rule in that tone (`--ar-<tone>-color`; `important`, a `Callout`'s important colour, `--ar-callout-important-color`), over `--ar-rule-color`; on that element alone (a surface inside it keeps its own). Alone, it names a colour and draws nothing (the lint says so) |
 
 **Spacing**, **size** and **colour**:
 
@@ -708,7 +712,7 @@ h2 Release notes #[Badge(tone="accent" look="solid") New]
     | No deploys after noon.
 ```
 
-- It is no surface: a rule on it draws nothing (the layout lint says so); `.elevated` on it gives
+- It is no surface: a rule on it draws nothing (the lint says so, a modifier warning); `.elevated` on it gives
   it a shadow and no more. In a `.kicker` it is drawn at the kicker's size.
 - It exists as the component: written `Badge`, never as a class by hand. Its look is its tokens.
 - Its tokens: [Cards and badges](theme-tokens.md#cards-and-badges).
@@ -1204,7 +1208,7 @@ beside its content (`--ar-callout-icon-align: start` puts it on its first line),
 slide as a card is, a surface, a shadow under it ([Elevation](#utility-classes):
 `--ar-callout-elevation`, else `--ar-elevation`; `none` on it or around it lays it flat). No
 rule by default: `rule-start` (or `rule`, or another side) draws one in its colour
-(`--ar-callout-rule-color`, else `--ar-rule-color`, where set) inside its rounded corners
+(a tone class, `.rule-danger`…, else `--ar-rule-color`, where set) inside its rounded corners
 ([Rules](#utility-classes)).
 
 ```pug

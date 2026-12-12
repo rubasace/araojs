@@ -186,7 +186,9 @@ Do:
   layout warnings" at the end of the export): what fits but wraps or misaligns without being
   meant to. A title on 3+ lines; an element marked `data-ar-nowrap` (or `data-ar-lines="N"`) on
   more lines (a `Badge`, a `.kicker` and a `Stat`'s figure are marked already); a line that fits by a few px ("fragile": another font or browser wraps it); cards
-  stretched side by side that do not line up. They do not fail anything: **read each one and
+  stretched side by side that do not line up. The modifier warnings (`[arao] modifier: …`,
+  "slides have modifier warnings") say a class that draws nothing where it is: a rule on what is
+  no surface, a rule's colour with no rule. They do not fail anything: **read each one and
   either fix the slide** (shorter text, more room, a smaller size, the same margin on every card)
   **or mark the wrap as meant** with `data-ar-wrap-ok` on the element (or the slide). Mark your
   own must-not-wrap pieces `data-ar-nowrap`. Before calling a deck done, run `check-deck.mjs`:

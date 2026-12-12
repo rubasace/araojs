@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted, onUpdated, shallowRef, watch, type Ref } from 'vue'
 import { useEventListener } from '@vueuse/core'
-import { LINT_FIX, describeLint, lintSlide } from '../core/lint'
+import { LINT_FIX, describeLint, lintModifiers, lintSlide } from '../core/lint'
 import { describeOverflow, fitSlide, measureSlide, overflowFixes, sayFixes } from '../core/overflow'
 import { titleIn, type Role } from '../state/stage'
 
@@ -66,9 +66,11 @@ async function still(slide: HTMLElement) {
 export function useOverflow({ el, active, step, steps, index, role, theme, deck }: OverflowOptions) {
   // the warnings: in development, in the audience's window (the export reports its own)
   const warns = !!import.meta.env.DEV && role === 'audience'
-  // what each step last warned of: the same overflow, the same layout finding, is said once
+  // what each step last warned of: the same overflow, the same layout finding, the same misplaced
+  // modifier, is said once
   const warned = new Map<number, string>()
   const linted = new Map<number, string>()
+  const modded = new Map<number, string>()
   let timer: ReturnType<typeof setTimeout> | undefined
   let raf = 0
   let burst = 0 // fits on sizes alone in the current second, from burstAt
@@ -122,6 +124,9 @@ export function useOverflow({ el, active, step, steps, index, role, theme, deck 
     say(warned, 'overflow', found.length ? `${describeOverflow(found)}. ${sayFixes(overflowFixes(found, done))}` : null)
     const lint = lintSlide(slide)
     say(linted, 'layout', lint.length ? `${describeLint(lint)}. ${LINT_FIX}.` : null)
+    // a modifier where it draws nothing: each finding says what to do
+    const mods = lintModifiers(slide)
+    say(modded, 'modifier', mods.length ? `${describeLint(mods)}.` : null)
   }
 
   // the observers, while the slide is on screen and has something to watch for

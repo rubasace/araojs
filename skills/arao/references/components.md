@@ -68,11 +68,14 @@ Where each is described in full (read those, not the library's source):
 - **Rules**: `.rule` (a bar on the side `--ar-rule-side` names, the start by default) or
   `.rule-start`, `.rule-end`, `.rule-top`, `.rule-bottom` (start is the left, end the right), on a
   surface only: a card, a `StatCard`, a `Callout`, a table (along its rows), an `.elevated` block.
-  On a `Stat` or a plain block it draws nothing, and the layout lint warns: a `Stat`'s goes on
-  its `StatCard`. Drawn inside the box: it takes no room, the rounded corners stay. A `Callout`
-  has none unless you add it. Its colour: the card's tone (its accent with none), the `Callout`'s type, the accent;
-  `--ar-rule-color` on the element or around it changes it, a surface's own
-  (`--ar-card-rule-color`, `--ar-callout-rule-color`, `--ar-table-rule-color`) wins over that.
+  On a `Stat`, a `Snippet`, a `CompareOption` or a plain block it draws nothing, and the lint
+  warns (a modifier warning): a `Stat`'s goes on its `StatCard`. Drawn inside the box, the
+  rounded corners kept; the side it is on is padded enough that a thick rule never covers the
+  text. A `Callout` has none unless you add it. Its colour: the card's tone (its accent with
+  none), the `Callout`'s type, the accent; `--ar-rule-color` on the element or around it
+  changes it, and a tone class with the rule wins over that: `.rule-accent`, `-neutral`,
+  `-info`, `-success`, `-warning`, `-danger`, `-important` (`Card.rule-top.rule-success`;
+  alone, a tone class draws nothing).
 - **Corners** come from the theme's `--ar-radius` and its steps (`-sm`, `-md`, `-lg`, `-pill`);
   what is rounded inside a card (a table, a `Callout`, a card) takes the corners left inside it.
 - **Colour never says it alone.** A status is in the words: a badge's words, a delta's sign, a

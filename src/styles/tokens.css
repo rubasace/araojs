@@ -283,15 +283,16 @@
                                         style) or any block around it: none lays flat the surfaces
                                         there; a Snippet's window and a pinned badge keep their own
                                         shadows (--ar-code-shadow, --ar-badge-pin-shadow) */
-  --ar-rule-width: .22em;            /* a rule's thickness (em: of the text of what it is on) */
+  --ar-rule-width: .22em;            /* a rule's thickness (em: of the text of what it is on); the
+                                        side it is on is padded 3.2 times as much at least */
   --ar-rule-look: band;              /* how a rule is drawn: band, the whole side, its ends cut by
                                         the rounded corners; capsule, a rounded bar inset from the
                                         corners; short, a short rounded bar at the side's start */
   --ar-rule-side: start;             /* the side of a .rule that names none: start | end | top |
                                         bottom (a rule-start, rule-top… class names its own; start
                                         is the left, end the right) */
-  /* --ar-rule-color, and each surface's own, --ar-card-rule-color, --ar-callout-rule-color,
-     --ar-table-rule-color: not declared, read where the rule is drawn (modifiers/rule.css) */
+  /* --ar-rule-color: not declared, read where the rule is drawn (modifiers/rule.css): unset, the
+     accent, a Callout's type's colour, a toned card's tone */
 
   /* ---- addons ---- */
   --ar-progress-height: 8px;         /* ProgressBar */
@@ -541,14 +542,13 @@
      Stat's good and bad, a table's yes and no, are the same pair) */
   --_ar-pros-color: var(--ar-pros-color, var(--ar-success-color));
   --_ar-cons-color: var(--ar-cons-color, var(--ar-danger-color));
-  /* rules (modifiers/rule.css): a rule's colour, wherever it is set (the theme, the project's
-     :root, a slide, a block around it, the element itself): its surface's own token first
-     (--ar-card-rule-color, --ar-callout-rule-color, --ar-table-rule-color), then
-     --ar-rule-color, then its surface's default: a card's accent, a Callout's type's colour, the
-     accent on a table or an .elevated block. Each surface declares its own on itself (Card.vue;
-     Callout.vue; a table's row groups: modifiers/rule.css), over this one, which
-     is an .elevated block's */
-  --_ar-rule-color: var(--ar-rule-color, var(--ar-accent-color));
+  /* rules (modifiers/rule.css): a rule's colour: a tone class on the element (rule-info…:
+     --_ar-rule-tone, never inherited), then --ar-rule-color, wherever it is set (the theme, the
+     project's :root, a slide, a block around it, the element itself), then its surface's default:
+     a card's accent or its tone, a Callout's type's colour, the accent on a table or an .elevated
+     block. modifiers/rule.css declares each surface's on it (a card, a Callout, a table's row
+     groups), over this one, which is an .elevated block's */
+  --_ar-rule-color: var(--_ar-rule-tone, var(--ar-rule-color, var(--ar-accent-color)));
   /* elevation (modifiers/elevation.css): each surface's shadow, its own token, else the system's
      --ar-elevation, wherever either is set (none: flat), read by its box-shadow (Card.vue;
      Tables: utilities.css; Callout.vue) */

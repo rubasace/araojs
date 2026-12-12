@@ -9,14 +9,16 @@
 // "[arao] overflow: …", one per slide and step: what overflows, by how many px, and how to fix
 // it; the script waits on every step, so each is measured), the layout lint's findings (Arao's
 // "[arao] layout: …" warnings, as many: what fits but wraps, nearly wraps or misaligns without
-// being meant to), Slide API that is gone (a removed
+// being meant to), the modifier lint's ("[arao] modifier: …": a modifier's class where it draws
+// nothing, a rule on what is no surface), Slide API that is gone (a removed
 // prop is no error in Vue: it lands on the slide as a plain HTML attribute and does nothing; the
 // agenda layout, gone too, when neither araojs nor the project has one), components that are
 // gone (Cols, Rows, Grid: Vue renders an element of that name that lays nothing out), each with its
 // replacement, and saves a screenshot of every step in outDir (default ./deck-check), named
 // s<slide>-<step>.png. Exit code 1 if any warning, error, overflow, removed Slide API or
-// component, quirks mode (no <!doctype html>) or no slide rendered. The layout lint's findings
-// are read, not counted: they leave the exit code alone, unless --strict-layout.
+// component, quirks mode (no <!doctype html>) or no slide rendered. The layout lint's and the
+// modifier lint's findings are read, not counted: they leave the exit code alone, unless
+// --strict-layout.
 // Themes and engines: the deck is walked once per theme it offers (--themes all, the default:
 // the themes its "t" key cycles through; --themes a,b: those, each one of them), in Chromium, and
 // with --webkit in WebKit too (Playwright's: npx playwright-core install webkit, or a WebKit
@@ -127,6 +129,8 @@ async function open(engine, theme, rec) {
     if (m.type() === 'warning' && text.startsWith('[arao] overflow: ')) rec.overflow.add(text.slice('[arao] overflow: '.length))
     // the layout warning's last sentence, what to do, is the same in each: said once, in the report
     else if (m.type() === 'warning' && text.startsWith('[arao] layout: ')) rec.layout.add(text.slice('[arao] layout: '.length).replace(/ Fix the slide \(.*$/, ''))
+    // a modifier's finding says what to do itself
+    else if (m.type() === 'warning' && text.startsWith('[arao] modifier: ')) rec.modifier.add(text.slice('[arao] modifier: '.length))
     else if (m.type() === 'warning' || m.type() === 'error') rec.problems.push(`${m.type()}: ${text.split('\n')[0]}`)
   })
   page.on('pageerror', (e) => rec.problems.push(`pageerror: ${e.message}`))
@@ -177,7 +181,7 @@ async function walk(page, dir) {
 }
 
 // ---- a first look: Chromium, the deck as its URL has it --------------------------------------
-const record = () => ({ problems: [], overflow: new Set(), layout: new Set() })
+const record = () => ({ problems: [], overflow: new Set(), layout: new Set(), modifier: new Set() })
 const fail = async (message, rec) => {
   console.log(message)
   if (rec?.problems.length) console.log(`console problems (${rec.problems.length}):\n  ${rec.problems.join('\n  ')}`)
@@ -344,6 +348,7 @@ for (const r of runs) {
   console.log(`steps per slide: ${Object.entries(r.steps).map(([k, v]) => `${k}:${v}`).join(' ')}`)
   list('content that does not fit (each says how to fix it; npm run export lists the same)', [...r.rec.overflow])
   list(`layout warnings (each a slide to look at: fix it, shorter text, more room, a smaller size, or mark what is meant data-ar-wrap-ok; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.layout])
+  list(`modifier warnings (each a class that draws nothing where it is, and what to do; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.modifier])
   if (r.rec.problems.length) console.log(`console problems (${r.rec.problems.length}):\n  ${r.rec.problems.join('\n  ')}`)
   else console.log('console: clean')
 }
@@ -355,7 +360,7 @@ if (opts.values.webkit) {
   for (const theme of themes) {
     const [c, w] = ['chromium', 'webkit'].map((e) => runs.find((r) => r.theme === theme && r.engine === e))
     if (c.error || w.error) continue
-    const found = (r) => new Map([...[...r.rec.overflow].map((t) => `overflow: ${t}`), ...[...r.rec.layout].map((t) => `layout: ${t}`)].map((t) => [gist(t), t]))
+    const found = (r) => new Map([...[...r.rec.overflow].map((t) => `overflow: ${t}`), ...[...r.rec.layout].map((t) => `layout: ${t}`), ...[...r.rec.modifier].map((t) => `modifier: ${t}`)].map((t) => [gist(t), t]))
     const [fc, fw] = [found(c), found(w)]
     for (const [g, t] of fc) if (!fw.has(g)) diffs.push(`${theme ?? 'deck'}, Chromium only: ${t}`)
     for (const [g, t] of fw) if (!fc.has(g)) diffs.push(`${theme ?? 'deck'}, WebKit only: ${t}`)
@@ -375,5 +380,5 @@ else if (strayZones.length) console.log(`warning: templates that are no zone of 
 if (subtitleHeadings.length) console.log(`warning: an h3 right after the title is its subtitle, and these slides have more h3 in the body: did you mean a body heading? Put something before it (a p), or use template(#title) for the header (${subtitleHeadings.length} slides):\n  ${subtitleHeadings.join('\n  ')}`)
 if (several) console.log(`themes: ${themes.join(', ')}${offered.length > themes.length ? ` (the deck offers ${offered.join(', ')}; --themes all for every one)` : ''}; engines: ${opts.values.webkit ? 'Chromium, WebKit' : 'Chromium (--webkit for WebKit too)'}`)
 console.log(`screenshots: ${outDir}/${several ? '<theme>-<engine>/' : ''}`)
-const bad = runs.some((r) => r.error || r.rec.problems.length || r.rec.overflow.size || (opts.values['strict-layout'] && r.rec.layout.size))
+const bad = runs.some((r) => r.error || r.rec.problems.length || r.rec.overflow.size || (opts.values['strict-layout'] && (r.rec.layout.size || r.rec.modifier.size)))
 process.exit(bad || removed.length || gone.length ? 1 : 0)

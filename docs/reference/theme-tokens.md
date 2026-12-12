@@ -278,8 +278,8 @@ edge and rounds nothing), and it is drawn the same on any slide, a `section` inc
 fill, translucent, a tint of what is under it). Its shadow is its surface's own
 token, else `--ar-elevation`; a table inside another surface (a card, a `Callout`, an
 `.elevated` block, another table) lies flat unless `.elevated` is on it. A rule is drawn inside the element's
-box, its rounded corners kept; its colour is its surface's own token, else `--ar-rule-color`,
-wherever either is set (the theme, the project's `:root`, a slide, a block around it, the
+box, its rounded corners kept; its colour is a tone class on it (`.rule-success`…), else `--ar-rule-color`,
+wherever it is set (the theme, the project's `:root`, a slide, a block around it, the
 element's `style`), else a card's tone (its accent with none), a `Callout`'s type colour, the accent on a table or an
 `.elevated` block.
 
@@ -289,13 +289,10 @@ element's `style`), else a card's tone (its accent with none), a `Callout`'s typ
 | `--ar-card-elevation` | unset: `--ar-elevation` | a card's shadow (a `StatCard`'s too), a CSS `box-shadow` (`none`: flat); where set, it wins over `--ar-elevation`, wherever that one is set: a theme that sets it keeps its cards raised in a block set `--ar-elevation: none` (set this one there) |
 | `--ar-callout-elevation` | unset: `--ar-elevation` | a `Callout`'s shadow, the same way |
 | `--ar-table-elevation` | unset: `--ar-elevation` | a table's shadow, the same way; inside another surface a table lies flat whatever it says |
-| `--ar-rule-width` | `.22em` | a rule's thickness, of the element's text |
+| `--ar-rule-width` | `.22em` | a rule's thickness, of the element's text; on a card, a `StatCard`, a `Callout` and a table, the side it is on is padded at least 3.2 times as much (its own padding where that is more), so a thick rule never covers the text |
 | `--ar-rule-look` | `band` | how a rule is drawn: `band`, the whole side, its ends cut by the rounded corners; `capsule`, a rounded bar inset from the corners; `short`, a short rounded bar at the side's start |
 | `--ar-rule-side` | `start` | the side of a `.rule` that names none: `start` (the left), `end` (the right), `top` or `bottom` (a `rule-*` class on it wins); read on the element, so a theme, a slide or the element's `style` sets it |
-| `--ar-rule-color` | unset: the surface's own colour | a rule's colour, set anywhere (a theme, the project's `:root`, a slide, a block around it, the element's `style`): over a card's tone (its accent with none), a `Callout`'s type colour and the accent on a table or an `.elevated` block. A surface's own token, where set, wins |
-| `--ar-card-rule-color` | unset | a rule's colour on a card or a `StatCard`, over `--ar-rule-color` |
-| `--ar-callout-rule-color` | unset | a rule's colour on a `Callout`, over `--ar-rule-color` |
-| `--ar-table-rule-color` | unset | a rule's colour on a table, over `--ar-rule-color` |
+| `--ar-rule-color` | unset: the surface's own colour | a rule's colour, set anywhere (a theme, the project's `:root`, a slide, a block around it, the element's `style`): over a card's tone (its accent with none), a `Callout`'s type colour and the accent on a table or an `.elevated` block. A tone class on the element (`.rule-info`…) wins |
 
 `--ar-rule-look` and `--ar-rule-side` are read with a container style query; a browser without
 them draws a band, and a plain `.rule` on the left.
@@ -593,7 +590,7 @@ whose `--ar-accent-foreground` is faint on its accent sets the first.
 
 [`Callout`](components.md#callout)'s look, in any slide. Set them in a theme, at the project's
 `:root`, on one slide or on one Callout, in its `style` (`Callout(style="--ar-callout-pad-y: .4em")`).
-A type's colour is its icon, its title and a rule on it (`--ar-callout-rule-color` or
+A type's colour is its icon, its title and a rule on it (a tone class on the rule, or
 `--ar-rule-color`, where set, win there); its text keeps the text colour. Its fill
 is its tone's tint, or, where its colour is set (`--ar-callout-<type>-color`), that colour at
 12 %: a tip given a brand's purple is on a purple tint (`--ar-callout-tint`, set, wins over

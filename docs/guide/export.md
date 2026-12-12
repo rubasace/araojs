@@ -33,12 +33,17 @@ A `Slide(fit)` is fitted before its page is taken.
 The layout lint is listed after it: what fits but wraps (a title on three lines, an element marked
 `data-ar-nowrap` on two), fills its line so tightly that another font or browser may wrap it, or
 does not line up with its neighbours ([When it fits, but wraps or misaligns](composition.md#when-it-fits-but-wraps-or-misaligns)).
-A warning too, which `--strict` leaves alone: `--strict-layout` makes it exit 1.
+Then the modifier lint's: a modifier's class where it draws nothing (a rule on what is no
+surface), each with what to do. Warnings too, which `--strict` leaves alone: `--strict-layout`
+makes either exit 1.
 
 ```
 1 slide has layout warnings (a warning: --strict-layout makes it an error):
   mytalk, slide 4 "Our platform": a div.cols-3 in the body stretches its children to one height, but child 2 (div.ar-card) ends 22px above the row's bottom: their boxes do not line up
   Fix the slide (shorter text, more room, a smaller size), or, if it is meant, mark it data-ar-wrap-ok.
+
+1 slide has modifier warnings (a warning: --strict-layout makes it an error):
+  mytalk, slide 6 "Numbers": a div.rule-top in the body has rule-top, a rule, which is drawn on a surface only (a card, a StatCard, a Callout, a table, a block .elevated makes one; not a list item, a cell, a kicker, a badge, a Snippet or a CompareOption): here nothing is drawn (put it on the surface around it, a Stat's on its StatCard, or drop it)
 ```
 
 Opening `/<deck>?export` in a normal browser and printing to PDF gives the same pages, without
@@ -105,7 +110,7 @@ div(:data-ar-busy="loading ? '' : undefined")
 
 A named value (Img uses its URL) is given up on once, for all later pages; an empty value is
 waited for on every page. When done, `window.__araoReady` is
-`{ pages, slides, steps, width, height, missing, stalled, overflow, layout, bookmarks, theme }` or `{ error }`; for a
+`{ pages, slides, steps, width, height, missing, stalled, overflow, layout, modifiers, bookmarks, theme }` or `{ error }`; for a
 theme the deck does not list, `{ error, code: 'theme-not-listed', themes }`. `overflow` lists the
 pages whose slide does not fit, each `{ slide, step, steps, title, what, fixes }` (the slide's
 number from 1, its step of `steps`, its title, what overflows and by how much, and how to fix it):
@@ -114,7 +119,8 @@ blocks), `floor` (`fit` at 60% and still too much), `stuck` (`fit` cannot shrink
 by hand, or transformed) or `placed` (past the top or the left: mark it, or move it back in).
 `layout` lists the pages where the layout lint finds something, each `{ slide, step, steps,
 title, what, kinds }`: as `overflow`'s, what it found in words, and the kinds found (`lines`,
-`title`, `tight`, `row`, `modifier`). `bookmarks` is what the CLI writes as the PDF's bookmarks:
+`title`, `tight`, `row`, `pin`). `modifiers` lists those where the modifier lint finds
+something, the same way (their kind `modifier`). `bookmarks` is what the CLI writes as the PDF's bookmarks:
 the top entries in order, each `{ title, page, slides }` (its title, its first page from 1, and
 for a section its slides, each `{ title, page }`).
 

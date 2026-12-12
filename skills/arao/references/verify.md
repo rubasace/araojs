@@ -64,6 +64,7 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
   by 46px at the bottom, under the footer. To fit it: …`): what overflows, by how many px, and
   how to fix it. Fix each (below, Export);
 - lists the layout warnings (`[arao] layout: …`, below): what fits but wraps or misaligns;
+  and the modifier warnings (`[arao] modifier: …`): a class that draws nothing where it is;
 - saves a screenshot of every step (`deck-check/s<slide>-<step>.png`): look at them.
 
 It exits 1 on any warning, error, removed Slide API or component, quirks mode or content that does not fit, and when no slide
@@ -115,11 +116,6 @@ finding means:
 - `a div.cols-3 in the body stretches its children to one height, but child 2 (div.ar-card) ends
   22px above the row's bottom`: cards side by side that should match do not (usually a margin on
   one of them). Remove the margin, or give every card the same one;
-- `a … in the body has rule-top, a rule, which is drawn on a surface only (…): here nothing is
-  drawn`: a rule class on what is no surface (a `Stat`, a paragraph, a plain `div`; a kicker, a
-  list item, a cell or a badge, even `.elevated`). Put it on the
-  surface around it (a card, a `StatCard`, a `Callout`, a table, an `.elevated` block): a
-  `Stat`'s on its `StatCard`;
 - `a span.ar-badge … is pinned, but in no surface …`, `… is pinned, but to a div between it and
   its surface …`, `… is pinned on a div.ar-card that clips what overflows it …`, `… is pinned to
   the bottom edge of a table with its caption on that side …`: a `Badge(pin)` that is not on its
@@ -130,8 +126,22 @@ finding means:
 
 For each: fix the slide, or, when the wrap or the difference is what you want, mark it as meant
 with `data-ar-wrap-ok` on the element (or on the slide, for all of it). Do not mark warnings away
-without looking at the screenshot of that step. An araojs without the layout lint (0.5.0 and
-older) gives none of these warnings: no warning there does not mean nothing would be found.
+without looking at the screenshot of that step.
+
+The modifier warnings (`[arao] modifier: …`, "slides have modifier warnings" at the end of the
+export) are a class that draws nothing where it is; `data-ar-wrap-ok` does not silence them, and
+each says what to do:
+
+- `a … in the body has rule-top, a rule, which is drawn on a surface only (…): here nothing is
+  drawn`: a rule class on what is no surface (a `Stat`, a paragraph, a plain `div`; a kicker, a
+  list item, a cell, a badge, a `Snippet` or a `CompareOption`, even `.elevated`). Put it on
+  the surface around it (a card, a `StatCard`, a `Callout`, a table, an `.elevated` block): a
+  `Stat`'s on its `StatCard`;
+- `a … has rule-info, the colour of a rule, but no rule` (or `highlight-info`, … of a
+  highlight): a tone class alone names a colour. Add `.rule` (or a side) or `.highlight`, or
+  drop it.
+
+`--strict-layout` (the export, `check-deck`) fails on them as on the layout warnings.
 
 ## 3. Export
 

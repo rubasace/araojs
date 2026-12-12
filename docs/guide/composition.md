@@ -239,7 +239,7 @@ and its corners as they are). It has a tone, what it means, or none, and a look,
 | (none), `look="soft"` | a faint fill of its text colour, no edge: the default |
 | `look="outlined"` | an edge, no fill |
 | `tone="accent"` (or `neutral`, `info`, `success`, `warning`, `danger`) | with either look: what it means, the one that stands out (the recommended plan) in the accent: an edge, its heading and its icon in the tone, and, soft, a fill of its tint |
-| `.rule` (its side from `--ar-rule-side`, the start), `.rule-top` (or another side) | with any of them: a rule along that side in the card's tone, its accent with none (`--ar-card-rule-color` or `--ar-rule-color` on the card, or around it, changes it), inside its rounded corners |
+| `.rule` (its side from `--ar-rule-side`, the start), `.rule-top` (or another side) | with any of them: a rule along that side in the card's tone, its accent with none (a tone class, `.rule-success`…, or `--ar-rule-color` on the card or around it, changes it), inside its rounded corners |
 
 A **badge** is a label on a pill: a word or two (New, Beta, Recommended, a status) in a `Badge`,
 inline in a heading, in text or in a table's cell, or straight in a card, above its heading. It is
@@ -378,7 +378,7 @@ Deck
 - It has one look, the same on every slide: a faint tint, raised, a surface (`--ar-elevation: none`
   or `--ar-callout-elevation: none`, on it or around it, lays it flat). A rule is opt-in:
   `rule-start` (or `rule`, or another side) draws one down its side in its colour
-  (`--ar-callout-rule-color` or `--ar-rule-color`, where set), inside its rounded corners.
+  (a tone class, `.rule-danger`…, or `--ar-rule-color`, where set), inside its rounded corners.
 - Its five types are GitHub's alerts (`note`, `tip`, `important`, `warning`, `caution`), their
   colours the palette's tones ([Palette](../reference/theme-tokens.md#palette)). It is drawn the
   same on a `section` slide: its type's colour and its tint, translucent.
@@ -902,12 +902,12 @@ description each.
 
 Some layout goes wrong while everything still fits: a title that breaks onto a third line, a
 badge that drops a word onto a second, a line that fits by two pixels in Chromium and wraps in
-Safari, cards side by side where one ends higher than the others, a rule written where none is
-drawn. Next to the overflow check, Arao
-lints the layout of what each slide shows and warns about these, in the same places: a console
-warning in development, `[arao] layout: …`, once per slide and step; a list at the end of
-`arao export`; the skill's `check-deck` script. They are warnings to read, not errors: look at
-the slide, then fix it or mark what is meant.
+Safari, cards side by side where one ends higher than the others. Next to the overflow check,
+Arao lints the layout of what each slide shows and warns about these, in the same places: a
+console warning in development, `[arao] layout: …`, once per slide and step; a list at the end
+of `arao export`; the skill's `check-deck` script. They are warnings to read, not errors: look
+at the slide, then fix it or mark what is meant. A modifier written where it draws nothing (a
+rule on what is no surface) is said on a channel of its own, `[arao] modifier: …` (below).
 
 ```
 [arao] layout: deck "mytalk", slide 4 "Why we moved our whole platform to one runtime", the title
@@ -923,7 +923,6 @@ What it finds:
 | `the title wraps onto N lines (2 allowed: …)` | the slide's title (its `h1` or `h2`) takes more than two lines | a shorter title, a subtitle (`h3`) for the rest |
 | `fills its line to within Npx of its box: … (fragile)` | the last line of a text has less than 4px (or 1% of its box's width) left: another font, another browser, or one more letter puts a word on a new line | a little more room, or a few letters less |
 | `stretches its children to one height, but child N … ends Npx above the row's bottom` (or starts below its top) | blocks side by side that the layout stretches to one height (`.cols-*`, `.cols`, a grid, a flex row with its default `align-items`) and that show their box (a background, a border, a shadow: cards) do not line up: one ends higher or starts lower than the row, usually by a margin of its own (or a transform) | remove the margin, or give the same one to all of them |
-| `has rule-top, a rule, which is drawn on a surface only (…): here nothing is drawn` | a rule class (`rule`, `rule-start`, `rule-end`, `rule-top`, `rule-bottom`) on what is no surface (a `Stat`, a paragraph, a plain `div`, a kicker, a list item, a cell, a badge, `.elevated` or not): a rule is drawn on a card, a `StatCard`, a `Callout`, a table or an `.elevated` block only | put it on the surface around it (a `Stat`'s on its `StatCard`) |
 
 Mark what must not wrap, or what may:
 
@@ -944,6 +943,18 @@ Slide(data-ar-title-lines="3")
   h2 A question long enough to take three lines, on purpose
 p.lede(data-ar-wrap-ok) A sentence that may end tightly, wherever it ends
 ```
+
+A modifier's class where it draws nothing is a warning of its own, `[arao] modifier: …`, in
+the same places (`modifier warnings` at the end of the export), each finding with what to do.
+`data-ar-wrap-ok` does not silence it (it is about wrapping), and it is looked for everywhere a
+class can be written, a `Snippet` or a picture included:
+
+| Finding | What it means | The usual fix |
+|---|---|---|
+| `has rule-top, a rule, which is drawn on a surface only (…): here nothing is drawn` | a rule class (`rule`, `rule-start`, `rule-end`, `rule-top`, `rule-bottom`) on what is no surface (a `Stat`, a paragraph, a plain `div`, a kicker, a list item, a cell, a badge, a `Snippet`, a `CompareOption`, `.elevated` or not): a rule is drawn on a card, a `StatCard`, a `Callout`, a table or an `.elevated` block only | put it on the surface around it (a `Stat`'s on its `StatCard`), or drop it |
+| `has rule-info, the colour of a rule, but no rule` (or `highlight-info`, … of a highlight) | a modifier's tone class alone: it names a colour, and draws nothing | add the modifier (`.rule` or a side; `.highlight`), or drop the colour |
+
+`arao export --strict-layout` fails on these as on the layout warnings.
 
 What is not linted: text that cannot wrap (`white-space: nowrap`, `pre`: it overflows instead,
 and the overflow check says so), the inside of a `Snippet` or an `Img`, a table's cells (a table
