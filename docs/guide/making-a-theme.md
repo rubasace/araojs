@@ -81,7 +81,9 @@ accent (`meridian`, `aurora`, `carbon` and `folio` set it to the text colour).
 `success`, `warning` and `danger` (`--ar-info-color`, `--ar-success-color`, `--ar-warning-color`,
 `--ar-danger-color`), each with a soft background (`--ar-<tone>-tint`, the tone at 12 % over
 transparent) and an on-colour (`--ar-<tone>-on-color`: black or white, whichever reads better on
-the tone, worked out from it; the accent's too). A badge's tones read them, a `Stat`'s good, bad
+the tone, worked out from it; the accent's too). Give a tone an opaque colour: its on-colour is
+worked out from that colour alone, not from what shows through it (in development, a solid badge
+on a translucent tone warns). A badge's tones read them, a `Stat`'s good, bad
 and flat delta (`--ar-stat-good`, `--ar-stat-bad`, `--ar-stat-neutral` follow them), a `Callout`'s
 five types (`note` info, `tip` success, `important` the accent, `warning`, `caution` danger), a
 table's marks (`yes` success, `no` danger, `partial` warning) and the marks of `ul.pros` and

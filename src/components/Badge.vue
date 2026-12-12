@@ -54,7 +54,8 @@
      ar-badge-<tone>, -<look>, -dot, -pin, -pin-<place>) are its own rendering, not written by
      hand, and not documented; a theme or a deck changes its look through its tokens.
      In development it warns about a tone, a look or a pin it does not know (and draws neutral,
-     soft, the theme's pin), once per page. -->
+     soft, the theme's pin), and about a solid one whose tone's colour is translucent (its words
+     are picked from that colour alone, not from what shows through it), once per page. -->
 <template>
   <span ref="root" :class="['ar-badge', `ar-badge-${hue}`, `ar-badge-${shape}`, dot && 'ar-badge-dot', pinned && 'ar-badge-pin', place && `ar-badge-pin-${place}`]" :data-ar-case="said"><slot /></span>
 </template>
@@ -145,6 +146,7 @@ onMounted(() => {
   read()
   const el = root.value
   if (!el) return
+  if (import.meta.env.DEV) translucent(el)
   el.addEventListener('transitionend', recased)
   const inside = new MutationObserver(read)
   inside.observe(el, { subtree: true, childList: true, characterData: true, attributeFilter: ['class', 'style'] })
@@ -160,6 +162,17 @@ onBeforeUnmount(() => {
   for (const o of observers) o.disconnect()
   root.value?.removeEventListener('transitionend', recased)
 })
+
+// a solid one on a translucent tone: its words, black or white, are picked from the tone's
+// colour alone (tokens.css, --_ar-on-auto), not from what shows through it, so they may not read
+// (a computed colour's alpha: rgba()'s fourth, or what follows a slash)
+function translucent(el: HTMLElement) {
+  if (shape.value !== 'solid') return
+  const color = getComputedStyle(el).color
+  const a = /\/\s*([\d.]+)(%?)\s*\)$/.exec(color) ?? /^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)()\)$/.exec(color)
+  const alpha = a ? parseFloat(a[1]) / (a[2] ? 100 : 1) : 1
+  if (alpha < 1) warn(`Badge tone="${hue.value}" look="solid": its tone's colour is translucent (${color}), and its words, black or white, are picked from that colour alone, not from what shows through it: give the tone an opaque colour`)
+}
 
 if (import.meta.env.DEV) watchEffect(() => {
   if (!TONES.includes(props.tone)) warn(`Badge tone="${props.tone}" is none of ${TONES.join(', ')}: it is drawn neutral`)
@@ -257,6 +270,12 @@ if (import.meta.env.DEV) watchEffect(() => {
 }
 .ar-slide .ar-badge-accent {
   --_ar-badge-tone: var(--ar-accent); --_ar-badge-tone-tint: var(--_ar-accent-tint); --_ar-badge-tone-on: var(--_ar-on-auto);
+}
+/* a browser that cannot work out black or white (relative colour syntax, from currentColor:
+   tokens.css, --_ar-on-auto): the accent's words in the text the theme sets on its accent (the
+   other tones', the theme's background: tokens.css) */
+@supports not (color: color(from currentColor srgb-linear r g b / 1)) {
+  .ar-slide .ar-badge-accent { --_ar-badge-tone-on: var(--ar-accent-fg); }
 }
 .ar-slide .ar-badge-info {
   --_ar-badge-tone: var(--ar-info-color); --_ar-badge-tone-tint: var(--_ar-info-tint); --_ar-badge-tone-on: var(--_ar-info-on-color);

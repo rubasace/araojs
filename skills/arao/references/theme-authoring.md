@@ -39,7 +39,8 @@ start from one, copy it into `src/themes/` under another name.
    accent (a green accent: a lime success; a red one: a wine danger), each at 4.5:1 on `--ar-bg`.
    Each tone has a tint (`--ar-<tone>-tint`, 12 % by default) and an on-colour
    (`--ar-<tone>-on-color`: black or white by contrast with the tone, worked out from it; the
-   accent's too): a solid badge's words, on a section too. The neutral tone is
+   accent's too): a solid badge's words, on a section too. Tone colours are opaque (the pick is
+   of the colour alone; a solid badge on a translucent one warns in dev). The neutral tone is
    `--ar-muted`. Labels (table head, kicker, badge): `--ar-label-size`, `-case`,
    `-tracking`, `-weight`, `-color` (the muted colour; a kicker is in the accent, a badge in its
    tone, its words as written: `--ar-badge-case`).

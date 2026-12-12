@@ -100,7 +100,10 @@
   /* the on-colour of whatever colour it is drawn on: black or white, whichever has the higher
      contrast with the colour of the element it is used on (currentColor, worked out where it is
      used: a solid badge's fill), by WCAG's relative luminance (its channels in linear sRGB: under
-     .1791 white wins, from there black). Opaque. No var() in it: declared once, here */
+     .1791 white wins, from there black). Opaque. No var() in it: declared once, here (and once
+     more, below, for a browser without relative colour syntax). From the colour alone: a tone
+     given a translucent colour gets the pick of that colour, not of what shows through it, so a
+     tone's colour is opaque (Badge.vue warns in development about a solid one that is not) */
   --_ar-on-auto: color(from currentColor srgb-linear
     clamp(0, (.1791 - (.2126 * r + .7152 * g + .0722 * b)) * 1000000, 1)
     clamp(0, (.1791 - (.2126 * r + .7152 * g + .0722 * b)) * 1000000, 1)
@@ -417,6 +420,17 @@
   --_ar-root-muted: var(--ar-muted);
   --_ar-root-accent: var(--ar-accent);
   --_ar-root-accent-fg: var(--ar-accent-fg);
+}
+
+/* a browser that cannot work out black or white (no relative colour syntax from currentColor,
+   above: older ones): an on-colour is the theme's background where it is drawn (a theme's tones
+   are set against it), the accent's the text the theme sets on its accent (Badge.vue). Not the
+   fill's own colour, which an --_ar-on-auto it cannot work out would leave a solid badge's words
+   in: unseen. Not safe for every colour (a deck's own, the default tones on a section, which
+   follow its text): --ar-<tone>-on-color is, there. On every element, as --ar-bg is a theme's (on
+   its element, not the root's) */
+@supports not (color: color(from currentColor srgb-linear r g b / 1)) {
+  :where(*) { --_ar-on-auto: var(--ar-bg); }
 }
 
 /* an element that shows a theme apart from the one around it (a theme's swatch): the root's
