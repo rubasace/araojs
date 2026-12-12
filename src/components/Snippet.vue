@@ -257,7 +257,9 @@ const vars = computed(() => {
   --sn-h: calc(var(--sn-w) / (var(--sn-aspect)));
   flex: 1; min-height: 0; align-self: stretch;
   container-type: size;
-  display: flex; align-items: center; justify-content: center;
+  /* its window centred in it; --_ar-snippet-justify, set by what it is placed in, places it along
+     its main axis instead */
+  display: flex; align-items: center; justify-content: var(--_ar-snippet-justify, center);
 }
 .ar-snippet-window {
   /* standard frame: the slide's shape, as large as the space allows */

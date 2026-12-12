@@ -61,6 +61,10 @@
   margin-left: calc(var(--_ar-layout-split-gap) / -2);
   padding-left: calc(var(--_ar-layout-split-gap) / 2);
 }
+/* a Snippet that is a side: its window placed top to bottom as any side's content (a Snippet
+   centres its window otherwise: Snippet.vue reads this, its default center); a class on it
+   (.top, .middle, .bottom) still places it */
+:where(.layout-split > .ar-body > .ar-snippet) { --_ar-snippet-justify: safe var(--ar-body-align); }
 /* a Snippet in a side, or that is a side, keeps room beside its window for the window's shadow,
    which the side's edge would cut (--ar-code-shadow-room, as in the utility classes' columns:
    Snippet.vue); on a right-hand side that is one, after the padding the divider takes */
