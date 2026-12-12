@@ -604,7 +604,7 @@ Each item is `done`, `current` or `upcoming`, or has no state. Where the list st
 | `current` | Write | The current item |
 |---|---|---|
 | automatic | `v-step` on the items, no `current` | the last item revealed; those before it done |
-| advancing | `advance` on the list | one further at each step of the slide, every item shown from the start; those before it done, those after it upcoming |
+| advancing | `advance` on the list | one further at each step of the slide, every item shown from the start; those before it done, those after it upcoming. The list takes a step per item, after the steps of what comes before it |
 | fixed | `current="2"` | the second, at every step; those before it done, those after it upcoming |
 | bound | `Slide(v-slot="{ step }")`, then `:current="…"`, an expression of `step` | the place the expression gives, at each step of the slide |
 
@@ -627,7 +627,8 @@ Timeline
   TimelineItem(label="Q3 · General availability" v-step="3") SLA, SSO and audit logs
 
 //- a method, every step on the slide, the current one a step further at each step
-//- of the slide (four steps, one per ProcessStep); the line under it is step 5
+//- of the slide (four steps, one per ProcessStep: nothing before it has one); the
+//- line under it is step 5
 Slide
   h2 Where we are
   .stack
@@ -643,11 +644,16 @@ Slide
   the list and leave the items without `v-step`. Either way it is worked out in each drawing of
   the slide: the audience's, the presenter view's slide and its preview, every page of the export
   (a page per step).
-- **An advancing list gives the slide its steps.** One per item, numbered as a
-  [`v-step`](steps.md)'s: from the slide's step 1, among the slide's other steps. A
-  `p(v-step="5")` after a list of four is the slide's fifth step, every item done by then; a
-  `v-step="2"` elsewhere shows with the second item. To start it at a later step, put it in a
-  [`v-step-from`](steps.md#reusable-steps-v-step-from) block, or write it on the list:
+- **An advancing list takes the next steps.** One per item, in the order the slide is written, as
+  a run of [`v-step`](steps.md)s goes on: what comes before it takes its steps first (a
+  `v-step`, a `Snippet`'s highlights, another advancing list), then the list, from the step after
+  the highest of them. After a `p(v-step="2")`, a list's first item is current at step 3; two
+  advancing lists on a slide play one after the other. What comes after it keeps the step its
+  `v-step` says: a `p(v-step="5")` after a list of four that starts the slide is its fifth step,
+  every item done by then. A `v-step` on the list, or on a block around it, shows the list at
+  that step without moving its items' steps. To pin where it starts, whatever comes before it,
+  put it in a [`v-step-from`](steps.md#reusable-steps-v-step-from) block, or write it on the
+  list:
 
   ```pug
   Slide

@@ -66,6 +66,7 @@ Slide
 ```
 
 Code highlights are steps too ([Code](code.md)), and so are the items of a `Process` or a
-`Timeline` with `advance`, one step each, every item shown and the current one moving
+`Timeline` with `advance`, one step each, every item shown and the current one moving: the list
+takes the steps after those of what comes before it on the slide
 ([Timelines and processes](composition.md#timelines-and-processes)). A component of your own can
 add steps with `useSlide().requireSteps(n)` ([Extending](extending.md#changing-within-a-slide-useslide)).
