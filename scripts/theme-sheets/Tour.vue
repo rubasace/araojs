@@ -56,7 +56,7 @@ Deck
 
   Slide(layout="grid")
     h2 What it brings
-    .card.rule-start(v-for="c in cards" :key="c")
+    Card.tile.rule-start(v-for="c in cards" :key="c")
       span {{ c }}
 
   Slide(layout="split")
@@ -98,9 +98,9 @@ const cards = ['Logging', 'Metrics', 'Tracing', 'Clients', 'Errors', 'Security']
 </script>
 
 <style scoped>
-/* a block of the grid as a tile: tall, its word in the middle (.card gives it its padding, its
-   background and its radius, .rule-start its accent edge: the theme's) */
-.card {
+/* a block of the grid as a tile, on a Card: tall, its word in the middle (the Card gives it its
+   padding, its background and its radius, .rule-start its accent edge: the theme's) */
+.tile {
   min-height: 330px; justify-content: center;
   font-size: 40px;
 }

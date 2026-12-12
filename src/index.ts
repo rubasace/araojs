@@ -22,6 +22,9 @@ export { default as Icon } from './components/Icon.vue'
 export { default as Snippet } from './components/Snippet.vue'
 export { default as Notes } from './components/Notes.vue'
 export { default as Agenda } from './components/Agenda.vue'
+export { default as Card } from './components/Card.vue'
+export { default as Badge } from './components/Badge.vue'
+export { default as Table } from './components/Table.vue'
 export { default as Stat } from './components/Stat.vue'
 export { default as StatCard } from './components/StatCard.vue'
 export { default as Callout } from './components/Callout.vue'
@@ -59,6 +62,9 @@ import type IconComponent from './components/Icon.vue'
 import type SnippetComponent from './components/Snippet.vue'
 import type NotesComponent from './components/Notes.vue'
 import type AgendaComponent from './components/Agenda.vue'
+import type CardComponent from './components/Card.vue'
+import type BadgeComponent from './components/Badge.vue'
+import type TableComponent from './components/Table.vue'
 import type StatComponent from './components/Stat.vue'
 import type StatCardComponent from './components/StatCard.vue'
 import type CalloutComponent from './components/Callout.vue'
@@ -82,6 +88,9 @@ declare module 'vue' {
     Snippet: typeof SnippetComponent
     Notes: typeof NotesComponent
     Agenda: typeof AgendaComponent
+    Card: typeof CardComponent
+    Badge: typeof BadgeComponent
+    Table: typeof TableComponent
     Stat: typeof StatComponent
     StatCard: typeof StatCardComponent
     Callout: typeof CalloutComponent

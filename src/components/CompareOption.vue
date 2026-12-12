@@ -1,5 +1,5 @@
 <!-- An option of a Compare (Compare.vue), written inside it: what it is, its name the h3 it starts
-     with (after a .badge or two and a .kicker), then its text, its lists, a card, a StatCard.
+     with (after a Badge or two and a .kicker), then its text, its lists, a Card, a StatCard.
        CompareOption
          h3 Build
          ul.cons(aria-label="Cons")

@@ -143,12 +143,12 @@ Deck
           li Code beside a list
           li.muted Each centred in its column
 
-  //- cards (utilities.css, Cards): a surface for one block, raised above the slide, straight in
+  //- cards (components/Card.vue): a surface for one block, raised above the slide, straight in
   //- columns, each look a step
   Slide
     h2 Cards
     .cols-4
-      .card(v-for="(c, i) in cardLooks" :key="c.name" :class="c.look" v-step="i + 1")
+      Card(v-for="(c, i) in cardLooks" :key="c.name" :tone="c.tone" :look="c.look" :class="c.rule" v-step="i + 1")
         Icon(:name="c.icon" size="64")
         h3 {{ c.name }}
         p.text-sm {{ c.what }}
@@ -158,8 +158,8 @@ Deck
   Slide
     h2 Plans
     .cols-3
-      .card(v-for="p in plans" :key="p.name" :class="{ accent: p.recommended }")
-        span.badge.accent.solid.pin(v-if="p.recommended") Recommended
+      Card(v-for="p in plans" :key="p.name" :tone="p.recommended ? 'accent' : undefined")
+        Badge(v-if="p.recommended" tone="accent" look="solid" pin) Recommended
         h3 {{ p.name }}
         p
           span.text-xl {{ p.price }}
@@ -171,15 +171,15 @@ Deck
   //- cards as the blocks of grid (its rows, its icons); a badge in a heading
   Slide(layout="grid")
     h2 The team
-    .card(v-for="m in team" :key="m.name")
+    Card(v-for="m in team" :key="m.name")
       Icon(:name="m.icon")
-      h3 {{ m.name }} #[span.badge.accent(v-if="m.badge") {{ m.badge }}]
+      h3 {{ m.name }} #[Badge(v-if="m.badge" tone="accent") {{ m.badge }}]
       p {{ m.role }}
 
   //- cards as split's sides (its divider gives way to them), an icon beside its text in a row
   Slide(layout="split" layout-divider="2px solid color-mix(in srgb, currentColor 20%, transparent)")
     h2 Two cards side by side
-    .card.outlined
+    Card(look="outlined")
       h3 Before
       .stack.gap-sm
         .row
@@ -191,7 +191,7 @@ Deck
         .row
           Icon.muted(name="lucide:paintbrush" size="56")
           p.grow Its look, slide by slide
-    .card.accent(v-step="2")
+    Card(tone="accent" v-step="2")
       h3 After
       .stack.gap-sm
         .row
@@ -204,11 +204,11 @@ Deck
           Icon.accent(name="lucide:palette" size="56")
           p.grow Its look, the theme's
 
-  //- badges (utilities.css, Badges): in the title, in text, in a table's cells, a status dot
+  //- badges (components/Badge.vue): in the title, in text, in a table's cells, a status dot
   Slide
-    h2 Release 2.0 #[span.badge.accent.solid New]
-    p The exporter #[span.badge Beta] writes a page per step; the presenter view #[span.badge.outlined Preview] shows the next one.
-    table
+    h2 Release 2.0 #[Badge(tone="accent" look="solid") New]
+    p The exporter #[Badge Beta] writes a page per step; the presenter view #[Badge(look="outlined") Preview] shows the next one.
+    Table
       thead
         tr
           th Feature
@@ -216,9 +216,9 @@ Deck
       tbody
         tr(v-for="s in statuses" :key="s.name")
           td {{ s.name }}
-          td: span.badge(:class="s.look") {{ s.status }}
+          td: Badge(:tone="s.tone" :look="s.look" :dot="s.dot") {{ s.status }}
 
-  //- every badge: its tone down, its style across (soft, the default; solid; outlined), a dot
+  //- every badge: its tone down, its look across (soft, the default; solid; outlined), a dot
   Slide
     h2 Badges
     table
@@ -232,16 +232,43 @@ Deck
       tbody
         tr(v-for="t in badgeTones" :key="t")
           td {{ t }}
-          td: span.badge(:class="t") {{ t }}
-          td: span.badge.solid(:class="t") {{ t }}
-          td: span.badge.outlined(:class="t") {{ t }}
-          td: span.badge.dot(:class="t") {{ t }}
+          td: Badge(:tone="t") {{ t }}
+          td: Badge(:tone="t" look="solid") {{ t }}
+          td: Badge(:tone="t" look="outlined") {{ t }}
+          td: Badge(:tone="t" dot) {{ t }}
+
+  //- a pinned badge on the edge of its nearest surface, wherever it is written in it: straight in
+  //- a card, in a StatCard's caption, in a Callout's text, in a table's header cell; a place each
+  Slide
+    h2 Pinned badges
+    .cols-4.text-sm(style="margin-top: 1em")
+      Card(tone="accent")
+        Badge(tone="accent" look="solid" pin) Most popular
+        h3 Team
+        p Every deck, one theme
+      StatCard(value="98.6%" label="Uptime" delta="+0.4 pt")
+        Badge(tone="success" pin="top-end") SLA met
+      Callout(type="warning" title="Code freeze")
+        Badge(tone="warning" look="solid" pin="bottom-end") Friday
+        | No deploys after noon.
+      Table
+        thead
+          tr
+            th Plan #[Badge(tone="info" look="solid" pin="top-start") New]
+            th Price
+        tbody
+          tr
+            td Starter
+            td €0
+          tr
+            td Team
+            td €12
 
   //- a rule on a card: rule (its side from --ar-rule-side, the start), and each side by class
   Slide
     h2 Rules
     .cols-2
-      .card(v-for="r in ruleSides" :key="r" :class="r")
+      Card(v-for="r in ruleSides" :key="r" :class="r")
         h3 {{ r }}
         p.text-sm A bar along one side of the card, inside it
 
@@ -283,7 +310,7 @@ Deck
     h2 Since the move to the platform
     Stat.text-lg(value="3×" label="faster from merge to production" delta="−18 min per deploy" good="down" style="--ar-stat-size: 4.4em")
 
-  //- on cards (StatCard: a .card with the Stat in it, raised as every card); one without a delta
+  //- on cards (StatCard: a Card with the Stat in it, raised as every card); one without a delta
   //- keeps its row, so the figures and labels stay level. Below, the default place of the delta
   Slide
     h2 Cost, on cards
@@ -343,10 +370,10 @@ Deck
   Slide
     h2 Plans
     .cols-3
-      .card
+      Card
         h3 Starter
         p One deck, a PDF.
-      .card
+      Card
         h3 Team
         p Shared themes and a review step.
         Callout(type="note") Billed per seat.
@@ -599,7 +626,7 @@ Deck
     h2 Build or buy
     Compare(marker="vs")
       CompareOption
-        .card
+        Card
           h3 #[Icon(name="lucide:hammer")] Build
           p.muted In-house, on our own stack
           ul.pros(aria-label="Pros")
@@ -609,8 +636,8 @@ Deck
             li Six months to a first release
             li A team to keep it running
       CompareOption(v-step="2")
-        .card.accent
-          span.badge.accent.pin Recommended
+        Card(tone="accent")
+          Badge(tone="accent" pin) Recommended
           h3 #[Icon(name="lucide:shopping-cart")] Buy
           p.muted A product, configured for us
           ul.pros(aria-label="Pros")
@@ -625,14 +652,14 @@ Deck
     h2 The migration
     Compare(marker="→")
       CompareOption
-        span.badge Today
+        Badge Today
         h3 One monolith
         ul
           li One deploy a week, all of it
           li One database for everything
           li Forty minutes to build
       CompareOption(v-step="2")
-        span.badge.accent Next year
+        Badge(tone="accent") Next year
         h3 Twelve services
         ul
           li Each team ships on its own
@@ -730,10 +757,10 @@ const zones = [
 ]
 
 const cardLooks = [
-  { look: '', icon: 'lucide:square', name: 'Flat', what: 'The default, a faint fill' },
+  { icon: 'lucide:square', name: 'Soft', what: 'The default, a faint fill' },
   { look: 'outlined', icon: 'lucide:square-dashed', name: 'Outlined', what: 'An edge, no fill' },
-  { look: 'accent', icon: 'lucide:star', name: 'Accent', what: 'The one to pick' },
-  { look: 'rule', icon: 'lucide:panel-left', name: 'A rule', what: 'A bar on one side' },
+  { tone: 'accent', icon: 'lucide:star', name: 'Accent', what: 'The one to pick' },
+  { rule: 'rule', icon: 'lucide:panel-left', name: 'A rule', what: 'A bar on one side' },
 ]
 
 const plans = [
@@ -749,11 +776,11 @@ const team = [
 ]
 
 const statuses = [
-  { name: 'PDF export', status: 'Shipped', look: 'success dot' },
-  { name: 'Presenter view', status: 'Beta', look: 'accent' },
-  { name: 'Themes from packages', status: 'At risk', look: 'warning dot' },
+  { name: 'PDF export', status: 'Shipped', tone: 'success', dot: true },
+  { name: 'Presenter view', status: 'Beta', tone: 'accent' },
+  { name: 'Themes from packages', status: 'At risk', tone: 'warning', dot: true },
   { name: 'Live polls', status: 'Planned', look: 'outlined' },
-  { name: 'Slide sorter', status: 'Dropped', look: 'danger' },
+  { name: 'Slide sorter', status: 'Dropped', tone: 'danger' },
 ]
 
 const badgeTones = ['neutral', 'accent', 'info', 'success', 'warning', 'danger']

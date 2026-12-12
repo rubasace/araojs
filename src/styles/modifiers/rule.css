@@ -5,7 +5,7 @@
    the components (src/plugin.ts): it reads what each surface sets on itself. */
 
 /**
- * Rules: a bar along one side of a surface: a card, a StatCard, a Callout, a table, a block made
+ * Rules: a bar along one side of a surface: a `Card`, a `StatCard`, a `Callout`, a table, a block made
  * a surface by `elevated`.
  * `rule-start`, `rule-end`, `rule-top` or `rule-bottom` draws a bar on that side (start is the
  * left, end the right); `rule` alone on the side `--ar-rule-side` says (`start` unless a theme, a
@@ -19,14 +19,14 @@
  * capsule inset from the corners; a short bar at the side's start), on the element or around it.
  * On a table it runs along its rows, its caption out of it. On a block that `elevated` makes a
  * surface it draws the same, the room beside it the block's own (its padding); a list item, a
- * table's cell, a kicker or a badge is no block, `elevated` or not (its marks are its own: a
+ * table's cell, a kicker or a `Badge` is no block, `elevated` or not (its marks are its own: a
  * check, a dot, a kicker's line).
- * On anything that is no surface (a `Stat`, a paragraph, a `div`, a kicker, a list item, a cell)
- * it draws nothing, and the layout lint says so (in development, and in the export): a `Stat`'s
- * is its `StatCard`'s.
+ * On anything that is no surface (a `Stat`, a `Badge`, a paragraph, a `div`, a kicker, a list
+ * item, a cell) it draws nothing, and the layout lint says so (in development, and in the
+ * export): a `Stat`'s is its `StatCard`'s.
  * It is drawn, and says nothing: the element's words say what it is.
  * @example
- * .card.rule
+ * Card.rule
  *   h3 Our pick
  * @example
  * .cols-2
@@ -40,7 +40,7 @@
  * @class rule-bottom  on a surface: a bar along its bottom
  */
 /* Drawn by a ::before, placed in the surface (positioned), which says how, on itself: a card
-   (utilities.css, Cards) and a Callout (Callout.vue) set --_ar-rule-color, the colour (their own
+   (Card.vue) and a Callout (Callout.vue) set --_ar-rule-color, the colour (their own
    token, else --ar-rule-color, else their default), --_ar-rule-edge, the width of their border
    (the bar starts at its outer edge), --_ar-rule-radius, their corners, and --_ar-rule-from and
    --_ar-rule-start, their padding at the top and at the start (where a short bar starts); a block
@@ -59,10 +59,10 @@
    the whole side, at its outer edge: the bar is a layer as large as the element's box, its
    corners the element's, painted on that side only, so that the corners cut its ends. Start and
    end are drawn on the left and the right: Arao lays a slide out left to right */
-:where(.ar-slide :is(.card, .ar-callout, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)) { position: relative; }
+:where(.ar-slide :is(.ar-card, .ar-callout, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)) { position: relative; }
 /* a block .elevated makes a surface: none of a card's geometry, which it would inherit from a card
    around it (zero specificity: a card's and a Callout's own, which are .elevated too, win) */
-:where(.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .badge)) {
+:where(.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) {
   --_ar-rule-edge: 0px; --_ar-rule-radius: 0px; --_ar-rule-from: 0px; --_ar-rule-start: 0px;
 }
 /* A table: its caption is in the box a ::before of the table would be placed in, so each of its
@@ -97,7 +97,7 @@
 .ar-slide table.rule-bottom > :is(thead, tbody, tfoot, tr) { --_ar-rule-axis: last; }
 
 /* the bar: on a surface, its own ::before; on a table, each row group's */
-.ar-slide :is(.card, .ar-callout, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)::before,
+.ar-slide :is(.ar-card, .ar-callout, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)::before,
 .ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > :is(thead, tbody, tfoot, tr)::before {
   --_ar-rule-w: var(--ar-rule-width);
   --_ar-rule-drawn: 1;
@@ -168,7 +168,7 @@
 /* capsule: a bar inset from the side by a little, from its ends by its corners' radius (at least
    15 % of the side), its ends round (the pill step, --ar-radius-pill) */
 @container style(--ar-rule-look: capsule) or style(--ar-rule-look: short) {
-  .ar-slide :is(.card, .ar-callout, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)::before,
+  .ar-slide :is(.ar-card, .ar-callout, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)::before,
   .ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > :is(thead, tbody, tfoot, tr)::before {
     --_ar-rule-gap: calc(var(--_ar-rule-w) * 1.2);
     --_ar-rule-end: max(var(--_ar-rule-radius, 0px), 15%);
@@ -182,7 +182,7 @@
    top padding, --_ar-rule-from), or over where the content starts across (top, bottom: its
    inline padding, --_ar-rule-start) */
 @container style(--ar-rule-look: short) {
-  .ar-slide :is(.card, .ar-callout, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)::before,
+  .ar-slide :is(.ar-card, .ar-callout, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)::before,
   .ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > :is(thead, tbody, tfoot, tr)::before {
     inset: var(--_ar-rule-tip);
     width: var(--_ar-rule-sw); height: var(--_ar-rule-sh);

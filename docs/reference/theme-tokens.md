@@ -30,7 +30,7 @@ layout at once.
 | `--ar-fg` | `#1b2a3a` | text colour |
 | `--ar-muted` | `#5b6b7b` | secondary text (`.muted`, slide number, footer), and the neutral tone ([Palette](#palette)); the same on every slide: a `.muted` line straight on a `section` is its text colour at 85 % (the layout dims its own text; one in a card keeps this) |
 | `--ar-accent` | `#2a7de1` | `h2`, cover bar, section background (their layouts' defaults), progress, highlights |
-| `--ar-accent-fg` | `#fff` | text on the accent, the accent tone's on-colour: a solid accent badge's words, a section's text, a process's numbers |
+| `--ar-accent-fg` | `#fff` | text on the accent: a section's text, a process's numbers, a `Compare`'s marker |
 | `--ar-letterbox` | `#1b2a3a` | around the canvas when the window shape differs |
 | `--ar-font-sans` | `"Gelasio", Georgia, serif` | text font; a web font named here is fetched at build time ([Fonts](../guide/themes.md#fonts)), as `base`'s Gelasio is (Georgia's metrics; Georgia where it cannot be fetched) |
 | `--ar-font-mono` | `ui-monospace, Menlo, monospace` | code font; a web font named here is fetched at build time |
@@ -61,7 +61,7 @@ once; each component's own token still wins, for a tweak of one component alone.
 | `--ar-warning-color` | an amber (`#b86e00`) at 68 % mixed with the text colour | a risk: a `warning` badge, a `warning` Callout, a table's partial |
 | `--ar-danger-color` | a red (`#c0282d`) at 68 % mixed with the text colour | bad news: a `danger` badge, a `caution` Callout, a Stat's bad delta, a table's no, a con's cross |
 | `--ar-<tone>-tint` | the tone at 12 % over transparent | its soft background: a soft badge's fill, a `Callout`'s, an accent card's (`--ar-accent-tint`) |
-| `--ar-<tone>-on-color` | `--ar-bg` (the accent's: `--ar-accent-fg`) | what is drawn on the tone: a solid badge's words and dot |
+| `--ar-<tone>-on-color` | black or white, whichever has the higher contrast with the tone's colour where it is drawn | what is drawn on the tone: a solid badge's words and dot. Worked out from the colour itself, not the background around it, so it reads on any opaque colour (at 4.5:1 at least: every colour has that with black or with white), a section's tone included; the accent's is worked out the same way, and has no token. A tone's colour is opaque: of a translucent one, it is the pick of that colour alone, not of what shows through it (in development, a solid badge on one warns). In a browser without relative colour syntax from `currentColor` (CSS `color(from currentColor …)`, which older browsers lack), the theme's background where it is drawn (`--ar-bg`), and the accent's `--ar-accent-fg`: a theme's palette is set against them, but a colour of the deck's may not read on them, nor the default tones on a section (they follow its text colour); set `--ar-<tone>-on-color` where those browsers matter |
 
 Mixed with the text colour (`currentColor`, resolved where each is drawn), the default status
 colours are dark on a light slide and light on a dark one. A theme gives its own hues, picked so
@@ -77,16 +77,17 @@ that none is mistaken for its accent and each reads on its background (4.5:1 at 
 ```
 
 A tint is translucent: on a section, or over a picture, it is a tint of what is under it. The
-palette is the same on every slide, a section's included, and so are the muted colour and the
-background colour a solid badge's words are drawn in (`--ar-muted`, `--ar-bg`: a section dims
-only its own text). A tone drawn on a background of its own hue (an accent badge on
+palette is the same on every slide, a section's included, and so is the muted colour
+(`--ar-muted`: a section dims only its own text); a solid badge's words are black or white by
+the colour of its fill. A tone drawn on a background of its own hue (an accent badge on
 a section whose background is the accent), or a neutral one on a background it does not read
 on, is the deck's call: a `layout-bg` of the slide's own, or another tone.
 
 A component's own colour moves its fill too: a `Callout`'s `--ar-callout-<type>-color`, where it
-is set, gives it a fill of that colour at 12 %, and `--ar-card-accent` an accent card's, so a
-purple tip is on a purple tint, not on the success tone's green. Its fill token
-(`--ar-callout-tint`, `--ar-card-accent-bg`), where it is set, still wins.
+is set, gives it a fill of that colour at 12 %, so a purple tip is on a purple tint, not on the
+success tone's green. Its fill token (`--ar-callout-tint`), where it is set, still wins. A card's
+and a badge's tones are the palette's: a tone of your own for them is its `--ar-<tone>-color`
+(and its tint), or their fill tokens (`--ar-card-tint`, `--ar-badge-tint`).
 
 ## Labels
 
@@ -238,7 +239,7 @@ it on the header alone: a kicker further in (a card's, a side's) is in the accen
 slide. Change the header's for `.layout-section > .ar-header`
 (a theme's `--ar-kicker-color` for `.layout-section` alone reaches the kickers in its cards, not
 its header's). A badge in
-the kicker (`p.kicker.kicker-plain: span.badge.success Shipped`, a pill of another tone) is drawn at
+the kicker (`p.kicker.kicker-plain: Badge(tone="success") Shipped`, a pill of another tone) is drawn at
 the kicker's size with the badge's tokens ([Cards and badges](#cards-and-badges)).
 
 | Token | Default | Meaning |
@@ -252,7 +253,7 @@ the kicker's size with the badge's tokens ([Cards and badges](#cards-and-badges)
 | `--ar-kicker-look` | `line` | the look of a kicker that names none: `line` (a short rule before its words), `pill` (its words on a soft pill) or `plain` (its words alone); read on its parent, so a theme, the project's `:root`, a slide or a block around it sets it (a class on one kicker, `kicker-line`, `kicker-pill` or `kicker-plain`, wins) |
 | `--ar-kicker-line-width` | `1.6em` (of its size) | the line's rule: its length |
 | `--ar-kicker-line-color` | its text's colour (`currentColor`) | the line's rule: its colour |
-| `--ar-kicker-pill-pad` | `.4em .7em` (of its text) | the pill's padding, around its words from the top of their capitals to their baseline, as a badge's |
+| `--ar-kicker-pill-pad` | `.4em .7em` (of its text) | the pill's padding, around its words from the top of their short letters (in capitals, of their capitals: its case, `uppercase` by default, or `.upper`) to their baseline, as a badge's |
 | `--ar-kicker-pill-tint` | its colour at 12 % over transparent | the pill's fill |
 | `--ar-kicker-pill-radius` | `--ar-radius-pill`, round | the pill's corners |
 
@@ -278,7 +279,7 @@ token, else `--ar-elevation`; a table inside another surface (a card, a `Callout
 `.elevated` block, another table) lies flat unless `.elevated` is on it. A rule is drawn inside the element's
 box, its rounded corners kept; its colour is its surface's own token, else `--ar-rule-color`,
 wherever either is set (the theme, the project's `:root`, a slide, a block around it, the
-element's `style`), else a card's accent, a `Callout`'s type colour, the accent on a table or an
+element's `style`), else a card's tone (its accent with none), a `Callout`'s type colour, the accent on a table or an
 `.elevated` block.
 
 | Token | Default | Meaning |
@@ -290,7 +291,7 @@ element's `style`), else a card's accent, a `Callout`'s type colour, the accent 
 | `--ar-rule-width` | `.22em` | a rule's thickness, of the element's text |
 | `--ar-rule-look` | `band` | how a rule is drawn: `band`, the whole side, its ends cut by the rounded corners; `capsule`, a rounded bar inset from the corners; `short`, a short rounded bar at the side's start |
 | `--ar-rule-side` | `start` | the side of a `.rule` that names none: `start` (the left), `end` (the right), `top` or `bottom` (a `rule-*` class on it wins); read on the element, so a theme, a slide or the element's `style` sets it |
-| `--ar-rule-color` | unset: the surface's own colour | a rule's colour, set anywhere (a theme, the project's `:root`, a slide, a block around it, the element's `style`): over a card's accent, a `Callout`'s type colour and the accent on a table or an `.elevated` block. A surface's own token, where set, wins |
+| `--ar-rule-color` | unset: the surface's own colour | a rule's colour, set anywhere (a theme, the project's `:root`, a slide, a block around it, the element's `style`): over a card's tone (its accent with none), a `Callout`'s type colour and the accent on a table or an `.elevated` block. A surface's own token, where set, wins |
 | `--ar-card-rule-color` | unset | a rule's colour on a card or a `StatCard`, over `--ar-rule-color` |
 | `--ar-callout-rule-color` | unset | a rule's colour on a `Callout`, over `--ar-rule-color` |
 | `--ar-table-rule-color` | unset | a rule's colour on a table, over `--ar-rule-color` |
@@ -468,7 +469,7 @@ state, whatever these say.
 
 ## Cards and badges
 
-The look of the [utility classes](components.md#utility-classes) `.card` and `.badge`
+The look of [`Card`](components.md#card) and [`Badge`](components.md#badge)
 ([Cards and badges](../guide/composition.md#cards-and-badges)). A card's padding and a badge's
 sizes are in `em`, of the card's text and of the badge's, so `Slide(fit)` and the scales shrink them
 with it; a card's edge, corners and shadow are lengths (px, as a table's rules), which stay. Their
@@ -482,31 +483,33 @@ is the accent is the deck's call (another tone, or a `layout-bg` of the slide's 
 |---|---|---|
 | `--ar-card-pad` | `.9em` | a card's padding, one length: at its top and bottom; its sides .1em more (one length, so that what is inside the card takes the corners left inside it) |
 | `--ar-card-radius` | `--ar-radius-lg`, the large step | its corners (inside another card, never more than the corners left inside it) |
-| `--ar-card-bg` | the text colour at 6 % over transparent | a card's fill (a card with no variant) |
-| `--ar-card-border` | `2px solid` the text colour at 22 % | an outlined card's edge, a CSS `border`; every card keeps its room, unseen on a filled one, so that the content of every card sits alike |
-| `--ar-card-accent` | `--ar-accent` | a card's accent: the `Icon` first in it, an accent card's heading, its rule, and the two below |
-| `--ar-card-accent-bg` | `--ar-accent-tint`; where `--ar-card-accent` is set, that colour at 12 % | an accent card's fill (a filled one: an outlined one has none) |
-| `--ar-card-accent-border` | `2px solid` `--ar-card-accent` | an accent card's edge, a CSS `border` |
+| `--ar-card-bg` | the text colour at 6 % over transparent | a soft card's fill, with no tone (the default look) |
+| `--ar-card-border` | `2px solid` the text colour at 22 % | an outlined card's edge, with no tone, a CSS `border`; every card keeps its room, unseen on a soft one with no tone, so that the content of every card sits alike |
+| `--ar-card-accent` | `--ar-accent` | the accent of a card with no tone: the `Icon` first in it, its rule (a toned card's are its tone's) |
+| `--ar-card-tint` | its tone's tint (`--ar-<tone>-tint`) | a toned soft card's fill, a colour, for every tone (an outlined one has none) |
+| `--ar-card-tone-border` | `2px solid` its tone's colour | a toned card's edge, a CSS `border`, for every tone |
 | `--ar-badge-size` | `--ar-label-size` (`.72em`) | a badge's text, of the text around it (of a heading's in a heading) |
 | `--ar-badge-weight` | `--ar-label-weight` (`700`) | its weight ([Labels](#labels)) |
 | `--ar-badge-case` | `none`: its words as written | its `text-transform` (`uppercase`: in capitals, as `.upper` does for one badge) |
 | `--ar-badge-tracking` | `.02em` | its `letter-spacing` |
-| `--ar-badge-pad` | `.4em .7em` | its padding, around its words from the top of their capitals to their baseline (its line is trimmed to them): the same above and below keeps them in the middle, whatever the font |
+| `--ar-badge-pad` | `.4em .7em` | its padding, around a line as tall as its capitals, its words in the middle of it (from the top of their short letters, the x-height, to their baseline; in capitals, from the top of their capitals): the same above and below keeps them in the middle, whatever the font, and every badge of one height |
 | `--ar-badge-radius` | `--ar-radius-pill`, round | its corners (`terminal`: square, its pill step `0px`) |
 | `--ar-badge-tint` | its tone's tint (`--ar-<tone>-tint`) | a soft badge's fill (the default style), a colour, for every tone |
-| `--ar-badge-pin-x` | `.5` | a pinned badge (`.badge.pin`, first in a card) across the card's edge, a fraction: `0` at the start of the card's content, `.5` in the middle, `1` at its end |
-| `--ar-badge-pin-y` | `0` | and down: `0` on the card's top edge, `1` on its bottom one; between them inside the card, past them outside it |
+| `--ar-badge-pin-x` | `.5` | a pinned badge (`Badge(pin)`, anywhere in a surface) across its surface's edge, a fraction: `0` at the start of the surface's content, `.5` in the middle, `1` at its end |
+| `--ar-badge-pin-y` | `0` | and down: `0` on the surface's top edge, `1` on its bottom one; between them inside it, past them outside it |
 | `--ar-badge-pin-dx` / `--ar-badge-pin-dy` | `0em` | a nudge across and down, a length (in `em`, of the badge) |
-| `--ar-badge-pin-shadow` | a hairline shadow and a soft one under it | its lift above the card, a CSS `box-shadow` (`none`: flat; its own: `--ar-elevation` leaves it) |
+| `--ar-badge-pin-shadow` | a hairline shadow and a soft one under it | its lift above its surface, a CSS `box-shadow` (`none`: flat; its own: `--ar-elevation` leaves it) |
 
 A badge's tones are the palette's six ([Palette](#palette)): its words in the tone, on the tone's
-tint; a solid one on the tone, its words in the tone's on-colour (`--ar-<tone>-on-color`: the
-theme's background, `--ar-bg`, on a section too; the accent's, `--ar-accent-fg`).
+tint; a solid one on the tone, its words in the tone's on-colour (`--ar-<tone>-on-color`): black
+or white, whichever reads better on its fill, worked out from the fill itself, on a section as on
+any slide.
 
 The pin's place is plain CSS maths: `--ar-badge-pin-x` and `--ar-badge-pin-y` are fractions, not
-percentages. The `.pin-start`, `.pin-center`, `.pin-end`, `.pin-top` and `.pin-bottom` classes set
-them for one badge; a value of your own goes in the card's `style`
-(`.card(style="--ar-badge-pin-x: .2")`). The pinned badge takes no room in the card, wherever it is.
+percentages. They place a bare `pin`; a place given (`pin="top-end"`) is where it is, whatever
+they say, and `--ar-badge-pin-dx` and `-dy` nudge either. A value of your own goes in the
+badge's `style`, or its surface's (`Card(style="--ar-badge-pin-x: .2")`). The pinned badge takes
+no room in its surface, wherever it is.
 
 ```css
 [data-theme="venue"] {
@@ -517,7 +520,7 @@ them for one badge; a value of your own goes in the card's `style`
 
 ```pug
 //- one card a little tighter
-.card(style="--ar-card-pad: .6em")
+Card(style="--ar-card-pad: .6em")
 ```
 
 ## Stat
@@ -536,7 +539,10 @@ is ignored, and the delta keeps the label's size). It is drawn the same on every
 | `--ar-stat-value-color` | `currentColor` (the text's) | the figure's colour |
 | `--ar-stat-label-color` | `currentColor` | the label's |
 | `--ar-stat-delta-size` | `1` | the delta's size, a ratio of the label's, a plain number: `1` the label's size, `1.2` a fifth larger, `.9` a tenth smaller |
-| `--ar-stat-delta-place` | `below` | where the delta is, a keyword: `below` (under the label, where the text is aligned), `top-end` (above the figure, at its end) or `bottom-end` (at the foot, under the caption, at its end). Each is a row of its own that Stats side by side keep level. Any other value, or a browser without container style queries, `below`. One Stat's: its `place` prop, which sets this |
+| `--ar-stat-delta-place` | `below` | where the delta is, a keyword: `below` (under the label, where the text is aligned), `top-end` (above the figure, at its end) or `bottom-end` (at the foot, under the caption, at its end). Each is a row of its own that Stats side by side keep level. Any other value, or a browser without container style queries, `below`. One Stat's: in its `style` |
+| `--ar-stat-icon-up` | a triangle up (an SVG `data:` URI) | the mark before a delta that went up: any CSS image, its shape (its alpha) drawn in the delta's colour, as large as fits a box as tall as the delta's capitals and a little wider, in its middle (an image, not `none`: a mask of none hides nothing, and the whole box is drawn; `trend="none"` on a Stat drops its mark) |
+| `--ar-stat-icon-down` | a triangle down | the mark before a delta that went down |
+| `--ar-stat-icon-flat` | a bar | the mark before a flat delta |
 | `--ar-stat-good` | `--ar-success-color` | a change for the better: dark on a light slide, light on a dark one |
 | `--ar-stat-bad` | `--ar-danger-color` | a change for the worse, mixed the same way |
 | `--ar-stat-neutral` | `--ar-neutral-color` (`--ar-muted`) | a change that is neither: flat, no trend, `good="none"` |
@@ -552,6 +558,8 @@ Stat's own parts, from the Stat, so it may be set on the Stat itself, or anywher
   --ar-stat-good: #0b7a4b;                   /* a brand's own green and red */
   --ar-stat-bad: #b42318;
   --ar-stat-delta-place: top-end;            /* every delta above its figure */
+  --ar-stat-icon-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5 12l7-7 7 7'/%3E%3C/svg%3E");
+                                             /* an arrow up for a rise (its stroke the shape) */
 }
 ```
 

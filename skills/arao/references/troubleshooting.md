@@ -54,8 +54,7 @@ The modifiers of araojs 0.5 and older, renamed or gone, none of them warning on 
 `StatCard`, a `Callout`, a table, a block `.elevated`): on a `Stat` it draws nothing and the layout
 lint says so, put it on its `StatCard`; `--ar-stat-rule-color` does nothing. `table.highlight-3`
 is `th.highlight` on that column's header, in the thead. A kicker is a line by default:
-`p.kicker.line` is `p.kicker` (`.line` does nothing; `kicker-plain` for none). `.card.flat` is a
-card with no variant. `--ar-elevation` is the shadow itself now: `off` is `none`, and a theme's
+`p.kicker.line` is `p.kicker` (`.line` does nothing; `kicker-plain` for none). `--ar-elevation` is the shadow itself now: `off` is `none`, and a theme's
 `--ar-elevated-shadow` is its `--ar-elevation` (`on` is no value: drop it). Tables are raised now,
 as cards are: `--ar-table-elevation: none` lays them flat.
 
@@ -92,7 +91,7 @@ What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `kind`, `la
   - `Cols` of three or more blocks with an icon, or `Grid` of cards or logos, the whole slide →
     `Slide(layout="grid")`, a `div` per block (an icon, an `h3`, a `p`). It balances the rows by
     count, the last one centred, as `Grid(ratio="2:1")` did; `Grid(cols="4")` →
-    `layout-columns="4"`; a card per block → a `div.card` as the block; an `Icon(size)` in a
+    `layout-columns="4"`; a card per block → a `Card` as the block; an `Icon(size)` in a
     block → `layout-icon-size="140px"` (the layout sizes a block's leading icon).
   - `Cols` inside a block → `.cols`; `ratio="2 1"` → `.cols(style="--ar-cols: 2fr 1fr")`, whole
     `fr` (`fr` adding up to less than 1 fill only that part: `.3fr .2fr` is half the width).
@@ -260,8 +259,9 @@ What a deck for araojs 0.4 or older wrote on `Slide` (its props now: `kind`, `la
 | `[arao] Agenda lists the deck's section slides, Slide(kind="section"), and the deck has none: it is empty` | no slide has `kind="section"` (a `layout="section"` alone is only a look) | `Slide(kind="section")` on each slide that starts a section |
 | `[arao] Agenda's current="…" names no section …` | `current` is no section's place (1 to their count) nor any section's title | a place in range, or the title as the jump menu (`g`) shows it |
 | `[arao] Stat "…": its delta "…" has no sign, and its trend is up …` (or `… says up and its trend down …`, `… says up and its trend flat …`) | `trend` given, and the delta does not say the same: its mark alone (decorative, no text) would show it, or contradict it | write the sign in `delta` (`+12 pts`, `−3`; none, or `±`, for `flat`), or drop `trend` (the sign is the trend) |
-| `[arao] Stat "…": trend="…" is none of up, down, flat, none` (or `good="…" is none of up, down, none`, `place="…" is none of below, top-end, bottom-end`) | a value the prop does not take | `trend`: `up`, `down`, `flat`, `none`; `good`: `up`, `down`, `none`; `place`: `below`, `top-end`, `bottom-end` |
-| `[arao] Stat "…": .card on a Stat …` (or `.elevated on a Stat raises nothing …`) | a box asked of a Stat, which draws none | `StatCard(…)` (a card with the Stat in it, raised as every card), or `.card` around the Stat |
+| `[arao] Stat "…": trend="…" is none of up, down, flat, none` (or `good="…" is none of up, down, none`) | a value the prop does not take | `trend`: `up`, `down`, `flat`, `none`; `good`: `up`, `down`, `none` |
+| `[arao] Stat "…": .elevated on a Stat raises nothing …` | a box asked of a Stat, which draws none | `StatCard(…)` (a card with the Stat in it, raised as every card), or a `Card` around the Stat |
+| `[arao] Card tone="…" is none of …` (or `look="…"`; `Badge tone="…"`, `look="…"`, `pin="…"`) | a value the prop does not take | `tone`: `neutral`, `accent`, `info`, `success`, `warning`, `danger`; a card's `look`: `soft`, `outlined`; a badge's: `soft`, `solid`, `outlined`; `pin`: alone, or `top-start`, `top`, `top-end`, `bottom-start`, `bottom`, `bottom-end` |
 | `[arao] Callout type="…" is none of note, tip, important, warning, caution` | a type the component does not know (`info`, or `key` and `danger`, the names of araojs 0.5 and older): it draws a note | `note`, `tip`, `important` (was `key`), `warning` or `caution` (was `danger`) |
 | `[arao] layout: …` | it fits, but wraps or misaligns: a title on 3+ lines, an element marked `data-ar-nowrap` on more lines, a line that fits by a few px (fragile), cards side by side that do not line up; or a rule class on what is no surface (`Stat.rule-top`, a plain `div.rule`), which draws nothing | fix the slide, or mark what is meant `data-ar-wrap-ok`: [verify.md](verify.md#layout-warnings) |
 | `[arao] Deck themes: no theme …` | theme name no source gives | fix the name or add its source |

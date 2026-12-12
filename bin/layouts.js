@@ -47,7 +47,7 @@ what it is for, more lines if need be, then @example (a slide of it, in Pug), @z
 <description> per named template it places and @param <thing> <description> per token it reads
 (@param <thing> {a|b|0..1} <description> for one that takes only those words, or numbers).
 After the layouts: the utility classes and the modifiers, the library's classes a deck writes on
-an element of a slide (p.muted, .cols, .card.rule-top), by group, as their stylesheets say them.`
+an element of a slide (p.muted, .cols, Card.rule-top), by group, as their stylesheets say them.`
 
 // the utility classes and the modifiers, by group: the stylesheets of the araojs that prints them,
 // in its package

@@ -36,7 +36,8 @@
      card is (a shadow, --ar-callout-elevation, else --ar-elevation; none on it or around it lays it flat:
      styles/modifiers/elevation.css), and it takes a rule, opt-in (styles/modifiers/rule.css):
      rule-start (or rule, or another side), a bar in its colour (--ar-callout-rule-color, else
-     --ar-rule-color, where set), inside its rounded corners. Its icon is centred beside its
+     --ar-rule-color, where set), inside its rounded corners; a Badge with pin in it sits on its
+     edge (Badge.vue). Its icon is centred beside its
      content, or on its first line (--ar-callout-icon-align: start). In development it warns about
      a type it does not know (and draws a note), once per page. -->
 <template>
@@ -192,10 +193,12 @@ if (import.meta.env.DEV) watchEffect(() => {
    else the system's --ar-elevation; none: flat), read on it, so that one set in its style or
    around it counts (styles/modifiers/elevation.css: .elevated over it). Its corners
    (--_ar-callout-corner): its own (the middle step), or the corners left inside the surface it is
-   in (a card: --_ar-radius-in, utilities.css, Cards) where those are smaller. No border: what a
-   rule on it reads (styles/modifiers/rule.css) is its colour (--ar-callout-rule-color, else
-   --ar-rule-color, else its type's), its corners, its padding (one length, at its top and bottom;
-   .25em more at its sides), the rule drawn from its outer edge */
+   in (a card: --_ar-radius-in, Card.vue) where those are smaller. No border: what a rule on it
+   reads (styles/modifiers/rule.css) is its colour (--ar-callout-rule-color, else --ar-rule-color,
+   else its type's), its corners, its padding (one length, at its top and bottom; .25em more at its
+   sides), the rule drawn from its outer edge. Positioned: a surface, the box a rule is drawn in
+   and a pinned Badge is placed in (Badge.vue: --_ar-pin-inset, its padding at its sides);
+   --_ar-surface names it one (the layout lint reads it: core/lint.ts) */
 :where(.ar-slide .ar-callout) { margin: 0 0 .6em; }
 /* in columns or a row it is a cell: the gap spaces it, and a margin would leave it shorter than
    the cells beside it (cols stretch every cell to its row) */
@@ -206,6 +209,8 @@ if (import.meta.env.DEV) watchEffect(() => {
   --_ar-rule-edge: 0px;
   --_ar-rule-radius: var(--_ar-callout-corner);
   --_ar-rule-from: var(--ar-callout-pad); --_ar-rule-start: calc(var(--ar-callout-pad) + .25em);
+  --_ar-pin-inset: calc(var(--ar-callout-pad) + .25em);
+  --_ar-surface: callout;
   position: relative;
   box-sizing: border-box; min-width: 0;
   line-height: 1.35;
@@ -220,7 +225,7 @@ if (import.meta.env.DEV) watchEffect(() => {
    takes the corners left inside it, its corners less its padding (never less than half its
    corners: tokens.css), worked out on it, in its em
    (registered: a length), and set on its children as --_ar-radius-in, which their content
-   inherits (utilities.css, Cards). Its child is ar-callout-inner, never another Callout, so
+   inherits (Card.vue). Its child is ar-callout-inner, never another Callout, so
    nothing loops */
 @property --_ar-callout-inner { syntax: '<length>'; inherits: true; initial-value: 0px; }
 .ar-slide .ar-callout {
@@ -257,6 +262,8 @@ if (import.meta.env.DEV) watchEffect(() => {
   margin-bottom: .15em;
 }
 .ar-slide .ar-callout-content > :first-child { margin-top: 0; }
+/* a pinned Badge first in it is out of its flow (Badge.vue): what follows it is first */
+.ar-slide .ar-callout-content > .ar-badge-pin:first-child + * { margin-top: 0; }
 .ar-slide .ar-callout-content > :last-child { margin-bottom: 0; }
 
 /* straight in the body of a slide aligned across (Slide(align="center"), align="end": Slide.vue's

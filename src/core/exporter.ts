@@ -53,7 +53,7 @@ export interface ExportOptions { perStep: boolean; notes: boolean }
 // (Slide(fit), on a slide with fit (data-ar-fit)), then measured, then copied.
 // layout: the pages where the layout lint finds something (core/lint.ts: what fits but wraps,
 // nearly wraps or misaligns), { slide, step, steps, title, what, kinds }: as overflow's, what it
-// found in words and the kinds found (lines, title, tight, row, modifier: core/lint.ts LintKind).
+// found in words and the kinds found (lines, title, tight, row, modifier, pin: core/lint.ts LintKind).
 // bookmarks: the PDF's outline, as the CLI writes it into the file (bin/pdf-outline.js): the deck's
 // outline (core/outline.ts), its top entries in order, each { title, page, slides }: a section, or
 // a slide outside every section, by its title (Slide n, in the reader's language, for one without)

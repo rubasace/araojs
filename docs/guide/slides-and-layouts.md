@@ -141,8 +141,8 @@ size, then its `h3` and a `p`), in rows balanced by how many there are (4 as 2 +
 sit in the middle of the space under the title; the slide's `align` moves them
 (`align="top"` right under the title, `top-start` there and at the start). The grid places and
 sizes its blocks and draws nothing: their colours are the text's, as anywhere (`Icon.accent`,
-`p.muted` where you want them), and a box around each is a card written as the block (`div.card`:
-[Cards and badges](composition.md#cards-and-badges)). A block's parts are found at any depth in it
+`p.muted` where you want them), and a box around each is a `Card` written as the block
+([Cards and badges](composition.md#cards-and-badges)). A block's parts are found at any depth in it
 (a link around them, a component of your own), its picture when it comes first. Past eight
 blocks, keep each short (an icon, a title and a one-line description): the blocks get smaller as
 they grow in number (the pictures from nine on; the padding, the gap and the text too from 11, 12

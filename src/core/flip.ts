@@ -1,6 +1,13 @@
 // FLIP for collapsed steps: when a .collapse step appears or disappears, the elements around it
 // glide to their new place instead of jumping (First, Last, Invert, Play).
 // Only translation is animated (never size, it would distort text); inline boxes cannot move.
+// A box placed with position: fixed (a pinned Badge, on its surface's edge) does not glide: it is
+// placed against its containing block, which carries it when that one glides. And a translate
+// makes the box it is on the containing block of what is fixed in it, so a box that holds a fixed
+// box placed against one outside it (a heading with a pinned Badge, in a Card) does not glide
+// either, whatever its position: it lands in its new place at once, with what is in it, and the
+// fixed box stays where it is placed (core/fixed.ts).
+import { placedOutside } from './fixed'
 
 // Elements whose position may change when `roots` change display: each root, its ancestors up
 // to the slide, and every sibling along that path. Returned in document order, so ancestors
@@ -45,11 +52,16 @@ export function flip(host: HTMLElement, first: Snapshot, change: () => Iterable<
 
   // Read: total shift of every element that can move (`first` is in document order, so an
   // ancestor is always decided before its descendants)
-  const moved = new Map<Element, { x: number; y: number }>() // element that will glide → its total shift, in screen px
+  // element that moves, gliding or at once → its total shift, in screen px (what is in it moves with it)
+  const moved = new Map<Element, { x: number; y: number }>()
   const glides: [Gliding, number, number][] = []
+  // the fixed boxes in the slide, read once
+  const fixed = [...host.querySelectorAll('*')].filter((e) => getComputedStyle(e).position === 'fixed')
   for (const [el, a] of first) {
     const b = a && box(el)
     if (!b) continue
+    const cs = getComputedStyle(el)
+    if (cs.position === 'fixed') continue // carried by its containing block
     const shift = { x: a.left - b.left, y: a.top - b.top }
     // the nearest gliding ancestor carries this element by its own total shift:
     // only the difference is left to animate
@@ -59,8 +71,11 @@ export function flip(host: HTMLElement, first: Snapshot, change: () => Iterable<
       if (d) { x -= d.x; y -= d.y; break }
     }
     if (Math.abs(x) < 0.5 && Math.abs(y) < 0.5) continue
-    if (getComputedStyle(el).display === 'inline') continue // inline boxes cannot be translated
+    if (cs.display === 'inline') continue // inline boxes cannot be translated
     moved.set(el, shift)
+    // a translate on it would hold a fixed box in it that is placed against one outside it: it
+    // lands at once
+    if (fixed.some((f) => el.contains(f) && placedOutside(f, el))) continue
     glides.push([el, x, y])
   }
 

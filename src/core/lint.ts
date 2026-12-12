@@ -12,9 +12,9 @@
 // visibility hidden; the background layer and the footer are no zone), in the slide's zones:
 //   - lines: an element marked data-ar-nowrap (one line) or data-ar-lines="N" (N lines at most)
 //     drawn on more lines than that. Components mark their own parts that must not wrap (a
-//     part that is only a class joins NOWRAP); a deck marks its own the same way. data-ar-lines
-//     on the element itself wins over the rest (a badge or a kicker meant for two lines:
-//     data-ar-lines="2"; lineLimit);
+//     part that is only a class joins NOWRAP: a kicker; a Badge, whose words are its slot, too);
+//     a deck marks its own the same way. data-ar-lines on the element itself wins over the rest
+//     (a badge or a kicker meant for two lines: data-ar-lines="2"; lineLimit);
 //   - title: the slide's title (its .ar-title, an h1 or h2) on more lines than TITLE_LINES (2),
 //     or than its own data-ar-lines, or than the data-ar-title-lines of an element around it (the
 //     slide, a wrapper, the deck: data-ar-title-lines="3");
@@ -40,7 +40,22 @@
 //     own): the stylesheet draws it on a surface only, so there it draws nothing. Asked of the
 //     stylesheet, the one place that says what a surface is: its rule's ::before (a table's, its
 //     row groups') carries --_ar-rule-drawn, which no other ::before does; a ::before of the
-//     element's own (a kicker's line, a pro's check) is no rule.
+//     element's own (a kicker's line, a pro's check) is no rule;
+//   - pin: a pinned Badge (ar-badge-pin: components/Badge.vue) that is not on the edge of its
+//     surface, the nearest element around it that names itself one (--_ar-surface, set on itself
+//     by a Card, a Callout, a table, a block .elevated makes one: never inherited): with no
+//     surface around it, it is not pinned (drawn where it is written); with a box between it and
+//     its surface that is the containing block of what is fixed in it (transformed, filtered,
+//     contained, a size container: a Snippet; the badge is fixed, and its surface such a box:
+//     Badge.vue), with a surface that is not one (a translate: none of the deck's), or not fixed
+//     (a position of the deck's on it), it is placed against another box, not on the surface's
+//     edge (the box found by walking up from it, as the browser does: a fixed element's
+//     offsetParent is null in the standard, that box in Chromium alone); on a surface whose
+//     overflow is not visible (a class of the deck's that clips or scrolls: the pin's own makes it
+//     visible, under any class of the deck's), it is cut by the surface's edge; on a table's edge
+//     on its caption's side (its middle in that half of the table's box, the caption's side its
+//     caption-side), it is on the caption's edge, not on its rows': a table's box holds its
+//     caption.
 // Not checked: what an element marked data-ar-wrap-ok holds, or is (the element, or any element
 // around it: on a slide, the whole slide; on the deck, every slide). The lint is read by eye: a
 // finding is a slide to look at, then fix or mark as meant.
@@ -51,6 +66,7 @@
 // text of a block inside it is that block's).
 
 import { OPAQUE, named, paints } from './overflow'
+import { holdsFixed } from './fixed'
 
 // a title on more lines than this is most likely not meant (data-ar-title-lines changes it)
 export const TITLE_LINES = 2
@@ -62,15 +78,16 @@ const SIZED_PX = 0.5
 // side by side, boxes whose edges differ by more than this do not line up
 export const ROW_PX = 2
 // what must stay on one line: what a deck or a component marks data-ar-nowrap. A part of the
-// library that is a class, with no markup of its own to carry the attribute (a utility class of
-// utilities.css or styles/modifiers/: a badge, a kicker), joins this selector instead, so that every deck's use of it
-// is checked
-export const NOWRAP = '[data-ar-nowrap], .ar-slide .badge, .ar-slide .kicker'
+// library that is a class, with no markup of its own to carry the attribute (a modifier of
+// styles/modifiers/: a kicker), joins this selector instead, so that every deck's use of it is
+// checked; and a Badge (ar-badge), so that what is said is the library's rule, not an attribute
+// the deck did not write
+export const NOWRAP = '[data-ar-nowrap], .ar-slide .ar-badge, .ar-slide .kicker'
 
-export type LintKind = 'lines' | 'title' | 'tight' | 'row' | 'modifier'
+export type LintKind = 'lines' | 'title' | 'tight' | 'row' | 'modifier' | 'pin'
 export interface Lint {
   kind: LintKind
-  // what it is about, in words: 'the title', 'a span.badge in the body', 'a div.cols-3 in the body'
+  // what it is about, in words: 'the title', 'a span.ar-badge in the body', 'a div.cols-3 in the body'
   box: string
   // what was found, in words, without the box: 'wraps onto 3 lines (2 allowed)'
   text: string
@@ -143,7 +160,7 @@ function contentBox(el: Element, cs: CSSStyleDeclaration, k: number): Box {
 
 interface Walk { k: number; zone: Element; zoneName: string; found: Lint[]; titleLines: number }
 
-// what an element is, for a message: the title, or a span.badge in the body
+// what an element is, for a message: the title, or a span.ar-badge in the body
 const what = (el: Element, w: Walk) => (el.classList.contains('ar-title') ? 'the title' : `a ${named(el)} in ${w.zoneName}`)
 
 /**
@@ -286,6 +303,58 @@ function checkRule(el: Element, w: Walk) {
   w.found.push({ kind: 'modifier', box: what(el, w), text: `has ${named.join(', ')}, a rule, which is drawn on a surface only (a card, a StatCard, a Callout, a table, a block .elevated makes one; not a list item, a cell, a kicker or a badge): here nothing is drawn (put it on the surface around it; a Stat's on its StatCard)` })
 }
 
+// the surface around an element: the nearest element that names itself one (--_ar-surface, on
+// itself alone), or null
+function surfaceOf(el: Element): Element | null {
+  for (let e = el.parentElement; e; e = e.parentElement) {
+    if (getComputedStyle(e).getPropertyValue('--_ar-surface').trim()) return e
+  }
+  return null
+}
+
+// a pinned Badge not on its surface's edge: no surface around it, another box its containing
+// block, a surface that clips it, or a table's edge on its caption's side
+function checkPin(el: Element, cs: CSSStyleDeclaration, w: Walk) {
+  if (!el.classList.contains('ar-badge-pin')) return
+  const surface = surfaceOf(el)
+  if (!surface) {
+    w.found.push({ kind: 'pin', box: what(el, w), text: 'is pinned, but in no surface (a Card, a StatCard, a Callout, a table, a block .elevated makes one): it is drawn where it is written (write it in the surface it belongs to)' })
+    return
+  }
+  if (cs.position !== 'fixed') {
+    w.found.push({ kind: 'pin', box: what(el, w), text: `is pinned, but a position of the deck's or the theme's on it (${cs.position}) takes it off its surface's edge (drop that position)` })
+    return
+  }
+  // the box it is placed against: the first around it, up to its surface, that holds what is fixed
+  let box: Element | null = null
+  for (let e = el.parentElement; e; e = e.parentElement) {
+    if (holdsFixed(getComputedStyle(e))) { box = e; break }
+    if (e === surface) break
+  }
+  if (box !== surface) {
+    w.found.push({ kind: 'pin', box: what(el, w), text: box
+      ? `is pinned, but to a ${named(box)} between it and its surface (a ${named(surface)}), not to that surface's edge: a box transformed, filtered or contained (a Snippet is: a size container) is the one a pin is placed against (write it outside that box)`
+      : `is pinned, but its surface (a ${named(surface)}) is not the box it is placed against: a translate: none of the deck's or the theme's on it undoes the translate that makes it one (drop it, or use another value)` })
+    return
+  }
+  const scs = getComputedStyle(surface)
+  if (scs.overflowX !== 'visible' || scs.overflowY !== 'visible') {
+    w.found.push({ kind: 'pin', box: what(el, w), text: `is pinned on a ${named(surface)} that clips what overflows it (overflow: ${scs.overflowX} ${scs.overflowY}, a rule of the deck's or the theme's: a pin makes its surface's overflow visible, under any class of the deck's), so the half of the badge outside its edge is cut (drop that overflow, or the pin)` })
+    return
+  }
+  const caption = surface instanceof HTMLTableElement ? surface.caption : null
+  if (!caption) return
+  const ccs = getComputedStyle(caption)
+  if (!shown(ccs)) return
+  const below = /bottom|end/.test(ccs.captionSide)
+  const r = el.getBoundingClientRect()
+  const t = surface.getBoundingClientRect()
+  const middle = r.top + r.height / 2
+  if (below ? middle > t.top + t.height / 2 : middle < t.top + t.height / 2) {
+    w.found.push({ kind: 'pin', box: what(el, w), text: `is pinned to the ${below ? 'bottom' : 'top'} edge of a table with its caption on that side: a table's box holds its caption, so it sits on the caption, not on the rows (pin it to the other edge, or write the source outside the table)` })
+  }
+}
+
 function walk(el: Element, w: Walk) {
   for (const child of el.children) {
     if (child.hasAttribute('hidden') || child.hasAttribute('data-ar-wrap-ok')) continue
@@ -296,6 +365,7 @@ function walk(el: Element, w: Walk) {
     checkTight(child, cs, w)
     checkRow(child, cs, w)
     checkRule(child, w)
+    checkPin(child, cs, w)
     walk(child, w)
   }
 }

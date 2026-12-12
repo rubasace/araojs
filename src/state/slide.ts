@@ -256,6 +256,12 @@ export function useSlideLayer(): Readonly<ShallowRef<HTMLElement | null>> | null
   return inject(KEY, null)?.layer ?? null
 }
 
+// Badge: whether the slide it is in is the one on screen (it reads its case again on entering
+// it); null outside a slide
+export function useSlideActive(): ComputedRef<boolean> | null {
+  return inject(KEY, null)?.active ?? null
+}
+
 // Agenda: the place of the slide it is in, in the stage it is drawn in (0-based, as
 // useDeck().slides counts); null outside a slide
 export function useSlideIndex(): ComputedRef<number> | null {

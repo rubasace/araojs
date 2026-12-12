@@ -5,22 +5,22 @@
            ul.pros(aria-label="Pros")
              li Fits our process
          CompareOption(v-step="2")
-           .card.accent
-             span.badge.accent.pin Recommended
+           Card(tone="accent")
+             Badge(tone="accent" pin) Recommended
              h3 Buy
              ul.pros(aria-label="Pros")
                li Live next quarter
      It holds CompareOptions only (CompareOption.vue); an option holds what it is: its name, the
-     h3 it starts with (after a .badge or two and a .kicker), then a p, a list (ul.pros, ul.cons),
-     an h4 a small heading of its own (a label), a card, a StatCard, a Callout, a table. One
+     h3 it starts with (after a Badge or two and a .kicker), then a p, a list (ul.pros, ul.cons),
+     an h4 a small heading of its own (a label), a Card, a StatCard, a Callout, a table. One
      column each, of equal width, as tall as the tallest; with three or more, their text a step
      smaller (every option written counts, revealed or not: the size stays the same from step to
      step). An option's content runs from its top, centred across (a list a block in the middle,
      its items at their start; a table and a card in their own alignment), or at its start
      (--ar-compare-align: start, on the Compare or on one option). Compare draws no box: an option
      that wants one holds a card (as tall as the option, when it is all the option holds), and the
-     one to pick is said by what is in it, as anywhere (a .card.accent, a span.badge.accent over
-     its name, a .badge.pin on the card's edge). Its props:
+     one to pick is said by what is in it, as anywhere (a Card(tone="accent"), a
+     Badge(tone="accent") over its name, a Badge(pin) on the card's edge). Its props:
        marker    a sign between two options, in a disc of one size, centred on the gap and on the
                  row of options, whatever their heights and the theme's font: short words, on one
                  line (it never wraps: two or three letters, vs, or); → draws an arrow, for a
@@ -113,37 +113,37 @@ provide(COMPARE, {
    options are as tall as each other */
 .ar-slide .ar-compare-option > :is(ul, ol) { align-self: var(--_ar-compare-align); max-width: 100%; text-align: start; }
 .ar-slide .ar-compare-option > table { text-align: start; }
-.ar-slide .ar-compare-option > .badge { align-self: var(--_ar-compare-align); }
-:where(.ar-slide .ar-compare-option > .badge:not(:last-child)) { margin-bottom: .6em; }
-:where(.ar-slide .ar-compare-option > :is(.card, .ar-callout)) { text-align: start; }
-.ar-slide .ar-compare > .ar-compare-option:has(> :is(.card, .ar-callout):only-child) { padding-top: 0; }
-.ar-slide .ar-compare-option > :is(.card, .ar-callout):only-child { flex: 1 1 auto; }
+.ar-slide .ar-compare-option > .ar-badge { align-self: var(--_ar-compare-align); }
+:where(.ar-slide .ar-compare-option > .ar-badge:not(:last-child, .ar-badge-pin)) { margin-bottom: .6em; }
+:where(.ar-slide .ar-compare-option > :is(.ar-card, .ar-callout)) { text-align: start; }
+.ar-slide .ar-compare > .ar-compare-option:has(> :is(.ar-card, .ar-callout):only-child) { padding-top: 0; }
+.ar-slide .ar-compare-option > :is(.ar-card, .ar-callout):only-child { flex: 1 1 auto; }
 /* a card that is all an option holds is the option's box: its content is laid out as an option's
    (a column, its name, its h4s, its lists, the block that fills the rest: below), at its start */
-.ar-slide .ar-compare-option > .card:only-child { display: flex; flex-direction: column; }
-/* its name: the h3 it starts with, after a .badge or two and a .kicker if it has them (an h3
+.ar-slide .ar-compare-option > .ar-card:only-child { display: flex; flex-direction: column; }
+/* its name: the h3 it starts with, after a Badge or two and a .kicker if it has them (an h3
    after a plain p is a heading of its text); an h4 a small heading inside it (Pros, Cons), a label
    (--ar-label-size, -case, -tracking, -weight and -color: tokens.css); its lists closer to the
    text than the slide's are; no margin before its first line or after its last. In the option, or
    in the card that is all it holds */
-.ar-slide :is(.ar-compare-option, .ar-compare-option > .card:only-child) > h3:nth-child(1 of :not(.badge, .kicker)) {
+.ar-slide :is(.ar-compare-option, .ar-compare-option > .ar-card:only-child) > h3:nth-child(1 of :not(.ar-badge, .kicker)) {
   margin: 0 0 .4em;
   font-size: calc(var(--ar-title) * .5);
   line-height: 1.15;
 }
-.ar-slide :is(.ar-compare-option, .ar-compare-option > .card:only-child) > h4 {
+.ar-slide :is(.ar-compare-option, .ar-compare-option > .ar-card:only-child) > h4 {
   margin: .5em 0 .1em;
   font-size: var(--ar-label-size); font-weight: var(--ar-label-weight);
   letter-spacing: var(--ar-label-tracking); text-transform: var(--ar-label-case);
   color: var(--_ar-label-color);
 }
-.ar-slide :is(.ar-compare-option, .ar-compare-option > .card:only-child) > :is(ul, ol) { margin: .1em 0 .5em; }
-.ar-slide :is(.ar-compare-option, .ar-compare-option > .card:only-child) > :first-child { margin-top: 0; }
-.ar-slide :is(.ar-compare-option, .ar-compare-option > .card:only-child) > :last-child { margin-bottom: 0; }
+.ar-slide :is(.ar-compare-option, .ar-compare-option > .ar-card:only-child) > :is(ul, ol) { margin: .1em 0 .5em; }
+.ar-slide :is(.ar-compare-option, .ar-compare-option > .ar-card:only-child) > :first-child { margin-top: 0; }
+.ar-slide :is(.ar-compare-option, .ar-compare-option > .ar-card:only-child) > :last-child { margin-bottom: 0; }
 /* a block placed with top / middle / bottom / center (utilities.css) straight in an option (or in
    the card that is all it holds) fills the height left in it, so it has room to place its content
    (a price at the bottom) */
-.ar-slide :is(.ar-compare-option, .ar-compare-option > .card:only-child) > :is(.top, .middle, .bottom, .center) { flex: 1 1 auto; min-height: 0; }
+.ar-slide :is(.ar-compare-option, .ar-compare-option > .ar-card:only-child) > :is(.top, .middle, .bottom, .center) { flex: 1 1 auto; min-height: 0; }
 
 /* the marker: its sign (data-ar-marker, CompareOption.vue) in a disc of one size
    (--_ar-compare-disc, in its own text's em), on the left edge of every option with another in a

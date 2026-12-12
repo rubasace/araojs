@@ -4,7 +4,6 @@ import type { PropType } from 'vue'
 
 export type Trend = 'up' | 'down' | 'flat' | 'none'
 export type Good = 'up' | 'down' | 'none'
-export type Place = 'below' | 'top-end' | 'bottom-end'
 
 export const statProps = {
   // the figure, as written ("98.6%", "€1.2M", "3×"; :value="n" for a number)
@@ -21,8 +20,4 @@ export const statProps = {
   // the way that is better: up (the default), down (a latency, a cost), none (neither: the delta
   // in the neutral colour)
   good: { type: String as PropType<Good>, default: 'up' },
-  // where the delta is: below (under the label), top-end (above the figure, at the end) or
-  // bottom-end (at the foot, at the end). It only sets --ar-stat-delta-place on the Stat; unset,
-  // the token's (below unless a theme, a slide or a block around it says)
-  place: String as PropType<Place>,
 }

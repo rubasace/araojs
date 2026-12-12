@@ -2,7 +2,7 @@
 Deck
   Slide(layout="grid" layout-icon-size="88px")
     h2 Five pillars
-    .card(v-for="(p, i) in pillars" :key="p.icon" v-step="i + 1")
+    Card(v-for="(p, i) in pillars" :key="p.icon" v-step="i + 1")
       Icon(:name="p.icon")
       h3 {{ p.name }}
 </template>

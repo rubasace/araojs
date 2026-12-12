@@ -72,19 +72,22 @@ only to set it apart.
 
 **Colours.** `--ar-bg` (the page), `--ar-fg` (the text), `--ar-muted` (secondary text, the
 footer), `--ar-accent` (titles by default, highlights, the components' accent, a section's
-background), `--ar-accent-fg` (text on the accent: a section's text, a solid accent badge's, a
-process's numbers), `--ar-letterbox` (around the canvas). `--ar-title-color` when the titles should
-not be in the accent (`meridian`, `aurora`, `carbon` and `folio` set it to the text colour).
+background), `--ar-accent-fg` (text on the accent: a section's text, a process's numbers),
+`--ar-letterbox` (around the canvas). `--ar-title-color` when the titles should not be in the
+accent (`meridian`, `aurora`, `carbon` and `folio` set it to the text colour).
 
 **The palette.** Six tones a component draws a meaning in ([Palette](../reference/theme-tokens.md#palette)):
 `neutral` (`--ar-neutral-color`, the muted colour by default), `accent` (`--ar-accent`), `info`,
 `success`, `warning` and `danger` (`--ar-info-color`, `--ar-success-color`, `--ar-warning-color`,
 `--ar-danger-color`), each with a soft background (`--ar-<tone>-tint`, the tone at 12 % over
-transparent) and an on-colour (`--ar-<tone>-on-color`, the slide's background; the accent's is
-`--ar-accent-fg`). A badge's tones read them, a `Stat`'s good, bad and flat delta
-(`--ar-stat-good`, `--ar-stat-bad`, `--ar-stat-neutral` follow them), a `Callout`'s five types
-(`note` info, `tip` success, `important` the accent, `warning`, `caution` danger), a table's marks
-(`yes` success, `no` danger, `partial` warning) and the marks of `ul.pros` and `ul.cons`. Set the
+transparent) and an on-colour (`--ar-<tone>-on-color`: black or white, whichever reads better on
+the tone, worked out from it; the accent's too). Give a tone an opaque colour: its on-colour is
+worked out from that colour alone, not from what shows through it (in development, a solid badge
+on a translucent tone warns). A badge's tones read them, a `Stat`'s good, bad
+and flat delta (`--ar-stat-good`, `--ar-stat-bad`, `--ar-stat-neutral` follow them), a `Callout`'s
+five types (`note` info, `tip` success, `important` the accent, `warning`, `caution` danger), a
+table's marks (`yes` success, `no` danger, `partial` warning) and the marks of `ul.pros` and
+`ul.cons`. Set the
 palette once; each component's own token is there for a tweak of one. The default status colours
 are a hue mixed with the text colour where it is drawn,
 `color-mix(in oklab, #1f7a4d 68%, currentColor)`, so the same green is darker on a light slide and
@@ -145,9 +148,9 @@ the theme calls for it:
 
 | Component | Tokens a theme sets |
 |---|---|
-| card | `--ar-card-bg`, `--ar-card-border`, `--ar-card-accent`, `--ar-card-accent-bg`, `--ar-card-accent-border` |
+| card | `--ar-card-bg`, `--ar-card-border`, `--ar-card-accent`, `--ar-card-tint`, `--ar-card-tone-border` |
 | badge | `--ar-badge-tint` (a soft badge's fill, every tone), `--ar-badge-size` and `-weight` (the label's), `--ar-badge-case` (`none`: its words as written) and `-tracking`, where a pinned badge sits: `--ar-badge-pin-x`, `--ar-badge-pin-y` |
-| `Stat` | `--ar-stat-value-color`, `--ar-stat-label-color`, `--ar-stat-good`, `--ar-stat-bad`, `--ar-stat-neutral`; the delta's place, `--ar-stat-delta-place` (`below`, `top-end`, `bottom-end`), and size, `--ar-stat-delta-size` (a ratio of the label) |
+| `Stat` | `--ar-stat-value-color`, `--ar-stat-label-color`, `--ar-stat-good`, `--ar-stat-bad`, `--ar-stat-neutral`; the delta's place, `--ar-stat-delta-place` (`below`, `top-end`, `bottom-end`), and size, `--ar-stat-delta-size` (a ratio of the label); its trend's mark, `--ar-stat-icon-up`, `-down`, `-flat` (a CSS image: its shape, in the delta's colour) |
 | `Callout` | one colour per type, `--ar-callout-note-color`, `-tip-color`, `-important-color`, `-warning-color`, `-caution-color` (its fill follows a colour set here, at 12 %); `--ar-callout-tint` (its fill, every type) |
 | `Timeline`, `Process` | `--ar-timeline-color`, `--ar-timeline-line`, `--ar-process-color`, `--ar-process-number-color`, `--ar-process-chevron-shade`, `--ar-process-chevron-gap` (a length); each state's colour, opacity and weight, `--ar-timeline-done-color`, `--ar-process-upcoming-opacity`… |
 | rules | `--ar-rule-look` (`band`, `capsule`, `short`), `--ar-rule-side` (where a plain `.rule` goes), `--ar-rule-color` (or one surface's: `--ar-card-rule-color`, `--ar-callout-rule-color`, `--ar-table-rule-color`), `--ar-rule-width` |
@@ -173,8 +176,8 @@ and for marks and icons.
 
 - **The page**: `--ar-fg` and `--ar-muted` on `--ar-bg`, over whatever `--ar-slide-bg-image` draws
   there (measure on the gradient's lightest or darkest part, not on `--ar-bg` alone).
-- **On the accent**: `--ar-accent-fg` on `--ar-accent`. It is a section's text, a solid accent
-  badge's, a process's numbers (`--ar-process-number-color`) and a `Compare`'s marker
+- **On the accent**: `--ar-accent-fg` on `--ar-accent`. It is a section's text, a process's
+  numbers (`--ar-process-number-color`) and a `Compare`'s marker
   (`--ar-compare-marker-fg-color`), all of them from it. A light accent wants dark text on it:
   `aurora`'s pink takes its night colour, white being too faint (and sets its sections' text,
   `--ar-layout-section-fg`, to white, over their gradient).
@@ -183,7 +186,8 @@ and for marks and icons.
   page fails, and then the title colour goes to `--ar-fg` (and `--ar-kicker-color`,
   `--ar-callout-important-color` with it).
 - **The palette**: each status colour on `--ar-bg` at 4.5:1 (it is text: a badge's words, a
-  `Callout`'s title), and on its own tint; a solid badge's words, the on-colour, on the tone.
+  `Callout`'s title), and on its own tint. A solid badge's words are black or white by its fill
+  (4.5:1 at least on any colour): a `--ar-<tone>-on-color` of the theme's own wants the same.
 - **On section slides** its title, the kicker in its header and its text are in its text colour:
   the section needs `--ar-layout-section-fg` on `--ar-layout-section-bg` (and on its gradient) at
   4.5:1. What is on it is drawn as on any slide, in the palette and the theme's muted colour: on

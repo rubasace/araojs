@@ -19,20 +19,43 @@
     <!-- @vue-expect-error current is a section's place or its title -->
     <Agenda :current="true" />
     <Agenda :current="false" />
-    <!-- a key figure: its value a string or a number, its trend, good and place from their words -->
-    <StatCard value="98.6%" label="Uptime" delta="+0.4 pt" class="rule-top" place="top-end">Status page</StatCard>
+    <!-- a key figure: its value a string or a number, its trend and good from their words -->
+    <StatCard value="98.6%" label="Uptime" delta="+0.4 pt" class="rule-top" style="--ar-stat-delta-place: top-end">Status page</StatCard>
     <Stat :value="120" unit="ms" delta="−42 ms" good="down" trend="down" v-step="2" />
-    <Stat value="31" :delta="12" class="text-lg" place="bottom-end" />
+    <Stat value="31" :delta="12" class="text-lg" />
     <!-- @vue-expect-error trend is up, down, flat or none -->
     <Stat value="1" trend="sideways" />
     <!-- @vue-expect-error good is up, down or none -->
     <Stat value="1" good="higher" />
-    <!-- @vue-expect-error place is below, top-end or bottom-end -->
-    <Stat value="1" place="beside" />
     <!-- @vue-expect-error value is required -->
     <Stat label="Uptime" />
     <!-- @vue-expect-error a StatCard's props are a Stat's: good is up, down or none -->
     <StatCard value="1" good="higher" />
+    <!-- a StatCard takes a card's tone and look too -->
+    <StatCard value="1" tone="success" look="outlined"><Badge pin="top-end">SLA met</Badge></StatCard>
+    <!-- @vue-expect-error a StatCard's look is a card's: soft or outlined -->
+    <StatCard value="1" look="solid" />
+    <!-- a card: its tone and its look from their words; its modifiers classes on it -->
+    <Card class="rule-start elevated">One block</Card>
+    <Card tone="danger" look="outlined" v-step="2" />
+    <!-- @vue-expect-error tone is one of the palette's six -->
+    <Card tone="primary" />
+    <!-- @vue-expect-error a card's look is soft or outlined -->
+    <Card look="solid" />
+    <!-- a badge: tone, look, a dot, pinned (alone, or at a place) -->
+    <Badge>Beta</Badge>
+    <Badge tone="success" look="solid" dot pin="bottom-end">Shipped</Badge>
+    <Badge tone="info" look="outlined" :pin="true" />
+    <!-- @vue-expect-error tone is one of the palette's six -->
+    <Badge tone="green" />
+    <!-- @vue-expect-error a badge's look is soft, solid or outlined -->
+    <Badge look="ghost" />
+    <!-- @vue-expect-error pin is a boolean or one of six places -->
+    <Badge pin="center" />
+    <!-- a table: its props its classes, its rows in its slot -->
+    <Table compact num class="rule-start"><tbody><tr><td>EMEA</td><td>4.1</td></tr></tbody></Table>
+    <!-- @vue-expect-error compact is a boolean: bound, :compact="false" -->
+    <Table compact="yes" />
     <!-- a callout: its type from its words, a title, an icon of its own or none; content in its slot -->
     <Callout>Every service logs to stdout.</Callout>
     <Callout type="warning" title="Watch the quota" v-step="2">10k a day.</Callout>

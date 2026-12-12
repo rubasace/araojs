@@ -1,7 +1,7 @@
 // The Vue plugin: app.use(Arao) registers what a deck uses without importing it.
-//   components   Deck, Slide, Background, Img, Icon, Notes, Snippet, Agenda, Stat, StatCard, Callout,
-//                Process, ProcessStep, Timeline, TimelineItem, Compare, CompareOption, Quote,
-//                Statement, Caption
+//   components   Deck, Slide, Background, Img, Icon, Notes, Snippet, Agenda, Card, Badge, Table,
+//                Stat, StatCard, Callout, Process, ProcessStep, Timeline, TimelineItem, Compare,
+//                CompareOption, Quote, Statement, Caption
 //   directives   v-step, v-step-from
 // The addons (ProgressBar, SlideNumber) are not global: a deck imports the ones it uses.
 // CSS: every component brings its own (its .vue file's <style>); styles/ holds what is global,
@@ -10,13 +10,15 @@
 // here, vite.config.js).
 // Import order is CSS order, and it matters where two rules of the same specificity meet:
 //   tokens.css first (the defaults, zero specificity);
-//   the views (through Deck), then Snippet, Img (and Background, which uses it), Slide, Icon, Stat,
-//   StatCard (after Stat, which it holds), Notes, Agenda, Callout (after Icon, which it draws),
-//   Process, Timeline, Compare (after Stat and StatCard, whose rows it shares), Quote, Statement,
-//   Caption (after Img, which it holds),
+//   the views (through Deck), then Snippet, Img (and Background, which uses it), Slide, Icon, Card,
+//   Badge (after Card: a pinned badge in it), Table, Stat (after Badge: its delta is one, which it
+//   sizes), StatCard (after Stat and Card, which it holds), Notes, Agenda, Callout (after Icon,
+//   which it draws), Process, Timeline, Compare (after Stat and StatCard, whose rows it shares),
+//   Quote, Statement, Caption (after Img, which it holds),
 //   then utilities.css: Img before the utility classes (the children of their columns clip
 //   overflow-x), Slide before them (the table classes vary a plain table's look at its zero
-//   specificity); then the modifiers, after the utility classes and the components they draw on
+//   specificity), Card and Badge before them (.muted, .upper and the text sizes win on a badge, at
+//   its specificity); then the modifiers, after the utility classes and the components they draw on
 //   (.elevated wins over a table's own elevation at the same zero specificity; a rule reads what
 //   a card or a Callout sets on itself); base.css last (its step fade wins over Snippet's own
 //   transitions).
@@ -31,6 +33,9 @@ import Img from './components/Img.vue'
 import Background from './components/Background.vue'
 import Slide from './components/Slide.vue'
 import Icon from './components/Icon.vue'
+import Card from './components/Card.vue'
+import Badge from './components/Badge.vue'
+import Table from './components/Table.vue'
 import Stat from './components/Stat.vue'
 import StatCard from './components/StatCard.vue'
 import Notes from './components/Notes.vue'
@@ -64,6 +69,9 @@ const Arao: Plugin = {
     app.component('Notes', Notes)
     app.component('Snippet', Snippet)
     app.component('Agenda', Agenda)
+    app.component('Card', Card)
+    app.component('Badge', Badge)
+    app.component('Table', Table)
     app.component('Stat', Stat)
     app.component('StatCard', StatCard)
     app.component('Callout', Callout)

@@ -30,7 +30,7 @@ Deck(duration="20m")
 
   Slide(layout="grid" layout-icon-size="88px")
     h2 Five pillars
-    .card(v-for="p in pillars" :key="p.icon")
+    Card(v-for="p in pillars" :key="p.icon")
       Icon(:name="p.icon")
       h3 {{ p.name }}
     Notes

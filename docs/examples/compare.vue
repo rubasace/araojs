@@ -4,7 +4,7 @@ Deck
     h2 Build or buy
     Compare(marker="vs")
       CompareOption
-        .card
+        Card
           h3 Build
           p.muted In-house, on our own stack
           ul.pros(aria-label="Pros")
@@ -13,8 +13,8 @@ Deck
             li Six months to a first release
             li A team to keep it running
       CompareOption(v-step="2")
-        .card.accent
-          span.badge.accent.pin Recommended
+        Card(tone="accent")
+          Badge(tone="accent" pin) Recommended
           h3 Buy
           p.muted A product, configured for us
           ul.pros(aria-label="Pros")
