@@ -110,6 +110,10 @@
     <!-- a layout of the library's, and one of the project's (src/layouts/callout.css, written into
          src/arao-layouts.d.ts by the plugin) -->
     <Slide layout="cover" />
+    <!-- an ARIA role and label on the slide's section: HTML attributes, passed through -->
+    <Slide kind="cover" role="region" aria-label="The opening" />
+    <!-- @vue-expect-error role is a string -->
+    <Slide :role="1" />
     <Slide layout="full" />
     <Slide layout="callout" />
     <!-- @vue-expect-error layout is a layout's name, the library's or the project's -->

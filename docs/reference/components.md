@@ -131,7 +131,8 @@ A class or a style on a `Slide` goes on its section, so CSS sets anything for on
 or a gradient (`style="background: …"`: [Backgrounds](../guide/images-and-backgrounds.md#a-colour-or-a-gradient-css)),
 any token (`style="--ar-title-size: 80px"`; a layout's parameter, given as an attribute too,
 wins over the same token there). The engine reads no class on a slide: where it sits, its footer,
-its fit and its scale are the props above.
+its fit and its scale are the props above. An HTML attribute goes on its section too: an ARIA
+role and its label, `Slide(role="region" aria-label="The plan")` (the type check takes `role`).
 
 What a slide shows is measured: in development, a slide on screen whose content does not fit (cut
 off at the bottom, under the footer, wider than its box) gets a console warning, and `arao export`

@@ -212,6 +212,8 @@ interface SlideOwnProps {
   fit?: boolean
   /** Its body drawn at this percentage of its size, any number above 0: `scale="80"` shrinks it, `scale="120"` enlarges it (default 100). */
   scale?: number | `${number}`
+  /** Its section's ARIA role, an HTML attribute passed to it (`role="region"`, with an `aria-label`): no prop of Slide's. */
+  role?: string
 }
 
 /** The layout of each kind (SlideKind, state/stage.ts), a slide's when it names none: cover and end the cover, section the section. */
@@ -253,9 +255,9 @@ type SlideSlots<L extends keyof SlideLayouts> = {
 /**
  * Slide as templates see it (exported as such, src/index.ts): generic in its layout and its kind,
  * so that the attributes it accepts are the parameters (layout-…) of the layout it is drawn with,
- * and no other layout's, besides the props of every slide (kind, align, footer, fit, scale) and
- * what every component takes (class, style, key, ref), and its named templates that layout's
- * zones, and no other's, besides #title. Volar infers L from layout="…" and K from kind="…": the
+ * and no other layout's, besides the props of every slide (kind, align, footer, fit, scale), its
+ * section's ARIA role, and what every component takes (class, style, key, ref), and its named
+ * templates that layout's zones, and no other's, besides #title. Volar infers L from layout="…" and K from kind="…": the
  * layout is L; without one, K's (Slide(kind="section") takes the section's parameters); with
  * neither, default, which takes no parameter and has no zone.
  */
