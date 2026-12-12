@@ -45,7 +45,7 @@ start from one, copy it into `src/themes/` under another name.
    `-tracking`, `-weight`, `-color` (the muted colour; a kicker is in the accent, a badge in its
    tone, its words as written: `--ar-badge-case`).
 8. Only where the look calls for it, a component's own tokens: tables (`--ar-table-head-bg-color`,
-   `-head-color`, `-stripe-tint`, `-head-case`, `-head-tracking`, `-border`), cards (`--ar-card-bg`,
+   `-head-color`, `-stripe-tint`, `-head-case`, `-head-tracking`, `-border`), cards (`--ar-card-tint`,
    `-border`, `-accent`), badges (`--ar-badge-tint`, `--ar-badge-pin-x` / `-y`), `Stat`
    (`--ar-stat-value-color`, `-label-color`, `--ar-stat-good-color` / `-bad-color` / `-neutral-color`,
    `--ar-stat-delta-place`, `--ar-stat-delta-size`, the trend's marks `--ar-stat-icon-up` /

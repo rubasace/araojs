@@ -192,9 +192,11 @@
   /* --ar-pros-color, --ar-cons-color: below */
 
   /* ---- tables (Slide.vue: a plain table; utilities.css: the classes that vary it) ---- */
-  --ar-table-pad: .5em .8em;         /* cell padding */
-  --ar-table-compact-pad: .22em .6em;  /* cell padding of table.compact */
-  --ar-table-head-bg-color: none;          /* the header cells' background (thead th) */
+  --ar-table-pad-y: .5em;            /* a cell's padding, at its top and bottom */
+  --ar-table-pad-x: .8em;            /* … and at its sides */
+  --ar-table-compact-pad-y: .22em;   /* a cell's padding in table.compact, top and bottom */
+  --ar-table-compact-pad-x: .6em;    /* … and sides */
+  --ar-table-head-bg-color: transparent; /* the header cells' background (thead th) */
   --ar-table-border: none;           /* a line between body rows, a CSS border (none: the bands
                                         alone tell the rows apart) */
   /* --ar-table-head-color, --ar-table-head-size, --ar-table-head-case,
@@ -248,15 +250,17 @@
                                      /* a triangle down */
   --ar-stat-icon-flat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 106 100'%3E%3Cpath d='M0 36h106v28H0z'/%3E%3C/svg%3E");
                                      /* a bar */
-  --ar-stat-card-pad: .75em;         /* StatCard's padding (its card's --ar-card-pad), narrower
-                                        than a card's: a figure in a third of the row fits (em: of
-                                        its text) */
+  --ar-stat-card-pad-y: .75em;       /* StatCard's padding (its card's --ar-card-pad-y and -x),
+                                        narrower than a card's: a figure in a third of the row fits
+                                        (em: of its text): at its top and bottom */
+  --ar-stat-card-pad-x: .85em;       /* … and at its sides */
   /* --ar-stat-good-color, --ar-stat-bad-color, --ar-stat-neutral-color: below */
 
   /* ---- callouts (Callout.vue): a boxed note, one tone per type ---- */
-  --ar-callout-pad: .55em;           /* its padding, a length: at its top and bottom; at its sides
-                                        .25em more (em: of its text, so Slide(fit), the scales and a
-                                        text-* class on it size it with the rest) */
+  --ar-callout-pad-y: .55em;         /* its padding at its top and bottom (em: of its text, so
+                                        Slide(fit), the scales and a text-* class on it size it
+                                        with the rest) */
+  --ar-callout-pad-x: .8em;          /* … and at its sides */
   --ar-callout-icon-align: center;   /* its icon beside its content: center, in the middle of its
                                         height; start, on its first line */
   /* --ar-callout-note-color, --ar-callout-tip-color, --ar-callout-important-color,
@@ -295,22 +299,19 @@
   --ar-slide-number-size: 24px;      /* SlideNumber */
 
   /* ---- cards and badges (components/Card.vue, Badge.vue) ---- */
-  --ar-card-pad: .9em;               /* a card's padding, a length: at its top and bottom; at its
-                                        sides .1em more (em: of its text, so fit and the scales
-                                        shrink it with the rest). One length, so that what is
-                                        inside takes the corners left inside it (--_ar-radius-in,
-                                        below) */
-  --ar-card-bg: color-mix(in srgb, currentColor 6%, transparent);
-                                     /* a soft card's fill with no tone: its text colour, faint,
-                                        so it reads on any background, a section's too */
+  --ar-card-pad-y: .9em;             /* a card's padding at its top and bottom (em: of its text, so
+                                        fit and the scales shrink it with the rest); what is inside
+                                        takes the corners left inside it (--_ar-radius-in, below) */
+  --ar-card-pad-x: 1em;              /* … and at its sides */
   --ar-card-border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
                                      /* an outlined card's edge with no tone, a CSS border */
   /* --ar-card-radius, --ar-card-accent-color, --ar-card-tint, --ar-card-tone-border: below */
-  --ar-badge-pad: .4em .7em;         /* its padding around a line as tall as its capitals, its
-                                        words in the middle of it (from the top of their short
-                                        letters, the x-height, or of their capitals, to their
-                                        baseline): the same above and below keeps them in the
+  --ar-badge-pad-y: .4em;            /* its padding above and below a line as tall as its
+                                        capitals, its words in the middle of it (from the top of
+                                        their short letters, the x-height, or of their capitals, to
+                                        their baseline): the same above and below keeps them in the
                                         middle, every badge of one height (em: of its own text) */
+  --ar-badge-pad-x: .7em;            /* … and at its sides */
   --ar-badge-case: none;             /* its words as written (a text-transform: uppercase for
                                         capitals) */
   --ar-badge-tracking: .02em;        /* its letter-spacing */
@@ -573,10 +574,11 @@
   --_ar-highlight-color: var(--ar-highlight-color, color-mix(in srgb, var(--ar-accent-color) 25%, transparent));
   /* cards and badges (components/Card.vue, Badge.vue):
        --ar-card-radius         a card's corners: the large step
-       --ar-card-accent-color         the accent of a card with no tone: the Icon first in it, its rule:
+       --ar-card-accent-color   the accent of a card with no tone: the Icon first in it, its rule:
                                 --ar-accent-color
-       --ar-card-tint           a toned soft card's fill: its tone's tint (--ar-<tone>-tint), read
-                                on the card (Card.vue), where its tone is known
+       --ar-card-tint           a soft card's fill: its tone's tint (--ar-<tone>-tint), with no
+                                tone its text colour at 6 %, read on the card (Card.vue), where
+                                its tone is known
        --ar-card-tone-border    a toned card's edge, a CSS border: 2px of its tone's colour, read
                                 on the card too
        --ar-badge-size, -weight a badge's text: the label's (its case and its tracking: above)

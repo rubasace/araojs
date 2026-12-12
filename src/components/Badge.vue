@@ -209,7 +209,7 @@ if (import.meta.env.DEV) watchEffect(() => {
    utilities.css comes after it) and a little spaced (--ar-badge-tracking).
    Its words in the middle whatever the font: its line trimmed (text-box) to the height of its
    short letters (the x-height: a, e, n, s), from their top to the baseline, so the padding, the
-   same above and below (--ar-badge-pad), is all there is around them; the font's own room above
+   same above and below (--ar-badge-pad-y), is all there is around them; the font's own room above
    them and under its baseline, which differs from font to font, and its line height's, are gone.
    A word of short letters (new, success) is in the middle; a tall letter or a capital (Beta,
    Shipped) rises into the padding above, a descender (p, g, y) hangs into the one below, as on a
@@ -245,7 +245,7 @@ if (import.meta.env.DEV) watchEffect(() => {
   --_ar-badge-edge: ex; --_ar-badge-band: 1ex;
   display: inline-block; width: fit-content; box-sizing: content-box;
   min-height: 1cap; align-content: center;
-  padding: var(--ar-badge-pad);
+  padding: var(--ar-badge-pad-y) var(--ar-badge-pad-x);
   border: .08em solid transparent; border-radius: var(--_ar-badge-radius);
   background: var(--_ar-badge-fill) !important;
   color: var(--_ar-badge-tone) !important;

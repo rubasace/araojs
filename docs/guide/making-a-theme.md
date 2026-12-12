@@ -148,7 +148,7 @@ the theme calls for it:
 
 | Component | Tokens a theme sets |
 |---|---|
-| card | `--ar-card-bg`, `--ar-card-border`, `--ar-card-accent-color`, `--ar-card-tint`, `--ar-card-tone-border` |
+| card | `--ar-card-tint` (a soft card's fill, every tone), `--ar-card-border`, `--ar-card-accent-color`, `--ar-card-tone-border` |
 | badge | `--ar-badge-tint` (a soft badge's fill, every tone), `--ar-badge-size` and `-weight` (the label's), `--ar-badge-case` (`none`: its words as written) and `-tracking`, where a pinned badge sits: `--ar-badge-pin-x`, `--ar-badge-pin-y` |
 | `Stat` | `--ar-stat-value-color`, `--ar-stat-label-color`, `--ar-stat-good-color`, `--ar-stat-bad-color`, `--ar-stat-neutral-color`; the delta's place, `--ar-stat-delta-place` (`below`, `top-end`, `bottom-end`), and size, `--ar-stat-delta-size` (a ratio of the label); its trend's mark, `--ar-stat-icon-up`, `-down`, `-flat` (a CSS image: its shape, in the delta's colour) |
 | `Callout` | one colour per type, `--ar-callout-note-color`, `-tip-color`, `-important-color`, `-warning-color`, `-caution-color` (its fill follows a colour set here, at 12 %); `--ar-callout-tint` (its fill, every type) |

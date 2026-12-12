@@ -132,8 +132,8 @@ if (import.meta.env.DEV) watchEffect(() => {
      --ar-callout-tint             its fill, a colour (its tone's tint: --ar-info-tint for a note,
                                    --ar-success-tint for a tip…; its own colour at 12 % where
                                    that is set; transparent for none)
-     --ar-callout-pad              its padding, a length: top and bottom; the sides .25em more
-                                   (.55em)
+     --ar-callout-pad-y            its padding at its top and bottom (.55em)
+     --ar-callout-pad-x            its padding at its sides (.8em)
      --ar-callout-radius           its corners (the middle step, --ar-radius-md; inside a card,
                                    the corners left inside it where those are smaller)
      --ar-callout-icon-align       its icon in the middle of its content (center, the default) or
@@ -195,8 +195,8 @@ if (import.meta.env.DEV) watchEffect(() => {
    (--_ar-callout-corner): its own (the middle step), or the corners left inside the surface it is
    in (a card: --_ar-radius-in, Card.vue) where those are smaller. No border: what a rule on it
    reads (styles/modifiers/rule.css) is its colour (--ar-callout-rule-color, else --ar-rule-color,
-   else its type's), its corners, its padding (one length, at its top and bottom; .25em more at its
-   sides), the rule drawn from its outer edge. Positioned: a surface, the box a rule is drawn in
+   else its type's), its corners, its padding (at its top and bottom, --ar-callout-pad-y; at its
+   sides, --ar-callout-pad-x), the rule drawn from its outer edge. Positioned: a surface, the box a rule is drawn in
    and a pinned Badge is placed in (Badge.vue: --_ar-pin-inset, its padding at its sides);
    --_ar-surface names it one (the layout lint reads it: core/lint.ts) */
 :where(.ar-slide .ar-callout) { margin: 0 0 .6em; }
@@ -208,13 +208,13 @@ if (import.meta.env.DEV) watchEffect(() => {
   --_ar-rule-color: var(--ar-callout-rule-color, var(--ar-rule-color, var(--_ar-callout)));
   --_ar-rule-edge: 0px;
   --_ar-rule-radius: var(--_ar-callout-corner);
-  --_ar-rule-from: var(--ar-callout-pad); --_ar-rule-start: calc(var(--ar-callout-pad) + .25em);
-  --_ar-pin-inset: calc(var(--ar-callout-pad) + .25em);
+  --_ar-rule-from: var(--ar-callout-pad-y); --_ar-rule-start: var(--ar-callout-pad-x);
+  --_ar-pin-inset: var(--ar-callout-pad-x);
   --_ar-surface: callout;
   position: relative;
   box-sizing: border-box; min-width: 0;
   line-height: 1.35;
-  padding: var(--ar-callout-pad) calc(var(--ar-callout-pad) + .25em) !important;
+  padding: var(--ar-callout-pad-y) var(--ar-callout-pad-x) !important;
   border: none !important;
   border-radius: var(--_ar-callout-corner) !important;
   background: var(--_ar-callout-fill) !important;
@@ -229,7 +229,8 @@ if (import.meta.env.DEV) watchEffect(() => {
    nothing loops */
 @property --_ar-callout-inner { syntax: '<length>'; inherits: true; initial-value: 0px; }
 .ar-slide .ar-callout {
-  --_ar-callout-inner: max(var(--_ar-callout-corner) - var(--ar-callout-pad), var(--_ar-callout-corner) * .5);
+  --_ar-callout-inner: max(var(--_ar-callout-corner) - min(var(--ar-callout-pad-x), var(--ar-callout-pad-y)),
+                           var(--_ar-callout-corner) * .5);
 }
 .ar-slide .ar-callout > * { --_ar-radius-in: var(--_ar-callout-inner); }
 

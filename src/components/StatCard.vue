@@ -14,8 +14,8 @@
      Stat's caption) pins to its card, the nearest surface (Badge.vue), whether the caption has
      words or not (a caption of pinned badges alone is no caption: Stat.vue).
      It is the same as writing the two (Card: Stat(…)): its look is the card's alone (Card.vue), its
-     padding --ar-stat-card-pad (.75em: a figure in a third of the row fits; a card's,
-     --ar-card-pad, is wider). Side by side, in columns, its Stat shares its rows with its
+     padding --ar-stat-card-pad-y and -x (.75em and .85em: a figure in a third of the
+     row fits; a card's, --ar-card-pad-y and -x, is wider). Side by side, in columns, its Stat shares its rows with its
      neighbours (Stat.vue) -->
 <template>
   <Card class="ar-stat-card" :tone="tone" :look="look">
@@ -41,9 +41,11 @@ const stat = computed(() => {
 </script>
 
 <style>
-/* its padding, the card's (--ar-card-pad, which it reads) set to a Stat's: a style on it still
-   sets its own (style="--ar-card-pad: 1em") */
-.ar-slide .ar-card.ar-stat-card { --ar-card-pad: var(--ar-stat-card-pad); }
+/* its padding, the card's (--ar-card-pad-y and -x, which it reads) set to a Stat's: a style on
+   it still sets its own (style="--ar-card-pad-y: 1em") */
+.ar-slide .ar-card.ar-stat-card {
+  --ar-card-pad-y: var(--ar-stat-card-pad-y); --ar-card-pad-x: var(--ar-stat-card-pad-x);
+}
 /* straight in the body of a slide aligned across (Slide(align="center"), align="end": Slide.vue's
    data-ar-align-x), as wide as its content, in the middle or at the end */
 .ar-slide[data-ar-align-x="center"] > .ar-body > .ar-stat-card { align-self: center; }

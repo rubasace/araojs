@@ -680,11 +680,12 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
    digits of one width (the script above marks its cells data-ar-num, core/figures.ts; their
    look is utilities.css's, Tables, with .num and .text). Zero specificity: any rule of the
    deck's wins.
-     --ar-table-pad          cell padding (default .5em .8em); on a row group, a row or a cell,
-                             theirs, in their own em
-     --ar-table-stripe-tint       the band of every other body row (default the text colour at 5 %)
+     --ar-table-pad-y        a cell's padding at its top and bottom (default .5em)
+     --ar-table-pad-x        and at its sides (default .8em); either, on a row group, a row or a
+                             cell, theirs, in their own em
+     --ar-table-stripe-tint  the band of every other body row (default the text colour at 5 %)
      --ar-table-border       a line between body rows (default none)
-     --ar-table-head-bg-color      the header cells' background (default none)
+     --ar-table-head-bg-color  the header cells' background (default transparent)
      --ar-table-head-color   their text (default the label's colour, --ar-label-color)
      --ar-table-head-size, --ar-table-head-case, --ar-table-head-tracking, --ar-table-head-weight
                              their size, text-transform, letter-spacing and weight (a label's:
@@ -693,12 +694,13 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
                              header's colour)
    The classes that vary it are utilities.css's (Tables): compact sets on the table what the
    rules here read, private and inherited:
-     --_ar-table-pad    the cells' padding: --ar-table-pad, or table.compact's. Registered, so it
-                        is worked out on the table (its em are the table's text): a header cell,
-                        whose text is smaller, has a body cell's padding, and the columns' text
-                        lines up. The table consumes --ar-table-pad: inside it, the token is only
-                        what is set there (on a row group, a row, a cell), which a cell takes over
-                        the table's, in its own em
+     --_ar-table-pad-y, --_ar-table-pad-x
+                        the cells' padding: --ar-table-pad-y and -x, or table.compact's.
+                        Registered, so they are worked out on the table (its em are the table's
+                        text): a header cell, whose text is smaller, has a body cell's padding,
+                        and the columns' text lines up. The table consumes --ar-table-pad-y and
+                        -x: inside it, each is only what is set there (on a row group, a row, a
+                        cell), which a cell takes over the table's, in its own em
    The table is drawn in the separate model, which rounds corners (the collapsed one does not).
    A band is painted on the row's cells, not on the row, so that the corner cells' radius
    (utilities.css, Tables) clips it. Bands count the rows of each tbody, as nth-child does. The
@@ -706,14 +708,15 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
    double it); with none, the table ends there, and a line along its rounded corners would bend.
    The header's rule is under its last row (a cell spanning down from a row above keeps it), the
    tfoot's over its first. */
-@property --_ar-table-pad { syntax: '<length-percentage>+'; inherits: true; initial-value: 0px; }
+@property --_ar-table-pad-y { syntax: '<length-percentage>'; inherits: true; initial-value: 0px; }
+@property --_ar-table-pad-x { syntax: '<length-percentage>'; inherits: true; initial-value: 0px; }
 :where(.ar-slide table) {
   width: 100%; border-collapse: separate; border-spacing: 0;
-  --_ar-table-pad: var(--ar-table-pad);
+  --_ar-table-pad-y: var(--ar-table-pad-y); --_ar-table-pad-x: var(--ar-table-pad-x);
 }
-:where(.ar-slide table > *) { --ar-table-pad: initial; }
+:where(.ar-slide table > *) { --ar-table-pad-y: initial; --ar-table-pad-x: initial; }
 :where(.ar-slide :is(th, td)) {
-  padding: var(--ar-table-pad, var(--_ar-table-pad));
+  padding: var(--ar-table-pad-y, var(--_ar-table-pad-y)) var(--ar-table-pad-x, var(--_ar-table-pad-x));
   text-align: start; vertical-align: middle;
   border-bottom: var(--ar-table-border);
 }

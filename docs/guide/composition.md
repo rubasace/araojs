@@ -304,7 +304,7 @@ StatCard(value="98.6%" label="Uptime")
   `split`, the `divider` gives way to it. Its heading there is still the layout's (a side's
   heading; in `grid`, the text too, which gets smaller as blocks grow in number). Its box wins
   (`!important`, as the classes' look does), so change it through its tokens:
-  `Card(style="--ar-card-pad: .6em")`. Its shadow falls under it, so a box that clips its sides
+  `Card(style="--ar-card-pad-y: .6em")`. Its shadow falls under it, so a box that clips its sides
   (a column, a side of `split`) cuts nothing of it.
 - Reveal cards one at a time with `v-step` on each.
 - A card and a badge are drawn the same on every slide, a `section` or a picture included: their

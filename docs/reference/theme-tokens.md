@@ -185,8 +185,9 @@ it.
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-table-pad` | `.5em .8em` | cell padding; set on the table or around it, its `em` are the table's text, the header's cells included (their smaller text keeps it); set on a row group, a row or a cell, it pads those cells, in their own `em` |
-| `--ar-table-compact-pad` | `.22em .6em` | cell padding of `table.compact` |
+| `--ar-table-pad-y` | `.5em` | a cell's padding at its top and bottom; set on the table or around it, its `em` are the table's text, the header's cells included (their smaller text keeps it); set on a row group, a row or a cell, it pads those cells, in their own `em` |
+| `--ar-table-pad-x` | `.8em` | and at its sides, read the same way |
+| `--ar-table-compact-pad-y` / `--ar-table-compact-pad-x` | `.22em` / `.6em` | a cell's padding in `table.compact` |
 | `--ar-table-stripe-tint` | the text colour at 5 % | the band of every other body row (`none`: no bands) |
 | `--ar-table-border` | `none` | a line between body rows (a CSS `border`; none under the last, which the table's end or the `tfoot`'s rule closes), with the bands or instead of them |
 | `--ar-table-radius` | `--ar-radius-lg` | its corners; never more than a line of its text, and inside a surface that leaves less room in its corners, that |
@@ -221,9 +222,9 @@ Tokens may be set per layout, or on any element, like every token:
 ```
 
 ```pug
-table.dense(style="--ar-table-pad: 12px 20px")
+table.dense(style="--ar-table-pad-y: 12px; --ar-table-pad-x: 20px")
 //- one row of a table tighter, in its own em
-tr(style="--ar-table-pad: .2em .8em")
+tr(style="--ar-table-pad-y: .2em")
 ```
 
 ## Kicker
@@ -481,18 +482,19 @@ is the accent is the deck's call (another tone, or a `layout-bg-color` of the sl
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-card-pad` | `.9em` | a card's padding, one length: at its top and bottom; its sides .1em more (one length, so that what is inside the card takes the corners left inside it) |
+| `--ar-card-pad-y` | `.9em` | a card's padding at its top and bottom |
+| `--ar-card-pad-x` | `1em` | and at its sides; what is inside the card takes the corners left inside it, its corners less the smaller of the two |
 | `--ar-card-radius` | `--ar-radius-lg`, the large step | its corners (inside another card, never more than the corners left inside it) |
-| `--ar-card-bg` | the text colour at 6 % over transparent | a soft card's fill, with no tone (the default look) |
 | `--ar-card-border` | `2px solid` the text colour at 22 % | an outlined card's edge, with no tone, a CSS `border`; every card keeps its room, unseen on a soft one with no tone, so that the content of every card sits alike |
 | `--ar-card-accent-color` | `--ar-accent-color` | the accent of a card with no tone: the `Icon` first in it, its rule (a toned card's are its tone's) |
-| `--ar-card-tint` | its tone's tint (`--ar-<tone>-tint`) | a toned soft card's fill, a colour, for every tone (an outlined one has none) |
+| `--ar-card-tint` | its tone's tint (`--ar-<tone>-tint`); with no tone, the text colour at 6 % | a soft card's fill, a colour, for every tone and for none (an outlined one has none) |
 | `--ar-card-tone-border` | `2px solid` its tone's colour | a toned card's edge, a CSS `border`, for every tone |
 | `--ar-badge-size` | `--ar-label-size` (`.72em`) | a badge's text, of the text around it (of a heading's in a heading) |
 | `--ar-badge-weight` | `--ar-label-weight` (`700`) | its weight ([Labels](#labels)) |
 | `--ar-badge-case` | `none`: its words as written | its `text-transform` (`uppercase`: in capitals, as `.upper` does for one badge) |
 | `--ar-badge-tracking` | `.02em` | its `letter-spacing` |
-| `--ar-badge-pad` | `.4em .7em` | its padding, around a line as tall as its capitals, its words in the middle of it (from the top of their short letters, the x-height, to their baseline; in capitals, from the top of their capitals): the same above and below keeps them in the middle, whatever the font, and every badge of one height |
+| `--ar-badge-pad-y` | `.4em` | its padding above and below a line as tall as its capitals, its words in the middle of it (from the top of their short letters, the x-height, to their baseline; in capitals, from the top of their capitals): the same above and below keeps them in the middle, whatever the font, and every badge of one height |
+| `--ar-badge-pad-x` | `.7em` | and at its sides |
 | `--ar-badge-radius` | `--ar-radius-pill`, round | its corners (`terminal`: square, its pill step `0px`) |
 | `--ar-badge-tint` | its tone's tint (`--ar-<tone>-tint`) | a soft badge's fill (the default style), a colour, for every tone |
 | `--ar-badge-pin-x` | `.5` | a pinned badge (`Badge(pin)`, anywhere in a surface) across its surface's edge, a fraction: `0` at the start of the surface's content, `.5` in the middle, `1` at its end |
@@ -520,7 +522,7 @@ no room in its surface, wherever it is.
 
 ```pug
 //- one card a little tighter
-Card(style="--ar-card-pad: .6em")
+Card(style="--ar-card-pad-y: .6em")
 ```
 
 ## Stat
@@ -546,7 +548,7 @@ is ignored, and the delta keeps the label's size). It is drawn the same on every
 | `--ar-stat-good-color` | `--ar-success-color` | a change for the better: dark on a light slide, light on a dark one |
 | `--ar-stat-bad-color` | `--ar-danger-color` | a change for the worse, mixed the same way |
 | `--ar-stat-neutral-color` | `--ar-neutral-color` (`--ar-muted-color`) | a change that is neither: flat, no trend, `good="none"` |
-| `--ar-stat-card-pad` | `.75em` | [`StatCard`](components.md#statcard)'s padding, its card's `--ar-card-pad`: at its top and bottom, its sides .1em more; narrower than a card's, so that a figure in a third of the row fits. Its fill, edge, corners and lift are the card's ([Cards and badges](#cards-and-badges)) |
+| `--ar-stat-card-pad-y` / `--ar-stat-card-pad-x` | `.75em` / `.85em` | [`StatCard`](components.md#statcard)'s padding, its card's `--ar-card-pad-y` and `-x`; narrower than a card's, so that a figure in a third of the row fits. Its fill, edge, corners and lift are the card's ([Cards and badges](#cards-and-badges)) |
 
 `--ar-stat-delta-place` is read with a container style query, as `--ar-rule-side` is: on the
 Stat's own parts, from the Stat, so it may be set on the Stat itself, or anywhere around it.
@@ -590,7 +592,7 @@ whose `--ar-accent-foreground` is faint on its accent sets the first.
 ## Callout
 
 [`Callout`](components.md#callout)'s look, in any slide. Set them in a theme, at the project's
-`:root`, on one slide or on one Callout, in its `style` (`Callout(style="--ar-callout-pad: .4em")`).
+`:root`, on one slide or on one Callout, in its `style` (`Callout(style="--ar-callout-pad-y: .4em")`).
 A type's colour is its icon, its title and a rule on it (`--ar-callout-rule-color` or
 `--ar-rule-color`, where set, win there); its text keeps the text colour. Its fill
 is its tone's tint, or, where its colour is set (`--ar-callout-<type>-color`), that colour at
@@ -611,7 +613,8 @@ where they should read on a section's background.
 | `--ar-callout-important-color` | `--ar-accent-color` | an important one's |
 | `--ar-callout-warning-color` | `--ar-warning-color` | a warning's |
 | `--ar-callout-caution-color` | `--ar-danger-color` | a caution's |
-| `--ar-callout-pad` | `.55em` | its padding, one length: at its top and bottom; its sides .25em more |
+| `--ar-callout-pad-y` | `.55em` | its padding at its top and bottom |
+| `--ar-callout-pad-x` | `.8em` | and at its sides |
 | `--ar-callout-radius` | `--ar-radius-md`, the middle step | its corners (inside a card, never more than the corners left inside it) |
 | `--ar-callout-tint` | its type's tone's tint (`--ar-<tone>-tint`); where its type's colour is set, that colour at 12 % | its fill, a colour, for every type |
 | `--ar-callout-icon-align` | `center` | its icon beside its content: `center`, in the middle of its height; `start`, on its first line |

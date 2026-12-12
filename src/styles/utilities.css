@@ -282,7 +282,7 @@
  *       th Audit log
  *       td.partial 30 days
  *       td.yes Yes
- * @class compact      on a table: tighter cells (`--ar-table-compact-pad`), for more rows
+ * @class compact      on a table: tighter cells (`--ar-table-compact-pad-y`, `-x`), for more rows
  * @class num          on a cell (`td.num`, `th.num`): a figure, right-aligned, its digits of one
  *                     width so that a column of them lines up; on a column's header cell (`th.num`
  *                     in the `thead`) or its `col`: that whole column, whatever its cells say
@@ -348,7 +348,9 @@
   box-shadow: var(--_ar-table-elevation);
 }
 :where(.ar-slide :is(.ar-card, .ar-callout, .elevated, table) table) { box-shadow: none; }
-:where(.ar-slide table.compact) { --_ar-table-pad: var(--ar-table-compact-pad); }
+:where(.ar-slide table.compact) {
+  --_ar-table-pad-y: var(--ar-table-compact-pad-y); --_ar-table-pad-x: var(--ar-table-compact-pad-x);
+}
 /* figures: right-aligned, and of one width (tabular, lining), so that they line up; only there:
    some fonts' tabular figures widen a hyphen too. The cells of a column of figures, which Slide
    marks data-ar-num (core/figures.ts: a column found to hold figures, or one that table.num, its

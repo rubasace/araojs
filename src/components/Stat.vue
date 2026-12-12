@@ -161,7 +161,9 @@ if (import.meta.env.DEV) watchEffect(() => {
      --ar-stat-bad-color          a change for the worse (the danger tone, --ar-danger-color)
      --ar-stat-neutral-color      neither: flat, no trend, good="none" (the neutral tone,
                             --ar-neutral-color)
-     --ar-stat-card-pad     StatCard's padding (StatCard.vue), the card's --ar-card-pad (.75em)
+     --ar-stat-card-pad-y, --ar-stat-card-pad-x
+                            StatCard's padding (StatCard.vue), the card's --ar-card-pad-y and -x
+                            (.75em, .85em)
    The colours that are other tokens are read through a private --_ar-stat-… (tokens.css). It is
    drawn the same on any slide: a section sets none of them.
    The parts are divs, never a p or a heading: a layout's rule for the paragraphs of its blocks

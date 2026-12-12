@@ -304,7 +304,7 @@ classes on the `table`, alone or together:
 
 | Class | Effect |
 |---|---|
-| `.compact` | tighter cells (`--ar-table-compact-pad`) |
+| `.compact` | tighter cells (`--ar-table-compact-pad-y`, `-x`) |
 | `.elevated` | raised with `--ar-elevation`, inside another surface too (Elevation, above), its bands and its corners as without it |
 
 On its rows, its columns and its cells, and two more on the `table`:
@@ -579,7 +579,7 @@ it), as a block of `grid`, in a zone.
 | Prop | Type | Default | |
 |---|---|---|---|
 | `tone` | `neutral`, `accent`, `info`, `success`, `warning`, `danger` | none | what it means, one of the palette's six ([Palette](theme-tokens.md#palette)): the one that stands out (the recommended plan) in `accent`. An edge and its heading in the tone's colour (`--ar-<tone>-color`, the accent's `--ar-accent-color`), its first `Icon` and its rule too, and, soft, a fill of the tone's tint (`--ar-<tone>-tint`; `--ar-card-tint` for every tone); its text keeps its colour. None: a card of no tone, its `Icon` and its rule in `--ar-card-accent-color` |
-| `look` | `soft`, `outlined` | `soft` | soft: a faint fill of its text colour (`--ar-card-bg`), no edge unless it has a tone (`--ar-card-tone-border`); outlined: an edge (`--ar-card-border`, or its tone's), no fill |
+| `look` | `soft`, `outlined` | `soft` | soft: a fill (`--ar-card-tint`: its tone's tint, with no tone its text colour at 6 %), no edge unless it has a tone (`--ar-card-tone-border`); outlined: an edge (`--ar-card-border`, or its tone's), no fill |
 
 Its content is the default slot, a column: its first heading straight in it (after a `Badge` or an
 `Icon`), whatever its tag, is the card's (bold, 1.15 times its text, in its text colour, in its
@@ -589,7 +589,7 @@ above the slide by default, a shadow under it ([Elevation](#utility-classes)), a
 on any slide, a `section` included (its fill translucent, a tint of what is under it). Its box is
 the look, so `!important` as the classes' sizes and colours are: its padding, edge, fill, corners
 and shadow win over a layout's rules for its blocks (grid's padding, split's divider),
-and it has no side margin; change them through its tokens (`Card(style="--ar-card-pad: .6em")`).
+and it has no side margin; change them through its tokens (`Card(style="--ar-card-pad-y: .6em")`).
 The heading and the text of a side of `split` or a block of `grid` stay the layout's. Its class
 and its style are its root's (a `div`): a placement class (`Card.row`, `Card.center`), a modifier
 (`Card.rule-start`, `Card.elevated`, [Rules](#utility-classes)) and a token in its `style` are the
@@ -626,7 +626,7 @@ in a table's cell, or straight in a card (there as wide as its words, at the sta
 its default slot, set smaller than the text around it (`--ar-badge-size`: of a heading's size in a
 heading) and bold, a label's size and weight ([Labels](theme-tokens.md#labels)); as written
 (`--ar-badge-case`), read as written by a screen reader and in the PDF's text, and part of the
-heading it is in. A pill (`--ar-badge-pad`, `--ar-badge-radius`: the pill radius step), its words
+heading it is in. A pill (`--ar-badge-pad-y` and `-x`, `--ar-badge-radius`: the pill radius step), its words
 in its middle whatever the font: its line trimmed to its short letters (the x-height: a, e, n, s),
 from their top to the baseline, the same padding over and under them, so a word of short letters
 (new, sale) is in the middle, and a capital or a tall letter rises into the padding above, a
@@ -724,7 +724,7 @@ modifiers (`Table.rule-start`, `Table.elevated`). A plain `table` stays as good.
 
 | Prop | Type | Default | |
 |---|---|---|---|
-| `compact` | Boolean | `false` | tighter cells (`--ar-table-compact-pad`), for more rows |
+| `compact` | Boolean | `false` | tighter cells (`--ar-table-compact-pad-y`, `-x`), for more rows |
 | `num` | Boolean | `false` | every column but the first (its labels) a column of figures, the header too |
 | `text` | Boolean | `false` | no column is found to hold figures |
 
@@ -1086,8 +1086,9 @@ Its root is the card, so the classes written on it are the card's, as
 on any card: a rule (`StatCard.rule-start`, `rule-top`), `elevated`. It is a surface, raised as
 every card is ([Elevation](#utility-classes)): `--ar-card-elevation`, else `--ar-elevation`;
 `none` on it or around it lays it flat. A `Stat` takes no rule: a rule on a key figure is its
-`StatCard`'s. Its look is the card's alone; its padding is `--ar-stat-card-pad` (`.75em`, narrower
-than a card's: a figure in a third of the row fits), and `style="--ar-card-pad: 1em"` on it still
+`StatCard`'s. Its look is the card's alone; its padding is `--ar-stat-card-pad-y` and `-x` (`.75em`
+and `.85em`, narrower than a card's: a figure in a third of the row fits), and
+`style="--ar-card-pad-y: 1em"` on it still
 sets its own. A token in its `style` reaches the Stat in it
 (`style="--ar-stat-delta-place: top-end"`). Its corners are a card's (inside another card, the
 corners left inside it).
@@ -1106,7 +1107,7 @@ Slide
 - Side by side, in columns or in a [`Compare`](#compare), its Stat shares its rows with its neighbours' (above),
   and every card is as tall as its neighbours.
 - Straight in the body of a `Slide(align="center")`, it is as wide as its content, in the middle.
-- Its tokens: `--ar-stat-card-pad` ([Stat](theme-tokens.md#stat)) and a card's
+- Its tokens: `--ar-stat-card-pad-y` and `-x` ([Stat](theme-tokens.md#stat)) and a card's
   ([Cards and badges](theme-tokens.md#cards-and-badges)).
 
 ## Compare

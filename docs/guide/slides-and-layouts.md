@@ -828,7 +828,7 @@ Deck
 A table with no class:
 
 - is as wide as its block, every other body row on a band (`--ar-table-stripe-tint`: the text colour
-  at 5 %), its cells padded `--ar-table-pad` and centred top to bottom (the token set on a row or a
+  at 5 %), its cells padded `--ar-table-pad-y` and `-x` and centred top to bottom (the token set on a row or a
   cell pads that one);
 - has its corners rounded (`--ar-table-radius`: the large [radius step](themes.md#corners), never
   more than a line of its text), so that its header's background and its bands keep to them;
@@ -851,7 +851,7 @@ Two classes on the `table`, alone or together:
 
 | Class | Look |
 |---|---|
-| `compact` | tighter cells (`--ar-table-compact-pad`), for more rows on a slide |
+| `compact` | tighter cells (`--ar-table-compact-pad-y`, `-x`), for more rows on a slide |
 | `elevated` | raised with `--ar-elevation`, inside another surface too: a shadow under it, its bands and its corners as they are ([Utility classes](../reference/components.md#utility-classes), Elevation) |
 
 A line between body rows is a token, `--ar-table-border` (none by default): set it, and
