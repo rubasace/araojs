@@ -674,19 +674,24 @@ its default slot, set smaller than the text around it (`--ar-badge-size`: of a h
 heading) and bold, a label's size and weight ([Labels](theme-tokens.md#labels)); as written
 (`--ar-badge-case`), read as written by a screen reader and in the PDF's text, and part of the
 heading it is in. A pill (`--ar-badge-pad-y` and `-x`, `--ar-badge-radius`: the pill radius step), its words
-in its middle whatever the font: its line trimmed to its short letters (the x-height: a, e, n, s),
-from their top to the baseline, the same padding over and under them, so a word of short letters
-(new, sale) is in the middle, and a capital or a tall letter rises into the padding above, a
-descender hangs into the one below; in capitals (its words as drawn have no small letter: `NEW`,
-`42`, `.upper`, `--ar-badge-case: uppercase`), trimmed to the capitals instead, so they are in
-the middle (the `Badge` reads its words and says so on itself, `data-ar-case="upper"`, or
-`"lower"` in short letters, again when they change and when its case changes, a
-`--ar-badge-case` set or unset on it or around it; its own wins over the one around it).
-With no transition on it (`transition: none`, or a browser that cannot transition a discrete
-property), a case changed around it is read when its slide is entered or its words change. Either way the pill is of one height, its padding around a line as tall as
-its capitals, its words in the middle of that line, so that badges side by side line up, their
-tops and bottoms; in a browser without CSS `text-box`, near the middle, where the font puts them; flat: one fill, no gradient, no shadow. `.muted` on it makes it
-quieter (a solid one, a pill of the muted colour), `.upper` sets it in capitals.
+in its middle whatever the font: from their baseline to the top of their ink, the tallest of their
+letters, the same padding over and under. The `Badge` measures its words on their font (a
+capital, a tall letter, a figure, an accent: as high as each rises in that font), so a word of
+short letters (`new`, `sale`) is centred on its x-height, a word with a capital or tall letters
+(`New`, `Beta`, `neutral`, `v2.4`) on its capitals' or its tall letters' height, a word in
+capitals (`NEW`, `42`, `.upper`, `--ar-badge-case: uppercase`) on its capitals'; a descender
+(p, g, y) is no part of it, and hangs into the padding below, as on a printed label (`Shipped`).
+It reads them again when they change, when its case changes (a `--ar-badge-case` set or unset on
+it or around it; its own wins over the one around it), when the deck wears another theme and when
+a font has loaded; it says on itself whether they are in capitals (`data-ar-case="upper"`, or
+`"lower"`), which is what centres them before it has measured them (a render on a server): on
+their capitals' height in capitals, on the x-height otherwise. With no transition on it
+(`transition: none`, or a browser that cannot transition a discrete property), a case changed
+around it is read when its slide is entered or its words change. Either way the pill is of one
+height, whatever its words, so that badges side by side line up, their tops and bottoms; in a
+browser without CSS `text-box`, near the middle, where the font puts them; flat: one fill, no
+gradient, no shadow. `.muted` on it makes it quieter (a solid one, a pill of the muted colour),
+`.upper` sets it in capitals.
 
 | Prop | Type | Default | |
 |---|---|---|---|

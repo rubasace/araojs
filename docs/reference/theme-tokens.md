@@ -547,7 +547,7 @@ accent ([The second accent](#the-second-accent)). A card's shadow is
 | `--ar-badge-weight` | `--ar-label-weight` (`700`) | its weight ([Labels](#labels)) |
 | `--ar-badge-case` | `none`: its words as written | its `text-transform` (`uppercase`: in capitals, as `.upper` does for one badge) |
 | `--ar-badge-tracking` | `.02em` | its `letter-spacing` |
-| `--ar-badge-pad-y` | `.4em` | its padding above and below a line as tall as its capitals, its words in the middle of it (from the top of their short letters, the x-height, to their baseline; in capitals, from the top of their capitals): the same above and below keeps them in the middle, whatever the font, and every badge of one height |
+| `--ar-badge-pad-y` | `.4em` | its padding above and below its words, from their baseline to the top of their ink (their capitals', their tall letters', or the x-height in short letters; a descender hangs into the one below): the same above and below keeps them in the middle, whatever the font, and every badge of one height |
 | `--ar-badge-pad-x` | `.7em` | and at its sides |
 | `--ar-badge-radius` | `--ar-radius-pill`, round | its corners (`terminal`: square, its pill step `0px`) |
 | `--ar-badge-tint` | its tone's tint (`--ar-<tone>-tint`) | a soft badge's fill (the default style), a colour, for every tone |
