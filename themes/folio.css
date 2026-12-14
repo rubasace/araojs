@@ -22,9 +22,11 @@
   --ar-success-color: #05913f;
   --ar-warning-color: #be6701;
 
-  --ar-title-color: var(--ar-fg-color);
+  /* titles and a table's head in the text colour where they are drawn (currentColor: on a
+     section, the section's), not var(--ar-fg-color), which this root would fix to the page's */
+  --ar-title-color: currentColor;
 
-  --ar-table-head-color: var(--ar-fg-color);
+  --ar-table-head-color: currentColor;
   --ar-table-head-bg-color: rgb(31 27 22 / .06);
 
   --ar-code-theme: github-light-high-contrast;

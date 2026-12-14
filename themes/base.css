@@ -15,3 +15,6 @@
   --ar-warning-color: #bc6604;
   --ar-table-head-color: #607086;
 }
+/* that grey is this page's: on a section (its blue) a table's head is the default, the section's
+   second accent, read where it is drawn (initial: the token unset inside it) */
+[data-theme="base"] .layout-section { --ar-table-head-color: initial; }

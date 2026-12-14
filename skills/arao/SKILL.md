@@ -256,8 +256,9 @@ where no token reaches, never a size or a place): another look is a theme
 | where the talk is, above the title | `p.kicker Part 2` right before the `h2` |
 
 - `Card`s, `StatCard`s, `Callout`s and tables are surfaces, raised (a shadow) by default (a table
-  inside another surface lies flat); another block only with `.elevated` (a shadow, nothing
-  else). `style="--ar-elevation: none"` on a block around them, or on one of them, lays them flat.
+  inside another surface lies flat); another block only with `.elevated` (a shadow, no margin across
+  and none against its container's edge, so a `figure` or a list lines up with a card beside it
+  in columns, and two stacked keep the space between them; nothing else). `style="--ar-elevation: none"` on a block around them, or on one of them, lays them flat.
   A rule (`.rule`, `.rule-start`, `.rule-top`…) is drawn on a surface only.
 - Badge (soft, neutral by default) labels a thing; kicker labels the slide. A `Stat` never draws
   a box (`StatCard` does); its delta is a `Badge` under the label: write its sign; it takes no rule

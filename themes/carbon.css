@@ -19,7 +19,9 @@
 
   /* a faint warm light from the top right corner */
   --ar-slide-bg-image: radial-gradient(90% 80% at 100% 0%, rgb(255 210 63 / .07), transparent 60%);
-  --ar-title-color: var(--ar-fg-color);
+  /* titles in the text colour where they are drawn (currentColor), not var(--ar-fg-color), which
+     this root would fix to the page's */
+  --ar-title-color: currentColor;
 
   /* the standard important, a violet, lighter in its own hue: on this dark page it is short of
      3:1 as a Callout's title on its fill */
