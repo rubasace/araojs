@@ -196,7 +196,8 @@
 //      and solid), a highlight, the current item of its Agenda, Process and Timeline, a table's
 //      head and a rule on a block in the section's second accent, not the theme's accent, which
 //      its background keeps, at ALT_CONTRAST at least on what is drawn behind them, of its
-//      background's hue where the theme sets none; a solid accent Badge's words and the Process's
+//      background's hue where the theme sets none; a table's head there, in whatever colour the
+//      theme gives it, at HEAD_CONTRAST at least on what is drawn behind it, its fills over it; a solid accent Badge's words and the Process's
 //      current number in the text on it (black or white, whichever reads better, unless the
 //      theme sets it); each Callout of the playground's (its five types, every tone, a colour of
 //      the deck's own by a class setting --ar-callout-color, one in a card, one on a section) in
@@ -582,6 +583,8 @@ const STANDARD_FILLS = { info: '#2563eb', success: '#16a34a', warning: '#d97706'
 // (large text, bold: every palette colour but the accent, which no theme changes for it); the
 // theme's muted text and its footer on its page
 const ALT_CONTRAST = 4.5
+// a table's head on a section (4.5:1: small text) on what is drawn behind it, whatever its colour
+const HEAD_CONTRAST = 4.5
 const CALLOUT_TITLE_CONTRAST = 3
 const MUTED_CONTRAST = 4.5
 const FOOTER_CONTRAST = 3
@@ -3369,7 +3372,10 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
   // gradient over it); with no --ar-accent-alt-color of the theme's, it is of the background's
   // hue (oklch, within ALT_HUE degrees, where both have a hue); the Process's current number is
   // in the text on it, the theme's --ar-accent-alt-foreground, else black or white, whichever has
-  // the higher contrast with it (WCAG), and a solid accent Badge's words black or white so. 2. On
+  // the higher contrast with it (WCAG), and a solid accent Badge's words black or white so. A
+  // table's head there, whatever colour the theme gives it (the accent's, the text's, a colour of
+  // its own), at HEAD_CONTRAST at least on the pixels behind it, its row's and its own fills over
+  // them (a colour a theme fixed at its root to its page's would not read). 2. On
   // "Five types", "Tones, and a colour of your own", "Plans" (one in a card, no title) and
   // "Sequences and choices" (a section): each Callout in its colour, its type's tone
   // (CALLOUT_TYPE_TONES), its tone prop's (the palette's name, its title) or, with the class
@@ -3390,6 +3396,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
     let callouts = 0, worstIcon = 0
     const swapped = {}
+    const heads = {} // the lowest contrast of a table's head on a section, by theme
     try {
       await page.goto(new URL('playground#/1/1', base).href)
       await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
@@ -3464,6 +3471,8 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
               number: token(step, '--_ar-process-numeral'),
               timeline: color(label),
               head: color(probe.querySelector('th')),
+              headBox: box(probe.querySelector('th')),
+              headFills: ['table', 'thead', 'tr', 'th'].map((s) => color(probe.querySelector(s), 'backgroundColor')),
               rule: token(probe.lastElementChild, '--_ar-rule-color'),
               boxes: [kicker, q('.ar-agenda-current'), title, label].map(box),
               slide: box(slide),
@@ -3481,7 +3490,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
             const [x, y, width, height] = got.slide
             const shot = (await page.screenshot({ clip: { x, y, width, height } })).toString('base64')
             await hide('')
-            const behind = await page.evaluate(async ([shot, boxes, [x0, y0]]) => {
+            const sample = async ([shot, boxes, [x0, y0]]) => {
               const img = new Image()
               img.src = 'data:image/png;base64,' + shot
               await img.decode()
@@ -3498,7 +3507,15 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
                 }
               }
               return px
-            }, [shot, got.boxes, got.slide])
+            }
+            const behind = await page.evaluate(sample, [shot, got.boxes, got.slide])
+            // the table's head: its words on the pixels behind its box, its table's, row's and own
+            // fills laid over them in order (a translucent one, a theme's head tint, mixes in)
+            const over = (top, under) => under.map((v, i) => top[i] * top[3] + v * (1 - top[3]))
+            const headOn = (await page.evaluate(sample, [shot, [got.headBox], got.slide])).map((p) => got.headFills.reduce((u, f) => (f ? over(f, u) : u), p))
+            const headWorst = Math.min(...headOn.map((p) => contrast(over(got.head, p), p)))
+            if (!(headWorst >= HEAD_CONTRAST)) complaints.push(`${theme}: on a section, a table's head ${show(got.head)} has ${headWorst.toFixed(2)}:1 at least on what is drawn behind it, not ${HEAD_CONTRAST}:1`)
+            heads[theme] = headWorst
             const worst = Math.min(...behind.map((p) => contrast(p, got.inside)))
             const auto = contrast(got.inside, [0, 0, 0]) >= contrast(got.inside, [255, 255, 255]) ? [0, 0, 0, 1] : [255, 255, 255, 1]
             const wantFg = got.setFg ?? auto
@@ -3602,7 +3619,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
           }
         }
       }
-      console.log(`  ${mode} second accent and callouts: ${complaints.length ? 'problems below' : `on a section, its kicker, accent Badges (soft and solid, their words on it), a highlight, the current items of an Agenda, a Process (its number on it) and a Timeline, a table's head and a rule in its second accent (${Object.entries(swapped).map(([t, c]) => `${t} ${c}`).join(', ')} at least on what is behind them), not the theme's, which its background keeps; ${callouts} Callouts in their colour (their type's, their tone's, a class's or a parent's --ar-callout-color), title and icon, their fill opaque (18 % in the theme's background, on a section too), their text the theme's, their title at ${CALLOUT_TITLE_CONTRAST}:1 at least on it (the accent's aside), a rule in their colour, their icon on their first line's capitals within ${CALLOUT_ICON_CENTRING}px (at most ${worstIcon.toFixed(2)}px); the muted text at ${MUTED_CONTRAST}:1 at least (${Object.entries(legible).map(([t, m]) => `${t} ${m.toFixed(2)}`).join(', ')}) and the footer at ${FOOTER_CONTRAST}:1, in ${themes.join(', ')}`}`)
+      console.log(`  ${mode} second accent and callouts: ${complaints.length ? 'problems below' : `on a section, its kicker, accent Badges (soft and solid, their words on it), a highlight, the current items of an Agenda, a Process (its number on it) and a Timeline, a table's head and a rule in its second accent (${Object.entries(swapped).map(([t, c]) => `${t} ${c}`).join(', ')} at least on what is behind them), not the theme's, which its background keeps; a table's head there, in the theme's colour for it or the accent, at ${HEAD_CONTRAST}:1 at least on what is behind it (${Object.entries(heads).map(([t, c]) => `${t} ${c.toFixed(1)}:1`).join(', ')}); ${callouts} Callouts in their colour (their type's, their tone's, a class's or a parent's --ar-callout-color), title and icon, their fill opaque (18 % in the theme's background, on a section too), their text the theme's, their title at ${CALLOUT_TITLE_CONTRAST}:1 at least on it (the accent's aside), a rule in their colour, their icon on their first line's capitals within ${CALLOUT_ICON_CENTRING}px (at most ${worstIcon.toFixed(2)}px); the muted text at ${MUTED_CONTRAST}:1 at least (${Object.entries(legible).map(([t, m]) => `${t} ${m.toFixed(2)}`).join(', ')}) and the footer at ${FOOTER_CONTRAST}:1, in ${themes.join(', ')}`}`)
     } finally {
       await page.context().close()
     }
