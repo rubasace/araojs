@@ -6,7 +6,7 @@ slots and directives work in an HTML template ([Pug or HTML](../guide/concepts.m
 
 Globally registered: `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`,
 `Card`, `Badge`, `Table`, `Timeline`, `TimelineItem`, `Process`, `ProcessStep`, `Stat`, `StatCard`,
-`Compare`, `CompareOption`, `Callout`, `Quote`, `Statement`, `Caption`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
+`Compare`, `CompareOption`, `Callout`, `Quote`, `Statement`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
 by hand from `'araojs'`: the [addons](#addons) (`ProgressBar`, `SlideNumber`) and the
 [composables](composables.md) (`useDeck`, `useSlide`).
 
@@ -25,7 +25,7 @@ Contents: [Deck](#deck) · [Slide](#slide) · [Background](#background) ·
 [Notes](#notes) · [Agenda](#agenda) · [Card](#card) · [Badge](#badge) · [Table](#table) ·
 [Timeline](#timeline) · [Process](#process) · [Stat](#stat) · [StatCard](#statcard) ·
 [Compare](#compare) · [Callout](#callout) · [Quote](#quote) · [Statement](#statement) ·
-[Caption](#caption) · [Addons](#addons)
+[Addons](#addons)
 
 ## Deck
 
@@ -171,15 +171,17 @@ file of the same name replaces it.
 | `image-left` / `image-right` | `#image` fills its side, full height and edge to edge (no padding); the other side is the text, padded like any slide: the header at the height of every other slide's title, then the body. The footer stays, over the picture. Widths: `layout-columns="3fr 2fr"` (`--ar-layout-image-left-columns` / `--ar-layout-image-right-columns`), left to right (default `1fr 1fr`) | default (the text side), `#title`, `#image` |
 | `full` | the whole canvas for one thing: the body edge to edge, no padding; an `Img`, an `img`, a `picture` or a `video` covers it (`fit="contain"` keeps a picture whole), a `Snippet` or a `.grow` element fills it, anything else at its top start (the slide's `align` places it); its title read (the jump menu, the presenter view, a screen reader) but not drawn; no footer (the slide's `footer` shows it, over the content); no parameters | default, `#title` |
 
-A quote, a statement, a picture with its caption and options side by side are components, in any
-layout: [`Quote`](#quote), [`Statement`](#statement), [`Caption`](#caption), [`Compare`](#compare).
+A quote, a statement and options side by side are components, in any layout:
+[`Quote`](#quote), [`Statement`](#statement), [`Compare`](#compare); a picture with its caption is
+an [`Img`](#img) with its `caption`.
 Text over a picture is any layout with a [`Background`](#background) under it.
 
 - A zone keeps its width: wider content is clipped at the zone's edge. Heights do not clip.
 - In the page, zones come after the header and the body, in the order written, whatever side the
   layout draws them on: in `image-left` the text is read before the picture.
 - In `#image`, an `Img` (and an `img` or a `video`) covers the zone (`fit="contain"` still
-  wins); any other element fills it.
+  wins; an `Img` with its caption, the room the caption leaves under it); any other element fills
+  it.
 - Content styles from `Slide.vue`'s CSS: the title (`.ar-title`), whatever its tag, is 0.6x
   `--ar-title` in `--ar-accent-color` and its subtitle (`.ar-subtitle`) 0.45x in `--ar-muted-color`, unless
   the `--ar-title-*` / `--ar-subtitle-*` tokens or the layout say otherwise; in the body, `h1` is
@@ -475,8 +477,44 @@ A picture from the images folder (`src/images` by default) or any URL.
 | `opacity` | Number or String | `1` | `0`..`1` |
 | `blur` | Number or String | `0` | px |
 | `rounded` | Boolean, String or Number | `false` | `rounded` = the theme's middle radius step (`--ar-radius-md`, its `--ar-radius`); `rounded="full"` = circle; `rounded="24"` = px; or a CSS length |
+| `caption` | String | none | plain text under the picture, small and centred; for markup, the `#caption` template |
+
+Slots:
+- `#caption`: the caption when it needs markup (bold, a link, an icon); given with the `caption`
+  prop, it wins.
 
 How it sizes itself, missing files, picture sizes: [Images and backgrounds](../guide/images-and-backgrounds.md#pictures-img).
+
+### Its caption
+
+A caption under the picture: the `caption` prop for plain text, the `#caption` template when it
+needs markup. One picture that is the slide is a slide with a captioned `Img` in it, under its
+title.
+
+```pug
+Slide
+  h2 The islands at dusk
+  Img(file="cies.svg" alt="The Cíes islands at dusk" caption="Drawn in flat bands, for the examples")
+Slide(layout="split")
+  h2 Where it was drawn
+  p Every example uses it.
+  Img(file="cies.svg" alt="The Cíes islands at dusk")
+    template(#caption) Drawn in #[strong flat bands], for the #[a(href="https://example.com") examples]
+```
+
+- With a caption, an `Img` is a `figure`: the picture, then the caption as its `figcaption`. Give
+  the picture its `alt` as ever: the caption is read after it.
+- The figure fills the room its container gives it, as the picture alone would (the body under the
+  title, a side of `split`, a column, a zone): the picture takes what the caption leaves,
+  `contain` by default (whole, with empty bands if the shapes differ; `fit="cover"` fills it,
+  cropped). In a plain block, the picture is as tall as its shape makes it.
+- Its classes and its `style` go on the figure: a class's width and height size the figure, the
+  picture taking what the caption leaves of it. `rounded`, `opacity` and `blur` are the
+  picture's.
+- In the layouts: the `#image` zone of `image-left` and `image-right` and the body of `full`
+  cover the room the caption leaves; leading a block of `grid`, the picture is drawn at the
+  block's picture size, its caption under it.
+- Its tokens (the caption's size, colour and alignment): [Img](theme-tokens.md#img).
 
 ## Icon
 
@@ -1359,7 +1397,7 @@ Slide(align="center")
   of `split`). It has no `align` prop. The quote is at most 24 `em` of its own text wide, that
   box centred in the figure.
 - Its size is a part of the title's token: `Slide(fit)` and the scales shrink it as they shrink the
-  title. Its tokens: [Quote, Statement, Caption](theme-tokens.md#quote-statement-caption).
+  title. Its tokens: [Quote, Statement](theme-tokens.md#quote-statement).
 
 ## Statement
 
@@ -1387,32 +1425,7 @@ Slide(align="center")
   size is a part of the title's token (1.5x `--ar-title`): `Slide(fit)` and the scales shrink it
   as they shrink the title.
 - A figure with its label, its change or its source is a [`Stat`](#stat).
-- Its tokens: [Quote, Statement, Caption](theme-tokens.md#quote-statement-caption).
-
-## Caption
-
-A picture with its caption under it: the picture as big as the room it is in allows, whole and
-undistorted, the caption small and centred under it. A block, in any slide; one picture that is
-the slide is a slide with a `Caption` in it, under its title.
-
-Its props are an [`Img`](#img)'s (`file` or `src`, `alt`, `fit`, `position`, `opacity`, `blur`,
-`rounded`), passed to the `Img` it holds; its default slot is the caption (none: the picture
-alone).
-
-```pug
-Slide
-  h2 The islands at dusk
-  Caption(file="cies.svg" alt="The Cíes islands at dusk") Drawn in flat bands, for the examples
-```
-
-- A `figure`: the picture, then the caption as its `figcaption`. Give the picture its `alt`, as
-  any `Img`'s: the caption is read after it.
-- It fills the room its container gives it (the body under the title, a side of `split`, a zone):
-  the picture takes what the caption leaves, `contain` by default (whole, with empty bands if the
-  shapes differ; `fit="cover"` fills it, cropped). In a block with no height to give (a `.stack`),
-  the picture is as tall as its shape makes it.
-- Its classes and its `style` go on the figure. Its tokens (the caption's size, colour and
-  alignment): [Quote, Statement, Caption](theme-tokens.md#quote-statement-caption).
+- Its tokens: [Quote, Statement](theme-tokens.md#quote-statement).
 
 ## Addons
 

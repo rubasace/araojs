@@ -36,7 +36,6 @@ export { default as Compare } from './components/Compare.vue'
 export { default as CompareOption } from './components/CompareOption.vue'
 export { default as Quote } from './components/Quote.vue'
 export { default as Statement } from './components/Statement.vue'
-export { default as Caption } from './components/Caption.vue'
 export { default as step, stepFrom } from './directives/step'
 export { useDeck } from './state/deck'
 export { useSlide } from './state/slide'
@@ -76,7 +75,6 @@ import type CompareComponent from './components/Compare.vue'
 import type CompareOptionComponent from './components/CompareOption.vue'
 import type QuoteComponent from './components/Quote.vue'
 import type StatementComponent from './components/Statement.vue'
-import type CaptionComponent from './components/Caption.vue'
 import type { default as StepDirective, stepFrom as StepFromDirective } from './directives/step'
 declare module 'vue' {
   export interface GlobalComponents {
@@ -102,7 +100,6 @@ declare module 'vue' {
     CompareOption: typeof CompareOptionComponent
     Quote: typeof QuoteComponent
     Statement: typeof StatementComponent
-    Caption: typeof CaptionComponent
   }
   export interface GlobalDirectives {
     vStep: typeof StepDirective

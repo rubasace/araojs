@@ -24,9 +24,26 @@
      at any scale, but a photo is upscaled with the canvas, so on a 4K screen a full-slide picture
      wants ~3840 px wide (twice the size it shows at in canvas px); use WebP/AVIF/JPEG for photos.
      Until its picture has loaded (or failed) it carries data-ar-busy, set to its URL: the export
-     waits for it, and for a URL that never answers only once (exporter.ts). -->
+     waits for it, and for a URL that never answers only once (exporter.ts).
+     Its caption, under the picture, small and centred: caption="…", plain text; or the caption
+     template, when it needs markup (bold, a link, an icon), which wins when both are given:
+       Img(file="city.jpg" alt="The city at night, from the hill" caption="Taken from the hill, 2026")
+       Img(file="city.jpg" alt="The city at night, from the hill")
+         template(#caption) Taken from #[strong the hill], 2026
+     With a caption it is a figure: the picture (an Img of the same props, but the caption), then
+     the caption as its figcaption, read after the picture's alt. The figure takes the box its
+     container gives it as the picture alone would (the body under the title, a side of split, a
+     column of .cols, a zone: what lays its content out in a column or a grid), the picture taking
+     the room the caption leaves; in a plain block, the picture is as tall as its shape makes it.
+     Its classes and its style go on the figure (a class's width and height size the figure). The
+     same on any slide. -->
 <template>
+  <figure v-if="$slots.caption || caption" class="ar-img-figure">
+    <Img v-bind="picture" />
+    <figcaption class="ar-img-caption"><slot name="caption">{{ caption }}</slot></figcaption>
+  </figure>
   <div
+    v-else
     class="ar-img"
     :class="{ 'ar-img-missing': missing }"
     :style="box"
@@ -39,7 +56,7 @@
       v-if="!missing"
       :src="url"
       :alt="alt"
-      :style="picture"
+      :style="look"
       draggable="false"
       decoding="async"
       @load="loaded"
@@ -53,11 +70,34 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watchEffect } from 'vue'
-import { blurStyle, blurValue, fileUrl, imagesDir, opacityValue, warnOnce, withBase } from '../core/image'
-import { imgProps } from './img-props'
+import { computed, ref, watchEffect, type PropType } from 'vue'
+import { blurStyle, blurValue, fileUrl, imagesDir, isBlur, isOpacity, opacityValue, warnOnce, withBase } from '../core/image'
 
-const props = defineProps(imgProps)
+// its name: the figure of a captioned Img holds an Img, itself
+defineOptions({ name: 'Img' })
+
+const props = defineProps({
+  file: String, // path inside the images folder
+  src: String, // any URL, instead of file
+  alt: { type: String, default: '' },
+  fit: { type: String as PropType<'cover' | 'contain'>, validator: (v: string) => ['cover', 'contain'].includes(v) },
+  position: String,
+  opacity: { type: [Number, String], validator: isOpacity },
+  blur: { type: [Number, String], validator: isBlur },
+  rounded: { type: [Boolean, String, Number], default: false },
+  caption: String, // plain text under the picture; the caption template wins over it
+})
+
+defineSlots<{
+  // the caption with markup (bold, a link, an icon), over the caption prop
+  caption?: () => unknown
+}>()
+
+// what the figure's Img takes: every prop but the caption
+const picture = computed(() => {
+  const { caption: _, ...rest } = props
+  return rest
+})
 
 const path = computed(() => props.file?.trim().replace(/^\.?\/+/, ''))
 const url = computed(() => (path.value ? fileUrl(path.value) : withBase(props.src?.trim())))
@@ -71,6 +111,7 @@ const dot = computed(() => name.value.lastIndexOf('.'))
 const stem = computed(() => (dot.value > 0 ? name.value.slice(0, dot.value) : name.value))
 const ext = computed(() => (dot.value > 0 ? name.value.slice(dot.value) : ''))
 
+// (a captioned Img and the Img its figure holds both see a missing file: said once, warnOnce)
 watchEffect(() => {
   if (path.value && !url.value) warnOnce(`files not found in ${imagesDir}`, path.value)
   else if (path.value == null && !props.src) warnOnce('no file or src given', '(empty)')
@@ -96,7 +137,7 @@ const box = computed(() => ({
   borderRadius: radius(props.rounded),
   aspectRatio: !missing.value && ratio.value ? ratio.value : undefined,
 }))
-const picture = computed(() => ({
+const look = computed(() => ({
   objectFit: props.fit,
   objectPosition: props.position,
   opacity: opacityValue(props.opacity),
@@ -136,4 +177,32 @@ const picture = computed(() => ({
    name under it is the secondary line */
 .ar-img-alt { display: block; margin-bottom: 4px; font-family: var(--ar-font-sans); }
 .ar-img-file { opacity: .75; }
+
+/* With a caption, its look, in any slide. Its tokens (tokens.css), each with its default, set by
+   a theme, the project's :root, a slide or the Img in its style:
+     --ar-caption-size    the caption's size (--ar-text-small)
+     --ar-caption-color   its colour (--ar-muted-color)
+     --ar-caption-align   its alignment: center (the default), start or end
+   The figure fills what its container leaves (flex: from its content's height, grown or shrunk
+   to the room there is; a grid's cell stretches it), a column: the picture (the Img it holds:
+   contain by default, fit="cover" fills it, cropped) takes the room the caption leaves, or, where
+   its container has no height to give (a plain block), its own shape's. The figure's box at zero
+   specificity, as an Img's: a class on it wins (.avatar { flex: none; width: 320px; height:
+   320px }: the figure that size, the picture what the caption leaves of it); the rest (0,2,0)
+   or more under .ar-slide. */
+:where(.ar-slide .ar-img-figure) {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column;
+  margin: 0;
+}
+.ar-slide .ar-img-figure > .ar-img { flex: 1 1 auto; min-height: 0; width: 100%; }
+.ar-slide .ar-img-caption {
+  flex: none;
+  margin: .6em 0 0;
+  font-size: var(--_ar-caption-size);
+  line-height: 1.3;
+  text-align: var(--_ar-caption-align);
+  color: var(--_ar-caption-color);
+}
+.ar-slide .ar-img-caption > :last-child { margin-bottom: 0; }
 </style>

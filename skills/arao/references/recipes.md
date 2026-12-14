@@ -189,7 +189,7 @@ Slide(align="bottom-start")      //- text over a picture: any layout and a Backg
   h2 Built for the city
 Slide                           //- a picture and its caption, filling the room under the title
   h2 The city
-  Caption(file="city.jpg" alt="The city at night, from the hill") The city at night
+  Img(file="city.jpg" alt="The city at night, from the hill" caption="The city at night")
 Slide                           //- the titles of the slides of kind section, done / current / upcoming
   h2 Agenda
   Agenda                        //- no layout: its look is its own (by hand: ol.agenda)

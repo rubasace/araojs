@@ -112,6 +112,12 @@
 //      it on a slide of the default layout (data-ar-footer on or off); full draws a picture edge to
 //      edge, its title read (the slide's name) and not drawn, no footer; a value align, scale or
 //      kind does not take warns once, and is left out
+//   4e'. an Img with its caption, under both servers, on PLACED, at 1600x900: in the body (its
+//      caption prop) and as the first side of split (its #caption template, given with the prop:
+//      the template's markup there, a strong, a link and an icon, and not the prop's text), a
+//      figure that fills its column (the body under the title; the side, top to bottom, its half
+//      of the width), its picture as wide as it from its top, its caption under the picture, as
+//      wide, at the figure's foot, with the text it was given
 //   4f. crowded slides, under both servers, on DENSE, in every built-in theme, at 1600x900: each
 //      slide stayed on long enough for the engine to measure it, and nothing warns (in dev an
 //      overflow would: "[arao] overflow"); measured here too, the body's text inside the slide's
@@ -695,9 +701,13 @@ const sections = ${JSON.stringify(DENSE_SECTIONS).replace(/"/g, "'")}
 // deck's footer (which the cover layout hides); a slide at each of align's nine points (PLACES), a
 // title and a short line; a cover whose group align="center" centres, its .bar with it (and no
 // footer: the layout's); a slide of the default layout with :footer="false"; and a slide of the full
-// layout, a picture edge to edge, its title (FULL_TITLE) naming it and not drawn
+// layout, a picture edge to edge, its title (FULL_TITLE) naming it and not drawn. Then an Img with
+// its caption (4e'), on two slides named by CAPTIONED: in the body, its caption prop; the first
+// side of split, its #caption template (a strong, a link and an icon) and the prop, which the
+// template wins over
 const PLACES = ['top-start', 'top', 'top-end', 'start', 'center', 'end', 'bottom-start', 'bottom', 'bottom-end']
 const FULL_TITLE = 'Edge to edge'
+const CAPTIONED = { body: 'A captioned picture', split: 'A captioned side', prop: 'Three shapes, the caption prop' }
 const PLACED = ['Placed.vue', `<template lang="pug">
 Deck
   template(#footer)
@@ -716,6 +726,14 @@ Deck
   Slide(layout="full")
     h2 ${FULL_TITLE}
     Img(file="shapes.svg" alt="Shapes")
+  Slide
+    h2 ${CAPTIONED.body}
+    Img(file="shapes.svg" alt="Shapes" caption="${CAPTIONED.prop}")
+  Slide(layout="split")
+    h2 ${CAPTIONED.split}
+    Img(file="shapes.svg" alt="Shapes" caption="${CAPTIONED.prop}")
+      template(#caption) #[Icon(name="lucide:shapes")] #[strong Three shapes], the #[a(href="https://example.com") caption template]
+    p The other side
 </template>
 
 <script setup>
@@ -3922,6 +3940,84 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     for (const c of complaints) fail(`${mode} Slide's props: ${c}`)
   }
 
+  // an Img with its caption (header, 4e'), on PLACED's slides CAPTIONED names: the figure, its
+  // picture and its caption (canvas px), the box it fills (the body; split's first column: the
+  // body's start to its middle, less half the gap), and what its caption holds
+  async function captions(base, mode) {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
+    const complaints = []
+    page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`console ${m.type()}: ${m.text()}`))
+    page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    const read = (title) => page.evaluate((title) => {
+      const s = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].find((el) => el.querySelector('.ar-title')?.textContent.trim() === title)
+      const figure = s?.querySelector('.ar-body .ar-img-figure')
+      if (!figure) return null
+      const k = s.getBoundingClientRect().width / s.offsetWidth
+      const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left / k, t: r.top / k, r: r.right / k, b: r.bottom / k } }
+      const body = s.querySelector(':scope > .ar-body')
+      const bs = getComputedStyle(body)
+      const b = box(body)
+      const inner = { l: b.l + parseFloat(bs.paddingLeft), t: b.t + parseFloat(bs.paddingTop), r: b.r - parseFloat(bs.paddingRight), b: b.b - parseFloat(bs.paddingBottom) }
+      const gap = parseFloat(bs.columnGap) || 0
+      const picture = figure.firstElementChild
+      const caption = figure.lastElementChild
+      return {
+        tag: figure.tagName.toLowerCase(), parent: figure.parentElement === body ? 'the body' : figure.parentElement.className,
+        figure: box(figure), picture: box(picture), caption: box(caption), body: inner, gap,
+        pictureIsImg: picture.matches('.ar-img') && !!picture.querySelector(':scope > img'),
+        captionTag: caption.tagName.toLowerCase(), captionClass: caption.className,
+        text: caption.textContent.replace(/\s+/g, ' ').trim(),
+        marks: ['strong', 'a', '.ar-icon'].filter((sel) => caption.querySelector(sel)),
+        color: getComputedStyle(caption).color, muted: (() => {
+          // the muted colour where the figure is: --ar-caption-color's default
+          const probe = document.createElement('span')
+          probe.style.color = 'var(--ar-muted-color)'
+          figure.append(probe)
+          const color = getComputedStyle(probe).color
+          probe.remove()
+          return color
+        })(),
+      }
+    }, title)
+    const near = (a, b) => Math.abs(a - b) <= 1.5
+    const check = (what, got, column) => {
+      if (!got) { complaints.push(`${what}: no captioned Img (.ar-img-figure) in its body`); return }
+      if (got.tag !== 'figure' || got.captionTag !== 'figcaption' || !got.pictureIsImg) complaints.push(`${what}: a ${got.tag} holding a ${got.pictureIsImg ? 'picture' : 'no picture'} and a ${got.captionTag}, not a figure, its Img, its figcaption`)
+      const f = got.figure, p = got.picture, c = got.caption
+      const fills = near(f.l, column.l) && near(f.r, column.r) && near(f.t, column.t) && near(f.b, column.b)
+      if (!fills) complaints.push(`${what}: the figure is ${[f.l, f.t, f.r, f.b].map(Math.round)} (left, top, right, bottom), not its column's ${[column.l, column.t, column.r, column.b].map(Math.round)}`)
+      if (!near(p.l, f.l) || !near(p.r, f.r) || !near(p.t, f.t)) complaints.push(`${what}: the picture is ${[p.l, p.t, p.r].map(Math.round)} (left, top, right), not the figure's ${[f.l, f.t, f.r].map(Math.round)}`)
+      if (p.b - p.t < (f.b - f.t) / 2) complaints.push(`${what}: the picture is ${Math.round(p.b - p.t)}px tall, less than half its figure's ${Math.round(f.b - f.t)}px`)
+      if (c.t < p.b - 0.5 || !near(c.b, f.b) || !near(c.l, f.l) || !near(c.r, f.r)) complaints.push(`${what}: the caption is ${[c.l, c.t, c.r, c.b].map(Math.round)}, not under the picture (its bottom ${Math.round(p.b)}), as wide as the figure and at its foot (${Math.round(f.b)})`)
+    }
+    try {
+      await page.goto(new URL('placed#/1/1', base).href)
+      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+      for (const [title, kind] of [[CAPTIONED.body, 'body'], [CAPTIONED.split, 'split']]) {
+        const n = await page.evaluate((t) => [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].findIndex((el) => el.querySelector('.ar-title')?.textContent.trim() === t) + 1, title)
+        if (!n) { complaints.push(`no slide "${title}" in /placed`); continue }
+        await page.evaluate((h) => { location.hash = h }, `#/${n}/1`)
+        await page.waitForFunction((h) => location.hash === h, `#/${n}/1`, { timeout: 5_000 }).catch(() => {})
+        await page.waitForFunction(() => !document.querySelector('[data-ar-busy]') && document.fonts.status === 'loaded', null, { timeout: 15_000 }).catch(() => {})
+        await pause(700)
+        const got = await read(title)
+        if (kind === 'body') {
+          check('in the body', got, got?.body)
+          if (got && got.text !== CAPTIONED.prop) complaints.push(`in the body: the caption says "${got.text}", not the prop's "${CAPTIONED.prop}"`)
+          if (got && got.color !== got.muted) complaints.push(`in the body: the caption is ${got.color}, not --ar-caption-color's default ${got.muted}`)
+        } else {
+          check('a side of split', got, got && { ...got.body, r: (got.body.l + got.body.r - got.gap) / 2 })
+          if (got && got.parent !== 'the body') complaints.push(`a side of split: the figure is in ${got.parent}, not the body (a side itself)`)
+          if (got && (got.marks.length !== 3 || got.text.includes(CAPTIONED.prop))) complaints.push(`a side of split: the caption holds ${got.marks.join(', ') || 'no markup'} and says "${got.text}": not the template's strong, a and icon, nor without the prop's text`)
+        }
+      }
+      console.log(`  ${mode} Img's caption: ${complaints.length ? 'problems below' : 'a figure filling the body and a side of split, the picture over the caption, the prop and the template (which wins, with its markup)'}`)
+    } finally {
+      await page.context().close()
+    }
+    for (const c of complaints) fail(`${mode} Img's caption: ${c}`)
+  }
+
   // the layouts' names while the dev server runs (src/arao-layouts.d.ts): a layout file added is
   // in it, one removed is out again; an edit that leaves its tokens as they were leaves the file
   // untouched, one that reads a token more adds that parameter, to the file and to the tokens
@@ -4720,6 +4816,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await advancing(base, mode)
       await utilities(base, mode)
       await placement(base, mode)
+      await captions(base, mode)
       await deckBackgrounds(base, mode)
       await fits(base, mode, builtin)
       await sectionContrast(base, mode, builtin)

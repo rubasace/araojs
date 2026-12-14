@@ -77,7 +77,9 @@ Deck
   Slide(align="center")
     Statement(value="90 %") of our releases ship on a Friday
   Slide
-    Caption(file="city.jpg" alt="The city") At night
+    Img(file="city.jpg" alt="The city" caption="At night")
+    Img(file="city.jpg" alt="The city")
+      template(#caption) At #[strong night]
   <!-- @vue-expect-error value is required -->
   Statement
   Slide(layout="callout" layout-size="80px")

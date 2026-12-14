@@ -111,7 +111,8 @@ export interface LibraryLayouts {
    *
    * Its body takes the whole slide, edge to edge: no padding, no header, no footer. What fills a
    * body fills it: an `Img`, an `img`, a `picture` or a `video` covers the canvas (`fit="contain"`
-   * keeps a picture whole), a `Snippet` or an element with `.grow` fills it; anything else sits at its top
+   * keeps a picture whole; an `Img` with its caption, the room the caption leaves under it), a
+   * `Snippet` or an element with `.grow` fills it; anything else sits at its top
    * start (the slide's `align` places it). A heading it starts with is still its title, for the
    * jump menu, the presenter view and a screen reader, but is not drawn: a title the slide shows is
    * part of the content. The deck's footer is hidden (a slide's `footer` prop shows it, over the
@@ -130,7 +131,8 @@ export interface LibraryLayouts {
      *
      * Its body takes the whole slide, edge to edge: no padding, no header, no footer. What fills a
      * body fills it: an `Img`, an `img`, a `picture` or a `video` covers the canvas (`fit="contain"`
-     * keeps a picture whole), a `Snippet` or an element with `.grow` fills it; anything else sits at its top
+     * keeps a picture whole; an `Img` with its caption, the room the caption leaves under it), a
+     * `Snippet` or an element with `.grow` fills it; anything else sits at its top
      * start (the slide's `align` places it). A heading it starts with is still its title, for the
      * jump menu, the presenter view and a screen reader, but is not drawn: a title the slide shows is
      * part of the content. The deck's footer is hidden (a slide's `footer` prop shows it, over the
@@ -149,7 +151,8 @@ export interface LibraryLayouts {
    * A grid of blocks: features, pillars, a team, logos.
    *
    * Each child of the body is a block, centred in its cell: an optional picture or icon first
-   * (`Icon`, `Img`, an `img` or an `svg`, drawn at one size), then its `h3` and a `p`, sized at
+   * (`Icon`, `Img`, an `img` or an `svg`, drawn at one size; an `Img` with its caption, its picture,
+   * the caption under it), then its `h3` and a `p`, sized at
    * any depth in the block (a link around them, a component of the project's); their colours are
    * the text's, as anywhere (`.accent` on an `Icon`, `.muted` on a `p`, to colour them). The
    * blocks wrap in rows, the last one centred when it is not full; how many go in a row follows how
@@ -206,7 +209,8 @@ export interface LibraryLayouts {
      * A grid of blocks: features, pillars, a team, logos.
      *
      * Each child of the body is a block, centred in its cell: an optional picture or icon first
-     * (`Icon`, `Img`, an `img` or an `svg`, drawn at one size), then its `h3` and a `p`, sized at
+     * (`Icon`, `Img`, an `img` or an `svg`, drawn at one size; an `Img` with its caption, its picture,
+     * the caption under it), then its `h3` and a `p`, sized at
      * any depth in the block (a link around them, a component of the project's); their colours are
      * the text's, as anywhere (`.accent` on an `Icon`, `.muted` on a `p`, to colour them). The
      * blocks wrap in rows, the last one centred when it is not full; how many go in a row follows how
@@ -313,7 +317,8 @@ export interface LibraryLayouts {
    * The `#image` zone fills the left of the slide, full height and edge to edge (no padding); the
    * right is the text side, padded like any slide: its title on top, at the height of every other
    * slide's, then its body. The deck's footer stays, over the picture. In `#image` an `Img`, an
-   * `img` or a `video` covers the zone (`fit="contain"` still wins); any other element fills it.
+   * `img` or a `video` covers the zone (`fit="contain"` still wins; an `Img` with its caption, the
+   * room the caption leaves under it); any other element fills it.
    *
    * Zones (named templates):
    * - `#image`: the picture's side: the left of the slide, full height, edge to edge
@@ -341,7 +346,8 @@ export interface LibraryLayouts {
      * The `#image` zone fills the left of the slide, full height and edge to edge (no padding); the
      * right is the text side, padded like any slide: its title on top, at the height of every other
      * slide's, then its body. The deck's footer stays, over the picture. In `#image` an `Img`, an
-     * `img` or a `video` covers the zone (`fit="contain"` still wins); any other element fills it.
+     * `img` or a `video` covers the zone (`fit="contain"` still wins; an `Img` with its caption, the
+     * room the caption leaves under it); any other element fills it.
      *
      * Zones (named templates):
      * - `#image`: the picture's side: the left of the slide, full height, edge to edge
@@ -389,7 +395,8 @@ export interface LibraryLayouts {
    * The `#image` zone fills the right of the slide, full height and edge to edge (no padding); the
    * left is the text side, padded like any slide: its title on top, at the height of every other
    * slide's, then its body. The deck's footer stays, over the picture. In `#image` an `Img`, an
-   * `img` or a `video` covers the zone (`fit="contain"` still wins); any other element fills it.
+   * `img` or a `video` covers the zone (`fit="contain"` still wins; an `Img` with its caption, the
+   * room the caption leaves under it); any other element fills it.
    *
    * Zones (named templates):
    * - `#image`: the picture's side: the right of the slide, full height, edge to edge
@@ -417,7 +424,8 @@ export interface LibraryLayouts {
      * The `#image` zone fills the right of the slide, full height and edge to edge (no padding); the
      * left is the text side, padded like any slide: its title on top, at the height of every other
      * slide's, then its body. The deck's footer stays, over the picture. In `#image` an `Img`, an
-     * `img` or a `video` covers the zone (`fit="contain"` still wins); any other element fills it.
+     * `img` or a `video` covers the zone (`fit="contain"` still wins; an `Img` with its caption, the
+     * room the caption leaves under it); any other element fills it.
      *
      * Zones (named templates):
      * - `#image`: the picture's side: the right of the slide, full height, edge to edge

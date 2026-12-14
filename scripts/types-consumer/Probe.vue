@@ -105,9 +105,10 @@
     <Statement :value="3" />
     <!-- @vue-expect-error value is required -->
     <Statement />
-    <Caption file="city.jpg" alt="The city" fit="cover">The city at night</Caption>
-    <!-- @vue-expect-error a Caption's props are an Img's: fit is cover or contain -->
-    <Caption file="city.jpg" fit="fill" />
+    <Img file="city.jpg" alt="The city" fit="cover" caption="The city at night" />
+    <Img file="city.jpg" alt="The city"><template #caption>The city <strong>at night</strong></template></Img>
+    <!-- @vue-expect-error a caption is plain text: markup goes in the caption template -->
+    <Img file="city.jpg" :caption="42" />
     <!-- @vue-expect-error width is a number -->
     <Deck :width="'wide'" />
     <!-- @vue-expect-error layout is a name, not a number -->
