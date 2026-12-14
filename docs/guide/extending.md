@@ -6,8 +6,8 @@ ones.
 ## Your own components
 
 A component written for one talk goes in `src/decks/<talk>/`; one that several decks share
-(like a `Card`) goes in `src/slides/`. Neither is global: the deck imports it in
-`<script setup>` (`import Card from '../slides/Card.vue'`). Number its steps from 1 and let the
+(like a speaker's bio) goes in `src/slides/`. Neither is global: the deck imports it in
+`<script setup>` (`import SpeakerBio from '../slides/SpeakerBio.vue'`). Number its steps from 1 and let the
 deck place it with `v-step-from` ([Steps](steps.md#reusable-steps-v-step-from)).
 
 Style it through tokens (`color: var(--ar-accent-color)`), in canvas px, so it follows the theme and

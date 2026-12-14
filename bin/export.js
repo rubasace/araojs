@@ -5,7 +5,7 @@
 // Without --deck it exports every deck of the project, one PDF each, one after the other; with
 // --deck, that one. Builds the project once into a temporary folder (vite build, with the
 // project's own Vite config), serves it on a free local port (vite preview, under the project's
-// base), and opens each deck at its path in export mode (/<deck>?export, src/core/exporter.js) in
+// base), and opens each deck at its path in export mode (/<deck>?export, src/core/exporter.ts) in
 // one headless Chromium and prints it: one page
 // per step of every slide (or, --per-slide, one page per slide, each slide as it stands at its
 // last step), every page the canvas size (1920x1080 px, which a PDF measures as 1440x810 pt),

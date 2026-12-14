@@ -1,6 +1,8 @@
-/* Tokens: every custom property the engine reads, each with its default, declared here and nowhere
-   else. Together the defaults are the `base` theme (themes/base.css, at the package's root,
-   names it and sets nothing: its look is this file's): a theme ([data-theme="x"] { --ar-…: …; },
+/* Tokens: the custom properties the engine reads, each with its default, declared here, but for
+   those listed under "Not declared here" (at the end of this comment), each with the file that
+   holds its default. Together the defaults are the `base` theme's look (themes/base.css, at the
+   package's root, names it and sets over them only four colours its page needs to read: the
+   muted grey, success, warning and a table's head): a theme ([data-theme="x"] { --ar-…: …; },
    in a CSS file of a theme source, the library's themes/ folder or the project's src/themes, which
    the Vite plugin loads) declares only what it changes, over them; slides and components only read
    them. A deck that lists no theme wears `meridian` (themes/meridian.css), a theme like the others,
@@ -43,9 +45,17 @@
    (vite/layout-literals.js checks it: the library's build stops, a project's gets a warning).
 
    Not declared here: --ar-scale, the canvas's scale, set by the engine (Stage.vue; 1 in the
-   export's book, ExportView.vue); and the layouts' own tokens (--ar-layout-<name>-…), which each
+   export's book, ExportView.vue); the layouts' own tokens (--ar-layout-<name>-…), which each
    layout's CSS file declares and documents (layouts/ at the package's root, src/layouts in a
-   project). */
+   project); an Agenda's (--ar-agenda-*), which Agenda.vue declares and documents; and those this
+   file names below as not declared, or as defaulting in a component, each worked out where it is
+   read: the second accent (--ar-accent-alt-color, --ar-accent-alt-foreground: layouts/section.css),
+   a Callout's colour (--ar-callout-color: Callout.vue), a card's tint and toned edge
+   (--ar-card-tint, --ar-card-tone-border: Card.vue), a badge's tint (--ar-badge-tint: Badge.vue),
+   a rule's colour on a card or a Callout (--ar-rule-color: modifiers/rule.css), and three that have
+   none (--ar-font-heading: the font around; --ar-cols, --ar-rows: set where used).
+   --ar-stat-delta-size is declared here, and registered in Stat.vue (@property), whose initial
+   value is the same 1. */
 :where(:root) {
   /* ---- the slide: colours and type (Stage.vue, Slide.vue) ---- */
   --ar-bg-color: #f6f3ec;            /* slide background */
@@ -55,7 +65,7 @@
                                         standard slate */
   --ar-accent-color: #2a7de1;        /* h2, cover bar, section background (layouts/), progress,
                                         highlights; the accent tone of the palette (below) */
-  --ar-accent-foreground: #fff;      /* text on the accent: a process's numbers, compare's
+  --ar-accent-foreground: #fff;      /* text on the accent: a process's numbers, a Compare's
                                         marker, a section's text (layouts/section.css) */
   /* --ar-accent-alt-color, --ar-accent-alt-foreground: the second accent and the text on it, not
      declared: what stands out on a section, whose background is the accent. A section
@@ -81,7 +91,7 @@
                                         are made of it (--ar-radius-sm, -md, -lg: below) */
   --ar-radius-pill: 999px;           /* the step of what is always round, whatever its size: a
                                         badge (and its dot), a timeline's dots, a rule's ends,
-                                        a Stat's delta, compare's marker, the cover's bar (a
+                                        a Stat's delta, a Compare's marker, the cover's bar (a
                                         theme may square them: terminal) */
   /* --ar-radius-sm, --ar-radius-md, --ar-radius-lg: below (their defaults are --ar-radius's) */
   --ar-placeholder-color: currentColor;    /* the missing picture or icon box (the text colour where drawn) */
@@ -125,9 +135,9 @@
     clamp(0, (.1791 - (.2126 * r + .7152 * g + .0722 * b)) * 1000000, 1) / 1);
 
   /* ---- labels: small text set apart above or over something (a kicker, a table's header, a
-     badge, compare's h4). Each of those has its own tokens, which default to these (below), but
-     a kicker's and a table header's colour (the accent) and a badge's case and tracking (its
-     words as written: below). Their defaults are a table header's look, as it has always been ---- */
+     badge, an h4 in a CompareOption). Each of those has its own tokens, which default to these
+     (below), but a kicker's and a table header's colour (the accent) and a badge's case and
+     tracking (its words as written: below). Their defaults are a table header's look ---- */
   --ar-label-size: .72em;            /* em: of the text around it */
   --ar-label-case: uppercase;        /* a text-transform: uppercase | none | capitalize */
   --ar-label-tracking: .06em;        /* its letter-spacing */
@@ -326,7 +336,8 @@
   --ar-card-pad-x: 1em;              /* … and at its sides */
   --ar-card-border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
                                      /* an outlined card's edge with no tone, a CSS border */
-  /* --ar-card-radius, --ar-card-accent-color, --ar-card-tint, --ar-card-tone-border: below */
+  /* --ar-card-radius, --ar-card-accent-color: below; --ar-card-tint, --ar-card-tone-border:
+     documented below, their defaults Card.vue's (worked out on the card, where its tone is known) */
   --ar-badge-pad-y: .4em;            /* its padding above and below a line as tall as its
                                         capitals, its words in the middle of it (from the top of
                                         their short letters, the x-height, or of their capitals, to
@@ -336,7 +347,8 @@
   --ar-badge-case: none;             /* its words as written (a text-transform: uppercase for
                                         capitals) */
   --ar-badge-tracking: .02em;        /* its letter-spacing */
-  /* --ar-badge-size, --ar-badge-weight (the label's), --ar-badge-tint, --ar-badge-radius: below */
+  /* --ar-badge-size, --ar-badge-weight (the label's), --ar-badge-radius: below; --ar-badge-tint:
+     documented below, its default Badge.vue's */
   --ar-badge-pin-x: .5;              /* a pinned Badge (Badge(pin), its place none) across its
                                         surface's edge: 0 at the surface's content start, .5 in the
                                         middle, 1 at its end (a fraction) */

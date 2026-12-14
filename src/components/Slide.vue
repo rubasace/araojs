@@ -52,7 +52,7 @@
      Background before it do not count. One element right before that heading goes with it, above
      the title, when it has the class kicker and is no heading (p.kicker Part 2: a kicker, styled
      in styles/modifiers/kicker.css); anything else before the heading, a second kicker included, makes
-     the whole slot the body, as it always has. A #title slot, when given, is the header instead
+     the whole slot the body. A #title slot, when given, is the header instead
      (complex headers) and the whole default slot is the body. With neither, the body takes the
      whole slide. The title carries .ar-title and looks the same whatever its tag (h1 or h2): the
      --ar-title-* tokens (below), which a layout may set for its slides; a subtitle .ar-subtitle,
@@ -426,7 +426,7 @@ useOverflow({ el, active, step, steps, index, role: rendering, theme: deck.theme
 
 // ---- zones: header, body, a zone per named slot -----------------------------------------------
 // Slot content rendered by this component's own render (VNodes only places it), so a change in
-// it re-renders the slide as before, and onUpdated still sweeps v-step.
+// it re-renders the slide, and onUpdated still sweeps v-step.
 const VNodes: FunctionalComponent<{ nodes: VNode[] }> = (p) => p.nodes
 VNodes.props = ['nodes']
 
@@ -435,9 +435,9 @@ VNodes.props = ['nodes']
 // h2(…="2")…), any other its subtitle (h2 then h3). Comments (v-if), blank text, Notes and
 // Background (they draw nothing where they are) do not count. Its kicker comes with it: one
 // element right before its first heading, the first thing the content shows, of the class kicker
-// and no heading (p.kicker, a line above the title: styles/modifiers/kicker.css). Only that one, so that what
-// was body before kickers existed (a p, a .bar, two kickers) still is. In a #title slot, which is
-// all header, the headings may come after anything.
+// and no heading (p.kicker, a line above the title: styles/modifiers/kicker.css). Only that one:
+// anything else before the heading (a p, a .bar, two kickers) makes it all body. In a #title slot,
+// which is all header, the headings may come after anything.
 // → [first, title, end): the header's run is nodes[first] up to nodes[end - 1], its title starting
 // at nodes[title] (first < title with a kicker); all -1 when there is none. A Notes or a Background
 // between the kicker and the title goes into the header with them: harmless, neither draws there.
@@ -634,7 +634,7 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
 .ar-slide-enter-from, .ar-slide-leave-to { opacity: 0; }
 
 /* Content, styled only through tokens. Headings in the theme's heading font (--ar-font-heading),
-   else in the font around them, as before it existed (it has no default: the fallback inherits);
+   else in the font around them (it has no default: the fallback inherits);
    zero specificity of the slide: a deck's own heading rule wins. */
 :where(.ar-slide) :is(h1, h2, h3, h4, h5, h6) { font-family: var(--ar-font-heading, inherit); }
 .ar-slide h1 { font-size: var(--ar-title); line-height: 1.05; margin: 0 0 .4em; }
