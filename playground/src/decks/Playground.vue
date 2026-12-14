@@ -104,6 +104,24 @@ Deck
     p.kicker Part 2
     h1 Building blocks
 
+  //- on a section the accent is the theme's second one (--ar-accent-alt-color; unset, the
+  //- section's background with its lightness flipped), inside it alone: its kicker, an accent
+  //- badge, a highlight, the current item of an Agenda and of a Process are in it, and none of
+  //- them knows. Only the look of a section (no kind: no Agenda lists it)
+  Slide(layout="section")
+    p.kicker The second accent
+    h1 On a section
+    .stack.gap-sm
+      p
+        Badge(tone="accent") Soft
+        | #[Badge(tone="accent" look="solid") Solid] #[Badge(tone="accent" look="outlined") Outlined]
+        | and a #[span.highlight highlight]
+      Agenda
+      Process(current="2")
+        ProcessStep(title="Plan")
+        ProcessStep(title="Build")
+        ProcessStep(title="Ship")
+
   //- after the second section: the first done, the second current
   Slide
     h2 Where we are
@@ -364,8 +382,9 @@ Deck
       li Onboarding took three weeks
     Callout(type="important" title="Takeaway" v-step="2") One starter, one version, one way to ship.
 
-  //- the five types: one look (a faint tint, raised like a card), the icon centred beside the
-  //- text; a rule is opt-in (the last one, .rule-start)
+  //- the five types: one look (a strong fill, opaque, its title and its icon in its colour, raised
+  //- like a card), the icon on the first line, centred on the title's capitals; a rule is opt-in
+  //- (the last one, .rule-start)
   Slide
     h2 Five types
     .stack.gap-sm.text-sm
@@ -374,6 +393,15 @@ Deck
       Callout(type="important" title="Important") One starter, one version, one way to ship.
       Callout(type="warning" title="Warning") The free tier stops at 10k requests a day.
       Callout.rule-start(type="caution" title="Caution") Dropping the old schema cannot be undone.
+
+  //- a colour by name instead of the type's, the tone prop (its icon and its word stay its type's),
+  //- every name of the palette; and a colour of the deck's own, a class setting --ar-callout-color
+  //- (its fill, its title and its icon follow it)
+  Slide
+    h2 Tones, and a colour of your own
+    .cols-2.gap-sm.text-sm
+      Callout(v-for="tone in calloutTones" :key="tone" :tone="tone" :title="tone") Callout(tone="{{ tone }}")
+      Callout.own-colour(icon="lucide:palette" title="A class of the deck's") It sets --ar-callout-color.
 
   //- beside cards in columns, as tall as they are (no margin as a cell of a row); one inside a
   //- card, its corners the corners left inside it
@@ -565,10 +593,12 @@ Deck
     p The playground
     p Its doc block, its tokens and its parameters work as the library's do.
 
-  //- a third section: its slides, up to the end, are its own in the jump menu and the bookmarks
+  //- a third section: its slides, up to the end, are its own in the jump menu and the bookmarks.
+  //- A Callout on it is drawn as on any slide: its fill opaque, its text the theme's
   Slide(kind="section")
     p.kicker Part 3
     h1 Sequences and choices
+    Callout(type="tip") Each list knows which item is current.
 
   //- timelines and processes (Timeline, Process): where they stand, current, fixed, automatic
   //- from their items' v-step, or bound to the slide's step
@@ -795,6 +825,7 @@ const statuses = [
 ]
 
 const badgeTones = ['neutral', 'accent', 'info', 'success', 'warning', 'danger']
+const calloutTones = ['neutral', 'accent', 'info', 'success', 'warning', 'danger', 'important']
 const ruleSides = ['rule', 'rule-top rule-success', 'rule-end rule-warning', 'rule-bottom rule-important']
 </script>
 
@@ -802,4 +833,6 @@ const ruleSides = ['rule', 'rule-top rule-success', 'rule-end rule-warning', 'ru
 /* classes on a Background go on what it draws, scoped styles included */
 .tint { background: rgb(0 0 0 / .08); }
 .wash { background: linear-gradient(transparent 60%, color-mix(in srgb, var(--ar-accent-color) 25%, transparent)); }
+/* a Callout in a colour of the deck's own: its fill, its title and its icon follow it */
+.own-colour { --ar-callout-color: #0b7285; }
 </style>

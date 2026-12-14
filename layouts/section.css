@@ -6,21 +6,24 @@
  * moves it: `align="bottom-start"` at the bottom, at the start), on its own background (the
  * accent by default) in its own text colour; its title larger; the deck's footer hidden
  * (`Slide(footer)` shows it). Its own
- * text takes its text colour: its title, its subtitle, its footer, the `.kicker` in its header, the text straight on it, and a
+ * text takes its text colour: its title, its subtitle, its footer, the text straight on it, and a
  * `.muted` line straight on it (in its header or its body, not in a block) that colour dimmed.
+ * Its accent is the theme's second one (`--ar-accent-alt-color`, the text on it
+ * `--ar-accent-alt-foreground`): every accent drawn on it, a `.kicker`, an accent `Badge`, the
+ * current item of an `Agenda`, a `Timeline` or a `Process`, a rule, a highlight, is in it, so it
+ * stands out from the section's background. Unset by the theme, it is that background with its
+ * lightness flipped (light on a dark section, dark on a light one), the text on it black or white.
  * It recolours nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table,
  * an `Agenda`, a timeline…) is drawn exactly as on any slide, in the theme's palette and its
- * muted colour (a kicker or a `.muted` line in a card too), and its soft fills are translucent, a
- * tint of the section under them. A component in the accent on a section whose background is
- * the accent is the deck's call: give the slide a background of its own (`layout-bg-color`), or the
- * component a tone that reads there. Its title is an `h1` (an `h2` looks the same), a subtitle
- * after it an `h2` or a plain `p`.
+ * muted colour (a `.muted` line in a card too), and its soft fills are translucent, a tint of the
+ * section under them (a `Callout`'s is opaque). Its title is an `h1` (an `h2` looks the same), a
+ * subtitle after it an `h2` or a plain `p`.
  * @example
  * Slide(kind="section")
  *   p.kicker Part 1
  *   h1 Why a framework?
- * @param bg-color    the slide's background (default `--ar-accent-color`); the theme's default
- *                    background (`--ar-slide-bg-image`) is drawn over it
+ * @param bg-color    the slide's background (default `--ar-accent-color`, the theme's accent); the
+ *                    theme's default background (`--ar-slide-bg-image`) is drawn over it
  * @param fg-color    its text, its title and its footer (default `--ar-accent-foreground`)
  * @param title-size  the title's size (default 1.4 x `--ar-title`)
  */
@@ -28,16 +31,18 @@
 /* Its tokens, --ar-layout-section-<thing>, each a @param above (a theme, the project's :root or
    one slide sets them, a slide also as attributes: Slide(kind="section" layout-bg-color="#0b3d2e");
    why each is resolved on the slide: cover.css).
-   It is a layout: it places its content and sets its own background and text colour, nothing
-   more. Its own text takes its text colour (the slide's color, which the text straight on it
-   inherits): its title, its subtitle and its footer through their tokens (--ar-title-color,
-   --ar-subtitle-color, --ar-footer-color: a theme's, set for .layout-section, still win), the
-   kicker in its header through --ar-kicker-color, set on the header alone (a theme sets it for
-   .layout-section > .ar-header), and a .muted line straight in its header, its body or a zone
-   that colour dimmed (below). It sets no other token, --ar-muted-color and --ar-bg-color included: what is
-   on it, a component, a kicker or a .muted line in a block, is drawn as on any slide, in the
-   theme's colours (a solid badge's words in the theme's background, a neutral badge, a Stat's
-   flat delta, an Agenda's done parts, a timeline's upcoming items in its muted colour). Its title
+   It is a layout: it places its content and sets its own background and text colour, and its
+   accent, nothing more. Its own text takes its text colour (the slide's color, which the text
+   straight on it inherits): its title, its subtitle and its footer through their tokens
+   (--ar-title-color, --ar-subtitle-color, --ar-footer-color: a theme's, set for .layout-section,
+   still win), and a .muted line straight in its header, its body or a zone that colour dimmed
+   (below). Its accent, inside it, is the second one (below): --ar-accent-color and
+   --ar-accent-foreground, set on its children, so that whatever is drawn in the accent there
+   (every token whose default is the accent: a kicker's, a badge's, an Agenda's, a Timeline's, a
+   Process's, a rule's, a highlight's) is in it, and no component knows. It sets no other token,
+   --ar-muted-color and --ar-bg-color included: what is on it, a component or a .muted line in a
+   block, is drawn as on any slide, in the theme's colours (a neutral badge, a Stat's flat delta,
+   an Agenda's done parts, a timeline's upcoming items in its muted colour). Its title
    (.ar-title, Slide.vue: an h1 or an h2, alike) is its own size, with its own leading, and the
    gap under it is in its size too (--ar-title-gap still wins). The theme's default background
    (--ar-slide-bg-image) is drawn over --ar-layout-section-bg-color, as on any slide: a theme can give
@@ -45,6 +50,20 @@
 :where(.layout-section) {
   --_ar-layout-section-bg-color: var(--ar-layout-section-bg-color, var(--ar-accent-color));
   --_ar-layout-section-fg-color: var(--ar-layout-section-fg-color, var(--ar-accent-foreground));
+  /* its accent (on its children, below): the theme's second one, --ar-accent-alt-color; unset,
+     its background with its lightness flipped and its hue kept: light (.88 in oklch) on a
+     background darker than .62, dark (.3) on a lighter one, a little more saturated (c x 1.1).
+     The text on it, --ar-accent-alt-foreground; unset, black or white, whichever has the higher
+     contrast with it (WCAG's relative luminance, as a tone's foreground: tokens.css). Worked out
+     here, on the slide, from its background and the theme's accent, which its children then
+     replace */
+  --_ar-layout-section-accent-color: var(--ar-accent-alt-color,
+    oklch(from var(--_ar-layout-section-bg-color) calc(.3 + .58 * clamp(0, (.62 - l) * 999, 1)) calc(c * 1.1) h));
+  --_ar-layout-section-accent-foreground: var(--ar-accent-alt-foreground,
+    color(from var(--_ar-layout-section-accent-color) srgb-linear
+      clamp(0, (.1791 - (.2126 * r + .7152 * g + .0722 * b)) * 1000000, 1)
+      clamp(0, (.1791 - (.2126 * r + .7152 * g + .0722 * b)) * 1000000, 1)
+      clamp(0, (.1791 - (.2126 * r + .7152 * g + .0722 * b)) * 1000000, 1) / 1));
   --_ar-layout-section-title-size: var(--ar-layout-section-title-size, calc(var(--ar-title) * 1.4));
   --_ar-layout-section-gap: var(--ar-title-gap, calc(var(--_ar-layout-section-title-size) * .4));
   /* its own muted text (a .muted line straight on it: below) is its text colour dimmed: the
@@ -61,10 +80,20 @@
   /* the group in the middle, top to bottom (the slide's align says otherwise: Slide.vue) */
   --ar-body-align: center;
 }
-/* the kicker in its header (styles/modifiers/kicker.css) is part of it, as its title: its text colour (its line
-   follows it). On the header alone: a kicker further in (a card's, a side's) is in the accent, as
-   on any slide */
-:where(.layout-section > .ar-header) { --ar-kicker-color: currentColor; }
+/* a browser that cannot work out a colour from another (no relative colour syntax): its accent
+   unset by the theme is its text colour, and the text on it its background */
+@supports not (color: oklch(from currentColor l c h)) {
+  :where(.layout-section) {
+    --_ar-layout-section-accent-color: var(--ar-accent-alt-color, var(--_ar-layout-section-fg-color));
+    --_ar-layout-section-accent-foreground: var(--ar-accent-alt-foreground, var(--_ar-layout-section-bg-color));
+  }
+}
+/* its accent, the second one, inside it: on its children (its header, its body, its zones, its
+   footer), not on the slide, whose background is the theme's accent */
+:where(.layout-section > *) {
+  --ar-accent-color: var(--_ar-layout-section-accent-color);
+  --ar-accent-foreground: var(--_ar-layout-section-accent-foreground);
+}
 /* the kicker in its header centred, as its title: a kicker as wide as its words
    (styles/modifiers/kicker.css) in the middle, not at the header's start (on a slide aligned
    across, where its align says: kicker.css) */

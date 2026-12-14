@@ -18,13 +18,6 @@
   --ar-radius: 10px;
   --ar-list-gap: .3em;
 
-  /* the palette's status tones, against the teal accent: a green that leans to yellow, so that
-     success never reads as the accent; each at least 4.5:1 on the page */
-  --ar-info-color: #1f5fc4;
-  --ar-success-color: #2a6e2e;
-  --ar-warning-color: #94580a;
-  --ar-danger-color: #b42318;
-
   --ar-title-color: var(--ar-fg-color);
 
   --ar-table-head-bg-color: rgb(10 111 134 / .1);

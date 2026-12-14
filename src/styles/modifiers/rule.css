@@ -10,9 +10,9 @@
  * `rule-start`, `rule-end`, `rule-top` or `rule-bottom` draws a bar on that side (start is the
  * left, end the right); `rule` alone draws it on the start, a side class with it winning. Its
  * colour: a tone class on it (`rule-accent`, `rule-neutral`, `rule-info`, `rule-success`,
- * `rule-warning`, `rule-danger`, `rule-important`: the palette's tone, `important` a
- * Callout's important colour), else `--ar-rule-color`, wherever it is set (a theme, a slide, a
- * block around it, the element itself); unset, the accent, and on a `Callout` its type's colour,
+ * `rule-warning`, `rule-danger`, `rule-important`: the palette's colour of that name), else
+ * `--ar-rule-color`, wherever it is set (a theme, a slide, a
+ * block around it, the element itself); unset, the accent, and on a `Callout` its colour,
  * on a `Card` with a tone its tone's. A tone class names the colour, not the rule: it goes with
  * `rule` or a side class (`Card.rule-top.rule-success`). `--ar-rule-width` thick and
  * `--ar-rule-look` drawn (by default a band, the whole side, whose ends the corners cut; a
@@ -51,14 +51,14 @@
  * @class rule-success    with a rule: in the success tone (`--ar-success-color`)
  * @class rule-warning    with a rule: in the warning tone (`--ar-warning-color`)
  * @class rule-danger     with a rule: in the danger tone (`--ar-danger-color`)
- * @class rule-important  with a rule: in a Callout's important colour
- *                        (`--ar-callout-important-color`, the accent unless set)
+ * @class rule-important  with a rule: in the palette's important colour
+ *                        (`--ar-important-color`, a violet)
  */
 /* Drawn by a ::before, placed in the surface (positioned). This file knows the surfaces and reads
    what it needs off each one, which knows nothing of rules: a card (Card.vue; a StatCard is one)
    and a Callout (Callout.vue), whose corners (--_ar-card-corner, --_ar-callout-corner), padding
    (--ar-card-pad-y and -x, --ar-callout-pad-y and -x) and colour (a card's tone or its accent,
-   --_ar-card-tone; a Callout's type's, --_ar-callout) it reads; a table, drawn by its row groups
+   --_ar-card-tone; a Callout's, --_ar-callout-color) it reads; a table, drawn by its row groups
    (below); and a block .elevated makes a surface, none of them (no edge, its own corners, the
    accent). Not a list item, a cell, a Stat, a Snippet, a CompareOption, a kicker or a badge, which
    draw marks of their own in their ::before (a pro's check, a timeline's dot, a Compare's marker,
@@ -88,7 +88,7 @@
 :where(.ar-slide .rule-success) { --_ar-rule-tone: var(--ar-success-color); }
 :where(.ar-slide .rule-warning) { --_ar-rule-tone: var(--ar-warning-color); }
 :where(.ar-slide .rule-danger) { --_ar-rule-tone: var(--ar-danger-color); }
-:where(.ar-slide .rule-important) { --_ar-rule-tone: var(--_ar-callout-important-color); }
+:where(.ar-slide .rule-important) { --_ar-rule-tone: var(--ar-important-color); }
 /* a card's and a Callout's geometry, read off them: on every one, so that a block .elevated
    inside one does not inherit it (that one's own, zero specificity, below, sets none) */
 .ar-slide .ar-card {
@@ -98,7 +98,7 @@
   --_ar-rule-from: var(--ar-card-pad-y); --_ar-rule-start: var(--ar-card-pad-x);
 }
 .ar-slide .ar-callout {
-  --_ar-rule-color: var(--_ar-rule-tone, var(--ar-rule-color, var(--_ar-callout)));
+  --_ar-rule-color: var(--_ar-rule-tone, var(--ar-rule-color, var(--_ar-callout-color)));
   --_ar-rule-edge: 0px;
   --_ar-rule-radius: var(--_ar-callout-corner);
   --_ar-rule-from: var(--ar-callout-pad-y); --_ar-rule-start: var(--ar-callout-pad-x);

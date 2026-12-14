@@ -17,13 +17,6 @@
   --ar-radius: 2px;
   --ar-list-gap: .2em;
 
-  /* the palette's status tones, inks on paper: danger a wine red, apart from the vermilion
-     accent; each at least 4.5:1 on the page */
-  --ar-info-color: #2b5797;
-  --ar-success-color: #2f6b3a;
-  --ar-warning-color: #8a5a12;
-  --ar-danger-color: #8a1538;
-
   --ar-title-color: var(--ar-fg-color);
 
   --ar-table-head-color: var(--ar-fg-color);

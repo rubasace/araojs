@@ -148,12 +148,12 @@ onMounted(async () => {
      --ar-agenda-done-number-color: var(--ar-accent-color);
      --ar-agenda-current-color: currentColor;
      --ar-agenda-current-weight: 400;
-   It is drawn the same on any slide: a section sets none of them, so on a section whose
-   background is the accent its numbers and its current part (in the accent) do not show, nor
-   may its parts already given (in the theme's muted colour, --ar-muted-color, which a section leaves
-   as it is). Set
-   them for the section's slides then, in a theme or the project's CSS (its text colour, and its
-   parts already given that colour made lighter):
+   It is drawn the same on any slide: a section sets none of them. Its numbers and its current
+   part, in the accent, are there in the section's accent, the theme's second one
+   (layouts/section.css), which stands out on it; its parts already given, in the theme's muted
+   colour (--ar-muted-color, which a section leaves as it is), may not read on it. Set them for
+   the section's slides then, in a theme or the project's CSS (its text colour, and its parts
+   already given that colour made lighter):
      [data-theme] .layout-section {
        --ar-agenda-number-color: currentColor; --ar-agenda-current-color: currentColor;
        --ar-agenda-done-color: color-mix(in srgb, currentColor 80%, transparent);

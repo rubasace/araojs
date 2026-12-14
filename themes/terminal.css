@@ -26,13 +26,6 @@
                                         screen */
   --ar-list-gap: .3em;
 
-  /* the palette's status tones, against the green accent: success a lime, so that it never reads
-     as the accent; each at least 4.5:1 on the screen */
-  --ar-info-color: #6cc8ff;
-  --ar-success-color: #c6ef5a;
-  --ar-warning-color: #ffb84d;
-  --ar-danger-color: #ff6b6b;
-
   --ar-slide-bg-image: radial-gradient(70% 70% at 50% 45%, rgb(78 240 138 / .07), transparent 75%);
 
   --ar-table-head-color: var(--ar-accent-color);
