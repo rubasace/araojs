@@ -11,6 +11,9 @@
        Snippet(file="legacy/App.java" name="ApplicationConfiguration.java" lang="java")
      highlights: { lineSpec[:word+++word]: step }  e.g. "4", "4-7", "1,10-14", "2:implements Filter"
      Step 1 shows the code plain; at step n the rules for n highlight their lines/words and dim the rest.
+     A word matches whole ("Filter" is not lit inside "LoggingFilter"). In development, a word rule
+     that would light nothing somewhere warns once: a line of it with none of its words, or a word
+     on none of its lines, naming the line, the words and what the line holds.
      Until its file and colours are in it carries data-ar-busy: the export waits for it. -->
 <template>
   <div class="ar-snippet" ref="root" :style="vars" :class="{ fit }" :data-ar-busy="busy ? '' : undefined">
@@ -63,6 +66,7 @@ import { bundledLanguages } from 'shiki'
 import { snippets } from 'virtual:arao/snippets'
 import { useDeck } from '../state/deck'
 import { useSlide } from '../state/slide'
+import { warnOnce } from './warn-once'
 
 const props = defineProps({
   file: String, // path inside the snippets folder
@@ -166,6 +170,7 @@ const rules = computed(() =>
   Object.entries(props.highlights).map(([key, step]) => {
     const c = key.indexOf(':')
     return {
+      key,
       lines: parseLines(c < 0 ? key : key.slice(0, c)),
       words: c < 0 ? null : key.slice(c + 1).split(WORDS),
       step: Number(step),
@@ -174,6 +179,49 @@ const rules = computed(() =>
 )
 const slide = useSlide()
 slide.requireSteps(() => Math.max(0, ...rules.value.map((r) => r.step)))
+// a word as it is looked for: whole, so "Filter" does not light up the end of "LoggingFilter" (a
+// \b on each side of it that starts or ends with a word character; "MDC.put(" still matches as is)
+function wordSource(w: string) {
+  const body = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return (/^\w/.test(w) ? '\\b' : '') + body + (/\w$/.test(w) ? '\\b' : '')
+}
+
+// ---- a word rule that lights nothing where it says (development) ------------------------
+// A line of the rule with none of its words is dimmed whole at its step, its number lit as if it
+// were highlighted; a word on none of its lines lights nothing. Most often the line numbers are
+// off (a line added to the file) or the word is not written as in the code. Said once per page
+// (warn-once.ts: the presenter view and the export draw the slide again), naming the line, the
+// words and what the line holds. Not while the file loads, nor for one that is missing (said above).
+if (import.meta.env.DEV) watchEffect(() => {
+  if (props.code == null && (!props.file || !snippets[props.file] || loadingFile.value)) return
+  const code = lines.value
+  const what = title.value ? `Snippet "${title.value}"` : 'Snippet'
+  const has = (n: number, w: string) => !!w && n >= 1 && n <= code.length && new RegExp(wordSource(w)).test(code[n - 1])
+  const quoted = (words: string[]) => words.map((w) => `"${w}"`).join(', ')
+  const holds = (n: number) => {
+    if (n < 1 || n > code.length) return `the code has ${code.length} lines`
+    const text = code[n - 1].trim()
+    return text ? `it reads: ${text.length > 72 ? `${text.slice(0, 71)}…` : text}` : 'it is empty'
+  }
+  // a word that is there only inside a longer one: the likely surprise, said
+  const inside = (ns: number[], words: string[]) => {
+    const found = words.filter((w) => w && ns.some((n) => code[n - 1]?.includes(w)))
+    return found.length ? ` (${quoted(found)} only inside a longer word: a word matches whole)` : ''
+  }
+  for (const r of rules.value) {
+    if (!r.words) continue
+    const ns = [...r.lines].sort((a, b) => a - b)
+    const rule = `${what} highlights "${r.key}"`
+    const bare = ns.filter((n) => !r.words!.some((w) => has(n, w)))
+    for (const n of bare)
+      warnOnce(`${rule}: line ${n} has ${r.words.length > 1 ? 'none of' : 'no'} ${quoted(r.words)} (${holds(n)})${inside([n], r.words)}: at step ${r.step} it is dimmed whole, nothing on it lit`)
+    if (bare.length === ns.length) continue
+    const unused = r.words.filter((w) => !ns.some((n) => has(n, w)))
+    if (!unused.length) continue
+    const where = ns.length > 1 ? `lines ${r.key.slice(0, r.key.indexOf(':'))} have` : `line ${ns[0]} has`
+    warnOnce(`${rule}: ${where} no ${quoted(unused)}${ns.length > 1 ? '' : ` (${holds(ns[0])})`}${inside(ns, unused)}: it lights nothing at step ${r.step}`)
+  }
+})
 
 // ---- render model ------------------------------------------------------------------
 type Piece = { text: string; style: Record<string, string | undefined> | null; cls?: 'hl' | 'dim' | null }
@@ -191,12 +239,8 @@ function baseTokens(i: number): Piece[] {
 // split tokens at the [start,end) ranges of the given words, tagging pieces hl/dim
 function markWords(tokens: Piece[], text: string, words: string[]): Piece[] {
   const ranges: [number, number][] = []
-  // whole words only: "Filter" must not light up the end of "LoggingFilter" (a \b is added on
-  // the sides of a word that start/end with a word character; "MDC.put(" still matches as is)
-  const re = new RegExp(words.map((w) => {
-    const body = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    return (/^\w/.test(w) ? '\\b' : '') + body + (/\w$/.test(w) ? '\\b' : '')
-  }).join('|'), 'g')
+  // whole words only (wordSource, above)
+  const re = new RegExp(words.map(wordSource).join('|'), 'g')
   for (let m; (m = re.exec(text)) && m[0]; ) ranges.push([m.index, m.index + m[0].length])
   const inHl = (p: number) => ranges.some(([a, b]) => p >= a && p < b)
   const out: Piece[] = []
