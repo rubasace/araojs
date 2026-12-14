@@ -183,11 +183,10 @@
 /* that figure, its picture at that size and its caption under it, is as tall as the two: it
    fills its container otherwise (Img.vue), and in a block stretched to its row's height it would
    push the block's heading and text to its foot; its picture follows the block's alignment in it
-   (a column as wide as its caption: one deeper is as wide as its figure, and this does nothing) */
+   (a column as wide as its caption, which keeps that width: Img.vue) */
 .layout-grid > .ar-body > :not([hidden]) > .ar-img-figure:first-child,
 .layout-grid > .ar-body > :not([hidden]) > :first-child:not(h1, h2, h3, h4, h5, h6, p, .ar-img, svg, picture) > .ar-img-figure:first-child,
-.layout-grid > .ar-body > :not([hidden]) > :first-child:not(h1, h2, h3, h4, h5, h6, p, .ar-img, svg, picture) > :first-child:not(h1, h2, h3, h4, h5, h6, p, .ar-img, svg, picture) > .ar-img-figure:first-child { flex: none; }
-.layout-grid > .ar-body > :not([hidden]) .ar-img-figure:first-child > .ar-img:first-child { align-self: var(--_ar-layout-grid-align); }
+.layout-grid > .ar-body > :not([hidden]) > :first-child:not(h1, h2, h3, h4, h5, h6, p, .ar-img, svg, picture) > :first-child:not(h1, h2, h3, h4, h5, h6, p, .ar-img, svg, picture) > .ar-img-figure:first-child { flex: none; align-items: var(--_ar-layout-grid-align); }
 /* its heading and its text, wherever they are in it; the heading never smaller than the text (a
    text-size given stays as given, while the heading steps down with the count) */
 .layout-grid > .ar-body > :not([hidden]) h3 { margin: 0 0 .2em; font-size: max(calc(1.05em * var(--_ar-layout-grid-step)), var(--_ar-layout-grid-text)); line-height: 1.2; }

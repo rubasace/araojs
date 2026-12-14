@@ -225,7 +225,8 @@ const look = computed(() => ({
    The figure fills what its container leaves (flex: from its content's height, grown or shrunk
    to the room there is; a grid's cell stretches it), a column: the picture (the Img it holds:
    contain by default, fit="cover" fills it, cropped) takes the room the caption leaves, or, where
-   its container has no height to give (a plain block), its own shape's. The figure's box at zero
+   its container has no height to give (a plain block), its own shape's; the caption as wide as
+   the figure, where a layout aligns the picture in it too (grid). The figure's box at zero
    specificity, as an Img's: a class on it wins (.avatar { flex: none; width: 320px; height:
    320px }: the figure that size, the picture what the caption leaves of it); the rest (0,2,0)
    or more under .ar-slide. */
@@ -236,7 +237,7 @@ const look = computed(() => ({
 }
 .ar-slide .ar-img-figure > .ar-img { flex: 1 1 auto; min-height: 0; width: 100%; }
 .ar-slide .ar-img-caption {
-  flex: none;
+  flex: none; align-self: stretch;
   margin: .6em 0 0;
   font-size: var(--_ar-caption-size);
   line-height: 1.3;
