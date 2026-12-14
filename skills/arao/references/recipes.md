@@ -119,11 +119,11 @@ Reusable steps: inside a component, number steps from 1 (`v-step="i + 1"`) and p
 slide with `v-step-from`: `StepList(v-step-from="5")` (a component of the deck's) shows its step 1 at slide step 5. Works for
 `useSlide()` (and so Snippet highlights) too; scopes nest and add up.
 
-## Code walkthrough with highlights per step (3 steps: plain, line 2, then words on lines 8-10)
+## Code walkthrough with highlights per step (3 steps: plain, line 1, then words on lines 6-8)
 ```pug
 Slide
   h2 A debug filter
-  Snippet(file="DebugFilter.java" :highlights='{ "2": 2, "8-10:isDebug+++MDC.put": 3 }')
+  Snippet(file="DebugFilter.java" :highlights='{ "1": 2, "6-8:isDebug+++MDC.put": 3 }')
 ```
 Keys: `"4"`, `"4-7"`, `"1,10-14"`, optionally `:word+++word`. Inline code:
 `Snippet(code="npm run dev" lang="bash" name="terminal" fit :line-numbers="false")`.
