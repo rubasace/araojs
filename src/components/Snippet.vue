@@ -11,7 +11,9 @@
        Snippet(file="legacy/App.java" name="ApplicationConfiguration.java" lang="java")
      highlights: { lineSpec[:word+++word]: step }  e.g. "4", "4-7", "1,10-14", "2:implements Filter"
      Step 1 shows the code plain; at step n the rules for n highlight their lines/words and dim the rest.
-     A word matches whole ("Filter" is not lit inside "LoggingFilter"). In development, a word rule
+     A word matches whole, at ASCII word boundaries (JS \b: "Filter" is not lit inside
+     "LoggingFilter"); each word of a rule lights wherever it is, so two may overlap
+     ("foo+++foo.bar" lights all of foo.bar). In development, a word rule
      that would light nothing somewhere warns once: a line of it with none of its words, or a word
      on none of its lines, naming the line, the words and what the line holds.
      Until its file and colours are in it carries data-ar-busy: the export waits for it. -->
@@ -179,24 +181,31 @@ const rules = computed(() =>
 )
 const slide = useSlide()
 slide.requireSteps(() => Math.max(0, ...rules.value.map((r) => r.step)))
-// a word as it is looked for: whole, so "Filter" does not light up the end of "LoggingFilter" (a
-// \b on each side of it that starts or ends with a word character; "MDC.put(" still matches as is)
-function wordSource(w: string) {
+// Where a word is on a line: every occurrence, whole, as [start, end) in UTF-16 units (the
+// string's own, as the renderer walks it). Whole: a \b, an ASCII word boundary, on each side of it
+// that starts or ends with a word character, so "Filter" does not light up the end of
+// "LoggingFilter" ("MDC.put(" still matches as is). Each word of a rule is looked for on its own,
+// so the renderer lights and the warning finds the same: two words may overlap ("foo+++foo.bar").
+function wordRanges(text: string, w: string): [number, number][] {
+  if (!w) return []
   const body = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return (/^\w/.test(w) ? '\\b' : '') + body + (/\w$/.test(w) ? '\\b' : '')
+  const re = new RegExp((/^\w/.test(w) ? '\\b' : '') + body + (/\w$/.test(w) ? '\\b' : ''), 'g')
+  return [...text.matchAll(re)].map((m) => [m.index, m.index + w.length])
 }
 
 // ---- a word rule that lights nothing where it says (development) ------------------------
-// A line of the rule with none of its words is dimmed whole at its step, its number lit as if it
-// were highlighted; a word on none of its lines lights nothing. Most often the line numbers are
-// off (a line added to the file) or the word is not written as in the code. Said once per page
-// (warn-once.ts: the presenter view and the export draw the slide again), naming the line, the
-// words and what the line holds. Not while the file loads, nor for one that is missing (said above).
+// A line of the rule with none of its words: the rule lights nothing on it (shown at its step,
+// the line is dimmed whole, its number lit); a word on none of its lines: lit nowhere. Most often
+// the line numbers are off (a line added to the file) or the word is not written as in the code.
+// Said once per page (warn-once.ts: the presenter view and the export draw the slide again),
+// naming the line, the words and what the line holds. Not while the file loads, nor for one that
+// is missing (said above). The message says what the rule finds, not how the line looks: a rule
+// of step 1 never shows, and an earlier rule of its step may take the line.
 if (import.meta.env.DEV) watchEffect(() => {
   if (props.code == null && (!props.file || !snippets[props.file] || loadingFile.value)) return
   const code = lines.value
   const what = title.value ? `Snippet "${title.value}"` : 'Snippet'
-  const has = (n: number, w: string) => !!w && n >= 1 && n <= code.length && new RegExp(wordSource(w)).test(code[n - 1])
+  const has = (n: number, w: string) => n >= 1 && n <= code.length && wordRanges(code[n - 1], w).length > 0
   const quoted = (words: string[]) => words.map((w) => `"${w}"`).join(', ')
   const holds = (n: number) => {
     if (n < 1 || n > code.length) return `the code has ${code.length} lines`
@@ -214,12 +223,12 @@ if (import.meta.env.DEV) watchEffect(() => {
     const rule = `${what} highlights "${r.key}"`
     const bare = ns.filter((n) => !r.words!.some((w) => has(n, w)))
     for (const n of bare)
-      warnOnce(`${rule}: line ${n} has ${r.words.length > 1 ? 'none of' : 'no'} ${quoted(r.words)} (${holds(n)})${inside([n], r.words)}: at step ${r.step} it is dimmed whole, nothing on it lit`)
+      warnOnce(`${rule}: line ${n} has ${r.words.length > 1 ? 'none of' : 'no'} ${quoted(r.words)} (${holds(n)})${inside([n], r.words)}: this rule lights nothing on it`)
     if (bare.length === ns.length) continue
     const unused = r.words.filter((w) => !ns.some((n) => has(n, w)))
     if (!unused.length) continue
     const where = ns.length > 1 ? `lines ${r.key.slice(0, r.key.indexOf(':'))} have` : `line ${ns[0]} has`
-    warnOnce(`${rule}: ${where} no ${quoted(unused)}${ns.length > 1 ? '' : ` (${holds(ns[0])})`}${inside(ns, unused)}: it lights nothing at step ${r.step}`)
+    warnOnce(`${rule}: ${where} no ${quoted(unused)}${ns.length > 1 ? '' : ` (${holds(ns[0])})`}${inside(ns, unused)}: this rule lights ${unused.length > 1 ? 'them' : 'it'} nowhere`)
   }
 })
 
@@ -238,10 +247,8 @@ function baseTokens(i: number): Piece[] {
 }
 // split tokens at the [start,end) ranges of the given words, tagging pieces hl/dim
 function markWords(tokens: Piece[], text: string, words: string[]): Piece[] {
-  const ranges: [number, number][] = []
-  // whole words only (wordSource, above)
-  const re = new RegExp(words.map(wordSource).join('|'), 'g')
-  for (let m; (m = re.exec(text)) && m[0]; ) ranges.push([m.index, m.index + m[0].length])
+  // every word's own occurrences (wordRanges, above), in UTF-16 units: pos counts them too
+  const ranges = words.flatMap((w) => wordRanges(text, w))
   const inHl = (p: number) => ranges.some(([a, b]) => p >= a && p < b)
   const out: Piece[] = []
   let pos = 0
@@ -249,7 +256,8 @@ function markWords(tokens: Piece[], text: string, words: string[]): Piece[] {
     let piece = ''
     let cls: 'hl' | 'dim' | null = null
     for (const ch of t.text) {
-      const c = inHl(pos++) ? 'hl' : 'dim'
+      const c = inHl(pos) ? 'hl' : 'dim'
+      pos += ch.length // a character beyond the BMP is two units
       if (cls && c !== cls) { out.push({ ...t, text: piece, cls }); piece = '' }
       cls = c
       piece += ch
