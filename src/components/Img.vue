@@ -73,7 +73,7 @@
 </template>
 
 <script setup lang="ts">
-import { Comment, Fragment, Text, computed, ref, watchEffect, type PropType, type VNode } from 'vue'
+import { Comment, Fragment, Text, computed, ref, watch, watchEffect, type PropType, type VNode } from 'vue'
 import { blurStyle, blurValue, fileUrl, imagesDir, isBlur, isOpacity, opacityValue, warnOnce, withBase } from '../core/image'
 
 // its name: the figure of a captioned Img holds an Img, itself
@@ -134,22 +134,35 @@ watchEffect(() => {
 // the picture's own shape, once known: what sizes it where nothing else does (a plain block)
 const ratio = ref<number | null>(null)
 const shown = ref<string | null>(null) // the URL that has loaded
-// What it knows of its picture is its <img>'s, the one it draws: a new one (as its caption comes
-// and goes: the figure's picture is an Img of its own, and this one's <img> is new when it is
-// gone) starts unknown, busy until it answers; one taken out, still loading (an <img> does), says
-// nothing
+// What it knows of its picture is its <img>'s, the one it draws, for the src it has now: a new src
+// (A, B, then A again asks A again) and a new <img> (as its caption comes and goes: the figure's
+// picture is an Img of its own, and this one's <img> is new when it is gone) start unknown, busy
+// until it answers; one taken out, still loading (an <img> does), says nothing. A new <img> may
+// know at once (a picture the browser has at hand): read then, not waited for (complete: loaded
+// with a width; without one, broken or a picture with no size of its own, an SVG with only a
+// viewBox in some browsers: its decode() says which)
 const pic = ref<HTMLImageElement | null>(null)
 function fresh() {
   shown.value = null
   failed.value = null
 }
+watch(url, fresh)
+watch(pic, (img) => {
+  if (!img?.complete) return
+  const at = url.value
+  const still = () => pic.value === img && url.value === at
+  if (img.naturalWidth > 0) know(img)
+  else img.decode().then(() => still() && know(img), () => still() && (failed.value = at ?? null))
+})
 function lost(e: Event) {
   if (e.target === pic.value) failed.value = url.value ?? null
 }
 function loaded(e: Event) {
-  if (e.target !== pic.value) return
+  if (pic.value && e.target === pic.value) know(pic.value)
+}
+function know(img: HTMLImageElement) {
   shown.value = url.value ?? null
-  const { naturalWidth: w, naturalHeight: h } = e.target as HTMLImageElement
+  const { naturalWidth: w, naturalHeight: h } = img
   ratio.value = w > 0 && h > 0 ? w / h : null
 }
 
