@@ -7,7 +7,6 @@
 //   howto: [nodes],                          "how to write it": the forms to write, each drawn
 //   gallery: [Slide nodes],                  every option and the edge cases, in context
 //   api: { classes: [group names], tokens: [prefixes], exclude: [prefixes] },
-//   pending: 'words'                         what a lane not merged yet will add (the panel says it)
 // }
 // A control: { key, label, type: 'choice' | 'toggle', options, default, token?, hint?, when? }.
 // An option is a value or { value, label }; '' is "not written" (the default: nothing in the Pug).

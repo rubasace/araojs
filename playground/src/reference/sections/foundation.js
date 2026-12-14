@@ -2,26 +2,24 @@
 // lint that watches them: deliberate findings, to see what each says.
 import { n } from '../tree.js'
 import { TONES, choice, ex, opt, slide, toggle, token, tokenStyle } from '../kit.js'
-import { tokenDeclared } from '../api.js'
+import { tokens } from '../api.js'
 
-// lane K's second accent: offered once the branch declares it
-const altAccent = tokenDeclared('--ar-accent-alt-color')
+// a status colour's standard value, the library's (tokens.css): a theme may tune it to its page
+const standard = (name) => { const v = tokens([name])[0]?.value; return v ? [opt(v, `standard (${v})`)] : [] }
 
 const swatch = (tone, part) => n('span.ref-swatch', { style: { background: `var(--ar-${tone}-${part})` }, inline: true })
 const palette = {
   id: 'palette',
   title: 'Tones',
   group: 'Foundation',
-  summary: 'Six meanings, one palette: neutral, accent, info, success, warning, danger. Each a colour, a soft tint and a foreground (text on the colour). A theme sets it once; every component reads it.',
+  summary: 'Six meanings, one palette: neutral, accent, info, success, warning, danger. Each a colour, a soft tint and a foreground (text on the colour); important, a violet, is one more colour (a Callout, a rule, a highlight). A theme sets them once, every component reads them. On a section, the accent is the second one.',
   props: [],
-  pending: altAccent ? null : 'Lane K (not merged into this branch yet) sets the status colours to the library\'s standard ones (info #2563eb, success #16a34a, warning #d97706, danger #dc2626, neutral the muted grey, important violet #7c3aed) and adds a second accent (--ar-accent-alt-color) that a section uses wherever the accent is: the "On a section" setting below shows it once merged. The Success row of this panel tries other greens in every theme.',
   controls: [
     choice('where', 'On', [opt('slide', 'a slide'), opt('section', 'a section (layout="section")'), opt('bg', 'a Background')]),
     token('--ar-accent-color', '--ar-accent-color (on the slide)', [opt('#7c3aed', 'violet'), opt('#e11d48', 'rose')]),
-    token('--ar-info-color', '--ar-info-color', [opt('#2563eb')]),
-    token('--ar-warning-color', '--ar-warning-color', [opt('#d97706')]),
-    token('--ar-danger-color', '--ar-danger-color', [opt('#dc2626')]),
-    token('--ar-neutral-color', '--ar-neutral-color', [opt('#64748b')]),
+    token('--ar-accent-alt-color', '--ar-accent-alt-color (the second accent)', [opt('#fde047', 'a yellow'), opt('#f9a8d4', 'a pink')], { hint: 'what the accent is on a section (unset: the section\'s colour, its lightness flipped)', when: (s) => s.where === 'section' }),
+    ...['info', 'success', 'warning', 'danger', 'important'].map((t) => token(`--ar-${t}-color`, `--ar-${t}-color`, standard(`--ar-${t}-color`))),
+    token('--ar-neutral-color', '--ar-neutral-color', [opt('#64748b', 'a slate')]),
   ],
   build(s, self) {
     const row = (t) => n('tr',

@@ -1,13 +1,11 @@
-// Callout: the one message a slide lands. Types (GitHub's alerts), title, icon; lane K adds a
-// tone prop and the --ar-callout-color token: the section offers them as soon as the branch has
-// them (read from the component and from tokens.css), with no other change.
+// Callout: the one message a slide lands. Types (GitHub's alerts), a tone (a colour of the
+// palette), title, icon, and --ar-callout-color for a colour of the deck's own.
 import { n } from '../tree.js'
 import { choice, ex, opt, slide, toggle, token, tokenStyle } from '../kit.js'
-import { hasProp, tokenDeclared } from '../api.js'
 
 const TYPES = ['note', 'tip', 'important', 'warning', 'caution']
-// K's tones (ns3-decisions.md, Callout: "prop tone = a palette name")
-const CALLOUT_TONES = ['neutral', 'info', 'success', 'warning', 'danger', 'accent', 'important']
+// its tone prop: the palette's six tones and important (src/components/tone.ts)
+const CALLOUT_TONES = ['neutral', 'accent', 'info', 'success', 'warning', 'danger', 'important']
 const TEXT = {
   note: ['Good to know', 'Every service logs to stdout.'],
   tip: ['A better way', 'Cache the build between runs.'],
@@ -15,30 +13,26 @@ const TEXT = {
   warning: ['Watch the quota', 'The free tier stops at 10k requests a day.'],
   caution: ['Cannot be undone', 'Dropping the table deletes every backup.'],
 }
-const toned = hasProp('Callout', 'tone')
-const colourToken = tokenDeclared('--ar-callout-color')
 
 export default {
   id: 'callout',
   title: 'Callout',
   group: 'Components',
-  summary: 'The one message a slide lands: a takeaway, a warning, a decision. Five types (GitHub\'s alerts), each a colour, an icon and the word a screen reader says; an optional title.',
+  summary: 'The one message a slide lands: a takeaway, a warning, a decision. Five types (GitHub\'s alerts), each a colour, an icon and the word a screen reader says; a tone gives it another colour of the palette. An optional title. One look: an opaque fill of its colour, on any slide.',
   props: ['Callout'],
-  pending: toned && colourToken ? null
-    : 'Lane K (not merged into this branch yet) brings the Callout\'s new look (an opaque fill of its tone, no bar), its type colours (note grey, tip blue, important violet), a tone prop (neutral, info, success, warning, danger, accent, important) and --ar-callout-color. The tone control, its gallery row and the colour control appear here on their own once the branch has them.',
   controls: [
     choice('type', 'type', [opt('', 'note (default)'), ...TYPES.slice(1).map((t) => opt(t))], 'warning'),
-    ...(toned ? [choice('tone', 'tone', [opt('', 'the type\'s'), ...CALLOUT_TONES.map((t) => opt(t))])] : []),
+    choice('tone', 'tone', [opt('', 'the type\'s'), ...CALLOUT_TONES.map((t) => opt(t))]),
     toggle('title', 'title', true),
     choice('icon', 'icon', [opt('', 'the type\'s'), opt('lucide:rocket'), opt('none')]),
     choice('content', 'Content', [opt('sentence'), opt('list'), opt('long', 'two sentences')]),
     choice('rule', 'rule', [opt('', 'none'), opt('rule-start'), opt('rule-top')]),
     choice('context', 'Where', [opt('after', 'after a list'), opt('cols', 'in .cols-2, beside a card'), opt('alone', 'alone, centred slide')]),
-    token('--ar-callout-icon-align', '--ar-callout-icon-align', [opt('start'), opt('center')]),
+    token('--ar-callout-icon-align', '--ar-callout-icon-align', [opt('center')], { hint: 'default: first baseline, on its first line' }),
     token('--ar-callout-pad-y', '--ar-callout-pad-y', [opt('.2em'), opt('1em')]),
     token('--ar-callout-pad-x', '--ar-callout-pad-x', [opt('.3em'), opt('1.4em')]),
     token('--ar-callout-radius', '--ar-callout-radius', [opt('0'), opt('var(--ar-radius-lg)', 'lg step')]),
-    ...(colourToken ? [token('--ar-callout-color', '--ar-callout-color', [opt('#0d9488', 'teal'), opt('#db2777', 'pink')], { hint: 'a free colour: in a deck, a class of its own setting it' })] : []),
+    token('--ar-callout-color', '--ar-callout-color', [opt('#0d9488', 'teal'), opt('#db2777', 'pink')], { hint: 'a colour of the deck\'s own, over its type\'s and its tone: in a deck, a class setting it' }),
   ],
   build(s, self) {
     const type = s.type || 'note'
@@ -58,7 +52,7 @@ export default {
     n('Callout', 'Every service logs to stdout.'),
     n('Callout', { attrs: { type: 'warning', title: 'Watch the quota' } }, 'The free tier stops at 10k requests a day.'),
     n('Callout.rule-start', { attrs: { type: 'important', title: 'Decision' } }, 'We move to Postgres in Q3.'),
-    n('Callout', { attrs: { type: 'tip', icon: 'lucide:rocket' } }, 'Cache the build between runs.'),
+    n('Callout', { attrs: { tone: 'success', icon: 'lucide:party-popper', title: 'Shipped' } }, 'Live in every region.'),
   ],
   howtoClass: ['text-sm'],
   gallery: [
@@ -69,17 +63,19 @@ export default {
         n('Callout', { attrs: { type: 'tip', icon: 'none' } }, 'icon="none", no title: just the words.'),
       ),
     ),
-    ...(toned ? [slide({},
+    slide({},
       n('h2', 'Callout · every tone'),
-      n('.cols-4.text-sm', CALLOUT_TONES.map((t) => n('Callout', { attrs: { tone: t, title: `tone="${t}"` } }, 'Any type, this colour.'))),
-    )] : []),
+      n('.cols-3.text-sm',
+        CALLOUT_TONES.map((t) => n('Callout', { attrs: { tone: t, title: `tone="${t}"` } }, 'Any type, this colour.')),
+        n('Callout', { attrs: { type: 'warning', title: 'A colour of its own' }, style: { '--ar-callout-color': '#0d9488' } }, '--ar-callout-color, over its type\'s and its tone')),
+    ),
     slide({},
       n('h2', 'Callout · in context'),
       n('.stack.text-sm',
         ex('straight in .cols-3 beside cards: as tall as they are', n('.cols-3', n('Callout', { attrs: { type: 'important', title: 'Decision' } }, 'Postgres in Q3.'), n('Card', n('h3', 'Option A'), n('p', 'Keep MySQL, tune it')), n('Card', n('h3', 'Option B'), n('p', 'Postgres, in two steps')))),
         n('.cols-3',
         ex('a rule on it: its type\'s colour', n('Callout.rule-start', { attrs: { type: 'caution', title: 'Cannot be undone' } }, 'Dropping the table deletes every backup.')),
-        ex('a list in it, the icon on the first line', n('Callout', { attrs: { type: 'tip', title: 'Faster builds' }, style: { '--ar-callout-icon-align': 'start' } }, n('ul', n('li', 'Cache the build'), n('li', 'Run tests in parallel')))),
+        ex('a list in it, the icon on its first line', n('Callout', { attrs: { type: 'tip', title: 'Faster builds' } }, n('ul', n('li', 'Cache the build'), n('li', 'Run tests in parallel')))),
         ex('a pinned badge on its edge', n('Callout', { attrs: { type: 'note', title: 'Release' } }, 'Ships Friday ', n('Badge', { attrs: { tone: 'accent', look: 'solid', pin: 'top-end' }, inline: true }, 'v2'))),
       )),
     ),

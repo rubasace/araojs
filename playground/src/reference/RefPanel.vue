@@ -31,7 +31,6 @@
       <template v-if="section">
         <h2 class="rf-h">{{ section.title }} <span class="rf-note">· {{ roleText }}</span></h2>
         <p class="rf-sum">{{ section.summary }}</p>
-        <p v-if="section.pending" class="rf-pending">{{ section.pending }}</p>
 
         <section v-if="entry.role === 'live' && section.controls.length" class="rf-box">
           <div class="rf-box-head"><span>Controls</span><button type="button" class="rf-text" @mousedown.prevent @click="reset(section.id)">Reset</button></div>
@@ -245,7 +244,6 @@ if (shown) {
 .rf-note { font-size: 11.5px; font-weight: 400; color: var(--rf-muted); }
 .rf-link { padding: 0; border: 0; background: none; color: var(--rf-accent) !important; text-decoration: underline; }
 .rf-sum { margin: 0; color: var(--rf-muted); }
-.rf-pending { margin: 0; padding: 6px 8px; border-radius: 6px; background: rgb(240 180 90 / .12); color: #f0c98a; font-size: 12px; }
 .rf-box { padding: 8px 9px; border-radius: 8px; background: var(--rf-card); box-shadow: inset 0 0 0 1px var(--rf-line); }
 .rf-box.warn { box-shadow: inset 3px 0 0 #f0b45a, inset 0 0 0 1px rgb(240 180 90 / .35); }
 .rf-box-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-weight: 600; }
