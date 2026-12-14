@@ -646,9 +646,10 @@ it size it whole; a length in px stays as given. It is raised as a card is
 | `--ar-callout-radius` | `--ar-radius-md`, the middle step | its corners (inside a card, never more than the corners left inside it) |
 | `--ar-callout-icon-align` | `first baseline` | its icon beside its content: `first baseline`, on its first line, centred on its capitals (its title's; its text's, with none); `center`, in the middle of its height |
 
-Its title is large text (bold), which needs 3:1 on its box: the standard colours give from 2.4:1
-(`warning` and `success` on a light page) to 4.9:1 on the built-in themes' boxes, and its text,
-the theme's own, 10:1 at least. A theme that wants more sets the palette's colour
+Its title is large text (bold), which needs 3:1 on its box: the standard colours fall short in
+places on the built-in themes' boxes, from 2.4:1 (`warning` and `success` on a light page,
+`important` on a dark one, `base`'s accent: [Contrast](../guide/built-in-themes.md#contrast)),
+and its text, the theme's own, keeps 10:1 at least. A theme that wants more sets the palette's colour
 (`--ar-warning-color`…), which its badges and marks read too.
 
 ```css
