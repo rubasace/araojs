@@ -250,7 +250,8 @@ slide, either goes in a `Slide(align="center")`. Both are always centred inside 
 `Img(file="city.jpg" alt="The city at night, from the hill" caption="Taken from the hill, 2026")`:
 the picture as big as the room it is in allows (under the title, the rest of the slide; a side of
 `split`, that side), whole, its caption under it, small and centred. `caption` is plain text; for
-markup (bold, a link, an icon) write the `#caption` template, which wins when both are given:
+markup (bold, a link, an icon) write the `#caption` template, which wins when both are given (a
+template that writes nothing, only a `v-if` that is off, is none: the prop then, or no caption):
 ```pug
 Img(file="city.jpg" alt="The city at night, from the hill")
   template(#caption) Taken from #[strong the hill], #[a(href="https://example.com") 2026]

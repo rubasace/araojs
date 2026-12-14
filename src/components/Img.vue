@@ -26,7 +26,8 @@
      Until its picture has loaded (or failed) it carries data-ar-busy, set to its URL: the export
      waits for it, and for a URL that never answers only once (exporter.ts).
      Its caption, under the picture, small and centred: caption="…", plain text; or the caption
-     template, when it needs markup (bold, a link, an icon), which wins when both are given:
+     template, when it needs markup (bold, a link, an icon), which wins when both are given (one that
+     writes nothing, blank text or a v-if that is off, is none: the prop then, or no caption):
        Img(file="city.jpg" alt="The city at night, from the hill" caption="Taken from the hill, 2026")
        Img(file="city.jpg" alt="The city at night, from the hill")
          template(#caption) Taken from #[strong the hill], 2026
@@ -38,9 +39,9 @@
      Its classes and its style go on the figure (a class's width and height size the figure). The
      same on any slide. -->
 <template>
-  <figure v-if="$slots.caption || caption" class="ar-img-figure">
+  <figure v-if="written() || caption" class="ar-img-figure">
     <Img v-bind="picture" />
-    <figcaption class="ar-img-caption"><slot name="caption">{{ caption }}</slot></figcaption>
+    <figcaption class="ar-img-caption"><slot v-if="written()" name="caption" /><template v-else>{{ caption }}</template></figcaption>
   </figure>
   <div
     v-else
@@ -51,16 +52,18 @@
     :role="missing && alt ? 'img' : undefined"
     :aria-label="missing && alt ? alt : undefined"
     :data-ar-busy="missing || shown === url ? undefined : url"
+    @vue:before-mount="fresh"
   >
     <img
       v-if="!missing"
+      ref="pic"
       :src="url"
       :alt="alt"
       :style="look"
       draggable="false"
       decoding="async"
       @load="loaded"
-      @error="failed = url ?? null"
+      @error="lost"
     />
     <span class="ar-img-name" v-else>
       <span class="ar-img-alt" v-if="alt">{{ alt }}</span>
@@ -70,7 +73,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watchEffect, type PropType } from 'vue'
+import { Comment, Fragment, Text, computed, ref, watchEffect, type PropType, type VNode } from 'vue'
 import { blurStyle, blurValue, fileUrl, imagesDir, isBlur, isOpacity, opacityValue, warnOnce, withBase } from '../core/image'
 
 // its name: the figure of a captioned Img holds an Img, itself
@@ -88,10 +91,20 @@ const props = defineProps({
   caption: String, // plain text under the picture; the caption template wins over it
 })
 
-defineSlots<{
+const slots = defineSlots<{
   // the caption with markup (bold, a link, an icon), over the caption prop
   caption?: () => unknown
 }>()
+
+// the caption template, when it writes something: one that renders only comments (v-if) or blank
+// text is none, and the caption prop, if given, is the caption instead. Read in its render
+const blank = (nodes: VNode[]): boolean => nodes.every((n) =>
+  n.type === Comment || (n.type === Text && !String(n.children ?? '').trim())
+  || (n.type === Fragment && Array.isArray(n.children) && blank(n.children as VNode[])))
+const written = () => {
+  const nodes = slots.caption?.() as VNode[] | undefined
+  return !!nodes && !blank(nodes)
+}
 
 // what the figure's Img takes: every prop but the caption
 const picture = computed(() => {
@@ -121,7 +134,20 @@ watchEffect(() => {
 // the picture's own shape, once known: what sizes it where nothing else does (a plain block)
 const ratio = ref<number | null>(null)
 const shown = ref<string | null>(null) // the URL that has loaded
+// What it knows of its picture is its <img>'s, the one it draws: a new one (as its caption comes
+// and goes: the figure's picture is an Img of its own, and this one's <img> is new when it is
+// gone) starts unknown, busy until it answers; one taken out, still loading (an <img> does), says
+// nothing
+const pic = ref<HTMLImageElement | null>(null)
+function fresh() {
+  shown.value = null
+  failed.value = null
+}
+function lost(e: Event) {
+  if (e.target === pic.value) failed.value = url.value ?? null
+}
 function loaded(e: Event) {
+  if (e.target !== pic.value) return
   shown.value = url.value ?? null
   const { naturalWidth: w, naturalHeight: h } = e.target as HTMLImageElement
   ratio.value = w > 0 && h > 0 ? w / h : null

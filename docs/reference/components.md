@@ -481,7 +481,8 @@ A picture from the images folder (`src/images` by default) or any URL.
 
 Slots:
 - `#caption`: the caption when it needs markup (bold, a link, an icon); given with the `caption`
-  prop, it wins.
+  prop, it wins. One that writes nothing (blank text, or only a `v-if` that is off) is none: the
+  `caption` prop is the caption then, and without it there is no caption.
 
 How it sizes itself, missing files, picture sizes: [Images and backgrounds](../guide/images-and-backgrounds.md#pictures-img).
 
