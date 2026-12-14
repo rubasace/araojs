@@ -146,8 +146,10 @@ Shipped`). One line, a word or two, small and bold, its words as written (`.uppe
 capitals; it never wraps: the layout lint says where it would), in its middle: the `Badge`
 measures its words and centres them from their baseline to the top of their tallest letter (`new`
 on its x-height; `New`, `Beta`, `neutral`, `v2.4` on their capitals' or tall letters' height;
-`NEW`, `.upper` on the capitals'), a descender hanging below (`Shipped`); nothing to set for it;
-one pill height whatever its words, so badges side by side line up.
+`NEW`, `.upper` on the capitals'), a descender hanging below (`Shipped`); nothing to set for it.
+Only its text counts (not an icon), measured on the font's default glyphs (`font-variant-numeric`
+and `font-feature-settings` are not). One pill height whatever its words, so badges side by side
+line up, while `--ar-badge-pad-y` stays at `.15em` or more (`.4em` by default).
 
 `pin` puts it on the edge of its nearest surface (a `Card`, a `StatCard`, a `Callout`, a
 table, a block `.elevated`), wherever it is written in it: straight in a card, in a

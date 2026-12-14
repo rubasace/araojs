@@ -80,6 +80,34 @@ export const badgeProps = {
   // on its surface's edge: pin alone where the theme says, or a place
   pin: { type: [Boolean, String] as PropType<boolean | BadgePin>, default: false },
 }
+
+// What every badge of a document shares (its script, below): the canvas its words are measured
+// on (null: a browser without one), and one listener on the document's fonts, which reads each
+// badge in it again when a font has loaded (a theme's font arrives after its first measure)
+const pens = new WeakMap<Document, CanvasRenderingContext2D | null>()
+const penOf = (doc: Document) => {
+  if (!pens.has(doc)) pens.set(doc, doc.createElement('canvas').getContext('2d'))
+  return pens.get(doc) ?? null
+}
+const readers = new WeakMap<FontFaceSet, Set<() => void>>()
+const onFontLoaded = (doc: Document, read: () => void): (() => void) => {
+  const fonts = doc.fonts
+  if (!fonts) return () => {}
+  let them = readers.get(fonts)
+  if (!them) {
+    const all = new Set<() => void>()
+    fonts.addEventListener('loadingdone', () => { for (const r of all) r() })
+    readers.set(fonts, all)
+    them = all
+  }
+  them.add(read)
+  return () => them.delete(read)
+}
+// a computed font-stretch (a percentage, or a keyword) as a canvas takes it (a keyword: none
+// between two of them, normal)
+const STRETCHES = ['ultra-condensed', 'extra-condensed', 'condensed', 'semi-condensed', 'normal', 'semi-expanded', 'expanded', 'extra-expanded', 'ultra-expanded']
+const STRETCHED = [50, 62.5, 75, 87.5, 100, 112.5, 125, 150, 200]
+const stretchOf = (v: string) => (STRETCHES.includes(v) ? v : STRETCHES[STRETCHED.indexOf(parseFloat(v))] ?? 'normal') as CanvasFontStretch
 </script>
 
 <script setup lang="ts">
@@ -98,40 +126,47 @@ const shape = computed(() => (LOOKS.includes(props.look) ? props.look : 'soft'))
 const pinned = computed(() => props.pin !== false && props.pin != null)
 const place = computed(() => (typeof props.pin === 'string' && PINS.includes(props.pin) ? props.pin : null))
 
-// Its words as drawn, read on the page once it is there: its text nodes, each in its own
-// element's text-transform (computed: whatever sets it, --ar-badge-case on it or around it, the
-// theme's, .upper, a rule of the deck's) and its own font. Two things come of them:
+// Its words as drawn, read on the page once it is there: its text nodes that are drawn (not in an
+// element inside it that is display: none, nor in an svg: an icon, and whatever is no text, does
+// not count), each in its own element's text-transform (computed: whatever sets it,
+// --ar-badge-case on it or around it, the theme's, .upper, a rule of the deck's) and its own font.
+// Two things come of them:
 //   their ink  how high the tallest of them rises over the baseline (a capital, a tall letter, a
 //              figure, an accent: the font's glyphs, measured on a canvas, each text in its own
-//              element's font; a descender does not count), in em of its text, on itself
-//              (--_ar-badge-ink, inline): the CSS centres that height in the pill (below), so a
-//              word of short letters (new) is centred on its x-height, a word with a capital or a
-//              tall letter (New, Beta, Shipped) on its capitals', or its tall letters', and a
-//              descender hangs into the padding below. Words that stay above the baseline (a
-//              sign alone: +, •) count the room under them twice, so that their ink is what
-//              is centred
+//              element's font, its style, weight, stretch, caps, kerning and letter-spacing; a
+//              descender does not count), in em of its text, on itself (--_ar-badge-ink, inline):
+//              the CSS centres that height in the pill (below), so a word of short letters (new)
+//              is centred on its x-height, a word with a capital or a tall letter (New, Beta,
+//              Shipped) on its capitals', or its tall letters', and a descender hangs into the
+//              padding below. Words that stay above the baseline (a sign alone: +, •) count the
+//              room under them twice, so that their ink is what is centred. A canvas draws the
+//              font's default glyphs: what it cannot be given (font-feature-settings,
+//              font-variant-numeric, font-variation-settings, an optical size) is not measured,
+//              so lining figures asked of a font whose default is old-style are measured old-style
 //   their case in capitals or not: no small letter (typed in capitals, figures alone, or set in
 //              capitals by a text-transform) says so on itself (data-ar-case="upper"; else
 //              "lower"): the CSS centres its capitals' height, or its short letters', while its
 //              ink is not measured (a render on a server, a browser without a canvas)
-// Read again when its text, a class or a style inside it changes (a MutationObserver: what a
-// component in its slot changes on its own too), when its own text-transform changes, whatever
-// changes it (a --ar-badge-case set or unset around it, a class on a block, another theme: the
-// CSS gives that a transition of 1ms, whose end is the signal, below), when the deck wears
-// another theme (data-theme, on the element that wears it), when a font has loaded (a theme's
-// font arrives after its first measure) and when its slide is entered. Without that transition
-// (transition: none on it, a browser that cannot transition a discrete property), a case changed
-// around it is read on the next of those, not at once. Before that (its first render, a render
-// on a server), its slot's text as written, no ink, and "upper" alone said: the CSS reads the
-// case .upper and --ar-badge-case around it give on a badge that says neither (below)
+// Read again when its text, a class or a style on it or inside it changes (a MutationObserver:
+// what a component in its slot changes on its own too), when its own text-transform changes,
+// whatever changes it (a --ar-badge-case set or unset around it, a class on a block, another
+// theme: the CSS gives that a transition of 1ms, whose end is the signal, below), when the deck
+// wears another theme (data-theme, on the element that wears it), when a font of its document
+// has loaded and when its slide is entered. Nothing else: a font changed around it (a class or a
+// style on a block around it that gives it another family or weight, a font already loaded) is
+// read on the next of those (its size alone changes nothing: its ink is in em). Without that
+// transition (transition: none on it, a browser that cannot transition a discrete property), a
+// case changed around it is read on the next of those too, not at once. Before that (its first
+// render, a render on a server), its slot's text as written, no ink, and "upper" alone said: the
+// CSS reads the case .upper and --ar-badge-case around it give on a badge that says neither
+// (below)
 const slots = useSlots()
 const root = ref<HTMLElement | null>(null)
 const drawn = ref<string | null>(null)
 const ink = ref<number | null>(null)
-// one canvas for every badge, its words measured on it (null: a browser without one), at a size
-// large enough that the glyphs' bounds, which a canvas gives in whole pixels, are exact to a
-// thousandth of an em; worked out in em, then in its own text's size
-let pen: CanvasRenderingContext2D | null | undefined
+// its words measured on its document's canvas (above) at a size large enough that the glyphs'
+// bounds, which a canvas gives in whole pixels, are exact to a thousandth of an em; worked out in
+// em, then in its own text's size
 const PEN_SIZE = 1000
 const written = (nodes: VNode[]): string => nodes.map((n) => (n.type === Comment || n.type === Static ? ''
   : n.type === Text || typeof n.children === 'string' ? String(n.children ?? '')
@@ -141,28 +176,41 @@ const CASES: Record<string, (s: string) => string> = {
   lowercase: (s) => s.toLowerCase(),
   capitalize: (s) => s.replace(/(^|\s)(\p{L})/gu, (_, before: string, first: string) => before + first.toUpperCase()),
 }
+// a text node is drawn: no element between it and the badge is display: none, nor an svg
+const drawnIn = (el: HTMLElement, host: Element, view: Window) => {
+  for (let e: Element | null = host; e && e !== el; e = e.parentElement)
+    if (e.localName === 'svg' || view.getComputedStyle(e).display === 'none') return false
+  return true
+}
 const read = () => {
   const el = root.value
   if (!el) return
-  if (pen === undefined) pen = document.createElement('canvas').getContext('2d')
+  const doc = el.ownerDocument, view = doc.defaultView ?? window
+  const pen = penOf(doc)
   let words = ''
   let top = 0, bottom = Infinity
-  const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+  const texts = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT)
   for (let t = texts.nextNode(); t; t = texts.nextNode()) {
-    const cs = getComputedStyle(t.parentElement ?? el)
+    const host = t.parentElement ?? el
+    if (!drawnIn(el, host, view)) continue
+    const cs = view.getComputedStyle(host)
     const cased = CASES[cs.textTransform]
     const text = cased ? cased(t.nodeValue ?? '') : (t.nodeValue ?? '')
     words += text
     if (pen && text.trim()) {
-      pen.font = `${cs.fontStyle} ${cs.fontVariantCaps === 'small-caps' ? 'small-caps ' : ''}${cs.fontWeight} ${PEN_SIZE}px ${cs.fontFamily}`
-      const m = pen.measureText(text.trim())
       const px = parseFloat(cs.fontSize) / PEN_SIZE
+      pen.font = `${cs.fontStyle} ${cs.fontWeight} ${PEN_SIZE}px ${cs.fontFamily}`
+      pen.fontStretch = stretchOf(cs.fontStretch)
+      pen.fontVariantCaps = cs.fontVariantCaps as CanvasFontVariantCaps
+      pen.fontKerning = cs.fontKerning as CanvasFontKerning
+      pen.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : `${parseFloat(cs.letterSpacing) / px}px`
+      const m = pen.measureText(text.trim())
       top = Math.max(top, m.actualBoundingBoxAscent * px)
       bottom = Math.min(bottom, -m.actualBoundingBoxDescent * px)
     }
   }
   drawn.value = words
-  const size = parseFloat(getComputedStyle(el).fontSize)
+  const size = parseFloat(view.getComputedStyle(el).fontSize)
   ink.value = top > 0 && size > 0 ? Math.round(((top + Math.max(0, bottom)) / size) * 1000) / 1000 : null
 }
 // its ink's height, on itself, once measured
@@ -177,13 +225,14 @@ const said = computed(() => (upper.value ? 'upper' : drawn.value === null ? unde
 // its own text-transform changed (its transition ended): its words read again
 const recased = (e: TransitionEvent) => { if (e.target === root.value && e.propertyName === 'text-transform') read() }
 let observers: MutationObserver[] = []
+let unfont = () => {}
 onMounted(() => {
   read()
   const el = root.value
   if (!el) return
   if (import.meta.env.DEV) translucent(el)
   el.addEventListener('transitionend', recased)
-  document.fonts?.addEventListener('loadingdone', read)
+  unfont = onFontLoaded(el.ownerDocument, read)
   const inside = new MutationObserver(read)
   inside.observe(el, { subtree: true, childList: true, characterData: true, attributeFilter: ['class', 'style'] })
   observers = [inside]
@@ -200,7 +249,7 @@ if (active) watch(active, (on) => { if (on) read() }, { flush: 'post' })
 onBeforeUnmount(() => {
   for (const o of observers) o.disconnect()
   root.value?.removeEventListener('transitionend', recased)
-  document.fonts?.removeEventListener('loadingdone', read)
+  unfont()
 })
 
 // a solid one on a translucent tone: its words, black or white, are picked from the tone's
@@ -208,7 +257,7 @@ onBeforeUnmount(() => {
 // (a computed colour's alpha: rgba()'s fourth, or what follows a slash)
 function translucent(el: HTMLElement) {
   if (shape.value !== 'solid') return
-  const color = getComputedStyle(el).color
+  const color = (el.ownerDocument.defaultView ?? window).getComputedStyle(el).color
   const a = /\/\s*([\d.]+)(%?)\s*\)$/.exec(color) ?? /^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)()\)$/.exec(color)
   const alpha = a ? parseFloat(a[1]) / (a[2] ? 100 : 1) : 1
   if (alpha < 1) warn(`Badge tone="${hue.value}" look="solid": its tone's colour is translucent (${color}), and its words, black or white, are picked from that colour alone, not from what shows through it: give the tone an opaque colour`)
@@ -241,13 +290,14 @@ if (import.meta.env.DEV) watchEffect(() => {
    it, no shadow (but pinned, below). Its text the label's size and weight (--ar-badge-size,
    -weight), its words as written (--ar-badge-case, none; .upper on it sets them in capitals:
    utilities.css comes after it) and a little spaced (--ar-badge-tracking).
-   Its words in the middle whatever the font: from the baseline to the top of their ink, the
-   tallest of their letters (the component measures it on the font: --_ar-badge-ink, in em, on
-   it: above), in the middle of the pill, the padding (--ar-badge-pad-y) the same above and below
-   that height; the font's own room above its letters and under its baseline, which differs from
-   font to font, and its line height's, are gone. So a word of short letters (new, success) is
-   centred on its x-height; a word with a capital (New, Beta, Part 2), with tall letters
-   (neutral, Shipped) or with figures (v2.4) on the height of its capitals or its tall letters,
+   Its words in the middle of the pill: from the baseline to the top of their ink, the tallest of
+   their letters (the component measures it on the font's default glyphs: --_ar-badge-ink, in
+   em, on it: above), its padding (--ar-badge-pad-y) around a content box as tall as its capitals
+   whatever its words, that height centred in the pill; the font's own room above its letters and
+   under its baseline, which differs from font to font, and its line height's, are gone. So a
+   word of short letters (new, success) is centred on its x-height; a word with a capital (New,
+   Beta, Part 2), with tall letters (neutral, Shipped) or with figures (v2.4) on the height of its
+   capitals or its tall letters,
    as high as they rise in that font (a serif's figures may stay at the x-height: base's); a word
    in capitals (NEW, .upper, --ar-badge-case: uppercase) on its capitals'. A descender (p, g, y)
    is no part of it: it hangs into the padding below, as on a printed label (Shipped, gypsy).
@@ -272,9 +322,11 @@ if (import.meta.env.DEV) watchEffect(() => {
    One height for every badge, whatever its words, so that a row of them lines up: its content
    box at least the capitals' height (min-height: 1cap, the box sizing the content's, the padding
    around it), its line in the middle of it (align-content), moved down as above, the padding
-   above and below always adding up to twice --ar-badge-pad-y (at least none: a pad-y smaller
-   than half the move gives the pill a little more height). Its baseline is then lower or higher
-   in the pill than in a badge in capitals by half the difference between the height centred and
+   above and below adding up to twice --ar-badge-pad-y while that is at least the move (half
+   what its tallest letter rises above the band: about .15em for a capital or a tall letter over
+   short ones, .2em for an accented capital; .4em by default). Under that, the padding below is
+   none, and a badge whose letters rise well above its x-height is a little taller than the
+   others. Its baseline is then lower or higher in the pill than in a badge in capitals by half the difference between the height centred and
    the capitals': moved by as much (vertical-align, over the .12em every badge is raised), its top
    and bottom edges are a capitals badge's, on the same line. Measured: within 0.5px of each other
    in height, and in top and bottom on one line, in every built-in theme (scripts/smoke.mjs). A
