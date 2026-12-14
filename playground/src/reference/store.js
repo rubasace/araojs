@@ -45,7 +45,8 @@ export const liveTree = (id) => {
 const divider = (sec) => slide({ kind: 'section' },
   n('p.kicker', sec.group === 'Components' ? 'Component' : sec.group === 'Modifiers' ? 'Modifier' : sec.group),
   n('h1', sec.title),
-  n('p', sec.summary),
+  // prose of two or three lines: one more in another font is fine (the lint would call it fragile)
+  n('p', { attrs: { 'data-ar-wrap-ok': true } }, sec.summary),
 )
 // "how to write it": the forms, as Pug in a Snippet, and what each draws, beside it
 const howto = (sec) => ({

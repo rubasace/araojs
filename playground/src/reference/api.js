@@ -210,4 +210,6 @@ export function tokens(prefixes, { exclude = [] } = {}) {
     .filter((t) => prefixes.some((p) => t.name === p || t.name.startsWith(p)) && !exclude.some((p) => t.name.startsWith(p)))
     .map((t) => ({ ...t, themes: setBy.get(t.name) ?? [] }))
 }
-export const tokenDeclared = (name) => declared.has(name)
+// a token the library knows: declared in tokens.css, documented by a component that reads it, or
+// named in tokens.css's comments (one read, never declared: --ar-callout-color, --ar-accent-alt-color)
+export const tokenDeclared = (name) => declared.has(name) || documented.has(name) || new RegExp(`${name}(?![\\w-])`).test(tokensCss)

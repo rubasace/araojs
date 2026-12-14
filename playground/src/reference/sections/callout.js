@@ -76,7 +76,7 @@ export default {
     slide({},
       n('h2', 'Callout · in context'),
       n('.stack.text-sm',
-        ex('straight in .cols-3 beside cards: as tall as they are', n('.cols-3', n('Callout', { attrs: { type: 'important', title: 'Decision' } }, 'Postgres in Q3.'), n('Card', n('h3', 'Option A'), n('p', 'Keep MySQL, tune it')), n('Card', n('h3', 'Option B'), n('p', 'Move to Postgres, in two steps')))),
+        ex('straight in .cols-3 beside cards: as tall as they are', n('.cols-3', n('Callout', { attrs: { type: 'important', title: 'Decision' } }, 'Postgres in Q3.'), n('Card', n('h3', 'Option A'), n('p', 'Keep MySQL, tune it')), n('Card', n('h3', 'Option B'), n('p', 'Postgres, in two steps')))),
         n('.cols-3',
         ex('a rule on it: its type\'s colour', n('Callout.rule-start', { attrs: { type: 'caution', title: 'Cannot be undone' } }, 'Dropping the table deletes every backup.')),
         ex('a list in it, the icon on the first line', n('Callout', { attrs: { type: 'tip', title: 'Faster builds' }, style: { '--ar-callout-icon-align': 'start' } }, n('ul', n('li', 'Cache the build'), n('li', 'Run tests in parallel')))),

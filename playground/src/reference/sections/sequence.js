@@ -4,8 +4,8 @@
 import { bind, n, note } from '../tree.js'
 import { choice, ex, opt, range, slide, token, tokenStyle } from '../kit.js'
 
-const MILESTONES = [['Q1', 'Interviews with twelve customers'], ['Q2', 'A beta with three of them'], ['Q3', 'General availability'], ['Q4', 'Two more regions'], ['2027', 'A partner programme'], ['2028', 'Self-serve onboarding']]
-const STEPS = [['Discover', 'Interview the people'], ['Define', 'One problem worth it'], ['Design', 'Sketch, test, choose'], ['Build', 'The smallest answer'], ['Measure', 'Ship to a few'], ['Scale', 'Roll it out']]
+const MILESTONES = [['Q1', 'Interviews with twelve customers'], ['Q2', 'A beta with three of them'], ['Q3', 'General availability'], ['Q4', 'Two more regions'], ['2027', 'Partners'], ['2028', 'Self-serve']]
+const STEPS = [['Discover', 'Interviews'], ['Define', 'One problem'], ['Design', 'Sketch and test'], ['Build', 'A small answer'], ['Measure', 'A few users'], ['Scale', 'Everyone']]
 
 // the ways a sequence says where it stands (the live slides' "current" control)
 const MODES = [opt('', 'not set (no state)'), opt('fixed', 'current="2"'), opt('false', ':current="false"'), opt('advance', 'advance'), opt('auto', 'v-step on the items'), opt('bound', 'bound: :current="step - 1"')]
@@ -151,7 +151,7 @@ const process = {
       ),
     ),
     slide({},
-      n('h2', 'Process · two advancing lists play one after the other'),
+      n('h2', 'Process · two advancing lists, one after the other'),
       n('p.text-sm', { step: 2 }, 'A line at step 2: the first Process starts at step 3.'),
       n('Process.text-sm', { attrs: { advance: true } }, STEPS.slice(0, 3).map(([t]) => n('ProcessStep', { attrs: { title: t } }))),
       n('Process.text-sm', { attrs: { advance: true } }, STEPS.slice(3, 6).map(([t]) => n('ProcessStep', { attrs: { title: t } }))),

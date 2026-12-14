@@ -67,7 +67,7 @@ export default {
       ),
     ),
     slide({},
-      n('h2', 'Compare · before and after, StatCards share their rows'),
+      n('h2', 'Compare · StatCards share their rows'),
       n('Compare', { attrs: { marker: '→' } },
         n('CompareOption', n('StatCard', { attrs: { value: '14', unit: ' d', label: 'Lead time', delta: '+2 d', good: 'down' } }, 'Before: Q1')),
         n('CompareOption', n('StatCard', { attrs: { value: '5', unit: ' d', label: 'Lead time, from commit to production', delta: '−9 d', good: 'down' } }, 'After')),
