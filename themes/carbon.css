@@ -21,7 +21,10 @@
   --ar-slide-bg-image: radial-gradient(90% 80% at 100% 0%, rgb(255 210 63 / .07), transparent 60%);
   --ar-title-color: var(--ar-fg-color);
 
-  --ar-table-head-color: var(--ar-accent-color);
+  /* the standard important, a violet, lighter in its own hue: on this dark page it is short of
+     3:1 as a Callout's title on its fill */
+  --ar-important-color: #7e3df0;
+
   --ar-table-stripe-tint: rgb(241 241 243 / .035);
 
   --ar-code-theme: github-dark-high-contrast;

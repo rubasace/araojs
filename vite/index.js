@@ -54,8 +54,8 @@
 // partials), and are not loaded on their own. A name two of the project's sources give is offered
 // once, where it comes first, and Vite warns: both files are loaded and both apply; at equal
 // specificity the later source wins. A project theme named like a built-in one replaces it: the
-// built-in file is not loaded at all (nor its fonts), and Vite says so (but for 'base', which
-// sets nothing). A built-in theme turned off (builtinThemes) is not loaded either: its CSS, and so
+// built-in file is not loaded at all (nor its fonts), and Vite says so (but for 'base', the
+// defaults, which a project's own refines). A built-in theme turned off (builtinThemes) is not loaded either: its CSS, and so
 // its fonts, stay out of the build.
 // Sources are taken by their real folder (symlinks resolved: a linked package is watched where its
 // files are), and one named twice counts once.
@@ -156,8 +156,9 @@ const DEFAULT_THEMES = 'src/themes'
 // as the theme (<name>.css), read and loaded like a theme package's, always the first source. It
 // must hold DEFAULT_THEME and BARE_THEME, both always loaded, whatever builtinThemes says:
 // DEFAULT_THEME is the one a Deck without themes offers first, and so wears, and the one a list
-// left with no theme falls back to (state/theme.ts); BARE_THEME sets nothing, the engine's defaults
-// as they are (what every deck wore before DEFAULT_THEME was meridian). The others are loaded as
+// left with no theme falls back to (state/theme.ts); BARE_THEME is the engine's defaults as they
+// are, with only what its page needs to read (what every deck wore before DEFAULT_THEME was
+// meridian). The others are loaded as
 // builtinThemes says. No theme of the library is named 'default'
 const BUILTIN_THEMES = fileURLToPath(new URL('../themes', import.meta.url))
 const DEFAULT_THEME = 'meridian'
@@ -385,7 +386,7 @@ function resolveThemeSource(spec, root) {
 // order, their names each once where it comes first (the names a later source gives again: dupes,
 // { name, first, then }); then the built-in themes enabled that no project source gives (loaded:
 // the files to load), a project theme of the same name replacing the built-in one (shadowed,
-// { name, by }; BARE_THEME left out: it sets nothing). The names in the order a Deck without themes
+// { name, by }; BARE_THEME left out: the defaults, which a project's own refines). The names in the order a Deck without themes
 // offers them: DEFAULT_THEME, the project's, the built-in ones. And the files that name none, the
 // names skipped and the files read, as themesIn gives them, the files by full path; perSource, the
 // names each source gives (by spec)

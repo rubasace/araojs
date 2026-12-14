@@ -30,8 +30,11 @@
     radial-gradient(60% 80% at 100% 100%, rgb(236 72 153 / .16), transparent 65%);
   --ar-title-color: var(--ar-fg-color);
 
+  /* the standard important, a violet, lighter in its own hue: on this dark page it is short of
+     3:1 as a Callout's title on its fill */
+  --ar-important-color: #8141f4;
+
   --ar-table-head-bg-color: rgb(255 255 255 / .06);
-  --ar-table-head-color: var(--ar-accent-color);
   --ar-table-stripe-tint: rgb(255 255 255 / .03);
 
   --ar-code-theme: catppuccin-mocha;

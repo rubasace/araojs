@@ -64,7 +64,8 @@
      current item of an Agenda, a Timeline or a Process, a rule, a highlight) is the second one,
      and no component knows. A theme sets them; unset, the second accent is the section's
      background with its lightness flipped, its hue kept (light on a dark section, dark on a
-     light one), and the text on it black or white, whichever reads better on it */
+     light one), at 4.5:1 on it at least, and the text on it black or white, whichever reads
+     better on it */
   --ar-letterbox-color: #1b2a3a;     /* around the canvas when the window shape differs */
   --ar-font-sans: "Gelasio", Georgia, serif;   /* Gelasio: Georgia's metrics, fetched by the build
                                                   (vite/fonts.js); Georgia never is */
@@ -125,8 +126,8 @@
 
   /* ---- labels: small text set apart above or over something (a kicker, a table's header, a
      badge, compare's h4). Each of those has its own tokens, which default to these (below), but
-     a kicker's colour (the accent) and a badge's case and tracking (its words as written: below).
-     Their defaults are a table header's look, as it has always been ---- */
+     a kicker's and a table header's colour (the accent) and a badge's case and tracking (its
+     words as written: below). Their defaults are a table header's look, as it has always been ---- */
   --ar-label-size: .72em;            /* em: of the text around it */
   --ar-label-case: uppercase;        /* a text-transform: uppercase | none | capitalize */
   --ar-label-tracking: .06em;        /* its letter-spacing */
@@ -471,7 +472,9 @@
      --ar-subtitle-size, --ar-subtitle-color: its subtitle
      --ar-highlight-color: a highlight's colour (modifiers/highlight.css): the accent
      --ar-table-*: a table's (Slide.vue, and its classes in utilities.css):
-       head-color    the header cells' text: the label's colour (--ar-label-color)
+       head-color    the header cells' text: the accent (worked out here, on each element, so
+                     on a section it is the section's second accent; a theme that wants another
+                     sets a colour, not var(--ar-accent-color), which its root would fix there)
        head-size, head-case, head-tracking, head-weight   their size, text-transform,
                      letter-spacing and weight: the label's
        head-rule     the strong line under the header and over a tfoot, a CSS border: 2px of the
@@ -502,7 +505,7 @@
   /* labels (above): their colour, the muted text colour */
   --_ar-label-color: var(--ar-label-color, var(--ar-muted-color));
   --_ar-footer-color: var(--ar-footer-color, var(--ar-muted-color));
-  --_ar-table-head-color: var(--ar-table-head-color, var(--_ar-label-color));
+  --_ar-table-head-color: var(--ar-table-head-color, var(--ar-accent-color));
   --_ar-table-head-size: var(--ar-table-head-size, var(--ar-label-size));
   --_ar-table-head-case: var(--ar-table-head-case, var(--ar-label-case));
   --_ar-table-head-tracking: var(--ar-table-head-tracking, var(--ar-label-tracking));

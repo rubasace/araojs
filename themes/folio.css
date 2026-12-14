@@ -17,6 +17,11 @@
   --ar-radius: 2px;
   --ar-list-gap: .2em;
 
+  /* the standard success and warning, darker in their own hue: on this light page they are short
+     of 3:1 as a Callout's title on its fill */
+  --ar-success-color: #05913f;
+  --ar-warning-color: #be6701;
+
   --ar-title-color: var(--ar-fg-color);
 
   --ar-table-head-color: var(--ar-fg-color);

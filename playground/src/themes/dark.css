@@ -9,6 +9,9 @@
   --ar-muted-color: #9aa0a6;
   --ar-accent-color: #ff6a3d;
   --ar-accent-foreground: #0f1115;
+  --ar-important-color: #803ff2;     /* the standard violet, a little lighter: 3:1 as a Callout's
+                                        title on its fill, on this page */
+  --ar-table-head-color: #9aa0a6;    /* a table's head in its grey, not in the accent (the default) */
   --ar-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --ar-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --ar-text-base: 40px;
