@@ -8,8 +8,8 @@
  * Written right before the slide's title, a `p.kicker` is part of its header, above the title;
  * the title still names the slide (the jump menu, the presenter view, the notes pages), never the
  * kicker. Only that element, the one right before the title, goes into the header: anything else
- * before the title makes the whole content the body, as it always has. Anywhere else (above a
- * side's `h3`, a card's, an option's name in compare) it looks the same. A label: small, bold,
+ * before the title makes the whole content the body. Anywhere else (above a
+ * side's `h3`, a card's, a `CompareOption`'s name) it looks the same. A label: small, bold,
  * spaced out and in capitals (`--ar-kicker-*`, which default to `--ar-label-*`: a theme may keep
  * its case), in the accent (`--ar-kicker-color`: a theme may make it muted), on a section too,
  * where the accent is the theme's second one (`layouts/section.css`). Write its words in their

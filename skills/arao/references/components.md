@@ -8,8 +8,8 @@ theme's CSS (`ar-stat-value`, `ar-callout-title`…): their colour or type only,
 place or room.
 
 Where each is described in full (read those, not the library's source):
-`npx arao layouts` (every class, each described), `docs/reference/components.md` (`Stat`,
-`StatCard`, `Callout`: every prop), `docs/guide/composition.md` (the guide, with pictures),
+`npx arao layouts` (every class, each described), `docs/reference/components.md` (every
+component: every prop), `docs/guide/composition.md` (the guide, with pictures),
 `docs/reference/theme-tokens.md` (every token, with its default). Whole slides to copy:
 [recipes.md](recipes.md).
 

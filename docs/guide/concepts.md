@@ -20,8 +20,9 @@ Deck(duration="30m")      //- the deck: canvas, keys, URL, presenter view, expor
     p Said once.
 ```
 
-`Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`, `Stat`, `StatCard`, `Callout`,
-`v-step` and `v-step-from` are registered globally. Addons and composables are imported from `'araojs'`. A
+`Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`, `Card`, `Badge`, `Table`,
+`Stat`, `StatCard`, `Callout`, `Process`, `ProcessStep`, `Timeline`, `TimelineItem`, `Compare`,
+`CompareOption`, `Quote`, `Statement`, `Caption`, `v-step` and `v-step-from` are registered globally. Addons and composables are imported from `'araojs'`. A
 slide's structure is its layout; inside it, a few [utility classes](composition.md) arrange and
 mark things (`.cols`, `.row`, `.accent`).
 
@@ -37,7 +38,8 @@ changes.
 ## Three zones
 
 A content slide is a header (the `h1`/`h2` it starts with: its title, which looks the same
-whatever the tag, and an `h3` right after it, its subtitle), a body (everything else, from the
+whatever the tag, an `h3` right after it, its subtitle, and a `p.kicker` right before it, a short
+line above the title), a body (everything else, from the
 top, right under the header, on every slide alike) and the deck's footer. Nothing to declare: the
 slide finds them ([Zones](slides-and-layouts.md#zones-header-body-footer)). A layout
 (`Slide(layout="split")`) is CSS that arranges those same zones another way. A kind

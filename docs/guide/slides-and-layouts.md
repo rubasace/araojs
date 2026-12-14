@@ -363,10 +363,10 @@ Slide
 - The title still names the slide (the jump menu, the presenter view, the notes pages, an
   `Agenda`'s sections), never the kicker: it is a `p`, not a heading. Any element with the class
   works but a heading (a `div.kicker` around an icon and a word too): an `h3.kicker` before the
-  title is a heading of the body, as before.
+  title is a heading of the body.
 - Only that one element, the first thing the slide shows (`Notes`, `Background` and a `v-if`
-  that renders nothing aside), goes into the header. Anything else before the title still makes
-  the whole slot the body, as it always has: a plain `p`, a cover's `.bar` (`.bar`, then a kicker,
+  that renders nothing aside), goes into the header. Anything else before the title makes
+  the whole slot the body: a plain `p`, a cover's `.bar` (`.bar`, then a kicker,
   then the `h1`: the cover styles its title in the body, the kicker with it), two kickers. More
   than a kicker and a heading is a `#title` slot.
 - It counts in the header's height: the title is that much lower, and the body that much shorter,
@@ -386,8 +386,7 @@ Slide
 - It is one line: one that wraps gets a layout warning
   ([When it fits, but wraps or misaligns](composition.md#when-it-fits-but-wraps-or-misaligns)).
 - Write its words in their normal case (`Part 2`, not `PART 2`): the capitals are its style's, and
-  a screen reader reads the words. The line and the pill are drawn and say nothing; a badge's words
-  are text.
+  a screen reader reads the words. The line is drawn and says nothing; a badge's words are text.
 
 ### Placing the content
 
@@ -721,8 +720,7 @@ declare module 'araojs' {
 - It is written when Vite starts (`npm run dev`, `npm run build`) and again when a layout file
   changes during development, only if its text changes, once the project has a layout of its own.
   Commit it, so that a type check (`vue-tsc --noEmit`, in CI) knows the project's layouts without
-  running Vite first. A file written by an earlier Arao (with `interface SlideLayouts` in it) is
-  rewritten the next time Vite starts.
+  running Vite first.
 - A `tsconfig` that does not include `src/**` needs the file in its `include`, or the file moved
   where it looks: `arao({ dts: 'types/arao-layouts.d.ts' })`. `arao({ dts: false })` writes none
   ([Vite plugin](../reference/vite-plugin.md)).

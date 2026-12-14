@@ -402,9 +402,9 @@ Slide(layout="split")
 title, it is part of the header, above the title, and the title still names the slide
 ([Kicker](../guide/slides-and-layouts.md#kicker)); anywhere else (above a side's or a card's `h3`,
 a `CompareOption`'s name) it looks the same. Its look is `!important` and weighs less than
-the marks', so `.muted`, `.accent` and `.text-*` on it win (its line follows its text's colour, its pill is a tint of it);
+the marks', so `.muted`, `.accent` and `.text-*` on it win (its line follows its text's colour);
 its tokens are `--ar-kicker-*` ([Theme tokens](theme-tokens.md#kicker)). In the header its words
-are aligned as the title's (`--ar-title-align`), a pill too: in the middle of a centred header, of
+are aligned as the title's (`--ar-title-align`): in the middle of a centred header, of
 a `Slide(align="center")`'s body or of a `.center` block. It is meant for one line: one that wraps gets a
 layout warning, as a badge does.
 

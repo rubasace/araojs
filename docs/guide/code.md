@@ -39,8 +39,7 @@ values are the step at which the rule applies.
 - Step 1 always shows the code plain: a rule with value `1` never shows. Start at 2.
 - The largest value counts as a step of the slide (`requireSteps`).
 
-Gotchas: a missing file warns and shows `// missing snippet: <file>`. In this pod `monospace`
-fonts may render proportional; that is the environment, not the engine.
+Gotchas: a missing file warns and shows `// missing snippet: <file>`.
 
 ```pug
 Slide

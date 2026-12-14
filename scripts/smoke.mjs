@@ -2418,7 +2418,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       }
       // a kicker: the p.kicker right before a title is the header's, above the title, and the title
       // (not the kicker) names the slide in the jump list; the cover starts with its .bar, which is
-      // no kicker, so it has no header and its .bar is in the body, as before kickers existed
+      // no kicker, so it has no header and its .bar is in the body
       const KICKER = ['A kicker above the title', 'Part 2 · Building blocks']
       const kicked = await page.evaluate(([title, line]) => {
         const slides = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')]

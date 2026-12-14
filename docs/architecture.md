@@ -11,11 +11,11 @@ this: [the docs](index.md) are their manual, [the Arao skill](../skills/arao/) t
 | `composables/` | effects | small internal composables, one per file, that tie the state to the browser: the URL, other windows, keys, touch, the mouse, fullscreen |
 | `core/` | the pure how | plain modules with no Vue component state: sync, exporter, flip, image, icons, overflow, lint, figures (a table's columns of figures, which `Slide` marks), outline (the deck's slides grouped under its sections, from their kinds: what the jump list nests and the PDF's bookmarks follow) |
 | `views/` | full screens | what a window shows: the deck's `AudienceView`, `PresenterView` and `ExportView`, and `DeckSelectorView`, the list of decks `createDeckApp` shows at `/` |
-| `components/` | what deck authors write | `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`, `Stat`, `StatCard`, `Callout`; `internal/` holds the engine's own components, which no author names: `Stage` (the scaled canvas), `Controls`, `PresenterBar`, `Thumbnail` (a deck drawn as its cover) and `DeckCover` (a cover in the list); `directives/` holds `v-step` and `v-step-from` |
+| `components/` | what deck authors write | `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`, `Card`, `Badge`, `Table`, `Stat`, `StatCard`, `Callout`, `Process`, `ProcessStep`, `Timeline`, `TimelineItem`, `Compare`, `CompareOption`, `Quote`, `Statement`, `Caption`; `internal/` holds the engine's own components, which no author names: `Stage` (the scaled canvas), `Controls`, `PresenterBar`, `Thumbnail` (a deck drawn as its cover) and `DeckCover` (a cover in the list); `directives/` holds `v-step` and `v-step-from` |
 | `addons/` | drawn over every slide | `ProgressBar`, `SlideNumber` |
 | `i18n/` | the UI's words | the engine's own text, one catalogue per language (`en.ts`, `es.ts`, `de.ts`, `fr.ts`, `it.ts`, `pl.ts`, `ja.ts`, `zh-Hans.ts`), and `i18n.ts`, the lookup: `t(key, ...values)` and `lang` ([Interface language](#interface-language)) |
 | `env.d.ts` | types | the shapes of the virtual modules the Vite plugin gives the engine (`virtual:arao/decks`, `…/images`, `…/themes`…) |
-| `styles/` | CSS | only what is global: `tokens.css` (every token and its default: the `base` theme), `utilities.css` (the utility classes a deck writes, [CSS](#css)), `base.css` (the page, the viewport, the steps). Everything else comes with its component ([CSS](#css)); the themes are not here but in the package's `themes/` folder, a theme source ([Themes](#themes)), and the slide layouts in its `layouts/` folder ([Layouts](#layouts)) |
+| `styles/` | CSS | only what is global: `tokens.css` (the tokens and their defaults: the `base` theme's look), `utilities.css` (the utility classes a deck writes, [CSS](#css)), `modifiers/` (the modifiers a deck writes, one file each: `elevation.css`, `highlight.css`, `kicker.css`, `rule.css`), `base.css` (the page, the viewport, the steps). Everything else comes with its component ([CSS](#css)); the themes are not here but in the package's `themes/` folder, a theme source ([Themes](#themes)), and the slide layouts in its `layouts/` folder ([Layouts](#layouts)) |
 
 The rule: `components/` is what an author names or imports (registered by `plugin.ts` or exported
 by `index.ts`, explicitly, never by folder); `components/internal/` is the engine's components that
@@ -178,37 +178,44 @@ and fullscreen.
 ## CSS
 
 Every component carries its own CSS, in the `<style>` block of its `.vue` file: `Img`, `Icon`,
-`Snippet`, `Slide` (its zones, its footer, the slide's content), `Background`, `Agenda`, `Stat`,
-`StatCard`, `Callout`, the addons, the views and their parts. The slide layouts are not
-components' CSS: each is a file of its own ([Layouts](#layouts)). Not scoped: a theme or a deck must be able to override any of it, so
-the selectors are the `ar-` classes at the specificity they always had (zero, with `:where()`,
-where a deck's own rule must win); they are hooks for that, not classes a deck writes. `Notes` has
+`Snippet`, `Slide` (its zones, its footer, the slide's content, a plain table), `Background`,
+`Agenda`, `Card`, `Badge`, `Stat`, `StatCard`, `Callout`, `Process`, `Timeline`, `Compare` (its
+options' too), `Quote`, `Statement`, `Caption`, the addons, the views and their parts. The slide
+layouts are not components' CSS: each is a file of its own ([Layouts](#layouts)). Not scoped: a theme or a deck must be able to override any of it, so
+the selectors are the `ar-` classes at a low specificity (zero, with `:where()`, where a deck's
+own rule must win); they are hooks for that, not classes a deck writes. `Notes` has
 none: its content is drawn, and styled, where it is teleported (the presenter's notes panel,
-`PresenterView`; the export's notes pages, `ExportView`).
+`PresenterView`; the export's notes pages, `ExportView`). Nor have `Table` (a plain table, which
+`Slide` and the table classes style), `ProcessStep` and `TimelineItem` (their list's).
 
-The classes a deck does write are the utility classes, one file: `styles/utilities.css`. They are
-the second level of a slide's layout: its structure is its layout's (a CSS file of `layouts/`),
-and inside one block (the body, a side of `split`, a block of `grid`, a zone) these arrange and
-mark things (`.cols`, `.row`, `.stack`, `.middle`, `.gap-sm`, `.grow`, `.text-lg`, `.accent`,
-`.highlight`…), every value a token, so a theme restyles them. A `Slide` itself takes props, not
-classes: where its content sits, its footer, its fit and its scale (below). No
+The classes a deck does write are the utility classes, one file, `styles/utilities.css`, and the
+modifiers, one file each in `styles/modifiers/` (`elevation.css`, `highlight.css`, `kicker.css`,
+`rule.css`). The utility classes are the second level of a slide's layout: its structure is its
+layout's (a CSS file of `layouts/`), and inside one block (the body, a side of `split`, a block of
+`grid`, a zone) these arrange and mark things (`.cols`, `.row`, `.stack`, `.middle`, `.gap-sm`,
+`.grow`, `.text-lg`, `.accent`…), every value a token, so a theme restyles them. The modifiers are
+visual extras on a surface or on any element (`.rule`, `.elevated`, `.highlight`, `.kicker`). A
+`Slide` itself takes props, not classes: where its content sits, its footer, its fit and its scale
+(below). No
 JavaScript: uneven tracks are a custom property the deck sets in the element's style (`--ar-cols`,
 `--ar-rows`), registered with `@property` as not inherited, so columns inside columns start equal
 again. Placement, alignment and spacing are `.ar-slide .<class>`, below a layout's rule for its
 own blocks and below `v-step.collapse`'s `display: none !important`; the look (sizes, colours, the
 marker) is `!important`, so that it wins over a layout's or a theme's rule on the same element.
-Each group of classes is a `/** … */` doc comment in the file, `@class <name> <description>` per
+Each group of classes is a `/** … */` doc comment in its file, `@class <name> <description>` per
 class: `vite/class-docs.js` reads them for `arao layouts` (which prints and lists them after the
-layouts: the package ships the file for it), and the library build fails if a class a rule names
+layouts: the package ships the files for it), and the library build fails if a class a rule names
 is not documented, or a documented one is in no rule (`vite.config.js`, `utilityDocs`). One
 class is also read by `Slide`: `.kicker`, on the element right before the title, which goes into
-the header with it (`titleRun`, `Slide.vue`); the class alone, so that nothing else written before
-a title changes what it was.
+the header with it (`titleRun`, `Slide.vue`); the class alone: anything else written before a
+title makes the whole slot the body.
 
-`styles/` keeps what no component owns: `tokens.css`, `utilities.css` and `base.css`. `tokens.css` declares every
-token the engine reads, with its default, and nowhere else is a default written: no component
-holds a literal colour, font, font size, radius, shadow or duration (its header gives the rule for
-what stays literal: structural values, proportions of a token, weights, a part's inner geometry).
+`styles/` keeps what no component owns: `tokens.css`, `utilities.css`, `modifiers/` and `base.css`. `tokens.css` declares the
+tokens the engine reads, each with its default; its header lists those whose default is written
+elsewhere, and where (the canvas's scale, the layouts' tokens, an `Agenda`'s, the second accent, a
+`Callout`'s colour, a card's and a badge's tint). No component holds a literal colour, font, font
+size, radius, shadow or duration (its header gives the rule for what stays literal: structural
+values, proportions of a token, weights, a part's inner geometry).
 The defaults sit at the root with zero specificity (`:where(:root)`), so they reach what is drawn
 outside every theme (the presenter view, its notes, the deck list) and any rule of the project's
 wins over them; an element that shows a theme apart from the one around it (a swatch of the theme
@@ -231,11 +238,16 @@ export views share, and the classes `v-step` sets.
 The library build concatenates it all into `dist/arao.css` in import order, and order decides
 between two rules of the same specificity on the same element. `plugin.ts` imports in that order
 and its header says why: `tokens.css`; the views (through `Deck`); `Snippet`, `Img` (with
-`Background`), `Slide`, `Icon`, `Stat`, `StatCard` (after `Stat`, which it holds), `Notes`,
-`Agenda`, `Callout` (after `Icon`, which it draws), then `utilities.css`: `Img` before the utility
-classes (the children of their columns clip `overflow-x`), `Slide` before them too (a plain table's
-look, which the table classes vary at the same zero specificity); `base.css` last (its step fade wins
-over Snippet's own transitions); the library build fails if `dist/arao.css` loses three of them (the
+`Background`), `Slide`, `Icon`, `Card`, `Badge` (after `Card`: a pinned badge in it), `Table`,
+`Stat` (after `Badge`: its delta is one), `StatCard` (after `Stat` and `Card`, which it holds),
+`Notes`, `Agenda`, `Callout` (after `Icon`, which it draws), `Process`, `Timeline`, `Compare`
+(after `Stat` and `StatCard`), `Quote`, `Statement`, `Caption` (after `Img`, which it holds), then
+`utilities.css`: `Img` before the utility classes (the children of their columns clip
+`overflow-x`), `Slide` before them too (a plain table's look, which the table classes vary at the
+same zero specificity), `Card` and `Badge` before them (the marks and the text sizes win on a
+badge); then the modifiers (`elevation.css`, `highlight.css`, `kicker.css`, `rule.css`), after the
+utility classes and the components they draw on; `base.css` last (its step fade wins over
+Snippet's own transitions); the library build fails if `dist/arao.css` loses three of them (the
 `overflow-x` of an `Img` in a column of the utility classes, the table classes over a plain
 table, the step fade): `vite.config.js`,
 `CSS_ORDER`. `index.ts` then

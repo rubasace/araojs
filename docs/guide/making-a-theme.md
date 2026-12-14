@@ -105,9 +105,9 @@ and `success`, a red one and `danger`). The accent stays the theme's own.
 **Labels.** A table's header, a `Compare`'s `h4`s, a kicker and a badge are labels: small and
 bold, the first three spaced out and in capitals. `--ar-label-size`, `--ar-label-case`,
 `--ar-label-tracking`, `--ar-label-weight` and `--ar-label-color` (the muted colour) set them all
-([Labels](../reference/theme-tokens.md#labels)), but a kicker's colour (the accent) and a
-badge's case and tracking (its words as written) and colour (its tone); each has its own
-tokens too.
+([Labels](../reference/theme-tokens.md#labels)), but a kicker's and a table header's colour
+(the accent) and a badge's case and tracking (its words as written) and colour (its tone); each
+has its own tokens too.
 
 **Fonts.** `--ar-font-heading` (headings, a kicker, a `Stat`'s figure, a `Callout`'s title),
 `--ar-font-sans` (the text, a badge), `--ar-font-mono` (code). A family that Google Fonts, Bunny
@@ -249,8 +249,8 @@ A theme does not set:
   ([Layout parameters](slides-and-layouts.md#layout-parameters),
   [Placing the content](slides-and-layouts.md#placing-the-content));
 - **which variant a component has**: a theme does not make cards outlined by default, badges
-  solid, or a process another shape; there is one look per component, and the classes a deck
-  writes (`.outlined`, `.solid`) are the deck's;
+  solid, or a process another shape; there is one look per component, and the props a deck
+  writes (`look="outlined"`, `look="solid"`) are the deck's;
 - **what tokens do not reach, past the same limit**: a theme's CSS may style a component's own
   parts where no token covers it (a `Stat`'s and a `Callout`'s parts are classes for that,
   `ar-stat-value`, `ar-callout-title`…), for its colour, type or depth only, never its size,
