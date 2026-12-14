@@ -17,12 +17,10 @@
   --ar-radius: 2px;
   --ar-list-gap: .2em;
 
-  /* the palette's status tones, inks on paper: danger a wine red, apart from the vermilion
-     accent; each at least 4.5:1 on the page */
-  --ar-info-color: #2b5797;
-  --ar-success-color: #2f6b3a;
-  --ar-warning-color: #8a5a12;
-  --ar-danger-color: #8a1538;
+  /* the standard success and warning, darker in their own hue: on this light page they are short
+     of 3:1 as a Callout's title on its fill */
+  --ar-success-color: #05913f;
+  --ar-warning-color: #be6701;
 
   --ar-title-color: var(--ar-fg-color);
 

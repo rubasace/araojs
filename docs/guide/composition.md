@@ -310,10 +310,10 @@ StatCard(value="98.6%" label="Uptime")
 - Reveal cards one at a time with `v-step` on each.
 - A card and a badge are drawn the same on every slide, a `section` or a picture included: their
   tones are the theme's palette and its muted colour, a solid badge's words black or white by its
-  fill, their soft fills translucent, a tint of what is under them. On a section whose background is the accent,
-  an accent card or badge does not stand out from it, and a neutral badge, in the theme's grey,
-  may not read: that is the deck's call, another tone (a status one, a `Card` with no tone) or
-  a `layout-bg-color` of the slide's own.
+  fill, their soft fills translucent, a tint of what is under them. On a section the accent is its
+  second one ([The second accent](../reference/theme-tokens.md#the-second-accent)), so an accent
+  card or badge stands out from it; a neutral badge, in the theme's grey, may not read: set its
+  colour for `.layout-section`, or give the slide a `layout-bg-color` of its own.
 - `--ar-elevation: none` (a theme, the project's `:root`, a slide, a block around the cards, a
   card itself) lays them flat: no shadow (a pinned badge keeps its own, `--ar-badge-pin-shadow`). Write it on the row or the
   column the cards are in (`.cols-3(style="--ar-elevation: none")`), or on one card
@@ -335,8 +335,8 @@ StatCard(value="98.6%" label="Uptime")
 ## Callouts
 
 The one message a slide lands, set apart from the rest of it ("Takeaway", "Watch out", "Decision")
-is a `Callout`: a box tinted with its type's colour, raised above the slide as a card is, its icon centred
-beside its text, a title over it if you give one.
+is a `Callout`: a box filled with its colour, raised above the slide as a card is, its icon on its
+first line, a title over it in its colour if you give one.
 
 <!-- example:callout -->
 
@@ -370,19 +370,23 @@ Deck
 
 - Its type gives its colour, its icon and the word a screen reader says first; it shows no word of
   its own: a `title` says it in the deck's language. `icon` picks another `Icon`, `icon="none"`
-  none.
+  none; `tone` another colour of the palette, by name (`Callout(type="tip" tone="success")`); a
+  colour of the deck's own is a class setting `--ar-callout-color` (`.brand { --ar-callout-color:
+  #0b7285 }`, `Callout.brand`).
 - That word is in the engine's language, not the deck's: the language of the browser that shows
   the deck, or of the machine that runs `arao export` for the PDF's text
   ([Interface language](presenting.md#interface-language)). A deck in Spanish read in an English
   browser says "Warning:" before its title. A title that starts with the word in that language
   (`title="Warning"`) says it already, and the hidden word is left out.
-- It has one look, the same on every slide: a faint tint, raised, a surface (`--ar-elevation: none`
+- It has one look, the same on every slide: an opaque fill, its colour at 18 % in the theme's
+  background, its text the theme's, raised, a surface (`--ar-elevation: none`
   or `--ar-callout-elevation: none`, on it or around it, lays it flat). A rule is opt-in:
   `rule-start` (or `rule`, or another side) draws one down its side in its colour
   (a tone class, `.rule-danger`…, or `--ar-rule-color`, where set), inside its rounded corners.
 - Its five types are GitHub's alerts (`note`, `tip`, `important`, `warning`, `caution`), their
-  colours the palette's tones ([Palette](../reference/theme-tokens.md#palette)). It is drawn the
-  same on a `section` slide: its type's colour and its tint, translucent.
+  colours the palette's ([Palette](../reference/theme-tokens.md#palette)): `note` neutral, `tip`
+  info, `important` a violet, `warning` warning, `caution` danger. It is drawn the same on a
+  `section` slide, its fill opaque.
 - It is sized in `em`, as one piece: `Slide(fit)` and the scales shrink it, and a `.text-*` class
   on it, or on the columns around several, makes it smaller or larger.
 - Its corners are the theme's middle radius step. A card or a table inside it takes the corners
@@ -698,8 +702,10 @@ Slide
   arrows, whatever the page's `dir` (Arao has no right-to-left mode).
 - **Where.** In the body, a side of `split` (the list itself can be the side: its layout is its
   own, and split's divider still goes beside it), a block of `.cols`, a card, a zone, a
-  `section` slide, drawn there as on any slide: on a section whose background is the accent, set
-  their colours for `.layout-section` (or give the slide a `layout-bg-color`). They are not raised: a
+  `section` slide, drawn there as on any slide, the accent there the section's second one
+  ([The second accent](../reference/theme-tokens.md#the-second-accent)): where their muted colour
+  does not read on its background, set their colours for `.layout-section` (or give the slide a
+  `layout-bg-color`). They are not raised: a
   sequence is a line or a band on the slide, not a surface; put it in a card to raise it.
 - **Sizes and look.** Every size is in `em` of the list's text: `.text-sm` or `.text-lg` on the
   list make the whole of it smaller or larger, and `Slide(fit)` and the scales shrink it with the
@@ -763,7 +769,7 @@ Deck
 
 | Class | Look |
 |---|---|
-| `kicker` | a label: small, bold, spaced out, in capitals and in the accent; in the header of a `section`, in the slide's text colour, as the title (in a card on one, in the accent). A short rule before its words, in its text's colour, unless the theme (`--ar-kicker-look`) or a class says another look |
+| `kicker` | a label: small, bold, spaced out, in capitals and in the accent (on a `section`, its second one: [The second accent](../reference/theme-tokens.md#the-second-accent)). A short rule before its words, in its text's colour, unless the theme (`--ar-kicker-look`) or a class says another look |
 | `kicker-line` | on a kicker: the line look, a short rule before its words, whatever the theme says |
 | `kicker-plain` | on a kicker: its words alone, no line |
 
@@ -782,8 +788,8 @@ Deck
   instead of the accent, its own case, the other look for every kicker (`--ar-kicker-look: plain`).
 - It is one line: one that wraps gets a layout warning, as a badge does
   ([When it fits, but wraps or misaligns](#when-it-fits-but-wraps-or-misaligns)).
-- Its contrast: it is the accent on the page (in a `section`'s header, the section's text colour
-  on the accent, as its title). At its default size, 30 px and bold with the slide's text around it (the
+- Its contrast: it is the accent on the page (on a `section`, the second accent on the section's
+  background). At its default size, 30 px and bold with the slide's text around it (the
   header, a body at full size), it is large text, for which 3:1 is enough; smaller (`Slide(fit)`,
   the scales, a smaller text around it) it needs 4.5:1: where the theme's accent is lighter than
   that, use `.muted` or a darker `--ar-kicker-color`.

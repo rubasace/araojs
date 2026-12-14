@@ -92,10 +92,11 @@ Where each is described in full (read those, not the library's source):
   `Badge(tone="accent")` over its name, in the talk's language.
 - **The same on every slide.** A component is drawn in the theme's palette (six tones: `neutral`,
   `accent`, `info`, `success`, `warning`, `danger`) on a section or over a `Background` too; its soft fills
-  are translucent, and its muted colour is the theme's. A section recolours only its own text (its
-  title, the kicker in its header, a `.muted` line straight on it): an accent badge or card on a
-  section whose background is the accent does not stand out, nor does a neutral badge in the
-  theme's grey read, so pick another tone there, or give the slide a `layout-bg-color` of its own.
+  are translucent, and its muted colour is the theme's. A section recolours its own text (its
+  title, a `.muted` line straight on it) and makes its accent the theme's second one inside it:
+  its kicker, an accent badge or card, an Agenda's or a Process's current item stand out on its
+  background with no prop. A neutral badge in the theme's grey may not read there: pick another
+  tone, or give the slide a `layout-bg-color` of its own.
 - **They shrink with the slide.** Their sizes are in `em`: `Slide(fit)`, `Slide(scale="80")`,
   `.scale-*` and `.text-sm` on them or around them size them whole.
 
@@ -179,10 +180,15 @@ lint warns).
 
 `Callout(type="important" title="Takeaway") One starter, one way to ship.` Types, GitHub's
 alerts: `note` (default), `tip`, `important`, `warning`, `caution` (its colour, its icon and the
-word a screen reader says). No
+word a screen reader says; colours: note neutral grey, tip info blue, important violet, warning
+amber, caution danger red). No
 title unless `title="…"`, in the deck's language. `icon="lucide:…"` another icon, `icon="none"`
-none. One look: a faint tint of its type's colour, no border, its icon centred beside the
-content, raised. A rule is opt-in: `Callout.rule-start`. One per slide, after the list it
+none. `tone="success"` another colour by its palette name (`neutral`, `accent`, `info`,
+`success`, `warning`, `danger`, `important`), never a raw colour: a colour of the deck's own is a
+class setting `--ar-callout-color` (`.brand { --ar-callout-color: #0b7285 }`, `Callout.brand`).
+One look: an opaque fill of its colour (18 % in the page's background), its title and icon in
+its colour, its text the slide's, no border, the icon on the first line, raised. Its classes
+(`ar-callout…`) are internal: never style them. A rule is opt-in: `Callout.rule-start`. One per slide, after the list it
 concludes (`v-step` to reveal it); two or three side by side in `.cols-2` / `.cols-3`, as tall as
 cards beside them; one alone, `Slide(align="center")`.
 

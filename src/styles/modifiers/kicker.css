@@ -11,9 +11,9 @@
  * before the title makes the whole content the body, as it always has. Anywhere else (above a
  * side's `h3`, a card's, an option's name in compare) it looks the same. A label: small, bold,
  * spaced out and in capitals (`--ar-kicker-*`, which default to `--ar-label-*`: a theme may keep
- * its case), in the accent (`--ar-kicker-color`: a theme may make it muted); in the header of a
- * section, in the slide's text colour, as the title (one further in, a card's, is in the accent,
- * as on any slide). Write its words in their normal case:
+ * its case), in the accent (`--ar-kicker-color`: a theme may make it muted), on a section too,
+ * where the accent is the theme's second one (`layouts/section.css`). Write its words in their
+ * normal case:
  * the capitals are its style's, and a screen reader reads the words.
  * Its look is one of two: `line`, a short rule before its words (`--ar-kicker-line-width`,
  * `--ar-kicker-line-color`, its text's colour), the default; `plain`, its words alone. The

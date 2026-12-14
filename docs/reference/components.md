@@ -165,7 +165,7 @@ file of the same name replaces it.
 |---|---|---|
 | `default` | the header, then the body filling the rest, inside the slide's padding; the body from the top (`--ar-body-align`, the slide's `align`); the footer shown | default, `#title` |
 | `cover` | the look of the deck's opening and closing slides, which `kind="cover"` and `kind="end"` take: the header and the body as one group, centred vertically, left-aligned (the slide's `align` moves the group); its title (an `h1`) at 1.25x `--ar-title`, in the text colour; a `.bar` element draws a short bar in the accent; no footer (`layout-title-size`, `layout-bar-color`) | default, `#title` |
-| `section` | the look of a divider between the parts of a talk, which `kind="section"` takes (a slide that only wears it, `layout="section"` with no kind, is no section: no `Agenda` lists it): everything centred both ways (the slide's `align` moves it), on `--ar-accent-color` in `--ar-accent-foreground` (its own text: the title, its subtitle, the kicker in its header and the footer too; a `.muted` line straight on it that colour at 85 %); what is on it (a card, a badge, an [`Agenda`](#agenda), a table, a `Callout`, a kicker or a `.muted` line in a card) is drawn as on any slide, in the theme's palette and its muted colour; its title (an `h1`) at 1.4x `--ar-title`; no footer (`layout-bg-color`, `layout-fg-color`, `layout-title-size`) | default, `#title` |
+| `section` | the look of a divider between the parts of a talk, which `kind="section"` takes (a slide that only wears it, `layout="section"` with no kind, is no section: no `Agenda` lists it): everything centred both ways (the slide's `align` moves it), on `--ar-accent-color` in `--ar-accent-foreground` (its own text: the title, its subtitle and the footer too; a `.muted` line straight on it that colour at 85 %); what is on it (a kicker, a card, a badge, an [`Agenda`](#agenda), a table, a `Callout`, a `.muted` line in a card) is drawn as on any slide, in the theme's palette and its muted colour, but the accent there is the theme's second one (`--ar-accent-alt-color`, unset the section's background with its lightness flipped: [The second accent](theme-tokens.md#the-second-accent)), so a kicker, an accent badge or the current item of an `Agenda` stands out on it; its title (an `h1`) at 1.4x `--ar-title`; no footer (`layout-bg-color`, `layout-fg-color`, `layout-title-size`) | default, `#title` |
 | `split` | the header across the top, then the body's two children side by side, its two sides, filling the rest; a side may start with an `h3` (after a badge or two, or a `.kicker`), its heading (`layout-columns="2fr 1fr"`, `layout-gap`, `layout-divider="2px solid …"`; default `1fr 1fr`, no divider) | default, `#title` |
 | `grid` | each child of the body a block (a leading `Icon`/`Img`/`img`/`svg` at one size, an `h3`, a `p`), in rows balanced by their count (1-3 in a row, 4: 2+2, 5: 3+2, 6: 3+3, 7: 4+3, 8: 4+4, 9: 3+3+3, 10: 5+5, 11: 4+4+3, 12: 4x3, 13 and more at `layout-max-columns`), the last one centred; the rows in the middle of the space under the title (the slide's `align` moves them); the more blocks, the smaller their pictures, padding, gap and text (from 9, 11, 12 and 16 blocks), so that up to 20 fit, each a title and a one-line description; a block's parts found at any depth in it. It places and sizes, and colours nothing: a block's parts are in the text's colours (`Icon.accent`, `p.muted` for others), and a box around one is a `Card` (`layout-columns`, `layout-rows`, `layout-max-columns`, `layout-gap`, `layout-align`, `layout-icon-size`, `layout-text-size`) | default, `#title` |
 | `image-left` / `image-right` | `#image` fills its side, full height and edge to edge (no padding); the other side is the text, padded like any slide: the header at the height of every other slide's title, then the body. The footer stays, over the picture. Widths: `layout-columns="3fr 2fr"` (`--ar-layout-image-left-columns` / `--ar-layout-image-right-columns`), left to right (default `1fr 1fr`) | default (the text side), `#title`, `#image` |
@@ -319,8 +319,8 @@ say what it is.
 | Class | Effect |
 |---|---|
 | `.rule` | a rule on the start, as `.rule-start`; a side class with it wins |
-| `.rule-start`, `.rule-end`, `.rule-top`, `.rule-bottom` | a rule along that side (start is the left, end the right; `--ar-rule-width`, `--ar-rule-look`: `band`, the default, `capsule` or `short`), in `--ar-rule-color` (a theme, a slide, a block around it, the element's `style`), else a `Card`'s tone (with none, `--ar-card-accent-color`), a `Callout`'s type colour or, on a table or an `.elevated` block, the accent |
-| `.rule-accent`, `.rule-neutral`, `.rule-info`, `.rule-success`, `.rule-warning`, `.rule-danger`, `.rule-important` | with `.rule` or a side class: the rule in that tone (`--ar-<tone>-color`; `important`, a `Callout`'s important colour, `--ar-callout-important-color`), over `--ar-rule-color`; on that element alone (a surface inside it keeps its own). Alone, it names a colour and draws nothing (the lint says so) |
+| `.rule-start`, `.rule-end`, `.rule-top`, `.rule-bottom` | a rule along that side (start is the left, end the right; `--ar-rule-width`, `--ar-rule-look`: `band`, the default, `capsule` or `short`), in `--ar-rule-color` (a theme, a slide, a block around it, the element's `style`), else a `Card`'s tone (with none, `--ar-card-accent-color`), a `Callout`'s colour (`--ar-callout-color`) or, on a table or an `.elevated` block, the accent |
+| `.rule-accent`, `.rule-neutral`, `.rule-info`, `.rule-success`, `.rule-warning`, `.rule-danger`, `.rule-important` | with `.rule` or a side class: the rule in that colour of the palette (`--ar-<tone>-color`; `important`, `--ar-important-color`, a violet, the important `Callout`'s), over `--ar-rule-color`; on that element alone (a surface inside it keeps its own). Alone, it names a colour and draws nothing (the lint says so) |
 
 **Spacing**, **size** and **colour**:
 
@@ -331,7 +331,7 @@ say what it is.
 | `.text-sm`, `.text-lg`, `.text-xl` | smaller, larger, much larger text: `--ar-text-small` (`.75em`), `--ar-text-large` (`1.25em`), `--ar-text-xlarge` (`1.6em`) |
 | `.scale-90`, `.scale-80`, `.scale-70` | everything in it at 90, 80, 70%: its text of the size it inherits, what is in em with it, and what the theme sizes in px (the headings from `--ar-title`, the gaps, an `Agenda`, a layout's own sizes, an `Icon` given a size): on a block (a side of `split`, a block of `grid`, a card), that block; on a `Slide`, nothing (its body at a percentage is `Slide(scale="80")`). With a `.text-*` on the same element, both: `p.text-sm.scale-80` is 80% of a small text. A size in px written by hand does not follow ([When it does not fit](../guide/composition.md#when-it-does-not-fit)) |
 | `.accent`, `.muted` | text (an `Icon` too) in `--ar-accent-color`, in `--ar-muted-color` |
-| `.highlight` | a modifier: a marker behind inline text, `--ar-highlight-color` (default the accent) at 25 %; on a table's row, cell or column header, a tint of it at 13 % (below). With a tone class, `.highlight-accent`, `-neutral`, `-info`, `-success`, `-warning`, `-danger`, `-important` (a `Callout`'s important colour), that tone (`span.highlight.highlight-success`); alone, a tone class draws nothing (the lint says so) |
+| `.highlight` | a modifier: a marker behind inline text, `--ar-highlight-color` (default the accent) at 25 %; on a table's row, cell or column header, a tint of it at 13 % (below). With a tone class, `.highlight-accent`, `-neutral`, `-info`, `-success`, `-warning`, `-danger`, `-important` (`--ar-important-color`, a violet, the important `Callout`'s), that tone (`span.highlight.highlight-success`); alone, a tone class draws nothing (the lint says so) |
 | `.upper` | text in capitals |
 | `.visually-hidden` | its text unseen and taking no room, still read by a screen reader: the words of a picture shown alone (a table's mark: `td.yes: span.visually-hidden Yes`, an `Icon`). Not drawn, so not in the PDF's text either |
 
@@ -410,7 +410,7 @@ layout warning, as a badge does.
 
 | Class | Effect |
 |---|---|
-| `.kicker` | a short line above a title: a label ([Labels](theme-tokens.md#labels)), small (`--ar-kicker-size`, `.72em`), bold, spaced out, in capitals and in the accent; in the header of a `section`, the slide's text colour (in a card on one, the accent). A short rule before its words unless the theme (`--ar-kicker-look: line`, `plain`) or a class says the other look. Any element but a heading: `p.kicker` |
+| `.kicker` | a short line above a title: a label ([Labels](theme-tokens.md#labels)), small (`--ar-kicker-size`, `.72em`), bold, spaced out, in capitals and in the accent (on a `section`, its second one: [The second accent](theme-tokens.md#the-second-accent)). A short rule before its words unless the theme (`--ar-kicker-look: line`, `plain`) or a class says the other look. Any element but a heading: `p.kicker` |
 | `.kicker-line` | on a kicker: a short rule before its words, in its text's colour (`--ar-kicker-line-width`, `--ar-kicker-line-color`), whatever `--ar-kicker-look` says |
 | `.kicker-plain` | on a kicker: its words alone, no line |
 
@@ -448,7 +448,7 @@ Slide(layout="split")
   `fr` that add up to less than 1 fill only that part (`.3fr .2fr` fills half the width).
 - Sizes, colours, the marker and `.upper` are `!important`: they win over what a layout or a
   theme sets on the same element (`p.accent` straight on a `section`, whose text is in its own
-  colour, is the accent) and over an inline `style="color: …"` on it; children get them by inheritance, so a
+  colour, is the accent, there its second one) and over an inline `style="color: …"` on it; children get them by inheritance, so a
   child's own colour still shows. So a `.scale-*` sets its element's size from the one it
   inherits, whatever a layout gave that element: put it on the block, not on text a layout sizes
   (a block of `grid`'s `p` is a caption, `.75em`; `.scale-80` on it would be `.8em`). A theme restyles them through their tokens (`--ar-accent-color`,
@@ -573,9 +573,10 @@ is current, none is done, every one is upcoming. With `:highlight="false"`, an i
   (`--ar-agenda-size`, `--ar-agenda-done-color`…: [Agenda tokens](theme-tokens.md#agenda)), set
   in a theme or on one slide (`Slide(style="--ar-agenda-done-opacity: 1")`). The same values for
   the three states show no state on every agenda they reach; one agenda, `:highlight="false"`.
-- It is drawn the same on any slide, a `section` included: on a section whose background is the
-  accent, its numbers and its current part, in the accent, do not read, nor may the parts
-  already given, in the theme's muted colour. Set its tokens for
+- It is drawn the same on any slide, a `section` included: there its numbers and its current
+  part are in the section's second accent ([The second accent](theme-tokens.md#the-second-accent)),
+  which reads on its background, but the parts already given, in the theme's muted colour, may
+  not. Set its tokens for
   `.layout-section` there, in the section's text colour (`[data-theme="x"] .layout-section {
   --ar-agenda-current-color: currentColor; … }`: [Agenda tokens](theme-tokens.md#agenda)), or on
   one slide in its `style`.
@@ -1110,8 +1111,8 @@ Slide(style="--ar-stat-delta-place: top-end")
   hyphen, and is no sign.
 - In its text the figure and its unit are one word (`120ms`), as in `value="120ms"`: a unit a
   listener should hear as a word (`users`, `days`) reads better in the label.
-- It is drawn the same on any slide: on a `section` whose background is the accent, its green or
-  red may not read; set `--ar-stat-good-color` and `--ar-stat-bad-color` for `.layout-section` there (the
+- It is drawn the same on any slide: on a `section`, its green or red may not read on its
+  background; set `--ar-stat-good-color` and `--ar-stat-bad-color` for `.layout-section` there (the
   sign and the mark still say which way it went).
 - Its parts are `div`s, never a heading: a Stat never names its slide (start the slide with its
   `h2`), and a layout's rule for the paragraphs of its blocks (a block of `grid`'s `p`) does not
@@ -1230,22 +1231,26 @@ sentence, paragraphs, a list, a `Snippet`.
 
 | Prop | Type | Default | |
 |---|---|---|---|
-| `type` | String | `note` | `note`, `tip`, `important`, `warning` or `caution` (GitHub's alerts): its colour, its icon and the word a screen reader says first. Another value warns in development (once) and draws a note |
+| `type` | String | `note` | `note`, `tip`, `important`, `warning` or `caution` (GitHub's alerts): its tone (below), its icon and the word a screen reader says first. Another value warns in development (once) and draws a note |
+| `tone` | String | its type's | its colour, by name, instead of its type's: one of the palette's, `neutral`, `accent`, `info`, `success`, `warning`, `danger` or `important` ([Palette](theme-tokens.md#palette)). Never a colour: a colour of your own is a class of the deck's setting `--ar-callout-color` (below). Another value warns in development (once) and keeps its type's |
 | `title` | String | none | a line over its content, bold, in its colour. None by default: the slide says it in its own words and language (`title="Watch out"`, `title="Decision"`) |
 | `icon` | String | the type's | an `Icon` name instead of the type's (`icon="lucide:rocket"`, written out like any icon name), or `none` for no icon |
 
-| Type | For | Icon | Colour (its token) |
+| Type | For | Icon | Tone (its colour) |
 |---|---|---|---|
-| `note` | something to know, beside the point | `lucide:info` | the info tone (`--ar-callout-note-color`, `--ar-info-color`) |
-| `tip` | a better way to do it | `lucide:lightbulb` | the success tone, a green (`--ar-callout-tip-color`, `--ar-success-color`) |
-| `important` | the one thing to remember: the takeaway, a decision | `lucide:key-round` | the accent (`--ar-callout-important-color`, `--ar-accent-color`) |
-| `warning` | a risk, a pitfall | `lucide:alert-triangle` | the warning tone, an amber (`--ar-callout-warning-color`, `--ar-warning-color`) |
-| `caution` | what breaks, or cannot be undone | `lucide:alert-octagon` | the danger tone, a red (`--ar-callout-caution-color`, `--ar-danger-color`) |
+| `note` | something to know, beside the point | `lucide:info` | `neutral`, the muted grey (`--ar-muted-color`) |
+| `tip` | a better way to do it | `lucide:lightbulb` | `info`, a blue (`--ar-info-color`) |
+| `important` | the one thing to remember: the takeaway, a decision | `lucide:key-round` | `important`, a violet (`--ar-important-color`) |
+| `warning` | a risk, a pitfall | `lucide:alert-triangle` | `warning`, an amber (`--ar-warning-color`) |
+| `caution` | what breaks, or cannot be undone | `lucide:alert-octagon` | `danger`, a red (`--ar-danger-color`) |
 
-A type it does not know warns and draws a note.
+A type it does not know warns and draws a note. Its `tone` changes its colour alone: its icon and
+its word stay its type's (`Callout(type="tip" tone="success")` is a tip, in green).
 
-It has one look: the box faintly tinted with its colour (its tone's tint, or its own colour's where that is set; `--ar-callout-tint`), its icon centred
-beside its content (`--ar-callout-icon-align: start` puts it on its first line), raised above the
+It has one look: the box filled with its colour mixed into the theme's background (18 % of it, an
+opaque fill, no edge), its title and its icon in its colour, its text in the theme's text colour;
+its icon on its first line, centred on its capitals (its title's; its text's, with none:
+`--ar-callout-icon-align: center` puts it in the middle of its content), raised above the
 slide as a card is, a surface, a shadow under it ([Elevation](#utility-classes):
 `--ar-callout-elevation`, else `--ar-elevation`; `none` on it or around it lays it flat). No
 rule by default: `rule-start` (or `rule`, or another side) draws one in its colour
@@ -1269,6 +1274,16 @@ Slide
     .stack.gap-sm
       Callout(type="tip") Run it with #[code java Hello.java].
       Callout.rule-start(type="warning" title="Watch out") The class name must match the file's.
+Slide
+  h2 Shipped
+  .cols
+    Callout(type="tip" tone="success" title="Green") A tip, in the success tone.
+    Callout.brand(icon="lucide:palette" title="Ours") In the brand's own colour.
+```
+
+```css
+/* the deck's: a colour of its own, for the Callouts that have the class */
+.brand { --ar-callout-color: #0b7285; }
 ```
 
 - **Accessible.** Its colour and its icon are not all it says: its first child is its type's word
@@ -1285,12 +1300,12 @@ Slide
   quota"` (any case; the word alone, not "Warnings") leave the hidden word out, so it is not read
   twice. Only in the interface language: a title in the deck's own language that means the same
   ("Advertencia" in an English browser) is not recognised, and the word is said before it.
-- **Its colours** are tokens, one per type ([Callout tokens](theme-tokens.md#callout)), which
-  default to the palette's tones ([Palette](theme-tokens.md#palette)), the ones a badge's tones
-  use too: sober hues mixed with the text colour, dark on a light slide and light on a dark one.
-  Its text keeps the text colour. It is drawn the same on any slide: on a `section` or over a
-  picture its colours are the theme's and its tint translucent, a tint of what is under it (set
-  its colours for `.layout-section` where they should read on the section's background).
+- **Its colour** is one token, `--ar-callout-color` ([Callout tokens](theme-tokens.md#callout)):
+  unset, its tone's, a colour of the palette ([Palette](theme-tokens.md#palette)), the ones a
+  badge's tones use too, which a theme may adjust. A colour of your own is a class setting it
+  (`.brand { --ar-callout-color: #0b7285 }`, then `Callout.brand`), never a prop. Its fill is
+  opaque and its text the theme's, so it is drawn the same on any slide: on a `section` and over a
+  picture it is the box it is elsewhere.
 - **Its size** is its text's: everything in it is in `em` (its icon is 1.1em wide and a line
   tall), so `Slide(fit)` and the scales shrink it with the rest, and a `.text-*` class on it (or on
   columns of them) makes it smaller or larger.
@@ -1317,9 +1332,8 @@ Slide
   ([Icons](../guide/icons.md)): a project that installs an older one of its own gets a dashed
   placeholder for that icon, and a build warning; update it, or remove it (Arao ships a current
   one).
-- Its parts are classes (hooks for a theme's or a deck's CSS): `ar-callout` and
-  `ar-callout-<type>` (the box), `ar-callout-kind` (the hidden word), `ar-callout-inner`,
-  `ar-callout-icon`, `ar-callout-content`, `ar-callout-title`.
+- Its classes (`ar-callout`…) are its own, internal, and may change: change its look through its
+  tokens ([Callout tokens](theme-tokens.md#callout)), its colour through `--ar-callout-color`.
 
 ## Quote
 
