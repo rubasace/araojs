@@ -26,9 +26,13 @@
 // inline element's text, a strong or an em, by its lines too: each line as tall as its
 // line-height, or as its font's size when that is more, not as its glyphs' box), media and the library's components that crop by design (Img, Snippet, Icon, img, svg, video,
 // canvas…: their own box, nothing inside), and the box of an element that paints itself (a
-// background, a border, a shadow: a card). An element that paints nothing is only what it holds:
-// a list as tall as the items still to come (a step not shown yet takes its room) shows only its
-// items shown.
+// background, a border, a shadow: a card); an inline one by its lines (a span.highlight's marker,
+// a code's fill: a background fills its font's box, taller than its line in some fonts, and that
+// is not past its box), its own padding and border with them. Text inside an element drawn
+// transformed (turned, scaled, moved) or zoomed, between it and its zone, by its box instead: its
+// rects are not its lines at the canvas's scale then. An element that paints nothing is only what
+// it holds: a list as tall as the items still to come (a step not shown yet takes its room) shows
+// only its items shown.
 // What does not: what is meant to reach past its box. The background layer (Background) and the
 // footer are no zone; an element positioned absolutely or fixed is placed by design, and nothing
 // inside it counts; nor does an element marked data-ar-bleed (a picture meant to reach the slide's
@@ -99,17 +103,38 @@ function holdsText(el: Element) {
 // the viewport's px; 0, a line-height of 'normal': the glyphs' box then), not as its glyphs' box:
 // a font whose ascent and descent add up to more than the line-height (most do at 1.2) draws
 // within its lines all the same. Never shorter than the font's size (em, viewport px), though: a
-// line-height under 1 (8px lines of 32px text) does not hold its glyphs, which still show.
-function lines(rects: DOMRectList, line: number, em: number): Box | null {
+// line-height under 1 (8px lines of 32px text) does not hold its glyphs, which still show. Inside
+// a transformed element, the callers pass 0 (their box): their rects are drawn turned or scaled,
+// and a word turned on its side is as tall as it is long, not as its line. edge:
+// what an inline element that paints draws around its font's box, top and bottom (its padding and
+// its border, viewport px), which counts: its rects are that much taller than its font's box, and
+// only the font's room past the line is taken off (as much on each side: the line is centred on it).
+function lines(rects: DOMRectList, line: number, em: number, edge = 0): Box | null {
   let out: Box | null = null
   for (const r of rects) {
     if (!r.width && !r.height) continue
-    const half = (line ? Math.min(Math.max(line, em), r.height) : r.height) / 2
-    const mid = (r.top + r.bottom) / 2
-    out = union(out, { l: r.left, r: r.right, t: mid - half, b: mid + half })
+    const over = line ? Math.max(0, r.height - edge - Math.max(line, em)) / 2 : 0
+    out = union(out, { l: r.left, r: r.right, t: r.top + over, b: r.bottom - over })
   }
   return out
 }
+// whether an element is drawn transformed (a transform, a rotate, a scale or a translate other
+// than the identity: a translate: 0, which makes a Card the box a pinned Badge is placed against,
+// is none) or zoomed: what is in it is drawn at a scale or an angle other than the canvas's (k),
+// and its rects are not its lines times k. The canvas's own scale is the stage's, outside the
+// slide, and is k
+function transformed(cs: CSSStyleDeclaration) {
+  // a value's numbers: translate's lengths, rotate's axis and then its angle, scale's factors
+  const nums = (v: string) => v.trim().split(/\s+/).map(parseFloat)
+  return (cs.transform !== 'none' && !new DOMMatrixReadOnly(cs.transform).isIdentity)
+    || (cs.translate !== 'none' && nums(cs.translate).some((n) => n !== 0))
+    || (cs.rotate !== 'none' && nums(cs.rotate).at(-1) !== 0)
+    || (cs.scale !== 'none' && nums(cs.scale).some((n) => n !== 1))
+    || !['', '1', 'normal'].includes(cs.zoom)
+}
+// what an element draws around its content box top and bottom: its padding and its border, px
+const edge = (cs: CSSStyleDeclaration) =>
+  ['top', 'bottom'].reduce((sum, side) => sum + px(cs.getPropertyValue(`padding-${side}`)) + px(cs.getPropertyValue(`border-${side}-width`)), 0)
 
 // an element for a message: its tag and its first class of its own (div.cols-3), else the
 // engine's that names it (div.ar-card: a Card; span.ar-badge), never a step's state (ar-step-…)
@@ -128,16 +153,17 @@ interface Walk {
 }
 
 // The text sticking out of an element: its own text nodes, when its content is wider (or taller)
-// than its box, by their lines. Inline elements have none of their own (their box is their
-// text's: content() takes their lines).
-function text(el: Element, cs: CSSStyleDeclaration, k: number): Box | null {
+// than its box, by their lines (flat: nothing between it and its zone is transformed; else by
+// their box). Inline elements have none of their own (their box is their text's: content() takes
+// their lines).
+function text(el: Element, cs: CSSStyleDeclaration, k: number, flat: boolean): Box | null {
   if (cs.display === 'inline') return null
   const wide = el.scrollWidth > el.clientWidth + 1
   const tall = el.scrollHeight > el.clientHeight + 1
   if (!wide && !tall) return null
   let out: Box | null = null
   const range = document.createRange()
-  const line = px(cs.lineHeight) * k // 'normal': 0, the glyphs' box then
+  const line = flat ? px(cs.lineHeight) * k : 0 // 'normal': 0, the glyphs' box then
   for (const node of el.childNodes) {
     if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) continue
     range.selectNodeContents(node)
@@ -148,33 +174,33 @@ function text(el: Element, cs: CSSStyleDeclaration, k: number): Box | null {
 
 // What shows of what `el` holds, as one box (null: nothing): its children that paint and what is
 // in them, and its own text that sticks out. Along the way, its blocks (the zone's children) and
-// whatever clips are checked against their own content box.
-function content(el: Element, cs: CSSStyleDeclaration, w: Walk): Box | null {
-  let out = text(el, cs, w.k)
+// whatever clips are checked against their own content box. flat: neither el nor anything between
+// it and the zone is drawn transformed (transformed()), the zone included.
+function content(el: Element, cs: CSSStyleDeclaration, w: Walk, flat: boolean): Box | null {
+  let out = text(el, cs, w.k, flat)
   for (const child of el.children) {
     if (child.hasAttribute('hidden') || child.hasAttribute('data-ar-bleed')) continue
     const ccs = getComputedStyle(child)
     if (ccs.display === 'none' || ccs.position === 'absolute' || ccs.position === 'fixed') continue
     if (ccs.visibility === 'hidden' || ccs.visibility === 'collapse' || parseFloat(ccs.opacity) === 0) continue
     if (ccs.display === 'contents') {
-      out = union(out, content(child, ccs, w))
+      out = union(out, content(child, ccs, w, flat))
       continue
     }
     const opaque = child.matches(OPAQUE)
-    if (opaque || paints(child, ccs)) {
+    const painted = !opaque && paints(child, ccs)
+    if (!opaque && ccs.display === 'inline') {
+      // an inline element, its text and what it paints (a highlight's marker, a code's fill), by
+      // its lines: its box is its font's, taller than its lines in a font such as meridian's
+      // Source Sans 3, and a background fills that box, past the line above and below. Its own
+      // padding and border count (edge). Inside a transformed element, by its box (line 0)
+      if (painted || holdsText(child)) out = union(out, lines(child.getClientRects(), flat ? px(ccs.lineHeight) * w.k : 0, px(ccs.fontSize) * w.k, painted ? edge(ccs) * w.k : 0))
+    } else if (opaque || painted || holdsText(child)) {
       const r = child.getBoundingClientRect()
       if (r.width || r.height) out = union(out, fromRect(r))
-    } else if (holdsText(child)) {
-      // its text: an inline element's by its lines (its box is its glyphs', taller than its lines
-      // in a font such as meridian's Source Sans 3), another's by its box
-      if (ccs.display === 'inline') out = union(out, lines(child.getClientRects(), px(ccs.lineHeight) * w.k, px(ccs.fontSize) * w.k))
-      else {
-        const r = child.getBoundingClientRect()
-        if (r.width || r.height) out = union(out, fromRect(r))
-      }
     }
     if (opaque) continue
-    let inner = content(child, ccs, w)
+    let inner = content(child, ccs, w, flat && !transformed(ccs))
     if (!inner) continue
     const clipsX = ccs.overflowX !== 'visible'
     const clipsY = ccs.overflowY !== 'visible'
@@ -229,7 +255,7 @@ export function measureSlide(slide: HTMLElement, only?: 'body', tol = TOLERANCE)
     if (zcs.display === 'none' || zcs.visibility === 'hidden' || parseFloat(zcs.opacity) === 0) continue
     const name = zoneName(zone)
     const w: Walk = { k, zone, zoneName: name, found: [], tol }
-    const inner = content(zone, zcs, w)
+    const inner = content(zone, zcs, w, !transformed(zcs))
     if (!inner) continue
     // what shows past the zone's content box, and past the slide's padding, grown by as much as a
     // negative margin pulls the zone out

@@ -109,8 +109,8 @@ reflows, it letterboxes.
 
 **Steps**
 
-Reveal a slide one press at a time with `v-step`. The slide counts its own steps, and the URL
-says where you are.
+Reveal a slide one press at a time with `v-step`; a `Timeline` or a `Process` moves on one item
+per press (`advance`). The slide counts its own steps, and the URL says where you are.
 
 [Steps](docs/guide/steps.md)
 
@@ -121,14 +121,17 @@ says where you are.
 <td width="400"><img src="docs/assets/features/layouts.gif" alt="A cover, a split, a grid of cards, a picture beside the text and a section slide" width="380" /></td>
 <td width="340">
 
-**Layouts and composition**
+**Layouts and components**
 
-A cover, a split, a grid of features, a quote, a statement, text over a picture, a picture and
-its caption, a section: one prop each, plain HTML inside, no CSS; an agenda that follows the
-talk, one component. Inside a block, a few utility classes (columns, a row, a stack, cards and
-badges, sizes, the accent) read the theme's tokens. A layout of your own is one CSS file in `src/layouts`.
+A cover, a split, a grid of features, a picture beside the text, a section, the full canvas: one
+prop each, plain HTML inside, no CSS. What a slide shows comes as components: a `Card`, a `Badge`,
+a `Callout` (a note, a tip, a warning…), a `Table`, a key figure (`Stat`), a `Timeline`, a
+`Process`, options side by side (`Compare`), a `Quote`, a `Statement`, a captioned picture
+(`Caption`), an `Agenda` that follows the talk. Inside a block, a few utility classes (columns, a
+row, a stack, sizes, the accent) read the theme's tokens. A layout of your own is one CSS file in
+`src/layouts`.
 
-[Layouts](docs/guide/slides-and-layouts.md) · [Composition](docs/guide/composition.md)
+[Layouts](docs/guide/slides-and-layouts.md) · [Composition](docs/guide/composition.md) · [Components](docs/reference/components.md)
 
 </td>
 </tr>
@@ -163,8 +166,9 @@ and offline, in the theme's colours or the brand's own.
 
 **Pictures and backgrounds**
 
-Name a file of the images folder: a picture behind the slide, beside the text, or faded and
-blurred under it.
+Name a file of the images folder: a picture behind the slide, beside the text, or faded, blurred
+and tinted under it. A `Background` written in the `Deck` is that of every slide without one of
+its own.
 
 [Images](docs/guide/images-and-backgrounds.md)
 
@@ -177,7 +181,8 @@ blurred under it.
 
 **Themes are tokens**
 
-A theme is a handful of CSS variables. Press `t` and the same slides go to another venue.
+A theme is a handful of CSS variables: colours (a second accent for its sections among them),
+fonts, corners. Press `t` and the same slides go to another venue.
 
 [Themes](docs/guide/themes.md)
 
@@ -214,7 +219,8 @@ Keep every deck side by side, sharing components, code and pictures. Open the pr
 **Keyboard and touch**
 
 Arrows to move, taps and swipes on a phone. Type a slide number and `Enter` to go straight
-there, as in Keynote; or press `g` to search the slides by title and see where you are.
+there, as in Keynote; or press `g` to search the slides by title, listed by section, and see
+where you are.
 
 [Controls](docs/guide/presenting.md#controls)
 
@@ -227,8 +233,8 @@ there, as in Keynote; or press `g` to search the slides by title and see where y
 
 **PDF export**
 
-One command, one PDF: a page per step (or per slide), text kept as text. Every page is measured:
-a slide that does not fit is listed, with by how much.
+One command, one PDF: a page per step (or per slide), text kept as text, a bookmark per section.
+Every page is measured: a slide that does not fit is listed, with by how much.
 
 [Export](docs/guide/export.md)
 

@@ -1,6 +1,8 @@
 # Theme tokens
 
-Every token, with its default (the `base` theme). Themes set tokens only, over these
+Every token, with its default: the engine's, which the `base` theme wears but for four colours
+its page needs to read (`--ar-muted-color`, `--ar-success-color`, `--ar-warning-color`,
+`--ar-table-head-color`: [base](../guide/built-in-themes.md#base)). Themes set tokens only, over these
 defaults; the engine's CSS (each component's styles, and `styles/base.css`) reads them. A deck
 that lists no theme wears `meridian`, which sets its own colours, fonts, radius, table and code
 window over them ([Built-in themes](../guide/built-in-themes.md#meridian)). Sizes on the
@@ -47,7 +49,7 @@ What the engine works out from a token is a private copy of the same name, `--_a
 |---|---|---|
 | `--ar-bg-color` | `#f6f3ec` | slide background colour |
 | `--ar-fg-color` | `#1b2a3a` | text colour |
-| `--ar-muted-color` | `#64748b` (a standard slate grey) | secondary text (`.muted`, slide number, footer), and the neutral tone ([Palette](#palette)): one grey; the same on every slide: a `.muted` line straight on a `section` is its text colour at 85 % (the layout dims its own text; one in a card keeps this) |
+| `--ar-muted-color` | `#64748b` (a standard slate grey; `base`'s `#607086`) | secondary text (`.muted`, slide number, footer), and the neutral tone ([Palette](#palette)): one grey; the same on every slide: a `.muted` line straight on a `section` is its text colour at 85 % (the layout dims its own text; one in a card keeps this) |
 | `--ar-accent-color` | `#2a7de1` | `h2`, cover bar, section background (their layouts' defaults), progress, highlights |
 | `--ar-accent-foreground` | `#fff` | text on the accent: a section's text, a process's numbers, a `Compare`'s marker |
 | `--ar-accent-alt-color` | unset: the section's background with its lightness flipped, its hue kept (light on a dark section, dark on a light one), at 4.5:1 on it at least | the second accent: a section's accent ([The second accent](#the-second-accent)) |
@@ -80,8 +82,8 @@ sets the palette once; each component's own token still wins, for a tweak of one
 | `--ar-neutral-color` | `--ar-muted-color` | the neutral tone: a neutral badge, a `Stat`'s flat delta, a `note` Callout |
 | `--ar-accent-color` | `#2a7de1` | the accent tone ([Colours and type](#colours-and-type)) |
 | `--ar-info-color` | `#2563eb` (a blue) | something to know: an `info` badge, a `tip` Callout |
-| `--ar-success-color` | `#16a34a` (a green) | good news: a `success` badge, a Stat's good delta, a table's yes, a pro's check |
-| `--ar-warning-color` | `#d97706` (an amber) | a risk: a `warning` badge, a `warning` Callout, a table's partial |
+| `--ar-success-color` | `#16a34a` (a green; `base`'s `#038e3d`) | good news: a `success` badge, a Stat's good delta, a table's yes, a pro's check |
+| `--ar-warning-color` | `#d97706` (an amber; `base`'s `#bc6604`) | a risk: a `warning` badge, a `warning` Callout, a table's partial |
 | `--ar-danger-color` | `#dc2626` (a red) | bad news: a `danger` badge, a `caution` Callout, a Stat's bad delta, a table's no, a con's cross |
 | `--ar-important-color` | `#7c3aed` (a violet) | the one thing to remember: an `important` Callout, `.rule-important`, `.highlight-important` |
 | `--ar-<tone>-tint` | the tone at 12 % over transparent | its soft background: a soft badge's fill, a toned card's (`--ar-accent-tint` an accent one's) |
@@ -132,9 +134,18 @@ syntax, the default is the section's text colour, and the text on it its backgro
 sets only its accent (a light one, under white text) sets these two where such browsers matter.
 
 A token whose default is the accent follows the section's (a table's head, a highlight, a rule):
-its default is worked out where it is drawn. A theme that sets one to `var(--ar-accent-color)`
-fixes it, at its root, to the theme's accent, which a section's background may hide: leave it
-unset for the accent, or set a colour of its own.
+its default is worked out where it is drawn. A reference to another token is worked out where it
+is set, though: `var(--ar-accent-color)` or `var(--ar-fg-color)` set at a theme's root is its
+page's colour everywhere, on a section too, whose background may hide it (a section changes its
+text colour, not `--ar-fg-color`). That is right for a colour meant to stay the page's; one that
+should follow a nested context (a section, a tone) is not aliased at the root: leave it unset for
+the accent, set it to `currentColor` for the text colour where it is drawn (a section's on a
+section), or set it in that context, where it is then worked out: a colour of its own at the root
+and the default back on a section
+(`[data-theme="venue"] .layout-section { --ar-table-head-color: initial; }`), or a reference set
+on the section itself (`terminal`'s section text,
+`--ar-layout-section-fg-color: var(--ar-accent-color)` on `.layout-section`: its page's green, on
+purpose).
 
 ```css
 [data-theme="venue"] {
@@ -160,7 +171,7 @@ but for three: a kicker and a table's header are in the accent (`--ar-kicker-col
 | `--ar-label-color` | `--ar-muted-color` | its colour: a `CompareOption`'s `h4`'s (a kicker and a table's header are in the accent, a badge in its tone) |
 
 ```css
-[data-theme="venue"] { --ar-label-case: none; --ar-label-tracking: 0; --ar-label-color: var(--ar-fg-color); }
+[data-theme="venue"] { --ar-label-case: none; --ar-label-tracking: 0; --ar-label-color: currentColor; }
 ```
 
 ## Spacing and shape
@@ -171,8 +182,8 @@ but for three: a kicker and a table's header are in the accent (`--ar-kicker-col
 | `--ar-pad-x` | `140px` | slide padding, the safe margin: both sides (and the footer's sides) |
 | `--ar-radius` | `4px` | the theme's corner radius: the three steps below are made of it ([Corners](../guide/themes.md#corners)) |
 | `--ar-radius-sm` | half `--ar-radius` | the small step: the marker behind `.highlight` text |
-| `--ar-radius-md` | `--ar-radius` | the middle step: a `Callout` (`--ar-callout-radius`), `Img rounded`, the missing-picture box, `grid`'s cards |
-| `--ar-radius-lg` | twice `--ar-radius` | the large step: a card (`--ar-card-radius`; a `StatCard` too), a table (`--ar-table-radius`), `compare`'s panels (`look="panels"`), the code window (`--ar-code-radius`) |
+| `--ar-radius-md` | `--ar-radius` | the middle step: a `Callout` (`--ar-callout-radius`), `Img rounded`, the missing-picture box |
+| `--ar-radius-lg` | twice `--ar-radius` | the large step: a card (`--ar-card-radius`; a `StatCard` too), a table (`--ar-table-radius`), the code window (`--ar-code-radius`) |
 | `--ar-radius-pill` | `999px` | the step of what is always round, whatever its size: a badge (`--ar-badge-radius`), a badge's dot, a timeline's dots, a rule's ends, a Stat's delta, a `Compare`'s marker, the cover's `.bar` (terminal squares them: `0px`) |
 | `--ar-gap-sm` / `-md` / `-lg` | `24px` / `48px` / `80px` | `.gap-sm`, `.gap`, `.gap-lg`; `md` is the gap of `.cols`, `.rows`, `.stack` and `.row`; `lg` between `split`'s sides; `sm` between `grid`'s blocks and the footer's children |
 
@@ -249,11 +260,11 @@ it.
 | `--ar-table-pad-y` | `.5em` | a cell's padding at its top and bottom; set on the table or around it, its `em` are the table's text, the header's cells included (their smaller text keeps it); set on a row group, a row or a cell, it pads those cells, in their own `em` |
 | `--ar-table-pad-x` | `.8em` | and at its sides, read the same way |
 | `--ar-table-compact-pad-y` / `--ar-table-compact-pad-x` | `.22em` / `.6em` | a cell's padding in `table.compact` |
-| `--ar-table-stripe-tint` | the text colour at 5 % | the band of every other body row (`none`: no bands) |
+| `--ar-table-stripe-tint` | the page's text colour (`--ar-fg-color`) at 5 % | the band of every other body row (`none`: no bands) |
 | `--ar-table-border` | `none` | a line between body rows (a CSS `border`; none under the last, which the table's end or the `tfoot`'s rule closes), with the bands or instead of them |
 | `--ar-table-radius` | `--ar-radius-lg` | its corners; never more than a line of its text, and inside a surface that leaves less room in its corners, that |
 | `--ar-table-head-bg-color` | `transparent` | the header cells' background (the `th` of a `thead`) |
-| `--ar-table-head-color` | `--ar-accent-color` (on a section, its second one) | their text colour (`base`'s, `meridian`'s and `folio`'s their own: its grey, the text colour) |
+| `--ar-table-head-color` | `--ar-accent-color` (on a section, its second one) | their text colour (`base`'s its grey on its page, the default on a section; `meridian`'s and `folio`'s the text colour where they are drawn, `currentColor`, and `aurora`'s on a section) |
 | `--ar-table-head-size` | `--ar-label-size` (`.72em`) | their size, of the table's text |
 | `--ar-table-head-case` | `--ar-label-case` (`uppercase`) | their `text-transform`: `uppercase`, `none`, `capitalize` |
 | `--ar-table-head-tracking` | `--ar-label-tracking` (`.06em`) | their `letter-spacing` (a theme that drops the capitals sets it to `0`) |

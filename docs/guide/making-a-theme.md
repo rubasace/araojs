@@ -51,7 +51,7 @@ Or start from a built-in theme: copy its file into `src/themes/` under another n
   --ar-accent-color: #b4232f;
   --ar-accent-foreground: #ffffff;
   --ar-letterbox-color: #12161f;
-  --ar-title-color: var(--ar-fg-color);
+  --ar-title-color: currentColor;
 
   --ar-font-heading: "Manrope", system-ui, sans-serif;
   --ar-font-sans: "Source Sans 3", system-ui, sans-serif;
@@ -61,7 +61,7 @@ Or start from a built-in theme: copy its file into `src/themes/` under another n
   --ar-elevation: 0 1px 2px rgb(29 36 51 / .12), 0 18px 24px -18px rgb(29 36 51 / .45);
 
   --ar-table-head-bg-color: rgb(180 35 47 / .08);
-  --ar-table-head-color: var(--ar-fg-color);
+  --ar-table-head-color: currentColor;
 }
 ```
 
@@ -105,9 +105,9 @@ and `success`, a red one and `danger`). The accent stays the theme's own.
 **Labels.** A table's header, a `Compare`'s `h4`s, a kicker and a badge are labels: small and
 bold, the first three spaced out and in capitals. `--ar-label-size`, `--ar-label-case`,
 `--ar-label-tracking`, `--ar-label-weight` and `--ar-label-color` (the muted colour) set them all
-([Labels](../reference/theme-tokens.md#labels)), but a kicker's colour (the accent) and a
-badge's case and tracking (its words as written) and colour (its tone); each has its own
-tokens too.
+([Labels](../reference/theme-tokens.md#labels)), but a kicker's and a table header's colour
+(the accent) and a badge's case and tracking (its words as written) and colour (its tone); each
+has its own tokens too.
 
 **Fonts.** `--ar-font-heading` (headings, a kicker, a `Stat`'s figure, a `Callout`'s title),
 `--ar-font-sans` (the text, a badge), `--ar-font-mono` (code). A family that Google Fonts, Bunny
@@ -143,7 +143,7 @@ defaults are a light window: a dark theme sets the theme, the window's colours a
 the highlight follows the accent (`--ar-code-hl-color`, and `--ar-code-hl-tint` from it) unless the code
 theme's colours need another.
 
-**Tables.** `--ar-table-head-bg-color`, `--ar-table-head-color` (the accent by default, a section's second one there: set a colour, never `var(--ar-accent-color)`, which the theme's root would fix to its accent),
+**Tables.** `--ar-table-head-bg-color`, `--ar-table-head-color` (the accent by default, a section's second one there; the text colour where it is drawn, a section's there too: `currentColor`; not `var(--ar-accent-color)` or `var(--ar-fg-color)` at the theme's root, which is worked out there, to its page's colour, on a section too; a colour of its own is its page's: give a section the default back, `[data-theme="acme"] .layout-section { --ar-table-head-color: initial; }`, as `base` does),
 `--ar-table-stripe-tint` (the bands), `--ar-table-head-case` with `--ar-table-head-tracking` (a header
 without capitals: `none` and `0`; the label's by default), `--ar-table-border` (a line between
 rows); a highlighted row, cell or column takes `--ar-highlight-color` (the accent), at 13 %.
@@ -249,8 +249,8 @@ A theme does not set:
   ([Layout parameters](slides-and-layouts.md#layout-parameters),
   [Placing the content](slides-and-layouts.md#placing-the-content));
 - **which variant a component has**: a theme does not make cards outlined by default, badges
-  solid, or a process another shape; there is one look per component, and the classes a deck
-  writes (`.outlined`, `.solid`) are the deck's;
+  solid, or a process another shape; there is one look per component, and the props a deck
+  writes (`look="outlined"`, `look="solid"`) are the deck's;
 - **what tokens do not reach, past the same limit**: a theme's CSS may style a component's own
   parts where no token covers it (a `Stat`'s and a `Callout`'s parts are classes for that,
   `ar-stat-value`, `ar-callout-title`…), for its colour, type or depth only, never its size,

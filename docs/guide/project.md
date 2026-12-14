@@ -30,7 +30,7 @@ Paths like `src/decks` are the plugin's default folders; each one is an option o
 
 A component written for one talk goes in `src/decks/<talk>/`; one that several decks use goes in
 `src/slides/`. Neither is registered globally: the deck imports it
-(`import Card from '../slides/Card.vue'`).
+(`import SpeakerBio from '../slides/SpeakerBio.vue'`).
 
 ## Scripts
 
@@ -77,8 +77,9 @@ small in it, its title and its path.
 - The page has its own dark look, like the presenter view: its `--ar-selector-*` tokens
   ([Interface](../reference/theme-tokens.md#interface)), which a `:root` rule restyles (the page
   sits in no theme).
-- A deck that cannot be drawn (its code fails to load, or throws as it is drawn) shows "Sin
-  vista previa" in its card, with one console warning.
+- A deck that cannot be drawn (its code fails to load, or throws as it is drawn) shows "No
+  preview" in its card (in the [interface's language](presenting.md#interface-language)), with one
+  console warning.
 - Each card is a link that keeps the page's query, not its hash: on `/?presenter&theme=acme`
   they lead to `/<name>?presenter&theme=acme`.
 - A path that names no deck warns in the console and shows the list, with a notice.

@@ -32,7 +32,7 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
 
 - collects `console` warnings/errors and page errors: expect none. Two kinds:
   - Vue's own, `[Vue warn]: Invalid prop: …`, when a prop fails its type or validator
-    (`size="36"` without the colon, `fit="fill"`), and `Failed to resolve component` for a
+    (`Snippet(size="36")` without the colon, `fit="fill"`), and `Failed to resolve component` for a
     name that is no component of Arao's or the project's (a typo);
   - Arao's, prefixed `[arao]`: missing files or icons, values it cannot use (`duration`),
     `v-step` or `Notes` outside a slide, `Background` outside a deck, a `Background` tint value it
@@ -58,10 +58,12 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
   and the modifier warnings (`[arao] modifier: …`): a class that draws nothing where it is;
 - saves a screenshot of every step (`deck-check/s<slide>-<step>.png`): look at them.
 
-It exits 1 on any warning, error, quirks mode or content that does not fit, and when no slide
-renders at the URL (wrong URL or port, server not running): it then prints the console problems
-it collected. The layout and modifier warnings leave the exit code alone (`--strict-layout`
-makes them fail it): they are there to be read.
+It exits 2 on bad usage (an option it does not know, no URL). It exits 1 on any warning, error,
+quirks mode or content that does not fit; when no slide renders at the URL (wrong URL or port,
+server not running): it then prints the console problems it collected; when Chromium cannot
+start; when `--themes` names a theme the deck does not offer; and when a walk cannot run (`NOT
+CHECKED`: WebKit missing, with `--webkit`). The layout and modifier warnings leave the exit code
+alone (`--strict-layout` makes them fail it): they are there to be read.
 Without the script, do the same with Playwright by hand.
 
 ### Every theme, and WebKit

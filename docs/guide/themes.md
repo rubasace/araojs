@@ -7,11 +7,12 @@ dark, editorial, vivid, terminal, and the defaults as they are). Every deck can 
 (`arao({ builtinThemes })` turns them off, all or some), and `meridian` and `base` are always
 there. No built-in theme is named `default`.
 
-Every token the engine reads has a default ([Theme tokens](../reference/theme-tokens.md), declared in
-`styles/tokens.css`), and the defaults alone are the `base` theme: a warm light page, Gelasio (a
-web font with Georgia's metrics), a blue accent, a light code window, what every deck wore before
-`meridian`, when it was named `default` (list it, `Deck(:themes="['base']")`, to keep that
-look). Every theme, `meridian` included, declares only what it changes over the defaults.
+Every token the engine reads has a default ([Theme tokens](../reference/theme-tokens.md), most of
+them declared in `styles/tokens.css`), and the `base` theme is the defaults' look: a warm light
+page, Gelasio (a web font with Georgia's metrics), a blue accent, a light code window, with four
+colours of its own that its page needs to read ([base](built-in-themes.md#base); list it,
+`Deck(:themes="['base']")`, to wear it). Every theme, `meridian` included, declares only what it
+changes over the defaults.
 
 A project theme too: over the defaults, not over `meridian`. This one is the examples'
 (`docs/examples/themes/`; in a slides project, `src/themes/ocean.css`), with a deck that wears it:
@@ -44,7 +45,7 @@ Deck(:themes="['ocean', 'sage', 'midnight', 'base']")
     span ACME · DevConf 2026
     span {{ number }} / {{ total }}
 
-  Slide(layout="grid" align="top-start" layout-align="start" layout-text-size="1em")
+  Slide(layout="grid" layout-align="start" layout-text-size="1em")
     h2 Same slides, another venue
     div
       h3 #[Icon.accent(name="lucide:palette")] Colours
@@ -228,10 +229,10 @@ checked: [Making a theme](making-a-theme.md).
 
 A theme sets one radius, `--ar-radius`, and every rounded thing Arao draws reads a step made of
 it: `--ar-radius-sm`, half of it (the `.highlight` marker); `--ar-radius-md`, itself (a
-`Callout`, `Img rounded`, grid's cards); `--ar-radius-lg`, twice it (a card, a `StatCard`, a table, compare's panels, the code window); and `--ar-radius-pill`,
-round whatever the size (a badge, a badge's dot, a timeline's dots, a rule's ends, a Stat's delta, compare's marker, the cover's `.bar`). What is rounded inside a card (a
+`Callout`, `Img rounded`, the box of a missing picture); `--ar-radius-lg`, twice it (a card, a `StatCard`, a table, the code window); and `--ar-radius-pill`,
+round whatever the size (a badge, a badge's dot, a timeline's dots, a rule's ends, a Stat's delta, a `Compare`'s marker, the cover's `.bar`). What is rounded inside a card (a
 table, another card, a `StatCard`, a `Callout`) takes the corners left inside it, the card's less its padding, so that the
-two run alike; inside a `Callout` or a compare panel, the same. So `--ar-radius: 12px` makes the whole deck rounder or sharper at once. Set a
+two run alike; inside a `Callout`, the same. So `--ar-radius: 12px` makes the whole deck rounder or sharper at once. Set a
 step only where the theme's look sets one thing apart:
 
 ```css
@@ -265,8 +266,8 @@ the build (`assets/_fonts`) and adds the `@font-face` rules, plus fallbacks with
 so the text does not jump when the font arrives. The dev server serves the same files, and the PDF
 export waits for them. This is [fontless](https://github.com/unjs/fontaine/tree/main/packages/fontless), the engine of Nuxt Fonts.
 
-It is on by default: a theme that already names a web font (Inter, Roboto…) now gets it, where
-before the text fell back to a font of the machine.
+It is on by default: a theme that names a web font (Inter, Roboto…) gets it, rather than a font
+of the machine.
 
 What it fetches: weights 400, 600 and 700, each upright and italic, in every subset the provider
 splits the font into (the browser downloads only the subsets a page uses). With a variable font,

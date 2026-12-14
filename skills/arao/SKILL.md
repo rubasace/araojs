@@ -87,7 +87,8 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
   layouts` prints the layouts, then every class, each described. One class it does not print,
   being `Agenda`'s: `ol.agenda`, a hand-written agenda in `Agenda`'s big numbered rows, with
   no state.
-- Global in templates: `Deck Slide Background Img Icon Snippet Notes Agenda Card Badge Table Stat StatCard Callout`, `v-step`,
+- Global in templates: `Deck Slide Background Img Icon Snippet Notes Agenda Card Badge Table Stat StatCard Callout
+  Process ProcessStep Timeline TimelineItem Compare CompareOption Quote Statement Caption`, `v-step`,
   `v-step-from`. Addons (`ProgressBar`, `SlideNumber`) and composables (`useDeck`, `useSlide`)
   are imported from `'araojs'` in `<script setup>`.
 
@@ -208,7 +209,7 @@ Do:
   case-sensitive).
 - Use `Icon` for icons and logos, by name: `lucide:…` for UI icons, `simple-icons:…` for
   technology logos. Colour it like text. Logos name the technology; they are not decoration.
-- Write sizes, if any, in canvas px (`gap="96px"` on `split`, `Icon(size="64")`, `width: 320px`).
+- Write sizes, if any, in canvas px (`layout-gap="96px"` on `split`, `Icon(size="64")`, `width: 320px`).
 - Put speaker notes in one `Notes` inside the slide. `v-step` works inside `Notes`: a note with
   `v-step="2"` shows from step 2, following the slide's steps (it adds no steps of its own).
 - Put components only one talk uses under `src/decks/<talk>/`, shared ones under `src/slides/`;
@@ -256,8 +257,9 @@ where no token reaches, never a size or a place): another look is a theme
 | where the talk is, above the title | `p.kicker Part 2` right before the `h2` |
 
 - `Card`s, `StatCard`s, `Callout`s and tables are surfaces, raised (a shadow) by default (a table
-  inside another surface lies flat); another block only with `.elevated` (a shadow, nothing
-  else). `style="--ar-elevation: none"` on a block around them, or on one of them, lays them flat.
+  inside another surface lies flat); another block only with `.elevated` (a shadow, no margin across
+  and none against its container's edge, so a `figure` or a list lines up with a card beside it
+  in columns, and two stacked keep the space between them; nothing else). `style="--ar-elevation: none"` on a block around them, or on one of them, lays them flat.
   A rule (`.rule`, `.rule-start`, `.rule-top`…) is drawn on a surface only.
 - Badge (soft, neutral by default) labels a thing; kicker labels the slide. A `Stat` never draws
   a box (`StatCard` does); its delta is a `Badge` under the label: write its sign; it takes no rule
@@ -271,9 +273,10 @@ where no token reaches, never a size or a place): another look is a theme
 ## Gotchas that bite most
 
 - **A plain attribute is a string; a `:`-bound one is JavaScript.** Numbers, booleans, arrays and
-  objects need the colon: `:size="36"`, `:line-numbers="false"`, `:themes="['base']"`,
+  objects need the colon: `Snippet(:size="36")`, `:line-numbers="false"`, `:themes="['base']"`,
   `:highlights='{ "2-3": 2 }'` (JSON in single quotes). Text props stay plain:
-  `columns="2fr 1fr"`, `opacity="0.25"`, `file="App.java"`, `Icon(size="64")`.
+  `layout-columns="2fr 1fr"`, `opacity="0.25"`, `file="App.java"`, `Icon(size="64")` (an `Icon`'s
+  `size` takes text too).
 - **Slides start at the top.** The body sits right under the title, never centred unless asked
   (`Slide(align="center")`). A short slide that looks empty: centre it, or give it more to say.
 - **`Img` has no size of its own**: it fills the box its container gives it. Fixed size: a class

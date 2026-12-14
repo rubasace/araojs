@@ -22,7 +22,7 @@
   --ar-radius: 0px;                  /* square corners: every step made of it is 0 too */
   --ar-radius-pill: 0px;             /* and what is round elsewhere (a badge, a badge's dot, a
                                         timeline's dots, a rule's ends, a Stat's delta,
-                                        compare's marker) square, as everything else on the
+                                        a Compare's marker) square, as everything else on the
                                         screen */
   --ar-list-gap: .3em;
 

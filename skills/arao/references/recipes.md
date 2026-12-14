@@ -327,8 +327,10 @@ Slide
   //- with four, the line under it is step 5
   .stack
     Process(advance)
-      ProcessStep(v-for="s in steps" :key="s.name" :title="s.name")
-        p {{ s.what }}
+      ProcessStep(title="Discover") Who needs it
+      ProcessStep(title="Define") One problem worth solving
+      ProcessStep(title="Build") The smallest fix
+      ProcessStep(title="Measure") Then decide
     p.muted(v-step="5") Then again, with what we measured
 ```
 `current` is a number or `false` (none current, what shows done); `state="done"` on one item wins.
@@ -432,7 +434,26 @@ Slide(fit)
 Slide(scale="80")
   h2 Every region, every quarter
   table
-    …
+    thead
+      tr
+        th Region
+        th Q1
+        th Q2
+        th Q3
+        th Q4
+    tbody
+      tr
+        th EMEA
+        td 4.1
+        td 4.4
+        td 4.9
+        td 5.3
+      tr
+        th Americas
+        td 5.2
+        td 5.6
+        td 6.0
+        td 7.2
 
 //- a fixed step down on one block: .scale-90, .scale-80, .scale-70
 Slide(layout="split")
@@ -443,6 +464,8 @@ Slide(layout="split")
   div
     p …
 ```
+with `const shipped = ['Single sign-on', 'Audit log', 'Role-based access', 'Usage-based billing', 'A public API', 'Webhooks', 'Data export', 'Two more regions', 'Dark mode', 'A status page', 'SAML', 'An uptime SLA']`
+in `<script setup>`.
 Cut first (fewer blocks, two slides); `fit`, `scale` and the scale classes size what is in em
 (most text) and what the theme or the layout sizes, a layout's parameters given in px too
 (`layout-icon-size="140px"`, `layout-gap`); not a size written in px by hand (a width in a
@@ -554,7 +577,7 @@ Slide
 
 Slide(align="center")
   h2 One idea
-  p.lead Centred both ways under the title, no CSS.
+  p Centred both ways under the title, no CSS.
 
 Slide(align="bottom-start")
   h2 Last words
@@ -614,6 +637,15 @@ Slide
       tr
         th Total
         td(v-for="(t, i) in totals" :key="i") {{ t }}
+```
+with, in `<script setup>`:
+```js
+const rows = [
+  { region: 'EMEA', quarters: ['4.1', '4.4', '4.9', '5.3'] },
+  { region: 'Americas', quarters: ['5.2', '5.6', '6.0', '7.2'] },
+  { region: 'APAC', quarters: ['2.0', '2.3', '2.7', '3.1'] },
+]
+const totals = ['11.3', '12.3', '13.6', '15.6']
 ```
 A feature matrix: `td.yes`, `td.no`, `td.partial` draw a check, a cross, a half circle in the
 theme's colours, before the cell's words. The mark is a picture: write the words (`td.yes Yes`),

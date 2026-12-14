@@ -12,9 +12,10 @@
 ## Props and attributes
 
 - **A plain attribute is a string; a `:`-bound one is JavaScript.** Numbers, booleans, arrays
-  and objects need the colon: `:size="36"`, `:line-numbers="false"`, `:themes="['base']"`,
-  `:highlights='{ "2-3": 2 }'` (JSON in single quotes). Without it, `size="36"` is the string
-  `"36"` and `line-numbers="false"` the string `"false"`: Vue warns and the line numbers stay.
+  and objects need the colon: `Snippet(:size="36")`, `:line-numbers="false"`, `:themes="['base']"`,
+  `:highlights='{ "2-3": 2 }'` (JSON in single quotes). Without it, `Snippet(size="36")` is the
+  string `"36"` and `line-numbers="false"` the string `"false"`: Vue warns and the line numbers
+  stay (an `Icon`'s `size` takes text, so `Icon(size="64")` is fine).
 - Props that take text, or a number written as text, are plain: `layout-columns="2fr 1fr"`,
   `file="App.java"`, `Background(opacity="0.25")`, `Icon(size="64")`, `Slide(scale="80")`.
 - A boolean prop is its name alone to say yes, bound to say no: `Slide(fit)`, `Slide(footer)`,
@@ -122,12 +123,12 @@
 
 | Message | Cause | Fix |
 |---|---|---|
-| `[Vue warn]: Invalid prop: type check failed …` | a number/boolean/array written without `:` (a word in `Slide`'s `footer`, a boolean) | `:size="36"`, `:line-numbers="false"`, `Slide(footer)` / `Slide(:footer="false")` |
+| `[Vue warn]: Invalid prop: type check failed …` | a number/boolean/array written without `:` (a word in `Slide`'s `footer`, a boolean) | `Snippet(:size="36")`, `:line-numbers="false"`, `Slide(footer)` / `Slide(:footer="false")` |
 | `[Vue warn]: Invalid prop: custom validator check failed …` | a value the prop doesn't take (`fit="fill"`) | see the prop in `docs/reference/components.md` |
 | `[Vue warn]: Failed to resolve component: …` | a name that is no component of Arao's or the project's (a typo, a case: `card` for `Card`) | the components: `docs/reference/components.md`; columns are a layout (`split`, `grid`) or a utility class (`.cols`, `.stack`) |
 | `[arao] … not found` (image, snippet) | wrong file name or folder, or case | names are relative to `src/images/` / `src/snippets/`, case-sensitive |
 | `[arao]` icon warning, dashed box | icon name not written out, or set not installed | write the full name in the source; install `@iconify-json/<prefix>` |
-| `[arao] v-step outside a Slide` / `Notes outside a Slide` | directive or notes outside any `Slide` | move it inside the slide |
+| `[arao] v-step used outside a <Slide>` / `[arao] Notes used outside a <Slide>: they show nowhere` | directive or notes outside any `Slide` | move it inside the slide |
 | `[arao] Agenda lists the deck's section slides, Slide(kind="section"), and the deck has none: it is empty` | no slide has `kind="section"` (a `layout="section"` alone is only a look) | `Slide(kind="section")` on each slide that starts a section |
 | `[arao] Agenda's current="…" names no section …` | `current` is no section's place (1 to their count) nor any section's title | a place in range, or the title as the jump menu (`g`) shows it |
 | `[arao] Stat "…": its delta "…" has no sign, and its trend is up …` (or `… says up and its trend down …`, `… says up and its trend flat …`) | `trend` given, and the delta does not say the same: its mark alone (decorative, no text) would show it, or contradict it | write the sign in `delta` (`+12 pts`, `−3`; none, or `±`, for `flat`), or drop `trend` (the sign is the trend) |
@@ -135,6 +136,7 @@
 | `[arao] Stat "…": .elevated on a Stat raises nothing …` | a box asked of a Stat, which draws none | `StatCard(…)` (a card with the Stat in it, raised as every card), or a `Card` around the Stat |
 | `[arao] Card tone="…" is none of …` (or `look="…"`; `Badge tone="…"`, `look="…"`, `pin="…"`) | a value the prop does not take | `tone`: `neutral`, `accent`, `info`, `success`, `warning`, `danger`; a card's `look`: `soft`, `outlined`; a badge's: `soft`, `solid`, `outlined`; `pin`: alone, or `top-start`, `top`, `top-end`, `bottom-start`, `bottom`, `bottom-end` |
 | `[arao] Callout type="…" is none of note, tip, important, warning, caution` | a type the component does not know (`info`, a tone's name: `danger`): it draws a note | `note`, `tip`, `important`, `warning` or `caution` |
+| `[arao] Callout tone="…" is none of neutral, accent, info, success, warning, danger, important` | a tone the component does not know (`red`, a type's name: `caution`): it is drawn in its type's colour | `neutral`, `accent`, `info`, `success`, `warning`, `danger` or `important`; a colour of the deck's own is a class setting `--ar-callout-color` |
 | `[arao] layout: …` | it fits, but wraps or misaligns: a title on 3+ lines, an element marked `data-ar-nowrap` on more lines, a line that fits by a few px (fragile), cards side by side that do not line up | fix the slide, or mark what is meant `data-ar-wrap-ok`: [verify.md](verify.md#layout-warnings) |
 | `[arao] modifier: …` | a modifier's class where it draws nothing: a rule on what is no surface (`Stat.rule-top`, a plain `div.rule`, a `Snippet`, a `CompareOption`), a tone class with no rule or highlight (`Card.rule-info` alone) | what the finding says: the rule on the surface around it, the tone with its modifier, or drop it: [verify.md](verify.md#layout-warnings) |
 | `[arao] Deck themes: no theme …` | theme name no source gives | fix the name or add its source |
