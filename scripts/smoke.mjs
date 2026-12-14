@@ -157,7 +157,10 @@
 //      cell, a kicker and pinned on a Card, their words in their middle: in
 //      short letters (their ink the x-height) on their x-height, in capitals (typed so, by .upper,
 //      by --ar-badge-case) on their capitals' height, and with a capital or tall letters over
-//      short ones (BADGE_RISEN: Beta, New, neutral, Hold) on the height their ink rises to, each
+//      short ones (BADGE_RISEN: Beta, New, neutral, Hold) on the height their ink rises to (and
+//      BADGE_RISEN_MORE: a descender, Shipped, hanging below, the gap under it measured from its
+//      baseline; an accented capital, Éxito; a Badge its slide's step 2 shows, measured at that
+//      step), each
 //      Badge saying whether it is in capitals (data-ar-case: "upper" in capitals, "lower" not) and
 //      its line trimmed to the capitals' height in capitals, the short letters' not: the gap
 //      from the top edge to the top of their ink and the one from their baseline to the bottom edge
@@ -579,6 +582,11 @@ const BADGE_WORDS = [['ex', ['success', 'neuva', 'renew', 'access']], ['cap', ['
 // capital in most fonts) over short ones, no descender (their ink's bottom the baseline): centred
 // on the height their ink rises to, its capitals' or its tall letters', not on the x-height
 const BADGE_RISEN = ['Beta', 'New', 'neutral', 'Hold']
+// … and on the same slide, in a line: a descender (Shipped: the gap below measured under its
+// baseline, not under its ink, its descender hanging into the padding), an accented capital
+// (Éxito: its accent the top of its ink), and in a line its step 2 shows (collapsed, display:
+// none, when its slide is entered), Beta: measured shown, at that step
+const BADGE_RISEN_MORE = ['Shipped', 'Éxito', 'Beta']
 // one height for every Badge, in short letters or in capitals (4j): their heights in each look and
 // place, and in a row of both their top and bottom edges, within this, in px
 const BADGE_HEIGHTS = 0.5
@@ -778,11 +786,13 @@ const Probe = defineComponent({ setup() {
 // Badge: in a heading the line pushes down (data-smoke-holds: it lands at once, it does not
 // glide), in a sticky one, on the bottom edge of a Card it grows, on the top edge of one; in
 // each, a line after it that glides (data-smoke-witness); its tenth, BADGE_RISEN
-// (data-smoke-band: rise), as its sixth, words with a capital or tall letters over short ones
+// (data-smoke-band: rise), as its sixth, words with a capital or tall letters over short ones,
+// and BADGE_RISEN_MORE: a line of a descender (data-smoke-baseline) and an accented capital, and
+// a line its step 2 shows
 // a slide of BADGE_WORDS or BADGE_RISEN (4j): a Badge in each look in a heading, a table's cell, a
 // kicker and pinned on a Card, each in a box marked data-smoke-centred; in short letters, two
 // Badges whose words change (data-smoke-word); in capitals, .upper on the second word, and a line
-// whose Badges are in capitals by --ar-badge-case
+// whose Badges are in capitals by --ar-badge-case; with a capital or tall letters, BADGE_RISEN_MORE
 const centred = (band, words) => {
   const upper = (i) => (band === 'cap' && i === 1 ? '.upper' : '')
   return `  Slide(data-smoke-band="${band}")
@@ -801,7 +811,13 @@ ${BADGE_LOOKS.map((look, i) => `      Card
       | &nbsp;
       Badge neuva` : band === 'cap' ? `
     p(data-smoke-centred="a line in capitals by --ar-badge-case" style="--ar-badge-case: uppercase")
-${BADGE_LOOKS.map((look, i) => `      Badge(tone="danger"${look}) ${words[i].toLowerCase()}`).join('\n      | &nbsp;\n')}` : ''}`
+${BADGE_LOOKS.map((look, i) => `      Badge(tone="danger"${look}) ${words[i].toLowerCase()}`).join('\n      | &nbsp;\n')}` : `
+    p(data-smoke-centred="a line")
+      Badge(tone="neutral" data-smoke-baseline) ${BADGE_RISEN_MORE[0]}
+      | &nbsp;
+      Badge(tone="danger" look="solid") ${BADGE_RISEN_MORE[1]}
+    p(data-smoke-centred="a line its step 2 shows" v-step.collapse="2")
+      Badge(tone="info" look="outlined") ${BADGE_RISEN_MORE[2]}`}`
 }
 const STAT_ICON = `url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 10 10%22%3E%3Crect width=%2210%22 height=%2210%22/%3E%3C/svg%3E')`
 const STANDARD_STYLE = Object.entries(STANDARD_FILLS).map(([t, c]) => `--ar-${t}-color: ${c}`).join('; ')
@@ -3021,6 +3037,13 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         const CENTRED_ON = { ex: 'its short letters', cap: 'its capitals', rise: 'its capitals and tall letters' }
         for (const [n, band] of [[6, 'ex'], [7, 'cap'], [10, 'rise']]) {
           if (!(await open(theme, n))) continue
+          if (band === 'rise') {
+            // the line its step 2 shows (collapsed when the slide is entered): shown, then measured
+            await page.keyboard.press('ArrowRight')
+            await pause(1300)
+            const hash = await page.evaluate(() => location.hash)
+            if (!hash.startsWith(`#/${n}/2`)) { complaints.push(`${theme}: ArrowRight on slide ${n} went to ${hash}, not #/${n}/2: its badges not measured`); continue }
+          }
           await page.addStyleTag({ content: '[data-smoke-flat]::before, [data-smoke-flat]::after { visibility: hidden !important }' })
           const marked = await page.evaluate((visible) => {
             const slide = new Function(`return (${visible})()`)()
@@ -3033,7 +3056,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
               box: e.getBoundingClientRect().height,
             }))
           }, visible.toString())
-          const want = band === 'cap' ? 20 : 16
+          const want = band === 'cap' ? 20 : band === 'rise' ? 16 + BADGE_RISEN_MORE.length : 16
           if (marked.length !== want) complaints.push(`${theme}: ${marked.length} badges to measure on slide ${n}, not ${want}`)
           for (const m of marked) {
             if (m.badge && m.said !== (band === 'cap' ? 'upper' : 'lower')) complaints.push(`${theme}: the ${m.name} says data-ar-case="${m.said}", not "${band === 'cap' ? 'upper' : 'lower'}"`)
@@ -3121,7 +3144,17 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
                 let first = -1, last = -1
                 for (let y = Math.ceil(top + border) + 1; y < Math.floor(bottom - border) - 1; y++) if (inked(y) > 0.05) { if (first < 0) first = y; last = y }
                 if (first < 0) return null
-                return { over: (first + 1 - inked(first) - top) / dpr, under: (bottom - (last + inked(last))) / dpr, height: (bottom - top) / dpr }
+                // a descender's (data-smoke-baseline): the gap under its baseline, where an empty
+                // inline-block put at its end sits, not under its ink
+                let base = last + inked(last)
+                if (e.hasAttribute('data-smoke-baseline')) {
+                  const probe = document.createElement('span')
+                  probe.style.cssText = 'display: inline-block; width: 0; height: 0'
+                  e.append(probe)
+                  base = probe.getBoundingClientRect().bottom * dpr - oy
+                  probe.remove()
+                }
+                return { over: (first + 1 - inked(first) - top) / dpr, under: (bottom - base) / dpr, height: (bottom - top) / dpr }
               })
             }, [visible.toString(), drawn, flat])
             got.forEach((g, i) => at[i]?.push(g))
@@ -3409,7 +3442,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     } finally {
       await page.context().close()
     }
-    console.log(`  ${mode} badges: ${complaints.length ? 'problems below' : `words in the middle, each look in a heading, a table's cell, a kicker and pinned on a Card: ${measured.ex} of short letters on their x-height (within ${BADGE_CENTRING.ex}px: at most ${worstGap.ex.toFixed(1)}px apart on average, ${worstShifted.ex.toFixed(1)}px at one position), ${measured.cap} in capitals on their capitals' height (within ${BADGE_CENTRING.cap}px: ${worstGap.cap.toFixed(1)}px, ${worstShifted.cap.toFixed(1)}px), typed so, by .upper and by --ar-badge-case, ${measured.rise} with a capital or tall letters on the height their ink rises to (within ${BADGE_CENTRING.rise}px: ${worstGap.rise.toFixed(1)}px, ${worstShifted.rise.toFixed(1)}px); one height in all three (${heightsCompared} pairs, within ${BADGE_HEIGHTS}px: at most ${worstHeight.toFixed(2)}px apart), and ${rowsMeasured} rows of both on one line (${worstRow.toFixed(2)}px at most); a Badge's case read again when its words change, and when --ar-badge-case around it does (none, then uppercase; with no transition on it, on entering its slide again: in ${casedAround} themes), its own --ar-badge-case: none winning over a line in capitals; solid ones' words at 4.5:1 at least on their fill (lowest ${worstContrast.toFixed(2)}:1) in every tone, the accent's too, on a slide and on a section, in the theme's colours and the standard ones, and without relative colour syntax the theme's background (the accent's: its --ar-accent-foreground), in the theme's colours at ${fallbackContrast.slide.toFixed(2)}:1 at least on a slide, ${fallbackContrast.section.toFixed(2)}:1 on a section (not checked against 4.5:1); ${pinsPlaced} pins on their surface's edge, at its badge size, through a ruled table's rows, a pro, a Timeline's item and a Process's step, and ${pinsGliding} at every frame while a collapse step glides, forward and back (in a heading that holds it, a sticky one too, which lands at once and does not glide; on a growing Card's bottom edge; on a Card's top edge: ${glideFrames} frames of the step gliding); a Stat's trend mark its token's (set, ${Math.round(marksApart * 100)} % of its pixels apart from the default at least), in ${themes.join(', ')}`}`)
+    console.log(`  ${mode} badges: ${complaints.length ? 'problems below' : `words in the middle, each look in a heading, a table's cell, a kicker and pinned on a Card: ${measured.ex} of short letters on their x-height (within ${BADGE_CENTRING.ex}px: at most ${worstGap.ex.toFixed(1)}px apart on average, ${worstShifted.ex.toFixed(1)}px at one position), ${measured.cap} in capitals on their capitals' height (within ${BADGE_CENTRING.cap}px: ${worstGap.cap.toFixed(1)}px, ${worstShifted.cap.toFixed(1)}px), typed so, by .upper and by --ar-badge-case, ${measured.rise} with a capital or tall letters on the height their ink rises to (a descender hanging below, an accented capital, one a step shows; within ${BADGE_CENTRING.rise}px: ${worstGap.rise.toFixed(1)}px, ${worstShifted.rise.toFixed(1)}px); one height in all three (${heightsCompared} pairs, within ${BADGE_HEIGHTS}px: at most ${worstHeight.toFixed(2)}px apart), and ${rowsMeasured} rows of both on one line (${worstRow.toFixed(2)}px at most); a Badge's case read again when its words change, and when --ar-badge-case around it does (none, then uppercase; with no transition on it, on entering its slide again: in ${casedAround} themes), its own --ar-badge-case: none winning over a line in capitals; solid ones' words at 4.5:1 at least on their fill (lowest ${worstContrast.toFixed(2)}:1) in every tone, the accent's too, on a slide and on a section, in the theme's colours and the standard ones, and without relative colour syntax the theme's background (the accent's: its --ar-accent-foreground), in the theme's colours at ${fallbackContrast.slide.toFixed(2)}:1 at least on a slide, ${fallbackContrast.section.toFixed(2)}:1 on a section (not checked against 4.5:1); ${pinsPlaced} pins on their surface's edge, at its badge size, through a ruled table's rows, a pro, a Timeline's item and a Process's step, and ${pinsGliding} at every frame while a collapse step glides, forward and back (in a heading that holds it, a sticky one too, which lands at once and does not glide; on a growing Card's bottom edge; on a Card's top edge: ${glideFrames} frames of the step gliding); a Stat's trend mark its token's (set, ${Math.round(marksApart * 100)} % of its pixels apart from the default at least), in ${themes.join(', ')}`}`)
     for (const c of complaints) fail(`${mode} badges: ${c}`)
   }
 
