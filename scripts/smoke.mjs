@@ -120,7 +120,11 @@
 //      .8 of the slide's text, Slide(scale="120")'s 1.2; so do, on Slide(fit), an Agenda of ten
 //      sections and a grid whose pictures are given 300px (layout-icon-size), neither of which
 //      fits without the prop, and fit shrinks what is not in em too: the Agenda's rows and the
-//      pictures are --_ar-fit of their size
+//      pictures are --_ar-fit of their size; a span.highlight on the body's first line, its
+//      marker painted over its font's box (taller than its line: past the body's top, by more
+//      than 2px on lines of 1), says no overflow; and blocks .elevated beside a Card (a figure,
+//      a list, a p) have no margin: their boxes the Card's top to bottom, as wide as it, the
+//      list's indent for its markers the browser's (40px)
 //   4g. an Agenda and a muted line on a section slide, under both servers, on the sixth deck, in
 //      every built-in theme: done, current and upcoming, each item's text and number (in the
 //      section's text colour by the tokens the deck sets on it: a section recolours no component),
@@ -560,8 +564,11 @@ const STANDARD_FILLS = { info: '#2563eb', success: '#16a34a', warning: '#d97706'
 // (fitted), a Slide(scale="80") and a Slide(scale="120"), a Slide(fit) holding an Agenda of its
 // ten sections (DENSE_SECTIONS, each kind="section": its rows are sized from the title's tokens,
 // not from the body's text) and a Slide(fit) of grid whose pictures are given a size in px
-// (layout-icon-size, DENSE_ICON): neither fits whole, and fit shrinks them too. No theme listed:
-// it is checked in every built-in one (4f)
+// (layout-icon-size, DENSE_ICON): neither fits whole, and fit shrinks them too; a span.highlight
+// on the body's first line, on the text's lines and on lines of 1 (its marker painted over its
+// font's box, taller than its line, so past the body's top: not overflow); a figure .elevated
+// beside a Card, and a list and a p .elevated beside one (no margin: they line up). No theme
+// listed: it is checked in every built-in one (4f)
 const DENSE_BLOCKS = [
   ['lucide:file-code', 'One Vue file', 'Slides as components'], ['lucide:monitor', 'Any screen', 'One canvas, scaled'],
   ['lucide:printer', 'And a PDF', 'Every step a page'], ['lucide:palette', 'Themes', 'Tokens, not CSS'],
@@ -573,7 +580,8 @@ const DENSE_BLOCKS = [
 ]
 const DENSE_SLIDES = {
   grids: ['11 blocks', '12 blocks', '13 blocks'], fit: 'Fitted to the slide', scaled: 'A step down', enlarged: 'A step up',
-  agenda: 'The whole talk', icons: 'Pictures given a size',
+  agenda: 'The whole talk', icons: 'Pictures given a size', marked: 'A word marked', tight: 'Marked on lines of 1',
+  raised: 'Raised beside a card', blocks: 'Lists and lines raised',
 }
 const DENSE_SECTIONS = ['Why we started', 'The first prototype', 'What broke', 'Rewriting the core', 'Themes as tokens',
   'Layouts in CSS', 'Measuring overflow', 'Exporting to PDF', 'What users asked for', 'What comes next']
@@ -605,6 +613,28 @@ Deck
       Icon(:name="b[0]")
       h3 {{ b[1] }}
       p {{ b[2] }}
+  Slide
+    h2 ${DENSE_SLIDES.marked}
+    p Ship #[span.highlight on Fridays], with one command.
+  Slide
+    h2 ${DENSE_SLIDES.tight}
+    p(style="line-height: 1") Ship #[span.highlight on Fridays], with one command.
+  Slide
+    h2 ${DENSE_SLIDES.raised}
+    .cols-2
+      Card
+        h3 Raised
+      figure.elevated
+        Img(file="shapes.svg")
+  Slide
+    h2 ${DENSE_SLIDES.blocks}
+    .cols-3
+      Card
+        h3 Raised
+      ul.elevated
+        li One
+        li Two
+      p.elevated A line raised
   Slide(v-for="t in sections" :key="t" kind="section")
     h1 {{ t }}
 </template>
@@ -3308,9 +3338,16 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
   // them shrunk by the same factor: the Agenda's rows (sized from the title's tokens) and the
   // pictures (given in px) are --_ar-fit of their whole size. Fitted, a grid's text goes as far
   // as fit lets it, the safe area grown by the body's negative margin (core/overflow.ts): that
-  // one is measured against it
+  // one is measured against it. A word marked on the body's first line: its marker is painted
+  // over its font's box, taller than its line, and so past the body's top (on lines of 1, by more
+  // than the engine's 2px of rounding in every theme: else the slide tests nothing), and no
+  // overflow is said (in dev; the export says none either, 10). Blocks .elevated beside a Card
+  // (a figure, a list, a p): no margin, their box the Card's from top to bottom and as wide (the
+  // columns are equal), a list's indent for its markers the browser's, 40px, kept; and the
+  // layout lint, which says when boxes in a row do not line up, says nothing (in dev)
   async function fits(base, mode, themes) {
     const complaints = []
+    let reach = Infinity // the least a marker on lines of 1 reaches past the body's top, px
     for (const theme of themes) {
       const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
       page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`${theme}: console ${m.type()}: ${m.text()}`))
@@ -3320,7 +3357,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
         const titles = await page.evaluate(() => [...document.querySelectorAll('.ar-slide')].map((s) => s.querySelector('.ar-title')?.textContent.trim()))
         const fittedTitles = [DENSE_SLIDES.fit, DENSE_SLIDES.agenda, DENSE_SLIDES.icons]
-        for (const title of [...DENSE_SLIDES.grids, DENSE_SLIDES.fit, DENSE_SLIDES.scaled, DENSE_SLIDES.enlarged, DENSE_SLIDES.agenda, DENSE_SLIDES.icons]) {
+        for (const title of [...DENSE_SLIDES.grids, DENSE_SLIDES.fit, DENSE_SLIDES.scaled, DENSE_SLIDES.enlarged, DENSE_SLIDES.agenda, DENSE_SLIDES.icons, DENSE_SLIDES.marked, DENSE_SLIDES.tight, DENSE_SLIDES.raised, DENSE_SLIDES.blocks]) {
           const n = titles.indexOf(title) + 1
           if (!n) {
             complaints.push(`${theme}: no slide "${title}"`)
@@ -3363,6 +3400,22 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
               whole = sizes()
               s.setAttribute('data-ar-fit', '')
             }
+            // how far a marker reaches past the top of the body's content box, canvas px (null: none)
+            const marker = body.querySelector('.highlight')
+            const top = body.getBoundingClientRect().top + (parseFloat(bcs.borderTopWidth) + parseFloat(bcs.paddingTop)) * k
+            // each block .elevated beside the Card: its margins, its edges against the Card's, and
+            // its indent at the start (canvas px)
+            const card = body.querySelector('.ar-card')?.getBoundingClientRect()
+            const raised = [...body.querySelectorAll('.elevated')].map((e) => {
+              const r = e.getBoundingClientRect()
+              const ecs = getComputedStyle(e)
+              return {
+                what: `${e.localName}.elevated`,
+                margin: ecs.margin,
+                top: (r.top - card.top) / k, bottom: (card.bottom - r.bottom) / k, width: (r.width - card.width) / k,
+                indent: ecs.paddingInlineStart,
+              }
+            })
             return {
               out: out(),
               unfitted,
@@ -3370,6 +3423,8 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
               sizes: sizes(),
               fit: parseFloat(body.style.getPropertyValue('--_ar-fit')) || 1,
               scale: parseFloat(getComputedStyle(body).fontSize) / parseFloat(getComputedStyle(s).fontSize),
+              reach: marker ? (top - marker.getBoundingClientRect().top) / k : null,
+              raised,
             }
           }, [n - 1, title === DENSE_SLIDES.icons])
           if (got.out > 2) complaints.push(`${theme}: "${title}" reaches ${got.out.toFixed(1)}px past the slide's padding${title === DENSE_SLIDES.icons ? ', and the body\'s margin' : ''}`)
@@ -3385,12 +3440,29 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
             if (Math.abs(got.whole.icon - DENSE_ICON) > 1) complaints.push(`${theme}: "${title}"'s pictures are ${got.whole.icon.toFixed(1)}px whole, not layout-icon-size, ${DENSE_ICON}px`)
             if (Math.abs(got.sizes.icon - DENSE_ICON * got.fit) > 1) complaints.push(`${theme}: "${title}"'s pictures are ${got.sizes.icon.toFixed(1)}px fitted, not ${DENSE_ICON}px x --_ar-fit (${got.fit})`)
           }
+          if (title === DENSE_SLIDES.marked || title === DENSE_SLIDES.tight) {
+            if (got.reach == null) complaints.push(`${theme}: "${title}" has no span.highlight`)
+            else if (title === DENSE_SLIDES.tight) {
+              reach = Math.min(reach, got.reach)
+              if (!(got.reach > 2)) complaints.push(`${theme}: "${title}"'s marker reaches ${got.reach.toFixed(1)}px past the body's top, not more than 2px: it tests nothing`)
+            }
+          }
+          if (title === DENSE_SLIDES.raised || title === DENSE_SLIDES.blocks) {
+            const want = title === DENSE_SLIDES.raised ? ['figure.elevated'] : ['ul.elevated', 'p.elevated']
+            if (got.raised.map((b) => b.what).join() !== want.join()) complaints.push(`${theme}: "${title}" holds ${got.raised.map((b) => b.what).join(', ') || 'nothing .elevated'}, not ${want.join(', ')}`)
+            for (const b of got.raised) {
+              if (b.margin !== '0px') complaints.push(`${theme}: "${title}"'s ${b.what} keeps a margin (${b.margin}): a block .elevated makes a surface has none, as a Card`)
+              if (Math.abs(b.top) > 1 || Math.abs(b.bottom) > 1) complaints.push(`${theme}: "${title}"'s ${b.what} starts ${b.top.toFixed(1)}px below the Card beside it and ends ${b.bottom.toFixed(1)}px above it: they do not line up`)
+              if (Math.abs(b.width) > 1) complaints.push(`${theme}: "${title}"'s ${b.what} is ${b.width.toFixed(1)}px wider than the Card beside it, in columns of one width`)
+              if (b.what === 'ul.elevated' && b.indent !== '40px') complaints.push(`${theme}: "${title}"'s ${b.what} is indented ${b.indent} at its start, not the browser's 40px for its markers`)
+            }
+          }
         }
       } finally {
         await page.context().close()
       }
     }
-    console.log(`  ${mode} crowded slides: ${complaints.length ? 'problems below' : `grids of 11, 12 and 13 blocks, Slide(fit), Slide(scale="80") and (scale="120"), an Agenda of ten sections and pictures of ${DENSE_ICON}px on Slide(fit) fit in ${themes.join(', ')}`}`)
+    console.log(`  ${mode} crowded slides: ${complaints.length ? 'problems below' : `grids of 11, 12 and 13 blocks, Slide(fit), Slide(scale="80") and (scale="120"), an Agenda of ten sections and pictures of ${DENSE_ICON}px on Slide(fit) fit; a word marked on the body's first line fits (its marker past the body's top on lines of 1: ${reach.toFixed(1)}px at least); a figure, a list and a p .elevated beside a Card line up with it, no margin, the list's indent kept; in ${themes.join(', ')}`}`)
     for (const c of complaints) fail(`${mode} crowded slides: ${c}`)
   }
 
