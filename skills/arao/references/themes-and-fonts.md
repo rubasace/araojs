@@ -54,7 +54,8 @@ A theme is a `[data-theme="<name>"] { --ar-…: …; }` block in a CSS file of `
 - Nothing to import: the plugin loads every CSS file there and takes the theme's name from the
   selector, not the file name. One file may hold several themes.
 - Every token has a default, and the defaults are the `base` theme (always there: the library
-  ships it, and it sets nothing over the defaults). A theme, `meridian` included, changes some
+  ships it, and it sets over the defaults only what its page needs to read: its muted grey, its
+  success and warning, its table head). A theme, `meridian` included, changes some
   of them; a project theme starts from the defaults, not from `meridian`.
 - A deck that lists no theme wears `meridian` (always there too). For the defaults' look (a warm
   light page, Gelasio, a blue accent), list `base`: `Deck(:themes="['base']")`.

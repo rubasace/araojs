@@ -839,7 +839,7 @@ A table with no class:
   surface (a card, a `Callout`, an `.elevated` block, another table) it lies flat;
 - its header, each `th` of its `thead`, is a label: small (`--ar-table-head-size`), in capitals
   (`--ar-table-head-case`), spaced (`--ar-table-head-tracking`), bold (`--ar-table-head-weight`),
-  muted (`--ar-table-head-color`), each by default a [label token](../reference/theme-tokens.md#labels),
+  in the accent (`--ar-table-head-color`; on a section, its second one), each but its colour by default a [label token](../reference/theme-tokens.md#labels),
   on `--ar-table-head-bg-color`, over a strong rule (`--ar-table-head-rule`: 2px of the header's colour);
 - a `th` in a body row is that row's header: in the text colour, bold, as written;
 - a `tfoot` (a total, a summary) is bold, under the same strong rule;

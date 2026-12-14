@@ -12,7 +12,8 @@ theme source (`src/themes/` in a slides project). It declares only the tokens it
 other one keeps its default, declared once in the engine's `styles/tokens.css`. Nothing in a slide
 changes: the same deck wears any theme.
 
-- **`base`** is `tokens.css` as it is: a theme that sets nothing, the defaults alone.
+- **`base`** is `tokens.css` as it is, with only what its page needs to read over it: the
+  defaults, and its own muted grey, `success`, `warning` and table head.
 - **`meridian`** is the theme a deck wears when it lists none. It is a theme like any other, over
   the defaults: a project theme starts from the defaults too, not from `meridian`.
 - The six [built-in themes](built-in-themes.md) are written this way, one file each in the
@@ -94,11 +95,12 @@ danger), a table's marks (`yes` success, `no` danger, `partial` warning) and the
 `ul.pros` and `ul.cons`. Set the
 palette once; each component's own token is there for a tweak of one. The status colours are the
 standard ones, `info` `#2563eb`, `success` `#16a34a`, `warning` `#d97706`, `danger` `#dc2626`,
-`important` `#7c3aed`, and `neutral` the muted grey, `#64748b`: the built-in themes keep them
-(their own muted grey aside). A theme may adjust one, to its background (`success` and
-`warning` read below 3:1 on a light page, `important` on a dark one:
-[Contrast](built-in-themes.md#contrast)) or away from its accent (a green accent and `success`, a
-red one and `danger`); the accent stays the theme's own.
+`important` `#7c3aed`, and `neutral` the muted grey, `#64748b`. A theme sets its own where the
+standard one does not read on its page, in the same hue: on a light page `success` and `warning`
+are short of 3:1 as a `Callout`'s title on its fill, on a dark one `important`, and the built-in
+themes set a darker green and amber or a lighter violet there
+([Contrast](built-in-themes.md#contrast)); it may set one away from its accent too (a green accent
+and `success`, a red one and `danger`). The accent stays the theme's own.
 
 **Labels.** A table's header, a `Compare`'s `h4`s, a kicker and a badge are labels: small and
 bold, the first three spaced out and in capitals. `--ar-label-size`, `--ar-label-case`,
@@ -141,7 +143,7 @@ defaults are a light window: a dark theme sets the theme, the window's colours a
 the highlight follows the accent (`--ar-code-hl-color`, and `--ar-code-hl-tint` from it) unless the code
 theme's colours need another.
 
-**Tables.** `--ar-table-head-bg-color`, `--ar-table-head-color` (the label's colour, the muted one, by default),
+**Tables.** `--ar-table-head-bg-color`, `--ar-table-head-color` (the accent by default, a section's second one there: set a colour, never `var(--ar-accent-color)`, which the theme's root would fix to its accent),
 `--ar-table-stripe-tint` (the bands), `--ar-table-head-case` with `--ar-table-head-tracking` (a header
 without capitals: `none` and `0`; the label's by default), `--ar-table-border` (a line between
 rows); a highlighted row, cell or column takes `--ar-highlight-color` (the accent), at 13 %.
@@ -191,15 +193,16 @@ and for marks and icons.
 - **The palette**: each status colour on `--ar-bg-color`, on its own tint and on a `Callout`'s
   fill (the colour at 18 % in `--ar-bg-color`): 3:1 for a badge's words and a `Callout`'s title,
   large text at the default sizes, 4.5:1 where a theme draws them smaller (the standard colours
-  fall short of 3:1 in places: [Contrast](built-in-themes.md#contrast)). A solid badge's words are black or white by its fill
+  fall short of 3:1 in places, which the built-in themes set their own for:
+  [Contrast](built-in-themes.md#contrast)). A solid badge's words are black or white by its fill
   (4.5:1 at least on any colour): a `--ar-<tone>-foreground` of the theme's own wants the same.
 - **On section slides** its title and its text are in its text colour: the section needs
   `--ar-layout-section-fg-color` on `--ar-layout-section-bg-color` (and on its gradient) at
-  4.5:1. Its accent is the second one: `--ar-accent-alt-color` on the section's background at 3:1
-  (a kicker, an `Agenda`'s current part: large text, or bold), and `--ar-accent-alt-foreground` on
-  it at 4.5:1. The default, the background with its lightness flipped, is computed, not measured:
-  on a mid-tone background it may fall short (`base`'s blue gives 2.6:1), and on a gradient it
-  reads against the background colour alone (`aurora` sets its own, a pale pink). What else is on
+  4.5:1. Its accent is the second one: `--ar-accent-alt-color` on the section's background at
+  4.5:1, and `--ar-accent-alt-foreground` on it at 4.5:1. The default, the background with its
+  lightness flipped, is pushed as far as 4.5:1 on the background colour (on `base`'s mid-tone
+  blue, a navy close to black), but not on a gradient over it: a theme whose sections have one
+  sets its own (`aurora`'s pale pink, 4.7:1 on its gradient). What else is on
   it is drawn as on any slide, in the palette and the theme's muted colour: a status colour close
   to the section's background and the muted grey (a neutral badge, a `Stat`'s flat delta, an
   `Agenda`'s parts already given, a timeline's items still to come) may not read; a theme that

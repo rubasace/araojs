@@ -37,16 +37,19 @@ start from one, copy it into `src/themes/` under another name.
    `important` (`--ar-important-color`, a violet, no tint): the standard colours by default
    (`info` `#2563eb`, `success` `#16a34a`, `warning` `#d97706`, `danger` `#dc2626`,
    `important` `#7c3aed`, `neutral` the muted grey `#64748b`), read by badge tones, Stat
-   deltas, Callouts, table marks, pros and cons. A theme adjusts one only where it must: a hue
-   too close to its accent (a green accent and `success`), or one short of 3:1 on its background
-   (`success` and `warning` on a light page, `important` on a dark one).
+   deltas, Callouts, table marks, pros and cons. A theme sets its own only where it must, in the
+   same hue: a colour too close to its accent (a green accent and `success`), or one short of
+   3:1 as a Callout's title on its fill (on a light page `success` and `warning`, darker; on a
+   dark one `important`, lighter: the built-in themes do).
    Each tone has a tint (`--ar-<tone>-tint`, 12 % by default) and a foreground
    (`--ar-<tone>-foreground`: black or white by contrast with the tone, worked out from it; the
    accent's too): a solid badge's words, on a section too. Tone colours are opaque (the pick is
    of the colour alone; a solid badge on a translucent one warns in dev). The neutral tone is
-   `--ar-muted-color`. Labels (table head, kicker, badge): `--ar-label-size`, `-case`,
-   `-tracking`, `-weight`, `-color` (the muted colour; a kicker is in the accent, a badge in its
-   tone, its words as written: `--ar-badge-case`).
+   `--ar-muted-color`, at 4.5:1 on the page. Labels (table head, kicker, badge): `--ar-label-size`, `-case`,
+   `-tracking`, `-weight`, `-color` (the muted colour; a kicker and a table's head are in the
+   accent, a badge in its tone, its words as written: `--ar-badge-case`). Never set a token to
+   `var(--ar-accent-color)` at the theme's root: it is fixed there to the theme's accent, which a
+   section hides; leave it unset where its default is the accent, or set a colour.
 8. Only where the look calls for it, a component's own tokens: tables (`--ar-table-head-bg-color`,
    `-head-color`, `-stripe-tint`, `-head-case`, `-head-tracking`, `-border`), cards (`--ar-card-tint`,
    `-border`, `-accent-color`), badges (`--ar-badge-tint`, `--ar-badge-pin-x` / `-y`), `Stat`
@@ -67,7 +70,8 @@ start from one, copy it into `src/themes/` under another name.
    A section recolours its own text (its title, its `.muted` lines straight on it) and swaps the
    accent inside it for the second one, `--ar-accent-alt-color` / `--ar-accent-alt-foreground`
    (its kicker, an accent badge, an Agenda's or a Process's current item; unset, the section's
-   background with its lightness flipped: set it where that does not read, as on a gradient).
+   background with its lightness flipped, at 4.5:1 on the background colour: set it where the
+   section has a gradient or a picture, which the default does not see).
    The rest on it is drawn in the palette and the theme's `--ar-muted-color` and
    `--ar-bg-color`, as on any slide (set their tokens on `.layout-section` if the theme wants
    them otherwise).
@@ -85,7 +89,7 @@ start from one, copy it into `src/themes/` under another name.
 - The palette: each status colour on `--ar-bg-color`, on its own tint and on a `Callout`'s fill
   (18 % of it in `--ar-bg-color`): 3:1, a badge's words and a Callout's title being large text.
 - Section slides: `--ar-layout-section-fg-color` on `--ar-layout-section-bg-color` (and its
-  gradient); `--ar-accent-alt-color` on it at 3:1. What else is on a section is drawn as on any
+  gradient); `--ar-accent-alt-color` on it at 4.5:1. What else is on a section is drawn as on any
   slide: a neutral badge in the theme's grey may not read there.
 - Code: every colour of the code theme on `--ar-code-bg-color` and on `--ar-code-hl-tint`.
 

@@ -126,12 +126,13 @@ theme looks exactly as it says, over the defaults, and Vite says so once
 file (`node_modules/araojs/themes/<name>.css`) into `src/themes/`: under the same name it replaces
 the built-in one, under another the deck offers both. A project's `meridian` replaces the built-in
 one the same way, and is then what a deck that lists no theme wears. A project's `base`
-replaces the built-in `base`, which sets nothing: it refines the defaults while a deck wears it.
+replaces the built-in `base`, which sets only what its page needs to read (its muted grey, its
+`success` and `warning`, its table head): it refines the defaults while a deck wears it.
 
 **The built-in themes to load**: `arao({ builtinThemes })`, `true` by default (all of them),
 `false` (none but `meridian` and `base`), or a list of their names (`['folio', 'carbon']`, and
 `meridian` and `base` with them; another name stops the build). `meridian` and `base` are
-always loaded: `meridian` is what a deck that lists no theme wears, and `base` sets nothing. A
+always loaded: `meridian` is what a deck that lists no theme wears, and `base` is the defaults. A
 built-in theme left out is not in the build at all: no CSS, no fonts, no name to offer.
 
 A CSS file the project imports itself (from `src/main.js`, a `.scss` file, a deck's own `<style>`)

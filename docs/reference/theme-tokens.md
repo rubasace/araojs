@@ -50,7 +50,7 @@ What the engine works out from a token is a private copy of the same name, `--_a
 | `--ar-muted-color` | `#64748b` (a standard slate grey) | secondary text (`.muted`, slide number, footer), and the neutral tone ([Palette](#palette)): one grey; the same on every slide: a `.muted` line straight on a `section` is its text colour at 85 % (the layout dims its own text; one in a card keeps this) |
 | `--ar-accent-color` | `#2a7de1` | `h2`, cover bar, section background (their layouts' defaults), progress, highlights |
 | `--ar-accent-foreground` | `#fff` | text on the accent: a section's text, a process's numbers, a `Compare`'s marker |
-| `--ar-accent-alt-color` | unset: the section's background with its lightness flipped, its hue kept (light on a dark section, dark on a light one) | the second accent: a section's accent ([The second accent](#the-second-accent)) |
+| `--ar-accent-alt-color` | unset: the section's background with its lightness flipped, its hue kept (light on a dark section, dark on a light one), at 4.5:1 on it at least | the second accent: a section's accent ([The second accent](#the-second-accent)) |
 | `--ar-accent-alt-foreground` | unset: black or white, whichever has the higher contrast with the second accent | text on the second accent: on a section, a process's numbers, a solid accent badge's words |
 | `--ar-letterbox-color` | `#1b2a3a` | around the canvas when the window shape differs |
 | `--ar-font-sans` | `"Gelasio", Georgia, serif` | text font; a web font named here is fetched at build time ([Fonts](../guide/themes.md#fonts)), as `base`'s Gelasio is (Georgia's metrics; Georgia where it cannot be fetched) |
@@ -87,9 +87,11 @@ sets the palette once; each component's own token still wins, for a tweak of one
 | `--ar-<tone>-tint` | the tone at 12 % over transparent | its soft background: a soft badge's fill, a toned card's (`--ar-accent-tint` an accent one's) |
 | `--ar-<tone>-foreground` | black or white, whichever has the higher contrast with the tone's colour where it is drawn | what is drawn on the tone: a solid badge's words and dot. Worked out from the colour itself, not the background around it, so it reads on any opaque colour (at 4.5:1 at least: every colour has that with black or with white), a section's tone included; the accent's is worked out the same way, and has no token. A tone's colour is opaque: of a translucent one, it is the pick of that colour alone, not of what shows through it (in development, a solid badge on one warns). In a browser without relative colour syntax from `currentColor` (CSS `color(from currentColor …)`, which older browsers lack), the theme's background where it is drawn (`--ar-bg-color`), and the accent's `--ar-accent-foreground`: a theme's palette is set against them, but a colour of the deck's may not read on them; set `--ar-<tone>-foreground` where those browsers matter |
 
-The defaults are standard colours, the same on every slide and in every built-in theme (the
-neutral one is the muted grey, which each theme sets for its page). A theme may adjust them, for
-its page or apart from its accent, and leaves its accent as it is:
+The defaults are standard colours, the same on every slide (the neutral one is the muted grey,
+which each theme sets for its page). A theme sets its own where one does not read on its page, in
+its hue (the built-in light themes a darker `success` and `warning`, the dark ones a lighter
+`important`: [Contrast](../guide/built-in-themes.md#contrast)), or apart from its accent, and leaves
+its accent as it is:
 
 ```css
 [data-theme="venue"] {
@@ -122,11 +124,17 @@ accent by default) stays the theme's accent.
 
 A theme sets them; unset, the second accent is the section's background (its colour, not a
 picture or a gradient a theme draws over it) with its lightness flipped and its hue kept, light
-on a dark section and dark on a light one, and the text on it black or white, whichever reads
-better. `aurora` sets its own, a pale pink, over its gradient; every other built-in theme takes
-the default. A theme that sets a token to `var(--ar-accent-color)` for its root (aurora's,
-carbon's and terminal's `--ar-table-head-color`) fixes it there to its accent: set it for
-`.layout-section` too where it should follow the section's.
+on a dark section and dark on a light one, as far as it needs to be from it to read at 4.5:1
+(black or white at the limit: on a mid-tone blue, `base`'s, a navy close to black), and the text
+on it black or white, whichever reads better. `aurora` sets its own, a pale pink, over its
+gradient; every other built-in theme takes the default. In a browser without relative colour
+syntax, the default is the section's text colour, and the text on it its background: a theme that
+sets only its accent (a light one, under white text) sets these two where such browsers matter.
+
+A token whose default is the accent follows the section's (a table's head, a highlight, a rule):
+its default is worked out where it is drawn. A theme that sets one to `var(--ar-accent-color)`
+fixes it, at its root, to the theme's accent, which a section's background may hide: leave it
+unset for the accent, or set a colour of its own.
 
 ```css
 [data-theme="venue"] {
@@ -139,8 +147,9 @@ carbon's and terminal's `--ar-table-head-color`) fixes it there to its accent: s
 
 The small, bold, spaced-out capitals of a label: a table's header, a `CompareOption`'s `h4`, a
 kicker, a badge. Each of them has its own tokens, which default to these, a table header's look,
-but for two: a kicker is in the accent (`--ar-kicker-color`), and a badge keeps its words as
-written, a little spaced (`--ar-badge-case`, `--ar-badge-tracking`).
+but for three: a kicker and a table's header are in the accent (`--ar-kicker-color`,
+`--ar-table-head-color`), and a badge keeps its words as written, a little spaced
+(`--ar-badge-case`, `--ar-badge-tracking`).
 
 | Token | Default | Meaning |
 |---|---|---|
@@ -148,10 +157,10 @@ written, a little spaced (`--ar-badge-case`, `--ar-badge-tracking`).
 | `--ar-label-case` | `uppercase` | its `text-transform`: `uppercase`, `none`, `capitalize` (a badge's is its own) |
 | `--ar-label-tracking` | `.06em` | its `letter-spacing` (a theme that drops the capitals sets it to `0`; a badge's is its own) |
 | `--ar-label-weight` | `700` | its weight |
-| `--ar-label-color` | `--ar-muted-color` | its colour: a table header's, a `CompareOption`'s `h4`'s (a kicker is in the accent, a badge in its tone) |
+| `--ar-label-color` | `--ar-muted-color` | its colour: a `CompareOption`'s `h4`'s (a kicker and a table's header are in the accent, a badge in its tone) |
 
 ```css
-[data-theme="venue"] { --ar-label-case: none; --ar-label-tracking: 0; --ar-label-color: var(--ar-accent-color); }
+[data-theme="venue"] { --ar-label-case: none; --ar-label-tracking: 0; --ar-label-color: var(--ar-fg-color); }
 ```
 
 ## Spacing and shape
@@ -244,7 +253,7 @@ it.
 | `--ar-table-border` | `none` | a line between body rows (a CSS `border`; none under the last, which the table's end or the `tfoot`'s rule closes), with the bands or instead of them |
 | `--ar-table-radius` | `--ar-radius-lg` | its corners; never more than a line of its text, and inside a surface that leaves less room in its corners, that |
 | `--ar-table-head-bg-color` | `transparent` | the header cells' background (the `th` of a `thead`) |
-| `--ar-table-head-color` | `--ar-label-color` (`--ar-muted-color`) | their text colour |
+| `--ar-table-head-color` | `--ar-accent-color` (on a section, its second one) | their text colour (`base`'s, `meridian`'s and `folio`'s their own: its grey, the text colour) |
 | `--ar-table-head-size` | `--ar-label-size` (`.72em`) | their size, of the table's text |
 | `--ar-table-head-case` | `--ar-label-case` (`uppercase`) | their `text-transform`: `uppercase`, `none`, `capitalize` |
 | `--ar-table-head-tracking` | `--ar-label-tracking` (`.06em`) | their `letter-spacing` (a theme that drops the capitals sets it to `0`) |
@@ -646,10 +655,10 @@ it size it whole; a length in px stays as given. It is raised as a card is
 | `--ar-callout-radius` | `--ar-radius-md`, the middle step | its corners (inside a card, never more than the corners left inside it) |
 | `--ar-callout-icon-align` | `first baseline` | its icon beside its content: `first baseline`, on its first line, centred on its capitals (its title's; its text's, with none); `center`, in the middle of its height |
 
-Its title is large text (bold), which needs 3:1 on its box: the standard colours fall short in
-places on the built-in themes' boxes, from 2.4:1 (`warning` and `success` on a light page,
-`important` on a dark one, `base`'s accent: [Contrast](../guide/built-in-themes.md#contrast)),
-and its text, the theme's own, keeps 10:1 at least. A theme that wants more sets the palette's colour
+Its title is large text (bold), which needs 3:1 on its box: the built-in themes keep it there,
+setting their own palette colour where the standard one falls short, but for `base`'s accent
+(`tone="accent"`, 3.0:1; [Contrast](../guide/built-in-themes.md#contrast)); its text, the theme's
+own, keeps 10:1 at least. A theme that wants more sets the palette's colour
 (`--ar-warning-color`…), which its badges and marks read too.
 
 ```css
