@@ -830,6 +830,11 @@ margins):
 Img(file="skyline.jpg" data-ar-bleed style="margin: 0 calc(-1 * var(--ar-pad-x))")
 ```
 
+Text counts as tall as its lines, not as its font's box, and so does what a word in it paints (a
+`span.highlight`'s marker, an inline `code`'s fill): in a font whose box is taller than its line
+(meridian's), a word marked on the body's first line reaches a little above the body, and that is
+no overflow. Its own padding and border count.
+
 In a production build (the site you host, `npm run build`) nothing is measured: only `Slide(fit)`
 works there, on the slides that have it.
 
