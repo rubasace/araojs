@@ -161,6 +161,15 @@ write decks the Arao way and check them. Install it in your slides project (it n
 npx skills add rubasace/araojs
 ```
 
+Or install it for every agent on the machine at once: the installer copies the skill to
+`~/.agent/araojs/` and links it into each harness it finds (`~/.claude/skills`, `~/.codex/skills`,
+`~/.cursor/skills`, `~/.gemini/skills`). Run it again to update; `REF=<branch|tag|sha>` installs
+a given version.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/rubasace/araojs/main/.install/install.sh | bash
+```
+
 Then ask for what you want, and for it to be checked:
 
 > Create an Arao deck about our move to Kubernetes: a cover, three points revealed one by one,
