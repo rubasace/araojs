@@ -283,7 +283,11 @@
 //      percent-encoded. On a decks folder holding a deck whose slides, of a layout of its own
 //      (PROBE, in a layouts folder of its own), give layout-position and layout-strength values
 //      they take and values they do not (one twice, a number out of its range): one [arao]
-//      warning per value not taken, saying what it takes, none for the others. On a decks folder
+//      warning per value not taken, saying what it takes, none for the others; and Snippets
+//      whose word rules light nothing somewhere (a word not on its line: the playground's
+//      Hello.java at a line off by one; a word there only inside a longer one) give one [arao]
+//      warning each, naming the line, the word and what the line holds, and those whose words
+//      are there (on its line; across a range, each line one of them) none. On a decks folder
 //      holding CHANGING, advancing lists that change while shown: two lists of a keyed v-for
 //      reversed (the same elements moved, not remounted; the new first one takes steps 1 and 2,
 //      the other 3 and 4, in the audience view and in the presenter view, its slide and its
@@ -4784,8 +4788,11 @@ throw new Error('smoke: this deck throws as it is drawn')
   // a decks folder holding a deck whose slides, of a layout of its own (PROBE, in a layouts folder
   // of its own, valuedLayouts), give its parameters values: some it takes (a position, a number in
   // its range, a word of its strength's), some it does not (twice one); Slide's own align,
-  // scale and kind values it does not take; and a Callout's tone, a name the palette has not
-  // (drawn in its type's colour) and one it has
+  // scale and kind values it does not take; a Callout's tone, a name the palette has not
+  // (drawn in its type's colour) and one it has; and Snippets' word rules: "println" on line 4 of
+  // the playground's Hello.java (it is on line 5: the line off by one), "print" on a line that has
+  // it only inside "println", each lighting nothing there; "println" on line 5, and a range whose
+  // lines each hold one of its words, lighting what they say
   const valued = 'src/valued'
   const valuedLayouts = 'src/valued-layouts'
   const PROBE = `/**
@@ -4816,6 +4823,15 @@ Deck
     h2 A Callout's tone
     Callout(type="tip" tone="violet") A name the palette has not: its type's colour
     Callout(type="tip" tone="success") A name it has: that colour
+  Slide
+    h2 A word not on its line
+    Snippet(file="Hello.java" :highlights='{ "4:println": 2 }')
+  Slide
+    h2 A word on its line
+    Snippet(file="Hello.java" :highlights='{ "5:println": 2 }')
+  Slide
+    h2 Only inside a longer word, and a range
+    Snippet(code="System.out.println(x);\\nint one = 1;\\nint two = 2;" lang="java" name="Inline" :highlights='{ "1:print": 2, "2-3:one+++two": 3 }')
 </template>
 ` }
   const crowded = { 'Broken.vue': tiny('Broken', ['base'], THROWS_DRAWN), 'Café.vue': tiny('Café', ['base']) }
@@ -4985,6 +5001,10 @@ Deck
       'Slide scale="0": it takes a percentage, a number above 0',
       'Slide kind="hero": it takes cover, section, end',
       'Callout tone="violet" is none of neutral, accent, info, success, warning, danger, important: it is drawn in its type\'s colour',
+      // Snippets: a word not on its line, a word only inside a longer one; none for "5:println"
+      // or "2-3:one+++two"
+      'Snippet "Hello.java" highlights "4:println": line 4 has no "println" (it reads: String name = args.length > 0 ? args[0] : "world";): at step 2 it is dimmed whole, nothing on it lit',
+      'Snippet "Inline" highlights "1:print": line 1 has no "print" (it reads: System.out.println(x);) ("print" only inside a longer word: a word matches whole): at step 2 it is dimmed whole, nothing on it lit',
     ]
     try {
       await page.goto(base)
@@ -5010,7 +5030,7 @@ Deck
       }
       const others = warned.filter((t) => !WANTED.some((w) => t.startsWith(w)))
       if (others.length) complaints.push(`warnings for values it takes: ${others.join(' / ')}`)
-      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one warning per value it does not take (layout-position, layout-strength; align, scale, kind; a Callout\'s tone, drawn in its type\'s colour), saying what it takes; none for a word or a number in range'}`)
+      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one warning per value it does not take (layout-position, layout-strength; align, scale, kind; a Callout\'s tone, drawn in its type\'s colour), saying what it takes; none for a word or a number in range; one per Snippet word rule that lights nothing on a line (a word not there, one only inside a longer word), naming the line, the word and what the line holds; none for a word on its line, nor for a range whose lines each hold one'}`)
     } finally {
       await context.close()
     }
@@ -5170,7 +5190,7 @@ Deck
       checks: [tints] },
     { name: 'a ruled .elevated track holding what is wider', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${ruledDecks}',`) },
       checks: [ruledTracks] },
-    { name: 'layout parameters and Slide props given values they do not take', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${valued}', layouts: '${valuedLayouts}', dts: false,`) },
+    { name: 'layout parameters and Slide props given values they do not take, Snippet words not on their lines', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${valued}', layouts: '${valuedLayouts}', dts: false,`) },
       checks: [valueWarnings] },
     { name: `Deck(:themes="['nosuch', '${THEME}']") and Deck(:themes="['missing']")`, files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${listed}',`) },
       visits: [{ path: '', list: 2, covers: { listed: THEME, nameless: 'meridian' } },
