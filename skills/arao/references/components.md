@@ -59,8 +59,9 @@ Where each is described in full (read those, not the library's source):
 - **Surfaces, raised by default**: a `Card`, a `StatCard` (it is a card), a `Callout` and a
   `table` sit above the slide, a shadow under them, their colours and corners as they are (a table
   inside another surface lies flat). Any other block is flat unless `.elevated` (`div.elevated`:
-  a surface, a shadow only, no edge, no corners added; `table.elevated` raises a table inside a
-  card). On a `Stat` it warns. `--ar-elevation: none` on a block around them (a row, a slide, a
+  a surface, a shadow only, no edge, no corners added, no outer margin, as a card: a
+  `figure.elevated` or a `ul.elevated` lines up with a card beside it, a list's indent kept;
+  `table.elevated` raises a table inside a card). On a `Stat` it warns. `--ar-elevation: none` on a block around them (a row, a slide, a
   theme) or on one of them (`Card(style="--ar-elevation: none")`) lays it flat; one kind alone:
   `--ar-card-elevation`, `--ar-callout-elevation`, `--ar-table-elevation` (a shadow, or `none`).
   A `Snippet`'s window and a pinned badge are no surfaces: their own shadows (`--ar-code-shadow`,

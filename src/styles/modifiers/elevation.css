@@ -21,7 +21,9 @@
  * shadow is noise.
  * `elevated` raises an element with `--ar-elevation`, whatever its surface's own token says (a
  * table in a card, a card a theme lays flat), and makes any other block a surface (a rule draws
- * on it: Rules); a list item, a table's cell, a kicker or a badge it raises, and no more (no block:
+ * on it: Rules), with no outer margin, as a card has none (neither the browser's around a figure
+ * or a list nor a `p`'s under it: beside a card it lines up with it; its padding is its own, a
+ * list's indent for its markers too); a list item, a table's cell, a kicker or a badge it raises, and no more (no block:
  * its marks are its own, and a rule draws nothing there). A `Stat` has no box to raise
  * (`elevated` on it warns in development, and raises nothing): `StatCard` is the card. What is no
  * surface keeps its own shadow, which `--ar-elevation` leaves: a `Snippet`'s window
@@ -42,8 +44,8 @@
  * Card(style="--ar-elevation: none")
  *   h3 Flat, this one alone
  * @class elevated  on a block (a `div`, a figure, a table in a card): a surface, raised, a shadow
- *                  under it (`--ar-elevation`), its look, its edge, its corners and its colour as
- *                  without it. A Card, a StatCard, a Callout and a table are surfaces, raised
+ *                  under it (`--ar-elevation`), no outer margin (as a card), its look, its edge,
+ *                  its corners and its colour as without it. A Card, a StatCard, a Callout and a table are surfaces, raised
  *                  without it (on them it raises with `--ar-elevation` what their own token lays
  *                  flat); a Stat is not (it has no box)
  */
@@ -70,3 +72,14 @@
 :where(.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) {
   --_ar-surface: block; --_ar-pin-inset: 0px;
 }
+/* A block .elevated makes a surface has no outer margin, as a Card has none: neither the
+   browser's (a figure's 1em 40px, a list's or a blockquote's 1em) nor, top to bottom, the slide's
+   (a p's, a heading's: Slide.vue), so that it lines up with what is beside it (a Card in .cols-2)
+   and fills its column. Its padding is its own (a plain list's indent for its markers: rule.css
+   pads a ruled side only). Across of no specificity, so that what places a block there wins (auto
+   margins: a vertical Timeline on a centred slide); top to bottom the slide's, (0,2,0), over a
+   p's and a heading's, as the placement classes drop them (utilities.css: .stack > *): a layout's
+   rule for its own blocks and a rule of the deck's as specific win. Not a Card or a Callout,
+   surfaces without it, whose margins are their own */
+:where(.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge, .ar-card, .ar-callout)) { margin-inline: 0; }
+.ar-slide .elevated:where(:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge, .ar-card, .ar-callout)) { margin-block: 0; }
