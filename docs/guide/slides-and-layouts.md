@@ -19,10 +19,10 @@ The layout's tokens are the slide's attributes too, prefixed `layout-`
 edge-to-edge picture beside the text) and `full` (the body on the whole canvas: a picture, a
 video, a chart). A layout only places things: what is drawn is the components' and the theme's.
 Options side by side, a quote, a statement and a picture with its caption are components, in any
-layout: [`Compare`](composition.md#options-side-by-side), and [`Quote`, `Statement` and
-`Caption`](composition.md#a-quote-a-statement-a-picture). Text over a picture is any layout with
-a `Background` under it ([Text over a picture](#text-over-a-picture)). Each layout is one CSS file
-of the library; the full table, and the tokens each one reads:
+layout: [`Compare`](composition.md#options-side-by-side), and [`Quote`, `Statement` and an `Img`
+with its `caption`](composition.md#a-quote-a-statement-a-picture). Text over a picture is any
+layout with a `Background` under it ([Text over a picture](#text-over-a-picture)). Each layout is
+one CSS file of the library; the full table, and the tokens each one reads:
 [Layouts](../reference/components.md#layouts). A name with no CSS behind it is the `default`
 layout, its slides carrying the class `layout-<name>` for a theme or a deck to style. In a
 TypeScript project the editor completes the names there are, each layout's parameters and zones,
@@ -177,7 +177,7 @@ Deck
 
 Options to choose between, side by side, are a [`Compare`](composition.md#options-side-by-side);
 a quote, a statement (a phrase or a figure that is the slide) and a picture with its caption are
-a [`Quote`, a `Statement` and a `Caption`](composition.md#a-quote-a-statement-a-picture):
+a [`Quote`, a `Statement` and an `Img` with its `caption`](composition.md#a-quote-a-statement-a-picture):
 components, placed by the slide like any block.
 
 The whole canvas for one thing (a picture, a video, a chart): `full`. Its body takes the slide

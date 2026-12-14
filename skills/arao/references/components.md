@@ -18,7 +18,7 @@ component: every prop), `docs/guide/composition.md` (the guide, with pictures),
 - Which one
 - What they share
 - Each one: syntax and defaults (table, `Card`, `Badge`, Stat and StatCard, Callout, timeline and
-  process, Compare and pros/cons, Quote, Statement and Caption, kicker)
+  process, Compare and pros/cons, Quote and Statement, a captioned Img, kicker)
 - The layout warnings they raise
 
 ## Which one
@@ -33,7 +33,7 @@ component: every prop), `docs/guide/composition.md` (the guide, with pictures),
 | milestones in time: a roadmap, a history | `Timeline` of `TimelineItem`s (`direction="horizontal"` across) | a process |
 | the numbered steps of a method | `Process` of `ProcessStep`s | a timeline |
 | a quotation | `Quote(author="…")` (`Slide(align="center")` for a whole slide) | a `blockquote` of your own |
-| a picture and its caption | `Caption(file="…" alt="…") The caption` | an `Img` and a `p` |
+| a picture and its caption | `Img(file="…" alt="…" caption="The caption")`; with markup, `template(#caption)` in it | an `Img` and a `p` |
 | the one message the slide lands: a takeaway, a warning, a decision | one `Callout` | a card, bold text |
 | what speaks for and against something | `ul.pros`, `ul.cons` | ✓ and ✗ typed in the text |
 | a word or two labelling a thing: a status, "Beta", "Recommended" | `Badge` | a kicker |
@@ -240,15 +240,29 @@ A box per option: a `Card` as all the option holds (it is as tall as the option)
 rows. `ul.pros` / `ul.cons`: a check / a cross before each item, in the status green and red;
 anywhere, not only in a Compare.
 
-### Quote, Statement, Caption
+### Quote, Statement
 
 `Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.`: a big quote under a
 mark in the accent (`mark="«"`, `mark="none"`), its author under it. `Statement(value="90 %") of
 our releases ship on a Friday`: the value huge in the accent, the slot small and muted under it;
 no heading, so give its slide an `h2` (or `h2.visually-hidden`) for the jump menu. As the whole
 slide, either goes in a `Slide(align="center")`. Both are always centred inside their box (no
-`align` prop): the slide or the block only places the box. `Caption(file="city.jpg" alt="…") Taken from the hill`: a
-picture (an `Img`'s props) as big as the room under the title allows, whole, its caption under it.
+`align` prop): the slide or the block only places the box.
+
+### A captioned Img
+
+`Img(file="city.jpg" alt="The city at night, from the hill" caption="Taken from the hill, 2026")`:
+the picture as big as the room it is in allows (under the title, the rest of the slide; a side of
+`split`, that side), whole, its caption under it, small and centred. `caption` is plain text; for
+markup (bold, a link, an icon) write the `#caption` template, which wins when both are given (a
+template that writes nothing, only a `v-if` that is off, is none: the prop then, or no caption):
+```pug
+Img(file="city.jpg" alt="The city at night, from the hill")
+  template(#caption) Taken from #[strong the hill], #[a(href="https://example.com") 2026]
+```
+With a caption the `Img` is a `figure` (the picture, then a `figcaption`): its classes and its
+`style` go on the figure, the picture taking what the caption leaves; `fit="cover"` fills that
+room, cropped. Its tokens: `--ar-caption-size`, `--ar-caption-color`, `--ar-caption-align`.
 
 ### Kicker
 

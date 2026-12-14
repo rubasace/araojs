@@ -89,10 +89,21 @@ Deck
     h2 Text over a picture
     p A Background under any layout; its opacity and blur keep the text legible.
 
-  //- a picture and its caption: a Caption fills the room under the title
+  //- a picture and its caption: an Img with a caption fills the room under the title, the
+  //- picture taking what the caption leaves
   Slide
     h2 A picture and its caption
-    Caption(file="cies.svg" alt="The Cíes islands at dusk") The Cíes islands, drawn in flat bands
+    Img(file="cies.svg" alt="The Cíes islands at dusk" caption="The Cíes islands, drawn in flat bands")
+
+  //- a caption with markup: the caption template (over the prop), in a side of split, which the
+  //- figure fills
+  Slide(layout="split")
+    h2 A caption with markup
+    div
+      p The caption prop is plain text.
+      p.muted The caption template takes markup: bold, an icon, a link.
+    Img(file="shapes.svg" alt="Three shapes")
+      template(#caption) #[Icon(name="lucide:shapes")] #[strong Three shapes], drawn #[em for the examples]
 
   Slide(layout="image-right" layout-columns="3fr 2fr")
     template(#image)

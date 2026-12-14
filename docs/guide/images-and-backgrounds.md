@@ -11,6 +11,10 @@ Behaviour and gotchas:
   side of `split`, a column of `.cols`, a zone) and fits the picture inside. In a plain block it is as wide as
   the block and as tall as the picture's shape. For a fixed size, give it a class with width and
   height (or one of them and the other `auto`): `.avatar { flex: none; width: 320px; height: 320px; }`.
+- **A caption** under the picture, small and centred: `caption="Taken from the hill"` (plain text),
+  or the `#caption` template when it needs markup (bold, a link, an icon), which wins over the
+  prop. The `Img` is then a `figure` in the same box, the picture taking what the caption leaves;
+  a class on it sizes the figure ([Its caption](../reference/components.md#its-caption)).
 - A missing file (or a URL that fails) shows a dashed box with the file name (and the alt, if
   any), and one grouped warning in development.
 - Every picture of the folder is fetched when the deck opens (all slides are in the page).

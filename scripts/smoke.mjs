@@ -112,6 +112,25 @@
 //      it on a slide of the default layout (data-ar-footer on or off); full draws a picture edge to
 //      edge, its title read (the slide's name) and not drawn, no footer; a value align, scale or
 //      kind does not take warns once, and is left out
+//   4e'. an Img with its caption, under both servers, on PLACED, at 1600x900: in the body (its
+//      caption prop), as the first side of split (its #caption template, given with the prop:
+//      the template's markup there, a strong, a link and an icon, and not the prop's text), in
+//      full's body and in image-left's zone, a figure that fills its column (the body under the
+//      title; the side, top to bottom, its half of the width; the whole slide; the zone), its
+//      picture as wide as it from its top (covering it in full and the zone), its caption under
+//      the picture, as wide, at the figure's foot, with the text it was given; in a grid, two
+//      wrappers in (a div, a link) and first in its block, its picture at an Icon's size in the
+//      middle of the block, its caption under it and the h3 right under that, in a row another
+//      block stretches, and not in a Card after its heading (neither sized nor aligned there); a
+//      caption template that writes nothing (blank text, a v-if's comment) is none: the prop when
+//      given, a plain Img without it (and with caption=""). Its load across its caption coming and
+//      going and its src changing, its picture answered by the smoke (a 500, held, cacheable):
+//      busy and no placeholder after a failure and the caption on and off, loaded once let go;
+//      busy until a new <img> has loaded; an <img> taken out while loading, which loads (and
+//      errs) later, leaves the one drawn busy; a cached picture's caption on and off leaves it
+//      not busy; A, B, then A again asks A again, busy until it answers, loaded or (captioned)
+//      failed before, and whatever the first A's decode() says late (a picture complete with no
+//      width, as the page is made to say); a grid's Card the same size as out of a grid
 //   4f. crowded slides, under both servers, on DENSE, in every built-in theme, at 1600x900: each
 //      slide stayed on long enough for the engine to measure it, and nothing warns (in dev an
 //      overflow would: "[arao] overflow"); measured here too, the body's text inside the slide's
@@ -719,9 +738,29 @@ const sections = ${JSON.stringify(DENSE_SECTIONS).replace(/"/g, "'")}
 // deck's footer (which the cover layout hides); a slide at each of align's nine points (PLACES), a
 // title and a short line; a cover whose group align="center" centres, its .bar with it (and no
 // footer: the layout's); a slide of the default layout with :footer="false"; and a slide of the full
-// layout, a picture edge to edge, its title (FULL_TITLE) naming it and not drawn
+// layout, a picture edge to edge, its title (FULL_TITLE) naming it and not drawn. Then an Img with
+// its caption (4e'), on slides named by CAPTIONED: in the body, its caption prop; the first side of
+// split, its #caption template (a strong, a link and an icon) and the prop, which the template wins
+// over; the full layout's body and image-left's zone; a grid's blocks, one two wrappers deep (a div,
+// a link), one first in its block, by an Icon's block whose text stretches the row; a grid's Card,
+// an Img in a div after its heading (no leading picture: the grid neither sizes nor aligns it), and
+// the same Card out of a grid (CARD); caption
+// templates that write nothing (blank text, a v-if's comment), with and without the prop, and
+// caption=""; and an Img whose src and caption the smoke sets (smokeSlow, smokeCaption: nothing
+// drawn until then), for its load across its caption coming and going
 const PLACES = ['top-start', 'top', 'top-end', 'start', 'center', 'end', 'bottom-start', 'bottom', 'bottom-end']
 const FULL_TITLE = 'Edge to edge'
+const CAPTIONED = {
+  body: 'A captioned picture', split: 'A captioned side', full: 'A captioned full slide', zone: 'A captioned zone',
+  grid: 'A captioned team', card: 'A captioned picture in a card', cardPlain: 'The same card, out of a grid', blank: 'Blank caption templates', toggle: 'A caption that comes and goes',
+  prop: 'Three shapes, the caption prop',
+}
+// that Card, the same in a grid and out of one: its own box, as wide, padded and laid out, so that
+// the grid's rules for a block (its share of the row, its padding, its alignment) leave it as it is
+const CARD = `    Card(style="flex: none; box-sizing: border-box; width: 480px; padding: 24px; display: flex; flex-direction: column; align-items: stretch")
+      h3 A card
+      div
+        Img(file="shapes.svg" alt="Shapes" caption="After the card's heading")`
 const PLACED = ['Placed.vue', `<template lang="pug">
 Deck
   template(#footer)
@@ -740,10 +779,71 @@ Deck
   Slide(layout="full")
     h2 ${FULL_TITLE}
     Img(file="shapes.svg" alt="Shapes")
+  Slide
+    h2 ${CAPTIONED.body}
+    Img(file="shapes.svg" alt="Shapes" caption="${CAPTIONED.prop}")
+  Slide(layout="split")
+    h2 ${CAPTIONED.split}
+    Img(file="shapes.svg" alt="Shapes" caption="${CAPTIONED.prop}")
+      template(#caption) #[Icon(name="lucide:shapes")] #[strong Three shapes], the #[a(href="https://example.com") caption template]
+    p The other side
+  Slide(layout="full")
+    h2 ${CAPTIONED.full}
+    Img(file="shapes.svg" alt="Shapes" caption="${CAPTIONED.prop}")
+  Slide(layout="image-left")
+    template(#image)
+      Img(file="shapes.svg" alt="Shapes" caption="${CAPTIONED.prop}")
+    h2 ${CAPTIONED.zone}
+    p The text side
+  Slide(layout="grid")
+    h2 ${CAPTIONED.grid}
+    div
+      div
+        a(href="#")
+          Img(file="shapes.svg" alt="Ana" caption="Ana, two wrappers in")
+      h3 Ana
+      p Short
+    div
+      Img(file="shapes.svg" alt="Bo" caption="Bo, first in its block")
+      h3 Bo
+      p Short
+    div
+      Icon(name="lucide:shapes")
+      h3 An icon
+      p A longer line, long enough to wrap two or three times in its block, so that the row is as tall as this block and the other two are stretched to it
+  Slide(layout="grid")
+    h2 ${CAPTIONED.card}
+${CARD}
+  Slide
+    h2 ${CAPTIONED.cardPlain}
+${CARD}
+  Slide
+    h2 ${CAPTIONED.blank}
+    .cols.grow
+      Img(file="shapes.svg" alt="Blank text" caption="${CAPTIONED.prop}")
+        template(#caption) {{ ' ' }}
+      Img(file="shapes.svg" alt="A comment" caption="${CAPTIONED.prop}")
+        template(#caption)
+          span(v-if="false") Not drawn
+      Img(file="shapes.svg" alt="Blank text alone")
+        template(#caption) {{ ' ' }}
+      Img(file="shapes.svg" alt="A comment alone")
+        template(#caption)
+          span(v-if="false") Not drawn
+      Img(file="shapes.svg" alt="An empty prop" caption="")
+  Slide
+    h2 ${CAPTIONED.toggle}
+    Img(v-if="slow" :src="slow" :caption="cap" alt="Slow")
 </template>
 
 <script setup>
+import { nextTick, ref } from 'vue'
 const places = ${JSON.stringify(PLACES).replace(/"/g, "'")}
+// the smoke's hands on the last slide's Img: each resolves once the page has drawn the change
+const slow = ref('')
+const cap = ref('')
+window.smokeSlow = async (src) => { slow.value = src; await nextTick() }
+window.smokeCaption = async (text) => { cap.value = text; await nextTick() }
 </script>
 `]
 
@@ -3986,6 +4086,357 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     for (const c of complaints) fail(`${mode} Slide's props: ${c}`)
   }
 
+  // an Img with its caption (header, 4e'), on PLACED's slides CAPTIONED names: the figure, its
+  // picture and its caption (canvas px), the box it fills (the body; split's first column: the
+  // body's start to its middle, less half the gap; full's body, the whole slide; image-left's
+  // zone), and what its caption holds; a grid's blocks; the blank caption templates
+  async function captions(base, mode) {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
+    const complaints = []
+    page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`console ${m.type()}: ${m.text()}`))
+    page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    const read = (title) => page.evaluate((title) => {
+      const s = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].find((el) => el.querySelector('.ar-title')?.textContent.trim() === title)
+      const figure = s?.querySelector('.ar-img-figure')
+      if (!figure) return null
+      const k = s.getBoundingClientRect().width / s.offsetWidth
+      const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left / k, t: r.top / k, r: r.right / k, b: r.bottom / k } }
+      // the content box of what holds it (the body, a zone)
+      const holder = figure.parentElement
+      const hs = getComputedStyle(holder)
+      const h = box(holder)
+      const inner = { l: h.l + parseFloat(hs.paddingLeft), t: h.t + parseFloat(hs.paddingTop), r: h.r - parseFloat(hs.paddingRight), b: h.b - parseFloat(hs.paddingBottom) }
+      const gap = parseFloat(hs.columnGap) || 0
+      const picture = figure.firstElementChild
+      const caption = figure.lastElementChild
+      return {
+        tag: figure.tagName.toLowerCase(), parent: holder.classList.contains('ar-body') ? 'the body' : holder.className,
+        figure: box(figure), picture: box(picture), caption: box(caption), holder: inner, slide: box(s), gap,
+        pictureIsImg: picture.matches('.ar-img') && !!picture.querySelector(':scope > img'),
+        fit: getComputedStyle(picture.querySelector(':scope > img') ?? picture).objectFit,
+        captionTag: caption.tagName.toLowerCase(), captionClass: caption.className,
+        text: caption.textContent.replace(/\s+/g, ' ').trim(),
+        marks: ['strong', 'a', '.ar-icon'].filter((sel) => caption.querySelector(sel)),
+        color: getComputedStyle(caption).color, muted: (() => {
+          // the muted colour where the figure is: --ar-caption-color's default
+          const probe = document.createElement('span')
+          probe.style.color = 'var(--ar-muted-color)'
+          figure.append(probe)
+          const color = getComputedStyle(probe).color
+          probe.remove()
+          return color
+        })(),
+      }
+    }, title)
+    const near = (a, b) => Math.abs(a - b) <= 1.5
+    const check = (what, got, column) => {
+      if (!got) { complaints.push(`${what}: no captioned Img (.ar-img-figure) in it`); return }
+      if (got.tag !== 'figure' || got.captionTag !== 'figcaption' || !got.pictureIsImg) complaints.push(`${what}: a ${got.tag} holding a ${got.pictureIsImg ? 'picture' : 'no picture'} and a ${got.captionTag}, not a figure, its Img, its figcaption`)
+      const f = got.figure, p = got.picture, c = got.caption
+      const fills = near(f.l, column.l) && near(f.r, column.r) && near(f.t, column.t) && near(f.b, column.b)
+      if (!fills) complaints.push(`${what}: the figure is ${[f.l, f.t, f.r, f.b].map(Math.round)} (left, top, right, bottom), not its column's ${[column.l, column.t, column.r, column.b].map(Math.round)}`)
+      if (!near(p.l, f.l) || !near(p.r, f.r) || !near(p.t, f.t)) complaints.push(`${what}: the picture is ${[p.l, p.t, p.r].map(Math.round)} (left, top, right), not the figure's ${[f.l, f.t, f.r].map(Math.round)}`)
+      if (p.b - p.t < (f.b - f.t) / 2) complaints.push(`${what}: the picture is ${Math.round(p.b - p.t)}px tall, less than half its figure's ${Math.round(f.b - f.t)}px`)
+      if (c.t < p.b - 0.5 || !near(c.b, f.b) || !near(c.l, f.l) || !near(c.r, f.r)) complaints.push(`${what}: the caption is ${[c.l, c.t, c.r, c.b].map(Math.round)}, not under the picture (its bottom ${Math.round(p.b)}), as wide as the figure and at its foot (${Math.round(f.b)})`)
+    }
+    // a grid's blocks, in canvas px: each one's picture (the Img's, in its figure; the Icon), its
+    // figure and caption, its h3
+    const blocks = () => page.evaluate((title) => {
+      const s = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].find((el) => el.querySelector('.ar-title')?.textContent.trim() === title)
+      if (!s) return null
+      const k = s.getBoundingClientRect().width / s.offsetWidth
+      const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { l: r.left / k, t: r.top / k, r: r.right / k, b: r.bottom / k } }
+      return [...s.querySelectorAll(':scope > .ar-body > *')].map((b) => ({
+        block: box(b), picture: box(b.querySelector('.ar-img-figure > .ar-img, .ar-icon')), figure: box(b.querySelector('.ar-img-figure')),
+        caption: box(b.querySelector('figcaption')), h3: box(b.querySelector('h3')),
+      }))
+    }, CAPTIONED.grid)
+    // the blank caption templates' Imgs, in order: what each one is, and its caption's text
+    const blanks = () => page.evaluate((title) => {
+      const s = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].find((el) => el.querySelector('.ar-title')?.textContent.trim() === title)
+      return s && [...s.querySelectorAll('.ar-body .cols > *')].map((el) => ({
+        tag: el.tagName.toLowerCase(), plain: el.matches('.ar-img'),
+        caption: el.querySelector('figcaption')?.textContent.replace(/\s+/g, ' ').trim() ?? null,
+      }))
+    }, CAPTIONED.blank)
+    try {
+      await page.goto(new URL('placed#/1/1', base).href)
+      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+      let plain = null // the Card's figure out of a grid, to hold the grid's against
+      for (const title of [CAPTIONED.body, CAPTIONED.split, CAPTIONED.full, CAPTIONED.zone, CAPTIONED.grid, CAPTIONED.cardPlain, CAPTIONED.card, CAPTIONED.blank]) {
+        const n = await page.evaluate((t) => [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].findIndex((el) => el.querySelector('.ar-title')?.textContent.trim() === t) + 1, title)
+        if (!n) { complaints.push(`no slide "${title}" in /placed`); continue }
+        await page.evaluate((h) => { location.hash = h }, `#/${n}/1`)
+        await page.waitForFunction((h) => location.hash === h, `#/${n}/1`, { timeout: 5_000 }).catch(() => {})
+        await page.waitForFunction(() => !document.querySelector('[data-ar-busy]') && document.fonts.status === 'loaded', null, { timeout: 15_000 }).catch(() => {})
+        await pause(700)
+        if (title === CAPTIONED.grid) {
+          // the pictures at the Icon's size, in the middle of their blocks, the h3 right under
+          // the caption, in a row the Icon's block stretches
+          const got = await blocks()
+          if (!got || got.length !== 3 || !got[0].figure || !got[1].figure || !got[2].picture) { complaints.push(`a grid: its blocks are ${JSON.stringify(got)}, not two captioned Imgs and an Icon`); continue }
+          const icon = got[2].picture
+          if (!near(got[0].block.b, got[2].block.b) || !near(got[1].block.b, got[2].block.b)) complaints.push(`a grid: its blocks end at ${got.map((g) => Math.round(g.block.b))}, not one row's foot`)
+          for (const [i, what] of [[0, 'two wrappers in'], [1, 'first in its block']]) {
+            const g = got[i], p = g.picture
+            if (!near(p.r - p.l, icon.r - icon.l) || !near(p.b - p.t, icon.b - icon.t)) complaints.push(`a grid, its Img ${what}: the picture is ${Math.round(p.r - p.l)}x${Math.round(p.b - p.t)}, not the Icon's ${Math.round(icon.r - icon.l)}x${Math.round(icon.b - icon.t)}`)
+            if (!near(p.l + p.r, g.block.l + g.block.r)) complaints.push(`a grid, its Img ${what}: the picture's middle is at ${Math.round((p.l + p.r) / 2)}, not its block's ${Math.round((g.block.l + g.block.r) / 2)}`)
+            if (g.caption.t < p.b - 0.5 || !near(g.h3.t, g.caption.b)) complaints.push(`a grid, its Img ${what}: the caption is ${Math.round(g.caption.t)} to ${Math.round(g.caption.b)} and the h3 at ${Math.round(g.h3.t)}: not the caption under the picture (its bottom ${Math.round(p.b)}) and the h3 right under it`)
+          }
+          continue
+        }
+        if (title === CAPTIONED.card || title === CAPTIONED.cardPlain) {
+          // no leading picture: its figure neither aligning its picture (align-items) nor sized,
+          // its figure and picture (canvas px) those of the same Card out of a grid
+          const got = await page.evaluate((title) => {
+            const s = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].find((el) => el.querySelector('.ar-title')?.textContent.trim() === title)
+            const figure = s?.querySelector('.ar-card .ar-img-figure')
+            if (!figure) return null
+            const k = s.getBoundingClientRect().width / s.offsetWidth
+            const picture = figure.querySelector(':scope > .ar-img')
+            const size = (el) => { const r = el.getBoundingClientRect(); return [Math.round(r.width / k), Math.round(r.height / k)] }
+            return { align: getComputedStyle(figure).alignItems, self: getComputedStyle(picture).alignSelf, figure: size(figure), picture: size(picture) }
+          }, title)
+          const where = title === CAPTIONED.card ? 'a grid\'s Card' : 'the Card out of a grid'
+          if (!got) { complaints.push(`${where}: no captioned Img in it`); continue }
+          if (title === CAPTIONED.cardPlain) { plain = got; continue }
+          if (got.align !== 'normal' || got.self !== 'auto') complaints.push(`a grid's Card, its Img after its heading: the figure's align-items ${got.align}, the picture's align-self ${got.self}: aligned as a block's leading picture`)
+          const same = (a, b) => a && b && Math.abs(a[0] - b[0]) <= 1 && Math.abs(a[1] - b[1]) <= 1
+          if (!plain || !same(got.figure, plain.figure) || !same(got.picture, plain.picture)) complaints.push(`a grid's Card, its Img after its heading: the figure ${got.figure.join('x')}, the picture ${got.picture.join('x')}, not the same Card's out of a grid (${plain ? `${plain.figure.join('x')}, ${plain.picture.join('x')}` : 'not measured'}): sized as a block's leading picture`)
+          continue
+        }
+        if (title === CAPTIONED.blank) {
+          // with the prop, the prop's text; without, no figure (and caption="", none either)
+          const got = await blanks()
+          const want = [CAPTIONED.prop, CAPTIONED.prop, null, null, null]
+          const said = (g) => (g.plain ? 'a plain Img' : `a ${g.tag} saying "${g.caption}"`)
+          if (!got || got.length !== want.length) { complaints.push(`blank caption templates: ${got ? got.length : 'no'} Imgs, not ${want.length}`); continue }
+          got.forEach((g, i) => {
+            const ok = want[i] == null ? g.plain : g.tag === 'figure' && g.caption === want[i]
+            if (!ok) complaints.push(`blank caption templates, Img ${i + 1}: ${said(g)}, not ${want[i] == null ? 'a plain Img' : `a figure saying the prop's "${want[i]}"`}`)
+          })
+          continue
+        }
+        const got = await read(title)
+        if (title === CAPTIONED.body) {
+          check('in the body', got, got?.holder)
+          if (got && got.text !== CAPTIONED.prop) complaints.push(`in the body: the caption says "${got.text}", not the prop's "${CAPTIONED.prop}"`)
+          if (got && got.color !== got.muted) complaints.push(`in the body: the caption is ${got.color}, not --ar-caption-color's default ${got.muted}`)
+        } else if (title === CAPTIONED.split) {
+          check('a side of split', got, got && { ...got.holder, r: (got.holder.l + got.holder.r - got.gap) / 2 })
+          if (got && got.parent !== 'the body') complaints.push(`a side of split: the figure is in ${got.parent}, not the body (a side itself)`)
+          if (got && (got.marks.length !== 3 || got.text.includes(CAPTIONED.prop))) complaints.push(`a side of split: the caption holds ${got.marks.join(', ') || 'no markup'} and says "${got.text}": not the template's strong, a and icon, nor without the prop's text`)
+        } else {
+          // full's body, the whole slide; image-left's zone; the picture covering it, in both
+          const what = title === CAPTIONED.full ? 'Slide(layout="full")' : 'image-left\'s zone'
+          check(what, got, title === CAPTIONED.full ? got?.slide : got?.holder)
+          if (got && title === CAPTIONED.zone && !got.parent.split(' ').includes('ar-zone-image')) complaints.push(`${what}: the figure is in ${got.parent}, not the zone (.ar-zone-image)`)
+          if (got && got.fit !== 'cover') complaints.push(`${what}: the picture is object-fit: ${got.fit}, not cover`)
+        }
+      }
+      console.log(`  ${mode} Img's caption: ${complaints.length ? 'problems below' : 'a figure filling the body, a side of split, full\'s slide and image-left\'s zone (covered there), the picture over the caption, the prop and the template (which wins, with its markup); in a grid, at the Icon\'s size two wrappers in too, the h3 under the caption in a stretched row, and not in a Card after its heading; a template that writes nothing is none'}`)
+    } finally {
+      await page.context().close()
+    }
+    for (const c of complaints) fail(`${mode} Img's caption: ${c}`)
+  }
+
+  // an Img's load across its caption coming and going and its src changing (header, 4e'), on
+  // PLACED's last slide: its src and caption set from here (smokeSlow, smokeCaption: each resolves
+  // once drawn), its picture answered from here (a route, by its ?key: "fail…" a 500 the first
+  // time; "held…" held until let go; "again…" answered the first time, held after; "cached…"
+  // answered at once, cacheable). Its data-ar-busy (what the export waits on) and its failure are
+  // its drawn <img>'s, for its src now:
+  //   a failure, its caption on (the figure's picture asks again, held) and off: busy, no
+  //     placeholder, and the picture once let go
+  //   a loaded picture, its caption on and off: busy until its new <img> has loaded (or that one
+  //     has it at once)
+  //   the <img> taken out (its caption on) while loading, its src changed, the caption off: that
+  //     <img> loading later, and an error from it, leave the one drawn busy, until it loads
+  //   a cached picture, its caption on and off: not left busy
+  //   A, B (held), A again: loaded A asked again (held), busy until it answers; and, captioned,
+  //     a failed A asked again (held): busy, no placeholder, then loaded
+  //   a new <img> complete with no width ("zero…": the page told so, its decode() held): A, B, A
+  //     again (held), then that first decode() answers, resolved or rejected: still busy, no
+  //     placeholder, until the A asked again loads
+  async function captionLoad(base, mode) {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
+    const complaints = []
+    const slowly = (m) => m.text().includes('smoke-slow') || (m.location()?.url ?? '').includes('smoke-slow')
+    page.on('console', (m) => ['warning', 'error'].includes(m.type()) && !slowly(m) && complaints.push(`console ${m.type()}: ${m.text()}`))
+    page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    const gates = {}
+    const gate = (key) => (gates[key] ??= (() => { let open; const held = new Promise((r) => { open = r }); return { held, open, asked: 0 } })())
+    await page.route((url) => url.pathname.endsWith('/smoke-slow.svg'), async (route) => {
+      const key = new URL(route.request().url()).search.slice(1)
+      const g = gate(key)
+      const n = g.asked++
+      // (a request let go once the page is closing, or given up by the page, is no one's to answer)
+      if (key.startsWith('fail') && n === 0) return route.fulfill({ status: 500, body: 'not now' }).catch(() => {})
+      if (key.startsWith('held') || key.startsWith('zero') || (key.startsWith('fail') || key.startsWith('again')) && n > 0) await g.held
+      await route.fulfill({
+        status: 200, contentType: 'image/svg+xml',
+        headers: { 'cache-control': key.startsWith('cached') ? 'max-age=3600' : 'no-store' },
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="teal"/></svg>',
+      }).catch(() => {})
+    })
+    // a change (a hand of the deck and its value), then what the slide draws, in the same task: a
+    // figure or not, the picture's busy flag (the figure's picture's when captioned), placeholder
+    // or not, its <img>: loaded (complete, with a width), the one the smoke kept or another
+    const after = (hand, value) => page.evaluate(async ([title, hand, value]) => {
+      if (hand) await window[hand](value)
+      const s = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].find((el) => el.querySelector('.ar-title')?.textContent.trim() === title)
+      const img = s.querySelector('.ar-img')
+      const el = img?.querySelector(':scope > img')
+      return {
+        figure: !!s.querySelector('.ar-img-figure'), busy: img?.getAttribute('data-ar-busy') ?? null, missing: !!img?.classList.contains('ar-img-missing'),
+        loaded: !!el && el.complete && el.naturalWidth > 0, kept: !!el && el === window.smokeKept,
+      }
+    }, [CAPTIONED.toggle, hand, value])
+    const settled = (what) => page.waitForFunction((title) => {
+      const s = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].find((el) => el.querySelector('.ar-title')?.textContent.trim() === title)
+      const img = s.querySelector('.ar-img')
+      return img && !img.hasAttribute('data-ar-busy') && (img.classList.contains('ar-img-missing') || img.querySelector('img')?.naturalWidth > 0)
+    }, CAPTIONED.toggle, { timeout: 10_000 }).then(() => true, () => { complaints.push(`${what}: still busy after 10 s`); return false })
+    const say = (g) => `${g.figure ? 'captioned' : 'plain'}, ${g.busy ? `busy (${g.busy})` : 'not busy'}, ${g.missing ? 'a placeholder' : g.loaded ? 'loaded' : 'not loaded'}`
+    try {
+      await page.goto(new URL('placed#/1/1', base).href)
+      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+      const n = await page.evaluate((t) => [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].findIndex((el) => el.querySelector('.ar-title')?.textContent.trim() === t) + 1, CAPTIONED.toggle)
+      if (!n) throw new Error(`no slide "${CAPTIONED.toggle}" in /placed`)
+      await page.evaluate((h) => { location.hash = h }, `#/${n}/1`)
+      await page.waitForFunction(() => typeof window.smokeSlow === 'function', null, { timeout: 10_000 })
+      // a failure, then its caption on and off while the picture is held
+      await after('smokeSlow', '/smoke-slow.svg?fail-toggle')
+      await settled('the picture that fails')
+      let got = await after()
+      if (!got.missing) complaints.push(`a picture answered 500: ${say(got)}, not a placeholder`)
+      got = await after('smokeCaption', 'Now with a caption')
+      if (!got.figure || !got.busy) complaints.push(`the caption on, the picture held: ${say(got)}, not captioned and busy`)
+      got = await after('smokeCaption', '')
+      if (got.figure || !got.busy || got.missing) complaints.push(`a failed picture, its caption on and off while held: ${say(got)}, not plain, busy and no placeholder (its failure was another <img>'s)`)
+      await pause(300)
+      got = await after()
+      if (!got.busy || got.missing) complaints.push(`a failed picture, its caption on and off while held, 300 ms on: ${say(got)}, not busy and no placeholder`)
+      gate('fail-toggle').open()
+      if (await settled('the picture let go')) {
+        got = await after()
+        if (got.missing || !got.loaded) complaints.push(`the picture let go: ${say(got)}, not loaded`)
+      }
+      // a loaded picture, its caption on and off: its new <img> busy until it has loaded
+      await after('smokeCaption', 'Again')
+      await settled('the loaded picture, captioned')
+      got = await after('smokeCaption', '')
+      if (!got.busy && !got.loaded) complaints.push(`a loaded picture, its caption on and off: ${say(got)} at once: its new <img> has not loaded`)
+      await settled('the loaded picture, its caption off')
+      // the <img> taken out while loading: kept here, its load let go after the one drawn is
+      // another, and an error sent from it; the one drawn stays busy until its own answer
+      await after('smokeSlow', '/smoke-slow.svg?held-out')
+      await page.evaluate((title) => {
+        const s = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].find((el) => el.querySelector('.ar-title')?.textContent.trim() === title)
+        window.smokeKept = s.querySelector('.ar-img > img')
+        window.smokeKept?.addEventListener('load', () => { window.smokeKeptLoaded = true })
+      }, CAPTIONED.toggle)
+      await after('smokeCaption', 'Taken out')
+      await after('smokeSlow', '/smoke-slow.svg?held-drawn')
+      got = await after('smokeCaption', '')
+      const out = await page.evaluate(() => ({ kept: !!window.smokeKept, connected: !!window.smokeKept?.isConnected, complete: !!window.smokeKept?.complete }))
+      if (!out.kept || out.connected || out.complete || got.kept) complaints.push(`the <img> taken out: ${out.kept ? `${out.connected ? 'still in the page' : 'out of the page'}, ${out.complete ? 'complete' : 'loading'}, ${got.kept ? 'the one drawn' : 'not the one drawn'}` : 'none kept'}: not out of the page, loading, another than the one drawn`)
+      gate('held-out').open()
+      const late = await page.waitForFunction(() => window.smokeKeptLoaded === true, null, { timeout: 10_000 }).then(() => true, () => false)
+      if (!late) complaints.push('the <img> taken out: its load, let go, did not come')
+      await pause(200)
+      got = await after()
+      if (!got.busy || got.loaded || got.missing) complaints.push(`the <img> taken out loaded, the one drawn held: ${say(got)}, not busy`)
+      await page.evaluate(() => window.smokeKept.dispatchEvent(new Event('error')))
+      got = await after()
+      if (!got.busy || got.missing) complaints.push(`an error from the <img> taken out, the one drawn held: ${say(got)}, not busy and no placeholder`)
+      gate('held-drawn').open()
+      await settled('the picture drawn, let go')
+      // a cached picture, its caption on and off: its new <img> has it at hand, not left busy
+      await after('smokeSlow', '/smoke-slow.svg?cached')
+      await settled('the cached picture')
+      await after('smokeCaption', 'Cached')
+      await settled('the cached picture, captioned')
+      await after('smokeCaption', '')
+      if (await settled('the cached picture, its caption on and off')) {
+        got = await after()
+        if (!got.loaded) complaints.push(`the cached picture, its caption on and off: ${say(got)}, not loaded`)
+      }
+      // A loaded, B (held), A again: busy until its <img> has A. The browser may draw A again
+      // from what it holds, asking nothing (its <img> complete: not busy, rightly), as it does on
+      // screen; off its slide (as the export finds most of them), a moment after A loaded, it asks
+      // again (held): then busy, until A answers
+      await page.evaluate(() => { location.hash = '#/1/1' })
+      await page.waitForFunction(() => location.hash === '#/1/1', null, { timeout: 5_000 }).catch(() => {})
+      await after('smokeSlow', '/smoke-slow.svg?again-a')
+      await settled('A')
+      await pause(600)
+      await after('smokeSlow', '/smoke-slow.svg?held-b1')
+      await after('smokeSlow', '/smoke-slow.svg?again-a')
+      await pause(300)
+      got = await after()
+      const asked = gate('again-a').asked > 1 ? 'asked again' : 'drawn again from memory'
+      if (!got.busy && !got.loaded) complaints.push(`A loaded, B, A again (${asked}): ${say(got)}: not busy, and its <img> has not loaded`)
+      gate('again-a').open()
+      await settled('A again, let go')
+      // captioned: A failed, B (held), A again: asked again (held), busy, no placeholder; loaded
+      await after('smokeCaption', 'Captioned, from A to B and back')
+      await after('smokeSlow', '/smoke-slow.svg?fail-back')
+      await settled('a failed A, captioned')
+      got = await after()
+      if (!got.missing) complaints.push(`captioned, A answered 500: ${say(got)}, not a placeholder`)
+      await after('smokeSlow', '/smoke-slow.svg?held-b2')
+      await after('smokeSlow', '/smoke-slow.svg?fail-back')
+      await pause(300)
+      got = await after()
+      if (!got.figure || !got.busy || got.missing) complaints.push(`captioned, A failed, B, A again (held): ${say(got)}, not captioned, busy and no placeholder (asked again)`)
+      gate('fail-back').open()
+      if (await settled('a failed A again, let go')) {
+        got = await after()
+        if (got.missing || !got.loaded) complaints.push(`captioned, a failed A again, let go: ${say(got)}, not loaded`)
+      }
+      // an old decode(): the page made to say that a "zero…" picture is complete with no width,
+      // and to hold its decode() until the smoke answers it
+      await after('smokeCaption', '')
+      await page.evaluate(() => {
+        const proto = HTMLImageElement.prototype
+        const zero = (img) => img.src.includes('?zero-')
+        const was = { complete: Object.getOwnPropertyDescriptor(proto, 'complete').get, width: Object.getOwnPropertyDescriptor(proto, 'naturalWidth').get, decode: proto.decode }
+        Object.defineProperty(proto, 'complete', { configurable: true, get() { return zero(this) || was.complete.call(this) } })
+        Object.defineProperty(proto, 'naturalWidth', { configurable: true, get() { return zero(this) ? 0 : was.width.call(this) } })
+        proto.decode = function () { return zero(this) ? new Promise((resolve, reject) => window.smokeDecodes.push({ resolve, reject })) : was.decode.call(this) }
+        window.smokeDecodes = []
+      })
+      for (const how of ['resolve', 'reject']) {
+        const a = `/smoke-slow.svg?zero-${how}`
+        await after('smokeSlow', '')
+        await after('smokeSlow', a)
+        const decodes = await page.evaluate(() => window.smokeDecodes.length)
+        await after('smokeSlow', `/smoke-slow.svg?held-zero-${how}`)
+        await after('smokeSlow', a)
+        await page.evaluate((how) => window.smokeDecodes.pop()?.[how](new DOMException('broken', 'EncodingError')), how)
+        await pause(100)
+        got = await after()
+        if (decodes !== 1 || !got.busy || got.missing) complaints.push(`A's first decode() ${how === 'resolve' ? 'resolved' : 'rejected'} after A, B, A again (held): ${decodes !== 1 ? `${decodes} decode() asked, not 1; ` : ''}${say(got)}, not busy and no placeholder (it answers for the first A)`)
+        gate(`zero-${how}`).open()
+        const done = await page.waitForFunction((title) => {
+          const s = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].find((el) => el.querySelector('.ar-title')?.textContent.trim() === title)
+          return !s.querySelector('.ar-img')?.hasAttribute('data-ar-busy')
+        }, CAPTIONED.toggle, { timeout: 10_000 }).then(() => true, () => false)
+        got = await after()
+        if (!done || got.missing) complaints.push(`A asked again, let go after the first decode() ${how === 'resolve' ? 'resolved' : 'rejected'}: ${say(got)}, not loaded`)
+      }
+      console.log(`  ${mode} Img's load across its caption and its src: ${complaints.length ? 'problems below' : `busy and no placeholder after a failure and the caption on and off, loaded once let go; busy until a new <img> has loaded; an <img> taken out, loading and failing later, says nothing of the one drawn; a cached picture not left busy; A, B, A again, busy until A answers (A loaded before: ${asked}; failed before, captioned: asked again), whatever the first A's decode() says, resolved or rejected`}`)
+    } catch (e) {
+      complaints.push(e.message)
+    } finally {
+      for (const g of Object.values(gates)) g.open()
+      await page.context().close()
+    }
+    for (const c of complaints) fail(`${mode} Img's load across its caption and its src: ${c}`)
+  }
+
   // the layouts' names while the dev server runs (src/arao-layouts.d.ts): a layout file added is
   // in it, one removed is out again; an edit that leaves its tokens as they were leaves the file
   // untouched, one that reads a token more adds that parameter, to the file and to the tokens
@@ -4784,6 +5235,8 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await advancing(base, mode)
       await utilities(base, mode)
       await placement(base, mode)
+      await captions(base, mode)
+      await captionLoad(base, mode)
       await deckBackgrounds(base, mode)
       await fits(base, mode, builtin)
       await sectionContrast(base, mode, builtin)
