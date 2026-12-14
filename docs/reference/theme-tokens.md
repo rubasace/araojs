@@ -27,7 +27,7 @@ Every token is named the same way:
 - a colour ends in `-color` (`--ar-accent-color`, `--ar-card-accent-color`), and what is drawn on
   a colour, in `-foreground` (`--ar-accent-foreground`, `--ar-<tone>-foreground`);
 - a soft fill, a colour too, ends in `-tint` (`--ar-<tone>-tint`, `--ar-card-tint`,
-  `--ar-badge-tint`, `--ar-callout-tint`, `--ar-table-stripe-tint`);
+  `--ar-badge-tint`, `--ar-table-stripe-tint`);
 - a padding is two lengths, `-pad-y` at the top and bottom and `-pad-x` at the sides
   (`--ar-pad-y`, `--ar-card-pad-x`); a size ends in `-size`, a gap in `-gap`;
 - a side is `start`, `end`, `top` or `bottom` (`.rule-end`), a place one of the nine points,
@@ -47,9 +47,11 @@ What the engine works out from a token is a private copy of the same name, `--_a
 |---|---|---|
 | `--ar-bg-color` | `#f6f3ec` | slide background colour |
 | `--ar-fg-color` | `#1b2a3a` | text colour |
-| `--ar-muted-color` | `#5b6b7b` | secondary text (`.muted`, slide number, footer), and the neutral tone ([Palette](#palette)); the same on every slide: a `.muted` line straight on a `section` is its text colour at 85 % (the layout dims its own text; one in a card keeps this) |
+| `--ar-muted-color` | `#64748b` (a standard slate grey) | secondary text (`.muted`, slide number, footer), and the neutral tone ([Palette](#palette)): one grey; the same on every slide: a `.muted` line straight on a `section` is its text colour at 85 % (the layout dims its own text; one in a card keeps this) |
 | `--ar-accent-color` | `#2a7de1` | `h2`, cover bar, section background (their layouts' defaults), progress, highlights |
 | `--ar-accent-foreground` | `#fff` | text on the accent: a section's text, a process's numbers, a `Compare`'s marker |
+| `--ar-accent-alt-color` | unset: the section's background with its lightness flipped, its hue kept (light on a dark section, dark on a light one) | the second accent: a section's accent ([The second accent](#the-second-accent)) |
+| `--ar-accent-alt-foreground` | unset: black or white, whichever has the higher contrast with the second accent | text on the second accent: on a section, a process's numbers, a solid accent badge's words |
 | `--ar-letterbox-color` | `#1b2a3a` | around the canvas when the window shape differs |
 | `--ar-font-sans` | `"Gelasio", Georgia, serif` | text font; a web font named here is fetched at build time ([Fonts](../guide/themes.md#fonts)), as `base`'s Gelasio is (Georgia's metrics; Georgia where it cannot be fetched) |
 | `--ar-font-mono` | `ui-monospace, Menlo, monospace` | code font; a web font named here is fetched at build time |
@@ -67,46 +69,71 @@ What the engine works out from a token is a private copy of the same name, `--_a
 Six tones, the colours a component draws a meaning in: `neutral`, `accent`, `info`, `success`,
 `warning`, `danger`. Each has a colour, a soft background (its tint) and a foreground (the colour
 of what is drawn on the tone itself: a solid badge's words). A badge takes any of them by its
-class; a `Callout`'s types, a `Stat`'s delta, a table's marks and the checks and crosses of
-`ul.pros` and `ul.cons` read them too (each in its section below). A theme sets the palette
-once; each component's own token still wins, for a tweak of one component alone.
+`tone`; a `Callout`'s types, a `Stat`'s delta, a table's marks and the checks and crosses of
+`ul.pros` and `ul.cons` read them too (each in its section below). And one colour more, of no
+tone (no tint, no foreground: no badge or card takes it): `important`, an important `Callout`'s,
+`.rule-important`'s and `.highlight-important`'s, a colour of its own, never the accent. A theme
+sets the palette once; each component's own token still wins, for a tweak of one component alone.
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-neutral-color` | `--ar-muted-color` | the neutral tone: a neutral badge, a `Stat`'s flat delta |
+| `--ar-neutral-color` | `--ar-muted-color` | the neutral tone: a neutral badge, a `Stat`'s flat delta, a `note` Callout |
 | `--ar-accent-color` | `#2a7de1` | the accent tone ([Colours and type](#colours-and-type)) |
-| `--ar-info-color` | an indigo (`#6a5be0`) at 68 % mixed with the text colour | something to know: an `info` badge, a `note` Callout |
-| `--ar-success-color` | a green (`#1f7a4d`) at 68 % mixed with the text colour | good news: a `success` badge, a `tip` Callout, a Stat's good delta, a table's yes, a pro's check |
-| `--ar-warning-color` | an amber (`#b86e00`) at 68 % mixed with the text colour | a risk: a `warning` badge, a `warning` Callout, a table's partial |
-| `--ar-danger-color` | a red (`#c0282d`) at 68 % mixed with the text colour | bad news: a `danger` badge, a `caution` Callout, a Stat's bad delta, a table's no, a con's cross |
-| `--ar-<tone>-tint` | the tone at 12 % over transparent | its soft background: a soft badge's fill, a `Callout`'s, an accent card's (`--ar-accent-tint`) |
-| `--ar-<tone>-foreground` | black or white, whichever has the higher contrast with the tone's colour where it is drawn | what is drawn on the tone: a solid badge's words and dot. Worked out from the colour itself, not the background around it, so it reads on any opaque colour (at 4.5:1 at least: every colour has that with black or with white), a section's tone included; the accent's is worked out the same way, and has no token. A tone's colour is opaque: of a translucent one, it is the pick of that colour alone, not of what shows through it (in development, a solid badge on one warns). In a browser without relative colour syntax from `currentColor` (CSS `color(from currentColor …)`, which older browsers lack), the theme's background where it is drawn (`--ar-bg-color`), and the accent's `--ar-accent-foreground`: a theme's palette is set against them, but a colour of the deck's may not read on them, nor the default tones on a section (they follow its text colour); set `--ar-<tone>-foreground` where those browsers matter |
+| `--ar-info-color` | `#2563eb` (a blue) | something to know: an `info` badge, a `tip` Callout |
+| `--ar-success-color` | `#16a34a` (a green) | good news: a `success` badge, a Stat's good delta, a table's yes, a pro's check |
+| `--ar-warning-color` | `#d97706` (an amber) | a risk: a `warning` badge, a `warning` Callout, a table's partial |
+| `--ar-danger-color` | `#dc2626` (a red) | bad news: a `danger` badge, a `caution` Callout, a Stat's bad delta, a table's no, a con's cross |
+| `--ar-important-color` | `#7c3aed` (a violet) | the one thing to remember: an `important` Callout, `.rule-important`, `.highlight-important` |
+| `--ar-<tone>-tint` | the tone at 12 % over transparent | its soft background: a soft badge's fill, a toned card's (`--ar-accent-tint` an accent one's) |
+| `--ar-<tone>-foreground` | black or white, whichever has the higher contrast with the tone's colour where it is drawn | what is drawn on the tone: a solid badge's words and dot. Worked out from the colour itself, not the background around it, so it reads on any opaque colour (at 4.5:1 at least: every colour has that with black or with white), a section's tone included; the accent's is worked out the same way, and has no token. A tone's colour is opaque: of a translucent one, it is the pick of that colour alone, not of what shows through it (in development, a solid badge on one warns). In a browser without relative colour syntax from `currentColor` (CSS `color(from currentColor …)`, which older browsers lack), the theme's background where it is drawn (`--ar-bg-color`), and the accent's `--ar-accent-foreground`: a theme's palette is set against them, but a colour of the deck's may not read on them; set `--ar-<tone>-foreground` where those browsers matter |
 
-Mixed with the text colour (`currentColor`, resolved where each is drawn), the default status
-colours are dark on a light slide and light on a dark one. A theme gives its own hues, picked so
-that none is mistaken for its accent and each reads on its background (4.5:1 at least):
+The defaults are standard colours, the same on every slide and in every built-in theme (the
+neutral one is the muted grey, which each theme sets for its page). A theme may adjust them, for
+its page or apart from its accent, and leaves its accent as it is:
 
 ```css
 [data-theme="venue"] {
-  --ar-info-color: #1f5fc4;
-  --ar-success-color: #2a6e2e;
-  --ar-warning-color: #94580a;
-  --ar-danger-color: #b42318;
+  --ar-success-color: #2a6e2e;   /* a green further from a green accent */
 }
 ```
 
 A tint is translucent: on a section, or over a picture, it is a tint of what is under it. The
-palette is the same on every slide, a section's included, and so is the muted colour
+palette is the same on every slide, a section's included (but the accent, which on a section is
+its second one: [The second accent](#the-second-accent)), and so is the muted colour
 (`--ar-muted-color`: a section dims only its own text); a solid badge's words are black or white by
-the colour of its fill. A tone drawn on a background of its own hue (an accent badge on
-a section whose background is the accent), or a neutral one on a background it does not read
-on, is the deck's call: a `layout-bg-color` of the slide's own, or another tone.
+the colour of its fill. A neutral tone, or another, on a background it does not read on is the
+deck's call: a `layout-bg-color` of the slide's own, or another tone.
 
-A component's own colour moves its fill too: a `Callout`'s `--ar-callout-<type>-color`, where it
-is set, gives it a fill of that colour at 12 %, so a purple tip is on a purple tint, not on the
-success tone's green. Its fill token (`--ar-callout-tint`), where it is set, still wins. A card's
-and a badge's tones are the palette's: a tone of your own for them is its `--ar-<tone>-color`
-(and its tint), or their fill tokens (`--ar-card-tint`, `--ar-badge-tint`).
+A `Callout`'s colour is its tone's, one token, `--ar-callout-color` ([Callout](#callout)): its
+fill, opaque, follows it. A card's and a badge's tones are the palette's: a tone of your own for
+them is its `--ar-<tone>-color` (and its tint), or their fill tokens (`--ar-card-tint`,
+`--ar-badge-tint`).
+
+## The second accent
+
+On a section, whose background is the accent, the accent would not stand out. So a `section`
+slide (`layouts/section.css`) makes the second accent its accent, inside itself: everything
+drawn there in the accent (its `.kicker`, an accent `Badge`, the current item of an `Agenda`, a
+`Timeline` or a `Process`, a rule, a highlight, `.accent` text) is in `--ar-accent-alt-color`,
+and what is drawn on it (a process's numbers, a solid accent badge's words) in
+`--ar-accent-alt-foreground`. No component knows: the section sets `--ar-accent-color` and
+`--ar-accent-foreground` on its children. Its own background (`layout-bg-color`, the theme's
+accent by default) stays the theme's accent.
+
+A theme sets them; unset, the second accent is the section's background (its colour, not a
+picture or a gradient a theme draws over it) with its lightness flipped and its hue kept, light
+on a dark section and dark on a light one, and the text on it black or white, whichever reads
+better. `aurora` sets its own, a pale pink, over its gradient; every other built-in theme takes
+the default. A theme that sets a token to `var(--ar-accent-color)` for its root (aurora's,
+carbon's and terminal's `--ar-table-head-color`) fixes it there to its accent: set it for
+`.layout-section` too where it should follow the section's.
+
+```css
+[data-theme="venue"] {
+  --ar-accent-alt-color: #ffd23f;        /* the section's accent: a yellow on the blue */
+  --ar-accent-alt-foreground: #0e0f11;
+}
+```
 
 ## Labels
 
@@ -229,8 +256,9 @@ it.
 
 A table is drawn the same on every slide, a `section` included: its marks in the palette's
 tones, its header in the label's colour, its bands and its highlight translucent, a tint of what
-is under them. On a section whose background is the accent, set the ones that should read there
-for `.layout-section`, as `--ar-title-color`.
+is under them (its highlight, in the accent, is in a section's second one:
+[The second accent](#the-second-accent)). On a section, set the ones that should read on its
+background for `.layout-section`, as `--ar-title-color`.
 
 Tokens may be set per layout, or on any element, like every token:
 
@@ -251,19 +279,15 @@ The `.kicker` line above a title, and its looks: `line`, the default, and `plain
 ([Kicker](../guide/slides-and-layouts.md#kicker)). Its line follows its text's colour
 (`currentColor`), so a mark on it (`p.kicker.muted`, `.accent`) recolours it too. Its size,
 case, tracking and weight are a label's ([Labels](#labels)) unless set here; its colour is the
-accent. In the header of a `section`, whose background is the accent, the section sets its
-colour to its text colour (`currentColor`), as its title's: it is part of its header. It sets
-it on the header alone: a kicker further in (a card's, a side's) is in the accent, as on any
-slide. Change the header's for `.layout-section > .ar-header`
-(a theme's `--ar-kicker-color` for `.layout-section` alone reaches the kickers in its cards, not
-its header's). A badge in
+accent, on a `section` too, where the accent is the section's second one
+([The second accent](#the-second-accent)), which stands out on its background. A badge in
 the kicker (`p.kicker.kicker-plain: Badge(tone="success") Shipped`: a pill above a title) is drawn at
 the kicker's size with the badge's tokens ([Cards and badges](#cards-and-badges)).
 
 | Token | Default | Meaning |
 |---|---|---|
 | `--ar-kicker-size` | `--ar-label-size` (`.72em`, of the text around it: the slide's, in the header) | its font size |
-| `--ar-kicker-color` | `--ar-accent-color` (in the header of a section: its text colour) | its colour (`--ar-muted-color` for a quieter one) |
+| `--ar-kicker-color` | `--ar-accent-color` (on a section: its second accent) | its colour (`--ar-muted-color` for a quieter one) |
 | `--ar-kicker-case` | `--ar-label-case` (`uppercase`) | its `text-transform`: `uppercase`, `none`, `capitalize` |
 | `--ar-kicker-tracking` | `--ar-label-tracking` (`.06em`) | its `letter-spacing` (a smaller one, `0`, reads better with `--ar-kicker-case: none`) |
 | `--ar-kicker-weight` | `--ar-label-weight` (`700`) | its weight |
@@ -294,7 +318,7 @@ token, else `--ar-elevation`; a table inside another surface (a card, a `Callout
 `.elevated` block, another table) lies flat unless `.elevated` is on it. A rule is drawn inside the element's
 box, its rounded corners kept; its colour is a tone class on it (`.rule-success`…), else `--ar-rule-color`,
 wherever it is set (the theme, the project's `:root`, a slide, a block around it, the
-element's `style`), else a card's tone (its accent with none), a `Callout`'s type colour, the accent on a table or an
+element's `style`), else a card's tone (its accent with none), a `Callout`'s colour, the accent on a table or an
 `.elevated` block.
 
 | Token | Default | Meaning |
@@ -307,7 +331,7 @@ element's `style`), else a card's tone (its accent with none), a `Callout`'s typ
 | `--ar-elevated-pad-x` | `0px` | … the same, on the start or the end |
 | `--ar-rule-width` | `.22em` | a rule's thickness, of the element's text. The side it is on has room for 3.2 times as much, so a thick rule never covers the text: on a card, a `StatCard`, a `Callout` and a table, its padding there (its own where that is more); on an `.elevated` block, its padding token there (`--ar-elevated-pad-y` or `-x`) and that room (on a plain list's start, the browser's indent for its markers too), the bar inside its border (its other sides, its size, its edge, its shadow and what it clips are its own). A padding written on an `.elevated` block's ruled side itself (its `style`), not through its token, is its own: that room is not kept |
 | `--ar-rule-look` | `band` | how a rule is drawn: `band`, the whole side, its ends cut by the rounded corners; `capsule`, a rounded bar inset from the corners; `short`, a short rounded bar at the side's start |
-| `--ar-rule-color` | unset: the surface's own colour | a rule's colour, set anywhere (a theme, the project's `:root`, a slide, a block around it, the element's `style`): over a card's tone (its accent with none), a `Callout`'s type colour and the accent on a table or an `.elevated` block. A tone class on the element (`.rule-info`…) wins |
+| `--ar-rule-color` | unset: the surface's own colour | a rule's colour, set anywhere (a theme, the project's `:root`, a slide, a block around it, the element's `style`): over a card's tone (its accent with none), a `Callout`'s colour and the accent on a table or an `.elevated` block. A tone class on the element (`.rule-info`…) wins |
 
 `--ar-rule-look` is read with a container style query; a browser without them draws a band. The
 side is a class: `.rule` alone is on the start, as `.rule-start`.
@@ -330,7 +354,7 @@ canvas, and draws nothing.
 | `--ar-layout-cover-title-size` | `layout-title-size` | 1.25x `--ar-title` | the cover's title size (its `h1`), and its `.bar`'s in proportion |
 | `--ar-layout-cover-bar-color` | `layout-bar-color` | `--ar-accent-color` | the colour of its `.bar` |
 | `--ar-layout-section-bg-color` | `layout-bg-color` | `--ar-accent-color` | a section's background (the theme's `--ar-slide-bg-image` is drawn over it) |
-| `--ar-layout-section-fg-color` | `layout-fg-color` | `--ar-accent-foreground` | its own text: its title, the kicker in its header, its footer, the text straight on it, and a `.muted` line straight on it at 85 % (what is on it, a card or a badge, is drawn as on any slide) |
+| `--ar-layout-section-fg-color` | `layout-fg-color` | `--ar-accent-foreground` | its own text: its title, its footer, the text straight on it, and a `.muted` line straight on it at 85 % (what is on it, a card or a badge, is drawn as on any slide, the accent there its second one: [The second accent](#the-second-accent)) |
 | `--ar-layout-section-title-size` | `layout-title-size` | 1.4x `--ar-title` | its title size (its `h1`) |
 | `--ar-layout-split-columns` | `layout-columns` | `1fr 1fr` | the two sides' widths (the body's two children), left to right, as CSS grid columns |
 | `--ar-layout-split-gap` | `layout-gap` | `--ar-gap-lg` | the space between them |
@@ -383,8 +407,9 @@ The look of [`Timeline`](components.md#timeline) and [`Process`](components.md#p
 them): `Slide(fit)`, the scales and a `.text-*` class on the list shrink or grow them with it. A
 timeline's line, the muted text of what is still to come and its faint chevrons are tints of the
 text colour (`currentColor`, `--ar-muted-color`), so they read on any background. They are drawn the
-same on every slide, a `section` included, in the theme's colours, its muted one too: on one
-whose background is the accent, set their colours for `.layout-section`, as `--ar-title-color`.
+same on every slide, a `section` included, in the theme's colours (the accent, on a section, its
+second one: [The second accent](#the-second-accent)), its muted one too: on a section, set the
+colours that should read on its background for `.layout-section`, as `--ar-title-color`.
 Set them in a theme, at the project's `:root`, on one slide, on the list in its `style`, or on one
 item (the colours and each state's tokens are read on the item).
 
@@ -445,9 +470,11 @@ slide, or on the list.
 [`Agenda`](components.md#agenda)'s look, in any slide (and a hand-written `ol.agenda`'s: its rows
 and numbers). Set them in a theme, at the project's `:root`, or on one slide, in its `style`
 (`Slide(style="--ar-agenda-done-opacity: 1")`). It is drawn the same on every slide, a
-`section` included: on one whose background is the accent, set its colours for
-`.layout-section` (below), as `--ar-title-color`. An `Agenda` with `:highlight="false"` marks no
-state, whatever these say.
+`section` included: its numbers and its current part in the accent, there the section's second
+one ([The second accent](#the-second-accent)), its parts already given in the theme's muted
+colour, which may not read on a section's background: set its colours for `.layout-section`
+(below), as `--ar-title-color`. An `Agenda` with `:highlight="false"` marks no state, whatever
+these say.
 
 | Token | Default | Meaning |
 |---|---|---|
@@ -466,7 +493,7 @@ state, whatever these say.
   --ar-agenda-current-color: currentColor;
   --ar-agenda-current-weight: 400;
 }
-/* an agenda on a section whose background is the accent: in its text colour */
+/* an agenda on a section: in its text colour, its parts already given too */
 [data-theme="venue"] .layout-section {
   --ar-agenda-number-color: currentColor;
   --ar-agenda-current-color: currentColor;
@@ -483,8 +510,8 @@ sizes are in `em`, of the card's text and of the badge's, so `Slide(fit)` and th
 with it; a card's edge, corners and shadow are lengths (px, as a table's rules), which stay. Their
 fills and edges are tints of the text colour (`currentColor`) or of a tone ([Palette](#palette)),
 translucent, so they read on any background, a section's or a picture's too. They are drawn the
-same on every slide, a `section` included: an accent card or badge on a section whose background
-is the accent is the deck's call (another tone, or a `layout-bg-color` of the slide's own). A card's shadow is
+same on every slide, a `section` included: an accent card or badge on a section is in its second
+accent ([The second accent](#the-second-accent)). A card's shadow is
 `--ar-card-elevation`, else `--ar-elevation` ([Elevation and rules](#elevation-and-rules)).
 
 | Token | Default | Meaning |
@@ -598,43 +625,37 @@ whose `--ar-accent-foreground` is faint on its accent sets the first.
 ## Callout
 
 [`Callout`](components.md#callout)'s look, in any slide. Set them in a theme, at the project's
-`:root`, on one slide or on one Callout, in its `style` (`Callout(style="--ar-callout-pad-y: .4em")`).
-A type's colour is its icon, its title and a rule on it (a tone class on the rule, or
-`--ar-rule-color`, where set, win there); its text keeps the text colour. Its fill
-is its tone's tint, or, where its colour is set (`--ar-callout-<type>-color`), that colour at
-12 %: a tip given a brand's purple is on a purple tint (`--ar-callout-tint`, set, wins over
-both). The five types are GitHub's alerts, and their colours the palette's tones
-([Palette](#palette)): `note` the info tone, `tip` success, `important` the accent, `warning`
-warning, `caution` danger. Its sizes are in `em`, of its text, so `Slide(fit)`, the scales and a
-`.text-*` class on it size it whole; a length in px stays as given. It is raised as a card is
+`:root`, on one slide or on one Callout, in its `style` or a class of the deck's
+(`Callout(style="--ar-callout-pad-y: .4em")`). Its colour, `--ar-callout-color`, is its fill's, its
+title's, its icon's and a rule's on it (a tone class on the rule, or `--ar-rule-color`, where set,
+win there); unset, its tone's, a colour of the palette ([Palette](#palette)) by name: its `tone`
+prop's, else its type's (`note` neutral, `tip` info, `important` important, `warning` warning,
+`caution` danger). Its fill is opaque: its colour at 18 % in the theme's background
+(`--ar-bg-color`), with no edge; its text is the theme's text colour (`--ar-fg-color`). So it reads
+the same on every slide, a `section` included (whose own text colour it does not take) and over a
+picture. Its sizes are in `em`, of its text, so `Slide(fit)`, the scales and a `.text-*` class on
+it size it whole; a length in px stays as given. It is raised as a card is
 ([Elevation and rules](#elevation-and-rules)): `--ar-callout-elevation`, else `--ar-elevation`;
-`none` on it or around it lays it flat. It is drawn the same on every slide, a `section` included, its tint translucent,
-a tint of what is under it: change its colours for `.layout-section`, as `--ar-title-color`,
-where they should read on a section's background.
+`none` on it or around it lays it flat.
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-callout-note-color` | `--ar-info-color` | a note's colour |
-| `--ar-callout-tip-color` | `--ar-success-color` | a tip's: dark on a light slide, light on a dark one |
-| `--ar-callout-important-color` | `--ar-accent-color` | an important one's |
-| `--ar-callout-warning-color` | `--ar-warning-color` | a warning's |
-| `--ar-callout-caution-color` | `--ar-danger-color` | a caution's |
+| `--ar-callout-color` | unset: its tone's colour (its `tone`'s, else its type's) | its colour: its fill (at 18 % in the theme's background), its title, its icon, a rule on it. A colour of your own for one Callout: a class setting it (`.brand { --ar-callout-color: #0b7285 }`, `Callout.brand`) |
 | `--ar-callout-pad-y` | `.55em` | its padding at its top and bottom |
 | `--ar-callout-pad-x` | `.8em` | and at its sides |
 | `--ar-callout-radius` | `--ar-radius-md`, the middle step | its corners (inside a card, never more than the corners left inside it) |
-| `--ar-callout-tint` | its type's tone's tint (`--ar-<tone>-tint`); where its type's colour is set, that colour at 12 % | its fill, a colour, for every type |
-| `--ar-callout-icon-align` | `center` | its icon beside its content: `center`, in the middle of its height; `start`, on its first line |
+| `--ar-callout-icon-align` | `first baseline` | its icon beside its content: `first baseline`, on its first line, centred on its capitals (its title's; its text's, with none); `center`, in the middle of its height |
 
-The built-in themes keep a type's title at 4.5:1 or more on its box, but `base`'s `important`,
-the accent, at 3.2:1 (its title is large text, which needs 3:1); a colour of your own should
-too (its icon needs 3:1).
+Its title is large text (bold), which needs 3:1 on its box: the standard colours give from 2.4:1
+(`warning` and `success` on a light page) to 4.9:1 on the built-in themes' boxes, and its text,
+the theme's own, 10:1 at least. A theme that wants more sets the palette's colour
+(`--ar-warning-color`…), which its badges and marks read too.
 
 ```css
 [data-theme="venue"] {
-  --ar-callout-important-color: var(--ar-fg-color); /* the important one in the text colour */
-  --ar-callout-tip-color: #0b6e4f;            /* a brand's own green, on a tint of it */
-  --ar-callout-icon-align: start;             /* the icon on the first line */
+  --ar-callout-icon-align: center;            /* the icon in the middle of its content */
 }
+.brand { --ar-callout-color: #0b7285; }       /* Callout.brand(title="Ours"): a brand's own colour */
 ```
 
 ## Quote, Statement, Caption

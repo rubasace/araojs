@@ -98,7 +98,7 @@ Slide(kind="section")
 One `p.kicker`, right before the heading, on one line; words in normal case (the capitals are
 its style). A short rule before its words; `.kicker-plain` leaves them alone (a
 pill: a `Badge` in a plain kicker); a theme sets the default (`--ar-kicker-look`). On a section it
-takes the slide's text colour. Muted or in its own case: the theme's
+is in the section's second accent, which stands out on its background. Muted or in its own case: the theme's
 `--ar-kicker-*` tokens, or `p.kicker.muted` on one. A badge in it
 (`p.kicker.kicker-plain: Badge(tone="success") Shipped`) is drawn at the kicker's size. Above a
 side's, a card's or a `CompareOption`'s `h3` it looks the same, and the `h3` stays their heading.
@@ -298,7 +298,10 @@ Slide(align="center")
   Callout(type="important" title="Decision") We move to Postgres in Q3.
 ```
 In a block of `grid`, a `p` in a Callout is the block's small caption: write its text without `p`,
-or use `.cols-3`. Types, props and its one look: [components.md](components.md#callout).
+or use `.cols-3`. Another colour of the palette by name: `Callout(type="tip" tone="success")`; the
+deck's own colour, a class of its CSS setting `--ar-callout-color` (`.brand { --ar-callout-color:
+#0b7285 }`, then `Callout.brand`), never a colour in a prop. Types, props and its one look:
+[components.md](components.md#callout).
 
 ## A timeline, a process (a roadmap, a history, a method)
 ```pug

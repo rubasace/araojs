@@ -126,32 +126,39 @@ code highlights included), at each slide's last step. The lowest ratio of each k
 | | base | aurora | carbon | folio | meridian | terminal |
 |---|---|---|---|---|---|---|
 | body text and tables | 11.5 | 14.6 | 14.6 | 13.9 | 12.8 | 14.2 |
-| muted text | 4.9 | 8.7 | 7.9 | 5.9 | 5.6 | 7.9 |
+| muted text | **4.2** | 8.7 | 7.9 | 5.9 | 5.6 | 7.9 |
 | headings | 3.6 (large) | 14.1 | 16.8 | 16.0 | 14.7 | 12.2 |
-| table head | 4.9 | 6.4 | 13.1 | 14.2 | 12.6 | 11.7 |
-| footer | **3.2** | 5.2 | 7.9 | 5.1 | 4.7 | 8.4 |
-| cover | 4.9 | 9.3 | 7.9 | 5.9 | 5.6 | 8.0 |
+| table head | **4.2** | 6.4 | 13.1 | 14.2 | 12.6 | 11.7 |
+| footer | **2.7** | 5.2 | 7.9 | 5.1 | 4.7 | 8.4 |
+| cover | **4.2** | 9.3 | 7.9 | 5.9 | 5.6 | 8.0 |
 | section | 4.1 (large) | 7.2 | 13.2 | 6.2 | 8.2 | 9.6 |
 | code | 6.5 | 8.2 | 10.3 | 10.0 | 10.2 | 9.9 |
 | highlighted code | 4.9 | 4.7 | 6.0 | 7.3 | 7.3 | 5.2 |
 | line numbers | **3.0** | 6.1 | 7.3 | 5.5 | 5.0 | 6.3 |
 | code window title | 8.3 | 10.8 | 10.4 | 7.9 | 7.5 | 7.9 |
 
-The palette's tones as text, on the theme's background (`--ar-bg-color`) and on their own tint (a soft
-badge, a `Callout`), the lower of the two, rounded down (a badge's words and a `Callout`'s title are large text at the default sizes, bold and 29 px or more):
+The palette's colours as text, on the theme's background (`--ar-bg-color`), on their own tint (a soft
+badge) and on a `Callout`'s fill (the colour at 18 % in the background), the lowest of the three,
+rounded down. A badge's words and a `Callout`'s title are large text at the default sizes, bold
+and 29 px or more, so 3:1 is their bar; in bold, below it. The status colours are the standard ones
+in every theme (`important` has no tint: a `Callout`'s colour, a rule's or a highlight's):
 
 | | base | aurora | carbon | folio | meridian | terminal |
 |---|---|---|---|---|---|---|
-| neutral | 4.2 (large) | 7.9 | 6.6 | 5.0 | 4.8 | 7.2 |
-| accent | 3.2 (large) | 6.6 | 10.4 | 5.1 | 4.6 | 10.3 |
-| info | 5.4 | 8.1 | 7.3 | 5.6 | 4.7 | 8.5 |
-| success | 5.6 | 9.1 | 7.2 | 5.0 | 4.9 | 11.3 |
-| warning | 4.6 | 9.5 | 7.3 | 4.6 | 4.5 | 9.1 |
-| danger | 5.9 | 5.7 | 5.7 | 7.0 | 5.0 | 6.0 |
+| neutral | 3.4 | 6.9 | 5.9 | 4.6 | 4.4 | 6.4 |
+| accent | **2.9** | 5.9 | 8.8 | 4.7 | 4.2 | 8.8 |
+| info | 3.6 | 3.1 | 3.2 | 3.7 | 3.7 | 3.2 |
+| success | **2.4** | 4.6 | 4.6 | **2.5** | **2.5** | 4.6 |
+| warning | **2.4** | 4.7 | 4.7 | **2.4** | **2.4** | 4.8 |
+| danger | 3.3 | 3.4 | 3.4 | 3.4 | 3.4 | 3.5 |
+| important | 3.9 | **2.8** | **2.9** | 4.0 | 4.1 | **2.9** |
 
-`base` is the defaults as they have always been: its footer, where a code window's shadow
-reaches it, and its line numbers fall short of 4.5:1, and its blue titles and sections pass as large
-text only.
+`base` is the defaults: its muted text, in the standard grey (a table's head, a cover's subtitle,
+its footer, lower where a code window's shadow reaches it), and its line numbers fall short of
+4.5:1, and its blue titles and sections pass as large text only. The status colours are bright,
+made for a light page and a dark one alike: `success` and `warning` fall short as large text on a
+light page, `important` on a dark one; a theme that needs them to read sets its own
+([Making a theme](making-a-theme.md#contrast)).
 
 What these numbers leave out:
 
