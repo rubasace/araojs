@@ -185,8 +185,28 @@ for (const m of derivedPart.matchAll(derivedRe)) {
   declared.set(m[1], { name: m[1], value: clean(m[2]).replace(/var\(--_ar-/g, 'var(--ar-'), about: aboutDerived(m[1]), derived: true })
 }
 
+// read, never declared: tokens a component documents in its own <style> comment ("--ar-agenda-gap
+// the space between rows (.35em)"), its default in its words; tokens.css's win
+const documented = new Map()
+for (const [path, src] of Object.entries(raw)) {
+  if (!path.endsWith('.vue')) continue
+  const file = path.split('/').pop()
+  const style = src.slice(src.indexOf('<style'))
+  for (const [, block] of style.matchAll(/\/\*([\s\S]*?)\*\//g)) {
+    const lines = block.split('\n')
+    for (let i = 0; i < lines.length; i++) {
+      const m = lines[i].match(/^\s+(--ar-[\w-]+)\s+([^\s:].*)$/)
+      if (!m || declared.has(m[1]) || documented.has(m[1])) continue
+      const indent = lines[i].indexOf(m[2])
+      const out = [m[2]]
+      for (let j = i + 1; j < lines.length && lines[j].search(/\S/) >= indent; j++) out.push(lines[j].trim())
+      documented.set(m[1], { name: m[1], value: `read in ${file}`, about: out.join(' '), derived: false })
+    }
+  }
+}
+
 export function tokens(prefixes, { exclude = [] } = {}) {
-  return [...declared.values()]
+  return [...declared.values(), ...documented.values()]
     .filter((t) => prefixes.some((p) => t.name === p || t.name.startsWith(p)) && !exclude.some((p) => t.name.startsWith(p)))
     .map((t) => ({ ...t, themes: setBy.get(t.name) ?? [] }))
 }

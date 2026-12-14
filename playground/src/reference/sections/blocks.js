@@ -28,6 +28,8 @@ const quote = {
     n('Quote', { attrs: { author: 'Edsger W. Dijkstra' } }, 'Simplicity is prerequisite for reliability.'),
     n('Quote', { attrs: { mark: '«', author: 'Antoine de Saint-Exupéry' } }, 'Perfection is achieved when there is nothing left to take away.'),
   ],
+  // drawn beside its code: the first form only (two quotes do not fit beside it)
+  howtoShow: [n('Quote', { attrs: { author: 'Edsger W. Dijkstra' } }, 'Simplicity is prerequisite for reliability.')],
   gallery: [
     slide({ layout: 'split' },
       n('h2', 'Quote · beside text, and without a mark'),
@@ -63,6 +65,7 @@ const statement = {
     n('Statement', { attrs: { value: '90 %' } }, 'of our releases ship on a Friday'),
     n('Statement', { attrs: { value: 'Nothing ships without a test.' } }),
   ],
+  howtoShow: [n('Statement', { attrs: { value: '90 %' } }, 'of our releases ship on a Friday')],
   gallery: [
     slide({ layout: 'split', align: 'center' },
       n('h2', 'Statement · two side by side'),

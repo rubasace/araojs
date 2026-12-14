@@ -81,10 +81,11 @@ const attrText = ([k, v]) => {
   if (typeof v === 'number' || v === false) return `:${k}="${v}"`
   // an object (Snippet's highlights): JSON, bound, in single quotes as the docs write it
   if (v && typeof v === 'object') return `:${k}='{ ${Object.entries(v).map(([a, b]) => `"${a}": ${JSON.stringify(b)}`).join(', ')} }'`
+  // a string: a JS string literal to Pug, in double quotes, single ones when it has double quotes
+  // in it (code="…" with Pug in it); a line break written \n (a literal one does not parse)
   const s = String(v)
-  // JSON (Snippet's highlights): in single quotes, as the docs write it
-  if (s.includes('"')) return `${k}='${s}'`
-  return `${k}="${s}"`
+  const q = s.includes('"') ? "'" : '"'
+  return `${k}=${q}${s.replace(/\\/g, '\\\\').replace(new RegExp(q, 'g'), '\\' + q).replace(/\n/g, '\\n')}${q}`
 }
 
 function attrList(node) {

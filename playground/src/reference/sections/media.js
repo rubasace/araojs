@@ -18,9 +18,10 @@ const agenda = {
     token('--ar-agenda-upcoming-opacity', '--ar-agenda-upcoming-opacity', [opt('1'), opt('.25')]),
   ],
   build(s, self) {
-    return slide({ fit: true },
+    // this deck's 24 sections in three columns of eight (the list is a flex column: a grid lays it out)
+    return slide({},
       n('h2', 'Agenda'),
-      n('Agenda.text-sm', { attrs: { current: s.current === '' ? undefined : s.current, highlight: s.highlight === false ? false : undefined }, style: { columns: '3', 'column-gap': '64px', ...tokenStyle(self, s) } }),
+      n('Agenda.text-sm', { attrs: { current: s.current === '' ? undefined : s.current, highlight: s.highlight === false ? false : undefined }, style: { display: 'grid', 'grid-template-columns': 'repeat(3, 1fr)', 'grid-template-rows': 'repeat(8, auto)', 'grid-auto-flow': 'column', 'column-gap': '64px', ...tokenStyle(self, s) } }),
     )
   },
   howto: [
