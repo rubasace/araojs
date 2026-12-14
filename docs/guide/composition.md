@@ -155,7 +155,7 @@ Deck
 | Colour and marks | `accent`, `muted`, `upper`, `visually-hidden` (read by a screen reader, not seen) |
 | Tables | on a `table` (or a `Table`): `compact`, `elevated`, `num`; on a row or a cell: `highlight`, `num`, `yes`, `no`, `partial` ([Tables](slides-and-layouts.md#tables)) |
 | Pros and cons | `pros`, `cons` (on a `ul`: a check, a cross before each item; a heading or an `aria-label` says which) |
-| Elevation | `elevated` on any block (a card, a `StatCard`, a `Callout` and a table are raised without it): a surface, a shadow under it, no outer margin (as a card: it lines up with one beside it), its look as it is, no edge and no corners added (`--ar-elevation: none` lays flat what is there) |
+| Elevation | `elevated` on any block (a card, a `StatCard`, a `Callout` and a table are raised without it): a surface, a shadow under it, no margin across and none against its container's edge (its top as the first child, its bottom as the last, both as a cell of columns: it lines up with a card beside it; two stacked keep the space between them), its look as it is, no edge and no corners added (`--ar-elevation: none` lays flat what is there) |
 | Highlight | `highlight`: in text, a marker behind the words; on a table's row or cell, a tint behind it; on a header cell of its `thead`, its whole column |
 | Kicker | `kicker` (a line above a title, a short rule before its words by default), and on it its looks, `kicker-line`, `kicker-plain` ([below](#a-kicker-above-the-title)) |
 | Rules | `rule` (the start, as `rule-start`), `rule-start`, `rule-end`, `rule-top`, `rule-bottom`: a bar along one side of a surface (a card, a `StatCard`, a `Callout`, a table, an `elevated` block) |
