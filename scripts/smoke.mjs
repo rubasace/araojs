@@ -289,7 +289,13 @@
 //      percent-encoded. On a decks folder holding a deck whose slides, of a layout of its own
 //      (PROBE, in a layouts folder of its own), give layout-position and layout-strength values
 //      they take and values they do not (one twice, a number out of its range): one [arao]
-//      warning per value not taken, saying what it takes, none for the others. On a decks folder
+//      warning per value not taken, saying what it takes, none for the others; and Snippets
+//      whose word rules light nothing somewhere (a word not on its line: the playground's
+//      Hello.java at a line off by one; a word there only inside a longer one; one word of two
+//      not on its line) give one [arao] warning each, naming the line, the word and what the line
+//      holds, and those whose words are there (on its line; across a range, each line one of them)
+//      none; and what a word rule lights, on its lines: two words that overlap (foo, foo.bar) all
+//      of foo.bar, a word after a character beyond the BMP (😀) itself, not shifted. On a decks folder
 //      holding CHANGING, advancing lists that change while shown: two lists of a keyed v-for
 //      reversed (the same elements moved, not remounted; the new first one takes steps 1 and 2,
 //      the other 3 and 4, in the audience view and in the presenter view, its slide and its
@@ -4881,8 +4887,13 @@ throw new Error('smoke: this deck throws as it is drawn')
   // a decks folder holding a deck whose slides, of a layout of its own (PROBE, in a layouts folder
   // of its own, valuedLayouts), give its parameters values: some it takes (a position, a number in
   // its range, a word of its strength's), some it does not (twice one); Slide's own align,
-  // scale and kind values it does not take; and a Callout's tone, a name the palette has not
-  // (drawn in its type's colour) and one it has
+  // scale and kind values it does not take; a Callout's tone, a name the palette has not
+  // (drawn in its type's colour) and one it has; and Snippets' word rules: "println" on line 4 of
+  // the playground's Hello.java (it is on line 5: the line off by one), "print" on a line that has
+  // it only inside "println", each lighting nothing there; "println" on line 5, and a range whose
+  // lines each hold one of its words, lighting what they say; and EDGES' rules: "foo+++foo.bar"
+  // (the words overlap: all of foo.bar lit), "foo" after an emoji (two UTF-16 units: foo lit, not
+  // shifted), "present+++absent" on a line holding only present (absent lit nowhere: it warns)
   const valued = 'src/valued'
   const valuedLayouts = 'src/valued-layouts'
   const PROBE = `/**
@@ -4913,6 +4924,18 @@ Deck
     h2 A Callout's tone
     Callout(type="tip" tone="violet") A name the palette has not: its type's colour
     Callout(type="tip" tone="success") A name it has: that colour
+  Slide
+    h2 A word not on its line
+    Snippet(file="Hello.java" :highlights='{ "4:println": 2 }')
+  Slide
+    h2 A word on its line
+    Snippet(file="Hello.java" :highlights='{ "5:println": 2 }')
+  Slide
+    h2 Only inside a longer word, and a range
+    Snippet(code="System.out.println(x);\\nint one = 1;\\nint two = 2;" lang="java" name="Inline" :highlights='{ "1:print": 2, "2-3:one+++two": 3 }')
+  Slide
+    h2 Words that overlap, a character beyond the BMP, a word not there
+    Snippet(code="foo.bar();\\n😀 foo = 1;\\nint present = 1;" lang="java" name="Edges" :highlights='{ "1:foo+++foo.bar": 2, "2:foo": 3, "3:present+++absent": 4 }')
 </template>
 ` }
   const crowded = { 'Broken.vue': tiny('Broken', ['base'], THROWS_DRAWN), 'Café.vue': tiny('Café', ['base']) }
@@ -5082,6 +5105,11 @@ Deck
       'Slide scale="0": it takes a percentage, a number above 0',
       'Slide kind="hero": it takes cover, section, end',
       'Callout tone="violet" is none of neutral, accent, info, success, warning, danger, important: it is drawn in its type\'s colour',
+      // Snippets: a word not on its line, a word only inside a longer one, one word of two not
+      // there; none for "5:println", "2-3:one+++two", "1:foo+++foo.bar" or "2:foo"
+      'Snippet "Hello.java" highlights "4:println": line 4 has no "println" (it reads: String name = args.length > 0 ? args[0] : "world";): this rule lights nothing on it',
+      'Snippet "Inline" highlights "1:print": line 1 has no "print" (it reads: System.out.println(x);) ("print" only inside a longer word: a word matches whole): this rule lights nothing on it',
+      'Snippet "Edges" highlights "3:present+++absent": line 3 has no "absent" (it reads: int present = 1;): this rule lights it nowhere',
     ]
     try {
       await page.goto(base)
@@ -5101,13 +5129,37 @@ Deck
         return { got: [...slide.querySelectorAll('.ar-callout-icon')].map((i) => getComputedStyle(i).color), want: [at('var(--ar-info-color)'), at('var(--ar-success-color)')] }
       })
       if (icons.got.join(' / ') !== icons.want.join(' / ')) complaints.push(`the Callouts tone="violet" and tone="success" (type="tip") are drawn ${icons.got.join(' and ') || 'nowhere'}, not ${icons.want.join(' and ')} (its type's colour, then the tone's)`)
+      // EDGES (slide 11), at steps 2 to 4: the line its rule lights, and the runs of what is lit on
+      // it (its .hl pieces, one after another), its colours in
+      const LIT = { 2: '1: foo.bar', 3: '2: foo', 4: '3: present' }
+      for (const [step, want] of Object.entries(LIT)) {
+        await page.evaluate((h) => { location.hash = h }, `#/11/${step}`)
+        const shown = () => [...document.querySelectorAll('.ar-viewport .ar-slide')].find((x) => getComputedStyle(x).display !== 'none')?.querySelector('.ar-snippet')
+        // the step shown (the line it lights holds a word rule) and its colours in
+        await page.waitForFunction(`(${shown})()?.matches(':not([data-ar-busy])') && !!(${shown})().querySelector('.ar-snippet-line:nth-child(${parseInt(want)}).words')`, null, { timeout: 15_000 }).catch(() => {})
+        const got = await page.evaluate(`(() => {
+          const sn = (${shown})()
+          return [...(sn?.querySelectorAll('.ar-snippet-line') ?? [])].flatMap((line, i) => {
+            if (!line.classList.contains('words')) return []
+            const runs = []
+            let run = ''
+            for (const p of line.querySelectorAll('.ar-snippet-tx > span')) {
+              if (p.classList.contains('hl')) run += p.textContent
+              else if (run) { runs.push(run); run = '' }
+            }
+            if (run) runs.push(run)
+            return [(i + 1) + ': ' + runs.join(' | ')]
+          }).join(' / ')
+        })()`)
+        if (got !== want) complaints.push(`the Snippet "Edges" at step ${step} lights "${got || 'nothing'}", not "${want}" (words that overlap: the longer whole; a word after an emoji: itself, not shifted)`)
+      }
       for (const w of WANTED) {
         const n = warned.filter((t) => t.startsWith(w)).length
         if (n !== 1) complaints.push(`${n} warnings "${PREFIX}${w}…", not 1`)
       }
       const others = warned.filter((t) => !WANTED.some((w) => t.startsWith(w)))
       if (others.length) complaints.push(`warnings for values it takes: ${others.join(' / ')}`)
-      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one warning per value it does not take (layout-position, layout-strength; align, scale, kind; a Callout\'s tone, drawn in its type\'s colour), saying what it takes; none for a word or a number in range'}`)
+      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one warning per value it does not take (layout-position, layout-strength; align, scale, kind; a Callout\'s tone, drawn in its type\'s colour), saying what it takes; none for a word or a number in range; one per Snippet word rule that lights nothing on a line (a word not there, one only inside a longer word), naming the line, the word and what the line holds; none for a word on its line, nor for a range whose lines each hold one; words that overlap light the longer whole, a word after an emoji lights itself'}`)
     } finally {
       await context.close()
     }
@@ -5267,7 +5319,7 @@ Deck
       checks: [tints] },
     { name: 'a ruled .elevated track holding what is wider', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${ruledDecks}',`) },
       checks: [ruledTracks] },
-    { name: 'layout parameters and Slide props given values they do not take', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${valued}', layouts: '${valuedLayouts}', dts: false,`) },
+    { name: 'layout parameters and Slide props given values they do not take, Snippet words not on their lines', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${valued}', layouts: '${valuedLayouts}', dts: false,`) },
       checks: [valueWarnings] },
     { name: `Deck(:themes="['nosuch', '${THEME}']") and Deck(:themes="['missing']")`, files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${listed}',`) },
       visits: [{ path: '', list: 2, covers: { listed: THEME, nameless: 'meridian' } },
