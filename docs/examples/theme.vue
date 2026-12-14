@@ -4,7 +4,7 @@ Deck(:themes="['ocean', 'sage', 'midnight', 'base']")
     span ACME · DevConf 2026
     span {{ number }} / {{ total }}
 
-  Slide(layout="grid" align="top-start" layout-align="start" layout-text-size="1em")
+  Slide(layout="grid" layout-align="start" layout-text-size="1em")
     h2 Same slides, another venue
     div
       h3 #[Icon.accent(name="lucide:palette")] Colours
