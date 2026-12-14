@@ -690,7 +690,7 @@ watch([deck.theme, layoutName], readTokens, { flush: 'post' })
      --ar-table-stripe-tint  the band of every other body row (default the text colour at 5 %)
      --ar-table-border       a line between body rows (default none)
      --ar-table-head-bg-color  the header cells' background (default transparent)
-     --ar-table-head-color   their text (default the label's colour, --ar-label-color)
+     --ar-table-head-color   their text (default the accent: on a section, its second one)
      --ar-table-head-size, --ar-table-head-case, --ar-table-head-tracking, --ar-table-head-weight
                              their size, text-transform, letter-spacing and weight (a label's:
                              --ar-label-size, -case, -tracking, -weight)

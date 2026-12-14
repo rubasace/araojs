@@ -10,6 +10,11 @@
   --ar-accent-color: #ff7ac8;
   --ar-accent-foreground: #110d2b;           /* the night on the pink: white on it is too faint (a
                                         process's numbers, compare's marker) */
+  --ar-accent-alt-color: #ffc2e6;            /* the second accent, a section's (its kicker, its
+                                        accent badges, its current items: layouts/section.css): a
+                                        pale pink, 4:1 at least on its gradient (below), where
+                                        the pink's lightness flipped, a dark magenta, is lost */
+  --ar-accent-alt-foreground: #110d2b;       /* the night on it, as on the pink */
   --ar-layout-section-fg-color: #ffffff;   /* a section's text: white, over its gradient (below), not
                                         on the pink */
   --ar-font-heading: "Sora", system-ui, sans-serif;
@@ -20,20 +25,16 @@
   --ar-radius: 18px;
   --ar-list-gap: .25em;
 
-  /* the palette's status tones, bright on the night: danger a coral red, apart from the pink
-     accent; each at least 4.5:1 on the page */
-  --ar-info-color: #7cc4ff;
-  --ar-success-color: #5fe0a8;
-  --ar-warning-color: #ffc45e;
-  --ar-danger-color: #ff6b4a;
-
   --ar-slide-bg-image:
     radial-gradient(70% 90% at 0% 0%, rgb(124 58 237 / .28), transparent 65%),
     radial-gradient(60% 80% at 100% 100%, rgb(236 72 153 / .16), transparent 65%);
   --ar-title-color: var(--ar-fg-color);
 
+  /* the standard important, a violet, lighter in its own hue: on this dark page it is short of
+     3:1 as a Callout's title on its fill */
+  --ar-important-color: #8141f4;
+
   --ar-table-head-bg-color: rgb(255 255 255 / .06);
-  --ar-table-head-color: var(--ar-accent-color);
   --ar-table-stripe-tint: rgb(255 255 255 / .03);
 
   --ar-code-theme: catppuccin-mocha;

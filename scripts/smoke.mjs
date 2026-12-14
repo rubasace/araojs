@@ -187,6 +187,21 @@
 //      from the start inside a dir="rtl" element running right to left, an empty Background (the
 //      deck's not drawn, the theme's not either), and one a step reveals, hidden before it (the
 //      export's page for step 1 too) and shown from it
+//   4l. the second accent and the Callout, under both servers, on the playground's slides, in
+//      every built-in theme: on a slide of the section layout, its kicker, an accent Badge (soft
+//      and solid), a highlight, the current item of its Agenda, Process and Timeline, a table's
+//      head and a rule on a block in the section's second accent, not the theme's accent, which
+//      its background keeps, at ALT_CONTRAST at least on what is drawn behind them, of its
+//      background's hue where the theme sets none; a solid accent Badge's words and the Process's
+//      current number in the text on it (black or white, whichever reads better, unless the
+//      theme sets it); each Callout of the playground's (its five types, every tone, a colour of
+//      the deck's own by a class setting --ar-callout-color, one in a card, one on a section) in
+//      its colour, its title and its icon in it, its fill opaque (its colour at 18 % in the
+//      theme's background, on a section too), its text the theme's, a rule on it in its colour,
+//      its icon centred on its first line's capitals within CALLOUT_ICON_CENTRING px, and its
+//      title at CALLOUT_TITLE_CONTRAST at least on its fill (the accent's aside); one whose
+//      ancestor sets --ar-callout-color in that colour; the theme's muted text at MUTED_CONTRAST
+//      on its page and its footer at FOOTER_CONTRAST
 //   5. useDeck()'s face, under the dev server, on the second deck: its slides, each with its
 //      layout and its kind (the cover's its kind's); frozen, its refs read-only all
 //      the way down, setTheme refuses a name the deck has not (one [arao] warning), and in the
@@ -455,10 +470,11 @@ Deck(:themes="['${IMPORTED}', 'base']")
 // but their titles (OUTLINE_ITEMS); its second a hand-written ol.agenda, which looks like it,
 // with no state; then two of its three sections, each with an Agenda too, as a talk shows its
 // progress on each (the second one's, done, current and upcoming, and its muted line, legible in
-// every built-in theme: OUTLINE_SECTION). A section recolours no component (its title, its kicker
-// and its text only): an Agenda on it is drawn in the accent, as on any slide, which on a section
-// whose background is the accent does not read, so the deck gives its sections the Agenda's
-// tokens, in their text colour, as the docs say (SECTION_AGENDA, in each one's style); after
+// every built-in theme: OUTLINE_SECTION). A section recolours no component (its title and its
+// text only; its accent is its second one): an Agenda on it is drawn as on any slide, its parts
+// already given in the theme's muted colour, made for --ar-bg-color, which on a section's
+// background does not read, so the deck gives its sections the Agenda's tokens, in their text
+// colour, as the docs say (SECTION_AGENDA, in each one's style); after
 // them, an Agenda on a slide after the second section (done, current, upcoming), one whose current is forced by its title and one by its
 // place as Pug writes it (current="1", a string), one with :highlight="false" (no state); then
 // the third section; then a slide that looks like a section (layout="section") and is none,
@@ -553,6 +569,21 @@ const PIN_PLACED = 1
 // the status colours a palette is commonly given (4j), a solid badge's words read on each: the
 // tones' colours, and a violet accent
 const STANDARD_FILLS = { info: '#2563eb', success: '#16a34a', warning: '#d97706', danger: '#dc2626', accent: '#7c3aed', neutral: '#6b7280' }
+// the second accent and the Callout (4l): a section's second accent when the theme sets none, its
+// background's lightness flipped (layouts/section.css), as oklch(from <background> …)'s channels;
+// each Callout type's colour, a name of the palette (Callout.vue); the colour the playground's
+// .own-colour class gives its Callout (--ar-callout-color); and how far, in px at 1920x1080, a
+// Callout's icon's middle may be from the middle of its first line's capitals
+// the section's second accent on what is drawn behind it, at least; a Callout's title on its fill
+// (large text, bold: every palette colour but the accent, which no theme changes for it); the
+// theme's muted text and its footer on its page
+const ALT_CONTRAST = 4.5
+const CALLOUT_TITLE_CONTRAST = 3
+const MUTED_CONTRAST = 4.5
+const FOOTER_CONTRAST = 3
+const CALLOUT_TYPE_TONES = { note: 'neutral', tip: 'info', important: 'important', warning: 'warning', caution: 'danger' }
+const OWN_CALLOUT_COLOR = '#0b7285'
+const CALLOUT_ICON_CENTRING = 1
 
 // a seventh deck of the smoke project only, crowded slides that must fit (DENSE_SLIDES, by title):
 // grids of 11, 12 and 13 blocks (an icon, a title and a one-line description each: the grid's
@@ -2226,8 +2257,8 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
   // the jump list, at its number; its two steps walked (#/n/1, #/n/2, then the next slide); a page
   // per step in the export's book. Its slides with a kind carry it (data-ar-kind), each drawn with
   // its kind's layout but the end, which names the section layout (a look: no section). And Agenda
-  // (on the playground's two slides of the default layout that hold one: before the first section,
-  // after the second) lists the titles of the deck's section slides (kind="section"), in order, each item marked as seen from its slide (done, current with
+  // (on the playground's three slides that hold one: two of the default layout, before the first
+  // section and after the second, and the look of a section after the second, "On a section") lists the titles of the deck's section slides (kind="section"), in order, each item marked as seen from its slide (done, current with
   // aria-current, upcoming: the current one the last section at or before the slide, none before
   // the first), in the audience view, the presenter view (its slide and the preview's copy) and the
   // export's book; and wears its own look there, with no layout for it (big rows, numbered, the
@@ -2242,7 +2273,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
     const TITLE = 'A slide in a component'
     const SECTIONS = ['Layouts', 'Building blocks', 'Sequences and choices']
-    const STATES = ['upcoming upcoming upcoming', 'done current upcoming']
+    const STATES = ['upcoming upcoming upcoming', 'done current upcoming', 'done current upcoming']
     const KINDS = 'cover:layout-cover, section:layout-section, section:layout-section, section:layout-section, end:layout-section'
     const open = async (path, ms = 500) => {
       await page.goto(new URL(path, base).href)
@@ -2359,7 +2390,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       const pages = await page.evaluate((title) => [...document.querySelectorAll('.ar-book .ar-page')].filter((p) => p.querySelector('.ar-header > .ar-title')?.textContent.trim() === title).length, TITLE)
       if (pages !== 2) complaints.push(`export mode: ${pages} pages of "${TITLE}", not 2 (one per step)`)
       const book = await agendas('.ar-book')
-      // each slide with an Agenda is on one page (one step): the book's Agendas are its two, in order
+      // each slide with an Agenda is on one page (one step): the book's Agendas are its three, in order
       checkAgendas('export mode', book[0] ?? [])
       checkLooks('export mode', await looks('.ar-book'), STATES.length)
       // the sixth deck's Agenda, on its first slide: in its window (with the ol.agenda of its
@@ -2725,9 +2756,9 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     for (const c of complaints) fail(`${mode} utility classes: ${c}`)
   }
 
-  // an Agenda and a muted line on a section slide (header, 4g), whose background is the accent the
-  // Agenda draws in elsewhere (so the deck sets its tokens there, SECTION_AGENDA: a section
-  // recolours no component), not the --ar-bg-color the theme's --ar-muted-color is made for: on the
+  // an Agenda and a muted line on a section slide (header, 4g), whose background is not the
+  // --ar-bg-color the theme's --ar-muted-color is made for (so the deck sets the Agenda's tokens
+  // there, SECTION_AGENDA: a section recolours no component): on the
   // outline's second section (done, current, upcoming, and its p.muted), in every built-in theme,
   // each item's text and its number, and the muted line, keep SECTION_CONTRAST against the
   // background beside them. Measured on the pixels of a screenshot (the section's background may
@@ -3295,6 +3326,257 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     }
     console.log(`  ${mode} badges: ${complaints.length ? 'problems below' : `words in the middle, each look in a heading, a table's cell, a kicker and pinned on a Card: ${measured.ex} of short letters on their x-height (within ${BADGE_CENTRING.ex}px: at most ${worstGap.ex.toFixed(1)}px apart on average, ${worstShifted.ex.toFixed(1)}px at one position), ${measured.cap} in capitals on their capitals' height (within ${BADGE_CENTRING.cap}px: ${worstGap.cap.toFixed(1)}px, ${worstShifted.cap.toFixed(1)}px), typed so, by .upper and by --ar-badge-case; one height in both (${heightsCompared} pairs, within ${BADGE_HEIGHTS}px: at most ${worstHeight.toFixed(2)}px apart), and ${rowsMeasured} rows of both on one line (${worstRow.toFixed(2)}px at most); a Badge's case read again when its words change, and when --ar-badge-case around it does (none, then uppercase; with no transition on it, on entering its slide again: in ${casedAround} themes), its own --ar-badge-case: none winning over a line in capitals; solid ones' words at 4.5:1 at least on their fill (lowest ${worstContrast.toFixed(2)}:1) in every tone, the accent's too, on a slide and on a section, in the theme's colours and the standard ones, and without relative colour syntax the theme's background (the accent's: its --ar-accent-foreground), in the theme's colours at ${fallbackContrast.slide.toFixed(2)}:1 at least on a slide, ${fallbackContrast.section.toFixed(2)}:1 on a section (not checked against 4.5:1); ${pinsPlaced} pins on their surface's edge, at its badge size, through a ruled table's rows, a pro, a Timeline's item and a Process's step, and ${pinsGliding} at every frame while a collapse step glides, forward and back (in a heading that holds it, a sticky one too, which lands at once and does not glide; on a growing Card's bottom edge; on a Card's top edge: ${glideFrames} frames of the step gliding); a Stat's trend mark its token's (set, ${Math.round(marksApart * 100)} % of its pixels apart from the default at least), in ${themes.join(', ')}`}`)
     for (const c of complaints) fail(`${mode} badges: ${c}`)
+  }
+
+  // the second accent and the Callout (header, 4l), on the playground's slides, in every built-in
+  // theme. 1. On "On a section" (the section layout): the accent inside it is the section's
+  // second one, not the theme's accent, which the slide itself keeps (its background); the kicker
+  // in its header, an accent Badge (soft: its words; solid: its fill), a highlight, the current
+  // item of the Agenda, the Process (its title) and the Timeline (its label), and the smoke's own
+  // probes in its body, a table's head and a block .elevated.rule-start's rule, are all in it.
+  // Measured, not worked out again: it has ALT_CONTRAST at least on the pixels behind the kicker
+  // and the current items (the slide drawn with its content hidden: its background, and a
+  // gradient over it); with no --ar-accent-alt-color of the theme's, it is of the background's
+  // hue (oklch, within ALT_HUE degrees, where both have a hue); the Process's current number is
+  // in the text on it, the theme's --ar-accent-alt-foreground, else black or white, whichever has
+  // the higher contrast with it (WCAG), and a solid accent Badge's words black or white so. 2. On
+  // "Five types", "Tones, and a colour of your own", "Plans" (one in a card, no title) and
+  // "Sequences and choices" (a section): each Callout in its colour, its type's tone
+  // (CALLOUT_TYPE_TONES), its tone prop's (the palette's name, its title) or, with the class
+  // .own-colour, --ar-callout-color's (OWN_CALLOUT_COLOR): its title and its icon in it, its
+  // fill opaque, that colour at 18 % in the theme's background, the same on the section, its
+  // text the theme's text colour (the section's is not); a rule on it (rule-start) in its
+  // colour; and its icon's middle on the middle of its first line's capitals (its title's, else
+  // its text's), within CALLOUT_ICON_CENTRING px; its title at CALLOUT_TITLE_CONTRAST at least on
+  // its fill (but the accent's, tone="accent": the theme's accent, untouched). On "Tones, and a
+  // colour of your own", a Callout whose parent sets --ar-callout-color (OWN_CALLOUT_COLOR) is in
+  // it, its title and its fill. On each slide of the default layout, the theme's muted colour at
+  // MUTED_CONTRAST on the page and its footer at FOOTER_CONTRAST. Colours compared once resolved
+  // by the browser (rgb), within 1 of 255 per channel
+  async function accents(base, mode, themes) {
+    const complaints = []
+    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
+    page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`console ${m.type()}: ${m.text()}`))
+    page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    let callouts = 0, worstIcon = 0
+    const swapped = {}
+    try {
+      await page.goto(new URL('playground#/1/1', base).href)
+      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+      const titles = ['On a section', 'Five types', 'Tones, and a colour of your own', 'Plans', 'Sequences and choices']
+      // each slide by its title (the first with a Callout, but the section's: another is titled Plans)
+      const at = await page.evaluate((titles) => titles.map((t, i) => [...document.querySelectorAll('.ar-viewport .ar-slide')].findIndex((s) => s.querySelector('h1, h2')?.textContent.trim() === t && (!i || s.querySelector('.ar-callout'))) + 1), titles)
+      for (const [i, t] of titles.entries()) if (!at[i]) complaints.push(`no slide "${t}" in the playground`)
+      const open = async (theme, n) => {
+        await page.goto(new URL(`playground?theme=${theme}#/${n}/1`, base).href)
+        await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+        await page.waitForFunction(() => !document.querySelector('[data-ar-busy]') && document.fonts.status === 'loaded', null, { timeout: 15_000 }).catch(() => {})
+        await pause(900) // the slide's fade
+      }
+      // in the page: a colour as the browser resolves it where `at` is (a probe appended there),
+      // as [r, g, b, a] (0-255, alpha 0-1); the slide on screen. A token's value on a section
+      // itself is read off it (getPropertyValue) and resolved apart: a probe appended to it is a
+      // child, which the section's accent reaches
+      const helpers = `
+        const shown = () => [...document.querySelectorAll('.ar-viewport .ar-slide')].find((s) => getComputedStyle(s).display !== 'none')
+        const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+        const rgba = (v) => { canvas.clearRect(0, 0, 1, 1); canvas.fillStyle = '#000'; canvas.fillStyle = v; canvas.fillRect(0, 0, 1, 1); const d = canvas.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], +(d[3] / 255).toFixed(3)] }
+        const resolve = (at, value, prop = 'color') => { const p = document.createElement('span'); p.style.setProperty(prop, value); at.append(p); const v = getComputedStyle(p)[prop === 'color' ? 'color' : 'backgroundColor']; p.remove(); return rgba(v) }
+      `
+      const same = (a, b) => a && b && a.every((v, i) => Math.abs(v - b[i]) <= (i === 3 ? 0.01 : 1))
+      const show = (c) => (c ? `rgba(${c.join(', ')})` : 'none')
+      const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+      const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+      const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05)
+      // oklch's chroma and hue (degrees) of an rgb colour
+      const hue = (c) => {
+        const [r, g, b] = c.slice(0, 3).map(lin)
+        const [l, m, s] = [0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b, 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b, 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b].map(Math.cbrt)
+        const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+        return [Math.hypot(A, B), (Math.atan2(B, A) * 180) / Math.PI]
+      }
+      const ALT_HUE = 10
+      const legible = {}
+      for (const theme of themes) {
+        // 1. the section's second accent
+        if (at[0]) {
+          await open(theme, at[0])
+          const got = await page.evaluate(`(() => { ${helpers}
+            const slide = shown(), head = slide.querySelector(':scope > .ar-header'), body = slide.querySelector(':scope > .ar-body')
+            const own = (token) => getComputedStyle(slide).getPropertyValue(token).trim()
+            const q = (s) => slide.querySelector(s)
+            const color = (el, prop = 'color') => (el ? rgba(getComputedStyle(el)[prop]) : null)
+            // a token as an element works it out, resolved apart (a probe in it would work it out again)
+            const token = (el, name) => (el ? resolve(document.body, getComputedStyle(el).getPropertyValue(name).trim()) : null)
+            const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height] }
+            const probe = document.createElement('div')
+            probe.innerHTML = '<table><thead><tr><th>Head</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table><div class="elevated rule-start">Ruled</div>'
+            body.append(probe)
+            const step = q('.ar-process-step[data-ar-state="current"]'), item = q('.ar-timeline-item[data-ar-state="current"]')
+            const kicker = head.querySelector('.kicker'), title = step?.querySelector(':scope > .ar-process-title'), label = item?.querySelector(':scope > .ar-timeline-label')
+            const out = {
+              section: slide.classList.contains('layout-section'),
+              set: own('--ar-accent-alt-color'),
+              setFg: own('--ar-accent-alt-foreground') ? resolve(document.body, own('--ar-accent-alt-foreground')) : null,
+              headSet: own('--ar-table-head-color') ? resolve(document.body, own('--ar-table-head-color')) : null,
+              accent: resolve(document.body, own('--ar-accent-color')),
+              bg: rgba(getComputedStyle(slide).backgroundColor),
+              sectionBg: resolve(document.body, own('--_ar-layout-section-bg-color')),
+              inside: resolve(head, 'var(--ar-accent-color)'),
+              fg: resolve(head, 'var(--ar-accent-foreground)'),
+              kicker: color(kicker),
+              soft: color(q('.ar-badge-accent.ar-badge-soft')),
+              solid: color(q('.ar-badge-accent.ar-badge-solid'), 'backgroundColor'),
+              solidWords: color(q('.ar-badge-accent.ar-badge-solid'), 'webkitTextFillColor'),
+              highlight: token(q('.highlight'), '--_ar-highlight-color'),
+              agenda: color(q('.ar-agenda-current')),
+              step: color(title),
+              number: token(step, '--_ar-process-numeral'),
+              timeline: color(label),
+              head: color(probe.querySelector('th')),
+              rule: token(probe.lastElementChild, '--_ar-rule-color'),
+              boxes: [kicker, q('.ar-agenda-current'), title, label].map(box),
+              slide: box(slide),
+            }
+            probe.remove()
+            return out
+          })()`)
+          if (!got.section) complaints.push(`${theme}: "On a section" is not of the section layout`)
+          else {
+            // what is drawn behind it: the slide with its content hidden (all but its background,
+            // .ar-slide-bg), its pixels at its kicker and its current items (a grid of points in
+            // each), the lowest contrast with it
+            const hide = (v) => page.evaluate((v) => { for (const c of [...document.querySelectorAll('.ar-viewport .ar-slide')].find((s) => getComputedStyle(s).display !== 'none').children) if (!c.matches('.ar-slide-bg')) c.style.visibility = v }, v)
+            await hide('hidden')
+            const [x, y, width, height] = got.slide
+            const shot = (await page.screenshot({ clip: { x, y, width, height } })).toString('base64')
+            await hide('')
+            const behind = await page.evaluate(async ([shot, boxes, [x0, y0]]) => {
+              const img = new Image()
+              img.src = 'data:image/png;base64,' + shot
+              await img.decode()
+              const c = document.createElement('canvas')
+              c.width = img.width; c.height = img.height
+              const g = c.getContext('2d', { willReadFrequently: true })
+              g.drawImage(img, 0, 0)
+              const px = []
+              for (const b of boxes) {
+                if (!b) continue
+                for (let i = 0; i <= 4; i++) for (let j = 0; j <= 2; j++) {
+                  const d = g.getImageData(Math.min(c.width - 1, Math.round(b[0] - x0 + (b[2] * i) / 4)), Math.min(c.height - 1, Math.round(b[1] - y0 + (b[3] * j) / 2)), 1, 1).data
+                  px.push([d[0], d[1], d[2]])
+                }
+              }
+              return px
+            }, [shot, got.boxes, got.slide])
+            const worst = Math.min(...behind.map((p) => contrast(p, got.inside)))
+            const auto = contrast(got.inside, [0, 0, 0]) >= contrast(got.inside, [255, 255, 255]) ? [0, 0, 0, 1] : [255, 255, 255, 1]
+            const wantFg = got.setFg ?? auto
+            if (!same(got.bg, got.sectionBg)) complaints.push(`${theme}: the section's background is ${show(got.bg)}, not its own (the theme's accent, else the theme's section colour) ${show(got.sectionBg)}`)
+            if (same(got.inside, got.accent)) complaints.push(`${theme}: the accent inside the section is the theme's own, ${show(got.accent)}`)
+            if (got.boxes.some((b) => !b)) complaints.push(`${theme}: on "On a section", no ${['kicker', 'current Agenda item', 'current Process step', 'current Timeline item'].filter((_, k) => !got.boxes[k]).join(', ')}`)
+            if (!(worst >= ALT_CONTRAST)) complaints.push(`${theme}: on a section, its second accent ${show(got.inside)} has ${worst.toFixed(2)}:1 at least on what is drawn behind its kicker and current items, not ${ALT_CONTRAST}:1`)
+            const [ca, ha] = hue(got.inside), [cb, hb] = hue(got.bg)
+            const turn = Math.abs(((ha - hb + 540) % 360) - 180)
+            if (!got.set && ca > 0.02 && cb > 0.02 && turn > ALT_HUE) complaints.push(`${theme}: on a section, its second accent ${show(got.inside)} (no --ar-accent-alt-color) is ${turn.toFixed(1)}° from its background's hue, ${show(got.bg)}, not within ${ALT_HUE}°`)
+            if (!same(got.fg, wantFg)) complaints.push(`${theme}: the text on the second accent is ${show(got.fg)}, not ${show(wantFg)}`)
+            for (const [what, c] of [['its kicker', got.kicker], ['a soft accent Badge\'s words', got.soft], ['a solid accent Badge\'s fill', got.solid], ['a highlight', got.highlight], ['the Agenda\'s current item', got.agenda], ['the Process\'s current step\'s title', got.step], ['the Timeline\'s current item\'s label', got.timeline], ['a table\'s head (in the accent: the theme sets no colour of its own)', got.headSet && !same(got.headSet, got.accent) ? got.inside : got.head], ['a rule on a block', got.rule]])
+              if (!same(c, got.inside)) complaints.push(`${theme}: on a section, ${what} is ${show(c)}, not the second accent ${show(got.inside)}`)
+            // a solid Badge's words are black or white by its fill, the accent's too (a tone's foreground); the Process's numbers the accent's foreground
+            if (!same(got.solidWords, auto)) complaints.push(`${theme}: on a section, a solid accent Badge's words are ${show(got.solidWords)}, not ${show(auto)}, black or white by the second accent`)
+            if (!same(got.number, wantFg)) complaints.push(`${theme}: on a section, the Process's current number is ${show(got.number)}, not the text on the second accent ${show(wantFg)}`)
+            swapped[theme] = `${show(got.inside)} ${worst.toFixed(1)}:1`
+          }
+        }
+        // 2. Callouts
+        for (const n of at.slice(1)) {
+          if (!n) continue
+          await open(theme, n)
+          const got = await page.evaluate(`(() => { ${helpers}
+            const slide = shown()
+            const tones = ${JSON.stringify(CALLOUT_TYPE_TONES)}
+            const palette = { neutral: 'var(--ar-neutral-color, var(--ar-muted-color))', accent: 'var(--ar-accent-color)', info: 'var(--ar-info-color)', success: 'var(--ar-success-color)', warning: 'var(--ar-warning-color)', danger: 'var(--ar-danger-color)', important: 'var(--ar-important-color)' }
+            const footer = slide.querySelector('.ar-footer')
+            const page = slide.classList.contains('layout-section') ? null : {
+              bg: resolve(slide, 'var(--ar-bg-color)'),
+              muted: resolve(slide, 'var(--ar-muted-color)'),
+              footer: footer && rgba(getComputedStyle(footer).color),
+            }
+            // a Callout whose parent sets its colour (on the slide of tones: the first of no class of the deck's)
+            const plain = ${JSON.stringify(n === at[2])} && [...slide.querySelectorAll('.ar-callout')].find((c) => !c.classList.contains('own-colour'))
+            let over = null
+            if (plain) {
+              plain.parentElement.style.setProperty('--ar-callout-color', '${OWN_CALLOUT_COLOR}')
+              over = { title: rgba(getComputedStyle(plain.querySelector('.ar-callout-title')).color), fill: rgba(getComputedStyle(plain).backgroundColor), want: resolve(plain.parentElement, '${OWN_CALLOUT_COLOR}'), wantFill: resolve(plain.parentElement, 'color-mix(in srgb, ${OWN_CALLOUT_COLOR} 18%, var(--ar-bg-color))', 'background-color') }
+              plain.parentElement.style.removeProperty('--ar-callout-color')
+            }
+            return { page, over, callouts: [...slide.querySelectorAll('.ar-callout')].map((c) => {
+              const title = c.querySelector('.ar-callout-title'), icon = c.querySelector('.ar-callout-icon')
+              const type = [...c.classList].find((k) => /^ar-callout-(note|tip|important|warning|caution)$/.test(k)).slice(11)
+              const own = c.classList.contains('own-colour')
+              const tone = own ? null : (palette[title?.textContent.trim()] ? title.textContent.trim() : tones[type])
+              const value = own ? '${OWN_CALLOUT_COLOR}' : palette[tone]
+              const at = c.parentElement
+              // its first line's baseline (a probe at its start), and the capitals' height in its font
+              const first = title ?? c.querySelector('.ar-callout-content > :is(p, li, ul, ol)') ?? c.querySelector('.ar-callout-content')
+              const host = first.matches('ul, ol') ? first.querySelector('li') : first
+              const probe = document.createElement('span')
+              probe.style.cssText = 'display: inline-block; width: 0; height: 0; vertical-align: baseline'
+              host.prepend(probe)
+              const baseline = probe.getBoundingClientRect().bottom
+              probe.remove()
+              const cs = getComputedStyle(host)
+              canvas.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily
+              const cap = canvas.measureText('H').actualBoundingBoxAscent
+              const r = icon.getBoundingClientRect()
+              const rule = c.matches('.rule, .rule-start, .rule-end, .rule-top, .rule-bottom') ? getComputedStyle(c).getPropertyValue('--_ar-rule-color').trim() : null
+              return {
+                name: (own ? 'own-colour' : tone) + ' ' + type + (title ? ' "' + title.textContent.trim() + '"' : ''),
+                want: resolve(at, value),
+                fill: rgba(getComputedStyle(c).backgroundColor),
+                wantFill: resolve(at, 'color-mix(in srgb, ' + value + ' 18%, var(--ar-bg-color))', 'background-color'),
+                title: title && rgba(getComputedStyle(title).color),
+                icon: rgba(getComputedStyle(icon).color),
+                text: rgba(getComputedStyle(c.querySelector('.ar-callout-content')).color),
+                fg: resolve(at, 'var(--ar-fg-color)'),
+                rule: rule && resolve(c, rule),
+                off: (r.top + r.height / 2) - (baseline - cap / 2),
+                section: slide.classList.contains('layout-section'),
+                tone,
+              }
+            }) }
+          })()`)
+          if (!got.callouts.length) complaints.push(`${theme}: no Callout on the playground's slide ${n}`)
+          if (got.page && !(theme in legible)) {
+            const m = contrast(got.page.muted, got.page.bg), f = got.page.footer && contrast(got.page.footer, got.page.bg)
+            if (m < MUTED_CONTRAST) complaints.push(`${theme}: its muted colour ${show(got.page.muted)} has ${m.toFixed(2)}:1 on its page ${show(got.page.bg)}, not ${MUTED_CONTRAST}:1`)
+            if (!got.page.footer) complaints.push(`${theme}: no footer on the playground's slide ${n}`)
+            else if (f < FOOTER_CONTRAST) complaints.push(`${theme}: its footer ${show(got.page.footer)} has ${f.toFixed(2)}:1 on its page ${show(got.page.bg)}, not ${FOOTER_CONTRAST}:1`)
+            legible[theme] = Math.min(legible[theme] ?? Infinity, m)
+          }
+          if (got.over) {
+            if (!same(got.over.title, got.over.want) || !same(got.over.fill, got.over.wantFill)) complaints.push(`${theme}: a Callout whose parent sets --ar-callout-color: ${OWN_CALLOUT_COLOR} has its title ${show(got.over.title)} and its fill ${show(got.over.fill)}, not ${show(got.over.want)} and ${show(got.over.wantFill)}`)
+          } else if (n === at[2]) complaints.push(`${theme}: no Callout of no class of the deck's on the slide of tones`)
+          for (const c of got.callouts) {
+            callouts++
+            const where = `the ${c.name} Callout${c.section ? ' on a section' : ''}`
+            if (c.fill[3] !== 1) complaints.push(`${theme}: ${where} has a fill of alpha ${c.fill[3]}, not opaque`)
+            if (!same(c.fill, c.wantFill)) complaints.push(`${theme}: ${where} is filled ${show(c.fill)}, not its colour at 18 % in the theme's background, ${show(c.wantFill)}`)
+            if (c.title && !same(c.title, c.want)) complaints.push(`${theme}: ${where}'s title is ${show(c.title)}, not its colour ${show(c.want)}`)
+            if (!same(c.icon, c.want)) complaints.push(`${theme}: ${where}'s icon is ${show(c.icon)}, not its colour ${show(c.want)}`)
+            if (!same(c.text, c.fg)) complaints.push(`${theme}: ${where}'s text is ${show(c.text)}, not the theme's text colour ${show(c.fg)}`)
+            if (c.rule && !same(c.rule, c.want)) complaints.push(`${theme}: ${where}'s rule is ${show(c.rule)}, not its colour ${show(c.want)}`)
+            if (c.title && c.tone && c.tone !== 'accent' && contrast(c.title, c.fill) < CALLOUT_TITLE_CONTRAST) complaints.push(`${theme}: ${where}'s title has ${contrast(c.title, c.fill).toFixed(2)}:1 on its fill, not ${CALLOUT_TITLE_CONTRAST}:1`)
+            worstIcon = Math.max(worstIcon, Math.abs(c.off))
+            if (!(Math.abs(c.off) <= CALLOUT_ICON_CENTRING)) complaints.push(`${theme}: ${where}'s icon's middle is ${c.off.toFixed(2)}px from its first line's capitals' middle, not within ${CALLOUT_ICON_CENTRING}px`)
+          }
+        }
+      }
+      console.log(`  ${mode} second accent and callouts: ${complaints.length ? 'problems below' : `on a section, its kicker, accent Badges (soft and solid, their words on it), a highlight, the current items of an Agenda, a Process (its number on it) and a Timeline, a table's head and a rule in its second accent (${Object.entries(swapped).map(([t, c]) => `${t} ${c}`).join(', ')} at least on what is behind them), not the theme's, which its background keeps; ${callouts} Callouts in their colour (their type's, their tone's, a class's or a parent's --ar-callout-color), title and icon, their fill opaque (18 % in the theme's background, on a section too), their text the theme's, their title at ${CALLOUT_TITLE_CONTRAST}:1 at least on it (the accent's aside), a rule in their colour, their icon on their first line's capitals within ${CALLOUT_ICON_CENTRING}px (at most ${worstIcon.toFixed(2)}px); the muted text at ${MUTED_CONTRAST}:1 at least (${Object.entries(legible).map(([t, m]) => `${t} ${m.toFixed(2)}`).join(', ')}) and the footer at ${FOOTER_CONTRAST}:1, in ${themes.join(', ')}`}`)
+    } finally {
+      await page.context().close()
+    }
+    for (const c of complaints) fail(`${mode} second accent and callouts: ${c}`)
   }
 
   // crowded slides that fit (header, 4f), on the dense deck, in every built-in theme: each slide
@@ -4310,6 +4592,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await fits(base, mode, builtin)
       await sectionContrast(base, mode, builtin)
       await badges(base, mode, builtin)
+      await accents(base, mode, builtin)
       if (mode === 'dev') {
         await face(base)
         await themes(base)
@@ -4368,8 +4651,9 @@ throw new Error('smoke: this deck throws as it is drawn')
   const withOptions = (o) => asIs['src/main.js'].replace('createDeckApp()', `createDeckApp(${o})`)
   // a decks folder holding a deck whose slides, of a layout of its own (PROBE, in a layouts folder
   // of its own, valuedLayouts), give its parameters values: some it takes (a position, a number in
-  // its range, a word of its strength's), some it does not (twice one); and Slide's own align,
-  // scale and kind values it does not take
+  // its range, a word of its strength's), some it does not (twice one); Slide's own align,
+  // scale and kind values it does not take; and a Callout's tone, a name the palette has not
+  // (drawn in its type's colour) and one it has
   const valued = 'src/valued'
   const valuedLayouts = 'src/valued-layouts'
   const PROBE = `/**
@@ -4396,6 +4680,10 @@ Deck
     h2 Slide's own, not taken
   Slide(align="nowhere" scale="0" kind="hero")
     h2 Again, and a scale of 0
+  Slide
+    h2 A Callout's tone
+    Callout(type="tip" tone="violet") A name the palette has not: its type's colour
+    Callout(type="tip" tone="success") A name it has: that colour
 </template>
 ` }
   const crowded = { 'Broken.vue': tiny('Broken', ['base'], THROWS_DRAWN), 'Café.vue': tiny('Café', ['base']) }
@@ -4560,24 +4848,33 @@ Deck
       'Slide scale="lots": it takes a percentage, a number above 0',
       'Slide scale="0": it takes a percentage, a number above 0',
       'Slide kind="hero": it takes cover, section, end',
+      'Callout tone="violet" is none of neutral, accent, info, success, warning, danger, important: it is drawn in its type\'s colour',
     ]
     try {
       await page.goto(base)
       const opened = await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 }).then(() => true, () => false)
       if (!opened) complaints.push('the deck did not open')
       // every slide drawn again as the deck moves
-      for (let k = 0; k < 5; k++) {
+      for (let k = 0; k < 6; k++) {
         await page.keyboard.press('ArrowRight')
         await pause(200)
       }
       await pause(500)
+      // the Callouts of the last slide: one of a tone it does not take in its type's colour (tip,
+      // info), one of a tone it takes in that tone's (success)
+      const icons = await page.evaluate(() => {
+        const slide = [...document.querySelectorAll('.ar-viewport .ar-slide')].find((s) => getComputedStyle(s).display !== 'none')
+        const at = (v) => { const p = document.createElement('span'); p.style.color = v; slide.append(p); const c = getComputedStyle(p).color; p.remove(); return c }
+        return { got: [...slide.querySelectorAll('.ar-callout-icon')].map((i) => getComputedStyle(i).color), want: [at('var(--ar-info-color)'), at('var(--ar-success-color)')] }
+      })
+      if (icons.got.join(' / ') !== icons.want.join(' / ')) complaints.push(`the Callouts tone="violet" and tone="success" (type="tip") are drawn ${icons.got.join(' and ') || 'nowhere'}, not ${icons.want.join(' and ')} (its type's colour, then the tone's)`)
       for (const w of WANTED) {
         const n = warned.filter((t) => t.startsWith(w)).length
         if (n !== 1) complaints.push(`${n} warnings "${PREFIX}${w}…", not 1`)
       }
       const others = warned.filter((t) => !WANTED.some((w) => t.startsWith(w)))
       if (others.length) complaints.push(`warnings for values it takes: ${others.join(' / ')}`)
-      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one warning per value it does not take (layout-position, layout-strength; align, scale, kind), saying what it takes; none for a word or a number in range'}`)
+      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one warning per value it does not take (layout-position, layout-strength; align, scale, kind; a Callout\'s tone, drawn in its type\'s colour), saying what it takes; none for a word or a number in range'}`)
     } finally {
       await context.close()
     }

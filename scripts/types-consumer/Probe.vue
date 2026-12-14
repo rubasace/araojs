@@ -56,13 +56,18 @@
     <Table compact num class="rule-start"><tbody><tr><td>EMEA</td><td>4.1</td></tr></tbody></Table>
     <!-- @vue-expect-error compact is a boolean: bound, :compact="false" -->
     <Table compact="yes" />
-    <!-- a callout: its type from its words, a title, an icon of its own or none; content in its slot -->
+    <!-- a callout: its type from its words, its tone a name of the palette, a title, an icon of
+         its own or none; content in its slot -->
     <Callout>Every service logs to stdout.</Callout>
     <Callout type="warning" title="Watch the quota" v-step="2">10k a day.</Callout>
     <Callout type="important" icon="lucide:rocket" />
     <Callout type="caution" icon="none" class="rule-start" />
+    <Callout tone="success" icon="lucide:party-popper" title="Shipped" />
+    <Callout type="tip" tone="important" />
     <!-- @vue-expect-error type is note, tip, important, warning or caution: danger is a tone -->
     <Callout type="danger" />
+    <!-- @vue-expect-error tone is a name of the palette, not a colour: a class sets --ar-callout-color -->
+    <Callout tone="#0b7285" />
     <!-- a timeline, a process: current a place (a number, or one written) or false; a direction
          and an item's state from their words; a process numbered from 4; advance a boolean -->
     <Timeline current="2" direction="horizontal">

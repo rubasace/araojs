@@ -17,7 +17,7 @@
  * columns is highlighted when every column it spans is (a label across the total row is not).
  * Its colour: a tone class with it (`highlight-accent`, `highlight-neutral`, `highlight-info`,
  * `highlight-success`, `highlight-warning`, `highlight-danger`, `highlight-important`: the
- * palette's tone, `important` a Callout's important colour), else `--ar-highlight-color`, the
+ * palette's colour of that name), else `--ar-highlight-color`, the
  * accent unless a theme, a slide or a block around it says. A tone on a row is its cells'; on a
  * column's header, the column's; a cell's own (`td.highlight.highlight-info`) wins over both, and
  * a column's over a row's. A tone class names the colour, not the highlight: it goes with
@@ -52,8 +52,8 @@
  * @class highlight-success    with highlight: in the success tone (`--ar-success-color`)
  * @class highlight-warning    with highlight: in the warning tone (`--ar-warning-color`)
  * @class highlight-danger     with highlight: in the danger tone (`--ar-danger-color`)
- * @class highlight-important  with highlight: in a Callout's important colour
- *                             (`--ar-callout-important-color`, the accent unless set)
+ * @class highlight-important  with highlight: in the palette's important colour
+ *                             (`--ar-important-color`, a violet)
  */
 /* its colour: a tone class names it on the element alone (registered, not inherited: a highlight
    inside a toned one keeps its own), a row's on its cells, a column's header's on the column's
@@ -69,14 +69,14 @@
 :where(.ar-slide [data-ar-highlight="success"]) { --_ar-highlight-tone: var(--ar-success-color); }
 :where(.ar-slide [data-ar-highlight="warning"]) { --_ar-highlight-tone: var(--ar-warning-color); }
 :where(.ar-slide [data-ar-highlight="danger"]) { --_ar-highlight-tone: var(--ar-danger-color); }
-:where(.ar-slide [data-ar-highlight="important"]) { --_ar-highlight-tone: var(--_ar-callout-important-color); }
+:where(.ar-slide [data-ar-highlight="important"]) { --_ar-highlight-tone: var(--ar-important-color); }
 :where(.ar-slide .highlight-accent) { --_ar-highlight-tone: var(--ar-accent-color); }
 :where(.ar-slide .highlight-neutral) { --_ar-highlight-tone: var(--_ar-neutral-color); }
 :where(.ar-slide .highlight-info) { --_ar-highlight-tone: var(--ar-info-color); }
 :where(.ar-slide .highlight-success) { --_ar-highlight-tone: var(--ar-success-color); }
 :where(.ar-slide .highlight-warning) { --_ar-highlight-tone: var(--ar-warning-color); }
 :where(.ar-slide .highlight-danger) { --_ar-highlight-tone: var(--ar-danger-color); }
-:where(.ar-slide .highlight-important) { --_ar-highlight-tone: var(--_ar-callout-important-color); }
+:where(.ar-slide .highlight-important) { --_ar-highlight-tone: var(--ar-important-color); }
 /* in text: the marker, its colour at 25 %, its look (so !important, as the marks of
    utilities.css), a little room at its ends, its corners the small step, each line's piece drawn
    whole (box-decoration-break) */

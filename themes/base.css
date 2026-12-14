@@ -1,9 +1,17 @@
-/* base: the engine's defaults as they are (src/styles/tokens.css), with nothing over them: a warm
-   light page, Gelasio (Georgia's metrics, fetched by the build; Georgia where it cannot be), a
-   blue accent, a light code window. A deck lists base (Deck(:themes="['base']")) to wear
-   it. It changes no token, on purpose: the defaults are declared once, at the root with zero
-   specificity, so a project's own :root rule still wins over them while a deck wears base. This
+/* base: the engine's defaults (src/styles/tokens.css), a warm light page, Gelasio (Georgia's
+   metrics, fetched by the build; Georgia where it cannot be), a blue accent, a light code window,
+   with what its page needs to read over them, and nothing else: the standard muted grey, success
+   and warning, darker in their own hue (short of 4.5:1 and of 3:1 as a Callout's title on this
+   page), and a table's head in that grey (the accent, the default, small on this page, is short
+   of 4.5:1). A deck lists base (Deck(:themes="['base']")) to wear it. The defaults are declared
+   once, at the root with zero specificity, so a project's own :root rule still wins over every
+   token base leaves alone while a deck wears base (these four: :root, [data-theme] { … }). This
    file makes the defaults a theme like any other: given by a theme source (the library's own),
    and always loaded, whatever builtinThemes says. (Not src/styles/base.css, the engine's page
    styles, which every theme sits on.) */
-[data-theme="base"] {}
+[data-theme="base"] {
+  --ar-muted-color: #607086;
+  --ar-success-color: #038e3d;
+  --ar-warning-color: #bc6604;
+  --ar-table-head-color: #607086;
+}
