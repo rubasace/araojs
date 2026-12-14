@@ -475,8 +475,8 @@
        head-color    the header cells' text: the accent (worked out here, on each element, so
                      on a section it is the section's second accent; a theme that wants another
                      sets currentColor, the text colour where it is drawn, or a colour, its
-                     page's, unset on a section; never another token, var(--ar-accent-color) or
-                     var(--ar-fg-color), which its root would fix to the page's)
+                     page's, unset on a section; not var(--ar-accent-color) or var(--ar-fg-color)
+                     at its root, worked out there, to the page's colour, on a section too)
        head-size, head-case, head-tracking, head-weight   their size, text-transform,
                      letter-spacing and weight: the label's
        head-rule     the strong line under the header and over a tfoot, a CSS border: 2px of the

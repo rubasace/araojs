@@ -132,12 +132,18 @@ syntax, the default is the section's text colour, and the text on it its backgro
 sets only its accent (a light one, under white text) sets these two where such browsers matter.
 
 A token whose default is the accent follows the section's (a table's head, a highlight, a rule):
-its default is worked out where it is drawn. A theme that sets one to another token,
-`var(--ar-accent-color)` or `var(--ar-fg-color)`, fixes it, at its root, to its page's colour,
-which a section's background may hide (a section changes its text colour, not `--ar-fg-color`):
-leave it unset for the accent, set it to `currentColor` for the text colour where it is drawn (a
-section's on a section), or set a colour of its own, its page's, and unset it on a section
-(`[data-theme="venue"] .layout-section { --ar-table-head-color: initial; }`: the default there).
+its default is worked out where it is drawn. A reference to another token is worked out where it
+is set, though: `var(--ar-accent-color)` or `var(--ar-fg-color)` set at a theme's root is its
+page's colour everywhere, on a section too, whose background may hide it (a section changes its
+text colour, not `--ar-fg-color`). That is right for a colour meant to stay the page's; one that
+should follow a nested context (a section, a tone) is not aliased at the root: leave it unset for
+the accent, set it to `currentColor` for the text colour where it is drawn (a section's on a
+section), or set it in that context, where it is then worked out: a colour of its own at the root
+and the default back on a section
+(`[data-theme="venue"] .layout-section { --ar-table-head-color: initial; }`), or a reference set
+on the section itself (`terminal`'s section text,
+`--ar-layout-section-fg-color: var(--ar-accent-color)` on `.layout-section`: its page's green, on
+purpose).
 
 ```css
 [data-theme="venue"] {

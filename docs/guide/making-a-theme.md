@@ -143,7 +143,7 @@ defaults are a light window: a dark theme sets the theme, the window's colours a
 the highlight follows the accent (`--ar-code-hl-color`, and `--ar-code-hl-tint` from it) unless the code
 theme's colours need another.
 
-**Tables.** `--ar-table-head-bg-color`, `--ar-table-head-color` (the accent by default, a section's second one there; the text colour where it is drawn, a section's there too: `currentColor`; never another token, `var(--ar-accent-color)` or `var(--ar-fg-color)`, which the theme's root would fix to its page's colour; a colour of its own is its page's: give a section the default back, `[data-theme="acme"] .layout-section { --ar-table-head-color: initial; }`, as `base` does),
+**Tables.** `--ar-table-head-bg-color`, `--ar-table-head-color` (the accent by default, a section's second one there; the text colour where it is drawn, a section's there too: `currentColor`; not `var(--ar-accent-color)` or `var(--ar-fg-color)` at the theme's root, which is worked out there, to its page's colour, on a section too; a colour of its own is its page's: give a section the default back, `[data-theme="acme"] .layout-section { --ar-table-head-color: initial; }`, as `base` does),
 `--ar-table-stripe-tint` (the bands), `--ar-table-head-case` with `--ar-table-head-tracking` (a header
 without capitals: `none` and `0`; the label's by default), `--ar-table-border` (a line between
 rows); a highlighted row, cell or column takes `--ar-highlight-color` (the accent), at 13 %.
