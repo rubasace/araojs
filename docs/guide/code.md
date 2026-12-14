@@ -32,14 +32,20 @@ shrinks to fit, never grows.
 values are the step at which the rule applies.
 - Lines: `"4"`, `"4-7"`, `"1,10-14"` (1-based).
 - Words: `"2:implements Filter"`, `"8-10:isDebug+++MDC.put"`: on those lines only those words (every
-  occurrence, plain substring match) are highlighted, the rest of the line is dimmed.
+  occurrence) are highlighted, the rest of the line is dimmed. A word matches whole: `Filter` does
+  not light up the end of `LoggingFilter` (a side of the word that is punctuation, as in
+  `MDC.put(`, matches as written).
 - At step `n`, the rules whose value is `n` highlight their lines/words and every other line is
   dimmed. Rules are **not cumulative**: each step shows only its own rules. A step with no rule
   shows the code plain.
 - Step 1 always shows the code plain: a rule with value `1` never shows. Start at 2.
 - The largest value counts as a step of the slide (`requireSteps`).
 
-Gotchas: a missing file warns and shows `// missing snippet: <file>`.
+Gotchas: a missing file warns and shows `// missing snippet: <file>`. In development, a word rule
+that would light nothing somewhere warns once (`[arao] Snippet "<file>" highlights "<key>": …`): a
+line of it with none of its words (at its step that line is dimmed whole, its number lit), or a word
+on none of its lines. The warning names the line, the words and what the line holds; most often the
+line numbers are off, or the word is not written as in the code.
 
 ```pug
 Slide

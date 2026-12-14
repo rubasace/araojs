@@ -127,6 +127,7 @@
 | `[Vue warn]: Invalid prop: custom validator check failed …` | a value the prop doesn't take (`fit="fill"`) | see the prop in `docs/reference/components.md` |
 | `[Vue warn]: Failed to resolve component: …` | a name that is no component of Arao's or the project's (a typo, a case: `card` for `Card`) | the components: `docs/reference/components.md`; columns are a layout (`split`, `grid`) or a utility class (`.cols`, `.stack`) |
 | `[arao] … not found` (image, snippet) | wrong file name or folder, or case | names are relative to `src/images/` / `src/snippets/`, case-sensitive |
+| `[arao] Snippet "…" highlights "…": line N has no "…" (it reads: …)` (or `lines … have no "…"`) | a word rule that lights nothing there: the line numbers are off (a line added to or removed from the file), or the word is not as in the code (a word matches whole: `print` is not lit inside `println`) | count the lines in the file as it is now, and write the word as the code has it |
 | `[arao]` icon warning, dashed box | icon name not written out, or set not installed | write the full name in the source; install `@iconify-json/<prefix>` |
 | `[arao] v-step used outside a <Slide>` / `[arao] Notes used outside a <Slide>: they show nowhere` | directive or notes outside any `Slide` | move it inside the slide |
 | `[arao] Agenda lists the deck's section slides, Slide(kind="section"), and the deck has none: it is empty` | no slide has `kind="section"` (a `layout="section"` alone is only a look) | `Slide(kind="section")` on each slide that starts a section |
