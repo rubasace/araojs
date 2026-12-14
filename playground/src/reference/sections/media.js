@@ -2,6 +2,7 @@
 // own (a list, code, a picture, an icon, a backdrop), each with its props.
 import { n } from '../tree.js'
 import { choice, ex, opt, slide, toggle, token, tokenStyle } from '../kit.js'
+import HELLO from '../../snippets/Hello.java?raw'
 
 const agenda = {
   id: 'agenda',
@@ -43,7 +44,10 @@ const agenda = {
   api: { tokens: ['--ar-agenda-'] },
 }
 
-const JAVA = 'public class Hello {\n  public static void main(String[] args) {\n    String name = args.length > 0 ? args[0] : "world";\n    System.out.println("Hello, " + name);\n  }\n}'
+// the inline source is the file's own text: one highlight rule fits both sources (line 4 the
+// name, line 5 the println; line 2 is blank)
+const JAVA = HELLO.replace(/\s+$/, '')
+const HIGHLIGHTS = { 4: 2, '5:println': 3 }
 
 const snippet = {
   id: 'snippet',
@@ -53,7 +57,7 @@ const snippet = {
   props: ['Snippet'],
   controls: [
     choice('source', 'Source', [opt('file', 'file="Hello.java"'), opt('code', 'code="…" lang="java"')]),
-    choice('highlights', 'highlights', [opt('', 'none'), opt('a', '{"3": 2, "4:println": 3}'), opt('b', '{"2-5": 2}')], 'a'),
+    choice('highlights', 'highlights', [opt('', 'none'), opt('a', '{"4": 2, "5:println": 3}'), opt('b', '{"3-6": 2}')], 'a'),
     choice('lineNumbers', 'line-numbers', [opt('', 'true (default)'), opt(false, ':line-numbers="false"')]),
     toggle('fit', 'fit (hugs the code)'),
     choice('name', 'name', [opt('', 'the file\'s'), opt('Main.java')]),
@@ -63,7 +67,7 @@ const snippet = {
   ],
   build(s, self) {
     const attrs = s.source === 'file' ? { file: 'Hello.java' } : { code: JAVA, lang: 'java' }
-    if (s.highlights) attrs.highlights = s.highlights === 'a' ? { 3: 2, '4:println': 3 } : { '2-5': 2 }
+    if (s.highlights) attrs.highlights = s.highlights === 'a' ? HIGHLIGHTS : { '3-6': 2 }
     if (s.lineNumbers === false) attrs['line-numbers'] = false
     if (s.fit) attrs.fit = true
     if (s.name) attrs.name = s.name
@@ -72,7 +76,7 @@ const snippet = {
     return slide({}, n('h2', 'Snippet'), sn)
   },
   howto: [
-    n('Snippet', { attrs: { file: 'Hello.java', highlights: { 3: 2, '4:println': 3 } } }),
+    n('Snippet', { attrs: { file: 'Hello.java', highlights: HIGHLIGHTS } }),
     n('Snippet', { attrs: { code: 'npm run export', lang: 'sh', fit: true } }),
   ],
   howtoClass: [],
