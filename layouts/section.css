@@ -12,7 +12,8 @@
  * `--ar-accent-alt-foreground`): every accent drawn on it, a `.kicker`, an accent `Badge`, the
  * current item of an `Agenda`, a `Timeline` or a `Process`, a rule, a highlight, is in it, so it
  * stands out from the section's background. Unset by the theme, it is that background with its
- * lightness flipped (light on a dark section, dark on a light one), the text on it black or white.
+ * lightness flipped (light on a dark section, dark on a light one) and its hue kept, at 4.5:1 on
+ * it at least (black or white at the limit), the text on it black or white.
  * It recolours nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table,
  * an `Agenda`, a timeline…) is drawn exactly as on any slide, in the theme's palette and its
  * muted colour (a `.muted` line in a card too), and its soft fills are translucent, a tint of the
@@ -51,14 +52,30 @@
   --_ar-layout-section-bg-color: var(--ar-layout-section-bg-color, var(--ar-accent-color));
   --_ar-layout-section-fg-color: var(--ar-layout-section-fg-color, var(--ar-accent-foreground));
   /* its accent (on its children, below): the theme's second one, --ar-accent-alt-color; unset,
-     its background with its lightness flipped and its hue kept: light (.88 in oklch) on a
-     background darker than .62, dark (.3) on a lighter one, a little more saturated (c x 1.1).
-     The text on it, --ar-accent-alt-foreground; unset, black or white, whichever has the higher
+     its background colour (not a picture over it) with its lightness flipped and its hue kept,
+     worked out in linear light from its relative luminance (WCAG's, y): dark where black reads
+     better on the background (y above .1791), of luminance .027 (.3 in oklch), else light, of
+     .681 (.88), and pushed further where that is short of 4.5:1 on the background, as far as
+     4.6:1 (a margin over 4.5 for the rounding of a colour to 8 bits; black or white at the limit,
+     which on a background of y near .1791 have 4.58:1, no more). Darker,
+     the background's light scaled down (its hue kept exactly); lighter, scaled up to its
+     brightest, then mixed with white (k the scale, q the share of the scaled colour). Each
+     fragment is a piece of the colour function below, read with its channels (r, g, b) */
+  --_ar-layout-section-alt-y: (.2126 * r + .7152 * g + .0722 * b + .0001);
+  --_ar-layout-section-alt-dark: clamp(0, (var(--_ar-layout-section-alt-y) - .1791) * 1000000, 1);
+  --_ar-layout-section-alt-to: (var(--_ar-layout-section-alt-dark) * max(0, min(.027, (var(--_ar-layout-section-alt-y) + .05) / 4.6 - .05))
+    + (1 - var(--_ar-layout-section-alt-dark)) * min(1, max(.681, 4.6 * (var(--_ar-layout-section-alt-y) + .05) - .05)));
+  --_ar-layout-section-alt-k: min(var(--_ar-layout-section-alt-to) / var(--_ar-layout-section-alt-y), 1 / (max(r, g, b) + .0001));
+  --_ar-layout-section-alt-q: ((1 - var(--_ar-layout-section-alt-to)) / max(1 - var(--_ar-layout-section-alt-y) * var(--_ar-layout-section-alt-k), .00001));
+  /* The text on it, --ar-accent-alt-foreground; unset, black or white, whichever has the higher
      contrast with it (WCAG's relative luminance, as a tone's foreground: tokens.css). Worked out
      here, on the slide, from its background and the theme's accent, which its children then
      replace */
   --_ar-layout-section-accent-color: var(--ar-accent-alt-color,
-    oklch(from var(--_ar-layout-section-bg-color) calc(.3 + .58 * clamp(0, (.62 - l) * 999, 1)) calc(c * 1.1) h));
+    color(from var(--_ar-layout-section-bg-color) srgb-linear
+      calc(var(--_ar-layout-section-alt-q) * var(--_ar-layout-section-alt-k) * (r + .0001) + 1 - var(--_ar-layout-section-alt-q))
+      calc(var(--_ar-layout-section-alt-q) * var(--_ar-layout-section-alt-k) * (g + .0001) + 1 - var(--_ar-layout-section-alt-q))
+      calc(var(--_ar-layout-section-alt-q) * var(--_ar-layout-section-alt-k) * (b + .0001) + 1 - var(--_ar-layout-section-alt-q)) / 1));
   --_ar-layout-section-accent-foreground: var(--ar-accent-alt-foreground,
     color(from var(--_ar-layout-section-accent-color) srgb-linear
       clamp(0, (.1791 - (.2126 * r + .7152 * g + .0722 * b)) * 1000000, 1)
@@ -81,8 +98,9 @@
   --ar-body-align: center;
 }
 /* a browser that cannot work out a colour from another (no relative colour syntax): its accent
-   unset by the theme is its text colour, and the text on it its background */
-@supports not (color: oklch(from currentColor l c h)) {
+   unset by the theme is its text colour, and the text on it its background (a theme that sets
+   only its accent, a light one, may want its own there: docs, The second accent) */
+@supports not (color: color(from currentColor srgb-linear r g b / 1)) {
   :where(.layout-section) {
     --_ar-layout-section-accent-color: var(--ar-accent-alt-color, var(--_ar-layout-section-fg-color));
     --_ar-layout-section-accent-foreground: var(--ar-accent-alt-foreground, var(--_ar-layout-section-bg-color));

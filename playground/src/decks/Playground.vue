@@ -105,9 +105,10 @@ Deck
     h1 Building blocks
 
   //- on a section the accent is the theme's second one (--ar-accent-alt-color; unset, the
-  //- section's background with its lightness flipped), inside it alone: its kicker, an accent
-  //- badge, a highlight, the current item of an Agenda and of a Process are in it, and none of
-  //- them knows. Only the look of a section (no kind: no Agenda lists it)
+  //- section's background with its lightness flipped, at 4.5:1 on it), inside it alone: its
+  //- kicker, an accent badge, a highlight, the current item of an Agenda, a Process and a
+  //- Timeline are in it, and none of them knows. Only the look of a section (no kind: no Agenda
+  //- lists it)
   Slide(layout="section")
     p.kicker The second accent
     h1 On a section
@@ -117,10 +118,15 @@ Deck
         | #[Badge(tone="accent" look="solid") Solid] #[Badge(tone="accent" look="outlined") Outlined]
         | and a #[span.highlight highlight]
       Agenda
-      Process(current="2")
-        ProcessStep(title="Plan")
-        ProcessStep(title="Build")
-        ProcessStep(title="Ship")
+      .cols-2.gap-sm
+        Process(current="2")
+          ProcessStep(title="Plan")
+          ProcessStep(title="Build")
+          ProcessStep(title="Ship")
+        Timeline(direction="horizontal" current="2")
+          TimelineItem(label="Q1") Plan
+          TimelineItem(label="Q2") Build
+          TimelineItem(label="Q3") Ship
 
   //- after the second section: the first done, the second current
   Slide

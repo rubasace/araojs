@@ -474,7 +474,8 @@ export interface LibraryLayouts {
    * `--ar-accent-alt-foreground`): every accent drawn on it, a `.kicker`, an accent `Badge`, the
    * current item of an `Agenda`, a `Timeline` or a `Process`, a rule, a highlight, is in it, so it
    * stands out from the section's background. Unset by the theme, it is that background with its
-   * lightness flipped (light on a dark section, dark on a light one), the text on it black or white.
+   * lightness flipped (light on a dark section, dark on a light one) and its hue kept, at 4.5:1 on
+   * it at least (black or white at the limit), the text on it black or white.
    * It recolours nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table,
    * an `Agenda`, a timeline…) is drawn exactly as on any slide, in the theme's palette and its
    * muted colour (a `.muted` line in a card too), and its soft fills are translucent, a tint of the
@@ -510,7 +511,8 @@ export interface LibraryLayouts {
      * `--ar-accent-alt-foreground`): every accent drawn on it, a `.kicker`, an accent `Badge`, the
      * current item of an `Agenda`, a `Timeline` or a `Process`, a rule, a highlight, is in it, so it
      * stands out from the section's background. Unset by the theme, it is that background with its
-     * lightness flipped (light on a dark section, dark on a light one), the text on it black or white.
+     * lightness flipped (light on a dark section, dark on a light one) and its hue kept, at 4.5:1 on
+     * it at least (black or white at the limit), the text on it black or white.
      * It recolours nothing else: a component on it (a card, a badge, a `Callout`, a `Stat`, a table,
      * an `Agenda`, a timeline…) is drawn exactly as on any slide, in the theme's palette and its
      * muted colour (a `.muted` line in a card too), and its soft fills are translucent, a tint of the
