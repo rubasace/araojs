@@ -50,11 +50,22 @@
   /* ---- the slide: colours and type (Stage.vue, Slide.vue) ---- */
   --ar-bg-color: #f6f3ec;            /* slide background */
   --ar-fg-color: #1b2a3a;            /* text */
-  --ar-muted-color: #5b6b7b;         /* secondary text: .muted, the slide number, the footer */
+  --ar-muted-color: #64748b;         /* secondary text: .muted, the slide number, the footer;
+                                        the neutral tone of the palette (below): one grey, a
+                                        standard slate */
   --ar-accent-color: #2a7de1;        /* h2, cover bar, section background (layouts/), progress,
                                         highlights; the accent tone of the palette (below) */
   --ar-accent-foreground: #fff;      /* text on the accent: a process's numbers, compare's
                                         marker, a section's text (layouts/section.css) */
+  /* --ar-accent-alt-color, --ar-accent-alt-foreground: the second accent and the text on it, not
+     declared: what stands out on a section, whose background is the accent. A section
+     (layouts/section.css) makes them its accent inside itself (--ar-accent-color and
+     --ar-accent-foreground, there): every accent drawn on it (a kicker, an accent badge, the
+     current item of an Agenda, a Timeline or a Process, a rule, a highlight) is the second one,
+     and no component knows. A theme sets them; unset, the second accent is the section's
+     background with its lightness flipped, its hue kept (light on a dark section, dark on a
+     light one), at 4.5:1 on it at least, and the text on it black or white, whichever reads
+     better on it */
   --ar-letterbox-color: #1b2a3a;     /* around the canvas when the window shape differs */
   --ar-font-sans: "Gelasio", Georgia, serif;   /* Gelasio: Georgia's metrics, fetched by the build
                                                   (vite/fonts.js); Georgia never is */
@@ -77,25 +88,29 @@
 
   /* ---- the tones: six meanings, one palette (what a Badge, a Card's tone, a Callout, a Stat's
      delta, a table's marks, pros and cons are drawn in). Each tone has a colour (its text, its
-     icon, its mark, a solid fill, a toned card's edge), a tint (a soft background: the fill of a
-     soft badge, of a Callout, of a toned card) and a foreground (text on the colour itself: a solid
-     badge's words, black or white, whichever reads better on it). A theme sets the palette once;
-     each component's own tokens (--ar-stat-good-color, --ar-callout-tip-color, --ar-card-tint,
+     icon, its mark, a solid fill, a toned card's edge, a Callout's colour), a tint (a soft
+     background: the fill of a soft badge, of a toned card) and a foreground (text on the colour
+     itself: a solid badge's words, black or white, whichever reads better on it). A theme sets the
+     palette once; each component's own tokens (--ar-stat-good-color, --ar-card-tint,
      --ar-table-yes-color…) default to it, for a tweak of one component alone.
        neutral  a label with no meaning of its own, a change that is neither good nor bad
        accent   the theme's accent: what stands out (--ar-accent-color: above)
-       info     something to know (a note)
+       info     something to know
        success  good news, done, a gain
        warning  a caution, a risk, in part
        danger   bad news, what breaks, a cost
+     And one colour more, of no tone (no tint, no foreground: no badge or card is drawn in it):
+       important  the one thing to remember: an important Callout, rule-important,
+                  highlight-important (a colour of its own, never the accent)
      The colours with a literal default are here; neutral's (--ar-muted-color), every tint and every
-     foreground default to other tokens, in the :where(*) block below. The status defaults are a
-     hue mixed with the text colour, so they are dark on a light slide and light on a dark one;
-     each built-in theme sets its own, tuned against its accent (themes/). */
-  --ar-info-color: color-mix(in oklab, #6a5be0 68%, currentColor);     /* an indigo */
-  --ar-success-color: color-mix(in oklab, #1f7a4d 68%, currentColor);  /* a green */
-  --ar-warning-color: color-mix(in oklab, #b86e00 68%, currentColor);  /* an amber */
-  --ar-danger-color: color-mix(in oklab, #c0282d 68%, currentColor);   /* a red */
+     foreground default to other tokens, in the :where(*) block below. The defaults are standard
+     colours, the same on any slide (neutral is the muted grey: above); a theme may adjust them
+     (for its page, or apart from its accent), and leaves its accent as it is. */
+  --ar-info-color: #2563eb;          /* a blue */
+  --ar-success-color: #16a34a;       /* a green */
+  --ar-warning-color: #d97706;       /* an amber */
+  --ar-danger-color: #dc2626;        /* a red */
+  --ar-important-color: #7c3aed;     /* a violet */
   /* --ar-neutral-color, --ar-<tone>-tint, --ar-<tone>-foreground: below */
   /* the foreground of whatever colour it is drawn on: black or white, whichever has the higher
      contrast with the colour of the element it is used on (currentColor, worked out where it is
@@ -111,8 +126,8 @@
 
   /* ---- labels: small text set apart above or over something (a kicker, a table's header, a
      badge, compare's h4). Each of those has its own tokens, which default to these (below), but
-     a kicker's colour (the accent) and a badge's case and tracking (its words as written: below).
-     Their defaults are a table header's look, as it has always been ---- */
+     a kicker's and a table header's colour (the accent) and a badge's case and tracking (its
+     words as written: below). Their defaults are a table header's look, as it has always been ---- */
   --ar-label-size: .72em;            /* em: of the text around it */
   --ar-label-case: uppercase;        /* a text-transform: uppercase | none | capitalize */
   --ar-label-tracking: .06em;        /* its letter-spacing */
@@ -257,15 +272,17 @@
   --ar-stat-card-pad-x: .85em;       /* … and at its sides */
   /* --ar-stat-good-color, --ar-stat-bad-color, --ar-stat-neutral-color: below */
 
-  /* ---- callouts (Callout.vue): a boxed note, one tone per type ---- */
+  /* ---- callouts (Callout.vue): a boxed note, in its type's colour or its tone's ---- */
   --ar-callout-pad-y: .55em;         /* its padding at its top and bottom (em: of its text, so
                                         Slide(fit), the scales and a text-* class on it size it
                                         with the rest) */
   --ar-callout-pad-x: .8em;          /* … and at its sides */
-  --ar-callout-icon-align: center;   /* its icon beside its content: center, in the middle of its
-                                        height; start, on its first line */
-  /* --ar-callout-note-color, --ar-callout-tip-color, --ar-callout-important-color,
-     --ar-callout-warning-color, --ar-callout-caution-color, --ar-callout-tint,
+  --ar-callout-icon-align: first baseline;
+                                     /* its icon beside its content: first baseline, on its first
+                                        line, centred on its capitals (its title's; its text's,
+                                        with none); center, in the middle of its height */
+  /* --ar-callout-color: not declared, read on the Callout (Callout.vue): its colour, its title's,
+     its icon's and its fill's; unset, its tone's (its tone prop's, else its type's).
      --ar-callout-radius: below */
 
   /* ---- surfaces: elevation and rules (styles/modifiers/: elevation.css, rule.css). A surface is
@@ -295,7 +312,7 @@
                                         the rounded corners; capsule, a rounded bar inset from the
                                         corners; short, a short rounded bar at the side's start */
   /* --ar-rule-color: not declared, read where the rule is drawn (modifiers/rule.css): unset, the
-     accent, a Callout's type's colour, a toned card's tone */
+     accent, a Callout's colour, a toned card's tone */
 
   /* ---- addons ---- */
   --ar-progress-height: 8px;         /* ProgressBar */
@@ -431,8 +448,8 @@
    above: older ones): a foreground is the theme's background where it is drawn (a theme's tones
    are set against it), the accent's the text the theme sets on its accent (Badge.vue). Not the
    fill's own colour, which an --_ar-foreground-auto it cannot work out would leave a solid badge's words
-   in: unseen. Not safe for every colour (a deck's own, the default tones on a section, which
-   follow its text): --ar-<tone>-foreground is, there. On every element, as --ar-bg-color is a theme's (on
+   in: unseen. Not safe for every colour (a deck's own, a light tone on a light page):
+   --ar-<tone>-foreground is, there. On every element, as --ar-bg-color is a theme's (on
    its element, not the root's) */
 @supports not (color: color(from currentColor srgb-linear r g b / 1)) {
   :where(*) { --_ar-foreground-auto: var(--ar-bg-color); }
@@ -455,7 +472,9 @@
      --ar-subtitle-size, --ar-subtitle-color: its subtitle
      --ar-highlight-color: a highlight's colour (modifiers/highlight.css): the accent
      --ar-table-*: a table's (Slide.vue, and its classes in utilities.css):
-       head-color    the header cells' text: the label's colour (--ar-label-color)
+       head-color    the header cells' text: the accent (worked out here, on each element, so
+                     on a section it is the section's second accent; a theme that wants another
+                     sets a colour, not var(--ar-accent-color), which its root would fix there)
        head-size, head-case, head-tracking, head-weight   their size, text-transform,
                      letter-spacing and weight: the label's
        head-rule     the strong line under the header and over a tfoot, a CSS border: 2px of the
@@ -469,8 +488,8 @@
   /* the tones (above, at the root): neutral's colour, --ar-muted-color; each tone's tint, its colour
      at 12 % over transparent (a soft background, translucent: it takes the colour of what is under
      it too); each tone's foreground, black or white by contrast with the colour it is drawn on
-     (--_ar-foreground-auto, at the root), never the background around it. A colour mixed with the text
-     colour (the status defaults) is worked out where it is drawn, its tint too */
+     (--_ar-foreground-auto, at the root), never the background around it. A colour set as another
+     token (a theme's var(--ar-accent-color)) is worked out where it is drawn, its tint too */
   --_ar-neutral-color: var(--ar-neutral-color, var(--ar-muted-color));
   --_ar-neutral-tint: var(--ar-neutral-tint, color-mix(in srgb, var(--_ar-neutral-color) 12%, transparent));
   --_ar-neutral-foreground: var(--ar-neutral-foreground, var(--_ar-foreground-auto));
@@ -486,7 +505,7 @@
   /* labels (above): their colour, the muted text colour */
   --_ar-label-color: var(--ar-label-color, var(--ar-muted-color));
   --_ar-footer-color: var(--ar-footer-color, var(--ar-muted-color));
-  --_ar-table-head-color: var(--ar-table-head-color, var(--_ar-label-color));
+  --_ar-table-head-color: var(--ar-table-head-color, var(--ar-accent-color));
   --_ar-table-head-size: var(--ar-table-head-size, var(--ar-label-size));
   --_ar-table-head-case: var(--ar-table-head-case, var(--ar-label-case));
   --_ar-table-head-tracking: var(--ar-table-head-tracking, var(--ar-label-tracking));
@@ -526,14 +545,8 @@
   --_ar-stat-good-color: var(--ar-stat-good-color, var(--ar-success-color));
   --_ar-stat-bad-color: var(--ar-stat-bad-color, var(--ar-danger-color));
   --_ar-stat-neutral-color: var(--ar-stat-neutral-color, var(--_ar-neutral-color));
-  /* a Callout's (Callout.vue), its type's tone: a note's colour, info; a tip's, success; an
-     important one's, the accent; a warning's, warning; a caution's, danger; its fill, its tone's
-     tint (--ar-callout-tint, set, for every type: Callout.vue); its corners, the middle step */
-  --_ar-callout-note-color: var(--ar-callout-note-color, var(--ar-info-color));
-  --_ar-callout-tip-color: var(--ar-callout-tip-color, var(--ar-success-color));
-  --_ar-callout-important-color: var(--ar-callout-important-color, var(--ar-accent-color));
-  --_ar-callout-warning-color: var(--ar-callout-warning-color, var(--ar-warning-color));
-  --_ar-callout-caution-color: var(--ar-callout-caution-color, var(--ar-danger-color));
+  /* a Callout's (Callout.vue) corners, the middle step (its colour, --ar-callout-color, is worked
+     out on it: Callout.vue) */
   --_ar-callout-radius: var(--ar-callout-radius, var(--_ar-radius-md));
   /* timelines and processes: on their items, below */
   /* pros and cons (utilities.css): a pro's check, the success tone; a con's cross, danger (the
@@ -543,7 +556,7 @@
   /* rules (modifiers/rule.css): a rule's colour: a tone class on the element (rule-info…:
      --_ar-rule-tone, never inherited), then --ar-rule-color, wherever it is set (the theme, the
      project's :root, a slide, a block around it, the element itself), then its surface's default:
-     a card's accent or its tone, a Callout's type's colour, the accent on a table or an .elevated
+     a card's accent or its tone, a Callout's colour, the accent on a table or an .elevated
      block. modifiers/rule.css declares each surface's on it (a card, a Callout, a table's row
      groups), over this one, which is an .elevated block's */
   --_ar-rule-color: var(--_ar-rule-tone, var(--ar-rule-color, var(--ar-accent-color)));
@@ -559,8 +572,7 @@
   --_ar-subtitle-size: var(--ar-subtitle-size, calc(var(--ar-title) * .45));
   --_ar-subtitle-color: var(--ar-subtitle-color, var(--ar-muted-color));
   /* the kicker (modifiers/kicker.css): a label, its size, case, tracking and weight the label's,
-     its colour the accent (in the header of a section, the slide's text colour, as the title's:
-     its layout) */
+     its colour the accent (on a section, its second one: layouts/section.css) */
   --_ar-kicker-size: var(--ar-kicker-size, var(--ar-label-size));
   --_ar-kicker-case: var(--ar-kicker-case, var(--ar-label-case));
   --_ar-kicker-tracking: var(--ar-kicker-tracking, var(--ar-label-tracking));

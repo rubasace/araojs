@@ -30,7 +30,7 @@ arao({ builtinThemes: false })                // none but meridian and base
 ```
 
 `meridian` and `base` are always loaded: `meridian` is what a deck that lists no theme wears
-(and what a list left with no theme falls back to), and `base` sets nothing.
+(and what a list left with no theme falls back to), and `base` is the defaults.
 
 A built-in theme left out is not in the build at all: no CSS, no fonts, no name in the picker.
 That matters for the fonts: together the five with fonts of their own name thirteen families, and
@@ -61,8 +61,10 @@ and striped rows, sections in a navy-to-teal gradient.
 
 The engine's defaults ([Theme tokens](../reference/theme-tokens.md)): a warm light page, Gelasio (a
 web font with Georgia's metrics, fetched by every build), a blue accent, a light code window. A deck
-lists it to wear that look (`Deck(:themes="['base']")`, or first in its list). Its file names it and sets nothing, so that
-a project's own `:root { --ar-accent-color: … }` still changes what `base` wears.
+lists it to wear that look (`Deck(:themes="['base']")`, or first in its list). Its file names it and sets only what its
+page needs to read (its muted grey, `#607086`, its `success` and `warning`, darker, and its
+table's head in its grey), so that a project's own `:root { --ar-accent-color: … }` still changes
+what `base` wears (those four: `:root, [data-theme] { … }`).
 
 | Headings | Text | Code | Background | Text | Accent |
 |---|---|---|---|---|---|
@@ -126,32 +128,45 @@ code highlights included), at each slide's last step. The lowest ratio of each k
 | | base | aurora | carbon | folio | meridian | terminal |
 |---|---|---|---|---|---|---|
 | body text and tables | 11.5 | 14.6 | 14.6 | 13.9 | 12.8 | 14.2 |
-| muted text | 4.9 | 8.7 | 7.9 | 5.9 | 5.6 | 7.9 |
+| muted text | 4.5 | 8.7 | 7.9 | 5.9 | 5.6 | 7.9 |
 | headings | 3.6 (large) | 14.1 | 16.8 | 16.0 | 14.7 | 12.2 |
-| table head | 4.9 | 6.4 | 13.1 | 14.2 | 12.6 | 11.7 |
-| footer | **3.2** | 5.2 | 7.9 | 5.1 | 4.7 | 8.4 |
-| cover | 4.9 | 9.3 | 7.9 | 5.9 | 5.6 | 8.0 |
+| table head | 4.5 | 6.4 | 13.1 | 14.2 | 12.6 | 11.7 |
+| footer | **2.9** | 5.2 | 7.9 | 5.1 | 4.7 | 8.4 |
+| cover | 4.5 | 9.3 | 7.9 | 5.9 | 5.6 | 8.0 |
 | section | 4.1 (large) | 7.2 | 13.2 | 6.2 | 8.2 | 9.6 |
 | code | 6.5 | 8.2 | 10.3 | 10.0 | 10.2 | 9.9 |
 | highlighted code | 4.9 | 4.7 | 6.0 | 7.3 | 7.3 | 5.2 |
 | line numbers | **3.0** | 6.1 | 7.3 | 5.5 | 5.0 | 6.3 |
 | code window title | 8.3 | 10.8 | 10.4 | 7.9 | 7.5 | 7.9 |
 
-The palette's tones as text, on the theme's background (`--ar-bg-color`) and on their own tint (a soft
-badge, a `Callout`), the lower of the two, rounded down (a badge's words and a `Callout`'s title are large text at the default sizes, bold and 29 px or more):
+The palette's colours as text, on the theme's background (`--ar-bg-color`), on their own tint (a soft
+badge) and on a `Callout`'s fill (the colour at 18 % in the background), the lowest of the three,
+rounded down. A badge's words and a `Callout`'s title are large text at the default sizes, bold
+and 29 px or more, so 3:1 is their bar; in bold, below it. The status colours are the standard ones,
+made for a light page and a dark one alike; where one falls short of 3:1 on a theme's page, the
+theme sets its own, in the same hue (`important` has no tint: a `Callout`'s colour, a rule's or a
+highlight's):
 
 | | base | aurora | carbon | folio | meridian | terminal |
 |---|---|---|---|---|---|---|
-| neutral | 4.2 (large) | 7.9 | 6.6 | 5.0 | 4.8 | 7.2 |
-| accent | 3.2 (large) | 6.6 | 10.4 | 5.1 | 4.6 | 10.3 |
-| info | 5.4 | 8.1 | 7.3 | 5.6 | 4.7 | 8.5 |
-| success | 5.6 | 9.1 | 7.2 | 5.0 | 4.9 | 11.3 |
-| warning | 4.6 | 9.5 | 7.3 | 4.6 | 4.5 | 9.1 |
-| danger | 5.9 | 5.7 | 5.7 | 7.0 | 5.0 | 6.0 |
+| neutral | 3.6 | 6.9 | 5.9 | 4.6 | 4.4 | 6.4 |
+| accent | **2.9** | 5.9 | 8.8 | 4.7 | 4.2 | 8.8 |
+| info | 3.6 | 3.1 | 3.2 | 3.7 | 3.7 | 3.2 |
+| success | 3.0 | 4.6 | 4.6 | 3.0 | 3.0 | 4.6 |
+| warning | 3.0 | 4.7 | 4.7 | 3.0 | 3.0 | 4.8 |
+| danger | 3.3 | 3.4 | 3.4 | 3.4 | 3.4 | 3.5 |
+| important | 3.9 | 3.0 | 3.0 | 4.0 | 4.1 | 3.0 |
 
-`base` is the defaults as they have always been: its footer, where a code window's shadow
-reaches it, and its line numbers fall short of 4.5:1, and its blue titles and sections pass as large
-text only.
+Their own, over the standard ones: `base`, `meridian` and `folio` a darker `success` and
+`warning` (`base`'s `#038e3d` and `#bc6604`, `meridian`'s `#00923f` and `#bf6804`, `folio`'s
+`#05913f` and `#be6701`), `aurora`, `carbon` and `terminal` a lighter `important` (`#8141f4`,
+`#7e3df0`, `#7d3cee`), each 3:1 at least as a `Callout`'s title on its fill. `base`'s accent, the
+defaults' blue, which a theme keeps as it is, is 2.9:1 on its tint (3.0:1 on a `Callout`'s fill,
+`tone="accent"`).
+
+`base` is the defaults, with its own muted grey (`#607086`, 4.5:1 on its page: its table's head, a
+cover's subtitle, its footer, lower where a code window's shadow reaches it), and its line
+numbers fall short of 4.5:1, and its blue titles and sections pass as large text only.
 
 What these numbers leave out:
 
@@ -175,8 +190,8 @@ What these numbers leave out:
   `src/themes/`) replaces it. The built-in file is not loaded (nor its fonts), so yours looks
   exactly as it says, over the defaults, and keeps its place among the project's themes; Vite says
   so once. A project's own `meridian` is then what a deck that lists no theme wears. A project's
-  own `base` replaces the built-in one, which sets nothing: it refines the defaults while a deck
-  wears it.
+  own `base` replaces the built-in one, which sets only what its page needs to read: it refines
+  the defaults while a deck wears it.
 - **The defaults**: a project's `:root { --ar-accent-color: … }` changes `base` (and every token a
   theme leaves alone), not what a built-in theme sets, `meridian` included, which a deck that lists
   no theme wears; `:root, [data-theme] { … }` changes it in every theme

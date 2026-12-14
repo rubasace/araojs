@@ -374,8 +374,9 @@ Slide
   it together. Its words are aligned as the title's: where the slide's `align` puts them across,
   else where a theme's `--ar-title-align` puts the titles, else as the slide's text.
 - Its look: a short rule before words that are a label (small, bold, spaced out, in
-  capitals: [Labels](../reference/theme-tokens.md#labels)), in the accent; in the header of a
-  `section`, in the slide's text colour, as the title (in a card on one, in the accent).
+  capitals: [Labels](../reference/theme-tokens.md#labels)), in the accent (on a `section`, its
+  second one, which stands out on its background:
+  [The second accent](../reference/theme-tokens.md#the-second-accent)).
   `.kicker-plain` leaves its words alone; a theme picks the look of every kicker that names
   none (`--ar-kicker-look: line | plain`). A pill above a title is a `Badge` in a plain kicker
   (`p.kicker.kicker-plain: Badge(tone="accent") Part 2`). Its tokens
@@ -838,7 +839,7 @@ A table with no class:
   surface (a card, a `Callout`, an `.elevated` block, another table) it lies flat;
 - its header, each `th` of its `thead`, is a label: small (`--ar-table-head-size`), in capitals
   (`--ar-table-head-case`), spaced (`--ar-table-head-tracking`), bold (`--ar-table-head-weight`),
-  muted (`--ar-table-head-color`), each by default a [label token](../reference/theme-tokens.md#labels),
+  in the accent (`--ar-table-head-color`; on a section, its second one), each but its colour by default a [label token](../reference/theme-tokens.md#labels),
   on `--ar-table-head-bg-color`, over a strong rule (`--ar-table-head-rule`: 2px of the header's colour);
 - a `th` in a body row is that row's header: in the text colour, bold, as written;
 - a `tfoot` (a total, a summary) is bold, under the same strong rule;
@@ -1002,8 +1003,10 @@ slide at or before the agenda's slide:
 
 So an agenda on the opening slides lists the talk with no part marked, and the same `Agenda`
 written again after each section slide (or on every section slide) shows the talk's progress
-there; in the presenter view and the export too. It is drawn the same on a section slide: on one
-whose background is the accent, set its colours for `.layout-section` in the theme
+there; in the presenter view and the export too. It is drawn the same on a section slide, its
+numbers and its current part in the section's second accent
+([The second accent](../reference/theme-tokens.md#the-second-accent)); where its parts already
+given, in the muted colour, do not read there, set its colours for `.layout-section` in the theme
 ([Agenda tokens](../reference/theme-tokens.md#agenda)), or give the section a `layout-bg-color` of its
 own.
 

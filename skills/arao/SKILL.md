@@ -237,8 +237,8 @@ Don't:
 ## Visual components
 
 One system: each does one job, has one look (the theme's), and holds the others without drawing
-over them. Their look is the theme's tokens (a part's `ar-stat-*` / `ar-callout-*` class takes
-a colour or type where no token reaches, never a size or a place): another look is a theme
+over them. Their look is the theme's tokens (a part's `ar-stat-*` class takes a colour or type
+where no token reaches, never a size or a place): another look is a theme
 ([theme-authoring.md](references/theme-authoring.md)). Syntax, defaults and when to use which:
 [references/components.md](references/components.md); whole slides: [recipes.md](references/recipes.md).
 
@@ -250,7 +250,7 @@ a colour or type where no token reaches, never a size or a place): another look 
 | options to choose between; a before and an after | `Compare(marker="vs")`, a `CompareOption` per option (`marker="→"` for before and after) |
 | milestones; the steps of a method | `Timeline` of `TimelineItem(label="Q1")` (`direction="horizontal"`); `Process` of `ProcessStep(title="Build")` (chevrons); `advance` (all shown, the current one a step further at each step), `current="2"`, or `v-step` on the items (the last shown is current) |
 | a quote; one figure or phrase as the slide; a picture and its caption | `Slide(align="center")` + `Quote(author="…")`; `Slide(align="center")` + `Statement(value="90 %")`; `Caption(file="…" alt="…") Its caption` |
-| the one message the slide lands | `Callout(type="important" title="Takeaway")`: `note`, `tip`, `important`, `warning`, `caution` (GitHub's alerts) |
+| the one message the slide lands | `Callout(type="important" title="Takeaway")`: `note`, `tip`, `important`, `warning`, `caution` (GitHub's alerts); `tone="success"` another palette colour |
 | for and against | `ul.pros`, `ul.cons` |
 | a label on a thing | `Badge`: `tone="neutral"` / `accent` / `info` / `success` / `warning` / `danger`, `look="solid"` / `outlined`, `dot`; `pin` (or `pin="top-end"`…) on the edge of the surface it is in |
 | where the talk is, above the title | `p.kicker Part 2` right before the `h2` |

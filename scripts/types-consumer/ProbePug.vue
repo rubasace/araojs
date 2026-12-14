@@ -37,6 +37,9 @@ Deck
         li One starter
   <!-- @vue-expect-error type is note, tip, important, warning or caution -->
   Callout(type="info")
+  Callout(type="tip" tone="important" title="Its colour by name")
+  <!-- @vue-expect-error tone is neutral, accent, info, success, warning, danger or important -->
+  Callout(tone="violet")
   Slide
     h2 Cards
     .cols-3

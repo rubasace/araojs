@@ -18,12 +18,10 @@
   --ar-radius: 10px;
   --ar-list-gap: .3em;
 
-  /* the palette's status tones, against the teal accent: a green that leans to yellow, so that
-     success never reads as the accent; each at least 4.5:1 on the page */
-  --ar-info-color: #1f5fc4;
-  --ar-success-color: #2a6e2e;
-  --ar-warning-color: #94580a;
-  --ar-danger-color: #b42318;
+  /* the standard success and warning, darker in their own hue: on this light page they are short
+     of 3:1 as a Callout's title on its fill */
+  --ar-success-color: #00923f;
+  --ar-warning-color: #bf6804;
 
   --ar-title-color: var(--ar-fg-color);
 
