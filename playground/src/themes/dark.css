@@ -29,3 +29,6 @@
   --ar-code-title-color: rgba(255, 255, 255, .92);
   --ar-code-radius: 22px;
 }
+/* that grey is this page's: on a section (its orange) a table's head is the default, the
+   section's second accent, read where it is drawn (initial: the token unset inside it) */
+[data-theme="dark"] .layout-section { --ar-table-head-color: initial; }

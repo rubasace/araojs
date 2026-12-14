@@ -18,7 +18,9 @@ start from one, copy it into `src/themes/` under another name.
 1. `src/themes/acme.css` with `[data-theme="acme"] { }`; wear it with `?theme=acme` or
    `Deck(:themes="['acme']")`.
 2. Colours: `--ar-bg-color`, `--ar-fg-color`, `--ar-muted-color`, `--ar-accent-color`, `--ar-accent-foreground`, `--ar-letterbox-color`;
-   `--ar-title-color: var(--ar-fg-color)` when the titles should not be in the accent.
+   `--ar-title-color: currentColor` when the titles should not be in the accent (the text colour
+   where they are drawn; never `var(--ar-fg-color)` or another token, which the theme's root fixes
+   to its page's colour, wrong on a section).
 3. Fonts: `--ar-font-heading`, `--ar-font-sans`, `--ar-font-mono`. The build fetches families
    Google Fonts, Bunny Fonts, Fontshare or Fontsource have; another needs its `@font-face` in the
    theme file; system fonts need nothing.

@@ -28,7 +28,9 @@
   --ar-slide-bg-image:
     radial-gradient(70% 90% at 0% 0%, rgb(124 58 237 / .28), transparent 65%),
     radial-gradient(60% 80% at 100% 100%, rgb(236 72 153 / .16), transparent 65%);
-  --ar-title-color: var(--ar-fg-color);
+  /* titles in the text colour where they are drawn (currentColor), not var(--ar-fg-color), which
+     this root would fix to the page's */
+  --ar-title-color: currentColor;
 
   /* the standard important, a violet, lighter in its own hue: on this dark page it is short of
      3:1 as a Callout's title on its fill */
@@ -55,4 +57,7 @@
 }
 [data-theme="aurora"] .layout-section {
   --ar-slide-bg-image: linear-gradient(125deg, #4c1d95 0%, #86198f 50%, #b4331a 100%);
+  /* a table's head in the section's text, its white (currentColor, where it is drawn): the pale
+     pink, small, under the head's tint, is short of 4.5:1 on the gradient's ember end */
+  --ar-table-head-color: currentColor;
 }

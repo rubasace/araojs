@@ -51,7 +51,7 @@ Or start from a built-in theme: copy its file into `src/themes/` under another n
   --ar-accent-color: #b4232f;
   --ar-accent-foreground: #ffffff;
   --ar-letterbox-color: #12161f;
-  --ar-title-color: var(--ar-fg-color);
+  --ar-title-color: currentColor;
 
   --ar-font-heading: "Manrope", system-ui, sans-serif;
   --ar-font-sans: "Source Sans 3", system-ui, sans-serif;
@@ -61,7 +61,7 @@ Or start from a built-in theme: copy its file into `src/themes/` under another n
   --ar-elevation: 0 1px 2px rgb(29 36 51 / .12), 0 18px 24px -18px rgb(29 36 51 / .45);
 
   --ar-table-head-bg-color: rgb(180 35 47 / .08);
-  --ar-table-head-color: var(--ar-fg-color);
+  --ar-table-head-color: currentColor;
 }
 ```
 
@@ -143,7 +143,7 @@ defaults are a light window: a dark theme sets the theme, the window's colours a
 the highlight follows the accent (`--ar-code-hl-color`, and `--ar-code-hl-tint` from it) unless the code
 theme's colours need another.
 
-**Tables.** `--ar-table-head-bg-color`, `--ar-table-head-color` (the accent by default, a section's second one there: set a colour, never `var(--ar-accent-color)`, which the theme's root would fix to its accent),
+**Tables.** `--ar-table-head-bg-color`, `--ar-table-head-color` (the accent by default, a section's second one there; the text colour where it is drawn, a section's there too: `currentColor`; never another token, `var(--ar-accent-color)` or `var(--ar-fg-color)`, which the theme's root would fix to its page's colour; a colour of its own is its page's: give a section the default back, `[data-theme="acme"] .layout-section { --ar-table-head-color: initial; }`, as `base` does),
 `--ar-table-stripe-tint` (the bands), `--ar-table-head-case` with `--ar-table-head-tracking` (a header
 without capitals: `none` and `0`; the label's by default), `--ar-table-border` (a line between
 rows); a highlighted row, cell or column takes `--ar-highlight-color` (the accent), at 13 %.

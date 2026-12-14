@@ -132,9 +132,12 @@ syntax, the default is the section's text colour, and the text on it its backgro
 sets only its accent (a light one, under white text) sets these two where such browsers matter.
 
 A token whose default is the accent follows the section's (a table's head, a highlight, a rule):
-its default is worked out where it is drawn. A theme that sets one to `var(--ar-accent-color)`
-fixes it, at its root, to the theme's accent, which a section's background may hide: leave it
-unset for the accent, or set a colour of its own.
+its default is worked out where it is drawn. A theme that sets one to another token,
+`var(--ar-accent-color)` or `var(--ar-fg-color)`, fixes it, at its root, to its page's colour,
+which a section's background may hide (a section changes its text colour, not `--ar-fg-color`):
+leave it unset for the accent, set it to `currentColor` for the text colour where it is drawn (a
+section's on a section), or set a colour of its own, its page's, and unset it on a section
+(`[data-theme="venue"] .layout-section { --ar-table-head-color: initial; }`: the default there).
 
 ```css
 [data-theme="venue"] {
@@ -160,7 +163,7 @@ but for three: a kicker and a table's header are in the accent (`--ar-kicker-col
 | `--ar-label-color` | `--ar-muted-color` | its colour: a `CompareOption`'s `h4`'s (a kicker and a table's header are in the accent, a badge in its tone) |
 
 ```css
-[data-theme="venue"] { --ar-label-case: none; --ar-label-tracking: 0; --ar-label-color: var(--ar-fg-color); }
+[data-theme="venue"] { --ar-label-case: none; --ar-label-tracking: 0; --ar-label-color: currentColor; }
 ```
 
 ## Spacing and shape
@@ -253,7 +256,7 @@ it.
 | `--ar-table-border` | `none` | a line between body rows (a CSS `border`; none under the last, which the table's end or the `tfoot`'s rule closes), with the bands or instead of them |
 | `--ar-table-radius` | `--ar-radius-lg` | its corners; never more than a line of its text, and inside a surface that leaves less room in its corners, that |
 | `--ar-table-head-bg-color` | `transparent` | the header cells' background (the `th` of a `thead`) |
-| `--ar-table-head-color` | `--ar-accent-color` (on a section, its second one) | their text colour (`base`'s, `meridian`'s and `folio`'s their own: its grey, the text colour) |
+| `--ar-table-head-color` | `--ar-accent-color` (on a section, its second one) | their text colour (`base`'s its grey on its page, the default on a section; `meridian`'s and `folio`'s the text colour where they are drawn, `currentColor`) |
 | `--ar-table-head-size` | `--ar-label-size` (`.72em`) | their size, of the table's text |
 | `--ar-table-head-case` | `--ar-label-case` (`uppercase`) | their `text-transform`: `uppercase`, `none`, `capitalize` |
 | `--ar-table-head-tracking` | `--ar-label-tracking` (`.06em`) | their `letter-spacing` (a theme that drops the capitals sets it to `0`) |
