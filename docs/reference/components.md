@@ -674,19 +674,35 @@ its default slot, set smaller than the text around it (`--ar-badge-size`: of a h
 heading) and bold, a label's size and weight ([Labels](theme-tokens.md#labels)); as written
 (`--ar-badge-case`), read as written by a screen reader and in the PDF's text, and part of the
 heading it is in. A pill (`--ar-badge-pad-y` and `-x`, `--ar-badge-radius`: the pill radius step), its words
-in its middle whatever the font: its line trimmed to its short letters (the x-height: a, e, n, s),
-from their top to the baseline, the same padding over and under them, so a word of short letters
-(new, sale) is in the middle, and a capital or a tall letter rises into the padding above, a
-descender hangs into the one below; in capitals (its words as drawn have no small letter: `NEW`,
-`42`, `.upper`, `--ar-badge-case: uppercase`), trimmed to the capitals instead, so they are in
-the middle (the `Badge` reads its words and says so on itself, `data-ar-case="upper"`, or
-`"lower"` in short letters, again when they change and when its case changes, a
-`--ar-badge-case` set or unset on it or around it; its own wins over the one around it).
-With no transition on it (`transition: none`, or a browser that cannot transition a discrete
-property), a case changed around it is read when its slide is entered or its words change. Either way the pill is of one height, its padding around a line as tall as
-its capitals, its words in the middle of that line, so that badges side by side line up, their
-tops and bottoms; in a browser without CSS `text-box`, near the middle, where the font puts them; flat: one fill, no gradient, no shadow. `.muted` on it makes it
-quieter (a solid one, a pill of the muted colour), `.upper` sets it in capitals.
+in its middle: its padding (`--ar-badge-pad-y`) around a content box as tall as its capitals,
+whatever its words, and in that pill its words centred from their baseline to the top of their
+ink, the tallest of their letters. The `Badge` measures its words on their font (a capital, a
+tall letter, a figure, an accent: as high as each rises in that font), so a word of short letters
+(`new`, `sale`) is centred on its x-height, a word with a capital or tall letters (`New`, `Beta`,
+`neutral`, `v2.4`, `Éxito`) on its capitals', its tall letters' or its accent's height, a word in
+capitals (`NEW`, `42`, `.upper`, `--ar-badge-case: uppercase`) on its capitals'; a descender
+(p, g, y) is no part of it, and hangs into the padding below, as on a printed label (`Shipped`).
+Only its text counts, as drawn: an icon, an svg, or a part of it that is `display: none` does not.
+Centring is measured on the font's default glyphs: its style, weight, stretch, caps, kerning and
+letter-spacing count, but not what a canvas cannot draw (`font-feature-settings`,
+`font-variant-numeric`, `font-variation-settings`, an optical size), so lining figures asked of a
+font whose default figures are old-style are centred as old-style ones.
+It measures them again when they, or a class or a style on it or inside it, change; when its case
+changes (a `--ar-badge-case` set or unset on it or around it; its own wins over the one around
+it); when the deck wears another theme; when a font has loaded; and when its slide is entered. A
+font changed around it by other means (a class on a block that gives it another family or
+weight, its font already loaded) is measured on the next of those (a size alone changes nothing:
+its measure is in em). It says on itself whether its words are in capitals (`data-ar-case="upper"`,
+or `"lower"`), which is what centres them before it has measured them (a render on a server): on
+their capitals' height in capitals, on the x-height otherwise. With no transition on it
+(`transition: none`, or a browser that cannot transition a discrete property), a case changed
+around it is read when its slide is entered or its words change. The pill is of one height,
+whatever its words, so that badges side by side line up, their tops and bottoms, while
+`--ar-badge-pad-y` is at least about `.15em` (`.2em` for an accented capital; `.4em` by default):
+under that, a badge whose letters rise well above its x-height is a little taller. In a browser
+without CSS `text-box`, its words are near the middle, where the font puts them. Flat: one fill, no
+gradient, no shadow. `.muted` on it makes it quieter (a solid one, a pill of the muted colour),
+`.upper` sets it in capitals.
 
 | Prop | Type | Default | |
 |---|---|---|---|

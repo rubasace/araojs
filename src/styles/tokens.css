@@ -338,11 +338,14 @@
                                      /* an outlined card's edge with no tone, a CSS border */
   /* --ar-card-radius, --ar-card-accent-color: below; --ar-card-tint, --ar-card-tone-border:
      documented below, their defaults Card.vue's (worked out on the card, where its tone is known) */
-  --ar-badge-pad-y: .4em;            /* its padding above and below a line as tall as its
-                                        capitals, its words in the middle of it (from the top of
-                                        their short letters, the x-height, or of their capitals, to
-                                        their baseline): the same above and below keeps them in the
-                                        middle, every badge of one height (em: of its own text) */
+  --ar-badge-pad-y: .4em;            /* its padding above and below its content, a box as
+                                        tall as its capitals whatever its words, their ink
+                                        centred in the pill (from their baseline to the top of
+                                        their tallest letter; a descender hangs below): every
+                                        badge of one height while it is .15em at least (.2em for
+                                        an accented capital), under that a badge whose letters
+                                        rise well above its x-height a little taller (em: of its
+                                        own text) */
   --ar-badge-pad-x: .7em;            /* … and at its sides */
   --ar-badge-case: none;             /* its words as written (a text-transform: uppercase for
                                         capitals) */

@@ -233,9 +233,11 @@ if (import.meta.env.DEV) watchEffect(() => {
    its mark before its words, one piece (it never breaks inside). What a Stat sets over the
    Badge's (more specific, and later: Stat comes after Badge, src/plugin.ts): its size, the
    label's times --ar-stat-delta-size (not a label's size in the text around it), its line
-   trimmed to its capitals' height whatever its words (a figure, its sign and its mark are as tall
-   as capitals, so they sit in its middle whatever the font; a unit's small letters, pt, ms, do
-   not move it to the short letters' height, as a badge's words would: Badge.vue), its padding, a
+   trimmed to its capitals' height and that height centred whatever its words (a figure, its sign
+   and its mark are as tall as capitals, so they sit in its middle whatever the font; a unit's
+   small letters, pt, ms, do not move it to the short letters' height, and the ink the Badge
+   measures, --_ar-badge-ink, is not used: its figures are lining, which the canvas it is measured
+   on does not draw, Badge.vue), its padding, a
    little narrower at its sides, its words as written (a theme's --ar-badge-case does not reach a
    delta's unit), its figures of one width, a figure and its unit a little closer than words
    ("−42 ms": nearer a thin space), its place. Its row is one line as tall as the pill, no room
@@ -246,7 +248,7 @@ if (import.meta.env.DEV) watchEffect(() => {
    and is taken as its initial value, 1 (the label's size), not as an invalid font size */
 @property --ar-stat-delta-size { syntax: '<number>'; inherits: true; initial-value: 1; }
 .ar-slide .ar-badge.ar-stat-delta {
-  --_ar-badge-edge: cap; --_ar-badge-band: 1cap;
+  --_ar-badge-edge: cap; --_ar-badge-band: 1cap; --_ar-badge-ink: initial !important;
   vertical-align: top;
   margin-top: .5em;
   padding: .4em .46em;
