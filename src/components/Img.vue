@@ -140,19 +140,22 @@ const shown = ref<string | null>(null) // the URL that has loaded
 // until it answers; one taken out, still loading (an <img> does), says nothing. A new <img> may
 // know at once (a picture the browser has at hand): read then, not waited for (complete: loaded
 // with a width; without one, broken or a picture with no size of its own, an SVG with only a
-// viewBox in some browsers: its decode() says which)
+// viewBox in some browsers: its decode() says which, if it is still that request's: asked counts
+// them, one more at each src and each new <img>, so A, B, A again is another A than the first)
 const pic = ref<HTMLImageElement | null>(null)
+let asked = 0
 function fresh() {
+  asked++
   shown.value = null
   failed.value = null
 }
 watch(url, fresh)
 watch(pic, (img) => {
   if (!img?.complete) return
-  const at = url.value
-  const still = () => pic.value === img && url.value === at
+  const ask = asked
+  const still = () => pic.value === img && asked === ask
   if (img.naturalWidth > 0) know(img)
-  else img.decode().then(() => still() && know(img), () => still() && (failed.value = at ?? null))
+  else img.decode().then(() => still() && know(img), () => still() && (failed.value = url.value ?? null))
 })
 function lost(e: Event) {
   if (e.target === pic.value) failed.value = url.value ?? null
