@@ -122,9 +122,11 @@
 //      fits without the prop, and fit shrinks what is not in em too: the Agenda's rows and the
 //      pictures are --_ar-fit of their size; a span.highlight on the body's first line, its
 //      marker painted over its font's box (taller than its line: past the body's top, by more
-//      than 2px on lines of 1), says no overflow; and blocks .elevated beside a Card (a figure,
-//      a list, a p) have no margin: their boxes the Card's top to bottom, as wide as it, the
-//      list's indent for its markers the browser's (40px)
+//      than 2px on lines of 1), says no overflow; blocks .elevated beside a Card in columns (a
+//      figure, a list, a p) have no margin: their boxes the Card's top to bottom, as wide as it,
+//      the list's indent for its markers the browser's (40px); and two figures .elevated one under
+//      the other in a div keep the browser's 1em between them, with none across, none above the
+//      first and none under the last
 //   4g. an Agenda and a muted line on a section slide, under both servers, on the sixth deck, in
 //      every built-in theme: done, current and upcoming, each item's text and number (in the
 //      section's text colour by the tokens the deck sets on it: a section recolours no component),
@@ -263,7 +265,11 @@
 //      the slide, its title, its step, the px (the same at both) and the fixes; none at step 1,
 //      none again on coming back, none for its second slide (past its box by design); on its
 //      third and fourth, two Slide(fit), a block too wide in px and a paragraph pulled past the left:
-//      the body left whole, and the warning's fix says why (fit cannot shrink it; placed, not pushed). On a decks folder holding the second deck alone: it opens at
+//      the body left whole, and the warning's fix says why (fit cannot shrink it; placed, not
+//      pushed); on its fifth to seventh (OVERFLOW_BELOW), one warning each at the bottom, its text
+//      measured by its lines or, transformed, by its box: a marked word turned on its side, an
+//      inline code padded far below its line, a marked text wrapped over more lines than the body
+//      holds. On a decks folder holding the second deck alone: it opens at
 //      / and at its path, and windows at / and /<second> move together, either way, / staying /
 //      ("p" at / opens /<second>?presenter); createDeckApp({ deckList: 'always' }) lists it at /,
 //      with its cover; createDeckApp({ deckList: 'sometimes' }) opens it, with one [arao]
@@ -321,10 +327,10 @@
 //        others exported, exit 1; decks that resolve to one file (Alpha in THEME and
 //        alpha-THEME, Beta and beta): the first kept, the second failed, a warning on the case;
 //        --theme IMPORTED (the theme package's) over a deck that lists it;
-//        OVERFLOWING: its PDF written, exit 0, and at the end three slides listed as not fitting:
+//        OVERFLOWING: its PDF written, exit 0, and at the end six slides listed as not fitting:
 //        the first, steps 2-3 on one line, at the px the dev server said; the third and the fourth
-//        with their own fix on their line; the usual fix once, last (the second slide not
-//        listed); with --strict, the same and exit 1
+//        with their own fix on their line; the fifth to seventh at the bottom; the usual fix once,
+//        last (the second slide not listed); with --strict, the same and exit 1
 // The package name and the CLI's name are read from package.json: nothing here names them.
 //
 // Environment:
@@ -601,8 +607,9 @@ const CALLOUT_ICON_CENTRING = 1
 // (layout-icon-size, DENSE_ICON): neither fits whole, and fit shrinks them too; a span.highlight
 // on the body's first line, on the text's lines and on lines of 1 (its marker painted over its
 // font's box, taller than its line, so past the body's top: not overflow); a figure .elevated
-// beside a Card, and a list and a p .elevated beside one (no margin: they line up). No theme
-// listed: it is checked in every built-in one (4f)
+// beside a Card, and a list and a p .elevated beside one (no margin in columns: they line up);
+// two figures .elevated one under the other (their margin between them kept). No theme listed: it
+// is checked in every built-in one (4f)
 const DENSE_BLOCKS = [
   ['lucide:file-code', 'One Vue file', 'Slides as components'], ['lucide:monitor', 'Any screen', 'One canvas, scaled'],
   ['lucide:printer', 'And a PDF', 'Every step a page'], ['lucide:palette', 'Themes', 'Tokens, not CSS'],
@@ -615,7 +622,7 @@ const DENSE_BLOCKS = [
 const DENSE_SLIDES = {
   grids: ['11 blocks', '12 blocks', '13 blocks'], fit: 'Fitted to the slide', scaled: 'A step down', enlarged: 'A step up',
   agenda: 'The whole talk', icons: 'Pictures given a size', marked: 'A word marked', tight: 'Marked on lines of 1',
-  raised: 'Raised beside a card', blocks: 'Lists and lines raised',
+  raised: 'Raised beside a card', blocks: 'Lists and lines raised', stacked: 'Raised one under another',
 }
 const DENSE_SECTIONS = ['Why we started', 'The first prototype', 'What broke', 'Rewriting the core', 'Themes as tokens',
   'Layouts in CSS', 'Measuring overflow', 'Exporting to PDF', 'What users asked for', 'What comes next']
@@ -669,6 +676,11 @@ Deck
         li One
         li Two
       p.elevated A line raised
+  Slide
+    h2 ${DENSE_SLIDES.stacked}
+    div
+      figure.elevated A figure raised
+      figure.elevated And one under it
   Slide(v-for="t in sections" :key="t" kind="section")
     h1 {{ t }}
 </template>
@@ -982,7 +994,13 @@ const TINTS_DRAWN = [
 // Background, an element positioned absolutely, one marked data-ar-bleed), and is no overflow; its
 // third, a Slide(fit), holds a block too wide in px (shrinking the text does not help: fit leaves it
 // whole, and says so); its fourth, a Slide(fit) too, a paragraph pulled past the left edge (placed,
-// not pushed: fit does nothing, the fix is to mark it or move it)
+// not pushed: fit does nothing, the fix is to mark it or move it); its fifth to seventh
+// (OVERFLOW_BELOW), what is drawn past the bottom however its text is measured (core/overflow.ts:
+// by its lines, or by its box inside what is transformed): a marked word in an inline-block turned
+// on its side from its top (as tall as it is long, far past the bottom: its lines, as tall as its
+// line, would end above it), an inline code whose padding reaches far below its line, and a
+// marked text wrapped over more lines than the body holds
+const OVERFLOW_BELOW = ['A word turned on its side', 'Code padded past the bottom', 'A marked text wrapped past the bottom']
 const OVERFLOWING = ['Overflowing.vue', `<template lang="pug">
 Deck
   template(#footer)
@@ -1005,6 +1023,15 @@ Deck
   Slide(fit)
     h2 Pulled to the left
     p(style="margin-left: -300px") Past the left edge
+  Slide
+    h2 ${OVERFLOW_BELOW[0]}
+    p Turned: #[span(style="display: inline-block; transform: rotate(90deg); transform-origin: 0 0") #[span.highlight on its side, a phrase long enough to reach past the end]]
+  Slide
+    h2 ${OVERFLOW_BELOW[1]}
+    p Run #[code(style="padding-bottom: 900px; background: rgb(128 128 128 / .2)") npm test] to check.
+  Slide
+    h2 ${OVERFLOW_BELOW[2]}
+    p #[span.highlight ${'Marked words, wrapped line after line. '.repeat(50)}]
 </template>
 `]
 const OVERFLOW_TITLE = 'Too long from step 2'
@@ -3640,10 +3667,13 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
   // one is measured against it. A word marked on the body's first line: its marker is painted
   // over its font's box, taller than its line, and so past the body's top (on lines of 1, by more
   // than the engine's 2px of rounding in every theme: else the slide tests nothing), and no
-  // overflow is said (in dev; the export says none either, 10). Blocks .elevated beside a Card
-  // (a figure, a list, a p): no margin, their box the Card's from top to bottom and as wide (the
-  // columns are equal), a list's indent for its markers the browser's, 40px, kept; and the
-  // layout lint, which says when boxes in a row do not line up, says nothing (in dev)
+  // overflow is said (in dev; the export says none either, 10). Blocks .elevated beside a Card in
+  // columns (a figure, a list, a p): no margin, their box the Card's from top to bottom and as
+  // wide (the columns are equal), a list's indent for its markers the browser's, 40px, kept; and
+  // the layout lint, which says when boxes in a row do not line up, says nothing (in dev). Two
+  // figures .elevated one under the other in a div: the browser's 1em between them kept (its
+  // margin against a block beside it), none across, none above the first nor under the last
+  // (against their container's edge)
   async function fits(base, mode, themes) {
     const complaints = []
     let reach = Infinity // the least a marker on lines of 1 reaches past the body's top, px
@@ -3656,7 +3686,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
         const titles = await page.evaluate(() => [...document.querySelectorAll('.ar-slide')].map((s) => s.querySelector('.ar-title')?.textContent.trim()))
         const fittedTitles = [DENSE_SLIDES.fit, DENSE_SLIDES.agenda, DENSE_SLIDES.icons]
-        for (const title of [...DENSE_SLIDES.grids, DENSE_SLIDES.fit, DENSE_SLIDES.scaled, DENSE_SLIDES.enlarged, DENSE_SLIDES.agenda, DENSE_SLIDES.icons, DENSE_SLIDES.marked, DENSE_SLIDES.tight, DENSE_SLIDES.raised, DENSE_SLIDES.blocks]) {
+        for (const title of [...DENSE_SLIDES.grids, DENSE_SLIDES.fit, DENSE_SLIDES.scaled, DENSE_SLIDES.enlarged, DENSE_SLIDES.agenda, DENSE_SLIDES.icons, DENSE_SLIDES.marked, DENSE_SLIDES.tight, DENSE_SLIDES.raised, DENSE_SLIDES.blocks, DENSE_SLIDES.stacked]) {
           const n = titles.indexOf(title) + 1
           if (!n) {
             complaints.push(`${theme}: no slide "${title}"`)
@@ -3702,8 +3732,8 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
             // how far a marker reaches past the top of the body's content box, canvas px (null: none)
             const marker = body.querySelector('.highlight')
             const top = body.getBoundingClientRect().top + (parseFloat(bcs.borderTopWidth) + parseFloat(bcs.paddingTop)) * k
-            // each block .elevated beside the Card: its margins, its edges against the Card's, and
-            // its indent at the start (canvas px)
+            // each block .elevated: its margins (all, and each side), its edges (canvas px), against
+            // the Card's beside it when there is one, its text's size and its indent at the start
             const card = body.querySelector('.ar-card')?.getBoundingClientRect()
             const raised = [...body.querySelectorAll('.elevated')].map((e) => {
               const r = e.getBoundingClientRect()
@@ -3711,7 +3741,10 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
               return {
                 what: `${e.localName}.elevated`,
                 margin: ecs.margin,
-                top: (r.top - card.top) / k, bottom: (card.bottom - r.bottom) / k, width: (r.width - card.width) / k,
+                margins: [ecs.marginTop, ecs.marginRight, ecs.marginBottom, ecs.marginLeft],
+                edges: [r.top / k, r.bottom / k],
+                em: parseFloat(ecs.fontSize),
+                ...(card && { top: (r.top - card.top) / k, bottom: (card.bottom - r.bottom) / k, width: (r.width - card.width) / k }),
                 indent: ecs.paddingInlineStart,
               }
             })
@@ -3756,12 +3789,22 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
               if (b.what === 'ul.elevated' && b.indent !== '40px') complaints.push(`${theme}: "${title}"'s ${b.what} is indented ${b.indent} at its start, not the browser's 40px for its markers`)
             }
           }
+          if (title === DENSE_SLIDES.stacked) {
+            const [first, last] = got.raised
+            if (got.raised.map((b) => b.what).join() !== 'figure.elevated,figure.elevated') complaints.push(`${theme}: "${title}" holds ${got.raised.map((b) => b.what).join(', ') || 'nothing .elevated'}, not two figure.elevated`)
+            else {
+              const gap = last.edges[0] - first.edges[1]
+              if (!(gap >= 0.9 * first.em)) complaints.push(`${theme}: "${title}"'s two figures .elevated, one under the other, are ${gap.toFixed(1)}px apart, not the browser's 1em (${first.em}px): a block .elevated keeps its margin against a block beside it`)
+              if (first.margins[0] !== '0px' || last.margins[2] !== '0px') complaints.push(`${theme}: "${title}"'s first figure .elevated has ${first.margins[0]} above it and the last ${last.margins[2]} under it, not 0: none against its container's edge`)
+              for (const b of got.raised) if (b.margins[1] !== '0px' || b.margins[3] !== '0px') complaints.push(`${theme}: "${title}"'s ${b.what} keeps a margin across (${b.margins[3]}, ${b.margins[1]}): a block .elevated has none, as a Card`)
+            }
+          }
         }
       } finally {
         await page.context().close()
       }
     }
-    console.log(`  ${mode} crowded slides: ${complaints.length ? 'problems below' : `grids of 11, 12 and 13 blocks, Slide(fit), Slide(scale="80") and (scale="120"), an Agenda of ten sections and pictures of ${DENSE_ICON}px on Slide(fit) fit; a word marked on the body's first line fits (its marker past the body's top on lines of 1: ${reach.toFixed(1)}px at least); a figure, a list and a p .elevated beside a Card line up with it, no margin, the list's indent kept; in ${themes.join(', ')}`}`)
+    console.log(`  ${mode} crowded slides: ${complaints.length ? 'problems below' : `grids of 11, 12 and 13 blocks, Slide(fit), Slide(scale="80") and (scale="120"), an Agenda of ten sections and pictures of ${DENSE_ICON}px on Slide(fit) fit; a word marked on the body's first line fits (its marker past the body's top on lines of 1: ${reach.toFixed(1)}px at least); a figure, a list and a p .elevated beside a Card in columns line up with it, no margin, the list's indent kept; two figures .elevated one under the other 1em apart, none above or under them; in ${themes.join(', ')}`}`)
     for (const c of complaints) fail(`${mode} crowded slides: ${c}`)
   }
 
@@ -4900,14 +4943,18 @@ Deck
         fitted.push(await page.evaluate(() => [...document.querySelectorAll('.ar-slide')].find((e) => getComputedStyle(e).display !== 'none')?.querySelector(':scope > .ar-body')?.style.getPropertyValue('--_ar-fit') || '1'))
       }
       if (fitted.some((v) => v !== '1')) complaints.push(`Slide(fit) shrank a body it cannot help (--_ar-fit ${fitted.join(', ')} on slides 3 and 4, not 1)`)
+      // the fifth to seventh: drawn past the bottom, a word turned, code padded, a text wrapped
+      for (const hash of ['#/5/1', '#/6/1', '#/7/1']) await at(hash)
       const said = (step) => new RegExp(`^\\[arao\\] overflow: deck "Overflowing", slide 1 "${OVERFLOW_TITLE}", step ${step} of 3: the body overflows by (\\d+)px at the bottom, (under the footer|past the slide's edge \\(cut off\\))\\. To fit it: Slide\\(fit\\) \\(.*\\), Slide\\(scale="80"\\) \\(any percentage\\), a \\.scale-90, \\.scale-80 or \\.scale-70 class on a block, or fewer blocks\\.$`)
       const stuck = /^\[arao\] overflow: deck "Overflowing", slide 3 "Too wide for fit": the body overflows by \d+px at the right\. Slide\(fit\) cannot shrink it \(it is sized in px by hand, or transformed\): make it smaller, or fewer blocks\.$/
       const placed = /^\[arao\] overflow: deck "Overflowing", slide 4 "Pulled to the left": the body overflows by \d+px at the left\. Past the top or the left it is placed, not pushed .*position: absolute or data-ar-bleed.*\.$/
+      const below = OVERFLOW_BELOW.map((t, i) => new RegExp(`^\\[arao\\] overflow: deck "Overflowing", slide ${i + 5} "${t}": the body overflows by \\d+px at the bottom, (under the footer|into the bottom margin|past the slide's edge \\(cut off\\))\\. To fit it: `))
       const [two, three] = [said(2).exec(warned[0] ?? ''), said(3).exec(warned[1] ?? '')]
-      if (warned.length !== 4 || !two || !three || !stuck.test(warned[2]) || !placed.test(warned[3])) complaints.push(`not one warning for step 2 and one for step 3 of slide 1 (${said(2)}), then one for slide 3 (${stuck}) and one for slide 4 (${placed}), but ${warned.length}: ${warned.join(' | ') || 'none'}`)
+      if (warned.length !== 7 || !two || !three || !stuck.test(warned[2]) || !placed.test(warned[3]) || below.some((r, i) => !r.test(warned[4 + i])))
+        complaints.push(`not one warning for step 2 and one for step 3 of slide 1 (${said(2)}), then one for slide 3 (${stuck}), one for slide 4 (${placed}) and one for each of slides 5 to 7 (${below.join(', ')}), but ${warned.length}: ${warned.join(' | ') || 'none'}`)
       else if (two[1] !== three[1]) complaints.push(`steps 2 and 3 overflow alike, and the warnings say ${two[1]}px and ${three[1]}px`)
       else overflowPx = Number(two[1])
-      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : `one warning at step 2, one at step 3 (${overflowPx}px), none again, none for a slide past its box by design; fit left whole where it cannot help, its fix said (px, placed)`}`)
+      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : `one warning at step 2, one at step 3 (${overflowPx}px), none again, none for a slide past its box by design; fit left whole where it cannot help, its fix said (px, placed); one at the bottom for a word turned on its side, code padded and a text wrapped past it`}`)
     } finally {
       await page.context().close()
     }
@@ -5429,23 +5476,25 @@ Deck
     // the slides that do not fit: listed at the end (the first one's steps 2 and 3, alike, on one
     // line, with the px the dev server's warning said: overflowPx), the usual fix once at the end,
     // the others on their line (fit that cannot shrink a block in px, a paragraph placed past the
-    // left); exit 0, the PDF written. The slide that reaches past its box by design is not listed
+    // left), the fifth to seventh at the bottom (OVERFLOW_BELOW); exit 0, the PDF written. The
+    // slide that reaches past its box by design is not listed
     { name: 'overflow', args: [],
       files: { [OVERFLOWING[0]]: OVERFLOWING[1] },
-      code: 0, pdfs: { 'overflowing.pdf': 6 },
-      lines: [/^overflow\/overflowing\.pdf: 6 pages \(4 slides, 6 steps\)/m],
-      errs: [/^3 slides do not fit \(a warning: --strict makes it an error\):$/m,
+      code: 0, pdfs: { 'overflowing.pdf': 9 },
+      lines: [/^overflow\/overflowing\.pdf: 9 pages \(7 slides, 9 steps\)/m],
+      errs: [/^6 slides do not fit \(a warning: --strict makes it an error\):$/m,
         new RegExp(`^  Overflowing, slide 1 "${OVERFLOW_TITLE}", steps 2-3 of 3: the body overflows by (\\d+)px at the bottom, (under the footer|past the slide's edge \\(cut off\\))$`, 'm'),
         /^  Overflowing, slide 3 "Too wide for fit": the body overflows by \d+px at the right\. Slide\(fit\) cannot shrink it \(it is sized in px by hand, or transformed\): make it smaller, or fewer blocks$/m,
         /^  Overflowing, slide 4 "Pulled to the left": the body overflows by \d+px at the left\. Past the top or the left it is placed, not pushed .*data-ar-bleed.*$/m,
+        ...OVERFLOW_BELOW.map((t, i) => new RegExp(`^  Overflowing, slide ${i + 5} "${t}": the body overflows by \\d+px at the bottom, (under the footer|into the bottom margin|past the slide's edge \\(cut off\\))$`, 'm')),
         /^  To fit it: Slide\(fit\) \(.*\), Slide\(scale="80"\) \(any percentage\), a \.scale-90, \.scale-80 or \.scale-70 class on a block, or fewer blocks\.$/m],
       notErrs: [/slide 2/, /To fit it[^]*To fit it/],
       px: true },
     // --strict: the same, exit 1, the PDF written all the same
     { name: 'strict', args: ['--strict'],
       files: { [OVERFLOWING[0]]: OVERFLOWING[1] },
-      code: 1, pdfs: { 'overflowing.pdf': 6 },
-      errs: [/^3 slides do not fit \(--strict: exit 1\):$/m, new RegExp(`^  Overflowing, slide 1 "${OVERFLOW_TITLE}", steps 2-3 of 3: `, 'm')] },
+      code: 1, pdfs: { 'overflowing.pdf': 9 },
+      errs: [/^6 slides do not fit \(--strict: exit 1\):$/m, new RegExp(`^  Overflowing, slide 1 "${OVERFLOW_TITLE}", steps 2-3 of 3: `, 'm')] },
     // the layout lint: its slides listed at the end, each with what was found (LINT_SAID), what to
     // do once; the slides marked data-ar-wrap-ok not listed. Then the modifier lint's (MOD_SAID),
     // marked or not, with no line on what to do. Warnings: exit 0, with --strict too (that one is
