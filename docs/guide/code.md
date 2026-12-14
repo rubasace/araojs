@@ -50,7 +50,7 @@ line numbers are off, or the word is not written as in the code.
 ```pug
 Slide
   h2 A debug filter
-  Snippet(file="DebugFilter.java" :highlights='{ "2": 2, "8-10:isDebug+++MDC.put": 3 }')
+  Snippet(file="DebugFilter.java" :highlights='{ "1": 2, "6-8:isDebug+++MDC.put": 3 }')
 
 Slide
   h2 Inline code
