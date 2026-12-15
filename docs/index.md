@@ -1,8 +1,8 @@
 # Arao documentation
 
-Arao (the `araojs` package) is a slide library for technical talks on Vue 3 + Vite: a deck is a
-Vue file, slides are components, and every slide is drawn on one fixed canvas, the same on every
-screen and in the PDF.
+Arao (the `araojs` package) is a slide library for any talk or presentation, on Vue 3 + Vite: a
+deck is a Vue file, slides are components, and every slide is drawn on one fixed canvas, the same
+on every screen and in the PDF.
 
 **New here?** [Getting started](getting-started.md) takes you from an empty folder to a deck on
 the screen and in a PDF.

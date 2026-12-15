@@ -245,8 +245,8 @@ Every page is measured: a slide that does not fit is listed, with by how much.
 
 **Ready for your coding agent**
 
-Write slides yourself, or ask your agent: Arao comes with a skill for coding agents. Install it,
-and your agent writes and checks decks the Arao way.
+Write slides yourself, or ask your agent: Arao comes with a skill for coding agents. Install it
+with `npx skills add rubasace/araojs`, and your agent writes and checks decks the Arao way.
 
 [The Arao skill](skills/arao/)
 
