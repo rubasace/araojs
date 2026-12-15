@@ -23,16 +23,17 @@
 //   - any element inside that clips (overflow other than visible: the columns of .cols, a side of
 //     split): what shows in it past its content box, which it cuts off.
 // What shows: text (the lines of an element's own text, and what of it sticks out of its box; an
-// inline element's text, a strong or an em, by its lines too: each line as tall as its
-// line-height, or as its font's size when that is more, not as its glyphs' box), media and the library's components that crop by design (Img, Snippet, Icon, img, svg, video,
-// canvas…: their own box, nothing inside), and the box of an element that paints itself (a
-// background, a border, a shadow: a card); an inline one by its lines (a span.highlight's marker,
-// a code's fill: a background fills its font's box, taller than its line in some fonts, and that
-// is not past its box), its own padding and border with them. Text inside an element drawn
-// transformed (turned, scaled, moved) or zoomed, between it and its zone, by its box instead: its
-// rects are not its lines at the canvas's scale then. An element that paints nothing is only what
-// it holds: a list as tall as the items still to come (a step not shown yet takes its room) shows
-// only its items shown.
+// inline element's text, a strong or an em, by its lines too: each line as tall as its line-height,
+// or as its font's size when that is more, not as its glyphs' box), media and the library's
+// components that crop by design (Img, Snippet, Icon, img, svg, video, canvas…: their own box,
+// nothing inside; of a captioned Img, its picture: its caption is text), and the box of an element
+// that paints itself (a background, a border, a shadow: a card); an inline one by its lines (a
+// span.highlight's marker, a code's fill: a background fills its font's box, taller than its line
+// in some fonts, and that is not past its box), its own padding and border with them. Text inside
+// an element drawn transformed (turned, scaled, moved) or zoomed, between it and its zone, by its
+// box instead: its rects are not its lines at the canvas's scale then. An element that paints
+// nothing is only what it holds: a list as tall as the items still to come (a step not shown yet
+// takes its room) shows only its items shown.
 // What does not: what is meant to reach past its box. The background layer (Background) and the
 // footer are no zone; an element positioned absolutely or fixed is placed by design, and nothing
 // inside it counts; nor does an element marked data-ar-bleed (a picture meant to reach the slide's

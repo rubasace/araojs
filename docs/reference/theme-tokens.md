@@ -397,6 +397,17 @@ canvas, and draws nothing.
 }
 ```
 
+## Img
+
+An [`Img`](components.md#its-caption)'s caption, under its picture. Set them in a theme, at the
+project's `:root`, on one slide, or on the `Img` in its `style`.
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-caption-size` | `--ar-text-small` | the caption's text |
+| `--ar-caption-color` | `--ar-muted-color` | its colour |
+| `--ar-caption-align` | `center` | its alignment: `center`, `start` or `end` |
+
 ## Code (Snippet)
 
 | Token | Default | Meaning |
@@ -547,7 +558,7 @@ accent ([The second accent](#the-second-accent)). A card's shadow is
 | `--ar-badge-weight` | `--ar-label-weight` (`700`) | its weight ([Labels](#labels)) |
 | `--ar-badge-case` | `none`: its words as written | its `text-transform` (`uppercase`: in capitals, as `.upper` does for one badge) |
 | `--ar-badge-tracking` | `.02em` | its `letter-spacing` |
-| `--ar-badge-pad-y` | `.4em` | its padding above and below a line as tall as its capitals, its words in the middle of it (from the top of their short letters, the x-height, to their baseline; in capitals, from the top of their capitals): the same above and below keeps them in the middle, whatever the font, and every badge of one height |
+| `--ar-badge-pad-y` | `.4em` | its padding above and below its content, a box as tall as its capitals whatever its words, their ink centred in the pill (from their baseline to the top of their tallest letter; a descender hangs into the padding below): every badge of one height while it is at least about `.15em` (`.2em` for an accented capital); under that, a badge whose letters rise well above its x-height is a little taller |
 | `--ar-badge-pad-x` | `.7em` | and at its sides |
 | `--ar-badge-radius` | `--ar-radius-pill`, round | its corners (`terminal`: square, its pill step `0px`) |
 | `--ar-badge-tint` | its tone's tint (`--ar-<tone>-tint`) | a soft badge's fill (the default style), a colour, for every tone |
@@ -679,12 +690,12 @@ own, keeps 10:1 at least. A theme that wants more sets the palette's colour
 .brand { --ar-callout-color: #0b7285; }       /* Callout.brand(title="Ours"): a brand's own colour */
 ```
 
-## Quote, Statement, Caption
+## Quote, Statement
 
-[`Quote`](components.md#quote), [`Statement`](components.md#statement) and
-[`Caption`](components.md#caption), in any slide. Set them in a theme, at the project's `:root`,
-on one slide, or on the component in its `style`. The sizes from `--ar-title` are parts of the
-title's token, so `Slide(fit)` and the scales shrink them as they shrink the title.
+[`Quote`](components.md#quote) and [`Statement`](components.md#statement), in any slide. Set them
+in a theme, at the project's `:root`, on one slide, or on the component in its `style`. The sizes
+from `--ar-title` are parts of the title's token, so `Slide(fit)` and the scales shrink them as
+they shrink the title.
 
 | Token | Default | Meaning |
 |---|---|---|
@@ -694,9 +705,6 @@ title's token, so `Slide(fit)` and the scales shrink them as they shrink the tit
 | `--ar-statement-size` | 1.5x `--ar-title` | the statement's figure or phrase |
 | `--ar-statement-value-color` | `--ar-accent-color` | its colour |
 | `--ar-statement-text-color` | `--ar-muted-color` | what explains it, under it (at the text's size) |
-| `--ar-caption-size` | `--ar-text-small` | a Caption's text, under its picture |
-| `--ar-caption-color` | `--ar-muted-color` | its colour |
-| `--ar-caption-align` | `center` | its alignment: `center`, `start` or `end` |
 
 ## Interface
 

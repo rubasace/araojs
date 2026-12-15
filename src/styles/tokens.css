@@ -338,11 +338,14 @@
                                      /* an outlined card's edge with no tone, a CSS border */
   /* --ar-card-radius, --ar-card-accent-color: below; --ar-card-tint, --ar-card-tone-border:
      documented below, their defaults Card.vue's (worked out on the card, where its tone is known) */
-  --ar-badge-pad-y: .4em;            /* its padding above and below a line as tall as its
-                                        capitals, its words in the middle of it (from the top of
-                                        their short letters, the x-height, or of their capitals, to
-                                        their baseline): the same above and below keeps them in the
-                                        middle, every badge of one height (em: of its own text) */
+  --ar-badge-pad-y: .4em;            /* its padding above and below its content, a box as
+                                        tall as its capitals whatever its words, their ink
+                                        centred in the pill (from their baseline to the top of
+                                        their tallest letter; a descender hangs below): every
+                                        badge of one height while it is .15em at least (.2em for
+                                        an accented capital), under that a badge whose letters
+                                        rise well above its x-height a little taller (em: of its
+                                        own text) */
   --ar-badge-pad-x: .7em;            /* … and at its sides */
   --ar-badge-case: none;             /* its words as written (a text-transform: uppercase for
                                         capitals) */
@@ -710,11 +713,7 @@
    Statement (Statement.vue):
      --ar-statement-size        its figure or phrase: 1.5x --ar-title
      --ar-statement-value-color its colour: --ar-accent-color
-     --ar-statement-text-color  what explains it, under it: --ar-muted-color
-   Caption (Caption.vue):
-     --ar-caption-size    its text, under its picture: --ar-text-small
-     --ar-caption-color   its colour: --ar-muted-color
-     --ar-caption-align   its alignment: center (start, end) */
+     --ar-statement-text-color  what explains it, under it: --ar-muted-color */
 :where(.ar-quote) {
   --_ar-quote-size: var(--ar-quote-size, calc(var(--ar-title) * .8));
   --_ar-quote-mark-color: var(--ar-quote-mark-color, var(--ar-accent-color));
@@ -725,7 +724,12 @@
   --_ar-statement-value-color: var(--ar-statement-value-color, var(--ar-accent-color));
   --_ar-statement-text-color: var(--ar-statement-text-color, var(--ar-muted-color));
 }
-:where(.ar-caption) {
+
+/* An Img's caption (Img.vue: its caption prop or template), read on its figure:
+     --ar-caption-size    its text, under its picture: --ar-text-small
+     --ar-caption-color   its colour: --ar-muted-color
+     --ar-caption-align   its alignment: center (start, end) */
+:where(.ar-img-figure) {
   --_ar-caption-size: var(--ar-caption-size, var(--ar-text-small));
   --_ar-caption-color: var(--ar-caption-color, var(--ar-muted-color));
   --_ar-caption-align: var(--ar-caption-align, center);

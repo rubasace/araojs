@@ -25,11 +25,12 @@
 //     width when that is more: it fits, but by so little that another font, another engine
 //     (WebKit draws most text a little wider or narrower than Chromium) or one more letter puts a
 //     word on a new line. Not checked: text that cannot wrap (white-space nowrap or pre), text in
-//     what crops by design (a Snippet, an Img), a table's cells (the table shares its width out
-//     among its columns by what they hold: a cell sized to its text is how tables are laid out,
-//     and another engine shares it out again), and one line in a box sized to its text (an
-//     inline-block, a flex item, a block centred in a flex column: sizedByContent; or one that
-//     fills its box to within SIZED_PX), which grows with the text instead of wrapping it;
+//     what crops by design (a Snippet, an Img's picture: its caption is text, and checked), a
+//     table's cells (the table shares its width out among its columns by what they hold: a cell
+//     sized to its text is how tables are laid out, and another engine shares it out again), and
+//     one line in a box sized to its text (an inline-block, a flex item, a block centred in a flex
+//     column: sizedByContent; or one that fills its box to within SIZED_PX), which grows with the
+//     text instead of wrapping it;
 //   - row: the children of a grid, or of a flex row, that the layout stretches to one height
 //     (align-items normal or stretch, and the child's own align-self too) and that paint their box
 //     (a background, a border, a shadow: a card), side by side in one row, whose boxes do not

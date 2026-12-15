@@ -154,11 +154,26 @@ More: [Export to PDF](guide/export.md).
 
 Arao ships a skill for coding agents: Claude Code, Codex, Cursor and any other agent that reads
 [Agent Skills](https://github.com/vercel-labs/skills). It teaches the agent to set up a project,
-write decks the Arao way and check them. Install it in your slides project (it needs an
+write decks the Arao way and check them. Install it with the
+[skills](https://github.com/vercel-labs/skills) CLI, in your slides project (it needs an
 `araojs` newer than 0.5.0):
 
 ```bash
 npx skills add rubasace/araojs
+```
+
+It finds the agents you have and asks which to install the skill for. To choose without the
+prompt, name them with `-a` (`-a claude-code`, `-a codex`, or `-a '*'` for every agent). It
+installs into the project; `-g` installs it for your user instead, in every project. To update
+it, run `npx skills update`.
+
+Without the CLI, copy or link the skill that comes with the package into your agent's skills
+directory: in the project, `.claude/skills/` for Claude Code and `.agents/skills/` for Codex,
+Cursor, Gemini CLI, GitHub Copilot and OpenCode; for your user, `~/.claude/skills/` (Claude Code)
+or `~/.agents/skills/` (Codex). This copy matches the `araojs` you installed.
+
+```bash
+mkdir -p .claude/skills && ln -s ../../node_modules/araojs/skills/arao .claude/skills/arao
 ```
 
 Then ask for what you want, and for it to be checked:

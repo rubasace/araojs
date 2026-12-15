@@ -127,7 +127,7 @@ A cover, a split, a grid of features, a picture beside the text, a section, the 
 prop each, plain HTML inside, no CSS. What a slide shows comes as components: a `Card`, a `Badge`,
 a `Callout` (a note, a tip, a warning…), a `Table`, a key figure (`Stat`), a `Timeline`, a
 `Process`, options side by side (`Compare`), a `Quote`, a `Statement`, a captioned picture
-(`Caption`), an `Agenda` that follows the talk. Inside a block, a few utility classes (columns, a
+(`Img` with its `caption`), an `Agenda` that follows the talk. Inside a block, a few utility classes (columns, a
 row, a stack, sizes, the accent) read the theme's tokens. A layout of your own is one CSS file in
 `src/layouts`.
 
@@ -245,8 +245,8 @@ Every page is measured: a slide that does not fit is listed, with by how much.
 
 **Ready for your coding agent**
 
-Write slides yourself, or ask your agent: Arao comes with a skill for coding agents. Install it,
-and your agent writes and checks decks the Arao way.
+Write slides yourself, or ask your agent: Arao comes with a skill for coding agents. Install it
+with `npx skills add rubasace/araojs`, and your agent writes and checks decks the Arao way.
 
 [The Arao skill](skills/arao/)
 

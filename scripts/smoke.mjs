@@ -112,6 +112,25 @@
 //      it on a slide of the default layout (data-ar-footer on or off); full draws a picture edge to
 //      edge, its title read (the slide's name) and not drawn, no footer; a value align, scale or
 //      kind does not take warns once, and is left out
+//   4e'. an Img with its caption, under both servers, on PLACED, at 1600x900: in the body (its
+//      caption prop), as the first side of split (its #caption template, given with the prop:
+//      the template's markup there, a strong, a link and an icon, and not the prop's text), in
+//      full's body and in image-left's zone, a figure that fills its column (the body under the
+//      title; the side, top to bottom, its half of the width; the whole slide; the zone), its
+//      picture as wide as it from its top (covering it in full and the zone), its caption under
+//      the picture, as wide, at the figure's foot, with the text it was given; in a grid, two
+//      wrappers in (a div, a link) and first in its block, its picture at an Icon's size in the
+//      middle of the block, its caption under it and the h3 right under that, in a row another
+//      block stretches, and not in a Card after its heading (neither sized nor aligned there); a
+//      caption template that writes nothing (blank text, a v-if's comment) is none: the prop when
+//      given, a plain Img without it (and with caption=""). Its load across its caption coming and
+//      going and its src changing, its picture answered by the smoke (a 500, held, cacheable):
+//      busy and no placeholder after a failure and the caption on and off, loaded once let go;
+//      busy until a new <img> has loaded; an <img> taken out while loading, which loads (and
+//      errs) later, leaves the one drawn busy; a cached picture's caption on and off leaves it
+//      not busy; A, B, then A again asks A again, busy until it answers, loaded or (captioned)
+//      failed before, and whatever the first A's decode() says late (a picture complete with no
+//      width, as the page is made to say); a grid's Card the same size as out of a grid
 //   4f. crowded slides, under both servers, on DENSE, in every built-in theme, at 1600x900: each
 //      slide stayed on long enough for the engine to measure it, and nothing warns (in dev an
 //      overflow would: "[arao] overflow"); measured here too, the body's text inside the slide's
@@ -156,13 +175,19 @@
 //      15 s, a failure): a Badge in each look (soft, solid, outlined, with a dot) in a heading, a table's
 //      cell, a kicker and pinned on a Card, their words in their middle: in
 //      short letters (their ink the x-height) on their x-height, in capitals (typed so, by .upper,
-//      by --ar-badge-case) on their capitals' height, each Badge
-//      saying which (data-ar-case: "upper" in capitals, "lower" not) and its line trimmed to that height: the gap
+//      by --ar-badge-case) on their capitals' height, and with a capital or tall letters over
+//      short ones (BADGE_RISEN: Beta, New, neutral, Hold) on the height their ink rises to (and
+//      BADGE_RISEN_MORE: a descender, Shipped, hanging below, the gap under it measured from its
+//      baseline; an accented capital, Éxito; a Badge its slide's step 2 shows, measured at that
+//      step), each
+//      Badge saying whether it is in capitals (data-ar-case: "upper" in capitals, "lower" not) and
+//      its line trimmed to the capitals' height in capitals, the short letters' not: the gap
 //      from the top edge to the top of their ink and the one from their baseline to the bottom edge
 //      within BADGE_CENTRING px of each other (its value for each), measured on the pixels, on
 //      average over eight positions an eighth of a pixel apart (BADGE_SHIFTS); one height for a
-//      Badge in short letters and one in capitals, in each look and each place (its box's, and its
-//      edges' on the pixels), and in a row of both, in a heading and in a line in each look, the
+//      Badge in short letters, one in capitals and one with a capital over short letters, in each
+//      look and each place (its box's, and its edges' on the pixels), and in a row of both, in a
+//      heading and in a line in each look, the
 //      same top and bottom edges, within BADGE_HEIGHTS px; a Badge's case read
 //      again when its words change (its slot's, and its text node's), and when --ar-badge-case
 //      around it changes on the page (none, then uppercase again; with no transition on it, once
@@ -283,7 +308,13 @@
 //      percent-encoded. On a decks folder holding a deck whose slides, of a layout of its own
 //      (PROBE, in a layouts folder of its own), give layout-position and layout-strength values
 //      they take and values they do not (one twice, a number out of its range): one [arao]
-//      warning per value not taken, saying what it takes, none for the others. On a decks folder
+//      warning per value not taken, saying what it takes, none for the others; and Snippets
+//      whose word rules light nothing somewhere (a word not on its line: the playground's
+//      Hello.java at a line off by one; a word there only inside a longer one; one word of two
+//      not on its line) give one [arao] warning each, naming the line, the word and what the line
+//      holds, and those whose words are there (on its line; across a range, each line one of them)
+//      none; and what a word rule lights, on its lines: two words that overlap (foo, foo.bar) all
+//      of foo.bar, a word after a character beyond the BMP (😀) itself, not shifted. On a decks folder
 //      holding CHANGING, advancing lists that change while shown: two lists of a keyed v-for
 //      reversed (the same elements moved, not remounted; the new first one takes steps 1 and 2,
 //      the other 3 and 4, in the audience view and in the presenter view, its slide and its
@@ -560,15 +591,27 @@ const SECTION_CONTRAST = 3
 // over the eight positions, is a font's letters against those metrics: in capitals up to 1.12px,
 // measured; in short letters up to 1.5px in a sans, and 2px in folio's serif (Source Serif 4:
 // its short letters, their serifs and their arches, drawn above its x-height a little more than
-// its round ones dip under the baseline, in a kicker's badge and a table's). A quarter of a
-// pixel more, so that a font's or a browser's own rounding does not fail it
-const BADGE_CENTRING = { cap: 1.5, ex: 2.25 }
+// its round ones dip under the baseline, in a kicker's badge and a table's); with a capital or
+// tall letters over short ones, up to 1.7px (folio's, in a heading: its round letters dip under
+// the baseline, which the gap under them counts). A quarter of a pixel more, so that a font's or
+// a browser's own rounding does not fail it. Before their ink was measured (a capital or a tall
+// letter rising from the x-height's middle into the padding above), 3.9 to 11.4px
+const BADGE_CENTRING = { cap: 1.5, ex: 2.25, rise: 2 }
 const BADGE_SHIFTS = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875]
 // the badges measured (4j): each look, in a heading, a table's cell, a kicker and pinned on a Card;
 // their words, of short letters only (no tall letter, no descender: their ink is the x-height),
 // and in capitals (typed so, or .upper on the second: in capitals as drawn)
 const BADGE_LOOKS = ['', ' look="solid"', ' look="outlined"', ' dot']
 const BADGE_WORDS = [['ex', ['success', 'neuva', 'renew', 'access']], ['cap', ['NEW', 'hot', 'TOP', 'LIVE']]]
+// … and with a capital (Beta, New) or tall letters (neutral; Hold, its tall letters above its
+// capital in most fonts) over short ones, no descender (their ink's bottom the baseline): centred
+// on the height their ink rises to, its capitals' or its tall letters', not on the x-height
+const BADGE_RISEN = ['Beta', 'New', 'neutral', 'Hold']
+// … and on the same slide, in a line: a descender (Shipped: the gap below measured under its
+// baseline, not under its ink, its descender hanging into the padding), an accented capital
+// (Éxito: its accent the top of its ink), and in a line its step 2 shows (collapsed, display:
+// none, when its slide is entered), Beta: measured shown, at that step
+const BADGE_RISEN_MORE = ['Shipped', 'Éxito', 'Beta']
 // one height for every Badge, in short letters or in capitals (4j): their heights in each look and
 // place, and in a row of both their top and bottom edges, within this, in px
 const BADGE_HEIGHTS = 0.5
@@ -695,9 +738,29 @@ const sections = ${JSON.stringify(DENSE_SECTIONS).replace(/"/g, "'")}
 // deck's footer (which the cover layout hides); a slide at each of align's nine points (PLACES), a
 // title and a short line; a cover whose group align="center" centres, its .bar with it (and no
 // footer: the layout's); a slide of the default layout with :footer="false"; and a slide of the full
-// layout, a picture edge to edge, its title (FULL_TITLE) naming it and not drawn
+// layout, a picture edge to edge, its title (FULL_TITLE) naming it and not drawn. Then an Img with
+// its caption (4e'), on slides named by CAPTIONED: in the body, its caption prop; the first side of
+// split, its #caption template (a strong, a link and an icon) and the prop, which the template wins
+// over; the full layout's body and image-left's zone; a grid's blocks, one two wrappers deep (a div,
+// a link), one first in its block, by an Icon's block whose text stretches the row; a grid's Card,
+// an Img in a div after its heading (no leading picture: the grid neither sizes nor aligns it), and
+// the same Card out of a grid (CARD); caption
+// templates that write nothing (blank text, a v-if's comment), with and without the prop, and
+// caption=""; and an Img whose src and caption the smoke sets (smokeSlow, smokeCaption: nothing
+// drawn until then), for its load across its caption coming and going
 const PLACES = ['top-start', 'top', 'top-end', 'start', 'center', 'end', 'bottom-start', 'bottom', 'bottom-end']
 const FULL_TITLE = 'Edge to edge'
+const CAPTIONED = {
+  body: 'A captioned picture', split: 'A captioned side', full: 'A captioned full slide', zone: 'A captioned zone',
+  grid: 'A captioned team', card: 'A captioned picture in a card', cardPlain: 'The same card, out of a grid', blank: 'Blank caption templates', toggle: 'A caption that comes and goes',
+  prop: 'Three shapes, the caption prop',
+}
+// that Card, the same in a grid and out of one: its own box, as wide, padded and laid out, so that
+// the grid's rules for a block (its share of the row, its padding, its alignment) leave it as it is
+const CARD = `    Card(style="flex: none; box-sizing: border-box; width: 480px; padding: 24px; display: flex; flex-direction: column; align-items: stretch")
+      h3 A card
+      div
+        Img(file="shapes.svg" alt="Shapes" caption="After the card's heading")`
 const PLACED = ['Placed.vue', `<template lang="pug">
 Deck
   template(#footer)
@@ -716,10 +779,71 @@ Deck
   Slide(layout="full")
     h2 ${FULL_TITLE}
     Img(file="shapes.svg" alt="Shapes")
+  Slide
+    h2 ${CAPTIONED.body}
+    Img(file="shapes.svg" alt="Shapes" caption="${CAPTIONED.prop}")
+  Slide(layout="split")
+    h2 ${CAPTIONED.split}
+    Img(file="shapes.svg" alt="Shapes" caption="${CAPTIONED.prop}")
+      template(#caption) #[Icon(name="lucide:shapes")] #[strong Three shapes], the #[a(href="https://example.com") caption template]
+    p The other side
+  Slide(layout="full")
+    h2 ${CAPTIONED.full}
+    Img(file="shapes.svg" alt="Shapes" caption="${CAPTIONED.prop}")
+  Slide(layout="image-left")
+    template(#image)
+      Img(file="shapes.svg" alt="Shapes" caption="${CAPTIONED.prop}")
+    h2 ${CAPTIONED.zone}
+    p The text side
+  Slide(layout="grid")
+    h2 ${CAPTIONED.grid}
+    div
+      div
+        a(href="#")
+          Img(file="shapes.svg" alt="Ana" caption="Ana, two wrappers in")
+      h3 Ana
+      p Short
+    div
+      Img(file="shapes.svg" alt="Bo" caption="Bo, first in its block")
+      h3 Bo
+      p Short
+    div
+      Icon(name="lucide:shapes")
+      h3 An icon
+      p A longer line, long enough to wrap two or three times in its block, so that the row is as tall as this block and the other two are stretched to it
+  Slide(layout="grid")
+    h2 ${CAPTIONED.card}
+${CARD}
+  Slide
+    h2 ${CAPTIONED.cardPlain}
+${CARD}
+  Slide
+    h2 ${CAPTIONED.blank}
+    .cols.grow
+      Img(file="shapes.svg" alt="Blank text" caption="${CAPTIONED.prop}")
+        template(#caption) {{ ' ' }}
+      Img(file="shapes.svg" alt="A comment" caption="${CAPTIONED.prop}")
+        template(#caption)
+          span(v-if="false") Not drawn
+      Img(file="shapes.svg" alt="Blank text alone")
+        template(#caption) {{ ' ' }}
+      Img(file="shapes.svg" alt="A comment alone")
+        template(#caption)
+          span(v-if="false") Not drawn
+      Img(file="shapes.svg" alt="An empty prop" caption="")
+  Slide
+    h2 ${CAPTIONED.toggle}
+    Img(v-if="slow" :src="slow" :caption="cap" alt="Slow")
 </template>
 
 <script setup>
+import { nextTick, ref } from 'vue'
 const places = ${JSON.stringify(PLACES).replace(/"/g, "'")}
+// the smoke's hands on the last slide's Img: each resolves once the page has drawn the change
+const slow = ref('')
+const cap = ref('')
+window.smokeSlow = async (src) => { slow.value = src; await nextTick() }
+window.smokeCaption = async (text) => { cap.value = text; await nextTick() }
 </script>
 `]
 
@@ -767,7 +891,40 @@ const Probe = defineComponent({ setup() {
 // ninth, four Cards (data-smoke-glide) whose step 2 brings a collapsed line, each with a pinned
 // Badge: in a heading the line pushes down (data-smoke-holds: it lands at once, it does not
 // glide), in a sticky one, on the bottom edge of a Card it grows, on the top edge of one; in
-// each, a line after it that glides (data-smoke-witness)
+// each, a line after it that glides (data-smoke-witness); its tenth, BADGE_RISEN
+// (data-smoke-band: rise), as its sixth, words with a capital or tall letters over short ones,
+// and BADGE_RISEN_MORE: a line of a descender (data-smoke-baseline) and an accented capital, and
+// a line its step 2 shows
+// a slide of BADGE_WORDS or BADGE_RISEN (4j): a Badge in each look in a heading, a table's cell, a
+// kicker and pinned on a Card, each in a box marked data-smoke-centred; in short letters, two
+// Badges whose words change (data-smoke-word); in capitals, .upper on the second word, and a line
+// whose Badges are in capitals by --ar-badge-case; with a capital or tall letters, BADGE_RISEN_MORE
+const centred = (band, words) => {
+  const upper = (i) => (band === 'cap' && i === 1 ? '.upper' : '')
+  return `  Slide(data-smoke-band="${band}")
+    h2(data-smoke-centred="a heading") ${{ ex: 'In short letters', cap: 'In capitals', rise: 'A capital, tall letters' }[band]} ${BADGE_LOOKS.map((look, i) => `#[Badge${upper(i)}(tone="accent"${look}) ${words[i]}]`).join(' ')}
+    Table(data-smoke-centred="a table's cell" style="margin-bottom: 1.2em")
+      tbody
+        tr
+${BADGE_LOOKS.map((look, i) => `          td: Badge${upper(i)}(tone="success"${look}) ${words[i]}`).join('\n')}
+    p.kicker(data-smoke-centred="a kicker") Its kicker ${BADGE_LOOKS.map((look, i) => `#[Badge${upper(i)}(tone="info"${look}) ${words[i]}]`).join(' ')}
+    .cols(data-smoke-centred="a Card, pinned" style="margin-block: 1.6em 1em")
+${BADGE_LOOKS.map((look, i) => `      Card
+        Badge${upper(i)}(tone="warning"${look} pin="top") ${words[i]}
+        p Pinned`).join('\n')}${band === 'ex' ? `
+    p(data-smoke-word)
+      Badge(@click="flip") {{ word }}
+      | &nbsp;
+      Badge neuva` : band === 'cap' ? `
+    p(data-smoke-centred="a line in capitals by --ar-badge-case" style="--ar-badge-case: uppercase")
+${BADGE_LOOKS.map((look, i) => `      Badge(tone="danger"${look}) ${words[i].toLowerCase()}`).join('\n      | &nbsp;\n')}` : `
+    p(data-smoke-centred="a line")
+      Badge(tone="neutral" data-smoke-baseline) ${BADGE_RISEN_MORE[0]}
+      | &nbsp;
+      Badge(tone="danger" look="solid") ${BADGE_RISEN_MORE[1]}
+    p(data-smoke-centred="a line its step 2 shows" v-step.collapse="2")
+      Badge(tone="info" look="outlined") ${BADGE_RISEN_MORE[2]}`}`
+}
 const STAT_ICON = `url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 10 10%22%3E%3Crect width=%2210%22 height=%2210%22/%3E%3C/svg%3E')`
 const STANDARD_STYLE = Object.entries(STANDARD_FILLS).map(([t, c]) => `--ar-${t}-color: ${c}`).join('; ')
 const BADGES = ['Badges.vue', `<template lang="pug">
@@ -830,22 +987,7 @@ Deck
     .cols-2
       Stat(value="12" label="Its theme's" delta="+3" data-smoke-icon="the default")
       Stat(value="12" label="Its own" delta="+3" data-smoke-icon="its own" style="--ar-stat-icon-up: ${STAT_ICON}")
-${BADGE_WORDS.map(([band, words], n) => `  Slide(data-smoke-band="${band}")
-    h2(data-smoke-centred="a heading") In ${band === 'ex' ? 'short letters' : 'capitals'} ${BADGE_LOOKS.map((look, i) => `#[Badge${band === 'cap' && i === 1 ? '.upper' : ''}(tone="accent"${look}) ${words[i]}]`).join(' ')}
-    Table(data-smoke-centred="a table's cell" style="margin-bottom: 1.2em")
-      tbody
-        tr
-${BADGE_LOOKS.map((look, i) => `          td: Badge${band === 'cap' && i === 1 ? '.upper' : ''}(tone="success"${look}) ${words[i]}`).join('\n')}
-    p.kicker(data-smoke-centred="a kicker") Its kicker ${BADGE_LOOKS.map((look, i) => `#[Badge${band === 'cap' && i === 1 ? '.upper' : ''}(tone="info"${look}) ${words[i]}]`).join(' ')}
-    .cols(data-smoke-centred="a Card, pinned" style="margin-block: 1.6em 1em")
-${BADGE_LOOKS.map((look, i) => `      Card
-        Badge${band === 'cap' && i === 1 ? '.upper' : ''}(tone="warning"${look} pin="top") ${words[i]}
-        p Pinned`).join('\n')}
-${band === 'ex' ? `    p(data-smoke-word)
-      Badge(@click="flip") {{ word }}
-      | &nbsp;
-      Badge neuva` : `    p(data-smoke-centred="a line in capitals by --ar-badge-case" style="--ar-badge-case: uppercase")
-${BADGE_LOOKS.map((look, i) => `      Badge(tone="danger"${look}) ${words[i].toLowerCase()}`).join('\n      | &nbsp;\n')}`}`).join('\n')}
+${BADGE_WORDS.map(([band, words]) => centred(band, words)).join('\n')}
   Slide
     h2(data-smoke-row="a heading") One height ${BADGE_MIXED.map((w) => `#[Badge(tone="accent") ${w}]`).join(' ')}
 ${BADGE_LOOKS.map((look) => `    p(data-smoke-row="a line, ${/"(\w+)"/.exec(look)?.[1] ?? (look ? 'soft, with a dot' : 'soft')}") A row ${BADGE_MIXED.map((w) => `#[Badge(tone="success"${look}) ${w}]`).join(' ')}`).join('\n')}
@@ -873,6 +1015,7 @@ ${BADGE_LOOKS.map((look) => `    p(data-smoke-row="a line, ${/"(\w+)"/.exec(look
         Badge(pin) Stays
         p(v-step.collapse="2") A new line
         p(data-smoke-witness) Last
+${centred('rise', BADGE_RISEN)}
 </template>
 
 <script setup>
@@ -2942,9 +3085,9 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`console ${m.type()}: ${m.text()}`))
     page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
     const deck = basename(BADGES[0], '.vue').toLowerCase()
-    const worstGap = { ex: 0, cap: 0 }
-    const worstShifted = { ex: 0, cap: 0 }
-    const measured = { ex: 0, cap: 0 }
+    const worstGap = { ex: 0, cap: 0, rise: 0 }
+    const worstShifted = { ex: 0, cap: 0, rise: 0 }
+    const measured = { ex: 0, cap: 0, rise: 0 }
     let worstHeight = 0, worstRow = 0, heightsCompared = 0, rowsMeasured = 0
     let worstContrast = Infinity
     let pinsPlaced = 0, pinsGliding = 0, glideFrames = 0
@@ -2993,11 +3136,20 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     try {
       for (const theme of themes) {
         // 1. words in the middle: of short letters on their x-height (slide 6), in capitals on
-        // their capitals' height (slide 7); each Badge saying its case, read again when its words
-        // change (slide 6)
-        const heights = { ex: new Map(), cap: new Map() }
-        for (const [n, band] of [[6, 'ex'], [7, 'cap']]) {
+        // their capitals' height (slide 7), with a capital or tall letters on the height their
+        // ink rises to (slide 10); each Badge saying its case, read again when its words change
+        // (slide 6)
+        const heights = { ex: new Map(), cap: new Map(), rise: new Map() }
+        const CENTRED_ON = { ex: 'its short letters', cap: 'its capitals', rise: 'its capitals and tall letters' }
+        for (const [n, band] of [[6, 'ex'], [7, 'cap'], [10, 'rise']]) {
           if (!(await open(theme, n))) continue
+          if (band === 'rise') {
+            // the line its step 2 shows (collapsed when the slide is entered): shown, then measured
+            await page.keyboard.press('ArrowRight')
+            await pause(1300)
+            const hash = await page.evaluate(() => location.hash)
+            if (!hash.startsWith(`#/${n}/2`)) { complaints.push(`${theme}: ArrowRight on slide ${n} went to ${hash}, not #/${n}/2: its badges not measured`); continue }
+          }
           await page.addStyleTag({ content: '[data-smoke-flat]::before, [data-smoke-flat]::after { visibility: hidden !important }' })
           const marked = await page.evaluate((visible) => {
             const slide = new Function(`return (${visible})()`)()
@@ -3010,11 +3162,11 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
               box: e.getBoundingClientRect().height,
             }))
           }, visible.toString())
-          const want = band === 'ex' ? 16 : 20
+          const want = band === 'cap' ? 20 : band === 'rise' ? 16 + BADGE_RISEN_MORE.length : 16
           if (marked.length !== want) complaints.push(`${theme}: ${marked.length} badges to measure on slide ${n}, not ${want}`)
           for (const m of marked) {
             if (m.badge && m.said !== (band === 'cap' ? 'upper' : 'lower')) complaints.push(`${theme}: the ${m.name} says data-ar-case="${m.said}", not "${band === 'cap' ? 'upper' : 'lower'}"`)
-            if (m.edge != null && !m.edge.startsWith(band)) complaints.push(`${theme}: the ${m.name}'s line is trimmed to ${m.edge}, not to ${band === 'ex' ? 'its short letters (ex)' : 'its capitals (cap)'}`)
+            if (m.edge != null && !m.edge.startsWith(band === 'cap' ? 'cap' : 'ex')) complaints.push(`${theme}: the ${m.name}'s line is trimmed to ${m.edge}, not to ${band === 'cap' ? 'its capitals (cap)' : 'its short letters (ex)'}`)
           }
           if (band === 'ex') {
             const flips = await page.evaluate(async (visible) => {
@@ -3098,7 +3250,17 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
                 let first = -1, last = -1
                 for (let y = Math.ceil(top + border) + 1; y < Math.floor(bottom - border) - 1; y++) if (inked(y) > 0.05) { if (first < 0) first = y; last = y }
                 if (first < 0) return null
-                return { over: (first + 1 - inked(first) - top) / dpr, under: (bottom - (last + inked(last))) / dpr, height: (bottom - top) / dpr }
+                // a descender's (data-smoke-baseline): the gap under its baseline, where an empty
+                // inline-block put at its end sits, not under its ink
+                let base = last + inked(last)
+                if (e.hasAttribute('data-smoke-baseline')) {
+                  const probe = document.createElement('span')
+                  probe.style.cssText = 'display: inline-block; width: 0; height: 0'
+                  e.append(probe)
+                  base = probe.getBoundingClientRect().bottom * dpr - oy
+                  probe.remove()
+                }
+                return { over: (first + 1 - inked(first) - top) / dpr, under: (bottom - base) / dpr, height: (bottom - top) / dpr }
               })
             }, [visible.toString(), drawn, flat])
             got.forEach((g, i) => at[i]?.push(g))
@@ -3114,23 +3276,25 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
             worstGap[band] = Math.max(worstGap[band], gap)
             worstShifted[band] = Math.max(worstShifted[band], ...at[i].map((got) => Math.abs(got.over - got.under)))
             measured[band]++
-            if (gap > BADGE_CENTRING[band]) complaints.push(`${theme}: the ${name}: its words are not in its middle: ${over.toFixed(1)}px over ${band === 'ex' ? 'its short letters' : 'its capitals'}, ${under.toFixed(1)}px under their baseline (the mean of ${BADGE_SHIFTS.length} positions a fraction of a pixel apart)`)
+            if (gap > BADGE_CENTRING[band]) complaints.push(`${theme}: the ${name}: its words are not in its middle: ${over.toFixed(1)}px over ${CENTRED_ON[band]}, ${under.toFixed(1)}px under their baseline (the mean of ${BADGE_SHIFTS.length} positions a fraction of a pixel apart)`)
             if (marked[i].key) heights[band].set(marked[i].key, { box: marked[i].box, drawn: mean('height') })
           })
         }
-        // one height: a Badge in short letters as tall as one in capitals, in each look and place,
-        // its box and its edges as drawn
-        let pairs = 0
-        for (const [key, ex] of heights.ex) {
-          const cap = heights.cap.get(key)
-          if (!cap) continue
-          pairs++
-          heightsCompared++
-          const apart = Math.max(Math.abs(ex.box - cap.box), Math.abs(ex.drawn - cap.drawn))
-          worstHeight = Math.max(worstHeight, apart)
-          if (apart > BADGE_HEIGHTS) complaints.push(`${theme}: a ${key} is ${ex.box.toFixed(2)}px tall in short letters (${ex.drawn.toFixed(2)}px drawn), ${cap.box.toFixed(2)}px in capitals (${cap.drawn.toFixed(2)}px drawn): not one height, within ${BADGE_HEIGHTS}px`)
+        // one height: a Badge in short letters, and one with a capital over short letters, as tall
+        // as one in capitals, in each look and place, its box and its edges as drawn
+        for (const [band, says] of [['ex', 'in short letters'], ['rise', 'with a capital or tall letters']]) {
+          let pairs = 0
+          for (const [key, ex] of heights[band]) {
+            const cap = heights.cap.get(key)
+            if (!cap) continue
+            pairs++
+            heightsCompared++
+            const apart = Math.max(Math.abs(ex.box - cap.box), Math.abs(ex.drawn - cap.drawn))
+            worstHeight = Math.max(worstHeight, apart)
+            if (apart > BADGE_HEIGHTS) complaints.push(`${theme}: a ${key} is ${ex.box.toFixed(2)}px tall ${says} (${ex.drawn.toFixed(2)}px drawn), ${cap.box.toFixed(2)}px in capitals (${cap.drawn.toFixed(2)}px drawn): not one height, within ${BADGE_HEIGHTS}px`)
+          }
+          if (heights[band].size && heights.cap.size && pairs === 0) complaints.push(`${theme}: no badge ${says} and in capitals in the same look and place to compare their heights`)
         }
-        if (heights.ex.size && heights.cap.size && pairs === 0) complaints.push(`${theme}: no badge in short letters and in capitals in the same look and place to compare their heights`)
         // a row of both (slide 8): its Badges' top and bottom edges on one line
         if (await open(theme, 8)) {
           const rows = await page.evaluate((visible) => {
@@ -3384,7 +3548,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     } finally {
       await page.context().close()
     }
-    console.log(`  ${mode} badges: ${complaints.length ? 'problems below' : `words in the middle, each look in a heading, a table's cell, a kicker and pinned on a Card: ${measured.ex} of short letters on their x-height (within ${BADGE_CENTRING.ex}px: at most ${worstGap.ex.toFixed(1)}px apart on average, ${worstShifted.ex.toFixed(1)}px at one position), ${measured.cap} in capitals on their capitals' height (within ${BADGE_CENTRING.cap}px: ${worstGap.cap.toFixed(1)}px, ${worstShifted.cap.toFixed(1)}px), typed so, by .upper and by --ar-badge-case; one height in both (${heightsCompared} pairs, within ${BADGE_HEIGHTS}px: at most ${worstHeight.toFixed(2)}px apart), and ${rowsMeasured} rows of both on one line (${worstRow.toFixed(2)}px at most); a Badge's case read again when its words change, and when --ar-badge-case around it does (none, then uppercase; with no transition on it, on entering its slide again: in ${casedAround} themes), its own --ar-badge-case: none winning over a line in capitals; solid ones' words at 4.5:1 at least on their fill (lowest ${worstContrast.toFixed(2)}:1) in every tone, the accent's too, on a slide and on a section, in the theme's colours and the standard ones, and without relative colour syntax the theme's background (the accent's: its --ar-accent-foreground), in the theme's colours at ${fallbackContrast.slide.toFixed(2)}:1 at least on a slide, ${fallbackContrast.section.toFixed(2)}:1 on a section (not checked against 4.5:1); ${pinsPlaced} pins on their surface's edge, at its badge size, through a ruled table's rows, a pro, a Timeline's item and a Process's step, and ${pinsGliding} at every frame while a collapse step glides, forward and back (in a heading that holds it, a sticky one too, which lands at once and does not glide; on a growing Card's bottom edge; on a Card's top edge: ${glideFrames} frames of the step gliding); a Stat's trend mark its token's (set, ${Math.round(marksApart * 100)} % of its pixels apart from the default at least), in ${themes.join(', ')}`}`)
+    console.log(`  ${mode} badges: ${complaints.length ? 'problems below' : `words in the middle, each look in a heading, a table's cell, a kicker and pinned on a Card: ${measured.ex} of short letters on their x-height (within ${BADGE_CENTRING.ex}px: at most ${worstGap.ex.toFixed(1)}px apart on average, ${worstShifted.ex.toFixed(1)}px at one position), ${measured.cap} in capitals on their capitals' height (within ${BADGE_CENTRING.cap}px: ${worstGap.cap.toFixed(1)}px, ${worstShifted.cap.toFixed(1)}px), typed so, by .upper and by --ar-badge-case, ${measured.rise} with a capital or tall letters on the height their ink rises to (a descender hanging below, an accented capital, one a step shows; within ${BADGE_CENTRING.rise}px: ${worstGap.rise.toFixed(1)}px, ${worstShifted.rise.toFixed(1)}px); one height in all three (${heightsCompared} pairs, within ${BADGE_HEIGHTS}px: at most ${worstHeight.toFixed(2)}px apart), and ${rowsMeasured} rows of both on one line (${worstRow.toFixed(2)}px at most); a Badge's case read again when its words change, and when --ar-badge-case around it does (none, then uppercase; with no transition on it, on entering its slide again: in ${casedAround} themes), its own --ar-badge-case: none winning over a line in capitals; solid ones' words at 4.5:1 at least on their fill (lowest ${worstContrast.toFixed(2)}:1) in every tone, the accent's too, on a slide and on a section, in the theme's colours and the standard ones, and without relative colour syntax the theme's background (the accent's: its --ar-accent-foreground), in the theme's colours at ${fallbackContrast.slide.toFixed(2)}:1 at least on a slide, ${fallbackContrast.section.toFixed(2)}:1 on a section (not checked against 4.5:1); ${pinsPlaced} pins on their surface's edge, at its badge size, through a ruled table's rows, a pro, a Timeline's item and a Process's step, and ${pinsGliding} at every frame while a collapse step glides, forward and back (in a heading that holds it, a sticky one too, which lands at once and does not glide; on a growing Card's bottom edge; on a Card's top edge: ${glideFrames} frames of the step gliding); a Stat's trend mark its token's (set, ${Math.round(marksApart * 100)} % of its pixels apart from the default at least), in ${themes.join(', ')}`}`)
     for (const c of complaints) fail(`${mode} badges: ${c}`)
   }
 
@@ -3920,6 +4084,357 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await page.context().close()
     }
     for (const c of complaints) fail(`${mode} Slide's props: ${c}`)
+  }
+
+  // an Img with its caption (header, 4e'), on PLACED's slides CAPTIONED names: the figure, its
+  // picture and its caption (canvas px), the box it fills (the body; split's first column: the
+  // body's start to its middle, less half the gap; full's body, the whole slide; image-left's
+  // zone), and what its caption holds; a grid's blocks; the blank caption templates
+  async function captions(base, mode) {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
+    const complaints = []
+    page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`console ${m.type()}: ${m.text()}`))
+    page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    const read = (title) => page.evaluate((title) => {
+      const s = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].find((el) => el.querySelector('.ar-title')?.textContent.trim() === title)
+      const figure = s?.querySelector('.ar-img-figure')
+      if (!figure) return null
+      const k = s.getBoundingClientRect().width / s.offsetWidth
+      const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left / k, t: r.top / k, r: r.right / k, b: r.bottom / k } }
+      // the content box of what holds it (the body, a zone)
+      const holder = figure.parentElement
+      const hs = getComputedStyle(holder)
+      const h = box(holder)
+      const inner = { l: h.l + parseFloat(hs.paddingLeft), t: h.t + parseFloat(hs.paddingTop), r: h.r - parseFloat(hs.paddingRight), b: h.b - parseFloat(hs.paddingBottom) }
+      const gap = parseFloat(hs.columnGap) || 0
+      const picture = figure.firstElementChild
+      const caption = figure.lastElementChild
+      return {
+        tag: figure.tagName.toLowerCase(), parent: holder.classList.contains('ar-body') ? 'the body' : holder.className,
+        figure: box(figure), picture: box(picture), caption: box(caption), holder: inner, slide: box(s), gap,
+        pictureIsImg: picture.matches('.ar-img') && !!picture.querySelector(':scope > img'),
+        fit: getComputedStyle(picture.querySelector(':scope > img') ?? picture).objectFit,
+        captionTag: caption.tagName.toLowerCase(), captionClass: caption.className,
+        text: caption.textContent.replace(/\s+/g, ' ').trim(),
+        marks: ['strong', 'a', '.ar-icon'].filter((sel) => caption.querySelector(sel)),
+        color: getComputedStyle(caption).color, muted: (() => {
+          // the muted colour where the figure is: --ar-caption-color's default
+          const probe = document.createElement('span')
+          probe.style.color = 'var(--ar-muted-color)'
+          figure.append(probe)
+          const color = getComputedStyle(probe).color
+          probe.remove()
+          return color
+        })(),
+      }
+    }, title)
+    const near = (a, b) => Math.abs(a - b) <= 1.5
+    const check = (what, got, column) => {
+      if (!got) { complaints.push(`${what}: no captioned Img (.ar-img-figure) in it`); return }
+      if (got.tag !== 'figure' || got.captionTag !== 'figcaption' || !got.pictureIsImg) complaints.push(`${what}: a ${got.tag} holding a ${got.pictureIsImg ? 'picture' : 'no picture'} and a ${got.captionTag}, not a figure, its Img, its figcaption`)
+      const f = got.figure, p = got.picture, c = got.caption
+      const fills = near(f.l, column.l) && near(f.r, column.r) && near(f.t, column.t) && near(f.b, column.b)
+      if (!fills) complaints.push(`${what}: the figure is ${[f.l, f.t, f.r, f.b].map(Math.round)} (left, top, right, bottom), not its column's ${[column.l, column.t, column.r, column.b].map(Math.round)}`)
+      if (!near(p.l, f.l) || !near(p.r, f.r) || !near(p.t, f.t)) complaints.push(`${what}: the picture is ${[p.l, p.t, p.r].map(Math.round)} (left, top, right), not the figure's ${[f.l, f.t, f.r].map(Math.round)}`)
+      if (p.b - p.t < (f.b - f.t) / 2) complaints.push(`${what}: the picture is ${Math.round(p.b - p.t)}px tall, less than half its figure's ${Math.round(f.b - f.t)}px`)
+      if (c.t < p.b - 0.5 || !near(c.b, f.b) || !near(c.l, f.l) || !near(c.r, f.r)) complaints.push(`${what}: the caption is ${[c.l, c.t, c.r, c.b].map(Math.round)}, not under the picture (its bottom ${Math.round(p.b)}), as wide as the figure and at its foot (${Math.round(f.b)})`)
+    }
+    // a grid's blocks, in canvas px: each one's picture (the Img's, in its figure; the Icon), its
+    // figure and caption, its h3
+    const blocks = () => page.evaluate((title) => {
+      const s = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].find((el) => el.querySelector('.ar-title')?.textContent.trim() === title)
+      if (!s) return null
+      const k = s.getBoundingClientRect().width / s.offsetWidth
+      const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { l: r.left / k, t: r.top / k, r: r.right / k, b: r.bottom / k } }
+      return [...s.querySelectorAll(':scope > .ar-body > *')].map((b) => ({
+        block: box(b), picture: box(b.querySelector('.ar-img-figure > .ar-img, .ar-icon')), figure: box(b.querySelector('.ar-img-figure')),
+        caption: box(b.querySelector('figcaption')), h3: box(b.querySelector('h3')),
+      }))
+    }, CAPTIONED.grid)
+    // the blank caption templates' Imgs, in order: what each one is, and its caption's text
+    const blanks = () => page.evaluate((title) => {
+      const s = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].find((el) => el.querySelector('.ar-title')?.textContent.trim() === title)
+      return s && [...s.querySelectorAll('.ar-body .cols > *')].map((el) => ({
+        tag: el.tagName.toLowerCase(), plain: el.matches('.ar-img'),
+        caption: el.querySelector('figcaption')?.textContent.replace(/\s+/g, ' ').trim() ?? null,
+      }))
+    }, CAPTIONED.blank)
+    try {
+      await page.goto(new URL('placed#/1/1', base).href)
+      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+      let plain = null // the Card's figure out of a grid, to hold the grid's against
+      for (const title of [CAPTIONED.body, CAPTIONED.split, CAPTIONED.full, CAPTIONED.zone, CAPTIONED.grid, CAPTIONED.cardPlain, CAPTIONED.card, CAPTIONED.blank]) {
+        const n = await page.evaluate((t) => [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].findIndex((el) => el.querySelector('.ar-title')?.textContent.trim() === t) + 1, title)
+        if (!n) { complaints.push(`no slide "${title}" in /placed`); continue }
+        await page.evaluate((h) => { location.hash = h }, `#/${n}/1`)
+        await page.waitForFunction((h) => location.hash === h, `#/${n}/1`, { timeout: 5_000 }).catch(() => {})
+        await page.waitForFunction(() => !document.querySelector('[data-ar-busy]') && document.fonts.status === 'loaded', null, { timeout: 15_000 }).catch(() => {})
+        await pause(700)
+        if (title === CAPTIONED.grid) {
+          // the pictures at the Icon's size, in the middle of their blocks, the h3 right under
+          // the caption, in a row the Icon's block stretches
+          const got = await blocks()
+          if (!got || got.length !== 3 || !got[0].figure || !got[1].figure || !got[2].picture) { complaints.push(`a grid: its blocks are ${JSON.stringify(got)}, not two captioned Imgs and an Icon`); continue }
+          const icon = got[2].picture
+          if (!near(got[0].block.b, got[2].block.b) || !near(got[1].block.b, got[2].block.b)) complaints.push(`a grid: its blocks end at ${got.map((g) => Math.round(g.block.b))}, not one row's foot`)
+          for (const [i, what] of [[0, 'two wrappers in'], [1, 'first in its block']]) {
+            const g = got[i], p = g.picture
+            if (!near(p.r - p.l, icon.r - icon.l) || !near(p.b - p.t, icon.b - icon.t)) complaints.push(`a grid, its Img ${what}: the picture is ${Math.round(p.r - p.l)}x${Math.round(p.b - p.t)}, not the Icon's ${Math.round(icon.r - icon.l)}x${Math.round(icon.b - icon.t)}`)
+            if (!near(p.l + p.r, g.block.l + g.block.r)) complaints.push(`a grid, its Img ${what}: the picture's middle is at ${Math.round((p.l + p.r) / 2)}, not its block's ${Math.round((g.block.l + g.block.r) / 2)}`)
+            if (g.caption.t < p.b - 0.5 || !near(g.h3.t, g.caption.b)) complaints.push(`a grid, its Img ${what}: the caption is ${Math.round(g.caption.t)} to ${Math.round(g.caption.b)} and the h3 at ${Math.round(g.h3.t)}: not the caption under the picture (its bottom ${Math.round(p.b)}) and the h3 right under it`)
+          }
+          continue
+        }
+        if (title === CAPTIONED.card || title === CAPTIONED.cardPlain) {
+          // no leading picture: its figure neither aligning its picture (align-items) nor sized,
+          // its figure and picture (canvas px) those of the same Card out of a grid
+          const got = await page.evaluate((title) => {
+            const s = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].find((el) => el.querySelector('.ar-title')?.textContent.trim() === title)
+            const figure = s?.querySelector('.ar-card .ar-img-figure')
+            if (!figure) return null
+            const k = s.getBoundingClientRect().width / s.offsetWidth
+            const picture = figure.querySelector(':scope > .ar-img')
+            const size = (el) => { const r = el.getBoundingClientRect(); return [Math.round(r.width / k), Math.round(r.height / k)] }
+            return { align: getComputedStyle(figure).alignItems, self: getComputedStyle(picture).alignSelf, figure: size(figure), picture: size(picture) }
+          }, title)
+          const where = title === CAPTIONED.card ? 'a grid\'s Card' : 'the Card out of a grid'
+          if (!got) { complaints.push(`${where}: no captioned Img in it`); continue }
+          if (title === CAPTIONED.cardPlain) { plain = got; continue }
+          if (got.align !== 'normal' || got.self !== 'auto') complaints.push(`a grid's Card, its Img after its heading: the figure's align-items ${got.align}, the picture's align-self ${got.self}: aligned as a block's leading picture`)
+          const same = (a, b) => a && b && Math.abs(a[0] - b[0]) <= 1 && Math.abs(a[1] - b[1]) <= 1
+          if (!plain || !same(got.figure, plain.figure) || !same(got.picture, plain.picture)) complaints.push(`a grid's Card, its Img after its heading: the figure ${got.figure.join('x')}, the picture ${got.picture.join('x')}, not the same Card's out of a grid (${plain ? `${plain.figure.join('x')}, ${plain.picture.join('x')}` : 'not measured'}): sized as a block's leading picture`)
+          continue
+        }
+        if (title === CAPTIONED.blank) {
+          // with the prop, the prop's text; without, no figure (and caption="", none either)
+          const got = await blanks()
+          const want = [CAPTIONED.prop, CAPTIONED.prop, null, null, null]
+          const said = (g) => (g.plain ? 'a plain Img' : `a ${g.tag} saying "${g.caption}"`)
+          if (!got || got.length !== want.length) { complaints.push(`blank caption templates: ${got ? got.length : 'no'} Imgs, not ${want.length}`); continue }
+          got.forEach((g, i) => {
+            const ok = want[i] == null ? g.plain : g.tag === 'figure' && g.caption === want[i]
+            if (!ok) complaints.push(`blank caption templates, Img ${i + 1}: ${said(g)}, not ${want[i] == null ? 'a plain Img' : `a figure saying the prop's "${want[i]}"`}`)
+          })
+          continue
+        }
+        const got = await read(title)
+        if (title === CAPTIONED.body) {
+          check('in the body', got, got?.holder)
+          if (got && got.text !== CAPTIONED.prop) complaints.push(`in the body: the caption says "${got.text}", not the prop's "${CAPTIONED.prop}"`)
+          if (got && got.color !== got.muted) complaints.push(`in the body: the caption is ${got.color}, not --ar-caption-color's default ${got.muted}`)
+        } else if (title === CAPTIONED.split) {
+          check('a side of split', got, got && { ...got.holder, r: (got.holder.l + got.holder.r - got.gap) / 2 })
+          if (got && got.parent !== 'the body') complaints.push(`a side of split: the figure is in ${got.parent}, not the body (a side itself)`)
+          if (got && (got.marks.length !== 3 || got.text.includes(CAPTIONED.prop))) complaints.push(`a side of split: the caption holds ${got.marks.join(', ') || 'no markup'} and says "${got.text}": not the template's strong, a and icon, nor without the prop's text`)
+        } else {
+          // full's body, the whole slide; image-left's zone; the picture covering it, in both
+          const what = title === CAPTIONED.full ? 'Slide(layout="full")' : 'image-left\'s zone'
+          check(what, got, title === CAPTIONED.full ? got?.slide : got?.holder)
+          if (got && title === CAPTIONED.zone && !got.parent.split(' ').includes('ar-zone-image')) complaints.push(`${what}: the figure is in ${got.parent}, not the zone (.ar-zone-image)`)
+          if (got && got.fit !== 'cover') complaints.push(`${what}: the picture is object-fit: ${got.fit}, not cover`)
+        }
+      }
+      console.log(`  ${mode} Img's caption: ${complaints.length ? 'problems below' : 'a figure filling the body, a side of split, full\'s slide and image-left\'s zone (covered there), the picture over the caption, the prop and the template (which wins, with its markup); in a grid, at the Icon\'s size two wrappers in too, the h3 under the caption in a stretched row, and not in a Card after its heading; a template that writes nothing is none'}`)
+    } finally {
+      await page.context().close()
+    }
+    for (const c of complaints) fail(`${mode} Img's caption: ${c}`)
+  }
+
+  // an Img's load across its caption coming and going and its src changing (header, 4e'), on
+  // PLACED's last slide: its src and caption set from here (smokeSlow, smokeCaption: each resolves
+  // once drawn), its picture answered from here (a route, by its ?key: "fail…" a 500 the first
+  // time; "held…" held until let go; "again…" answered the first time, held after; "cached…"
+  // answered at once, cacheable). Its data-ar-busy (what the export waits on) and its failure are
+  // its drawn <img>'s, for its src now:
+  //   a failure, its caption on (the figure's picture asks again, held) and off: busy, no
+  //     placeholder, and the picture once let go
+  //   a loaded picture, its caption on and off: busy until its new <img> has loaded (or that one
+  //     has it at once)
+  //   the <img> taken out (its caption on) while loading, its src changed, the caption off: that
+  //     <img> loading later, and an error from it, leave the one drawn busy, until it loads
+  //   a cached picture, its caption on and off: not left busy
+  //   A, B (held), A again: loaded A asked again (held), busy until it answers; and, captioned,
+  //     a failed A asked again (held): busy, no placeholder, then loaded
+  //   a new <img> complete with no width ("zero…": the page told so, its decode() held): A, B, A
+  //     again (held), then that first decode() answers, resolved or rejected: still busy, no
+  //     placeholder, until the A asked again loads
+  async function captionLoad(base, mode) {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
+    const complaints = []
+    const slowly = (m) => m.text().includes('smoke-slow') || (m.location()?.url ?? '').includes('smoke-slow')
+    page.on('console', (m) => ['warning', 'error'].includes(m.type()) && !slowly(m) && complaints.push(`console ${m.type()}: ${m.text()}`))
+    page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    const gates = {}
+    const gate = (key) => (gates[key] ??= (() => { let open; const held = new Promise((r) => { open = r }); return { held, open, asked: 0 } })())
+    await page.route((url) => url.pathname.endsWith('/smoke-slow.svg'), async (route) => {
+      const key = new URL(route.request().url()).search.slice(1)
+      const g = gate(key)
+      const n = g.asked++
+      // (a request let go once the page is closing, or given up by the page, is no one's to answer)
+      if (key.startsWith('fail') && n === 0) return route.fulfill({ status: 500, body: 'not now' }).catch(() => {})
+      if (key.startsWith('held') || key.startsWith('zero') || (key.startsWith('fail') || key.startsWith('again')) && n > 0) await g.held
+      await route.fulfill({
+        status: 200, contentType: 'image/svg+xml',
+        headers: { 'cache-control': key.startsWith('cached') ? 'max-age=3600' : 'no-store' },
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="teal"/></svg>',
+      }).catch(() => {})
+    })
+    // a change (a hand of the deck and its value), then what the slide draws, in the same task: a
+    // figure or not, the picture's busy flag (the figure's picture's when captioned), placeholder
+    // or not, its <img>: loaded (complete, with a width), the one the smoke kept or another
+    const after = (hand, value) => page.evaluate(async ([title, hand, value]) => {
+      if (hand) await window[hand](value)
+      const s = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].find((el) => el.querySelector('.ar-title')?.textContent.trim() === title)
+      const img = s.querySelector('.ar-img')
+      const el = img?.querySelector(':scope > img')
+      return {
+        figure: !!s.querySelector('.ar-img-figure'), busy: img?.getAttribute('data-ar-busy') ?? null, missing: !!img?.classList.contains('ar-img-missing'),
+        loaded: !!el && el.complete && el.naturalWidth > 0, kept: !!el && el === window.smokeKept,
+      }
+    }, [CAPTIONED.toggle, hand, value])
+    const settled = (what) => page.waitForFunction((title) => {
+      const s = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].find((el) => el.querySelector('.ar-title')?.textContent.trim() === title)
+      const img = s.querySelector('.ar-img')
+      return img && !img.hasAttribute('data-ar-busy') && (img.classList.contains('ar-img-missing') || img.querySelector('img')?.naturalWidth > 0)
+    }, CAPTIONED.toggle, { timeout: 10_000 }).then(() => true, () => { complaints.push(`${what}: still busy after 10 s`); return false })
+    const say = (g) => `${g.figure ? 'captioned' : 'plain'}, ${g.busy ? `busy (${g.busy})` : 'not busy'}, ${g.missing ? 'a placeholder' : g.loaded ? 'loaded' : 'not loaded'}`
+    try {
+      await page.goto(new URL('placed#/1/1', base).href)
+      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+      const n = await page.evaluate((t) => [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].findIndex((el) => el.querySelector('.ar-title')?.textContent.trim() === t) + 1, CAPTIONED.toggle)
+      if (!n) throw new Error(`no slide "${CAPTIONED.toggle}" in /placed`)
+      await page.evaluate((h) => { location.hash = h }, `#/${n}/1`)
+      await page.waitForFunction(() => typeof window.smokeSlow === 'function', null, { timeout: 10_000 })
+      // a failure, then its caption on and off while the picture is held
+      await after('smokeSlow', '/smoke-slow.svg?fail-toggle')
+      await settled('the picture that fails')
+      let got = await after()
+      if (!got.missing) complaints.push(`a picture answered 500: ${say(got)}, not a placeholder`)
+      got = await after('smokeCaption', 'Now with a caption')
+      if (!got.figure || !got.busy) complaints.push(`the caption on, the picture held: ${say(got)}, not captioned and busy`)
+      got = await after('smokeCaption', '')
+      if (got.figure || !got.busy || got.missing) complaints.push(`a failed picture, its caption on and off while held: ${say(got)}, not plain, busy and no placeholder (its failure was another <img>'s)`)
+      await pause(300)
+      got = await after()
+      if (!got.busy || got.missing) complaints.push(`a failed picture, its caption on and off while held, 300 ms on: ${say(got)}, not busy and no placeholder`)
+      gate('fail-toggle').open()
+      if (await settled('the picture let go')) {
+        got = await after()
+        if (got.missing || !got.loaded) complaints.push(`the picture let go: ${say(got)}, not loaded`)
+      }
+      // a loaded picture, its caption on and off: its new <img> busy until it has loaded
+      await after('smokeCaption', 'Again')
+      await settled('the loaded picture, captioned')
+      got = await after('smokeCaption', '')
+      if (!got.busy && !got.loaded) complaints.push(`a loaded picture, its caption on and off: ${say(got)} at once: its new <img> has not loaded`)
+      await settled('the loaded picture, its caption off')
+      // the <img> taken out while loading: kept here, its load let go after the one drawn is
+      // another, and an error sent from it; the one drawn stays busy until its own answer
+      await after('smokeSlow', '/smoke-slow.svg?held-out')
+      await page.evaluate((title) => {
+        const s = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].find((el) => el.querySelector('.ar-title')?.textContent.trim() === title)
+        window.smokeKept = s.querySelector('.ar-img > img')
+        window.smokeKept?.addEventListener('load', () => { window.smokeKeptLoaded = true })
+      }, CAPTIONED.toggle)
+      await after('smokeCaption', 'Taken out')
+      await after('smokeSlow', '/smoke-slow.svg?held-drawn')
+      got = await after('smokeCaption', '')
+      const out = await page.evaluate(() => ({ kept: !!window.smokeKept, connected: !!window.smokeKept?.isConnected, complete: !!window.smokeKept?.complete }))
+      if (!out.kept || out.connected || out.complete || got.kept) complaints.push(`the <img> taken out: ${out.kept ? `${out.connected ? 'still in the page' : 'out of the page'}, ${out.complete ? 'complete' : 'loading'}, ${got.kept ? 'the one drawn' : 'not the one drawn'}` : 'none kept'}: not out of the page, loading, another than the one drawn`)
+      gate('held-out').open()
+      const late = await page.waitForFunction(() => window.smokeKeptLoaded === true, null, { timeout: 10_000 }).then(() => true, () => false)
+      if (!late) complaints.push('the <img> taken out: its load, let go, did not come')
+      await pause(200)
+      got = await after()
+      if (!got.busy || got.loaded || got.missing) complaints.push(`the <img> taken out loaded, the one drawn held: ${say(got)}, not busy`)
+      await page.evaluate(() => window.smokeKept.dispatchEvent(new Event('error')))
+      got = await after()
+      if (!got.busy || got.missing) complaints.push(`an error from the <img> taken out, the one drawn held: ${say(got)}, not busy and no placeholder`)
+      gate('held-drawn').open()
+      await settled('the picture drawn, let go')
+      // a cached picture, its caption on and off: its new <img> has it at hand, not left busy
+      await after('smokeSlow', '/smoke-slow.svg?cached')
+      await settled('the cached picture')
+      await after('smokeCaption', 'Cached')
+      await settled('the cached picture, captioned')
+      await after('smokeCaption', '')
+      if (await settled('the cached picture, its caption on and off')) {
+        got = await after()
+        if (!got.loaded) complaints.push(`the cached picture, its caption on and off: ${say(got)}, not loaded`)
+      }
+      // A loaded, B (held), A again: busy until its <img> has A. The browser may draw A again
+      // from what it holds, asking nothing (its <img> complete: not busy, rightly), as it does on
+      // screen; off its slide (as the export finds most of them), a moment after A loaded, it asks
+      // again (held): then busy, until A answers
+      await page.evaluate(() => { location.hash = '#/1/1' })
+      await page.waitForFunction(() => location.hash === '#/1/1', null, { timeout: 5_000 }).catch(() => {})
+      await after('smokeSlow', '/smoke-slow.svg?again-a')
+      await settled('A')
+      await pause(600)
+      await after('smokeSlow', '/smoke-slow.svg?held-b1')
+      await after('smokeSlow', '/smoke-slow.svg?again-a')
+      await pause(300)
+      got = await after()
+      const asked = gate('again-a').asked > 1 ? 'asked again' : 'drawn again from memory'
+      if (!got.busy && !got.loaded) complaints.push(`A loaded, B, A again (${asked}): ${say(got)}: not busy, and its <img> has not loaded`)
+      gate('again-a').open()
+      await settled('A again, let go')
+      // captioned: A failed, B (held), A again: asked again (held), busy, no placeholder; loaded
+      await after('smokeCaption', 'Captioned, from A to B and back')
+      await after('smokeSlow', '/smoke-slow.svg?fail-back')
+      await settled('a failed A, captioned')
+      got = await after()
+      if (!got.missing) complaints.push(`captioned, A answered 500: ${say(got)}, not a placeholder`)
+      await after('smokeSlow', '/smoke-slow.svg?held-b2')
+      await after('smokeSlow', '/smoke-slow.svg?fail-back')
+      await pause(300)
+      got = await after()
+      if (!got.figure || !got.busy || got.missing) complaints.push(`captioned, A failed, B, A again (held): ${say(got)}, not captioned, busy and no placeholder (asked again)`)
+      gate('fail-back').open()
+      if (await settled('a failed A again, let go')) {
+        got = await after()
+        if (got.missing || !got.loaded) complaints.push(`captioned, a failed A again, let go: ${say(got)}, not loaded`)
+      }
+      // an old decode(): the page made to say that a "zero…" picture is complete with no width,
+      // and to hold its decode() until the smoke answers it
+      await after('smokeCaption', '')
+      await page.evaluate(() => {
+        const proto = HTMLImageElement.prototype
+        const zero = (img) => img.src.includes('?zero-')
+        const was = { complete: Object.getOwnPropertyDescriptor(proto, 'complete').get, width: Object.getOwnPropertyDescriptor(proto, 'naturalWidth').get, decode: proto.decode }
+        Object.defineProperty(proto, 'complete', { configurable: true, get() { return zero(this) || was.complete.call(this) } })
+        Object.defineProperty(proto, 'naturalWidth', { configurable: true, get() { return zero(this) ? 0 : was.width.call(this) } })
+        proto.decode = function () { return zero(this) ? new Promise((resolve, reject) => window.smokeDecodes.push({ resolve, reject })) : was.decode.call(this) }
+        window.smokeDecodes = []
+      })
+      for (const how of ['resolve', 'reject']) {
+        const a = `/smoke-slow.svg?zero-${how}`
+        await after('smokeSlow', '')
+        await after('smokeSlow', a)
+        const decodes = await page.evaluate(() => window.smokeDecodes.length)
+        await after('smokeSlow', `/smoke-slow.svg?held-zero-${how}`)
+        await after('smokeSlow', a)
+        await page.evaluate((how) => window.smokeDecodes.pop()?.[how](new DOMException('broken', 'EncodingError')), how)
+        await pause(100)
+        got = await after()
+        if (decodes !== 1 || !got.busy || got.missing) complaints.push(`A's first decode() ${how === 'resolve' ? 'resolved' : 'rejected'} after A, B, A again (held): ${decodes !== 1 ? `${decodes} decode() asked, not 1; ` : ''}${say(got)}, not busy and no placeholder (it answers for the first A)`)
+        gate(`zero-${how}`).open()
+        const done = await page.waitForFunction((title) => {
+          const s = [...document.querySelector('.ar-stage').querySelectorAll('.ar-slide')].find((el) => el.querySelector('.ar-title')?.textContent.trim() === title)
+          return !s.querySelector('.ar-img')?.hasAttribute('data-ar-busy')
+        }, CAPTIONED.toggle, { timeout: 10_000 }).then(() => true, () => false)
+        got = await after()
+        if (!done || got.missing) complaints.push(`A asked again, let go after the first decode() ${how === 'resolve' ? 'resolved' : 'rejected'}: ${say(got)}, not loaded`)
+      }
+      console.log(`  ${mode} Img's load across its caption and its src: ${complaints.length ? 'problems below' : `busy and no placeholder after a failure and the caption on and off, loaded once let go; busy until a new <img> has loaded; an <img> taken out, loading and failing later, says nothing of the one drawn; a cached picture not left busy; A, B, A again, busy until A answers (A loaded before: ${asked}; failed before, captioned: asked again), whatever the first A's decode() says, resolved or rejected`}`)
+    } catch (e) {
+      complaints.push(e.message)
+    } finally {
+      for (const g of Object.values(gates)) g.open()
+      await page.context().close()
+    }
+    for (const c of complaints) fail(`${mode} Img's load across its caption and its src: ${c}`)
   }
 
   // the layouts' names while the dev server runs (src/arao-layouts.d.ts): a layout file added is
@@ -4720,6 +5235,8 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await advancing(base, mode)
       await utilities(base, mode)
       await placement(base, mode)
+      await captions(base, mode)
+      await captionLoad(base, mode)
       await deckBackgrounds(base, mode)
       await fits(base, mode, builtin)
       await sectionContrast(base, mode, builtin)
@@ -4784,8 +5301,13 @@ throw new Error('smoke: this deck throws as it is drawn')
   // a decks folder holding a deck whose slides, of a layout of its own (PROBE, in a layouts folder
   // of its own, valuedLayouts), give its parameters values: some it takes (a position, a number in
   // its range, a word of its strength's), some it does not (twice one); Slide's own align,
-  // scale and kind values it does not take; and a Callout's tone, a name the palette has not
-  // (drawn in its type's colour) and one it has
+  // scale and kind values it does not take; a Callout's tone, a name the palette has not
+  // (drawn in its type's colour) and one it has; and Snippets' word rules: "println" on line 4 of
+  // the playground's Hello.java (it is on line 5: the line off by one), "print" on a line that has
+  // it only inside "println", each lighting nothing there; "println" on line 5, and a range whose
+  // lines each hold one of its words, lighting what they say; and EDGES' rules: "foo+++foo.bar"
+  // (the words overlap: all of foo.bar lit), "foo" after an emoji (two UTF-16 units: foo lit, not
+  // shifted), "present+++absent" on a line holding only present (absent lit nowhere: it warns)
   const valued = 'src/valued'
   const valuedLayouts = 'src/valued-layouts'
   const PROBE = `/**
@@ -4816,6 +5338,18 @@ Deck
     h2 A Callout's tone
     Callout(type="tip" tone="violet") A name the palette has not: its type's colour
     Callout(type="tip" tone="success") A name it has: that colour
+  Slide
+    h2 A word not on its line
+    Snippet(file="Hello.java" :highlights='{ "4:println": 2 }')
+  Slide
+    h2 A word on its line
+    Snippet(file="Hello.java" :highlights='{ "5:println": 2 }')
+  Slide
+    h2 Only inside a longer word, and a range
+    Snippet(code="System.out.println(x);\\nint one = 1;\\nint two = 2;" lang="java" name="Inline" :highlights='{ "1:print": 2, "2-3:one+++two": 3 }')
+  Slide
+    h2 Words that overlap, a character beyond the BMP, a word not there
+    Snippet(code="foo.bar();\\n😀 foo = 1;\\nint present = 1;" lang="java" name="Edges" :highlights='{ "1:foo+++foo.bar": 2, "2:foo": 3, "3:present+++absent": 4 }')
 </template>
 ` }
   const crowded = { 'Broken.vue': tiny('Broken', ['base'], THROWS_DRAWN), 'Café.vue': tiny('Café', ['base']) }
@@ -4985,6 +5519,11 @@ Deck
       'Slide scale="0": it takes a percentage, a number above 0',
       'Slide kind="hero": it takes cover, section, end',
       'Callout tone="violet" is none of neutral, accent, info, success, warning, danger, important: it is drawn in its type\'s colour',
+      // Snippets: a word not on its line, a word only inside a longer one, one word of two not
+      // there; none for "5:println", "2-3:one+++two", "1:foo+++foo.bar" or "2:foo"
+      'Snippet "Hello.java" highlights "4:println": line 4 has no "println" (it reads: String name = args.length > 0 ? args[0] : "world";): this rule lights nothing on it',
+      'Snippet "Inline" highlights "1:print": line 1 has no "print" (it reads: System.out.println(x);) ("print" only inside a longer word: a word matches whole): this rule lights nothing on it',
+      'Snippet "Edges" highlights "3:present+++absent": line 3 has no "absent" (it reads: int present = 1;): this rule lights it nowhere',
     ]
     try {
       await page.goto(base)
@@ -5004,13 +5543,37 @@ Deck
         return { got: [...slide.querySelectorAll('.ar-callout-icon')].map((i) => getComputedStyle(i).color), want: [at('var(--ar-info-color)'), at('var(--ar-success-color)')] }
       })
       if (icons.got.join(' / ') !== icons.want.join(' / ')) complaints.push(`the Callouts tone="violet" and tone="success" (type="tip") are drawn ${icons.got.join(' and ') || 'nowhere'}, not ${icons.want.join(' and ')} (its type's colour, then the tone's)`)
+      // EDGES (slide 11), at steps 2 to 4: the line its rule lights, and the runs of what is lit on
+      // it (its .hl pieces, one after another), its colours in
+      const LIT = { 2: '1: foo.bar', 3: '2: foo', 4: '3: present' }
+      for (const [step, want] of Object.entries(LIT)) {
+        await page.evaluate((h) => { location.hash = h }, `#/11/${step}`)
+        const shown = () => [...document.querySelectorAll('.ar-viewport .ar-slide')].find((x) => getComputedStyle(x).display !== 'none')?.querySelector('.ar-snippet')
+        // the step shown (the line it lights holds a word rule) and its colours in
+        await page.waitForFunction(`(${shown})()?.matches(':not([data-ar-busy])') && !!(${shown})().querySelector('.ar-snippet-line:nth-child(${parseInt(want)}).words')`, null, { timeout: 15_000 }).catch(() => {})
+        const got = await page.evaluate(`(() => {
+          const sn = (${shown})()
+          return [...(sn?.querySelectorAll('.ar-snippet-line') ?? [])].flatMap((line, i) => {
+            if (!line.classList.contains('words')) return []
+            const runs = []
+            let run = ''
+            for (const p of line.querySelectorAll('.ar-snippet-tx > span')) {
+              if (p.classList.contains('hl')) run += p.textContent
+              else if (run) { runs.push(run); run = '' }
+            }
+            if (run) runs.push(run)
+            return [(i + 1) + ': ' + runs.join(' | ')]
+          }).join(' / ')
+        })()`)
+        if (got !== want) complaints.push(`the Snippet "Edges" at step ${step} lights "${got || 'nothing'}", not "${want}" (words that overlap: the longer whole; a word after an emoji: itself, not shifted)`)
+      }
       for (const w of WANTED) {
         const n = warned.filter((t) => t.startsWith(w)).length
         if (n !== 1) complaints.push(`${n} warnings "${PREFIX}${w}…", not 1`)
       }
       const others = warned.filter((t) => !WANTED.some((w) => t.startsWith(w)))
       if (others.length) complaints.push(`warnings for values it takes: ${others.join(' / ')}`)
-      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one warning per value it does not take (layout-position, layout-strength; align, scale, kind; a Callout\'s tone, drawn in its type\'s colour), saying what it takes; none for a word or a number in range'}`)
+      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one warning per value it does not take (layout-position, layout-strength; align, scale, kind; a Callout\'s tone, drawn in its type\'s colour), saying what it takes; none for a word or a number in range; one per Snippet word rule that lights nothing on a line (a word not there, one only inside a longer word), naming the line, the word and what the line holds; none for a word on its line, nor for a range whose lines each hold one; words that overlap light the longer whole, a word after an emoji lights itself'}`)
     } finally {
       await context.close()
     }
@@ -5170,7 +5733,7 @@ Deck
       checks: [tints] },
     { name: 'a ruled .elevated track holding what is wider', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${ruledDecks}',`) },
       checks: [ruledTracks] },
-    { name: 'layout parameters and Slide props given values they do not take', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${valued}', layouts: '${valuedLayouts}', dts: false,`) },
+    { name: 'layout parameters and Slide props given values they do not take, Snippet words not on their lines', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${valued}', layouts: '${valuedLayouts}', dts: false,`) },
       checks: [valueWarnings] },
     { name: `Deck(:themes="['nosuch', '${THEME}']") and Deck(:themes="['missing']")`, files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${listed}',`) },
       visits: [{ path: '', list: 2, covers: { listed: THEME, nameless: 'meridian' } },

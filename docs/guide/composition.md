@@ -50,7 +50,7 @@ no box: each block here is a `Card`, whose leading `Icon` is in the card's accen
 | columns of text | `Slide(layout="grid" align="top-start" layout-align="start" layout-text-size="1em")` |
 | a picture beside the text | `image-left`, `image-right` |
 | one picture, a video or a chart on the whole canvas | `full` |
-| a picture and its caption | the default layout and a `Caption` ([A quote, a statement, a picture](#a-quote-a-statement-a-picture)) |
+| a picture and its caption | the default layout and an `Img` with its `caption` ([A quote, a statement, a picture](#a-quote-a-statement-a-picture)) |
 | text over a picture | any layout and a `Background` under it, faint, soft or tinted (`opacity`, `blur`, `tint`), the text where the slide's `align` puts it ([Text over a picture](slides-and-layouts.md#text-over-a-picture)) |
 | a quote; one phrase or figure | `Slide(align="center")` and a `Quote`; `Slide(align="center")` and a `Statement` ([A quote, a statement, a picture](#a-quote-a-statement-a-picture)) |
 | one thing in the middle | `Slide(align="center")` |
@@ -500,9 +500,10 @@ Every prop and token: [Compare](../reference/components.md#compare),
 
 ## A quote, a statement, a picture
 
-A quotation, a figure or phrase that is the slide, a picture with its caption: three components,
-placed by the slide like any block. A quote or a statement that is the whole slide is in a
-centred slide (`Slide(align="center")`); a picture under the title fills the rest of the slide.
+A quotation, a figure or phrase that is the slide, a picture with its caption: a `Quote`, a
+`Statement` and an `Img` with its `caption`, placed by the slide like any block. A quote or a
+statement that is the whole slide is in a centred slide (`Slide(align="center")`); a picture
+under the title fills the rest of the slide.
 
 <!-- example:quote -->
 
@@ -534,26 +535,26 @@ Deck
 
 ![The statement example](../assets/shots/statement.png)
 
-<!-- example:caption -->
+<!-- example:img-caption -->
 
 ```vue
 <template lang="pug">
 Deck
   Slide
     h2 The islands at dusk
-    Caption(file="cies.svg" alt="The Cíes islands at dusk") Drawn in flat bands, for the examples
+    Img(file="cies.svg" alt="The Cíes islands at dusk" caption="Drawn in flat bands, for the examples")
 </template>
 ```
 
 <!-- /example -->
 
-![The caption example](../assets/shots/caption.png)
+![The captioned picture example](../assets/shots/img-caption.png)
 
 | Component | What it draws | Its props |
 |---|---|---|
 | [`Quote`](../reference/components.md#quote) | the quote's words, big, under a large mark in the accent; its author under it, small and muted, after a dash | `author`; `mark` (`“` by default, `none` for none) |
 | [`Statement`](../reference/components.md#statement) | a figure or a phrase, huge, in the accent; what explains it (its default slot) under it, small and muted | `value` (required) |
-| [`Caption`](../reference/components.md#caption) | a picture as big as the room allows, whole; its caption (its default slot) small and centred under it | an `Img`'s: `file` or `src`, `alt`, `fit`… |
+| [`Img`](../reference/components.md#its-caption) with its caption | a picture as big as the room allows, whole; its caption small and centred under it | `caption` (plain text), or the `#caption` template (markup: bold, a link, an icon), with the picture's: `file` or `src`, `alt`, `fit`… |
 
 - Each is aligned as the block it is in: centred in `Slide(align="center")`, at the start in the body of a
   plain slide or a side of `split` (a quote beside a photo of its author).
@@ -561,12 +562,12 @@ Deck
   slide that is one statement an `h2` over it, or a visually hidden one
   (`h2.visually-hidden Releases`): a header of hidden headings takes no room, so the statement
   stays in the middle of the slide.
-- A `Caption` fills the room its container gives it: under the title, the rest of the slide; in a
-  side of `split`, that side. Its picture is whole (`contain`); `fit="cover"` fills the room,
-  cropped.
+- An `Img` with its caption fills the room its container gives it: under the title, the rest of
+  the slide; in a side of `split`, that side. Its picture is whole (`contain`); `fit="cover"`
+  fills the room, cropped.
 - A quote's and a statement's sizes come from the title's token, so `Slide(fit)` and the scales
   shrink them as they shrink the title; a caption is small text. Their tokens:
-  [Quote, Statement, Caption](../reference/theme-tokens.md#quote-statement-caption).
+  [Quote, Statement](../reference/theme-tokens.md#quote-statement), [Img](../reference/theme-tokens.md#img).
 
 ## Timelines and processes
 

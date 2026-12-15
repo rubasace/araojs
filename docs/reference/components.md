@@ -6,7 +6,7 @@ slots and directives work in an HTML template ([Pug or HTML](../guide/concepts.m
 
 Globally registered: `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`,
 `Card`, `Badge`, `Table`, `Timeline`, `TimelineItem`, `Process`, `ProcessStep`, `Stat`, `StatCard`,
-`Compare`, `CompareOption`, `Callout`, `Quote`, `Statement`, `Caption`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
+`Compare`, `CompareOption`, `Callout`, `Quote`, `Statement`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
 by hand from `'araojs'`: the [addons](#addons) (`ProgressBar`, `SlideNumber`) and the
 [composables](composables.md) (`useDeck`, `useSlide`).
 
@@ -25,7 +25,7 @@ Contents: [Deck](#deck) · [Slide](#slide) · [Background](#background) ·
 [Notes](#notes) · [Agenda](#agenda) · [Card](#card) · [Badge](#badge) · [Table](#table) ·
 [Timeline](#timeline) · [Process](#process) · [Stat](#stat) · [StatCard](#statcard) ·
 [Compare](#compare) · [Callout](#callout) · [Quote](#quote) · [Statement](#statement) ·
-[Caption](#caption) · [Addons](#addons)
+[Addons](#addons)
 
 ## Deck
 
@@ -171,15 +171,17 @@ file of the same name replaces it.
 | `image-left` / `image-right` | `#image` fills its side, full height and edge to edge (no padding); the other side is the text, padded like any slide: the header at the height of every other slide's title, then the body. The footer stays, over the picture. Widths: `layout-columns="3fr 2fr"` (`--ar-layout-image-left-columns` / `--ar-layout-image-right-columns`), left to right (default `1fr 1fr`) | default (the text side), `#title`, `#image` |
 | `full` | the whole canvas for one thing: the body edge to edge, no padding; an `Img`, an `img`, a `picture` or a `video` covers it (`fit="contain"` keeps a picture whole), a `Snippet` or a `.grow` element fills it, anything else at its top start (the slide's `align` places it); its title read (the jump menu, the presenter view, a screen reader) but not drawn; no footer (the slide's `footer` shows it, over the content); no parameters | default, `#title` |
 
-A quote, a statement, a picture with its caption and options side by side are components, in any
-layout: [`Quote`](#quote), [`Statement`](#statement), [`Caption`](#caption), [`Compare`](#compare).
+A quote, a statement and options side by side are components, in any layout:
+[`Quote`](#quote), [`Statement`](#statement), [`Compare`](#compare); a picture with its caption is
+an [`Img`](#img) with its `caption`.
 Text over a picture is any layout with a [`Background`](#background) under it.
 
 - A zone keeps its width: wider content is clipped at the zone's edge. Heights do not clip.
 - In the page, zones come after the header and the body, in the order written, whatever side the
   layout draws them on: in `image-left` the text is read before the picture.
 - In `#image`, an `Img` (and an `img` or a `video`) covers the zone (`fit="contain"` still
-  wins); any other element fills it.
+  wins; an `Img` with its caption, the room the caption leaves under it); any other element fills
+  it.
 - Content styles from `Slide.vue`'s CSS: the title (`.ar-title`), whatever its tag, is 0.6x
   `--ar-title` in `--ar-accent-color` and its subtitle (`.ar-subtitle`) 0.45x in `--ar-muted-color`, unless
   the `--ar-title-*` / `--ar-subtitle-*` tokens or the layout say otherwise; in the body, `h1` is
@@ -475,8 +477,45 @@ A picture from the images folder (`src/images` by default) or any URL.
 | `opacity` | Number or String | `1` | `0`..`1` |
 | `blur` | Number or String | `0` | px |
 | `rounded` | Boolean, String or Number | `false` | `rounded` = the theme's middle radius step (`--ar-radius-md`, its `--ar-radius`); `rounded="full"` = circle; `rounded="24"` = px; or a CSS length |
+| `caption` | String | none | plain text under the picture, small and centred; for markup, the `#caption` template |
+
+Slots:
+- `#caption`: the caption when it needs markup (bold, a link, an icon); given with the `caption`
+  prop, it wins. One that writes nothing (blank text, or only a `v-if` that is off) is none: the
+  `caption` prop is the caption then, and without it there is no caption.
 
 How it sizes itself, missing files, picture sizes: [Images and backgrounds](../guide/images-and-backgrounds.md#pictures-img).
+
+### Its caption
+
+A caption under the picture: the `caption` prop for plain text, the `#caption` template when it
+needs markup. One picture that is the slide is a slide with a captioned `Img` in it, under its
+title.
+
+```pug
+Slide
+  h2 The islands at dusk
+  Img(file="cies.svg" alt="The Cíes islands at dusk" caption="Drawn in flat bands, for the examples")
+Slide(layout="split")
+  h2 Where it was drawn
+  p Every example uses it.
+  Img(file="cies.svg" alt="The Cíes islands at dusk")
+    template(#caption) Drawn in #[strong flat bands], for the #[a(href="https://example.com") examples]
+```
+
+- With a caption, an `Img` is a `figure`: the picture, then the caption as its `figcaption`. Give
+  the picture its `alt` as ever: the caption is read after it.
+- The figure fills the room its container gives it, as the picture alone would (the body under the
+  title, a side of `split`, a column, a zone): the picture takes what the caption leaves,
+  `contain` by default (whole, with empty bands if the shapes differ; `fit="cover"` fills it,
+  cropped). In a plain block, the picture is as tall as its shape makes it.
+- Its classes and its `style` go on the figure: a class's width and height size the figure, the
+  picture taking what the caption leaves of it. `rounded`, `opacity` and `blur` are the
+  picture's.
+- In the layouts: the `#image` zone of `image-left` and `image-right` and the body of `full`
+  cover the room the caption leaves; leading a block of `grid`, the picture is drawn at the
+  block's picture size, its caption under it.
+- Its tokens (the caption's size, colour and alignment): [Img](theme-tokens.md#img).
 
 ## Icon
 
@@ -674,19 +713,35 @@ its default slot, set smaller than the text around it (`--ar-badge-size`: of a h
 heading) and bold, a label's size and weight ([Labels](theme-tokens.md#labels)); as written
 (`--ar-badge-case`), read as written by a screen reader and in the PDF's text, and part of the
 heading it is in. A pill (`--ar-badge-pad-y` and `-x`, `--ar-badge-radius`: the pill radius step), its words
-in its middle whatever the font: its line trimmed to its short letters (the x-height: a, e, n, s),
-from their top to the baseline, the same padding over and under them, so a word of short letters
-(new, sale) is in the middle, and a capital or a tall letter rises into the padding above, a
-descender hangs into the one below; in capitals (its words as drawn have no small letter: `NEW`,
-`42`, `.upper`, `--ar-badge-case: uppercase`), trimmed to the capitals instead, so they are in
-the middle (the `Badge` reads its words and says so on itself, `data-ar-case="upper"`, or
-`"lower"` in short letters, again when they change and when its case changes, a
-`--ar-badge-case` set or unset on it or around it; its own wins over the one around it).
-With no transition on it (`transition: none`, or a browser that cannot transition a discrete
-property), a case changed around it is read when its slide is entered or its words change. Either way the pill is of one height, its padding around a line as tall as
-its capitals, its words in the middle of that line, so that badges side by side line up, their
-tops and bottoms; in a browser without CSS `text-box`, near the middle, where the font puts them; flat: one fill, no gradient, no shadow. `.muted` on it makes it
-quieter (a solid one, a pill of the muted colour), `.upper` sets it in capitals.
+in its middle: its padding (`--ar-badge-pad-y`) around a content box as tall as its capitals,
+whatever its words, and in that pill its words centred from their baseline to the top of their
+ink, the tallest of their letters. The `Badge` measures its words on their font (a capital, a
+tall letter, a figure, an accent: as high as each rises in that font), so a word of short letters
+(`new`, `sale`) is centred on its x-height, a word with a capital or tall letters (`New`, `Beta`,
+`neutral`, `v2.4`, `Éxito`) on its capitals', its tall letters' or its accent's height, a word in
+capitals (`NEW`, `42`, `.upper`, `--ar-badge-case: uppercase`) on its capitals'; a descender
+(p, g, y) is no part of it, and hangs into the padding below, as on a printed label (`Shipped`).
+Only its text counts, as drawn: an icon, an svg, or a part of it that is `display: none` does not.
+Centring is measured on the font's default glyphs: its style, weight, stretch, caps, kerning and
+letter-spacing count, but not what a canvas cannot draw (`font-feature-settings`,
+`font-variant-numeric`, `font-variation-settings`, an optical size), so lining figures asked of a
+font whose default figures are old-style are centred as old-style ones.
+It measures them again when they, or a class or a style on it or inside it, change; when its case
+changes (a `--ar-badge-case` set or unset on it or around it; its own wins over the one around
+it); when the deck wears another theme; when a font has loaded; and when its slide is entered. A
+font changed around it by other means (a class on a block that gives it another family or
+weight, its font already loaded) is measured on the next of those (a size alone changes nothing:
+its measure is in em). It says on itself whether its words are in capitals (`data-ar-case="upper"`,
+or `"lower"`), which is what centres them before it has measured them (a render on a server): on
+their capitals' height in capitals, on the x-height otherwise. With no transition on it
+(`transition: none`, or a browser that cannot transition a discrete property), a case changed
+around it is read when its slide is entered or its words change. The pill is of one height,
+whatever its words, so that badges side by side line up, their tops and bottoms, while
+`--ar-badge-pad-y` is at least about `.15em` (`.2em` for an accented capital; `.4em` by default):
+under that, a badge whose letters rise well above its x-height is a little taller. In a browser
+without CSS `text-box`, its words are near the middle, where the font puts them. Flat: one fill, no
+gradient, no shadow. `.muted` on it makes it quieter (a solid one, a pill of the muted colour),
+`.upper` sets it in capitals.
 
 | Prop | Type | Default | |
 |---|---|---|---|
@@ -1359,7 +1414,7 @@ Slide(align="center")
   of `split`). It has no `align` prop. The quote is at most 24 `em` of its own text wide, that
   box centred in the figure.
 - Its size is a part of the title's token: `Slide(fit)` and the scales shrink it as they shrink the
-  title. Its tokens: [Quote, Statement, Caption](theme-tokens.md#quote-statement-caption).
+  title. Its tokens: [Quote, Statement](theme-tokens.md#quote-statement).
 
 ## Statement
 
@@ -1387,32 +1442,7 @@ Slide(align="center")
   size is a part of the title's token (1.5x `--ar-title`): `Slide(fit)` and the scales shrink it
   as they shrink the title.
 - A figure with its label, its change or its source is a [`Stat`](#stat).
-- Its tokens: [Quote, Statement, Caption](theme-tokens.md#quote-statement-caption).
-
-## Caption
-
-A picture with its caption under it: the picture as big as the room it is in allows, whole and
-undistorted, the caption small and centred under it. A block, in any slide; one picture that is
-the slide is a slide with a `Caption` in it, under its title.
-
-Its props are an [`Img`](#img)'s (`file` or `src`, `alt`, `fit`, `position`, `opacity`, `blur`,
-`rounded`), passed to the `Img` it holds; its default slot is the caption (none: the picture
-alone).
-
-```pug
-Slide
-  h2 The islands at dusk
-  Caption(file="cies.svg" alt="The Cíes islands at dusk") Drawn in flat bands, for the examples
-```
-
-- A `figure`: the picture, then the caption as its `figcaption`. Give the picture its `alt`, as
-  any `Img`'s: the caption is read after it.
-- It fills the room its container gives it (the body under the title, a side of `split`, a zone):
-  the picture takes what the caption leaves, `contain` by default (whole, with empty bands if the
-  shapes differ; `fit="cover"` fills it, cropped). In a block with no height to give (a `.stack`),
-  the picture is as tall as its shape makes it.
-- Its classes and its `style` go on the figure. Its tokens (the caption's size, colour and
-  alignment): [Quote, Statement, Caption](theme-tokens.md#quote-statement-caption).
+- Its tokens: [Quote, Statement](theme-tokens.md#quote-statement).
 
 ## Addons
 
