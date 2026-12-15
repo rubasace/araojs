@@ -3,6 +3,7 @@
 //   propsOf(name)        a component's props: its runtime definition (names, types, defaults) and,
 //                        from its source, the comment over or after each, and the words a typed
 //                        one takes
+//   slotsOf(name)        the slots a component declares (defineSlots), each with the comment over it
 //   classGroup(name)     a documented group of classes (utilities.css, styles/modifiers/*.css):
 //                        { name, summary, classes: [{ name, description }] }
 //   tokens(prefixes)     tokens.css's tokens whose name starts with one of the prefixes:
@@ -36,8 +37,6 @@ const PROP_SOURCES = {
   Card: [['card-props.ts', 'export const cardProps = {']],
   Stat: [['stat-props.ts', 'export const statProps = {']],
   StatCard: [['stat-props.ts', 'export const statProps = {'], ['card-props.ts', 'export const cardProps = {']],
-  Img: [['img-props.ts', 'export const imgProps = {']],
-  Caption: [['img-props.ts', 'export const imgProps = {']],
   Background: [['Background.vue', 'const backgroundProps = {']],
 }
 const defineAt = 'defineProps({'
@@ -85,6 +84,26 @@ export function propsOf(name) {
     const doc = docs[key] ?? docs[camel(key)] ?? {}
     return { name: kebab(key), type: typeName(d.type), default: dflt === undefined ? undefined : String(dflt), required: !!d.required, values: doc.values, about: doc.about ?? '' }
   })
+}
+
+// ---- slots --------------------------------------------------------------------------------------
+// what a component declares with defineSlots<{ … }>(): "  // words" lines, then "  name?: (…) => …"
+/** A component's declared slots: [{ name, about }] (none when it declares none: its default slot only) */
+export function slotsOf(name) {
+  const text = src(`${name}.vue`)
+  const at = text.indexOf('defineSlots<{')
+  if (at < 0) return []
+  const out = []
+  let words = []
+  for (const line of text.slice(at + 'defineSlots<{'.length).split('\n')) {
+    if (/^\}/.test(line)) break
+    const c = line.match(/^\s*\/\/\s?(.*)$/)
+    if (c) { words.push(c[1]); continue }
+    const s = line.match(/^\s{2}(\w+)\??\s*:/)
+    if (s) out.push({ name: s[1], about: words.join(' ') })
+    words = []
+  }
+  return out
 }
 
 // ---- classes ------------------------------------------------------------------------------------

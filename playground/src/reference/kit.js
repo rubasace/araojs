@@ -6,7 +6,9 @@
 //   build(state, section) → a Slide node     the live slide, from the controls
 //   howto: [nodes],                          "how to write it": the forms to write, each drawn
 //   gallery: [Slide nodes],                  every option and the edge cases, in context
-//   api: { classes: [group names], tokens: [prefixes], exclude: [prefixes] },
+//   api: { classes: [group names], tokens: [prefixes], exclude: [prefixes], slotHint: 'words' },
+//                                            (slotHint: a line under the slots its props' components
+//                                            declare, for what their source's comments do not say)
 // }
 // A control: { key, label, type: 'choice' | 'toggle', options, default, token?, hint?, when? }.
 // An option is a value or { value, label }; '' is "not written" (the default: nothing in the Pug).

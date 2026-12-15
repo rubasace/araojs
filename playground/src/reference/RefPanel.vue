@@ -2,7 +2,7 @@
      deck, teleported to body, the deck's viewport making room for it. For the slide on screen: its
      section, the controls of its live slide, the exact Pug of the slide on screen (the controls'
      live slide, a gallery slide, or the forms of "how to write it"), what the layout and modifier
-     lints find on it, and the section's API (props, classes, tokens), read from the library's
+     lints find on it, and the section's API (props, slots, classes, tokens), read from the library's
      sources (api.js). At the top: the theme switcher, a status-colour tweak, a jump to every section.
      Keys: its buttons never take the focus from a click (mousedown prevented), so the arrows and
      Space stay the deck's; it has no text field. Audience window only. -->
@@ -74,6 +74,18 @@
           <p v-if="!p.rows.length" class="rf-hint">No props: its content is its slot.</p>
         </section>
 
+        <section v-for="p in slotTables" :key="p.name" class="rf-box">
+          <div class="rf-box-head"><span>Slots · {{ p.name }}</span><span class="rf-src">its source's comments</span></div>
+          <table class="rf-t">
+            <thead><tr><th>template</th><th>what</th></tr></thead>
+            <tbody><tr v-for="r in p.rows" :key="r.name">
+              <td class="mono">template(#{{ r.name }})</td>
+              <td>{{ r.about }}</td>
+            </tr></tbody>
+          </table>
+          <p v-if="p.hint" class="rf-hint">{{ p.hint }}</p>
+        </section>
+
         <section v-for="g in classTables" :key="g.name" class="rf-box">
           <div class="rf-box-head"><span>Classes · {{ g.name }}</span><span class="rf-src">its stylesheet's doc block</span></div>
           <p class="rf-hint">{{ g.summary }}</p>
@@ -99,7 +111,7 @@
         </section>
       </template>
 
-      <footer class="rf-foot">Props, classes and tokens are parsed live from this branch's sources (components, utilities.css, styles/modifiers/, tokens.css, themes/, layouts/). Controls are kept in this browser.</footer>
+      <footer class="rf-foot">Props, slots, classes and tokens are parsed live from this branch's sources (components, utilities.css, styles/modifiers/, tokens.css, themes/, layouts/). Controls are kept in this browser.</footer>
     </aside>
   </Teleport>
 </template>
@@ -111,7 +123,7 @@ import { lintModifiers, lintSlide } from '../../../src/core/lint.ts'
 import { sections } from './sections/index.js'
 import { entryAt, plan, reset, state, treeOf } from './store.js'
 import { pugOf, pugOfAll } from './tree.js'
-import { classGroup, propsOf, tokens } from './api.js'
+import { classGroup, propsOf, slotsOf, tokens } from './api.js'
 
 const deck = useDeck()
 const shown = deck.role === 'audience'
@@ -144,6 +156,8 @@ async function copy() {
 
 // ---- API ----
 const propTables = computed(() => (section.value?.props ?? []).map((name) => ({ name, rows: propsOf(name) })))
+// the named slots a component declares (most declare none: their content is the default slot)
+const slotTables = computed(() => (section.value?.props ?? []).map((name) => ({ name, rows: slotsOf(name), hint: section.value.api?.slotHint })).filter((p) => p.rows.length))
 const classTables = computed(() => (section.value?.api?.classes ?? []).map((name) => {
   const g = classGroup(name)
   const f = section.value.api.classFilter

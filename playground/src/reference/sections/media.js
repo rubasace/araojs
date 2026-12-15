@@ -1,6 +1,6 @@
 // Agenda, Snippet, Img, Icon, Background: the components that are no visual system piece of their
 // own (a list, code, a picture, an icon, a backdrop), each with its props.
-import { n } from '../tree.js'
+import { n, slot } from '../tree.js'
 import { choice, ex, opt, slide, toggle, token, tokenStyle } from '../kit.js'
 import HELLO from '../../snippets/Hello.java?raw'
 
@@ -19,7 +19,7 @@ const agenda = {
     token('--ar-agenda-upcoming-opacity', '--ar-agenda-upcoming-opacity', [opt('1'), opt('.25')]),
   ],
   build(s, self) {
-    // this deck's 24 sections in three columns of eight (the list is a flex column: a grid lays it out)
+    // this deck's 23 sections in three columns of eight (the list is a flex column: a grid lays it out)
     return slide({},
       n('h2', 'Agenda'),
       n('Agenda.text-sm', { attrs: { current: s.current === '' ? undefined : s.current, highlight: s.highlight === false ? false : undefined }, style: { display: 'grid', 'grid-template-columns': 'repeat(3, 1fr)', 'grid-template-rows': 'repeat(8, auto)', 'grid-auto-flow': 'column', 'column-gap': '64px', ...tokenStyle(self, s) } }),
@@ -92,11 +92,24 @@ const snippet = {
   api: { tokens: ['--ar-code-'] },
 }
 
+// an Img's caption, as the live slide's control gives it: its prop, its template (markup), both
+// (the template wins), a blank template with the prop (the prop is the caption), a blank one alone
+// (no caption: a plain Img)
+const MARKUP = [n('strong', { inline: true }, 'Drawn in flat bands'), ', ', n('em', { inline: true }, 'for the examples')]
+const CAPTIONS = {
+  prop: { caption: 'Drawn in flat bands, for the examples' },
+  slot: { kids: [slot('caption', MARKUP)] },
+  both: { caption: 'The prop: not drawn', kids: [slot('caption', n('strong', { inline: true }, 'The template'), ', drawn: it wins')] },
+  blank: { caption: 'The prop: the template is blank, so it is none', kids: [slot('caption')] },
+  blankOnly: { kids: [slot('caption')] },
+}
+const captioned = (s) => ['prop', 'slot', 'both', 'blank'].includes(s.caption)
+
 const img = {
   id: 'img',
   title: 'Img',
   group: 'Components',
-  summary: 'A picture: a file of src/images or a URL. No size of its own: it fills the box its container gives it, whole (contain) or cropped (cover).',
+  summary: 'A picture: a file of src/images or a URL. No size of its own: it fills the box its container gives it, whole (contain) or cropped (cover). With a caption (caption="…", or the caption template for markup, which wins; a blank one is none) it is a figure: its classes and style on the figure, fit, position, rounded, opacity and blur on the picture.',
   props: ['Img'],
   controls: [
     choice('file', 'file', [opt('cies.svg'), opt('shapes.svg'), opt('missing.png', 'missing.png (a dashed box)')]),
@@ -105,21 +118,38 @@ const img = {
     choice('opacity', 'opacity', [opt('', '1'), opt('0.4')]),
     choice('blur', 'blur', [opt('', '0'), opt('4')]),
     choice('rounded', 'rounded', [opt('', 'no'), opt(true, 'rounded'), opt('full'), opt('48')]),
+    choice('caption', 'caption', [opt('', 'none'), opt('prop', 'caption="…"'), opt('slot', 'template(#caption)'), opt('both', 'both: the template wins'), opt('blank', 'a blank template, and the prop'), opt('blankOnly', 'a blank template alone (none)')]),
+    choice('where', 'Where', [opt('cols', 'a column of .cols-2'), opt('slide', 'under the title'), opt('split', 'a side of split')]),
+    token('--ar-caption-size', '--ar-caption-size', [opt('.5em'), opt('1em')], { when: captioned }),
+    token('--ar-caption-color', '--ar-caption-color', [opt('var(--ar-accent-color)', 'accent')], { when: captioned }),
+    token('--ar-caption-align', '--ar-caption-align', [opt('start'), opt('end')], { when: captioned }),
   ],
-  build(s) {
+  build(s, self) {
+    const c = CAPTIONS[s.caption] ?? {}
+    const pic = n('Img', { attrs: { file: s.file, alt: 'A drawing', fit: s.fit || undefined, position: s.fit === 'cover' ? s.position || undefined : undefined, opacity: s.opacity || undefined, blur: s.blur || undefined, rounded: s.rounded || undefined, caption: c.caption }, style: tokenStyle(self, s) }, c.kids ?? [])
+    if (s.where === 'slide') return slide({}, n('h2', 'Img'), pic)
+    if (s.where === 'split') return slide({ layout: 'split' }, n('h2', 'Img'), n('div', n('h3', 'Getting there'), n('p', 'A boat from Vigo, forty minutes.')), pic)
     return slide({},
       n('h2', 'Img'),
       n('.cols-2.grow',
-        n('Img', { attrs: { file: s.file, alt: 'A drawing', fit: s.fit || undefined, position: s.fit === 'cover' ? s.position || undefined : undefined, opacity: s.opacity || undefined, blur: s.blur || undefined, rounded: s.rounded || undefined } }),
-        n('.stack', n('h3', 'In a column'), n('p', 'It takes the column\'s box and fits the picture in it.')),
+        pic,
+        n('.stack', n('h3', 'In a column'), n('p', 'It takes the column\'s box and fits the picture in it; with a caption, the picture takes what the caption leaves.')),
       ),
     )
   },
   howto: [
     n('Img', { attrs: { file: 'cies.svg', alt: 'The Cíes islands' } }),
     n('Img', { attrs: { file: 'shapes.svg', fit: 'cover', position: 'left top', rounded: true } }),
+    n('Img', { attrs: { file: 'cies.svg', alt: 'The Cíes islands', caption: 'From the boat, at dusk' } }),
+    n('Img', { attrs: { file: 'shapes.svg', alt: 'Three shapes' } }, slot('caption', n('strong', { inline: true }, 'Three shapes'), ', drawn for the examples')),
   ],
   howtoClass: ['grow'],
+  // drawn beside its code: its two captions, the prop and the template (four do not fit beside it;
+  // a plain picture beside a figure, sized by its content, would be squeezed)
+  howtoShow: [
+    n('Img', { attrs: { file: 'cies.svg', alt: 'The Cíes islands', caption: 'From the boat, at dusk' } }),
+    n('Img', { attrs: { file: 'shapes.svg', alt: 'Three shapes' } }, slot('caption', n('strong', { inline: true }, 'Three shapes'), ', drawn for the examples')),
+  ],
   gallery: [
     slide({},
       n('h2', 'Img · fit and rounded'),
@@ -130,8 +160,24 @@ const img = {
         ex('opacity and blur', n('Img.grow', { attrs: { file: 'shapes.svg', opacity: '0.5', blur: '3' } })),
       ),
     ),
+    slide({},
+      n('h2', 'Img · its caption: the prop or the template'),
+      n('.cols-3.text-sm',
+        ex('caption="…": plain text', n('Img', { attrs: { file: 'cies.svg', alt: 'The Cíes islands', caption: 'The Cíes islands, from the boat' } })),
+        ex('template(#caption): markup', n('Img', { attrs: { file: 'shapes.svg', alt: 'Three shapes' } }, slot('caption', n('Icon', { attrs: { name: 'lucide:shapes' }, inline: true }), ' ', n('strong', { inline: true }, 'Three shapes'), ', drawn ', n('em', { inline: true }, 'for the examples')))),
+        ex('both: the template wins', n('Img', { attrs: { file: 'cies.svg', alt: 'The Cíes islands', caption: 'The prop: not drawn' } }, slot('caption', n('strong', { inline: true }, 'The template'), ', drawn'))),
+      ),
+    ),
+    slide({},
+      n('h2', 'Img · a blank template, and what goes where'),
+      n('.cols-3.text-sm',
+        ex('a blank template and the prop: the prop', n('Img', { attrs: { file: 'cies.svg', alt: 'The Cíes islands', caption: 'The prop, drawn' } }, slot('caption'))),
+        ex('a blank template alone: a plain Img', n('Img', { attrs: { file: 'cies.svg', alt: 'The Cíes islands' } }, slot('caption'))),
+        ex('style on the figure, opacity on the picture', n('Img', { attrs: { file: 'shapes.svg', alt: 'Three shapes', caption: 'Its caption, at the start, unfaded', rounded: true, opacity: '0.5' }, style: { '--ar-caption-align': 'start', '--ar-caption-color': 'var(--ar-accent-color)' } })),
+      ),
+    ),
   ],
-  api: {},
+  api: { tokens: ['--ar-caption-'], slotHint: 'A caption template that writes nothing (blank text, a v-if that is off) is none: the caption prop is the caption then, or there is none. With a caption the Img is a figure: its classes and style go on the figure; fit, position, rounded, opacity and blur on the picture.' },
 }
 
 const icon = {

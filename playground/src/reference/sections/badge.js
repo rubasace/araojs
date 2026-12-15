@@ -3,19 +3,21 @@ import { n } from '../tree.js'
 import { TONES, choice, ex, opt, slide, toggle, token, tokenStyle } from '../kit.js'
 
 const LOOKS = ['soft', 'solid', 'outlined']
+// an inline badge of a tone and a look (soft, the default, not written), with its dot or not
+const pill = (words, tone, look = 'soft', dot = false) => n('Badge', { attrs: { tone, look: look === 'soft' ? undefined : look, dot: dot || undefined }, inline: true }, words)
 
 export default {
   id: 'badge',
   title: 'Badge',
   group: 'Components',
-  summary: 'A word or two on a pill: a status, Beta, Recommended. Its tone says what it means, its look how loud; one line, centred on its letters.',
+  summary: 'A word or two on a pill: a status, Beta, Recommended. Its tone says what it means, its look how loud; one line, its words centred from their baseline to the top of their tallest letter (a descender hangs below).',
   props: ['Badge'],
   controls: [
     choice('tone', 'tone', [opt('', 'neutral (default)'), ...TONES.map((t) => opt(t))], 'accent'),
     choice('look', 'look', [opt('', 'soft (default)'), ...LOOKS.map((l) => opt(l))]),
     toggle('dot', 'dot'),
     toggle('upper', '.upper (capitals)'),
-    choice('words', 'Words', [opt('New'), opt('In review'), opt('BETA', 'BETA (typed in capitals)'), opt('v2.4')], 'New'),
+    choice('words', 'Words', [opt('New'), opt('new', 'new (short letters)'), opt('In review'), opt('BETA', 'BETA (typed in capitals)'), opt('Shipped', 'Shipped (a descender)'), opt('v2.4')], 'New'),
     token('--ar-badge-size', '--ar-badge-size', [opt('.5em'), opt('.9em')]),
     token('--ar-badge-weight', '--ar-badge-weight', [opt('400'), opt('800')]),
     token('--ar-badge-case', '--ar-badge-case', [opt('uppercase'), opt('capitalize')]),
@@ -72,16 +74,23 @@ export default {
         ex('side by side: one pill height', n('p', n('Badge', { inline: true }, 'neutral'), ' ', n('Badge', { attrs: { tone: 'accent' }, inline: true }, 'UPPER'), ' ', n('Badge', { attrs: { tone: 'info', dot: true }, inline: true }, 'v2.4'), ' ', n('Badge.upper', { attrs: { tone: 'danger' }, inline: true }, 'upper'))),
       ),
     ),
+    // its centring: the band from the baseline to the top of its words' ink (measured on a canvas,
+    // in the font it is drawn in) is what is centred in the pill; a descender hangs below
     slide({},
-      n('h2', 'Badge · its centring: short letters or capitals'),
-      n('.cols-2.text-lg',
-        ex('words with small letters: centred on their x-height',
-          n('p', n('Badge', { attrs: { tone: 'accent', look: 'solid' }, inline: true }, 'success'), ' ', n('Badge', { attrs: { tone: 'success' }, inline: true }, 'agreed'), ' ', n('Badge', { attrs: { tone: 'info', look: 'outlined' }, inline: true }, 'new'))),
-        ex('capitals (typed, .upper, --ar-badge-case): on the capitals',
-          n('p', n('Badge', { attrs: { tone: 'accent', look: 'solid' }, inline: true }, 'SUCCESS'), ' ', n('Badge.upper', { attrs: { tone: 'success' }, inline: true }, 'agreed'), ' ', n('Badge', { attrs: { tone: 'info', look: 'outlined' }, style: { '--ar-badge-case': 'uppercase' }, inline: true }, 'new'))),
-        ex('figures alone count as capitals', n('p', n('Badge', { attrs: { tone: 'neutral', look: 'solid' }, inline: true }, '2026'), ' ', n('Badge', { attrs: { tone: 'warning' }, inline: true }, 'v2.4'), ' ', n('Badge', { attrs: { tone: 'danger', dot: true }, inline: true }, '404'))),
-        ex('in a table cell (one line: never wraps; the Lint section shows one that would)',
-          n('table.compact', n('tbody', n('tr', n('td', 'Team'), n('td', n('Badge', { attrs: { tone: 'accent' }, inline: true }, 'Recommended'))), n('tr', n('td', 'Starter'), n('td', n('Badge', { attrs: { tone: 'neutral', dot: true }, inline: true }, 'Legacy')))))),
+      n('h2', 'Badge · its centring: from the baseline to the top of its ink'),
+      n('.stack.text-lg',
+        n('.cols-2',
+          ex('short letters alone: on their x-height',
+            n('p', pill('new', 'accent', 'solid'), ' ', pill('success', 'success'), ' ', pill('arcs', 'info', 'outlined'))),
+          ex('a capital or a tall letter: baseline to its top',
+            n('p', pill('New', 'accent', 'solid'), ' ', pill('Beta', 'success'), ' ', pill('In review', 'info', 'outlined'), ' ', pill('Built', 'warning'))),
+          ex('capitals (typed, .upper, --ar-badge-case)',
+            n('p', pill('SUCCESS', 'accent', 'solid'), ' ', n('Badge.upper', { attrs: { tone: 'success' }, inline: true }, 'agreed'), ' ', n('Badge', { attrs: { tone: 'info', look: 'outlined' }, style: { '--ar-badge-case': 'uppercase' }, inline: true }, 'new'))),
+          ex('a descender hangs into the padding below',
+            n('p', pill('gypsy', 'accent', 'solid'), ' ', pill('Shipped', 'success'), ' ', pill('Query', 'info', 'outlined'), ' ', pill('jpg', 'warning'))),
+        ),
+        ex('side by side: one pill height, each centred on its own ink',
+          n('p', pill('new', 'neutral', 'solid'), ' ', pill('New', 'accent'), ' ', pill('NEW', 'info', 'outlined'), ' ', pill('gypsy', 'success'), ' ', pill('Shipped', 'warning', 'solid'), ' ', pill('Recommended', 'accent', 'outlined'), ' ', pill('404', 'danger', 'soft', true))),
       ),
     ),
   ],

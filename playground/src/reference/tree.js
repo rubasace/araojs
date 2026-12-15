@@ -10,14 +10,16 @@
 // (:current="2", :divider="false"); bind(expr, fn) is a value worked out from the slide's step,
 // written :current="step - 1" and drawn with the step of a Slide(v-slot="{ step }") (scoped: true
 // on the Slide node).
+//   slot('caption', ...children)                 a named template of its component, written
+//                                                template(#caption); its children, that slot
 import { h, withDirectives } from 'vue'
 import {
-  Agenda, Background, Badge, Callout, Caption, Card, Compare, CompareOption, Icon, Img, Notes, Process, ProcessStep,
+  Agenda, Background, Badge, Callout, Card, Compare, CompareOption, Icon, Img, Notes, Process, ProcessStep,
   Quote, Slide, Snippet, Stat, StatCard, Statement, Table, Timeline, TimelineItem, step as stepDirective, stepFrom,
 } from 'araojs'
 
 export const COMPONENTS = {
-  Agenda, Background, Badge, Callout, Caption, Card, Compare, CompareOption, Icon, Img, Notes, Process, ProcessStep,
+  Agenda, Background, Badge, Callout, Card, Compare, CompareOption, Icon, Img, Notes, Process, ProcessStep,
   Quote, Slide, Snippet, Stat, StatCard, Statement, Table, Timeline, TimelineItem,
 }
 
@@ -40,6 +42,7 @@ export function n(sel, opts, ...kids) {
     collapse: !!opts.collapse,
     inline: !!opts.inline,
     scoped: !!opts.scoped,
+    slot: opts.slot ?? null,
     kids: kids.flat(Infinity).filter((k) => k != null && k !== false && k !== ''),
   }
 }
@@ -48,6 +51,9 @@ export function n(sel, opts, ...kids) {
 export const note = (text) => ({ comment: text })
 // a bound value worked out from the slide's step
 export const bind = (expr, fn) => ({ bound: expr, fn })
+// a named template of the component it is in (an Img's caption): its children are that slot
+export const slot = (name, ...kids) => n('template', { slot: name }, ...kids)
+const isSlot = (k) => typeof k === 'object' && k.slot != null
 
 const styleText = (style) => Object.entries(style).map(([k, v]) => `${k}: ${v}`).join('; ')
 
@@ -64,8 +70,12 @@ export function render(node, ctx = {}) {
   if (typeof type === 'string') v = h(type, props, node.kids.map((k) => render(k, ctx)).filter((k) => k != null))
   else if (node.scoped) v = h(type, props, { default: (slot) => node.kids.map((k) => render(k, { ...ctx, step: slot?.step })).filter((k) => k != null) })
   else {
-    const kids = node.kids.map((k) => render(k, ctx)).filter((k) => k != null)
-    v = h(type, props, kids.length ? { default: () => kids } : undefined)
+    // its named templates, each a slot drawn when the component asks for it; the rest its default
+    const slots = {}
+    for (const t of node.kids.filter(isSlot)) slots[t.slot] = () => t.kids.map((k) => render(k, ctx)).filter((k) => k != null)
+    const kids = node.kids.filter((k) => !isSlot(k)).map((k) => render(k, ctx)).filter((k) => k != null)
+    if (kids.length) slots.default = () => kids
+    v = h(type, props, Object.keys(slots).length ? slots : undefined)
   }
   const dirs = []
   if (node.step != null) dirs.push([stepDirective, node.step, undefined, node.collapse ? { collapse: true } : {}])
@@ -91,6 +101,7 @@ const attrText = ([k, v]) => {
 function attrList(node) {
   const attrs = []
   if (node.scoped) attrs.push('v-slot="{ step }"')
+  if (node.slot != null) attrs.push(`#${node.slot}`)
   attrs.push(...Object.entries(node.attrs).map(attrText))
   if (Object.keys(node.style).length) attrs.push(`style="${styleText(node.style)}"`)
   if (node.step != null) attrs.push(`v-step${node.collapse ? '.collapse' : ''}="${node.step}"`)

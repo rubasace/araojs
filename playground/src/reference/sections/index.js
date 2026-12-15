@@ -8,13 +8,13 @@ import callout from './callout.js'
 import table from './table.js'
 import { timeline, process } from './sequence.js'
 import compare from './compare.js'
-import { quote, statement, caption } from './blocks.js'
+import { quote, statement } from './blocks.js'
 import { agenda, snippet, img, icon, background } from './media.js'
 import { rule, elevation, highlight, kicker } from './modifiers.js'
 import { palette, slide, lint } from './foundation.js'
 
 export const sections = [
-  card, badge, pin, stat, callout, table, timeline, process, compare, quote, statement, caption, agenda, snippet, img, icon, background,
+  card, badge, pin, stat, callout, table, timeline, process, compare, quote, statement, agenda, snippet, img, icon, background,
   rule, elevation, highlight, kicker,
   palette, slide, lint,
 ]
