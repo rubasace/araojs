@@ -105,6 +105,19 @@
     <Statement :value="3" />
     <!-- @vue-expect-error value is required -->
     <Statement />
+    <!-- a QR code: what it says, a logo (a file, or its #logo template), its error correction and
+         its name; its shapes' defaults as props (a token wins over them); a modifier and tokens -->
+    <Qr value="https://example.com/talk" />
+    <Qr value="https://example.com/talk" logo="logo.svg" ecc="H" label="The slides" class="elevated" style="--ar-qr-size: 12em" />
+    <Qr value="https://example.com/talk" module="dots" eye-outer="leaf" eye-inner="circle"><template #logo><Icon name="lucide:rocket" /></template></Qr>
+    <!-- @vue-expect-error value is required -->
+    <Qr />
+    <!-- @vue-expect-error ecc is L, M, Q or H -->
+    <Qr value="https://example.com/talk" ecc="X" />
+    <!-- @vue-expect-error module is rounded, square or dots -->
+    <Qr value="https://example.com/talk" module="hearts" />
+    <!-- @vue-expect-error an eye's inner part is never a pill (its outer part may be) -->
+    <Qr value="https://example.com/talk" eye-inner="pill" />
     <Img file="city.jpg" alt="The city" fit="cover" caption="The city at night" />
     <Img file="city.jpg" alt="The city"><template #caption>The city <strong>at night</strong></template></Img>
     <!-- @vue-expect-error a caption is plain text: markup goes in the caption template -->

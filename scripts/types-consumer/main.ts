@@ -3,8 +3,8 @@
 // and the check would fail.
 import Arao, {
   createDeckApp, useDeck, useSlide, step, stepFrom,
-  Deck, Slide, Background, Img, Icon, Snippet, Notes, Agenda, Stat, StatCard, Callout, ProgressBar, SlideNumber,
-  type DeckFace, type DeckAppOptions, type DeckSlide, type SlideControls, type SlideLayouts, type ProjectLayouts, type Role, type Timer,
+  Deck, Slide, Background, Img, Icon, Snippet, Notes, Agenda, Stat, StatCard, Callout, Qr, ProgressBar, SlideNumber,
+  type QrEcc, type DeckFace, type DeckAppOptions, type DeckSlide, type SlideControls, type SlideLayouts, type ProjectLayouts, type Role, type Timer,
   type SlideLayoutZones, type ProjectLayoutZones, type SlideKind, type SlideAlign,
 } from 'araojs'
 import arao, { arao as namedArao, type AraoOptions } from 'araojs/vite'
@@ -161,5 +161,12 @@ void slideComponent
 
 // the components are components (not any)
 // @ts-expect-error a component is not a number
-const components: number[] = [Deck, Slide, Background, Img, Icon, Snippet, Notes, Agenda, Stat, StatCard, Callout, ProgressBar, SlideNumber]
+const components: number[] = [Deck, Slide, Background, Img, Icon, Snippet, Notes, Agenda, Stat, StatCard, Callout, Qr, ProgressBar, SlideNumber]
 void components
+
+// a QR code's error correction: its four levels, and no other
+const levels: QrEcc[] = ['L', 'M', 'Q', 'H']
+void levels
+// @ts-expect-error a level is L, M, Q or H
+const level: QrEcc = 'X'
+void level

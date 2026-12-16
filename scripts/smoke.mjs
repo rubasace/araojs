@@ -14,12 +14,13 @@
 // its own in src/themes (THEME, in a file of another name: the plugin names it by its selector;
 // and THEME-extra, in a partial that file @import-s), ROOM in src/venues, IMPORTED in a theme
 // package it depends on (vendor/, its CSS in the folder its package.json names), the playground's decks, images,
-// snippets, layouts (src/layouts) and slides (src/slides: a component wrapping Slide) as content, and ten decks of its own (so that the project has several and /
+// snippets, layouts (src/layouts) and slides (src/slides: a component wrapping Slide) as content, and eleven decks of its own (so that the project has several and /
 // lists them; the second has a duration and lists its themes, the third neither: it gets every
 // theme there is; the fourth a file name and a cover heading far too long for its card, and THEME
 // first; the fifth lists first IMPORTED, the theme package's; the sixth opens on its Agenda; the
 // seventh, DENSE, holds crowded slides that must fit; the eighth, PLACED, Slide's own props; the
-// ninth, LATE, has its cover after a first slide; the tenth, BADGES, badges and pins).
+// ninth, LATE, has its cover after a first slide; the tenth, BADGES, badges and pins; the
+// eleventh, QR_CODES, QR codes).
 // Then, in order:
 //   1. npm install
 //   2. vite build                      must pass, and write dist/404.html, a copy of index.html,
@@ -234,6 +235,21 @@
 //      title at CALLOUT_TITLE_CONTRAST at least on its fill (the accent's aside); one whose
 //      ancestor sets --ar-callout-color in that colour; the theme's muted text at MUTED_CONTRAST
 //      on its page and its footer at FOOTER_CONTRAST
+//   4m. QR codes, under both servers, on the eleventh deck (QR_CODES), at 1920x1080: the code's
+//      own chunk (its encoder, uqr) fetched by no deck without a QR (the second deck) and by the
+//      one with them (under preview, the one chunk of the build that holds the encoder, the entry
+//      not; under dev, the encoder from the dev server's prebundled dependencies, not optimized
+//      late); in every built-in theme, every code on its three slides drawn and decoded as drawn
+//      (jsQR, a development dependency of the library: dark on light, never inverted) to its value
+//      (QR_VALUES; all but the one in dots: jsQR misses most codes drawn in dots, sharp as they
+//      are drawn, which another reader reads), with no console message (the QR lint says nothing); in a light theme no tile
+//      (the code on the slide, in its text colour), in a dark one the theme's text colour as its
+//      tile and its background colour as the ink (dark on light); Qr.elevated a surface (a fill, a
+//      shadow, and in a light theme a card's edge); with a logo, its plate's box clear of every
+//      module (its pixels the tile's with the plate hidden); module="dots" drawn in dots;
+//      eye-outer="leaf" drawn as a leaf, and under --ar-qr-eye-outer: square, square (the token
+//      over the prop). And the export's book, the chunk held back on its way: it waits for every
+//      code (data-ar-busy), each drawn when the book is ready, nothing stalled and no QR finding
 //   5. useDeck()'s face, under the dev server, on the second deck: its slides, each with its
 //      layout and its kind (the cover's its kind's); frozen, its refs read-only all
 //      the way down, setTheme refuses a name the deck has not (one [arao] warning), and in the
@@ -294,7 +310,9 @@
 //      pushed); on its fifth to seventh (OVERFLOW_BELOW), one warning each at the bottom, its text
 //      measured by its lines or, transformed, by its box: a marked word turned on its side, an
 //      inline code padded far below its line, a marked text wrapped over more lines than the body
-//      holds. On a decks folder holding the second deck alone: it opens at
+//      holds. On a decks folder of its own, QR_BAD (the QR lint): one [arao] qr warning for its
+//      first slide (a grey code with 2 modules of quiet zone, QR_BAD_SAID), none for its second
+//      (a code that reads), none again on coming back. On a decks folder holding the second deck alone: it opens at
 //      / and at its path, and windows at / and /<second> move together, either way, / staying /
 //      ("p" at / opens /<second>?presenter); createDeckApp({ deckList: 'always' }) lists it at /,
 //      with its cover; createDeckApp({ deckList: 'sometimes' }) opens it, with one [arao]
@@ -361,7 +379,9 @@
 //        OVERFLOWING: its PDF written, exit 0, and at the end six slides listed as not fitting:
 //        the first, steps 2-3 on one line, at the px the dev server said; the third and the fourth
 //        with their own fix on their line; the fifth to seventh at the bottom; the usual fix once,
-//        last (the second slide not listed); with --strict, the same and exit 1
+//        last (the second slide not listed); with --strict, the same and exit 1;
+//        QR_BAD: its PDF written, exit 0, its first slide listed as having QR warnings
+//        (QR_BAD_SAID), and nothing else; with --strict-layout, the same and exit 1
 // The package name and the CLI's name are read from package.json: nothing here names them.
 //
 // Environment:
@@ -1312,6 +1332,52 @@ const wide = \`data:image/svg+xml,\${encodeURIComponent('<svg xmlns="http://www.
 `]
 const MODIFIED_SAID = /^  Modified, slide 1 "Only a colour": a div\.rule-info in the body has rule-info, the colour of a rule, but no rule: nothing is drawn \(add rule or a side, rule-start, rule-end, rule-top, rule-bottom, or drop the colour\)$/m
 
+// the eleventh deck, QR_CODES (4m): a closing slide as the docs place a code (split: the words,
+// then the code, its own size), a code raised with a logo on its plate (the playground's
+// shapes.svg) beside one in dots, and the eyes' shape as a prop, then under a token. What each
+// code says, by its class: QR_VALUES
+const QR_VALUES = {
+  'smoke-qr-plain': 'https://example.com/talk',
+  'smoke-qr-logo': 'https://example.com/slides/2026/arao',
+  'smoke-qr-dots': 'https://example.com/dots',
+  'smoke-qr-prop': 'https://example.com/leaf',
+  'smoke-qr-token': 'https://example.com/square',
+}
+const QR_CODES = ['QrCodes.vue', `<template lang="pug">
+Deck
+  Slide(layout="split" layout-columns="1fr auto")
+    .middle
+      h2 Thank you
+      p Scan for the slides
+    .middle
+      Qr.smoke-qr-plain(value="${QR_VALUES['smoke-qr-plain']}" style="--ar-qr-size: 12em")
+  Slide
+    h2 A logo, raised
+    .row
+      Qr.smoke-qr-logo.elevated(value="${QR_VALUES['smoke-qr-logo']}" logo="shapes.svg")
+      Qr.smoke-qr-dots(value="${QR_VALUES['smoke-qr-dots']}" module="dots" eye-outer="circle" eye-inner="circle")
+  Slide
+    h2 A token over a prop
+    .row
+      Qr.smoke-qr-prop(value="${QR_VALUES['smoke-qr-prop']}" eye-outer="leaf" eye-inner="leaf")
+      Qr.smoke-qr-token(value="${QR_VALUES['smoke-qr-token']}" eye-outer="leaf" style="--ar-qr-eye-outer: square")
+</template>
+`]
+// a deck of a decks folder of its own (src/qr-bad, 9; and the export's cases, 14), for the QR lint:
+// a grey code with 2 modules of quiet zone, said once (QR_BAD_SAID, both findings); a code that
+// reads, nothing
+const QR_BAD = ['QrBad.vue', `<template lang="pug">
+Deck
+  Slide
+    h2 A grey code
+    Qr(value="https://example.com/grey" style="--ar-qr-color: #a3adb8; --ar-qr-quiet-zone: 2")
+  Slide
+    h2 A code that reads
+    Qr(value="https://example.com/reads")
+</template>
+`]
+const QR_BAD_SAID = /a Qr \("example\.com\/grey"\) in the body has its modules at \d+\.\d:1 on its tile \(4\.5:1 at least: a projector washes colours out\): set --ar-qr-color darker or --ar-qr-bg-color lighter \(unset, they are the slide's own two colours, dark on light\); a Qr \("example\.com\/grey"\) in the body has 2 modules of quiet zone \(--ar-qr-quiet-zone: 2; the standard asks for 4\): a reader may take what is around it for part of the code \(4 or more\)/
+
 // the first theme each deck's cover wears in the list, by deck name, and its canvas's background
 // (SAMPLE's, HALL's; null: the theme's, whatever it is); a deck not here lists no theme, and wears
 // meridian
@@ -1351,6 +1417,7 @@ const TITLES = {
   Placed: 'Placed',
   LateCover: 'Late Cover',
   Badges: 'Badges',
+  QrCodes: 'Qr Codes',
   [basename(LONG[0], '.vue')]: 'The Deck Whose File Name is so long that no card of the list could ever hold it on one line',
 }
 
@@ -1457,6 +1524,7 @@ try {
   await writeFile(join(project, 'src', 'decks', PLACED[0]), PLACED[1])
   await writeFile(join(project, 'src', 'decks', LATE[0]), LATE[1])
   await writeFile(join(project, 'src', 'decks', BADGES[0]), BADGES[1])
+  await writeFile(join(project, 'src', 'decks', QR_CODES[0]), QR_CODES[1])
   const decks = (await readdir(join(project, 'src', 'decks'))).filter((f) => f.endsWith('.vue')).map((f) => basename(f, '.vue'))
   if (decks.length < 2) throw new Error('the project needs two decks or more to test the selector')
   log(`decks: ${decks.join(', ')}`)
@@ -3552,6 +3620,241 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     for (const c of complaints) fail(`${mode} badges: ${c}`)
   }
 
+  // QR codes (header, 4m), on the eleventh deck (QR_CODES), at 1920x1080. 1. The code's chunk:
+  // fetched by no deck without a QR (the second deck), and by this one: under preview the one
+  // asset of the build that holds the encoder (uqr; QR_MARK, a message of its own), which the
+  // entry does not; under dev the library's Qr chunk (dist/Qr-*.js), and the encoder from the dev
+  // server's prebundled dependencies (.vite/deps: optimized as it starts, not when a deck first
+  // draws a code, which would reload the page). 2. In every built-in theme, each slide's codes
+  // drawn and decoded as drawn, with jsQR (dark on light: never inverted), to their values
+  // (QR_VALUES; not the one in dots, which jsQR, a strict reader, misses as drawn); their tiles and inks (a light theme: none, the slide's text; a dark one: its text
+  // colour, its background the ink; Qr.elevated a surface); a logo's plate clear of every module
+  // (with the plate hidden, its box the tile's colour); the shapes their props and tokens give.
+  // Any console message fails (the QR lint says nothing of these). 3. The export's book, the
+  // chunk held back on its way: ready only once every code is drawn, nothing stalled, no QR
+  // finding
+  const jsqr = createRequire(join(repo, 'package.json'))('jsqr')
+  const jsQR = jsqr.default ?? jsqr
+  const QR_MARK = 'Version value out of range'
+  // a screenshot's pixels (PNG, as page.screenshot gives it), read in the page: { width, height, data }
+  const pixelsOf = async (page, png) => {
+    const got = await page.evaluate(async (b64) => {
+      const img = new Image()
+      img.src = `data:image/png;base64,${b64}`
+      await img.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = img.naturalWidth
+      canvas.height = img.naturalHeight
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })
+      ctx.drawImage(img, 0, 0)
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data
+      let bytes = ''
+      for (let at = 0; at < data.length; at += 0x8000) bytes += String.fromCharCode.apply(null, data.subarray(at, at + 0x8000))
+      return { width: canvas.width, height: canvas.height, data: btoa(bytes) }
+    }, png.toString('base64'))
+    return { width: got.width, height: got.height, data: new Uint8ClampedArray(Buffer.from(got.data, 'base64')) }
+  }
+  // WCAG's luminance and contrast, of [r, g, b] or a computed rgb()/rgba()
+  const rgbIn = (c) => (typeof c === 'string' ? (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number) : c)
+  const lum = (c) => {
+    const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    const [r, g, b] = rgbIn(c)
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+  }
+  const ratio = (a, b) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x)
+    return (hi + 0.05) / (lo + 0.05)
+  }
+  async function qrCodes(base, mode, themes) {
+    const deck = basename(QR_CODES[0], '.vue').toLowerCase()
+    const complaints = []
+    const listen = (page) => {
+      page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`console ${m.type()}: ${m.text()}`))
+      page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    }
+    // 1. the chunk: under preview, the asset that holds the encoder
+    let chunk = null
+    if (mode === 'preview') {
+      const assets = join(project, 'dist', 'assets')
+      const holding = []
+      for (const f of (await readdir(assets)).filter((f) => f.endsWith('.js')))
+        if ((await readFile(join(assets, f), 'utf8')).includes(QR_MARK)) holding.push(f)
+      const entry = (await readFile(join(project, 'dist', 'index.html'), 'utf8')).match(/<script[^>]+src="[^"]*\/assets\/([^"]+\.js)"/)?.[1]
+      if (holding.length !== 1) complaints.push(`the build has ${holding.length} assets holding the QR encoder (${holding.join(', ') || 'none'}), not one chunk of its own`)
+      else if (holding[0] === entry) complaints.push(`the QR encoder is in the entry chunk (${entry}), not in a chunk of its own`)
+      else chunk = holding[0]
+    }
+    const asks = mode === 'preview'
+      ? (url) => !!chunk && new URL(url).pathname.endsWith(`/assets/${chunk}`)
+      : (url) => /\/dist\/Qr-[^/]*\.js$|uqr/.test(new URL(url).pathname)
+    const fetched = async (path) => {
+      const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
+      listen(page)
+      const urls = []
+      page.on('request', (r) => urls.push(r.url()))
+      try {
+        await page.goto(new URL(path, base).href)
+        await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+        await page.waitForLoadState('networkidle').catch(() => {})
+        await pause(500)
+        return urls.filter(asks)
+      } finally {
+        await page.close()
+      }
+    }
+    const without = await fetched(`${second}#/1/1`)
+    if (without.length) complaints.push(`the second deck, with no QR, fetched the QR's code: ${without.join(', ')}`)
+    const withQr = await fetched(`${deck}#/1/1`)
+    if (!withQr.length) complaints.push('the deck with QR codes did not fetch the QR chunk')
+    if (mode === 'dev' && !withQr.some((u) => /\/\.vite\/deps\/[^?]*uqr/.test(u))) complaints.push(`the encoder is not the dev server's prebundled uqr (.vite/deps): ${withQr.join(', ') || 'none fetched'}`)
+
+    // 2. every theme, every slide, every code
+    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
+    listen(page)
+    const seen = { light: 0, dark: 0, read: 0 }
+    try {
+      for (const theme of themes) {
+        await page.goto(new URL(`${deck}?theme=${encodeURIComponent(theme)}#/1/1`, base).href)
+        await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+        for (let n = 1; n <= 3; n++) {
+          const where = `${theme}, slide ${n}`
+          await page.evaluate((h) => { location.hash = h }, `#/${n}/1`)
+          const drawn = await page.waitForFunction((i) => {
+            const s = document.querySelector('.ar-viewport > .ar-stage')?.querySelectorAll('.ar-slide')[i]
+            const codes = s ? [...s.querySelectorAll('.ar-qr')] : []
+            return location.hash.startsWith(`#/${i + 1}/`) && codes.length > 0 && codes.every((c) => c.dataset.arQrVersion)
+              && !s.querySelector('[data-ar-busy]') && document.fonts.status === 'loaded'
+          }, n - 1, { timeout: 30_000 }).then(() => true, () => false)
+          if (!drawn) { complaints.push(`${where}: its codes are not drawn`); continue }
+          await pause(500) // the slide's transition
+          const got = await page.evaluate((i) => {
+            const s = document.querySelector('.ar-viewport > .ar-stage').querySelectorAll('.ar-slide')[i]
+            const probe = (v) => {
+              const p = document.createElement('span')
+              p.style.color = `var(${v})`
+              s.append(p)
+              const c = getComputedStyle(p).color
+              p.remove()
+              return c
+            }
+            const rect = (el) => {
+              const r = el.getBoundingClientRect()
+              return { x: r.x, y: r.y, width: r.width, height: r.height }
+            }
+            return {
+              fg: probe('--ar-fg-color'), bg: probe('--ar-bg-color'),
+              codes: [...s.querySelectorAll('.ar-qr')].map((q, k) => {
+                const cs = getComputedStyle(q)
+                const plate = q.querySelector('.ar-qr-logo')
+                return {
+                  k, cls: [...q.classList].find((c) => c.startsWith('smoke-qr-')) ?? '?', value: q.dataset.arQrValue,
+                  box: rect(q), side: 17 + 4 * Number(q.dataset.arQrVersion) + 2 * parseFloat(cs.getPropertyValue('--_ar-qr-quiet-zone')),
+                  tile: cs.backgroundColor, border: cs.borderTopStyle, shadow: cs.boxShadow,
+                  ink: getComputedStyle(q.querySelector('.ar-qr-modules')).fill,
+                  modules: q.querySelector('.ar-qr-modules').getAttribute('d') ?? '',
+                  eyeOuter: cs.getPropertyValue('--_ar-qr-eye-outer').trim(),
+                  frame: q.querySelector('.ar-qr-eye-outer')?.getAttribute('d') ?? '',
+                  plate: plate && rect(plate),
+                }
+              }),
+            }
+          }, n - 1)
+          const dark = lum(got.fg) > lum(got.bg)
+          seen[dark ? 'dark' : 'light']++
+          const clear = 'rgba(0, 0, 0, 0)'
+          for (const c of got.codes) {
+            const what = `${where}, ${c.cls}`
+            if (QR_VALUES[c.cls] !== c.value) complaints.push(`${what}: says "${c.value}", not "${QR_VALUES[c.cls]}"`)
+            // its tile and its ink
+            const raised = c.cls === 'smoke-qr-logo'
+            if (dark) {
+              if (c.tile !== got.fg || c.ink !== got.bg) complaints.push(`${what}: its tile ${c.tile} and its ink ${c.ink}, not the theme's text colour (${got.fg}) and its background (${got.bg}): dark on light`)
+            } else if (!raised && (c.tile !== clear || c.ink !== got.fg)) complaints.push(`${what}: its tile ${c.tile} and its ink ${c.ink}, not none and the theme's text colour (${got.fg})`)
+            if (raised) {
+              if (c.tile === clear || c.shadow === 'none') complaints.push(`${what}: Qr.elevated has the tile ${c.tile} and the shadow ${c.shadow}: not a raised surface`)
+              if (!dark && c.border === 'none') complaints.push(`${what}: Qr.elevated in a light theme has no edge (its tile ${c.tile} on the slide's ${got.bg})`)
+              if (!c.plate) complaints.push(`${what}: no logo plate`)
+            }
+            // its shapes: dots; a leaf by its prop; square by the token over the prop
+            if (c.cls === 'smoke-qr-dots' && !c.modules.includes('a.45 .45')) complaints.push(`${what}: module="dots" not drawn in dots`)
+            if (c.cls === 'smoke-qr-prop' && (c.eyeOuter !== 'leaf' || !c.frame.includes('a3.5 3.5'))) complaints.push(`${what}: eye-outer="leaf" drawn ${c.eyeOuter}, not a leaf`)
+            if (c.cls === 'smoke-qr-token' && (c.eyeOuter !== 'square' || c.frame.includes('a3.5'))) complaints.push(`${what}: --ar-qr-eye-outer: square over eye-outer="leaf" drawn ${c.eyeOuter}, not square`)
+            // decoded as drawn: the code and a margin of what is around it, as a camera sees it. Not
+            // the one in dots: jsQR, a strict reader, misses most codes drawn in dots, sharp as they
+            // are drawn, which another reader (paulmillr's qr) reads; its dots are checked above
+            if (c.cls !== 'smoke-qr-dots') {
+              const m = c.box.width * 0.08
+              const x = Math.max(0, c.box.x - m)
+              const y = Math.max(0, c.box.y - m)
+              const clip = { x, y, width: Math.min(1920, c.box.x + c.box.width + m) - x, height: Math.min(1080, c.box.y + c.box.height + m) - y }
+              const px = await pixelsOf(page, await page.screenshot({ clip }))
+              let said = null
+              try { said = jsQR(px.data, px.width, px.height, { inversionAttempts: 'dontInvert' })?.data ?? null } catch {}
+              if (said === c.value) seen.read++
+              else complaints.push(`${what}: decoded as drawn ${said == null ? 'to nothing' : `to "${said}"`}, not "${c.value}"`)
+            }
+            // a logo's plate, hidden: every pixel of its box (less 1.5px, the edge's smoothing) the
+            // tile's (the top quiet zone's middle), none 2:1 from it (a module the knock-out left)
+            if (c.plate) {
+              const hide = (on) => page.evaluate(([i, k, hidden]) => {
+                const q = document.querySelector('.ar-viewport > .ar-stage').querySelectorAll('.ar-slide')[i].querySelectorAll('.ar-qr')[k]
+                q.querySelector('.ar-qr-logo').style.visibility = hidden ? 'hidden' : ''
+              }, [n - 1, c.k, on])
+              await hide(true)
+              const shot = await pixelsOf(page, await page.screenshot({ clip: c.box }))
+              await hide(false)
+              const at = (px, py) => {
+                const i = (Math.round(py) * shot.width + Math.round(px)) * 4
+                return [shot.data[i], shot.data[i + 1], shot.data[i + 2]]
+              }
+              const unit = shot.width / c.side
+              const tile = at(shot.width / 2, unit * 1.5)
+              let inked = 0
+              const p = c.plate
+              for (let py = p.y - c.box.y + 1.5; py <= p.y - c.box.y + p.height - 1.5; py++)
+                for (let qx = p.x - c.box.x + 1.5; qx <= p.x - c.box.x + p.width - 1.5; qx++)
+                  if (ratio(at(qx, py), tile) >= 2) inked++
+              if (inked) complaints.push(`${what}: ${inked} pixels of ink inside its logo plate's box (rgb(${tile.join(', ')}) its tile): a module the knock-out did not clear`)
+            }
+          }
+        }
+      }
+    } finally {
+      await page.close()
+    }
+    if (!seen.light || !seen.dark) complaints.push(`the built-in themes walked (${themes.join(', ')}) are not both light and dark`)
+
+    // 3. the export's book, the chunk held back 2s on its way
+    const book = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
+    listen(book)
+    let held = 0
+    await book.route((url) => asks(url.href), async (route) => {
+      held++
+      await pause(2000)
+      await route.continue()
+    })
+    try {
+      await book.goto(new URL(`${deck}?export`, base).href)
+      const ready = await book.waitForFunction(() => window.__araoReady, null, { timeout: 60_000 }).then((h) => h.jsonValue(), () => null)
+      const codes = await book.evaluate(() => [...document.querySelectorAll('.ar-book .ar-qr')].map((q) => ({
+        drawn: !!q.dataset.arQrVersion && !!q.querySelector('.ar-qr-modules')?.getAttribute('d'), busy: q.hasAttribute('data-ar-busy'),
+      })))
+      if (!held) complaints.push('export: the QR chunk was never fetched, so never held back')
+      if (!ready) complaints.push('export: the book was never ready')
+      else {
+        if (ready.error) complaints.push(`export: ${ready.error}`)
+        if (ready.stalled?.length) complaints.push(`export: stalled ${ready.stalled.join(', ')}`)
+        if (ready.qr?.length) complaints.push(`export: QR findings on ${ready.qr.map((p) => `slide ${p.slide}: ${p.what}`).join(' | ')}`)
+      }
+      const undrawn = codes.filter((c) => !c.drawn || c.busy).length
+      if (codes.length !== 5 || undrawn) complaints.push(`export: the book has ${codes.length} codes (not 5), ${undrawn} of them not drawn when it was ready`)
+    } finally {
+      await book.close()
+    }
+    console.log(`  ${mode} qr codes: ${complaints.length ? 'problems below' : `its chunk fetched by the deck with codes alone${mode === 'dev' ? ' (the encoder prebundled)' : ` (${chunk})`}; ${seen.read} codes decoded as drawn in ${themes.length} themes (the one in dots drawn in dots) (${seen.light} light slides, ${seen.dark} dark): no tile in a light theme, the colours swapped in a dark one, elevated a surface, the plate clear, the shapes their props' and tokens'; the export waits for the chunk`}`)
+    for (const c of complaints) fail(`${mode} qr codes: ${c}`)
+  }
+
   // the second accent and the Callout (header, 4l), on the playground's slides, in every built-in
   // theme. 1. On "On a section" (the section layout): the accent inside it is the section's
   // second one, not the theme's accent, which the slide itself keeps (its background); the kicker
@@ -5241,6 +5544,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await fits(base, mode, builtin)
       await sectionContrast(base, mode, builtin)
       await badges(base, mode, builtin)
+      await qrCodes(base, mode, builtin)
       await accents(base, mode, builtin)
       if (mode === 'dev') {
         await face(base)
@@ -5712,7 +6016,39 @@ Deck
     for (const c of complaints) fail(`dev ${variant.name}: ${c}`)
   }
 
+  // the QR lint (9), on QR_BAD, in dev: one [arao] qr warning for its first slide (a grey code with
+  // 2 modules of quiet zone: both findings, QR_BAD_SAID), none for its second (a code that reads),
+  // none again on coming back
+  async function qrWarnings(base, variant) {
+    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
+    const complaints = []
+    const said = []
+    page.on('console', (m) => {
+      if (!['warning', 'error'].includes(m.type())) return
+      if (m.type() === 'warning' && m.text().startsWith('[arao] qr: ')) said.push(m.text())
+      else complaints.push(`console ${m.type()}: ${m.text()}`)
+    })
+    page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    try {
+      await page.goto(new URL('qrbad#/1/1', base).href)
+      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+      await page.waitForFunction(() => document.querySelector('.ar-qr[data-ar-qr-version]'), null, { timeout: 30_000 }).catch(() => {})
+      await pause(1500)
+      for (const hash of ['#/2/1', '#/1/1']) {
+        await page.evaluate((h) => { location.hash = h }, hash)
+        await pause(1500)
+      }
+      const want = new RegExp(`^\\[arao\\] qr: deck "QrBad", slide 1 "A grey code": ${QR_BAD_SAID.source}\\.$`)
+      if (said.length !== 1 || !want.test(said[0])) complaints.push(`not one QR warning for slide 1 (${want}), and none for slide 2 or again, but ${said.length}: ${said.join(' | ') || 'none'}`)
+      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one QR warning for a grey code with too little quiet zone, both said, none for a code that reads, none again'}`)
+    } finally {
+      await page.context().close()
+    }
+    for (const c of complaints) fail(`dev ${variant.name}: ${c}`)
+  }
+
   const overflowing = 'src/overflowing' // a decks folder holding OVERFLOWING and LINTING
+  const qrBadDecks = 'src/qr-bad' // a decks folder holding QR_BAD
   const changingDecks = 'src/changing' // a decks folder holding CHANGING
   const tintDecks = 'src/tints' // a decks folder holding TINTS
   const ruledDecks = 'src/ruled' // a decks folder holding RULED
@@ -5733,6 +6069,8 @@ Deck
       checks: [tints] },
     { name: 'a ruled .elevated track holding what is wider', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${ruledDecks}',`) },
       checks: [ruledTracks] },
+    { name: 'QR codes a camera may not read', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${qrBadDecks}',`) },
+      checks: [qrWarnings] },
     { name: 'layout parameters and Slide props given values they do not take, Snippet words not on their lines', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${valued}', layouts: '${valuedLayouts}', dts: false,`) },
       checks: [valueWarnings] },
     { name: `Deck(:themes="['nosuch', '${THEME}']") and Deck(:themes="['missing']")`, files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${listed}',`) },
@@ -5799,6 +6137,8 @@ Deck
   await writeFile(join(project, tintDecks, TINTS[0]), TINTS[1])
   await mkdir(join(project, ruledDecks), { recursive: true })
   await writeFile(join(project, ruledDecks, RULED[0]), RULED[1])
+  await mkdir(join(project, qrBadDecks), { recursive: true })
+  await writeFile(join(project, qrBadDecks, QR_BAD[0]), QR_BAD[1])
   await mkdir(join(project, valued), { recursive: true })
   for (const [name, text] of Object.entries(VALUED)) await writeFile(join(project, valued, name), text)
   await mkdir(join(project, valuedLayouts), { recursive: true })
@@ -5822,6 +6162,7 @@ Deck
     await rm(join(project, overflowing), { recursive: true, force: true })
     await rm(join(project, changingDecks), { recursive: true, force: true })
     await rm(join(project, ruledDecks), { recursive: true, force: true })
+    await rm(join(project, qrBadDecks), { recursive: true, force: true })
     await rm(join(project, valued), { recursive: true, force: true })
     await rm(join(project, valuedLayouts), { recursive: true, force: true })
   }
@@ -5900,6 +6241,8 @@ Deck
     const { code, out, err } = await exec('npx', ['--no-install', BIN, 'export'], project)
     if (code !== 0) throw new Error(`exited with ${code}`)
     if (/not fit/.test(err)) fail(`export of every deck: it says a slide does not fit: ${err.slice(err.search(/\n.*not fit/))}`)
+    // and no code a camera may not read (QR_CODES': the QR lint says nothing of them)
+    if (/QR warnings/.test(err)) fail(`export of every deck: it lists QR warnings: ${err.slice(err.search(/\n.*QR warnings/))}`)
     said = out
   } catch (e) {
     fail(`export of every deck: ${e.message}`)
@@ -6086,6 +6429,19 @@ Deck
       code: 1, pdfs: { 'modified.pdf': 1 },
       errs: [/^1 slide has modifier warnings \(--strict-layout: exit 1\):$/m, MODIFIED_SAID],
       notErrs: [/layout warnings/, /Fix the slide/, /data-ar-wrap-ok/, /do not fit/] },
+    // the QR lint: a code a camera may not read (QR_BAD's first slide), said with the tokens to
+    // change, exit 0; --strict-layout fails on it alone (exit 1). Its second slide, a code that
+    // reads, not listed
+    { name: 'qr', args: [],
+      files: { [QR_BAD[0]]: QR_BAD[1] },
+      code: 0, pdfs: { 'qrbad.pdf': 2 },
+      errs: [/^1 slide has QR warnings \(a warning: --strict-layout makes it an error\):$/m, new RegExp(`^  QrBad, slide 1 "A grey code": ${QR_BAD_SAID.source}$`, 'm')],
+      notErrs: [/slide 2/, /layout warnings/, /modifier warnings/, /do not fit/] },
+    { name: 'strict-qr', args: ['--strict-layout'],
+      files: { [QR_BAD[0]]: QR_BAD[1] },
+      code: 1, pdfs: { 'qrbad.pdf': 2 },
+      errs: [/^1 slide has QR warnings \(--strict-layout: exit 1\):$/m, new RegExp(`^  QrBad, slide 1 "A grey code": ${QR_BAD_SAID.source}$`, 'm')],
+      notErrs: [/slide 2/, /layout warnings/, /modifier warnings/, /do not fit/] },
   ]
   try {
     for (const c of cases) {
