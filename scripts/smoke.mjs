@@ -4016,7 +4016,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
   // Slide(fit) that fits as it is: its body never shrunk (--_ar-fit 1: a quote's marks are
   // decoration, data-ar-bleed, and the overflow check never counts them, the closing mark above
   // included). Measured on the canvas (px over its scale): where each mark's glyph is against the
-  // words' lines (a Range's rects of the blockquote's own text; a paragraph's own rects, inline)
+  // words' lines (a Range's rects of their text: the blockquote's own, or each paragraph's)
   // and the quote's box; its colour against the accent and the theme's background, as the
   // browser resolves them in the quote
   async function quotes(base, mode, themes) {
@@ -4052,15 +4052,16 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
             const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left / k, r: r.right / k, t: r.top / k, b: r.bottom / k } }
             const rects = (list) => [...list].filter((r) => r.width > 0.5).map((r) => ({ l: r.left / k, r: r.right / k, t: r.top / k, b: r.bottom / k }))
             const text = q.querySelector('.ar-quote-text')
-            // the words' lines: the paragraphs' own (inline), or the blockquote's own text's; a
-            // fragment of no width is none (the second paragraph's start, empty, on the line the first
-            // ends on, before the block that breaks it)
-            const ps = [...text.querySelectorAll(':scope > p')]
-            const lines = ps.length ? ps.map((p) => rects(p.getClientRects())) : [[...text.childNodes].filter((t) => t.nodeType === Node.TEXT_NODE && t.textContent.trim()).flatMap((t) => {
+            // the words' lines: each paragraph's text's (a Range's rects), or the blockquote's own
+            // text's. Not a paragraph's own rects: the block that breaks the line before the second
+            // one is one of them, and so is its start, empty, on the line the first ends on
+            const words = (el) => [...el.childNodes].filter((t) => t.nodeType === Node.TEXT_NODE && t.textContent.trim()).flatMap((t) => {
               const range = document.createRange()
               range.selectNodeContents(t)
               return rects(range.getClientRects())
-            })]
+            })
+            const ps = [...text.querySelectorAll(':scope > p')]
+            const lines = ps.length ? ps.map(words) : [words(text)]
             const mark = (sel) => {
               const a = q.querySelector(sel)
               if (!a || getComputedStyle(a).display === 'none') return null
