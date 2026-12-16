@@ -206,8 +206,8 @@ Do:
   (`[arao] picture: …`, "slides have picture warnings"): an `Avatar` that names no one; give it
   `alt="…"`, or `alt=""` where it is decoration.
 - Read the QR warnings (`[arao] qr: …`, "slides have QR warnings"): a `Qr` a camera may not read
-  (too little contrast, a quiet zone under 4 modules, modules too small, a logo past what the error
-  correction mends, a value too long). **Change the token each names, or shorten the value** (a
+  (too little contrast, a quiet zone under 4 modules, modules too small, a logo plate larger than
+  the error correction pays for, drawn smaller, a tile a picture shows through, a value too long). **Change the token each names, or shorten the value** (a
   short link). `--strict-layout` fails on them too. Before calling a deck done, run `check-deck.mjs`:
   it walks every theme the deck offers (`--themes a,b` for some), and WebKit too with `--webkit`,
   and decodes every QR code as drawn ([verify.md](references/verify.md)).

@@ -301,11 +301,13 @@ a `#logo` template), `ecc`, `label`; its look is tokens (`--ar-qr-size`, `--ar-q
 `--ar-qr-module: dots`, `--ar-qr-logo-shape: circle`…: `docs/reference/theme-tokens.md`, Qr,
 lists them, and looks to paste), set by the theme or the deck's CSS, or on one code by its
 `style`. Its look props `module`, `eye-outer`, `eye-inner` are only the shape tokens' defaults:
-a token set anywhere wins over them. No placement prop: the layout places it. In a light theme it
-has no tile (it sits on the slide); `Qr.elevated` puts it on a card's surface, raised. Over a
-`Background` picture, an opaque tile too: `Qr.elevated(style="--ar-qr-bg-color: #fff")` (a
-card's fill is a tint, the picture shows through it; the lint does not see the picture). In a dark theme
-its colours are swapped (a light tile, dark modules). On a closing slide:
+a token set anywhere wins over them. No placement prop: the layout places it. Its colours follow
+what is painted behind it: on a light slide or section it has no tile (it sits on the slide); on
+anything darker (a dark theme, a dark section's colour or gradient) or a picture, a light tile
+with dark modules (the theme's two colours, the lighter the tile). `Qr.elevated` puts it on a
+card's surface, raised. Over a `Background` picture, for a raised white tile:
+`Qr.elevated(style="--ar-qr-bg-color: #fff")`; a tile of your own the picture shows through
+cannot be measured, and the lint says so. On a closing slide:
 `Slide(layout="split" layout-columns="1fr auto")`, the words in the first `.middle`, the `Qr`
 (`--ar-qr-size: 15em`) in the second. The QR warnings (`[arao] qr: …`) say when a camera may
 not read it; `check-deck` decodes it.

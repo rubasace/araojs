@@ -14,13 +14,18 @@
 // says nothing about who it is, an Avatar with no name and no alt), the QR lint's ("[arao] qr: …":
 // a QR code a camera may not read, from its tokens and its geometry), and saves a screenshot of
 // every step in outDir (default ./deck-check), named s<slide>-<step>.png. Every QR code (a Qr)
-// that shows is decoded too, as it is drawn on the 1920x1080 page, with jsQR (Apache-2.0: a
-// development dependency of the project, npm i -D jsqr; not decoded without it, and said): those
-// that do not decode are listed, and those that decode to another value than their value prop.
+// that shows is decoded too, as it is drawn on the 1920x1080 page, at every step where it looks
+// different (its value, its colours, its shapes, its logo, its size: Qr.vue's data-ar-qr-drawn
+// and its colours as computed, and what is behind it), with jsQR (Apache-2.0), and where jsQR
+// reads nothing, with paulmillr's qr (MIT or Apache-2.0), which reads codes drawn in dots that
+// jsQR misses: development dependencies of the project, npm i -D jsqr qr, each used if it is
+// there. Those that no reader decodes are listed, and those that decode to another value than
+// their value prop. With neither reader installed, the codes found are counted and said NOT
+// DECODED, and --strict-layout fails on it: a check that read none of them is no check.
 // Exit code 1 if any warning, error, overflow, a QR code read as another value, quirks mode (no
 // <!doctype html>) or no slide rendered. The layout lint's, the modifier lint's, the picture
-// lint's and the QR lint's findings, and the QR codes that do not decode, are read, not counted:
-// they leave the exit code alone, unless --strict-layout.
+// lint's and the QR lint's findings, the QR codes that do not decode and those not decoded (no
+// reader), are read, not counted: they leave the exit code alone, unless --strict-layout.
 // Themes and engines: the deck is walked once per theme it offers (--themes all, the default:
 // the themes its "t" key cycles through; --themes a,b: those, each one of them), in Chromium, and
 // with --webkit in WebKit too (Playwright's: npx playwright-core install webkit, or a WebKit
@@ -56,16 +61,54 @@ const resolvePw = () => {
   }
 }
 const pw = await import(pathToFileURL(resolvePw()).href)
-// jsQR, to decode the QR codes: the project's (a development dependency), else none (said)
-const jsQR = await (async () => {
+// the QR readers: the project's (development dependencies), each tried in turn; none, said
+const reader = async (name, pick) => {
   for (const from of [join(process.cwd(), 'package.json'), join(process.cwd(), 'node_modules/araojs/package.json')]) {
     try {
-      const m = await import(pathToFileURL(createRequire(from).resolve('jsqr')).href)
-      return m.default?.default ?? m.default ?? m
+      return pick(await import(pathToFileURL(createRequire(from).resolve(name)).href))
     } catch {}
   }
   return null
-})()
+}
+// jsQR (rgba, width, height, options) → { data } | null; qr's decodeQR({ width, height, data }) →
+// string, or throws
+const jsQR = await reader('jsqr', (m) => m.default?.default ?? m.default ?? m)
+const qrDecode = await reader('qr/decode.js', (m) => m.decodeQR ?? m.default)
+// each reader as { name, read(px) }: what it reads dark on light, or null; and what it reads light
+// on dark (inverted), or null. qr reads both at once: its reading is dark on light where the code's
+// quiet zone (px.quiet: a ring just inside its box) is lighter than the code as a whole
+const readers = [
+  jsQR && {
+    name: 'jsQR',
+    read: (px) => { try { return jsQR(px.data, px.width, px.height, { inversionAttempts: 'dontInvert' })?.data ?? null } catch { return null } },
+    inverted: (px) => { try { return jsQR(px.data, px.width, px.height, { inversionAttempts: 'onlyInvert' })?.data ?? null } catch { return null } },
+  },
+  qrDecode && {
+    name: 'qr',
+    read: (px) => (px.lightQuiet ? qrOf(px) : null),
+    inverted: (px) => (px.lightQuiet ? null : qrOf(px)),
+  },
+].filter(Boolean)
+function qrOf(px) {
+  try { return qrDecode({ width: px.width, height: px.height, data: px.data }) ?? null } catch { return null }
+}
+// whether a code's quiet zone is lighter than the code: the mean luminance of a ring just inside
+// its box (box: x, y, width, height in px's pixels), 1 % to 5 % of its side in, against its whole box
+function lightQuiet(px, box) {
+  let ring = 0, rings = 0, all = 0, alls = 0
+  const lum = (x, y) => {
+    const i = (Math.round(y) * px.width + Math.round(x)) * 4
+    return 0.2126 * px.data[i] + 0.7152 * px.data[i + 1] + 0.0722 * px.data[i + 2]
+  }
+  const [inner, outer] = [box.width * 0.01, box.width * 0.05]
+  for (let y = box.y; y < box.y + box.height - 1; y++) for (let x = box.x; x < box.x + box.width - 1; x++) {
+    const v = lum(x, y)
+    all += v; alls++
+    const edge = Math.min(x - box.x, y - box.y, box.x + box.width - 1 - x, box.y + box.height - 1 - y)
+    if (edge >= inner && edge <= outer) { ring += v; rings++ }
+  }
+  return rings > 0 && ring / rings > all / alls
+}
 const engines = { chromium: pw.chromium ?? pw.default.chromium, webkit: pw.webkit ?? pw.default.webkit }
 
 const USAGE = 'usage: node check-deck.mjs <deck url> [outDir] [--themes all|a,b] [--webkit] [--strict-layout]'
@@ -191,12 +234,13 @@ async function walk(page, dir, rec) {
 
 // Decodes every QR code on the slide on screen, as drawn: a screenshot of it with a margin of what
 // is around it (a camera sees that too), its pixels read in the page (a canvas), decoded with
-// jsQR, dark on light only (a code that reads inverted alone is said). Once per code: a step
-// that leaves it as it was (its value and its size) reads it again for nothing. Lands in
-// rec.qrRead (decoded, as the prop says), rec.qrUnread and rec.qrWrong. jsQR misses most codes
-// drawn in dots (--ar-qr-module: dots), which other readers read: an unread one says so.
+// each reader in turn until one reads it, dark on light only (a code that jsQR reads inverted
+// alone is said). Once per look: a step that leaves it as it was reads it again for nothing, one
+// that changes anything it is drawn with (its key, data-ar-qr-drawn: its value, its tokens, its
+// logo; its colours as computed; its size; what is behind it: the slide's background layer) reads
+// it again. Lands in rec.qrSeen (each look), rec.qrRead (decoded, as the prop says), rec.qrUnread
+// and rec.qrWrong; with no reader, each look is counted, and none decoded.
 async function decodeQrs(page, slide, rec) {
-  if (!jsQR) return
   // the slide on screen's codes, in its order (a code in a step still to come does not show)
   const codes = await page.locator('.ar-slide:visible').last().locator('.ar-qr[data-ar-qr-version]').all()
   for (const [i, code] of codes.entries()) {
@@ -204,10 +248,22 @@ async function decodeQrs(page, slide, rec) {
     const box = await code.boundingBox()
     if (!box || box.width < 8) continue
     const value = await code.getAttribute('data-ar-qr-value')
-    const dots = await code.evaluate((q) => getComputedStyle(q).getPropertyValue('--_ar-qr-module').trim() === 'dots')
-    const key = `${slide}:${i}:${value}:${Math.round(box.width)}`
+    const look = await code.evaluate((q) => {
+      const cs = getComputedStyle(q)
+      const paint = (sel, prop) => { const el = q.querySelector(sel); return el ? getComputedStyle(el).getPropertyValue(prop) : '' }
+      const layer = q.closest('.ar-slide')?.querySelector(':scope > .ar-slide-bg')
+      const behind = layer ? [...layer.children].map((c) => `${c.className}:${getComputedStyle(c).display}:${getComputedStyle(c).opacity}`).join(',') : ''
+      return {
+        dots: cs.getPropertyValue('--_ar-qr-module').trim() === 'dots',
+        key: [q.dataset.arQrDrawn, cs.color, cs.backgroundColor, cs.borderTopColor, paint('.ar-qr-modules', 'fill'), paint('.ar-qr-eye-outer', 'fill'), paint('.ar-qr-eye-inner', 'fill'),
+          paint('.ar-qr-stop-edge', 'stop-color'), q.querySelector('.ar-qr-logo img')?.currentSrc ?? '', behind].join('|'),
+      }
+    })
+    const key = `${slide}:${i}:${value}:${Math.round(box.width)}x${Math.round(box.height)}:${look.key}`
     if (rec.qrSeen.has(key)) continue
     rec.qrSeen.add(key)
+    if (!readers.length) continue
+    const dots = look.dots
     const viewport = page.viewportSize()
     const m = box.width * 0.08
     const x = Math.max(0, box.x - m)
@@ -228,15 +284,18 @@ async function decodeQrs(page, slide, rec) {
       for (let at = 0; at < data.length; at += 0x8000) bytes += String.fromCharCode.apply(null, data.subarray(at, at + 0x8000))
       return { width: canvas.width, height: canvas.height, data: btoa(bytes) }
     }, png.toString('base64'))
-    const rgba = new Uint8ClampedArray(Buffer.from(pixels.data, 'base64'))
-    const read = (inversionAttempts) => {
-      try { return jsQR(rgba, pixels.width, pixels.height, { inversionAttempts })?.data ?? null } catch { return null }
-    }
+    const px = { width: pixels.width, height: pixels.height, data: new Uint8ClampedArray(Buffer.from(pixels.data, 'base64')) }
+    px.lightQuiet = lightQuiet(px, { x: Math.round(box.x - x), y: Math.round(box.y - y), width: Math.floor(Math.min(box.width, pixels.width - (box.x - x))), height: Math.floor(Math.min(box.height, pixels.height - (box.y - y))) })
     const where = `slide ${slide}, QR ${i + 1} ("${(value ?? '').slice(0, 48)}${(value ?? '').length > 48 ? '…' : ''}", ${Math.round(box.width)}px)`
-    const said = read('dontInvert')
+    let said = null
+    for (const r of readers) if ((said = r.read(px)) != null) break
     if (said === value) rec.qrRead++
     else if (said != null) rec.qrWrong.push(`${where}: reads "${said.slice(0, 48)}"`)
-    else rec.qrUnread.push(`${where}: ${read('onlyInvert') === value ? 'reads only inverted (light on dark), which many readers do not' : dots ? 'no code found (drawn in dots: jsQR misses most of those, which other readers read)' : 'no code found'}`)
+    else {
+      const inverted = readers.some((r) => r.inverted(px) === value)
+      const tried = readers.map((r) => r.name).join(' or ')
+      rec.qrUnread.push(`${where}: ${inverted ? 'reads only inverted (light on dark), which many readers do not' : `no code found by ${tried}${dots && !qrDecode ? ' (drawn in dots: jsQR misses most of those; npm i -D qr, a reader that reads them, is tried after it)' : ''}`}`)
+    }
   }
 }
 
@@ -337,10 +396,10 @@ for (const r of runs) {
   list(`picture warnings (each a picture that says nothing about who it is, and what to do; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.picture])
   list(`QR warnings (each a QR code a camera may not read, and the token to change; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.qr])
   const codes = r.rec.qrSeen.size
-  if (codes && !jsQR) console.log(`QR codes: ${codes} not decoded (jsQR is not installed: npm i -D jsqr)`)
+  if (codes && !readers.length) console.log(`QR codes: ${codes} found, NOT DECODED: no QR reader is installed (npm i -D jsqr qr); ${opts.values['strict-layout'] ? '--strict-layout: this fails the check' : 'not checked, though the check passes (--strict-layout fails on it)'}`)
   else if (codes) {
-    console.log(`QR codes decoded (jsQR, as drawn on the page): ${r.rec.qrRead} of ${codes} read as their value`)
-    list(`QR codes that do not decode (${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'}: a phone may still read them, but jsQR, a strict reader, does not; the QR warnings above say why, most often)`, r.rec.qrUnread)
+    console.log(`QR codes decoded (${readers.map((x) => x.name).join(', then ')}, as drawn on the page, each look a step gives it): ${r.rec.qrRead} of ${codes} read as their value${qrDecode ? '' : ' (npm i -D qr adds a reader of codes drawn in dots, which jsQR misses)'}`)
+    list(`QR codes that do not decode (${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'}: a phone may still read them, but no reader here does; the QR warnings above say why, most often)`, r.rec.qrUnread)
     list('QR codes that decode to another value than their value prop (they fail the check)', r.rec.qrWrong)
   }
   if (r.rec.problems.length) console.log(`console problems (${r.rec.problems.length}):\n  ${r.rec.problems.join('\n  ')}`)
@@ -370,5 +429,5 @@ else if (strayZones.length) console.log(`warning: templates that are no zone of 
 if (subtitleHeadings.length) console.log(`warning: an h3 right after the title is its subtitle, and these slides have more h3 in the body: did you mean a body heading? Put something before it (a p), or use template(#title) for the header (${subtitleHeadings.length} slides):\n  ${subtitleHeadings.join('\n  ')}`)
 if (several) console.log(`themes: ${themes.join(', ')}${offered.length > themes.length ? ` (the deck offers ${offered.join(', ')}; --themes all for every one)` : ''}; engines: ${opts.values.webkit ? 'Chromium, WebKit' : 'Chromium (--webkit for WebKit too)'}`)
 console.log(`screenshots: ${outDir}/${several ? '<theme>-<engine>/' : ''}`)
-const bad = runs.some((r) => r.error || r.rec.problems.length || r.rec.overflow.size || r.rec.qrWrong.length || (opts.values['strict-layout'] && (r.rec.layout.size || r.rec.modifier.size || r.rec.picture.size || r.rec.qr.size || r.rec.qrUnread.length)))
+const bad = runs.some((r) => r.error || r.rec.problems.length || r.rec.overflow.size || r.rec.qrWrong.length || (opts.values['strict-layout'] && (r.rec.layout.size || r.rec.modifier.size || r.rec.picture.size || r.rec.qr.size || r.rec.qrUnread.length || (r.rec.qrSeen.size && !readers.length))))
 process.exit(bad ? 1 : 0)

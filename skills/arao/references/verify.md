@@ -58,18 +58,21 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
   the modifier warnings (`[arao] modifier: …`): a class that draws nothing where it is; and the
   picture warnings (`[arao] picture: …`): an `Avatar` that names no one (no `name`, no `alt`);
   and the QR warnings (`[arao] qr: …`, below): a QR code a camera may not read;
-- decodes every QR code (`Qr`) that shows, as drawn, with jsQR (a development dependency of the
-  project: `npm i -D jsqr`; without it, it says so): lists those that do not decode, and those
-  that decode to another value than their `value` (those fail the check);
+- decodes every QR code (`Qr`) that shows, as drawn, at every step where it looks different,
+  with jsQR, then with paulmillr's `qr` where jsQR reads nothing (it reads codes drawn in dots):
+  development dependencies of the project, `npm i -D jsqr qr`, each used if it is there. It lists
+  those that do not decode, and those that decode to another value than their `value` (those fail
+  the check). With neither reader installed, it counts the codes and says them `NOT DECODED`:
+  `--strict-layout` fails on that;
 - saves a screenshot of every step (`deck-check/s<slide>-<step>.png`): look at them.
 
 It exits 2 on bad usage (an option it does not know, no URL). It exits 1 on any warning, error,
 quirks mode or content that does not fit; when no slide renders at the URL (wrong URL or port,
 server not running): it then prints the console problems it collected; when Chromium cannot
 start; when `--themes` names a theme the deck does not offer; and when a walk cannot run (`NOT
-CHECKED`: WebKit missing, with `--webkit`). The layout, modifier, picture and QR warnings, and
-the QR codes that do not decode, leave the exit code alone (`--strict-layout` makes them fail it):
-they are there to be read.
+CHECKED`: WebKit missing, with `--webkit`). The layout, modifier, picture and QR warnings, the
+QR codes that do not decode and those not decoded (no reader installed) leave the exit code alone
+(`--strict-layout` makes them fail it): they are there to be read.
 Without the script, do the same with Playwright by hand.
 
 ### Every theme, and WebKit
@@ -150,8 +153,12 @@ and each names the token to change: too little contrast on its tile (`--ar-qr-co
 value), dots under 6px a module, bar-shaped eyes (`--ar-qr-eye-inner: sound` or `bars`), a logo
 plate past what the error correction mends (`--ar-qr-logo-size: auto`), a value too long. A QR
 that `check-deck` cannot decode most often has one of them. The exception is a code drawn in dots
-(`--ar-qr-module: dots`): jsQR misses most of those as drawn, where other readers read them, and
-`check-deck` says so beside it; with no QR warning on it, scan it with a phone.
+(`--ar-qr-module: dots`): jsQR misses most of those as drawn, and `check-deck` reads them with
+`qr` after it (`npm i -D qr`; without it, it says so beside the code). A logo plate asked for
+larger than the error correction pays for is drawn smaller, as large as it pays for, and the
+QR lint says so (`--ar-qr-logo-size` smaller, or `auto`). A code over a picture with no tile of
+its own, or a see-through one (a token's), cannot be measured, and the lint says that too: give it
+an opaque tile.
 
 ## 3. Export
 
