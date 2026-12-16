@@ -80,6 +80,21 @@
   </div>
 </template>
 
+<script lang="ts">
+/**
+ * Its templates, and no other (src/index.ts exports it with these slots alone, so that a misspelt
+ * one is a type error and not a template that draws nothing).
+ */
+export type FrameSlots = {
+  // what its screen shows: an Img (a screenshot), text or blocks, a pre (a terminal), a Deck
+  default?: () => unknown
+  // a browser's address with markup (a part in strong, b or mark), over the url prop
+  url?: () => unknown
+  // the caption with markup (bold, a link, an icon), over the caption prop
+  caption?: () => unknown
+}
+</script>
+
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect, type PropType } from 'vue'
 import { provideThumbnail } from '../state/deck'
@@ -99,14 +114,7 @@ const props = defineProps({
   fit: Boolean,
   caption: String,
 })
-const slots = defineSlots<{
-  // what its screen shows: an Img (a screenshot), text or blocks, a pre (a terminal), a Deck
-  default?: () => unknown
-  // a browser's address with markup (a part in strong, b or mark), over the url prop
-  url?: () => unknown
-  // the caption with markup (bold, a link, an icon), over the caption prop
-  caption?: () => unknown
-}>()
+const slots = defineSlots<FrameSlots>()
 
 // with a caption (the prop, or the #caption template, which wins), a figure: this Frame without
 // it, then the caption under it (as Img does, #130). A template that writes nothing (blank text, a
