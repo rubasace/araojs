@@ -704,7 +704,7 @@ they shrink the title.
 | `--ar-quote-author-color` | `--ar-muted-color` | its author, under it |
 | `--ar-quote-align` | `center` | its lines, a keyword: `center` (their lengths evened out) or `start` |
 | `--ar-quote-author-align` | `center` | its author, a keyword: `center`, `start` or `end` |
-| `--ar-quote-mark-place` | `inline` | where its marks sit, a keyword: `inline` (in the words, as text, at their size and weight), `hang` (the opening one outside the first line, at its start, the closing one after the last word; the box keeps room for them), `above` (the opening one on a line of its own over the first line, the closing one under the last) or `behind` (a watermark: large and faint, the marks' colour at 18 %, under the start of the first line, the words over it keeping their contrast) |
+| `--ar-quote-mark-place` | `inline` | where its marks sit, a keyword: `inline` (in the words, as text, at their size and weight), `hang` (the opening one outside the first line, at its start, the closing one after the last word; the box keeps room for a mark of one character), `above` (the opening one on a line of its own over the first line, the closing one under the last) or `behind` (a watermark: large and faint, the marks' colour at 18 %, under the start of the first line, the words over it keeping their contrast) |
 | `--ar-quote-marks` | `both` | a keyword: `both` (the opening mark and its pair, closing) or `open` (the opening one alone) |
 | `--ar-quote-mark-size` | by their place: `1` inline, `2.2` hang, `3` above, `7` behind | the marks' size, times the words', a plain number |
 | `--ar-quote-weight` | `700` | the words' weight (`400`, regular) |
@@ -714,9 +714,11 @@ they shrink the title.
 
 A quote's keywords (`--ar-quote-align`, `-author-align`, `-mark-place`, `-marks`) are read with
 container style queries, on the Quote's own parts, from the Quote: set them on it (its `style`) or
-anywhere around it. Any other word, or a browser without style queries, draws the default; in
-development a word the Quote does not know warns. Its default is a keynote's look; the hanging and
-watermark looks are sets of these tokens ([Quote](components.md#quote)).
+anywhere around it. Any other word, or a browser without style queries, draws the default; a
+word the Quote does not take is a modifier warning (`[arao] modifier: …`: in development, at the
+end of the export, in `check-deck`; `--strict-layout` fails on it), read wherever and whenever it
+is set. Its default is a keynote's look; the hanging and watermark looks are sets of these tokens,
+and so is a look close to the one before them ([Quote](components.md#quote)).
 
 ```css
 [data-theme="venue"] {

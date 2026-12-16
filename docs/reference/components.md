@@ -1394,7 +1394,8 @@ Slide
 
 A quotation, big, bold and centred between its marks, its author under it, small and muted after
 a dash. A block, in any slide; a quote that is the slide is a centred slide with a `Quote` in it.
-Its default slot is the quote's words (a sentence, or a `p` or two).
+Its default slot is the quote's words (a sentence, or a `p` or two; or blocks, a list, a heading,
+code, an `Img`: below).
 
 | Prop | Type | Default | |
 |---|---|---|---|
@@ -1455,9 +1456,29 @@ Quote(author="Edsger W. Dijkstra" style="--ar-quote-mark-place: behind; --ar-quo
 - Each token is one axis, so any mix is a look: the hanging look's marks in the text's colour
   (`--ar-quote-mark-color: currentColor`), the keynote's words at 400, both marks above.
   The keywords are read by container style queries: any other word, or a browser without them,
-  draws the default, and in development a word Quote does not know warns.
+  draws the default. A word a `Quote` does not take is a modifier warning (`[arao] modifier: …`,
+  in development, at the end of the export and in `check-deck`; `--strict-layout` fails on it),
+  wherever it is set and whenever (a class or a theme that sets it later is read then).
+- Words that are more than text and paragraphs (a list, a heading, code, an `Img`: a block in
+  them) have no line for a mark to open or close: their marks stand above and under them, as
+  `above` draws them, whatever the place (`behind` stays a watermark, under the start of the
+  first block and the end of the last). The first block keeps no room over it, the last none
+  under it.
+- `hang` keeps room at the quote's side for a mark of one character: a longer one
+  (`mark="<<"`) reaches past the box, over what is beside it. Keep it to one character there,
+  or make it smaller (`--ar-quote-mark-size`).
 - Its size is a part of the title's token: `Slide(fit)` and the scales shrink it as they shrink
-  the title. Its marks are decoration: what does not fit never counts them.
+  the title. Its marks count where they are in the lines (inline, above) as its words do: a
+  closing mark past the bottom is something that does not fit, and `Slide(fit)` shrinks for it.
+  A mark hung out of the lines, or a watermark, is decoration: only what of it the slide's edge
+  (or a box that clips) cuts off counts, and its warning says what to do (room, a smaller mark).
+- Its look before this one (a single large mark above the first line, the words at the theme's
+  weight) is close to `--ar-quote-mark-place: above; --ar-quote-marks: open; --ar-quote-weight:
+  400`, pasted where the look above is (`:root`, a theme, a `Quote`'s `style`). Close, not
+  the same: the mark is .1em further from the words, the lines are evened out (`text-wrap:
+  balance`) where they were filled one by one, two paragraphs are .4em apart where they were a
+  slide's .6em, and 400 is the words' weight where it was the theme's body weight (400 in the
+  built-in themes).
 
 ## Statement
 
