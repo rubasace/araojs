@@ -14,12 +14,12 @@
      slide aligned at the start, in the middle of a centred one, at the end (the text alignment
      around it). No align prop. Sizes from the title's token: Slide(fit) and the scales shrink it
      as they shrink the title. The same on any slide.
-     PROTOTYPE for issue #131 (design board, option 5B, not merged): the author template, when it
-     writes something, is the author instead of the prop (as an Img's caption template): a Person
-     there is the author with its picture, without the dash.
+     The author template, when it writes something, is the author instead of the prop (as an
+     Img's caption template): an Avatar there (inline or stacked) is the author with its picture,
+     without the dash; anything else, as it is written.
        Quote Simplicity is prerequisite for reliability.
          template(#author)
-           Person(inline file="people/ana.svg" name="Ana García" role="Staff engineer · Acme") -->
+           Avatar(inline file="people/ana.svg" name="Ana García" role="Staff engineer · Acme") -->
 <template>
   <div class="ar-quote">
     <div class="ar-quote-place">
@@ -110,7 +110,7 @@ const sign = computed(() => {
   color: var(--_ar-quote-author-color);
 }
 .ar-slide .ar-quote-author::before { content: "\2014\00A0"; }
-/* prototype (#131, 5B): a Person as its author, without the dash, a little further from the quote */
-.ar-slide .ar-quote-author:has(> .ar-person)::before { content: none; }
-.ar-slide .ar-quote-author:has(> .ar-person) { margin-top: .9em; }
+/* an Avatar as its author: without the dash, a little further from the quote */
+.ar-slide .ar-quote-author:has(> .ar-avatar)::before { content: none; }
+.ar-slide .ar-quote-author:has(> .ar-avatar) { margin-top: .9em; }
 </style>

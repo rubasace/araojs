@@ -440,7 +440,7 @@ export function lintModifiers(slide: HTMLElement): Lint[] {
 }
 
 // PROTOTYPE (issue #131): the picture lint. A component whose picture can identify someone marks
-// itself data-ar-unnamed when nothing says who (no name, no alt: components/Person.vue); shown,
+// itself data-ar-unnamed when nothing says who (no name, no alt: components/Avatar.vue); shown,
 // it is said, once per zone with how many there are. alt="" is the way to say a picture is
 // decoration, and is not marked; data-ar-wrap-ok, which is about wrapping, does not silence it.
 const UNNAMED = '[data-ar-unnamed]'

@@ -281,7 +281,7 @@ where no token reaches, never a size or a place): another look is a theme
 - **Slides start at the top.** The body sits right under the title, never centred unless asked
   (`Slide(align="center")`). A short slide that looks empty: centre it, or give it more to say.
 - **`Img` has no size of its own**: it fills the box its container gives it. Fixed size: a class
-  with both sizes (`.avatar { flex: none; width: 320px; height: 320px; }`). With a `caption`, it
+  with both sizes (`.photo { flex: none; width: 320px; height: 320px; }`). With a `caption`, it
   is a figure in that box, the picture taking what the caption leaves.
 - **Icon names must be written out in the source** (`lucide:rocket` in a template or in data).
   A name built at runtime shows a dashed box and warns.

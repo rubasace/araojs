@@ -26,7 +26,7 @@
 - **`Img` has no size of its own.** It fills the box its container gives it (the space under the
   title, a side of `split`, a column of `.cols.grow`, a zone) and fits the picture inside; in a plain block it is
   as wide as the block. Fixed size: a class with both sizes,
-  `.avatar { flex: none; width: 320px; height: 320px; }`.
+  `.photo { flex: none; width: 320px; height: 320px; }`.
 - Pictures are named, never imported: `Img(file="team.jpg")` and `Background(src="team.jpg")` read
   `src/images/` (subfolders ok, case-sensitive). A missing file warns `[arao]`.
 - **Icon names must be written out in the source.** The build includes only the icons whose full
