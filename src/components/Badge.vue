@@ -452,12 +452,12 @@ if (import.meta.env.DEV) watchEffect(() => {
    fraction of it, and would wrap its words there */
 @property --_ar-pin-inset { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --_ar-pin-size { syntax: '<length>'; inherits: true; initial-value: 0px; }
-:where(.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge))) {
+:where(.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .ar-frame, .kicker, .ar-badge))) {
   --_ar-pin-size: var(--_ar-badge-size);
 }
-:where(.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)):has(.ar-badge-pin)) { translate: 0; }
-:where(.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge))):has(.ar-badge-pin) { overflow: visible; }
-.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin {
+:where(.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .ar-frame, .kicker, .ar-badge)):has(.ar-badge-pin)) { translate: 0; }
+:where(.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .ar-frame, .kicker, .ar-badge))):has(.ar-badge-pin) { overflow: visible; }
+.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .ar-frame, .kicker, .ar-badge)) .ar-badge-pin {
   --_ar-badge-pin-x: var(--ar-badge-pin-x); --_ar-badge-pin-y: var(--ar-badge-pin-y);
   position: fixed; z-index: 2;
   left: calc(var(--_ar-pin-inset) + (100% - 2 * var(--_ar-pin-inset)) * var(--_ar-badge-pin-x));
@@ -469,13 +469,13 @@ if (import.meta.env.DEV) watchEffect(() => {
   background: linear-gradient(var(--_ar-badge-fill), var(--_ar-badge-fill)), var(--ar-bg-color) !important;
 }
 /* the places: x 0 (start), .5 (the middle), 1 (end); y 0 (top), 1 (bottom) */
-.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin-top-start { --_ar-badge-pin-x: 0; --_ar-badge-pin-y: 0; }
-.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin-top { --_ar-badge-pin-x: .5; --_ar-badge-pin-y: 0; }
-.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin-top-end { --_ar-badge-pin-x: 1; --_ar-badge-pin-y: 0; }
-.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin-bottom-start { --_ar-badge-pin-x: 0; --_ar-badge-pin-y: 1; }
-.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin-bottom { --_ar-badge-pin-x: .5; --_ar-badge-pin-y: 1; }
-.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin-bottom-end { --_ar-badge-pin-x: 1; --_ar-badge-pin-y: 1; }
-.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) .ar-badge-pin::after {
+.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .ar-frame, .kicker, .ar-badge)) .ar-badge-pin-top-start { --_ar-badge-pin-x: 0; --_ar-badge-pin-y: 0; }
+.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .ar-frame, .kicker, .ar-badge)) .ar-badge-pin-top { --_ar-badge-pin-x: .5; --_ar-badge-pin-y: 0; }
+.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .ar-frame, .kicker, .ar-badge)) .ar-badge-pin-top-end { --_ar-badge-pin-x: 1; --_ar-badge-pin-y: 0; }
+.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .ar-frame, .kicker, .ar-badge)) .ar-badge-pin-bottom-start { --_ar-badge-pin-x: 0; --_ar-badge-pin-y: 1; }
+.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .ar-frame, .kicker, .ar-badge)) .ar-badge-pin-bottom { --_ar-badge-pin-x: .5; --_ar-badge-pin-y: 1; }
+.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .ar-frame, .kicker, .ar-badge)) .ar-badge-pin-bottom-end { --_ar-badge-pin-x: 1; --_ar-badge-pin-y: 1; }
+.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(li, td, th, .ar-stat, .ar-snippet, .ar-frame, .kicker, .ar-badge)) .ar-badge-pin::after {
   content: "";
   position: absolute; inset: -.08em; z-index: -1;
   border-radius: inherit;

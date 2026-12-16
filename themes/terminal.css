@@ -35,16 +35,17 @@
   --ar-code-theme: everforest-dark;
   --ar-code-size: 38px;
   --ar-code-bg-color: #060a07;
-  --ar-code-bar-color: #0f1a12;
+  --ar-frame-bar-color: #0f1a12;
   --ar-code-fg-color: #d3c6aa;
   --ar-code-muted-color: #6f9c79;
-  --ar-code-title-color: #8cb894;
+  --ar-frame-bar-foreground: #8cb894;
   --ar-code-hl-color: #4ef08a;
   --ar-code-hl-tint: rgb(78 240 138 / .1);
-  --ar-code-shadow: 0 0 0 2px rgb(78 240 138 / .45), 0 0 60px rgb(78 240 138 / .12);
-  --ar-code-light-1-color: #2f5a3a;
-  --ar-code-light-2-color: #2f5a3a;
-  --ar-code-light-3-color: #2f5a3a;
+  --ar-frame-shadow: 0 0 0 2px rgb(78 240 138 / .45), 0 0 60px rgb(78 240 138 / .12);
+  --ar-frame-shadow-room: 70px;       /* its shadow's sideways reach, and the room Snippets had */
+  --ar-frame-light-1-color: #2f5a3a;
+  --ar-frame-light-2-color: #2f5a3a;
+  --ar-frame-light-3-color: #2f5a3a;
 
   --ar-progress-height: 6px;
 }

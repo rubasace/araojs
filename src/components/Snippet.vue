@@ -1,10 +1,12 @@
-<!-- Code window: macOS-style chrome, syntax colours (Shiki), per-step line/word highlights.
+<!-- Code window: syntax colours (Shiki), per-step line/word highlights, in a Frame's window (its
+     chrome, its size and their tokens are Frame's: Frame.vue; the code's own look, --ar-code-*, here).
      Source: file="App.java" (a file in the project's snippets folder, src/snippets by default;
      language from the extension, title from the file name) or code="…" inline.
-     Frame: every snippet window has the same shape as the slide (--ar-code-aspect, 16/9) and is as
-     large as fits in the space it gets, up to --ar-code-width (1520px): on every full-slide snippet
-     it has the same size and position. The code sits top-left like an editor; short snippets leave
-     room below. "fit" makes the window hug its content instead (for small inline snippets).
+     Frame: every snippet window has the same shape as the slide (--ar-frame-aspect, 16/9) and is as
+     large as fits in the space it gets, up to --ar-frame-width (1520px): on every full-slide snippet
+     it has the same size and position (a Frame's window: this is one). The code sits top-left like
+     an editor; short snippets leave room below. "fit" makes the window hug its content instead
+     (for small inline snippets): Frame's fit.
      Size: the theme's --ar-code-size is the standard size for every snippet in the deck;
      a snippet that would not fit shrinks to fit, but never grows past the standard size.
        Snippet(file="App.java" :highlights='{"2-3": 2, "5:@Bean": 3}')
@@ -18,16 +20,7 @@
      on none of its lines, naming the line, the words and what the line holds.
      Until its file and colours are in it carries data-ar-busy: the export waits for it. -->
 <template>
-  <div class="ar-snippet" ref="root" :style="vars" :class="{ fit }" :data-ar-busy="busy ? '' : undefined">
-    <div class="ar-snippet-window">
-      <div class="ar-snippet-header">
-        <div class="ar-snippet-lights">
-          <i class="r"></i>
-          <i class="y"></i>
-          <i class="g"></i>
-        </div>
-        <span class="ar-snippet-name">{{ title }}</span>
-      </div>
+  <Frame kind="window" :name="title" :fit="fit" class="ar-snippet" ref="root" :style="vars" :data-ar-busy="busy ? '' : undefined">
       <div class="ar-snippet-body">
         <div class="ar-snippet-code">
           <div class="ar-snippet-line" v-for="(line, i) in rendered" :key="i" :class="line.cls">
@@ -38,8 +31,7 @@
           </div>
         </div>
       </div>
-    </div>
-  </div>
+  </Frame>
 </template>
 
 <script lang="ts">
@@ -69,6 +61,7 @@ import { snippets } from 'virtual:arao/snippets'
 import { useDeck } from '../state/deck'
 import { useSlide } from '../state/slide'
 import { warnOnce } from './warn-once'
+import Frame from './Frame.vue'
 
 const props = defineProps({
   file: String, // path inside the snippets folder
@@ -128,7 +121,8 @@ const tokenTheme = ref<string | null>(null)
 const themeRead = ref(false)
 async function readTokenTheme() {
   await nextTick()
-  if (root.value) tokenTheme.value = getComputedStyle(root.value).getPropertyValue('--ar-code-theme').trim().replace(/^["']|["']$/g, '') || null
+  const el = root.value?.$el as Element | undefined
+  if (el instanceof Element) tokenTheme.value = getComputedStyle(el).getPropertyValue('--ar-code-theme').trim().replace(/^["']|["']$/g, '') || null
   themeRead.value = true
 }
 onMounted(readTokenTheme)
@@ -293,66 +287,26 @@ const vars = computed(() => {
 </script>
 
 <style>
+/* the window is a Frame's (Frame.vue: its chrome, its size, its fit, its shadow and the room for it,
+   their tokens --ar-frame-*); on it, the code's look: its screen the code's background, unpadded
+   (the body pads the code) */
 .ar-snippet {
-  /* code window palette: tokens (defaults in tokens.css: a light editor, like a real Mac window) */
-  --sn-bg: var(--ar-code-bg-color);
-  --sn-bar: var(--ar-code-bar-color);
-  --sn-fg: var(--ar-code-fg-color);
   --sn-muted: var(--ar-code-muted-color);
   --sn-hl: var(--_ar-code-hl-color);
-  --sn-radius: var(--_ar-code-radius);
   --sn-size-std: var(--sn-size, var(--ar-code-size));
-  /* window box: fixed shape, as large as fits (cq units resolve against this element: they are
-     substituted where used, in its children) */
-  --sn-aspect: var(--ar-code-aspect);
-  --sn-w: min(100cqw, var(--ar-code-width), 100cqh * (var(--sn-aspect)));
-  --sn-h: calc(var(--sn-w) / (var(--sn-aspect)));
-  flex: 1; min-height: 0; align-self: stretch;
-  container-type: size;
-  /* its window centred in it; --_ar-snippet-justify, set by what it is placed in, places it along
-     its main axis instead */
-  display: flex; align-items: center; justify-content: var(--_ar-snippet-justify, center);
+  --ar-frame-pad: 0;
+  --ar-frame-screen-color: var(--ar-code-bg-color);
+  --ar-frame-screen-foreground: var(--ar-code-fg-color);
 }
-.ar-snippet-window {
-  /* standard frame: the slide's shape, as large as the space allows */
-  width: var(--sn-w);
-  height: var(--sn-h);
-  display: flex; flex-direction: column; overflow: hidden;
-  background: var(--sn-bg); color: var(--sn-fg);
-  border-radius: var(--sn-radius);
-  box-shadow: var(--ar-code-shadow);
-}
-.ar-snippet-header {
-  flex: none; height: 80px; padding: 0 30px;
-  /* the name centred, the lights' width (three 24px lights, 18px apart) kept on both sides and a
-     gap to them: in a narrow window (fit) the name never runs into the lights */
-  display: grid; grid-template-columns: minmax(108px, 1fr) auto minmax(108px, 1fr); column-gap: 24px; align-items: center;
-  background: var(--sn-bar);
-  font: 400 var(--ar-code-title-size)/1 var(--ar-font-sans);
-  color: var(--ar-code-title-color);
-}
-.ar-snippet-lights { display: flex; gap: 18px; }
-.ar-snippet-lights i { width: 24px; height: 24px; border-radius: 50%; }
-.ar-snippet-lights .r { background: var(--ar-code-light-1-color); }
-.ar-snippet-lights .y { background: var(--ar-code-light-2-color); }
-.ar-snippet-lights .g { background: var(--ar-code-light-3-color); }
-.ar-snippet-name { grid-column: 2; white-space: nowrap; }
 .ar-snippet-body { flex: 1; min-height: 0; padding: 36px 48px 40px 28px; overflow: hidden; }
-/* in the columns or rows of the utility classes (.cols, .cols-*, .rows), or in a zone (they clip
-   what is wider than them: styles/utilities.css, Slide.vue) the window keeps room beside it for
-   its shadow, so the shadow is never cut at the column's edge. Only sideways: they clip no height.
-   A layout that clips its own blocks keeps the same room in them, in its own CSS. */
-:where(.cols, .cols-2, .cols-3, .cols-4, .rows, .ar-zone) .ar-snippet { box-sizing: border-box; padding-inline: var(--ar-code-shadow-room); }
-.ar-snippet.fit { --sn-w: min(100cqw, var(--ar-code-width)); --sn-h: 100cqh; }
-.ar-snippet.fit .ar-snippet-window { width: auto; height: auto; max-width: 100%; max-height: 100%; }
 .ar-snippet-code {
   font-family: var(--ar-font-mono);
   line-height: 1.5;
   /* standard size, shrunk only if rows/columns would not fit the free space */
   font-size: min(
     var(--sn-size-std),
-    calc((var(--sn-h) - 156px) / (var(--sn-rows) * 1.5)),
-    calc((var(--sn-w) - 76px) / (var(--sn-cols) * 0.61))
+    calc((var(--_ar-frame-h) - var(--_ar-frame-bar-h) - 76px) / (var(--sn-rows) * 1.5)),
+    calc((var(--_ar-frame-w) - 76px) / (var(--sn-cols) * 0.61))
   );
 }
 .ar-snippet-line {
@@ -388,13 +342,15 @@ const vars = computed(() => {
 /* in speaker notes (Notes, wherever they are drawn: the presenter's panel, the export's notes
    pages), a box with no height of its own: the window takes its natural size, its full code at its
    size */
-.ar-note .ar-snippet { container-type: inline-size; flex: none; margin: .4em 0 .8em; }
-.ar-note .ar-snippet-window { width: 100%; height: auto; }
+.ar-note .ar-snippet { container-type: inline-size; flex: none; height: auto; aspect-ratio: auto; margin: .4em 0 .8em; }
+.ar-note .ar-snippet > .ar-frame-shell { --_ar-frame-w: min(100cqw, var(--ar-frame-width)); width: 100%; height: auto; }
+.ar-note .ar-snippet :is(.ar-frame-lid, .ar-frame-screen) { flex: 1 1 auto; }
 .ar-note .ar-snippet-code { font-size: var(--sn-size-std); }
 /* in a Callout (Callout.vue), a box with no height of its own too, on the slide: the window takes
-   its natural height and the callout's width (up to --ar-code-width), its code at its size, smaller
+   its natural height and the callout's width (up to --ar-frame-width), its code at its size, smaller
    only if its longest line would not fit that width ("fit" still hugs the code) */
-.ar-callout .ar-snippet { container-type: inline-size; flex: none; margin: .4em 0; --sn-w: min(100cqw, var(--ar-code-width)); }
-.ar-callout .ar-snippet-window { height: auto; }
-.ar-callout .ar-snippet-code { font-size: min(var(--sn-size-std), calc((var(--sn-w) - 76px) / (var(--sn-cols) * 0.61))); }
+.ar-callout .ar-snippet { container-type: inline-size; flex: none; height: auto; aspect-ratio: auto; margin: .4em 0; }
+.ar-callout .ar-snippet > .ar-frame-shell { --_ar-frame-w: min(100cqw, var(--ar-frame-width)); height: auto; }
+.ar-callout .ar-snippet :is(.ar-frame-lid, .ar-frame-screen) { flex: 1 1 auto; }
+.ar-callout .ar-snippet-code { font-size: min(var(--sn-size-std), calc((var(--_ar-frame-w) - 76px) / (var(--sn-cols) * 0.61))); }
 </style>

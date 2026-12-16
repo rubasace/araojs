@@ -1,275 +1,52 @@
-<!-- The A/B board of issue #138, a Frame component (src/components/Frame.vue, a prototype): one
-     slide per open decision, its options labelled A, B or C, each drawn on a real slide (the
-     board's own, or a slide drawn small: frame-board/Scene.vue), with its Pug and the pick and
-     why under them; then the picks at full size, in a side of split, the blocks of grid, the body
-     under a title and the full layout. The theme: the bar at the top right, or t; every option is
-     drawn again in it.
-     The API (3) is taken: the owner chose Frame(kind="…"), every look value a token; its slide
-     shows it with the rule it sets for the others.
-     The options are switched by what the board writes: Frame's board-only look prop (2A real,
-     2B flat), and two stand-ins below for APIs that draw the same as another option (5B
-     Img(frame), 5C Img.phone). Nothing here is merged. -->
+<!-- Frame (issue #138), the final prototype: what it is, every decision taken. A Frame is a device
+     or a window drawn around anything (src/components/Frame.vue); a Snippet's window is one. The
+     deck shows the decisions taken, the eight kinds, each in a real slide (a side of split, the
+     blocks of grid, under a title, the full layout; a picture, text, blocks, a slide), the size
+     of a window with long and short content, with and without fit, beside a Snippet, what moved
+     from Snippet to Frame, and its tokens. The theme: the bar at the top right, or t. -->
 <template lang="pug">
 Deck
   ProgressBar
   SlideNumber
   ThemeBar
   template(#footer)
-    span Frame · issue #138 · A/B board
+    span Frame · issue #138
 
-  //- ---------------------------------------------------------------- cover and summary
+  //- ---------------------------------------------------------------- 1 · cover
   Slide(kind="cover")
     .bar
-    h1 Frame: five decisions, one taken
-    p.muted Issue #138 · a device or a window drawn around anything: a picture, text, a slide
-    p.muted.text-sm The theme: the bar at the top right, or t. Every option is drawn again in it.
+    h1 Frame
+    p A device or a window drawn around anything: a picture, text, a whole slide.
+    p.muted.text-sm Issue #138 · every decision taken · built on daisyUI's mockups and devices.css's measures (both MIT, notices in Frame.vue) · the theme: the bar at the top right, or t
 
+  //- ---------------------------------------------------------------- 2 · the decisions
   Slide.fb-board(:footer="false")
-    h2 The picks, at a glance
-    table.compact.fb-summary
-      thead
-        tr
-          th #
-          th Decision
-          th Options
-          th Pick
-      tbody
-        tr(v-for="d in summary" :key="d.n")
-          td {{ d.n }}
-          td {{ d.what }}
-          td.muted {{ d.options }}
-          td #[Badge(tone="accent" look="solid") {{ d.pick }}] {{ d.short }}
+    h2 Every decision, taken
+    .fb-decisions
+      Card(v-for="d in decisions" :key="d.what")
+        Badge(tone="success" look="solid" pin="top-end") Decided
+        h3 {{ d.what }}
+        p(data-ar-wrap-ok) {{ d.pick }}
+    p.fb-principle(data-ar-wrap-ok) #[b A rule for the whole library:] components are not related to each other, except in very specific cases, such as a Snippet drawing its window with Frame's.
 
+  //- ---------------------------------------------------------------- 3 · the kinds
   Slide.fb-board(:footer="false")
-    h2 The base: daisyUI's mockups, devices.css's measures
-    h3 Read in each repository: what it draws, how, and under which licence.
-    table.compact.fb-libs
-      thead
-        tr
-          th Library
-          th Frames
-          th Built with
-          th Content
-          th Licence
-      tbody
-        tr.fb-base
-          td #[b daisyUI] mockups
-          td browser, window, code, phone
-          td CSS, the theme's tokens
-          td anything
-          td.yes MIT
-        tr.fb-base
-          td #[b devices.css]
-          td 23 devices: phones, tablets, laptops, watch
-          td CSS, fixed px and colours
-          td anything
-          td.yes MIT
-        tr
-          td Magic UI
-          td Safari, iPhone, Android
-          td SVG, fixed colours and shape
-          td a picture or a video
-          td.yes MIT
-        tr
-          td Flowbite
-          td phone, tablet, laptop, desktop, watch
-          td Tailwind classes, px
-          td anything
-          td.yes MIT
-        tr
-          td browser-window
-          td browser
-          td a web component, custom properties
-          td anything
-          td.yes MIT
-        tr
-          td html5-device-mockups
-          td 136 devices
-          td PNG and SVG pictures
-          td anything
-          td.partial MIT; its PNGs: others' art
-    p.fb-rec
-      Badge(tone="accent" look="solid") Base
-      span daisyUI draws as Arao does: no colour of its own, any content, a shape in proportions. devices.css gives the tablet, laptop and the rest their measures. Both MIT: the notice is in Frame.vue.
+    h2 Eight kinds: three windows, five devices
+    .fb-kinds
+      .fb-row
+        .fb-kcell.fb-win(v-for="k in ['browser', 'window', 'terminal']" :key="k")
+          Frame(:kind="k" :url="k === 'browser' ? 'https://lumen.app/' : undefined" :name="nameOf(k)")
+            Img(v-if="shotOf(k)" :file="shotOf(k)" alt="")
+            pre(v-else) {{ termShort }}
+          code {{ k }}
+      .fb-row
+        .fb-kcell(v-for="k in ['phone', 'tablet', 'laptop', 'desktop', 'watch']" :key="k" :style="{ '--fb-r': ratio[k] }")
+          Frame(:kind="k")
+            Img(:file="shotOf(k)" alt="")
+          code {{ k }}
+    p.fb-note A window's corners are the theme's (its large radius step: square in the terminal theme); a device's are its own in every theme, as a phone is round whatever the theme. Every frame is raised: #[code --ar-frame-shadow], else #[code --ar-elevation].
 
-  //- ---------------------------------------------------------------- 1 · the kinds
-  Slide.fb-board(:footer="false")
-    h2 1 · Which kinds: three, the six asked for, or eight
-    .fb-sets
-      .fb-set(v-for="s in sets" :key="s.letter" :class="{ 'fb-picked': s.picked }")
-        .fb-head
-          span.fb-letter {{ s.letter }}
-          b {{ s.title }}
-          Badge(v-if="s.picked" tone="accent") Recommended
-          span.fb-sub {{ s.sub }}
-        .fb-strip
-          .fb-cell(v-for="k in s.kinds" :key="k" :style="{ '--fb-r': ratio[k] }")
-            Frame(:kind="k" :url="k === 'browser' ? 'lumen.app' : undefined" :name="nameOf(k)")
-              Img(v-if="shotOf(k)" :file="shotOf(k)" alt="")
-              pre(v-else) {{ termShort }}
-            span.fb-kind {{ k }}
-    p.fb-rec
-      Badge(tone="accent" look="solid") Pick B
-      span The six asked for: a site, a desktop app, a command line, a mobile app, a tablet, a slide on a laptop. Desktop and watch can come later.
-
-  //- ---------------------------------------------------------------- 2 · the chrome, windows
-  Slide.fb-board(:footer="false")
-    h2 2 · The chrome, windows: the libraries' look or Arao's
-    h3 Each kind with chrome="light", chrome="dark", and with none (it follows the theme).
-    .fb-two
-      .fb-option(v-for="o in looks" :key="o.letter" :class="{ 'fb-picked': o.picked }")
-        .fb-head
-          span.fb-letter {{ o.letter }}
-          b {{ o.title }}
-          Badge(v-if="o.picked" tone="accent") Recommended
-          span.fb-sub {{ o.sub }}
-        .fb-matrix
-          span.fb-col light
-          span.fb-col dark
-          span.fb-col none: the theme
-          template(v-for="k in ['browser', 'window', 'terminal']" :key="k")
-            .fb-mcell(v-for="c in chromes" :key="c || 'auto'")
-              Frame(:kind="k" :look="o.look" :chrome="c" :url="k === 'browser' ? 'https://lumen.app/' : undefined" :name="nameOf(k)")
-                Img(v-if="shotOf(k)" :file="shotOf(k)" alt="")
-                pre(v-else) {{ termShort }}
-        pre.fb-code {{ o.code }}
-    p.fb-rec
-      Badge(tone="accent" look="solid") Pick B
-      span The chrome is a frame for the content, not content: in every colour of the theme it stays behind what it frames. Its lights are a code window's, so a Frame beside a Snippet is one family.
-
-  //- ---------------------------------------------------------------- 2 · the chrome, devices
-  Slide.fb-board(:footer="false")
-    h2 2 · The chrome, devices: the libraries' look or Arao's
-    h3 The same three palettes. A device keeps its own corners in every theme (terminal's too).
-    .fb-two
-      .fb-option(v-for="o in looks" :key="o.letter" :class="{ 'fb-picked': o.picked }")
-        .fb-head
-          span.fb-letter {{ o.letter }}
-          b {{ o.title }}
-          Badge(v-if="o.picked" tone="accent") Recommended
-          span.fb-sub {{ o.sub }}
-        .fb-devs
-          .fb-dcell(v-for="c in chromes" :key="'p' + c" :style="{ '--fb-r': ratio.phone }")
-            Frame(kind="phone" :look="o.look" :chrome="c")
-              Img(file="frame/app.svg" alt="")
-          .fb-dcell(v-for="c in chromes" :key="'t' + c" :style="{ '--fb-r': ratio.tablet }")
-            Frame(kind="tablet" :look="o.look" :chrome="c")
-              Img(file="frame/reader.svg" alt="")
-        .fb-devs.fb-laptops
-          .fb-dcell(v-for="c in chromes" :key="'l' + c" :style="{ '--fb-r': ratio.laptop }")
-            Frame(kind="laptop" :look="o.look" :chrome="c")
-              Img(file="frame/dashboard.svg" alt="")
-        p.fb-note light · dark · none, in each row
-    p.fb-rec
-      Badge(tone="accent" look="solid") Pick B
-      span Metal and a lens look right on one theme and wrong on the six others. Flat, the device's outline is in the text colour, so it stands out on any slide, dark or light.
-
-  //- ---------------------------------------------------------------- 3 · the API: decided
-  Slide.fb-board(:footer="false")
-    h2 3 · How it is written: decided
-    h3 The owner's call: the kind is a prop of Frame, and every look value a token.
-    .fb-decided
-      .fb-option.fb-picked
-        .fb-head
-          span.fb-letter ✓
-          b Frame(kind="…")
-          Badge(tone="accent" look="solid") Decided
-        Scene
-          Slide(layout="split")
-            h2 The new dashboard
-            div
-              p.kicker Release 4.2
-              p Every chart now reads a live source, and the page loads in half the time.
-            Frame(kind="browser" url="https://lumen.app/dashboard")
-              Img(file="frame/dashboard.svg" alt="Lumen's dashboard")
-        pre.fb-code {{ apiCode }}
-      .fb-rules
-        p.fb-rules-head The rule, for every decision on this board
-        ul
-          li #[b A closed choice of one component is a prop.] kind, as Card's look and Badge's tone: one name, the choices in its docs, and a kind it does not know warns (and draws a browser).
-          li #[b A class only for a modifier that works on any element:] rule-start, elevated, kicker. Frame.browser would decide what is drawn, and only on a Frame: it is not one.
-          li #[b Every look value is a token:] #[code --ar-frame-light-color], #[code --ar-frame-dark-color], #[code --ar-frame-radius], #[code --ar-frame-aspect], #[code --ar-frame-elevation], #[code --ar-frame-min-text]…
-
-  //- ---------------------------------------------------------------- 4 · an Img inside
-  Slide.fb-board(:footer="false")
-    h2 4 · A screenshot inside: how it fits
-    h3 A long page and a long app screen, in a browser and a phone. Only the Img's props change.
-    .fb-options(style="--fb-rows: 3")
-      .fb-option(v-for="o in fits" :key="o.letter" :class="{ 'fb-picked': o.picked }")
-        .fb-head
-          span.fb-letter {{ o.letter }}
-          b {{ o.title }}
-          Badge(v-if="o.picked" tone="accent") Recommended
-          span.fb-sub {{ o.sub }}
-        Scene
-          Slide(layout="split" layout-columns="5fr 2fr")
-            h2 Lumen, on every screen
-            Frame(kind="browser" url="https://lumen.app/")
-              Img(file="frame/landing.svg" alt="Lumen's home page" v-bind="o.img")
-            Frame(kind="phone")
-              Img(file="frame/app.svg" alt="Lumen's app" v-bind="o.img")
-        pre.fb-code {{ o.code }}
-    p.fb-rec
-      Badge(tone="accent" look="solid") Pick A
-      span A screenshot is read from its top, as a page opens: cover from the top is the default. C is Img's own position, nothing new to learn; contain leaves a long page a strip.
-
-  //- ---------------------------------------------------------------- 5 · a shortcut on Img
-  Slide.fb-board(:footer="false")
-    h2 5 · Frame alone, or a shortcut on Img too
-    h3 A phone with a caption, and a browser with its address, written each way.
-    .fb-options(style="--fb-rows: 4")
-      .fb-option(v-for="o in shortcuts" :key="o.letter" :class="{ 'fb-picked': o.picked }")
-        .fb-head
-          span.fb-letter {{ o.letter }}
-          b {{ o.title }}
-          Badge(v-if="o.picked" tone="accent") Recommended
-        Scene
-          Slide(layout="split")
-            Frame(kind="browser" :url="o.letter === 'C' ? undefined : 'https://lumen.app/'")
-              Img(file="frame/landing.svg" alt="Lumen's home page")
-            Frame(kind="phone" caption="The new home screen")
-              Img(file="frame/app.svg" alt="Lumen's app")
-        pre.fb-code {{ o.code }}
-        p.fb-note {{ o.note }}
-    p.fb-rec
-      Badge(tone="accent" look="solid") Pick A
-      span One way to write it. Frame takes the caption, as Img does (#130): an Img's own caption would be drawn inside the screen. A class on Img cannot hold an address, text or a slide.
-
-  //- ---------------------------------------------------------------- 6 · the address
-  Slide.fb-board(:footer="false")
-    h2 6 · A browser's address: a prop, a template, or both
-    h3 The plain address, and one with the part the talk is about set apart.
-    .fb-options(style="--fb-rows: 4")
-      .fb-option(v-for="o in urls" :key="o.letter" :class="{ 'fb-picked': o.picked }")
-        .fb-head
-          span.fb-letter {{ o.letter }}
-          b {{ o.title }}
-          Badge(v-if="o.picked" tone="accent") Recommended
-          span.fb-sub {{ o.sub }}
-        Scene
-          Slide
-            h2 Reports keep their range
-            Frame(v-if="o.letter === 'A'" kind="browser" url="https://lumen.app/reports?range=30d")
-              Img(file="frame/dashboard.svg" alt="A report")
-            Frame(v-else kind="browser")
-              template(#url) lumen.app/reports#[mark ?range=30d]
-              Img(file="frame/dashboard.svg" alt="A report")
-        .fb-closeup(data-ar-bleed)
-          Frame(v-if="o.letter === 'A'" kind="browser" url="https://lumen.app/reports?range=30d")
-            Img(file="frame/dashboard.svg" alt="")
-          Frame(v-else kind="browser")
-            template(#url) lumen.app/reports#[mark ?range=30d]
-            Img(file="frame/dashboard.svg" alt="")
-        pre.fb-code {{ o.code }}
-    p.fb-rec
-      Badge(tone="accent" look="solid") Pick C
-      span Img's caption already works this way (#130): a prop for plain text, a template for markup, and the template wins. The same pattern here, nothing new to learn.
-
-  //- ---------------------------------------------------------------- the picks, at full size
-  Slide(kind="section")
-    h2 The picks, at full size
-    p A side of split, the blocks of grid, the body under a title, the full layout
-
+  //- ---------------------------------------------------------------- 4..11 · in real slides
   Slide(layout="split")
     h2 The new dashboard
     div
@@ -329,23 +106,118 @@ Deck
       p Long articles fit the screen, and the picture stays at the top.
       p.muted.text-sm A tablet keeps its shape: the side gives it room at both sides.
 
-  Slide(layout="full")
-    h2 Full: the browser is the slide
-    Frame(kind="browser" url="https://lumen.app/" chrome="dark")
+  Slide(layout="grid")
+    h2 On the desk and on the wrist
+    Frame(kind="desktop")
+      Img(file="frame/dashboard.svg" alt="The dashboard on a monitor")
+    Frame(kind="watch")
+      Img(file="frame/app.svg" alt="The app on a watch" position="center 30%")
+
+  Slide(layout="full" :footer="true")
+    h2 Full: a window on the slide
+    Frame(kind="browser" url="https://lumen.app/")
       Img(file="frame/landing.svg" alt="Lumen's home page")
+    p.fb-fullnote(data-ar-wrap-ok) The page is a fixed screenshot: it is the same in every theme. The window's chrome follows the theme (no chrome prop). In full, a Frame keeps the slide's padding, the footer's band and the slide number's corner clear.
+
+  //- ---------------------------------------------------------------- 12 · a tall page
+  Slide(layout="split" layout-columns="2fr 3fr")
+    h2 A tall page, scrolled with position
+    div
+      p A screenshot covers the screen from its top. Img's own #[code position] shows a lower part of it: no new prop.
+      pre.fb-code {{ scrollCode }}
+      p.fb-note Idea, not built: a different position per step would scroll the page on click.
+    Frame(kind="browser" url="https://lumen.app/#features")
+      Img(file="frame/landing.svg" alt="Lumen's features and analytics" position="center 40%")
+
+  //- ---------------------------------------------------------------- 13, 14 · size and fit
+  Slide.fb-board(:footer="false")
+    h2 Long content: the window keeps its size, the content shrinks
+    .fb-three
+      .fb-col
+        .fb-head #[code Frame(kind="terminal")]
+        Frame(kind="terminal" name="zsh — build")
+          pre {{ longLog }}
+        p.fb-note The slide's shape, as large as fits; its text shrunk just enough (never grown).
+      .fb-col
+        .fb-head #[code Frame(kind="terminal" fit)]
+        Frame(kind="terminal" name="zsh — build" fit)
+          pre {{ longLog }}
+        p.fb-note fit: the window hugs its content, as tall as it needs, up to the box.
+      .fb-col
+        .fb-head #[code Snippet]
+        Snippet(:code="longLog" lang="text" name="zsh — build" :line-numbers="false")
+        p.fb-note A Snippet: the same window (it is a Frame's), its code shrunk by its own rule.
+
+  Slide.fb-board(:footer="false")
+    h2 Short content: fit hugs it, as a Snippet's fit does
+    .fb-three
+      .fb-col
+        .fb-head #[code Frame(kind="window")]
+        Frame(kind="window" name="Lumen")
+          p Saved. #[span.muted Your dashboard is shared with the team.]
+        p.fb-note The standard size: the same on every slide, the content at its top start.
+      .fb-col
+        .fb-head #[code Frame(kind="window" fit)]
+        Frame(kind="window" name="Lumen" fit)
+          p Saved. #[span.muted Your dashboard is shared with the team.]
+        p.fb-note fit: as large as its content.
+      .fb-col
+        .fb-head #[code Snippet(fit)]
+        Snippet(code="npm run export -- --deck demo" lang="bash" name="zsh" fit :line-numbers="false")
+        p.fb-note Snippet's fit, unchanged: Frame's fit.
+
+  //- ---------------------------------------------------------------- 15, 16 · Snippet through Frame
+  Slide(layout="split")
+    h2 A Snippet draws its window with Frame's
+    Snippet(:code="setupCode" lang="bash" name="setup.sh" :highlights='{ "2": 2, "4:dev": 3 }')
+    Frame(kind="terminal" name="setup.sh")
+      pre {{ setupCode }}
+
+  Slide.fb-board(:footer="false")
+    h2 What moved from Snippet to Frame
+    .fb-moved
+      table.compact.fb-renames
+        thead
+          tr
+            th Snippet's token (removed)
+            th Frame's token
+        tbody
+          tr(v-for="r in renames" :key="r[0]")
+            td: code {{ r[0] }}
+            td: code {{ r[1] }}
+      div
+        h3 Breaking, and what changes on screen
+        ul.fb-changes
+          li(data-ar-wrap-ok) The nine tokens are renamed, no aliases: a theme that set them sets the new names (the six themes are updated).
+          li(data-ar-wrap-ok) A Snippet's shadow is a frame's: --ar-frame-shadow, else --ar-elevation. In base and dark it is lighter than the old code shadow; --ar-elevation: none lays Snippets flat too.
+          li(data-ar-wrap-ok) The room beside it in a column: 24px by default (it was 70px); the themes with a heavy shadow keep 70 to 90px.
+          li(data-ar-wrap-ok) Its bar shrinks with a window narrower than 1380px, down to --ar-frame-chrome-min (.7): in a column, a Snippet has a smaller bar.
+          li(data-ar-wrap-ok) Stays Snippet's: --ar-code-theme, -size, -bg-color, -fg-color, -muted-color, -hl-color, -hl-tint, -duration. A Snippet has no chromeless form today, nor now.
+
+  //- ---------------------------------------------------------------- 17 · the tokens
+  Slide.fb-board(:footer="false")
+    h2 Every look value is a token
+    .fb-tokens
+      .fb-tlist
+        div(v-for="g in tokenGroups" :key="g.title")
+          h3 {{ g.title }}
+          code(v-for="t in g.tokens" :key="t") {{ t }}
+      .fb-example
+        .fb-exframes
+          Frame(kind="browser" url="https://lumen.app/" :style="exBrowser")
+            Img(file="frame/dashboard.svg" alt="")
+          Frame(kind="phone" :style="exPhone")
+            Img(file="frame/app.svg" alt="")
+        pre.fb-code {{ exCode }}
 </template>
 
 <script setup>
-import { h } from 'vue'
-import { Badge, Card, Img, ProgressBar, SlideNumber } from 'araojs'
-import Frame from '../../../src/components/Frame.vue'
+import { ProgressBar, SlideNumber } from 'araojs'
 import MiniDeck from './frame-board/MiniDeck.vue'
-import Scene from './frame-board/Scene.vue'
 import ThemeBar from './frame-board/ThemeBar.vue'
 
-const chromes = ['light', 'dark', undefined]
-// a device's width over its height (Frame.vue), for the cells that hold one at a set height
-const ratio = { browser: 1.3, window: 1.3, terminal: 1.3, phone: 0.4931, tablet: 0.7198, laptop: 1.7584, desktop: 1.3187, watch: 0.5618 }
+// a device's width over its height (tokens.css), for the cells that hold one at a set height
+const ratio = { phone: 0.4931, tablet: 0.7198, laptop: 1.7584, desktop: 1.3187, watch: 0.5618 }
 const shots = { browser: 'frame/landing.svg', window: 'frame/dashboard.svg', phone: 'frame/app.svg', tablet: 'frame/reader.svg', laptop: 'frame/dashboard.svg', desktop: 'frame/dashboard.svg', watch: 'frame/app.svg' }
 const shotOf = (k) => shots[k]
 const nameOf = (k) => (k === 'terminal' ? 'zsh' : k === 'window' ? 'Lumen' : undefined)
@@ -358,155 +230,133 @@ const term = `$ npm create arao@latest my-talk
 ✔ Theme › meridian
 $ cd my-talk && npm run dev
   VITE ready in 412 ms
-  ➜ Local: http://localhost:5173/`
+  ➜ Local: localhost:5173`
+const longLog = `$ npm run build
+> my-talk@1.0.0 build
+> vite build
+vite v6.2.0 building for production...
+✓ 214 modules transformed.
+dist/index.html          0.46 kB
+dist/assets/index.css   38.20 kB
+dist/assets/index.js   412.85 kB
+✓ built in 2.41s`
+const setupCode = `#!/bin/sh
+npm create arao@latest my-talk
+cd my-talk
+npm run dev`
 
-const summary = [
-  { n: 1, what: 'Which kinds', options: 'A three · B six · C eight', pick: 'B', short: 'the six asked for' },
-  { n: 2, what: 'The chrome', options: "A the libraries' look · B Arao's, flat", pick: 'B', short: 'every colour a token' },
-  { n: 3, what: 'How it is written', options: 'decided by the owner', pick: 'Decided', short: 'Frame(kind="…"), looks as tokens' },
-  { n: 4, what: 'A screenshot inside', options: 'A cover from the top · B contain · C a point', pick: 'A', short: 'C is the Img\'s position' },
-  { n: 5, what: 'A shortcut on Img', options: 'A Frame alone · B Img(frame) · C Img.phone', pick: 'A', short: 'one way; Frame takes the caption' },
-  { n: 6, what: 'The address', options: 'A prop · B template · C both', pick: 'C', short: "Img's caption pattern" },
+const decisions = [
+  { what: 'Its kinds', pick: 'All eight: browser, window, terminal, phone, tablet, laptop, desktop, watch' },
+  { what: 'Its chrome', pick: "Arao's, flat: every colour a token, no fixed look" },
+  { what: 'How it is written', pick: 'Frame(kind="…"): a closed option is a prop; values are tokens' },
+  { what: 'A screenshot in it', pick: "Covers the screen from its top; Img's position scrolls it" },
+  { what: 'A shortcut on Img', pick: 'None: Frame is its own component, Img is unchanged' },
+  { what: 'The address', pick: 'url, a prop, and template(#url), a slot: the slot wins' },
+  { what: 'Snippet', pick: "Draws its window with Frame's: one chrome, one token set" },
+  { what: 'Its size', pick: "A window, Snippet's logic (fit hugs); a device, its own shape" },
+  { what: 'Its corners', pick: "A window, the theme's radius; a device, its own in every theme" },
+  { what: 'Raised', pick: "By default, its own shadow token, else the system's elevation; none lays it flat" },
+  { what: 'In full', pick: "It keeps the slide's padding: an object on the slide, not a bleed" },
+  { what: 'Its look', pick: 'A token for every value: colours, sizes, the bezel, the notch, the aspect' },
 ]
 
-const sets = [
-  { letter: 'A', title: 'Three', sub: 'a web page, a mobile app, a desktop app', kinds: ['browser', 'phone', 'window'] },
-  { letter: 'B', title: 'Six: the ones asked for', sub: '+ terminal, tablet, laptop', kinds: ['browser', 'window', 'terminal', 'phone', 'tablet', 'laptop'], picked: true },
-  { letter: 'C', title: 'Eight', sub: '+ desktop, watch (devices.css draws them well)', kinds: ['browser', 'window', 'terminal', 'phone', 'tablet', 'laptop', 'desktop', 'watch'] },
+const scrollCode = `Frame(kind="browser" url="https://lumen.app/#features")
+  Img(file="landing.png" alt="…" position="center 40%")`
+
+const renames = [
+  ['--ar-code-bar-color', '--ar-frame-bar-color'],
+  ['--ar-code-title-color', '--ar-frame-bar-foreground'],
+  ['--ar-code-title-size', '--ar-frame-text-size'],
+  ['--ar-code-light-1/2/3-color', '--ar-frame-light-1/2/3-color'],
+  ['--ar-code-radius', '--ar-frame-radius'],
+  ['--ar-code-shadow', '--ar-frame-shadow'],
+  ['--ar-code-shadow-room', '--ar-frame-shadow-room'],
+  ['--ar-code-aspect', '--ar-frame-aspect'],
+  ['--ar-code-width', '--ar-frame-width'],
 ]
 
-const looks = [
-  { letter: 'A', title: "The libraries' look, as it is", sub: 'fixed colours: macOS, metal, a lens', look: 'real',
-    code: `Frame(kind="browser" url="https://lumen.app/" chrome="dark")
-//- its colours in Frame.vue, the same in every theme` },
-  { letter: 'B', title: "Arao's, flat", sub: 'every colour a token', look: 'flat', picked: true,
-    code: `Frame(kind="browser" url="https://lumen.app/" chrome="dark")
-//- a theme: --ar-frame-dark-color: #1e1f24` },
+const tokenGroups = [
+  { title: 'A window: shape and bar (px at full size)', tokens: ['--ar-frame-aspect', '--ar-frame-width', '--ar-frame-bar-size', '--ar-frame-bar-pad', '--ar-frame-text-size', '--ar-frame-font', '--ar-frame-light-size', '--ar-frame-light-gap', '--ar-frame-light-1/2/3-color', '--ar-frame-field-size', '--ar-frame-field-radius', '--ar-frame-chrome-min', '--ar-frame-radius'] },
+  { title: 'Colours', tokens: ['--ar-frame-bar-color', '--ar-frame-bar-foreground', '--ar-frame-field-color', '--ar-frame-edge-color', '--ar-frame-body-color', '--ar-frame-body-foreground', '--ar-frame-island-color', '--ar-frame-camera-color', '--ar-frame-base-color', '--ar-frame-screen-color', '--ar-frame-screen-foreground'] },
+  { title: 'chrome="light" | "dark"', tokens: ['--ar-frame-chrome-light-color, -foreground', '--ar-frame-chrome-light-screen-color, -foreground', '--ar-frame-chrome-dark-…: the same four'] },
+  { title: 'The screen, a terminal', tokens: ['--ar-frame-pad', '--ar-frame-terminal-color', '--ar-frame-terminal-foreground', '--ar-frame-terminal-font', '--ar-frame-terminal-size'] },
+  { title: 'Raised', tokens: ['--ar-frame-shadow', '--ar-frame-shadow-room'] },
+  { title: 'Devices (fractions of their width)', tokens: ['--ar-frame-<kind>-aspect, -bezel, -radius, -screen-radius', '  (phone, tablet, laptop, desktop, watch)', '--ar-frame-phone-island-width, -height, -top', '--ar-frame-tablet-camera', '--ar-frame-laptop-lid, -chin, -base, -notch', '--ar-frame-desktop-chin, -stand-width, -stand-height, -foot-width', '--ar-frame-watch-band'] },
 ]
 
-const apiCode = `Frame(kind="browser" url="lumen.app/dashboard")
-  Img(file="dashboard.png" alt="…")
-Frame(kind="phone")
-  Img(file="app.png" alt="…")
-Frame(kind="terminal" name="zsh")
-  pre npm create arao@latest`
-
-const fits = [
-  { letter: 'A', title: 'Cover, from the top', sub: 'the default in a Frame', img: {}, picked: true,
-    code: `Frame(kind="browser" url="https://lumen.app/")
-  Img(file="landing.png" alt="…")` },
-  { letter: 'B', title: 'Contain', sub: 'the whole page, made small', img: { fit: 'contain' },
-    code: `Frame(kind="browser" url="https://lumen.app/")
-  Img(file="landing.png" alt="…" fit="contain")` },
-  { letter: 'C', title: 'Scrolled to a point', sub: "Img's own position", img: { position: 'center 62%' },
-    code: `Frame(kind="browser" url="https://lumen.app/")
-  Img(file="landing.png" alt="…"
-    position="center 62%")` },
-]
-
-const shortcuts = [
-  { letter: 'A', title: 'Frame alone', picked: true,
-    code: `Frame(kind="browser" url="https://lumen.app/")
-  Img(file="landing.png" alt="…")
-Frame(kind="phone" caption="The new home screen")
-  Img(file="app.png" alt="…")`,
-    note: 'Two lines for a framed picture. The caption is the Frame\'s, under it.' },
-  { letter: 'B', title: 'And Img(frame="…")',
-    code: `Img(file="landing.png" alt="…"
-  frame="browser" url="https://lumen.app/")
-Img(file="app.png" alt="…"
-  frame="phone" caption="The new home screen")`,
-    note: 'One line, but two ways to write the same, and Img takes url, name and chrome too.' },
-  { letter: 'C', title: 'And a class: Img.phone',
-    code: `Img.browser(file="landing.png" alt="…")
-Img.phone(file="app.png" alt="…"
-  caption="The new home screen")`,
-    note: "The issue's first idea: CSS only. No address (a class has no text to show), no text or slide inside." },
-]
-
-const urls = [
-  { letter: 'A', title: 'A prop', sub: 'plain text', code: `Frame(kind="browser"
-  url="https://lumen.app/reports?range=30d")` },
-  { letter: 'B', title: 'A template', sub: 'markup: a part set apart', code: `Frame(kind="browser")
-  template(#url) lumen.app/reports#[mark ?range=30d]` },
-  { letter: 'C', title: 'Both; the template wins', sub: "as Img's caption (#130)", picked: true, code: `Frame(kind="browser" url="https://lumen.app/reports")
-//- or, with a part set apart:
-Frame(kind="browser")
-  template(#url) lumen.app/reports#[mark ?range=30d]` },
-]
+const exBrowser = {
+  '--ar-frame-bar-color': '#1d2b4a', '--ar-frame-bar-foreground': '#dbe6ff', '--ar-frame-radius': '4px',
+  '--ar-frame-light-1-color': '#7aa2f7', '--ar-frame-light-2-color': '#7aa2f7', '--ar-frame-light-3-color': '#7aa2f7',
+  '--ar-frame-shadow': '0 30px 50px -24px rgb(29 43 74 / .7)',
+}
+const exPhone = { '--ar-frame-body-color': '#c2410c', '--ar-frame-phone-radius': '.1', '--ar-frame-phone-screen-radius': '.06', '--ar-frame-shadow': 'none' }
+const exCode = `Frame(kind="browser" url="https://lumen.app/" style="
+  --ar-frame-bar-color: #1d2b4a;
+  --ar-frame-bar-foreground: #dbe6ff;
+  --ar-frame-light-1-color: #7aa2f7; /* 2, 3 too */
+  --ar-frame-radius: 4px;
+  --ar-frame-shadow: 0 30px 50px -24px rgb(29 43 74 / .7)")
+Frame(kind="phone" style="
+  --ar-frame-body-color: #c2410c;
+  --ar-frame-phone-radius: .1;
+  --ar-frame-phone-screen-radius: .06;
+  --ar-frame-shadow: none")`
 </script>
 
 <style>
-/* The board's own look, around the options (never inside a Scene: what is set here on an element
-   that holds one would reach its slide, so the options' boxes set nothing that is inherited) */
+/* The board's own look, around the frames: a denser slide for the reference pages */
 .ar-slide.fb-board { padding: 44px 72px 52px; }
 .ar-slide.fb-board > .ar-header { margin-bottom: 20px; }
-.ar-slide.fb-board .ar-subtitle { font-size: 30px; }
-.fb-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 36px; row-gap: 12px; align-items: start; }
-.fb-option, .fb-set {
-  display: grid; grid-row: span var(--fb-rows, 2); grid-template-rows: subgrid; align-content: start; min-width: 0;
-  padding: 14px; border-radius: 16px;
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ar-fg-color) 14%, transparent);
-}
-.fb-option.fb-picked, .fb-set.fb-picked {
-  box-shadow: inset 0 0 0 4px var(--ar-accent-color);
-  background: color-mix(in srgb, var(--ar-accent-color) 7%, transparent);
-}
-.fb-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; font-size: 26px; line-height: 1.2; }
-.fb-letter {
-  flex: none; display: grid; place-items: center; width: 1.7em; height: 1.7em;
-  border-radius: 10px; font-weight: 800;
-  background: var(--ar-fg-color); color: var(--ar-bg-color);
-}
-.fb-picked .fb-letter { background: var(--ar-accent-color); color: var(--ar-accent-foreground); }
-.fb-sub { color: var(--ar-muted-color); font-size: .85em; }
-.fb-scene { border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ar-fg-color) 22%, transparent), 0 6px 18px rgb(0 0 0 / .12); }
 .fb-code {
-  margin: 0; padding: 10px 14px; border-radius: 10px; overflow: hidden;
+  margin: 0; padding: 12px 16px; border-radius: 10px; overflow: hidden;
   font: 16px/1.45 var(--ar-font-mono); white-space: pre;
   background: color-mix(in srgb, var(--ar-fg-color) 7%, transparent);
 }
-.fb-note { margin: 0; font-size: 21px; line-height: 1.3; color: var(--ar-muted-color); }
-.fb-rec { display: flex; align-items: baseline; gap: 18px; margin: auto 0 0; padding-top: 16px; font-size: 26px; line-height: 1.3; }
-.fb-rec .ar-badge { flex: none; }
-.fb-summary, .fb-libs { font-size: 28px; }
-.fb-summary td:first-child { font-weight: 700; }
-.fb-libs { font-size: 25px; }
-.fb-libs tr.fb-base td { background: color-mix(in srgb, var(--ar-accent-color) 9%, transparent); }
+.fb-note { margin: 0; font-size: 22px; line-height: 1.3; color: var(--ar-muted-color); }
+.fb-note code { white-space: nowrap; font-size: .9em; }
+.fb-head { font-size: 22px; line-height: 1.2; }
 
-/* 3: the decision taken, and the rule beside it */
-.fb-decided { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
-.fb-decided > .fb-option { display: flex; flex-direction: column; gap: 12px; }
-.fb-rules { font-size: 28px; line-height: 1.35; }
-.fb-rules-head { margin: 0 0 .6em; font-weight: 700; color: var(--ar-accent-color); }
-.fb-rules li { margin-bottom: .6em; }
-.fb-rules code { white-space: nowrap; font-size: .8em; }
+/* 2: the decisions, cards with their badge pinned on their top edge */
+.fb-decisions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px 24px; padding-top: 12px; }
+.fb-decisions .ar-card { padding: 20px 20px 14px; }
+.ar-slide .fb-decisions .ar-card h3 { margin: 0 0 .3em; font-size: 30px; line-height: 1.15; }
+.fb-decisions p { margin: 0; font-size: 21px; line-height: 1.3; }
+.fb-principle { margin: auto 0 0; padding-top: 18px; font-size: 24px; line-height: 1.3; }
 
-/* the frames drawn small (1, 2): their chrome at the scale they are drawn at, as a picture of a
-   frame at full size would be (a board-only zoom: Frame's own floor keeps a real one legible) */
-.fb-cell, .fb-mcell { --ar-frame-min-text: 0px; }
-.fb-cell .ar-frame-shell, .fb-mcell .ar-frame-shell { --_ar-frame-u: .4px; }
-.fb-closeup .ar-frame-shell { --_ar-frame-u: .7px; }
-/* 6: the top of the same browser at full size, its address as the audience reads it */
-.fb-closeup { height: 96px; overflow: hidden; border-radius: 12px; }
-.fb-closeup > .ar-frame { flex: none; height: 380px; }
+/* 3: the kinds, two rows at one height each */
+.fb-kinds { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 18px; }
+.fb-row { flex: 1 1 0; min-height: 0; display: flex; justify-content: space-between; gap: 18px; }
+.fb-kcell { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; width: calc((100% - 72px) / 5); }
+.fb-kcell.fb-win { width: auto; flex: 1 1 0; }
+.fb-kcell > .ar-frame { flex: 1 1 0; }
+.fb-kcell > code { font-size: 20px; color: var(--ar-muted-color); }
 
-/* 1: the sets, one under another, each a strip of its kinds at one height */
-.fb-sets { display: flex; flex-direction: column; gap: 14px; }
-.fb-set { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; }
-.fb-strip { --fb-h: 160px; display: flex; align-items: flex-end; gap: 16px; }
-.fb-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; width: calc(var(--fb-h) * var(--fb-r)); height: calc(var(--fb-h) + 30px); }
-.fb-kind { font: 600 19px/1 var(--ar-font-mono); color: var(--ar-muted-color); }
+/* 11: the note on the full slide, in its top padding */
+.fb-fullnote {
+  position: absolute; top: 30px; left: var(--ar-pad-x); right: 600px; margin: 0;
+  font-size: 22px; line-height: 1.3; color: var(--ar-muted-color);
+}
 
-/* 2: two options side by side; in each, a matrix of kinds × palettes */
-.fb-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
-.fb-two > .fb-option { display: flex; flex-direction: column; gap: 12px; }
-.fb-matrix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; }
-.fb-col { font: 600 18px/1 var(--ar-font-mono); color: var(--ar-muted-color); text-align: center; }
-.fb-mcell { display: flex; height: 160px; }
-.fb-devs { display: flex; justify-content: space-between; align-items: flex-end; height: 215px; }
-.fb-devs.fb-laptops { height: 150px; }
-.fb-dcell { display: flex; height: 100%; width: calc(215px * var(--fb-r)); }
-.fb-laptops .fb-dcell { width: calc(150px * var(--fb-r)); }
-.fb-two .fb-code { font-size: 15px; }
+/* 13, 14: three columns, a frame in each at the height left */
+.fb-three { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.fb-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.fb-col > :is(.ar-frame, .ar-snippet) { flex: 1 1 0; min-height: 0; }
+
+/* 16: the renames beside what changes */
+.fb-moved { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.fb-renames { font-size: 21px; }
+.fb-renames code { font-size: 19px; }
+.fb-moved h3 { margin: 0 0 .5em; font-size: 28px; }
+.fb-changes { font-size: 22px; line-height: 1.3; }
+.fb-changes li { margin-bottom: .5em; }
+
+/* 17: the token list beside an example */
+.fb-tokens { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 36px; }
+.fb-tlist { column-count: 2; column-gap: 28px; line-height: 1.3; }
+.fb-tlist > div { break-inside: avoid; margin-bottom: 14px; display: flex; flex-direction: column; align-items: flex-start; }
+.ar-slide .fb-tlist h3 { margin: 0 0 4px; font-size: 21px; color: var(--ar-accent-color); }
+.fb-tlist code { font-size: 17px; background: none; padding: 0; }
+.fb-example { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.fb-exframes { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 3fr 1fr; gap: 10px; }
+.fb-example .fb-code { font-size: 15px; }
 </style>

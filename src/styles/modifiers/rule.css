@@ -77,7 +77,7 @@
    does not know: inside it, at its padding edge): the bar is a layer as large as the element's
    box, its corners the element's, painted on that side only, so that the corners cut its ends.
    Start and end are drawn on the left and the right: Arao lays a slide out left to right */
-:where(.ar-slide :is(.ar-card, .ar-callout, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)) { position: relative; }
+:where(.ar-slide :is(.ar-card, .ar-callout, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-frame, .ar-compare-option, .kicker, .ar-badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)) { position: relative; }
 /* the colour: a tone class names it on the element alone (registered, not inherited: a surface
    inside a ruled one keeps its own), over --ar-rule-color, over the surface's own. A block
    .elevated makes a surface takes the default every element has (tokens.css: the accent) */
@@ -105,7 +105,7 @@
 }
 /* a block .elevated makes a surface: none of a card's geometry, which it would inherit from a card
    around it (zero specificity: a card's and a Callout's own, which are .elevated too, win) */
-:where(.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge)) {
+:where(.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-frame, .ar-compare-option, .kicker, .ar-badge)) {
   --_ar-rule-edge: 0px; --_ar-rule-radius: 0px; --_ar-rule-from: 0px; --_ar-rule-start: 0px;
 }
 /* The room beside it: the side a rule is on has room at least as far as the rule reaches into
@@ -119,7 +119,7 @@
    specific. A table pads its cells on that side (below). A block .elevated makes a surface is
    padded on that side by its token (--ar-elevated-pad-y or -x, tokens.css) and the room (below) */
 @property --_ar-rule-reach { syntax: '<length>'; inherits: true; initial-value: 0px; }
-.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) {
+.ar-slide :is(.ar-card, .ar-callout, table, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-frame, .ar-compare-option, .kicker, .ar-badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) {
   --_ar-rule-reach: calc(var(--ar-rule-width) * 3.2);
 }
 .ar-slide :is(.ar-card, .ar-callout, table).rule,
@@ -151,11 +151,11 @@
    40px, after the room: they are drawn outside its items, which the room alone would put on the
    bar. Not a list that draws marks of its own, in its items (pros and cons, an Agenda, a
    Process, a Timeline: their own padding 0), which the room alone keeps clear */
-.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout):is(.rule, .rule-start):not(.rule-end, .rule-top, .rule-bottom) { padding-inline-start: calc(var(--ar-elevated-pad-x) + var(--_ar-rule-reach)); }
-.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout).rule-end:not(.rule-top, .rule-bottom) { padding-inline-end: calc(var(--ar-elevated-pad-x) + var(--_ar-rule-reach)); }
-.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout).rule-top:not(.rule-bottom) { padding-block-start: calc(var(--ar-elevated-pad-y) + var(--_ar-rule-reach)); }
-.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout).rule-bottom { padding-block-end: calc(var(--ar-elevated-pad-y) + var(--_ar-rule-reach)); }
-.ar-slide :is(ul, ol).elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout):not(.pros, .cons, .ar-agenda, .ar-process, .ar-timeline):is(.rule, .rule-start):not(.rule-end, .rule-top, .rule-bottom) {
+.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-frame, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout):is(.rule, .rule-start):not(.rule-end, .rule-top, .rule-bottom) { padding-inline-start: calc(var(--ar-elevated-pad-x) + var(--_ar-rule-reach)); }
+.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-frame, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout).rule-end:not(.rule-top, .rule-bottom) { padding-inline-end: calc(var(--ar-elevated-pad-x) + var(--_ar-rule-reach)); }
+.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-frame, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout).rule-top:not(.rule-bottom) { padding-block-start: calc(var(--ar-elevated-pad-y) + var(--_ar-rule-reach)); }
+.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-frame, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout).rule-bottom { padding-block-end: calc(var(--ar-elevated-pad-y) + var(--_ar-rule-reach)); }
+.ar-slide :is(ul, ol).elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-frame, .ar-compare-option, .kicker, .ar-badge, .ar-card, .ar-callout):not(.pros, .cons, .ar-agenda, .ar-process, .ar-timeline):is(.rule, .rule-start):not(.rule-end, .rule-top, .rule-bottom) {
   padding-inline-start: calc(var(--ar-elevated-pad-x) + var(--_ar-rule-reach) + 40px);
 }
 /* a table's cells on that side: the first and the last of each row (start, end: a cell on the
@@ -206,7 +206,7 @@
 .ar-slide table.rule-bottom > :is(thead, tbody, tfoot, tr) { --_ar-rule-axis: last; }
 
 /* the bar: on a surface, its own ::before; on a table, each row group's */
-.ar-slide :is(.ar-card, .ar-callout, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)::before,
+.ar-slide :is(.ar-card, .ar-callout, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-frame, .ar-compare-option, .kicker, .ar-badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)::before,
 .ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > :is(thead, tbody, tfoot, tr)::before {
   --_ar-rule-w: var(--ar-rule-width);
   --_ar-rule-drawn: 1;
@@ -253,7 +253,7 @@
 /* capsule: a bar inset from the side by a little, from its ends by its corners' radius (at least
    15 % of the side), its ends round (the pill step, --ar-radius-pill) */
 @container style(--ar-rule-look: capsule) or style(--ar-rule-look: short) {
-  .ar-slide :is(.ar-card, .ar-callout, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)::before,
+  .ar-slide :is(.ar-card, .ar-callout, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-frame, .ar-compare-option, .kicker, .ar-badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)::before,
   .ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > :is(thead, tbody, tfoot, tr)::before {
     --_ar-rule-gap: calc(var(--_ar-rule-w) * 1.2);
     --_ar-rule-end: max(var(--_ar-rule-radius, 0px), 15%);
@@ -267,7 +267,7 @@
    top padding, --_ar-rule-from), or over where the content starts across (top, bottom: its
    inline padding, --_ar-rule-start) */
 @container style(--ar-rule-look: short) {
-  .ar-slide :is(.ar-card, .ar-callout, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-compare-option, .kicker, .ar-badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)::before,
+  .ar-slide :is(.ar-card, .ar-callout, .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-frame, .ar-compare-option, .kicker, .ar-badge)):is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom)::before,
   .ar-slide table:is(.rule, .rule-start, .rule-end, .rule-top, .rule-bottom) > :is(thead, tbody, tfoot, tr)::before {
     inset: var(--_ar-rule-tip);
     width: var(--_ar-rule-sw); height: var(--_ar-rule-sh);

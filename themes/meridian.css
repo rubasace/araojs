@@ -33,12 +33,13 @@
 
   --ar-code-theme: github-light-high-contrast;
   --ar-code-bg-color: #ffffff;
-  --ar-code-bar-color: #e7ecf2;
+  --ar-frame-bar-color: #e7ecf2;
   --ar-code-fg-color: #0e1116;
   --ar-code-muted-color: #66707b;
   --ar-code-hl-tint: #ebf6f9;          /* a pale teal: every code colour keeps 4.5:1 on it */
-  --ar-code-title-color: #3d4a5c;
-  --ar-code-shadow: 0 20px 50px rgb(20 36 58 / .14), 0 2px 6px rgb(20 36 58 / .08), inset 0 0 0 1px rgb(20 36 58 / .08);
+  --ar-frame-bar-foreground: #3d4a5c;
+  --ar-frame-shadow: 0 20px 50px rgb(20 36 58 / .14), 0 2px 6px rgb(20 36 58 / .08), inset 0 0 0 1px rgb(20 36 58 / .08);
+  --ar-frame-shadow-room: 70px;       /* its shadow's sideways reach, and the room Snippets had */
 
   --ar-controls-accent-color: #5ccbe3;
 }

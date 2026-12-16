@@ -31,13 +31,13 @@
 
   --ar-code-theme: github-dark-high-contrast;
   --ar-code-bg-color: #15171c;
-  --ar-code-bar-color: #1e2128;
+  --ar-frame-bar-color: #1e2128;
   --ar-code-fg-color: #f0f3f6;
   --ar-code-muted-color: #9ea7b3;
-  --ar-code-title-color: #c9d1d9;
-  --ar-code-shadow: 0 30px 80px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(255 255 255 / .08);
-  --ar-code-shadow-room: 80px;       /* the shadow's blur reaches 80px sideways */
-  --ar-code-light-1-color: #3b3e46;
-  --ar-code-light-2-color: #3b3e46;
-  --ar-code-light-3-color: #3b3e46;
+  --ar-frame-bar-foreground: #c9d1d9;
+  --ar-frame-shadow: 0 30px 80px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(255 255 255 / .08);
+  --ar-frame-shadow-room: 80px;       /* the shadow's blur reaches 80px sideways */
+  --ar-frame-light-1-color: #3b3e46;
+  --ar-frame-light-2-color: #3b3e46;
+  --ar-frame-light-3-color: #3b3e46;
 }

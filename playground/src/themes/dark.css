@@ -23,11 +23,11 @@
   --ar-code-theme: material-theme-darker;
   --ar-code-size: 44px;
   --ar-code-bg-color: #2b2b2b;
-  --ar-code-bar-color: #383a40;
+  --ar-frame-bar-color: #383a40;
   --ar-code-fg-color: #eeffff;
   --ar-code-muted-color: #8a8f98;
-  --ar-code-title-color: rgba(255, 255, 255, .92);
-  --ar-code-radius: 22px;
+  --ar-frame-bar-foreground: rgba(255, 255, 255, .92);
+  --ar-frame-radius: 22px;
 }
 /* that grey is this page's: on a section (its orange) a table's head is the default, the
    section's second accent, read where it is drawn (initial: the token unset inside it) */

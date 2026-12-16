@@ -30,8 +30,10 @@
  * its markers too. A list item, a table's cell, a kicker or a badge it raises, and no more (no
  * block: its marks are its own, and a rule draws nothing there). A `Stat` has no box to raise
  * (`elevated` on it warns in development, and raises nothing): `StatCard` is the card. What is no
- * surface keeps its own shadow, which `--ar-elevation` leaves: a `Snippet`'s window
- * (`--ar-code-shadow`), a pinned `Badge` (`--ar-badge-pin-shadow`). A pinned `Badge` in a surface,
+ * surface keeps its own shadow: a pinned `Badge` (`--ar-badge-pin-shadow`, which `--ar-elevation`
+ * leaves). A `Frame` (a `Snippet`'s window is one) is raised too, though no surface: its shadow,
+ * `--ar-frame-shadow`, else `--ar-elevation`, is drawn around its outline (a phone's round
+ * corners, a laptop's base), not its box; `elevated` on it raises it with `--ar-elevation`. A pinned `Badge` in a surface,
  * an `elevated` block too, sits on its edge.
  * @example
  * .cols-2
@@ -62,8 +64,9 @@
    flat). Of no specificity: any rule of the deck's for it wins; later than a table's own (a
    table inside a surface is flat: .elevated raises it). A card's and a Callout's shadow is their
    look (!important): .elevated on them is as specific, one class more. Not on a Stat, which
-   draws no box, nor on a Snippet, whose window has its own shadow */
-:where(.ar-slide .elevated:not(.ar-stat, .ar-snippet)) { box-shadow: var(--ar-elevation); }
+   draws no box, nor on a Frame (a Snippet is one), whose outline is not its box: on it,
+   .elevated sets the shadow it draws there (Frame.vue) */
+:where(.ar-slide .elevated:not(.ar-stat, .ar-snippet, .ar-frame)) { box-shadow: var(--ar-elevation); }
 .ar-slide :is(.ar-card, .ar-callout).elevated { box-shadow: var(--ar-elevation) !important; }
 /* A surface names itself one, on itself: --_ar-surface (not inherited: only the surface has it),
    which the layout lint reads (core/lint.ts: the surface a pinned Badge belongs to). A Card, a
@@ -74,7 +77,7 @@
    Stat, a Snippet, a kicker or a badge, which .elevated raises and no more. Zero specificity: any
    rule of the deck's wins */
 @property --_ar-surface { syntax: '*'; inherits: false; }
-:where(.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge)) {
+:where(.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-frame, .kicker, .ar-badge)) {
   --_ar-surface: block; --_ar-pin-inset: 0px;
 }
 /* A block .elevated makes a surface has no margin across, as a Card has none (neither the
@@ -91,7 +94,7 @@
    bottom the slide's, (0,2,0), over a p's and a heading's, as the placement classes drop them
    (utilities.css: .stack > *): a layout's rule for its own blocks and a rule of the deck's as
    specific win. Not a Card or a Callout, surfaces without it, whose margins are their own */
-:where(.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge, .ar-card, .ar-callout)) { margin-inline: 0; }
-.ar-slide .elevated:where(:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge, .ar-card, .ar-callout)):where(:nth-child(1 of :not([hidden], .ar-step-collapsed))) { margin-block-start: 0; }
-.ar-slide .elevated:where(:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge, .ar-card, .ar-callout)):where(:nth-last-child(1 of :not([hidden], .ar-step-collapsed))) { margin-block-end: 0; }
-.ar-slide :where(.cols, .cols-2, .cols-3, .cols-4, .rows, .row) > .elevated:where(:not(table, li, td, th, .ar-stat, .ar-snippet, .kicker, .ar-badge, .ar-card, .ar-callout)) { margin-block: 0; }
+:where(.ar-slide .elevated:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-frame, .kicker, .ar-badge, .ar-card, .ar-callout)) { margin-inline: 0; }
+.ar-slide .elevated:where(:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-frame, .kicker, .ar-badge, .ar-card, .ar-callout)):where(:nth-child(1 of :not([hidden], .ar-step-collapsed))) { margin-block-start: 0; }
+.ar-slide .elevated:where(:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-frame, .kicker, .ar-badge, .ar-card, .ar-callout)):where(:nth-last-child(1 of :not([hidden], .ar-step-collapsed))) { margin-block-end: 0; }
+.ar-slide :where(.cols, .cols-2, .cols-3, .cols-4, .rows, .row) > .elevated:where(:not(table, li, td, th, .ar-stat, .ar-snippet, .ar-frame, .kicker, .ar-badge, .ar-card, .ar-callout)) { margin-block: 0; }

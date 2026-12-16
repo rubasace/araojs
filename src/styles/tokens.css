@@ -230,29 +230,92 @@
      --ar-table-radius, --ar-table-yes-color,
      --ar-table-no-color, --ar-table-partial-color: below (their defaults are other tokens) */
 
-  /* ---- code windows (Snippet.vue) ---- */
+  /* ---- code (Snippet.vue): the code's own look. Its window is a Frame's (below) ---- */
   --ar-code-theme: github-light;     /* the Shiki theme (read by script) */
-  --ar-code-size: 42px;
-  --ar-code-width: 1520px;
-  --ar-code-aspect: 16 / 9;
-  --ar-code-bg-color: #ffffff;
-  --ar-code-bar-color: #e9e6df;      /* the title bar */
+  --ar-code-size: 42px;              /* the code's standard size (a snippet that would not fit at it
+                                        shrinks; a terminal Frame's text too) */
+  --ar-code-bg-color: #ffffff;       /* under the code: a Snippet's screen, a terminal Frame's */
   --ar-code-fg-color: #24292e;
   --ar-code-muted-color: #8b95a1;    /* line numbers */
-  --ar-code-title-color: #3b4048;    /* the file name in the title bar */
-  --ar-code-title-size: 34px;
-  /* --ar-code-radius: below (the large radius step) */
-  --ar-code-shadow: 0 30px 70px rgba(0, 0, 0, .35), 0 8px 20px rgba(0, 0, 0, .2),
-    inset 0 0 0 1px rgba(255, 255, 255, .06);
-  --ar-code-shadow-room: 70px;       /* room kept beside the window in a column, a side of split or
-                                        a zone (which clip what is wider than them): at least the
-                                        shadow's sideways reach, its blur + spread + x offset (the
-                                        widest of its shadows) */
-  --ar-code-light-1-color: #ff5f57;  /* the title bar's three lights, left to right */
-  --ar-code-light-2-color: #febc2e;
-  --ar-code-light-3-color: #28c840;
   --ar-code-duration: .3s;           /* lines and words dimming and lighting up */
   /* --ar-code-hl-color, --ar-code-hl-tint: below */
+
+  /* ---- frames (Frame.vue): a window (browser, window, terminal, and a Snippet's window) or a
+     device (phone, tablet, laptop, desktop, watch) drawn around what is in it. Every value of
+     its look is one of these; each is set by a theme, the project's :root, a slide, a block
+     around it or one Frame in its style. Those whose default is another token are resolved on
+     the frame (Frame.vue): their names are listed after these ---- */
+  /* a window: its shape and size, Snippet's logic (the slide's shape, as large as fits, up to a
+     width): the same size and place on every slide; fit hugs its content instead */
+  --ar-frame-aspect: 16 / 9;         /* a window's shape, its bar included */
+  --ar-frame-width: 1520px;          /* the widest a window is */
+  /* its bar, in px at full size: in a window narrower than 1380px they shrink with it, down to
+     --ar-frame-chrome-min of themselves */
+  --ar-frame-bar-size: 80px;         /* the bar's height */
+  --ar-frame-bar-pad: 30px;          /* its padding at both ends */
+  --ar-frame-text-size: 34px;        /* a title's and an address's size */
+  --ar-frame-light-size: 24px;       /* the three lights */
+  --ar-frame-light-gap: 18px;        /* … and between them */
+  --ar-frame-light-1-color: #ff5f57; /* left to right */
+  --ar-frame-light-2-color: #febc2e;
+  --ar-frame-light-3-color: #28c840;
+  --ar-frame-field-size: 52px;       /* a browser's address field: its height */
+  --ar-frame-chrome-min: .7;         /* the least the bar shrinks to in a small window (a number) */
+  --ar-frame-pad: .6em .8em;         /* the screen's padding, around text or blocks (em: its text) */
+  --ar-frame-shadow-room: 24px;      /* room kept beside a frame in a column, a side of split or a
+                                        zone (which clip what is wider than them): at least its
+                                        shadow's sideways reach (blur + spread + x offset) */
+  /* chrome="light" | "dark": fixed palettes, whatever the theme (a window's bar, a device's body;
+     a terminal's screen with them) */
+  --ar-frame-chrome-light-color: #e3e5e9;
+  --ar-frame-chrome-light-foreground: #3b3f47;
+  --ar-frame-chrome-light-screen-color: #f7f8fa;
+  --ar-frame-chrome-light-screen-foreground: #1f2328;
+  --ar-frame-chrome-dark-color: #24262b;
+  --ar-frame-chrome-dark-foreground: #c6c9d0;
+  --ar-frame-chrome-dark-screen-color: #15161a;
+  --ar-frame-chrome-dark-screen-foreground: #e4e6eb;
+  /* a device: its own shape and corners in every theme (a phone is round whatever the theme's
+     radius), each part a fraction of the device's width (numbers); devices.css's measures */
+  --ar-frame-phone-aspect: .4931;    /* width / height: 428 x 868, an iPhone 14 Pro */
+  --ar-frame-phone-bezel: .044;
+  --ar-frame-phone-radius: .159;
+  --ar-frame-phone-screen-radius: .115;
+  --ar-frame-phone-island-width: .28;
+  --ar-frame-phone-island-height: .082;
+  --ar-frame-phone-island-top: .068;
+  --ar-frame-tablet-aspect: .7198;   /* 560 x 778, an iPad Pro */
+  --ar-frame-tablet-bezel: .048;
+  --ar-frame-tablet-radius: .064;
+  --ar-frame-tablet-screen-radius: .02;
+  --ar-frame-tablet-camera: .011;
+  --ar-frame-laptop-aspect: 1.7584;  /* 740 x 421, a MacBook Pro, its lid and base */
+  --ar-frame-laptop-lid: .835;       /* the lid's width */
+  --ar-frame-laptop-bezel: .0122;
+  --ar-frame-laptop-chin: .031;
+  --ar-frame-laptop-radius: .027;
+  --ar-frame-laptop-screen-radius: .008;
+  --ar-frame-laptop-base: .028;      /* the base's height */
+  --ar-frame-laptop-notch: .16;      /* the notch to open it, its width */
+  --ar-frame-desktop-aspect: 1.3187; /* a 16:9 screen, its chin, its stand */
+  --ar-frame-desktop-bezel: .018;
+  --ar-frame-desktop-chin: .06;
+  --ar-frame-desktop-radius: .018;
+  --ar-frame-desktop-screen-radius: .004;
+  --ar-frame-desktop-stand-width: .14;
+  --ar-frame-desktop-stand-height: .12;
+  --ar-frame-desktop-foot-width: .3;
+  --ar-frame-watch-aspect: .5618;    /* a 45 mm case and its band */
+  --ar-frame-watch-bezel: .07;
+  --ar-frame-watch-radius: .24;
+  --ar-frame-watch-screen-radius: .17;
+  --ar-frame-watch-band: .7;         /* the band's width */
+  /* --ar-frame-radius, --ar-frame-shadow, --ar-frame-font, --ar-frame-bar-color,
+     --ar-frame-bar-foreground, --ar-frame-field-color, --ar-frame-edge-color,
+     --ar-frame-body-color, --ar-frame-body-foreground, --ar-frame-island-color,
+     --ar-frame-camera-color, --ar-frame-base-color, --ar-frame-screen-color,
+     --ar-frame-screen-foreground, --ar-frame-terminal-color, --ar-frame-terminal-foreground,
+     --ar-frame-terminal-font, --ar-frame-terminal-size: resolved on the frame (Frame.vue) */
 
   /* ---- key figures (Stat.vue, StatCard.vue) ---- */
   --ar-stat-size: 2.6em;             /* the figure's size (em: of the Stat's text, so a text-* class
@@ -301,16 +364,17 @@
      Badge sits on its edge ---- */
   --ar-elevation: 0 1px 2px rgba(0, 0, 0, .1), 0 16px 22px -16px rgba(0, 0, 0, .4);
                                      /* the system's elevation, a CSS box-shadow (none: flat): what
-                                        a card, a Callout, a table and .elevated are raised with,
-                                        unless their own token says (--ar-card-elevation,
-                                        --ar-callout-elevation, --ar-table-elevation: not declared,
+                                        a card, a Callout, a table, .elevated and a Frame (a
+                                        Snippet's window too) are raised with, unless their own
+                                        token says (--ar-card-elevation, --ar-callout-elevation,
+                                        --ar-table-elevation, --ar-frame-shadow: not declared,
                                         each this one where unset). Below it, hardly to its sides
                                         (a blur little more than the spread it is pulled in by), so
                                         that a box around it that clips its sides (a column, a side
                                         of split) cuts nothing that shows. Set on an element (its
                                         style) or any block around it: none lays flat the surfaces
-                                        there; a Snippet's window and a pinned badge keep their own
-                                        shadows (--ar-code-shadow, --ar-badge-pin-shadow) */
+                                        and the frames there; a pinned badge keeps its own shadow
+                                        (--ar-badge-pin-shadow) */
   --ar-elevated-pad-y: 0px;          /* a ruled block .elevated makes a surface: its padding on the
                                         side the rule is on, top or bottom, under the rule's room
                                         (0px: the room alone). Nothing else: a block with no rule,
@@ -541,7 +605,7 @@
      multiple of its own (a theme sets --ar-radius, and a step where its look asks):
        --ar-radius-sm   half of it: the marker behind .highlight text
        --ar-radius-md   --ar-radius itself: a Callout, Img rounded, the missing picture
-       --ar-radius-lg   twice it: a card (a StatCard too), a table, a code window (Snippet)
+       --ar-radius-lg   twice it: a card (a StatCard too), a table, a window (Frame, a Snippet's too)
      (--ar-radius-pill, what is always round, a badge too, is at the root: its default is no
      other token.)
      Corners inside corners: a surface (a card, a Callout) gives what is inside it the corners left inside
@@ -555,8 +619,6 @@
   --_ar-radius-sm: var(--ar-radius-sm, calc(var(--ar-radius) * .5));
   --_ar-radius-md: var(--ar-radius-md, var(--ar-radius));
   --_ar-radius-lg: var(--ar-radius-lg, calc(var(--ar-radius) * 2));
-  /* a code window's corners (Snippet.vue): the large step */
-  --_ar-code-radius: var(--ar-code-radius, var(--_ar-radius-lg));
   /* a Stat's (Stat.vue): a change for the better, the success tone; for the worse, danger; one
      that is neither (flat, no trend, good="none"), neutral */
   --_ar-stat-good-color: var(--ar-stat-good-color, var(--ar-success-color));
