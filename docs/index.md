@@ -48,6 +48,8 @@ Every prop, slot, token, option and URL, exactly.
 - [The Arao skill](../skills/arao/): the skill for coding agents writing decks (rules, gotchas,
   recipes, how to verify a deck). It ships with the package too, at `node_modules/araojs/skills/arao/`.
 - [Architecture](architecture.md): how the engine is built, for whoever works on Arao itself.
+- [Design model](contributing/design-model.md): the rules Arao's API follows (prop, class or
+  token; naming; core, addon or recipe), for whoever changes it.
 - [CONTRIBUTING.md](../CONTRIBUTING.md): developing, testing and releasing Arao.
 - [examples/](examples/): the small decks behind the pictures in these pages.
 - [playground/](../playground/): a tiny slides project on the library's source.
