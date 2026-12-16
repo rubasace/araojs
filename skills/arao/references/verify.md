@@ -55,8 +55,9 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
   by 46px at the bottom, under the footer. To fit it: …`): what overflows, by how many px, and
   how to fix it. Fix each (below, Export);
 - lists the layout warnings (`[arao] layout: …`, below): what fits but wraps or misaligns;
-  the modifier warnings (`[arao] modifier: …`): a class that draws nothing where it is; and the
-  picture warnings (`[arao] picture: …`): an `Avatar` that names no one (no `name`, no `alt`);
+  the modifier warnings (`[arao] modifier: …`): a class, or a keyword token's word, that draws
+  nothing where it is; and the picture warnings (`[arao] picture: …`): an `Avatar` that names no
+  one (no `name`, no `alt`);
 - saves a screenshot of every step (`deck-check/s<slide>-<step>.png`): look at them.
 
 It exits 2 on bad usage (an option it does not know, no URL). It exits 1 on any warning, error,
@@ -123,8 +124,8 @@ with `data-ar-wrap-ok` on the element (or on the slide, for all of it). Do not m
 without looking at the screenshot of that step.
 
 The modifier warnings (`[arao] modifier: …`, "slides have modifier warnings" at the end of the
-export) are a class that draws nothing where it is; `data-ar-wrap-ok` does not silence them, and
-each says what to do:
+export) are a class, or a keyword token's word, that draws nothing where it is;
+`data-ar-wrap-ok` does not silence them, and each says what to do:
 
 - `a … in the body has rule-top, a rule, which is drawn on a surface only (…): here nothing is
   drawn`: a rule class on what is no surface (a `Stat`, a paragraph, a plain `div`; a kicker, a
@@ -133,7 +134,10 @@ each says what to do:
   `Stat`'s on its `StatCard`;
 - `a … has rule-info, the colour of a rule, but no rule` (or `highlight-info`, … of a
   highlight): a tone class alone names a colour. Add `.rule` (or a side) or `.highlight`, or
-  drop it.
+  drop it;
+- `a … has --ar-quote-mark-place: middle, none of the words it takes (…): it is drawn inline`:
+  a keyword token (a `Quote`'s look) set to a word it does not take, so its component draws its
+  default. Write one of the words it lists, or drop it.
 
 `--strict-layout` (the export, `check-deck`) fails on them as on the layout warnings.
 
@@ -167,7 +171,9 @@ still does not fit warns); `.scale-90` / `.scale-80` / `.scale-70` on the block 
 shrink it" means what overflows is sized in px by hand (a width in a
 style) or transformed: make it smaller, or size it in em. Overflow at the top or the left was put there (a negative margin, a
 transform): if it is meant to reach past its box (a decoration), `position: absolute` or
-`data-ar-bleed` on it; else move it back in. The export's exit code stays 0 with overflow;
+`data-ar-bleed` on it; else move it back in. A `Quote`'s hung mark or watermark cut off at the
+slide's edge ("an ornament … is cut off"): give it room, or a smaller mark. The export's exit
+code stays 0 with overflow;
 `--strict` makes it 1 (for CI). The layout warnings come after, as "<n> slides have layout
 warnings": the same findings as above, read and fixed or marked the same way (`--strict-layout`
 makes them exit 1). The check-deck script reports overflow only against the dev

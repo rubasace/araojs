@@ -245,7 +245,7 @@ anywhere, not only in a Compare.
 
 `Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.`: a big quote,
 bold and centred between its marks in the accent (`mark="«"` closes with `»`; `mark="none"`),
-its author under it. Its slot is a sentence or a `p` or two. `Statement(value="90 %") of
+its author under it. Its slot is a sentence, a `p` or two, or blocks. `Statement(value="90 %") of
 our releases ship on a Friday`: the value huge in the accent, the slot small and muted under it;
 no heading, so give its slide an `h2` (or `h2.visually-hidden`) for the jump menu. As the whole
 slide, either goes in a `Slide(align="center")`; the slide or the block places the box.
@@ -266,6 +266,10 @@ quote or in one Quote's `style`:
 }
 ```
 A watermark: `--ar-quote-mark-place: behind; --ar-quote-marks: open; --ar-quote-weight: 600`.
+A word a keyword token does not take (`hang` is one, `Hang` and `"hang"` are not) draws the default
+and is a modifier warning; `check-deck` lists it. Blocks in the slot (a list, code, an `Img`) take
+the marks above and under them (`behind` stays behind them); `hang` has room for a one-character
+mark.
 
 A quote's author with its picture is an `Avatar` in its `#author` template (it wins over the
 prop; no dash before it):
