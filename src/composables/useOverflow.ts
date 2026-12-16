@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted, onUpdated, shallowRef, watch, type Ref } from 'vue'
 import { useEventListener } from '@vueuse/core'
-import { LINT_FIX, describeLint, lintModifiers, lintSlide } from '../core/lint'
+import { LINT_FIX, describeLint, lintModifiers, lintPictures, lintSlide } from '../core/lint'
 import { describeOverflow, fitSlide, measureSlide, overflowFixes, sayFixes } from '../core/overflow'
 import { titleIn, type Role } from '../state/stage'
 
@@ -71,6 +71,7 @@ export function useOverflow({ el, active, step, steps, index, role, theme, deck 
   const warned = new Map<number, string>()
   const linted = new Map<number, string>()
   const modded = new Map<number, string>()
+  const pictured = new Map<number, string>()
   let timer: ReturnType<typeof setTimeout> | undefined
   let raf = 0
   let burst = 0 // fits on sizes alone in the current second, from burstAt
@@ -127,6 +128,9 @@ export function useOverflow({ el, active, step, steps, index, role, theme, deck 
     // a modifier where it draws nothing: each finding says what to do
     const mods = lintModifiers(slide)
     say(modded, 'modifier', mods.length ? `${describeLint(mods)}.` : null)
+    // a picture that says nothing about who it is (core/lint.ts lintPictures)
+    const unnamed = lintPictures(slide)
+    say(pictured, 'picture', unnamed.length ? `${describeLint(unnamed)}.` : null)
   }
 
   // the observers, while the slide is on screen and has something to watch for

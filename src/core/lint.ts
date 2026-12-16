@@ -9,6 +9,8 @@
 //
 //   lintSlide(section)      [] when nothing is found; else each finding { kind, box, text }
 //   lintModifiers(section)  the same, for the modifiers (kind modifier)
+//   lintPictures(section)   the same, for the pictures that say nothing about who they are (kind
+//                           unnamed; in development only, "[arao] picture: …")
 //   describeLint(found)     the findings in words (the warnings say it)
 //
 // What is checked, on what shows (as for overflow: not hidden, not a step still to come, not
@@ -93,7 +95,7 @@ export const ROW_PX = 2
 // the deck did not write
 export const NOWRAP = '[data-ar-nowrap], .ar-slide .ar-badge, .ar-slide .kicker'
 
-export type LintKind = 'lines' | 'title' | 'tight' | 'row' | 'modifier' | 'pin'
+export type LintKind = 'lines' | 'title' | 'tight' | 'row' | 'modifier' | 'pin' | 'unnamed'
 export interface Lint {
   kind: LintKind
   // what it is about, in words: 'the title', 'a span.ar-badge in the body', 'a div.cols-3 in the body'
@@ -433,6 +435,30 @@ export function lintModifiers(slide: HTMLElement): Lint[] {
     if (!shown(getComputedStyle(zone))) continue
     const w: Walk = { k: 1, zone, zoneName: zoneName(zone), found, titleLines: TITLE_LINES }
     for (const el of zone.querySelectorAll(MODIFIED)) if (visible(el)) checkModifiers(el, w)
+  }
+  return found
+}
+
+// The picture lint. A component whose picture can identify someone marks itself data-ar-unnamed
+// when nothing says who (no name, no alt: components/Avatar.vue); shown, it is said, once per zone
+// with how many there are. alt="" is the way to say a picture is decoration, and is not marked;
+// data-ar-wrap-ok, which is about wrapping, does not silence it.
+const UNNAMED = '[data-ar-unnamed]'
+
+/**
+ * What the picture lint finds on the slide (its section), as laid out now: [] when nothing. Every
+ * element marked data-ar-unnamed that shows in its zones, in a thumbnail of another slide too.
+ */
+export function lintPictures(slide: HTMLElement): Lint[] {
+  if (!slide.offsetWidth) return []
+  const found: Lint[] = []
+  for (const zone of slide.querySelectorAll(ZONES)) {
+    if (!shown(getComputedStyle(zone))) continue
+    const marked = [...zone.querySelectorAll(UNNAMED)].filter(visible)
+    if (!marked.length) continue
+    const kinds = [...new Set(marked.map((el) => named(el)))].join(', ')
+    const many = marked.length > 1
+    found.push({ kind: 'unnamed', box: many ? `${marked.length} pictures in ${zoneName(zone)} (${kinds})` : `a picture in ${zoneName(zone)} (${kinds})`, text: `${many ? 'have' : 'has'} no name and no alt: a screen reader passes ${many ? 'them' : 'it'} by, as decoration (give ${many ? 'each' : 'it'} alt="…", who it is, or alt="" where it is decoration)` })
   }
   return found
 }
