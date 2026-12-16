@@ -20,7 +20,9 @@
        a window (browser, window, terminal) as a Snippet's: the slide's shape (--ar-frame-aspect,
        16:9, its bar included), as large as fits, up to --ar-frame-width (1520px), so that it has
        the same size and place on every slide; its content at its top start, at its own size,
-       shrunk just enough when it would not fit (never grown; as a Snippet's code, down to a quarter);
+       shrunk just enough when it would not fit (never grown), down to --ar-frame-min-scale (.6,
+       as Slide(fit)); past that it is cut, and the layout lint says so (arao export
+       --strict-layout fails on it);
        with fit, the window hugs its content instead (as large as it needs, up to the box);
        a device (phone, tablet, laptop, desktop, watch) keeps its own shape, as large as fits.
      In a plain block (no height to give), its shape sets its height, as wide as the block. In
@@ -98,12 +100,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useSlots, watchEffect, type PropType } from 'vue'
 import { provideThumbnail } from '../state/deck'
+import { FRAME_KINDS as KINDS, fitFrame, type FrameKind as Kind } from '../core/frame'
 import { warnOnce as warn } from './warn-once'
 
 defineOptions({ name: 'Frame' })
 
-const KINDS = ['browser', 'window', 'terminal', 'phone', 'tablet', 'laptop', 'desktop', 'watch'] as const
-type Kind = (typeof KINDS)[number]
 const WINDOWS: readonly string[] = ['browser', 'window', 'terminal']
 
 const props = defineProps({
@@ -134,55 +135,25 @@ const hasUrl = computed(() => !!shownUrl.value || !!slots.url)
 provideThumbnail({ title: ref('') })
 
 // ---- measured: its bar's scale, and its content shrunk to fit ---------------------------------
-// A window's bar is in px at full size (tokens.css): in a window narrower than FULL it is drawn
-// at the window's share of it, down to --ar-frame-chrome-min (CSS clamps it: --_ar-frame-k), so
-// a small window's bar is as a large one's, smaller. The width is the window's standard one
-// (--_ar-frame-w, worked out by the CSS; with fit, the widest it may be), not what it hugs, so
-// the bar never changes the size it is measured on.
-// Its content, at its own size, shrinks just enough when it would not fit its screen (never
-// grows), as a Snippet's code and Slide(fit) do: a factor (--_ar-frame-fit) on the screen's
-// text size, which what is in em follows, the largest at which nothing spills, to within 1 %,
-// down to FIT_MIN, nearly as far as a Snippet's code shrinks (its content whole rather than
-// cut). Done on mount, then on the next frame when a size changes (the box, a picture loaded, a
-// theme), what is on the screen does (a step), or a font arrives (text overflows its box
-// without changing its size: no observer sees it).
-const FULL = 1380
-const FIT_MIN = 0.25
+// A window's bar is in px at full size (tokens.css): in a narrower window it is drawn at the
+// window's share of it, down to --ar-frame-chrome-min, so a small window's bar is as a large
+// one's, smaller. Its content, at its own size, shrinks just enough when it would not fit its
+// screen (never grows), as a Snippet's code and Slide(fit) do: a factor (--_ar-frame-fit) on the
+// screen's text size, which what is in em follows, the largest at which nothing is cut, to within
+// 1 %, down to --ar-frame-min-scale (.6, as Slide(fit)); below that it shrinks no further and is
+// cut, and the layout lint says so (core/lint.ts, frame). Both measured by core/frame.ts
+// (fitFrame), which the export and the slide's watch call again before they measure a slide.
+// Done on mount, then on the next frame when a size changes (the box, a picture loaded, a theme),
+// what is on the screen does (a step), or a font arrives (text overflows its box without changing
+// its size: no observer sees it).
 const el = ref<HTMLElement>()
 const screen = ref<HTMLElement>()
 let raf = 0
 let ro: ResizeObserver | null = null
 let mo: MutationObserver | null = null
-// what spills: past the screen, or past one of its children's boxes (a line of text past its
-// block runs into the screen's padding first, which the screen's own scroll width does not count)
-const over = (e: Element) => e.scrollHeight - e.clientHeight > 1 || e.scrollWidth - e.clientWidth > 1
-const spills = (s: HTMLElement) => over(s) || [...s.children].some(over)
-function shrink(s: HTMLElement) {
-  const set = (v: number) => (v >= 1 ? s.style.removeProperty('--_ar-frame-fit') : s.style.setProperty('--_ar-frame-fit', v.toFixed(3)))
-  set(1)
-  if (!spills(s)) return
-  set(FIT_MIN)
-  if (spills(s)) return
-  let lo = FIT_MIN
-  let hi = 1
-  while (hi - lo > 0.01) {
-    const mid = (lo + hi) / 2
-    set(mid)
-    if (spills(s)) hi = mid
-    else lo = mid
-  }
-  set(lo)
-}
 function measure() {
   raf = 0
-  const root = el.value
-  if (!root || !root.offsetWidth) return // not drawn (a slide not on screen): measured when it is
-  if (family.value === 'window') {
-    const shell = root.firstElementChild as HTMLElement
-    const w = parseFloat(getComputedStyle(shell).getPropertyValue('--_ar-frame-w')) || shell.offsetWidth
-    root.style.setProperty('--_ar-frame-kw', (w / FULL).toFixed(3))
-  }
-  if (screen.value) shrink(screen.value)
+  if (el.value) fitFrame(el.value)
 }
 const later = () => { raf ||= requestAnimationFrame(measure) }
 function watchSizes() {

@@ -262,6 +262,9 @@
   --ar-frame-field-size: 52px;       /* a browser's address field: its height */
   --ar-frame-chrome-min: .7;         /* the least the bar shrinks to in a small window (a number) */
   --ar-frame-pad: .6em .8em;         /* the screen's padding, around text or blocks (em: its text) */
+  --ar-frame-min-scale: .6;          /* the least a screen's content shrinks to when it would not fit
+                                        (a share of its size, as Slide(fit)'s); past it, it is cut
+                                        and the layout lint says so */
   --ar-frame-shadow-room: 24px;      /* room kept beside a frame in a column, a side of split or a
                                         zone (which clip what is wider than them): at least its
                                         shadow's sideways reach (blur + spread + x offset) */
@@ -597,7 +600,9 @@
   --_ar-table-yes-color: var(--ar-table-yes-color, var(--ar-success-color));
   --_ar-table-no-color: var(--ar-table-no-color, var(--ar-danger-color));
   --_ar-table-partial-color: var(--ar-table-partial-color, var(--ar-warning-color));
-  --_ar-code-hl-color: var(--ar-code-hl-color, var(--ar-accent-color));
+  /* a Snippet's highlight: Arao's highlight colour (--ar-highlight-color, else the accent: below),
+     so that a theme's highlight is its code's too; --ar-code-hl-color, the code's own */
+  --_ar-code-hl-color: var(--ar-code-hl-color, var(--_ar-highlight-color));
   --_ar-code-hl-line: var(--ar-code-hl-tint, color-mix(in srgb, var(--_ar-code-hl-color) 14%, transparent));
   --_ar-code-hl-word: var(--ar-code-hl-tint, color-mix(in srgb, var(--_ar-code-hl-color) 22%, transparent));
   --_ar-controls-accent-color: var(--ar-controls-accent-color, var(--ar-accent-color));

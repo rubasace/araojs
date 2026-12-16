@@ -1,6 +1,7 @@
 import { nextTick } from 'vue'
 import { t } from '../i18n/i18n'
 import type { Stage } from '../state/stage'
+import { fitFrames } from './frame'
 import { describeLint, lintModifiers, lintSlide, type LintKind } from './lint'
 import { deckOutline } from './outline'
 import { describeOverflow, fitSlide, measureSlide, overflowFixes, type Fix } from './overflow'
@@ -52,7 +53,7 @@ export interface ExportOptions { perStep: boolean; notes: boolean }
 // (Slide(fit), on a slide with fit (data-ar-fit)), then measured, then copied.
 // layout: the pages where the layout lint finds something (core/lint.ts: what fits but wraps,
 // nearly wraps or misaligns), { slide, step, steps, title, what, kinds }: as overflow's, what it
-// found in words and the kinds found (lines, title, tight, row, pin: core/lint.ts LintKind).
+// found in words and the kinds found (lines, title, tight, row, pin, frame: core/lint.ts LintKind).
 // modifiers: the pages where the modifier lint finds something (core/lint.ts: a modifier's class
 // where it draws nothing), the same way (its kinds: modifier).
 // bookmarks: the PDF's outline, as the CLI writes it into the file (bin/pdf-outline.js): the deck's
@@ -479,8 +480,12 @@ export async function buildBook({ stage, canvas, book, notes, title, perStep, wi
         console.warn(`[arao] export: slide ${i + 1}, step ${s} still loading after ${BUSY_MS / 1000} s${what}: printed as it is`)
       }
       await document.fonts.ready
-      // Slide(fit) settled before the page is taken, then what still does not fit
+      // Slide(fit) settled before the page is taken, then what still does not fit; its frames
+      // fitted on either side of it (core/frame.ts: a frame's own observer may not have run yet,
+      // and Slide(fit) changes the size of what a frame holds)
+      fitFrames(slide)
       const fit = fitSlide(slide)
+      fitFrames(slide)
       const found = measureSlide(slide)
       if (found.length) overflow.push({ slide: i + 1, step: s, steps: total, title: title(i), what: describeOverflow(found), fixes: overflowFixes(found, fit) })
       const lint = lintSlide(slide)

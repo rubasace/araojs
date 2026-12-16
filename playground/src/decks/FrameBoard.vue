@@ -2,7 +2,8 @@
      or a window drawn around anything (src/components/Frame.vue); a Snippet's window is one. The
      deck shows the decisions taken, the eight kinds, each in a real slide (a side of split, the
      blocks of grid, under a title, the full layout; a picture, text, blocks, a slide), the size
-     of a window with long and short content, with and without fit, beside a Snippet, what moved
+     of a window with long and short content, with and without fit, beside a Snippet, content
+     too long even shrunk to its floor (cut, and the layout lint's warning), what moved
      from Snippet to Frame, and its tokens. The theme: the bar at the top right, or t. -->
 <template lang="pug">
 Deck
@@ -129,7 +130,7 @@ Deck
     Frame(kind="browser" url="https://lumen.app/#features")
       Img(file="frame/landing.svg" alt="Lumen's features and analytics" position="center 40%")
 
-  //- ---------------------------------------------------------------- 13, 14 · size and fit
+  //- ---------------------------------------------------------------- 13, 15 · size and fit
   Slide.fb-board(:footer="false")
     h2 Long content: the window keeps its size, the content shrinks
     .fb-three
@@ -137,7 +138,7 @@ Deck
         .fb-head #[code Frame(kind="terminal")]
         Frame(kind="terminal" name="zsh — build")
           pre {{ longLog }}
-        p.fb-note The slide's shape, as large as fits; its text shrunk just enough (never grown).
+        p.fb-note The slide's shape, as large as fits; its text shrunk just enough (never grown), down to 60%.
       .fb-col
         .fb-head #[code Frame(kind="terminal" fit)]
         Frame(kind="terminal" name="zsh — build" fit)
@@ -147,6 +148,16 @@ Deck
         .fb-head #[code Snippet]
         Snippet(:code="longLog" lang="text" name="zsh — build" :line-numbers="false")
         p.fb-note A Snippet: the same window (it is a Frame's), its code shrunk by its own rule.
+
+  //- ---------------------------------------------------------------- 14 · too much: the floor
+  Slide(layout="split" layout-columns="1fr 1fr")
+    h2 Too much for its screen: shrunk to 60%, then cut
+    div(data-ar-wrap-ok)
+      p The content shrinks down to #[code --ar-frame-min-scale] (.6, as #[code Slide(fit)]'s floor) and no further: what is left is cut at the screen's edge.
+      p.fb-note In development the console says so, naming the slide; #[code arao export --strict-layout] fails on it. As it reads here, in meridian:
+      pre.fb-warn {{ floorWarning }}
+    Frame(kind="terminal" name="zsh — test")
+      pre {{ testLog }}
 
   Slide.fb-board(:footer="false")
     h2 Short content: fit hugs it, as a Snippet's fit does
@@ -166,7 +177,7 @@ Deck
         Snippet(code="npm run export -- --deck demo" lang="bash" name="zsh" fit :line-numbers="false")
         p.fb-note Snippet's fit, unchanged: Frame's fit.
 
-  //- ---------------------------------------------------------------- 15, 16 · Snippet through Frame
+  //- ---------------------------------------------------------------- 16, 17 · Snippet through Frame
   Slide(layout="split")
     h2 A Snippet draws its window with Frame's
     Snippet(:code="setupCode" lang="bash" name="setup.sh" :highlights='{ "2": 2, "4:dev": 3 }')
@@ -193,8 +204,9 @@ Deck
           li(data-ar-wrap-ok) The room beside it in a column: 24px by default (it was 70px); the themes with a heavy shadow keep 70 to 90px.
           li(data-ar-wrap-ok) Its bar shrinks with a window narrower than 1380px, down to --ar-frame-chrome-min (.7): in a column, a Snippet has a smaller bar.
           li(data-ar-wrap-ok) Stays Snippet's: --ar-code-theme, -size, -bg-color, -fg-color, -muted-color, -hl-color, -hl-tint, -duration. A Snippet has no chromeless form today, nor now.
+          li(data-ar-wrap-ok) Its highlight is Arao's: --ar-code-hl-color, else --ar-highlight-color, else the accent. A theme's highlight colour is its code's too; no theme changes on screen (none sets --ar-highlight-color).
 
-  //- ---------------------------------------------------------------- 17 · the tokens
+  //- ---------------------------------------------------------------- 18 · the tokens
   Slide.fb-board(:footer="false")
     h2 Every look value is a token
     .fb-tokens
@@ -232,14 +244,28 @@ $ cd my-talk && npm run dev
   VITE ready in 412 ms
   ➜ Local: localhost:5173`
 const longLog = `$ npm run build
-> my-talk@1.0.0 build
 > vite build
-vite v6.2.0 building for production...
-✓ 214 modules transformed.
-dist/index.html          0.46 kB
-dist/assets/index.css   38.20 kB
-dist/assets/index.js   412.85 kB
-✓ built in 2.41s`
+✓ 214 modules
+✓ built, 2.41s
+→ dist/ 413 kB`
+// too long for a window even at 60%: cut (slide 14)
+const testLog = `$ npm test
+> my-talk@1.0.0 test
+> vitest run
+ ✓ slides/cover.test.ts (3 tests) 12ms
+ ✓ slides/agenda.test.ts (5 tests) 18ms
+ ✓ slides/roadmap.test.ts (4 tests) 15ms
+ ✓ slides/team.test.ts (6 tests) 21ms
+ ✓ slides/numbers.test.ts (8 tests) 30ms
+ ✓ slides/demo.test.ts (2 tests) 9ms
+ ✓ slides/pricing.test.ts (7 tests) 26ms
+ ✓ slides/faq.test.ts (9 tests) 33ms
+ ✓ slides/thanks.test.ts (1 test) 4ms
+ Test Files  10 passed (10)
+      Tests  52 passed (52)
+   Start at  09:41:12
+   Duration  1.24s`
+const floorWarning = `[arao] layout: deck "FrameBoard", slide 14 "Too much for its screen: shrunk to 60%, then cut": a terminal Frame in the body clips its content: 353px at the bottom and 46px at the right cut off, even shrunk to 60%, its least (--ar-frame-min-scale: 0.6) (put less on it, or give it more room: a larger block, fit on a window; or lower --ar-frame-min-scale). Fix the slide (shorter text, more room, a smaller size), or, if it is meant, mark it data-ar-wrap-ok.`
 const setupCode = `#!/bin/sh
 npm create arao@latest my-talk
 cd my-talk
@@ -279,7 +305,7 @@ const tokenGroups = [
   { title: 'A window: shape and bar (px at full size)', tokens: ['--ar-frame-aspect', '--ar-frame-width', '--ar-frame-bar-size', '--ar-frame-bar-pad', '--ar-frame-text-size', '--ar-frame-font', '--ar-frame-light-size', '--ar-frame-light-gap', '--ar-frame-light-1/2/3-color', '--ar-frame-field-size', '--ar-frame-field-radius', '--ar-frame-chrome-min', '--ar-frame-radius'] },
   { title: 'Colours', tokens: ['--ar-frame-bar-color', '--ar-frame-bar-foreground', '--ar-frame-field-color', '--ar-frame-edge-color', '--ar-frame-body-color', '--ar-frame-body-foreground', '--ar-frame-island-color', '--ar-frame-camera-color', '--ar-frame-base-color', '--ar-frame-screen-color', '--ar-frame-screen-foreground'] },
   { title: 'chrome="light" | "dark"', tokens: ['--ar-frame-chrome-light-color, -foreground', '--ar-frame-chrome-light-screen-color, -foreground', '--ar-frame-chrome-dark-…: the same four'] },
-  { title: 'The screen, a terminal', tokens: ['--ar-frame-pad', '--ar-frame-terminal-color', '--ar-frame-terminal-foreground', '--ar-frame-terminal-font', '--ar-frame-terminal-size'] },
+  { title: 'The screen, a terminal', tokens: ['--ar-frame-pad', '--ar-frame-min-scale', '--ar-frame-terminal-color', '--ar-frame-terminal-foreground', '--ar-frame-terminal-font', '--ar-frame-terminal-size'] },
   { title: 'Raised', tokens: ['--ar-frame-shadow', '--ar-frame-shadow-room'] },
   { title: 'Devices (fractions of their width)', tokens: ['--ar-frame-<kind>-aspect, -bezel, -radius, -screen-radius', '  (phone, tablet, laptop, desktop, watch)', '--ar-frame-phone-island-width, -height, -top', '--ar-frame-tablet-camera', '--ar-frame-laptop-lid, -chin, -base, -notch', '--ar-frame-desktop-chin, -stand-width, -stand-height, -foot-width', '--ar-frame-watch-band'] },
 ]
@@ -337,12 +363,20 @@ Frame(kind="phone" style="
   font-size: 22px; line-height: 1.3; color: var(--ar-muted-color);
 }
 
-/* 13, 14: three columns, a frame in each at the height left */
+/* 14: the warning, as the console says it */
+.fb-warn {
+  margin: 0; padding: 12px 16px; border-radius: 10px; white-space: pre-wrap;
+  font: 17px/1.4 var(--ar-font-mono);
+  background: color-mix(in srgb, var(--ar-warning-color) 14%, transparent);
+  border-left: 4px solid var(--ar-warning-color);
+}
+
+/* 13, 15: three columns, a frame in each at the height left */
 .fb-three { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
 .fb-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
 .fb-col > :is(.ar-frame, .ar-snippet) { flex: 1 1 0; min-height: 0; }
 
-/* 16: the renames beside what changes */
+/* 17: the renames beside what changes */
 .fb-moved { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
 .fb-renames { font-size: 21px; }
 .fb-renames code { font-size: 19px; }
@@ -350,7 +384,7 @@ Frame(kind="phone" style="
 .fb-changes { font-size: 22px; line-height: 1.3; }
 .fb-changes li { margin-bottom: .5em; }
 
-/* 17: the token list beside an example */
+/* 18: the token list beside an example */
 .fb-tokens { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 36px; }
 .fb-tlist { column-count: 2; column-gap: 28px; line-height: 1.3; }
 .fb-tlist > div { break-inside: avoid; margin-bottom: 14px; display: flex; flex-direction: column; align-items: flex-start; }

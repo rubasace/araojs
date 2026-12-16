@@ -52,7 +52,13 @@
 //     visible, under any class of the deck's), it is cut by the surface's edge; on a table's edge
 //     on its caption's side (its middle in that half of the table's box, the caption's side its
 //     caption-side), it is on the caption's edge, not on its rows': a table's box holds its
-//     caption.
+//     caption;
+//   - frame: a Frame (components/Frame.vue) whose screen cuts what it holds. A Frame shrinks its
+//     content to fit its screen, down to --ar-frame-min-scale (core/frame.ts); what is still past
+//     the screen then is cut at its edge, and is said here, with by how much and at what scale
+//     (or that it does not shrink: sized in px, not em). The overflow check measures a Frame by
+//     its box (core/overflow.ts), so a cut is said once, here. A Snippet's window is a Frame too,
+//     its code fitted by the Snippet's own rule: not checked.
 // Not checked: what an element marked data-ar-wrap-ok holds, or is (the element, or any element
 // around it: on a slide, the whole slide; on the deck, every slide).
 // The modifier lint (lintModifiers), on what shows in the slide's zones, data-ar-wrap-ok or not
@@ -76,6 +82,7 @@
 
 import { OPAQUE, named, paints } from './overflow'
 import { holdsFixed } from './fixed'
+import { frameCut, frameFloor, frameKind, frameScale, frameScreen } from './frame'
 
 // a title on more lines than this is most likely not meant (data-ar-title-lines changes it)
 export const TITLE_LINES = 2
@@ -93,7 +100,7 @@ export const ROW_PX = 2
 // the deck did not write
 export const NOWRAP = '[data-ar-nowrap], .ar-slide .ar-badge, .ar-slide .kicker'
 
-export type LintKind = 'lines' | 'title' | 'tight' | 'row' | 'modifier' | 'pin'
+export type LintKind = 'lines' | 'title' | 'tight' | 'row' | 'modifier' | 'pin' | 'frame'
 export interface Lint {
   kind: LintKind
   // what it is about, in words: 'the title', 'a span.ar-badge in the body', 'a div.cols-3 in the body'
@@ -380,6 +387,24 @@ function checkPin(el: Element, cs: CSSStyleDeclaration, w: Walk) {
   }
 }
 
+// a Frame whose screen still cuts what it holds, shrunk as far as it goes (Frame.vue fits it:
+// core/frame.ts); a Snippet's is the Snippet's to fit
+function checkFrame(el: Element, w: Walk) {
+  if (!el.classList.contains('ar-frame') || el.classList.contains('ar-snippet')) return
+  const screen = frameScreen(el)
+  if (!screen) return
+  const cut = frameCut(screen)
+  const sides = (['bottom', 'right'] as const).filter((side) => cut[side] > 0)
+  if (!sides.length) return
+  const scale = frameScale(screen)
+  const floor = frameFloor(screen)
+  const shrunk = scale >= 1
+    ? floor >= 1 ? 'and it may not shrink (--ar-frame-min-scale: 1)' : 'and shrinking does not help (what it holds is sized in px, not em)'
+    : scale <= floor + 0.001 ? `even shrunk to ${Math.round(scale * 100)}%, its least (--ar-frame-min-scale: ${floor})` : `shrunk to ${Math.round(scale * 100)}%`
+  const lost = sides.map((side) => `${Math.round(cut[side])}px at the ${side}`).join(' and ')
+  w.found.push({ kind: 'frame', box: `a ${frameKind(el)} Frame in ${w.zoneName}`, text: `clips its content: ${lost} cut off, ${shrunk} (put less on it, or give it more room: a larger block, fit on a window; or lower --ar-frame-min-scale)` })
+}
+
 function walk(el: Element, w: Walk) {
   for (const child of el.children) {
     if (child.hasAttribute('hidden') || child.hasAttribute('data-ar-wrap-ok')) continue
@@ -390,6 +415,7 @@ function walk(el: Element, w: Walk) {
     checkTight(child, cs, w)
     checkRow(child, cs, w)
     checkPin(child, cs, w)
+    checkFrame(child, w)
     walk(child, w)
   }
 }

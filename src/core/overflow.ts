@@ -26,7 +26,8 @@
 // inline element's text, a strong or an em, by its lines too: each line as tall as its line-height,
 // or as its font's size when that is more, not as its glyphs' box), media and the library's
 // components that crop by design (Img, Snippet, Icon, img, svg, video, canvas…: their own box,
-// nothing inside; of a captioned Img, its picture: its caption is text), and the box of an element
+// nothing inside; of a captioned Img, its picture: its caption is text; a Frame, which fits what
+// it holds itself, and whose cut the layout lint says: core/lint.ts), and the box of an element
 // that paints itself (a background, a border, a shadow: a card); an inline one by its lines (a
 // span.highlight's marker, a code's fill: a background fills its font's box, taller than its line
 // in some fonts, and that is not past its box), its own padding and border with them. Text inside
@@ -65,6 +66,10 @@ type Box = { l: number; t: number; r: number; b: number }
 
 // what shows by its own box, and nothing inside it (the layout lint, core/lint.ts, skips it too)
 export const OPAQUE = '.ar-img, .ar-snippet, .ar-icon, img, svg, picture, video, audio, canvas, iframe, object, embed, math, input, button, select, textarea'
+// a Frame (components/Frame.vue) by its own box too, here alone: it shrinks what it holds to fit
+// its screen itself, and what its screen still cuts is the layout lint's to say (core/lint.ts,
+// frame), which goes on into what it holds (its text still wraps as any text does)
+const MEASURED_WHOLE = `${OPAQUE}, .ar-frame`
 const SIDES: Side[] = ['top', 'right', 'bottom', 'left']
 const px = (v: string) => parseFloat(v) || 0
 // a computed colour with nothing in it: transparent, or of alpha 0 (rgba(r, g, b, 0), or a colour
@@ -188,7 +193,7 @@ function content(el: Element, cs: CSSStyleDeclaration, w: Walk, flat: boolean): 
       out = union(out, content(child, ccs, w, flat))
       continue
     }
-    const opaque = child.matches(OPAQUE)
+    const opaque = child.matches(MEASURED_WHOLE)
     const painted = !opaque && paints(child, ccs)
     if (!opaque && ccs.display === 'inline') {
       // an inline element, its text and what it paints (a highlight's marker, a code's fill), by
