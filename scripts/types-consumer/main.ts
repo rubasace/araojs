@@ -164,6 +164,25 @@ void slideComponent
 const components: number[] = [Deck, Slide, Background, Img, Icon, Snippet, Notes, Agenda, Stat, StatCard, Callout, Qr, ProgressBar, SlideNumber]
 void components
 
+// the named Qr (an async component, typed as Qr.vue: src/index.ts) on its own: were it `any`,
+// the array above would still fail on the others, so it has its own directive
+// @ts-expect-error Qr is a component, not a number
+const qrAlone: number = Qr
+void qrAlone
+// its props, through the named export: value a string, ecc one of four levels, the shapes theirs
+type QrProps = InstanceType<typeof Qr>['$props']
+const qrProps: QrProps = { value: 'https://example.com/talk', ecc: 'H', module: 'dots', eyeOuter: 'leaf' }
+void qrProps
+// @ts-expect-error value is a string
+const qrNumberValue: QrProps = { value: 42 }
+void qrNumberValue
+// @ts-expect-error ecc is L, M, Q or H
+const qrLevel: QrProps = { value: 'https://example.com/talk', ecc: 'X' }
+void qrLevel
+// @ts-expect-error module is rounded, square or dots
+const qrModule: QrProps = { value: 'https://example.com/talk', module: 'hearts' }
+void qrModule
+
 // a QR code's error correction: its four levels, and no other
 const levels: QrEcc[] = ['L', 'M', 'Q', 'H']
 void levels

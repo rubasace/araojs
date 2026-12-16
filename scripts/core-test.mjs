@@ -3,7 +3,12 @@
 // that lists what it takes accepts, and what it says of the rest (src/core/layout-values.ts),
 // with what a layout's doc block lists: a layout written here (PROBE), whose parameters take a
 // CSS string or none, two words, and a range of numbers or none (the library's own layouts list
-// none: their parameters take any value). The modules are TypeScript and import Vite's virtual
+// none: their parameters take any value). And a QR code's logo plate (src/components/qr/draw.ts):
+// for values of several lengths, plates of every size, shape and gap, its knock-out and its box
+// never on a finder, a separator, the timing, the format, the version or the dark module (a mask
+// of them made here from the standard, not from the encoder's own types), within what the error
+// correction pays for, and a plate asked for larger than that drawn smaller and said
+// (QR_CASES). The modules are TypeScript and import Vite's virtual
 // modules: a Vite server, with no config file and no HTTP server, loads them, the layouts' values
 // given as the plugin gives them. `npm test` runs it, and `npm run build` runs that first, so CI
 // does too; it exits 1 when a case disagrees, listing every one that did.
@@ -57,6 +62,52 @@ let cases = 0
 try {
   const { lineLimit, TITLE_LINES } = await server.ssrLoadModule('/src/core/lint.ts')
   const { checkLayoutParam, takesValue } = await server.ssrLoadModule('/src/core/layout-values.ts')
+  const { drawQr } = await server.ssrLoadModule('/src/components/qr/draw.ts')
+  const { ringed } = await server.ssrLoadModule('/src/components/qr/encode.ts')
+  const { DEFAULT_LOOK, plateCorner } = await server.ssrLoadModule('/src/components/qr/tokens.ts')
+
+  // ---- a QR code's logo plate: never on a pattern no error correction brings back --------------
+  // the modules of the patterns a reader needs whole, by the standard (ISO/IEC 18004): the three
+  // finders and their separators, the timing row and column, the format's two copies with the
+  // dark module, and from version 7 the version's two blocks. Alignment patterns are not in it: a
+  // logo may cover them, as any logo does (the error correction pays for them)
+  const kept = (version) => {
+    const size = 17 + 4 * version
+    return (x, y) => (x < 8 && y < 8) || (x >= size - 8 && y < 8) || (x < 8 && y >= size - 8)
+      || x === 6 || y === 6
+      || (y === 8 && (x < 9 || x >= size - 8)) || (x === 8 && (y < 9 || y >= size - 8))
+      || (version >= 7 && ((x >= size - 11 && x < size - 8 && y < 6) || (y >= size - 11 && y < size - 8 && x < 6)))
+  }
+  const QR_VALUES = ['https://a.io', 'https://example.com/slides/2026/arao', `https://example.com/${'x'.repeat(120)}`]
+  for (const value of QR_VALUES) for (const logoSize of ['auto', 0.15, 0.25, 0.35, 0.45, 0.5]) for (const logoShape of ['rounded', 'circle', 'square']) for (const logoGap of [0, 1, 2]) {
+    cases++
+    const look = { ...DEFAULT_LOOK, logoShape, logoGap }
+    const what = `a QR code of ${value.length} characters, its plate ${logoSize} (${logoShape}, gap ${logoGap})`
+    const r = drawQr({ value, ecc: undefined, logo: true, look, logoSize })
+    if ('none' in r) { wrong.push(`${what}: not drawn (${r.none})`); continue }
+    const side = r.symbol.logo
+    const size = r.symbol.size
+    const mask = kept(r.version)
+    const out = ringed(size, side, plateCorner(look), logoGap)
+    const c = size / 2
+    let hit = ''
+    for (let y = 0; y < size && !hit; y++) for (let x = 0; x < size && !hit; x++) {
+      // knocked out, or under the plate's box (its side, centred)
+      const boxed = side > 0 && x + 1 > c - side / 2 && x < c + side / 2 && y + 1 > c - side / 2 && y < c + side / 2
+      if ((boxed || (side > 0 && out(x, y))) && mask(x, y)) hit = `(${x}, ${y})`
+    }
+    if (hit) wrong.push(`${what}: its plate or knock-out (${side} modules, version ${r.version}) covers the module ${hit} of a pattern no error correction brings back`)
+    if (side && !/^\d+\/\d+$/.test(r.use)) wrong.push(`${what}: its plate costs "${r.use}", not a count of codewords`)
+    else if (side) {
+      const [lost, mends] = r.use.split('/').map(Number)
+      if (lost > Math.floor((mends * 2) / 3)) wrong.push(`${what}: its plate costs one block ${lost} codewords, past the ${Math.floor((mends * 2) / 3)} it may (${r.ecc}, version ${r.version})`)
+    }
+    // asked for a size: drawn at it, or smaller and said (asked, the side asked for); auto: never said
+    if (logoSize === 'auto' && r.asked) wrong.push(`${what}: auto, said to be shrunk from ${r.asked}`)
+    if (logoSize !== 'auto' && r.asked && r.asked <= side) wrong.push(`${what}: said to be shrunk from ${r.asked} modules to ${side}`)
+    const asked = Math.min(size - 2, Math.max(3, 2 * Math.round((logoSize * size - 1) / 2) + 1))
+    if (logoSize !== 'auto' && !r.asked && side !== asked) wrong.push(`${what}: drawn ${side} modules wide, not the ${asked} asked for, and not said`)
+  }
 
   // ---- lines: what an element may take, and why ----------------------------------------------
   const said = (over) => ({ lines: null, nowrap: false, nowrapAttribute: false, title: false, titleLines: null, ...over })

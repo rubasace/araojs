@@ -78,6 +78,7 @@
   "devDependencies": {
     "@types/node": "^22.20.5",
     "jsqr": "^1.4.0",
+    "qr": "^0.7.2",
     "rollup": "^4.68.3",
     "rollup-plugin-dts": "^6.5.1",
     "typescript": "~5.9",
