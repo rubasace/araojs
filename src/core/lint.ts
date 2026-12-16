@@ -1,14 +1,15 @@
 // The layout lint: what still fits on a slide but wraps, nearly wraps or misaligns without being
-// meant to, measured on its section as it is laid out now, in canvas px; and the modifier lint: a
-// modifier's class where it draws nothing. Next to the overflow check (core/overflow.ts) and in
-// the same channels, each its own: the slide's own watch in development
-// (composables/useOverflow.ts, "[arao] layout: …" and "[arao] modifier: …"), the export
-// (exporter.ts, Ready's layout and modifiers, which the CLI lists), the skill's check-deck
-// script. Warnings, never failures, unless asked for (arao export --strict-layout, both). DOM
-// only, no Vue.
+// meant to, measured on its section as it is laid out now, in canvas px; the modifier lint: a
+// modifier's class where it draws nothing; and the QR lint: a QR code a camera may not read.
+// Next to the overflow check (core/overflow.ts) and in the same channels, each its own: the
+// slide's own watch in development (composables/useOverflow.ts, "[arao] layout: …",
+// "[arao] modifier: …" and "[arao] qr: …"), the export (exporter.ts, Ready's layout, modifiers
+// and qr, which the CLI lists), the skill's check-deck script. Warnings, never failures, unless
+// asked for (arao export --strict-layout, all three). DOM only, no Vue.
 //
 //   lintSlide(section)      [] when nothing is found; else each finding { kind, box, text }
 //   lintModifiers(section)  the same, for the modifiers (kind modifier)
+//   lintQr(section)         the same, for the QR codes (kind qr)
 //   describeLint(found)     the findings in words (the warnings say it)
 //
 // What is checked, on what shows (as for overflow: not hidden, not a step still to come, not
@@ -93,7 +94,7 @@ export const ROW_PX = 2
 // the deck did not write
 export const NOWRAP = '[data-ar-nowrap], .ar-slide .ar-badge, .ar-slide .kicker'
 
-export type LintKind = 'lines' | 'title' | 'tight' | 'row' | 'modifier' | 'pin'
+export type LintKind = 'lines' | 'title' | 'tight' | 'row' | 'modifier' | 'pin' | 'qr'
 export interface Lint {
   kind: LintKind
   // what it is about, in words: 'the title', 'a span.ar-badge in the body', 'a div.cols-3 in the body'
@@ -433,6 +434,43 @@ export function lintModifiers(slide: HTMLElement): Lint[] {
     if (!shown(getComputedStyle(zone))) continue
     const w: Walk = { k: 1, zone, zoneName: zoneName(zone), found, titleLines: TITLE_LINES }
     for (const el of zone.querySelectorAll(MODIFIED)) if (visible(el)) checkModifiers(el, w)
+  }
+  return found
+}
+
+// ---- the QR lint: a Qr (components/Qr.vue) a camera may not read. Its rules come with the QR
+// (components/qr/lint.ts, in the chunk a deck fetches when it draws one: a deck without a QR carries
+// none of them), registered when that chunk loads (registerQrLint); here, the channel: every Qr
+// that shows in the slide's zones, data-ar-wrap-ok or not (that is about text), asked in the
+// slide's own terms (its canvas, its scale), each finding of kind qr. A Qr in a slide drawn inside
+// this one (a thumbnail) is that slide's.
+
+/** Where a Qr is, for its rules: the canvas's scale (viewport px a canvas px), the canvas's size and
+ *  the zone it is in, in words. */
+export interface QrPlace { k: number; canvas: { w: number; h: number }; zoneName: string }
+/** A Qr's rules: what they find on one, each finding in words ({ box, text }). */
+export type QrRules = (qr: HTMLElement, at: QrPlace) => { box: string; text: string }[]
+let qrRules: QrRules | null = null
+/** Registers the QR's rules (components/qr/lint.ts does, as its chunk loads). */
+export const registerQrLint = (rules: QrRules) => { qrRules = rules }
+
+/**
+ * What the QR lint finds on the slide (its section), as drawn now: [] when nothing, or when no QR's
+ * code has loaded (no QR drawn, nothing to ask). Every Qr in its zones that shows is asked,
+ * data-ar-wrap-ok or not.
+ */
+export function lintQr(slide: HTMLElement): Lint[] {
+  if (!qrRules || !slide.offsetWidth) return []
+  const k = slide.getBoundingClientRect().width / slide.offsetWidth || 1
+  const canvas = { w: slide.offsetWidth, h: slide.offsetHeight }
+  const found: Lint[] = []
+  for (const zone of slide.querySelectorAll(ZONES)) {
+    if (!shown(getComputedStyle(zone))) continue
+    const zn = zoneName(zone)
+    for (const el of zone.querySelectorAll<HTMLElement>('.ar-qr')) {
+      if (el.closest('.ar-slide') !== slide || !visible(el)) continue
+      for (const f of qrRules(el, { k, canvas, zoneName: zn })) found.push({ kind: 'qr', ...f })
+    }
   }
   return found
 }

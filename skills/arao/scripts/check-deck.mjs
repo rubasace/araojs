@@ -10,10 +10,16 @@
 // it; the script waits on every step, so each is measured), the layout lint's findings (Arao's
 // "[arao] layout: …" warnings, as many: what fits but wraps, nearly wraps or misaligns without
 // being meant to), the modifier lint's ("[arao] modifier: …": a modifier's class where it draws
-// nothing, a rule on what is no surface), and saves a screenshot of every step in outDir (default
-// ./deck-check), named s<slide>-<step>.png. Exit code 1 if any warning, error, overflow, quirks
-// mode (no <!doctype html>) or no slide rendered. The layout lint's and the modifier lint's
-// findings are read, not counted: they leave the exit code alone, unless --strict-layout.
+// nothing, a rule on what is no surface), the QR lint's ("[arao] qr: …": a QR code a camera may
+// not read, from its tokens and its geometry), and saves a screenshot of every step in outDir
+// (default ./deck-check), named s<slide>-<step>.png. Every QR code (a Qr) that shows is decoded
+// too, as it is drawn on the 1920x1080 page, with jsQR (Apache-2.0: a development dependency of
+// the project, npm i -D jsqr; not decoded without it, and said): those that do not decode are
+// listed, and those that decode to another value than their value prop. Exit code 1 if any
+// warning, error, overflow, a QR code read as another value, quirks mode (no <!doctype html>) or
+// no slide rendered. The layout lint's, the modifier lint's and the QR lint's findings, and the
+// QR codes that do not decode, are read, not counted: they leave the exit code alone, unless
+// --strict-layout.
 // Themes and engines: the deck is walked once per theme it offers (--themes all, the default:
 // the themes its "t" key cycles through; --themes a,b: those, each one of them), in Chromium, and
 // with --webkit in WebKit too (Playwright's: npx playwright-core install webkit, or a WebKit
@@ -49,6 +55,16 @@ const resolvePw = () => {
   }
 }
 const pw = await import(pathToFileURL(resolvePw()).href)
+// jsQR, to decode the QR codes: the project's (a development dependency), else none (said)
+const jsQR = await (async () => {
+  for (const from of [join(process.cwd(), 'package.json'), join(process.cwd(), 'node_modules/araojs/package.json')]) {
+    try {
+      const m = await import(pathToFileURL(createRequire(from).resolve('jsqr')).href)
+      return m.default?.default ?? m.default ?? m
+    } catch {}
+  }
+  return null
+})()
 const engines = { chromium: pw.chromium ?? pw.default.chromium, webkit: pw.webkit ?? pw.default.webkit }
 
 const USAGE = 'usage: node check-deck.mjs <deck url> [outDir] [--themes all|a,b] [--webkit] [--strict-layout]'
@@ -118,6 +134,8 @@ async function open(engine, theme, rec) {
     else if (m.type() === 'warning' && text.startsWith('[arao] layout: ')) rec.layout.add(text.slice('[arao] layout: '.length).replace(/ Fix the slide \(.*$/, ''))
     // a modifier's finding says what to do itself
     else if (m.type() === 'warning' && text.startsWith('[arao] modifier: ')) rec.modifier.add(text.slice('[arao] modifier: '.length))
+    // a QR code's finding names the token to change itself
+    else if (m.type() === 'warning' && text.startsWith('[arao] qr: ')) rec.qr.add(text.slice('[arao] qr: '.length))
     else if (m.type() === 'warning' || m.type() === 'error') rec.problems.push(`${m.type()}: ${text.split('\n')[0]}`)
   })
   page.on('pageerror', (e) => rec.problems.push(`pageerror: ${e.message}`))
@@ -140,7 +158,7 @@ const worn = (page) => page.evaluate(() => document.querySelector('.ar-viewport[
 // is still loading, data-ar-busy, 15 s at most; then the slide transition and Arao's measure: its
 // overflow and layout warnings come a moment after the slide settles, and not at all once the deck
 // has moved on), then a screenshot in dir. → { slides, steps }
-async function walk(page, dir) {
+async function walk(page, dir, rec) {
   mkdirSync(dir, { recursive: true })
   const hash = () => page.evaluate(() => location.hash)
   const parse = (h) => (h.match(/^#\/(\d+)\/(\d+)/) || []).slice(1).map(Number)
@@ -154,6 +172,7 @@ async function walk(page, dir) {
     const [s, st] = parse(await hash())
     steps[s] = Math.max(steps[s] || 0, st)
     await page.screenshot({ path: join(dir, `s${s}-${st}.png`) })
+    await decodeQrs(page, s, rec)
   }
   await visit()
   for (let guard = 0; guard < 2000; guard++) {
@@ -167,8 +186,57 @@ async function walk(page, dir) {
   return { slides: await page.locator('.ar-slide').count(), steps }
 }
 
+// Decodes every QR code on the slide on screen, as drawn: a screenshot of it with a margin of what
+// is around it (a camera sees that too), its pixels read in the page (a canvas), decoded with
+// jsQR, dark on light only (a code that reads inverted alone is said). Once per code: a step
+// that leaves it as it was (its value and its size) reads it again for nothing. Lands in
+// rec.qrRead (decoded, as the prop says), rec.qrUnread and rec.qrWrong.
+async function decodeQrs(page, slide, rec) {
+  if (!jsQR) return
+  // the slide on screen's codes, in its order (a code in a step still to come does not show)
+  const codes = await page.locator('.ar-slide:visible').last().locator('.ar-qr[data-ar-qr-version]').all()
+  for (const [i, code] of codes.entries()) {
+    if (!(await code.isVisible())) continue
+    const box = await code.boundingBox()
+    if (!box || box.width < 8) continue
+    const value = await code.getAttribute('data-ar-qr-value')
+    const key = `${slide}:${i}:${value}:${Math.round(box.width)}`
+    if (rec.qrSeen.has(key)) continue
+    rec.qrSeen.add(key)
+    const viewport = page.viewportSize()
+    const m = box.width * 0.08
+    const x = Math.max(0, box.x - m)
+    const y = Math.max(0, box.y - m)
+    const clip = { x, y, width: Math.min(viewport.width, box.x + box.width + m) - x, height: Math.min(viewport.height, box.y + box.height + m) - y }
+    const png = await page.screenshot({ clip })
+    const pixels = await page.evaluate(async (b64) => {
+      const img = new Image()
+      img.src = `data:image/png;base64,${b64}`
+      await img.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = img.naturalWidth
+      canvas.height = img.naturalHeight
+      const ctx = canvas.getContext('2d')
+      ctx.drawImage(img, 0, 0)
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data
+      let bytes = ''
+      for (let at = 0; at < data.length; at += 0x8000) bytes += String.fromCharCode.apply(null, data.subarray(at, at + 0x8000))
+      return { width: canvas.width, height: canvas.height, data: btoa(bytes) }
+    }, png.toString('base64'))
+    const rgba = new Uint8ClampedArray(Buffer.from(pixels.data, 'base64'))
+    const read = (inversionAttempts) => {
+      try { return jsQR(rgba, pixels.width, pixels.height, { inversionAttempts })?.data ?? null } catch { return null }
+    }
+    const where = `slide ${slide}, QR ${i + 1} ("${(value ?? '').slice(0, 48)}${(value ?? '').length > 48 ? '…' : ''}", ${Math.round(box.width)}px)`
+    const said = read('dontInvert')
+    if (said === value) rec.qrRead++
+    else if (said != null) rec.qrWrong.push(`${where}: reads "${said.slice(0, 48)}"`)
+    else rec.qrUnread.push(`${where}: ${read('onlyInvert') === value ? 'reads only inverted (light on dark), which many readers do not' : 'no code found'}`)
+  }
+}
+
 // ---- a first look: Chromium, the deck as its URL has it --------------------------------------
-const record = () => ({ problems: [], overflow: new Set(), layout: new Set(), modifier: new Set() })
+const record = () => ({ problems: [], overflow: new Set(), layout: new Set(), modifier: new Set(), qr: new Set(), qrSeen: new Set(), qrRead: 0, qrUnread: [], qrWrong: [] })
 const fail = async (message, rec) => {
   console.log(message)
   if (rec?.problems.length) console.log(`console problems (${rec.problems.length}):\n  ${rec.problems.join('\n  ')}`)
@@ -239,7 +307,7 @@ for (const [i, r] of runs.entries()) {
   }
   try {
     const p = await open(r.engine, r.theme, r.rec)
-    Object.assign(r, await walk(p, several ? join(outDir, `${r.theme ?? 'deck'}-${r.engine}`) : outDir))
+    Object.assign(r, await walk(p, several ? join(outDir, `${r.theme ?? 'deck'}-${r.engine}`) : outDir, r.rec))
     await p.close()
   } catch (e) {
     r.error = e.message.split('\n')[0]
@@ -261,6 +329,14 @@ for (const r of runs) {
   list('content that does not fit (each says how to fix it; npm run export lists the same)', [...r.rec.overflow])
   list(`layout warnings (each a slide to look at: fix it, shorter text, more room, a smaller size, or mark what is meant data-ar-wrap-ok; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.layout])
   list(`modifier warnings (each a class that draws nothing where it is, and what to do; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.modifier])
+  list(`QR warnings (each a QR code a camera may not read, and the token to change; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.qr])
+  const codes = r.rec.qrSeen.size
+  if (codes && !jsQR) console.log(`QR codes: ${codes} not decoded (jsQR is not installed: npm i -D jsqr)`)
+  else if (codes) {
+    console.log(`QR codes decoded (jsQR, as drawn on the page): ${r.rec.qrRead} of ${codes} read as their value`)
+    list(`QR codes that do not decode (${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'}: a phone may still read them, but jsQR, a strict reader, does not; the QR warnings above say why, most often)`, r.rec.qrUnread)
+    list('QR codes that decode to another value than their value prop (they fail the check)', r.rec.qrWrong)
+  }
   if (r.rec.problems.length) console.log(`console problems (${r.rec.problems.length}):\n  ${r.rec.problems.join('\n  ')}`)
   else console.log('console: clean')
 }
@@ -272,7 +348,7 @@ if (opts.values.webkit) {
   for (const theme of themes) {
     const [c, w] = ['chromium', 'webkit'].map((e) => runs.find((r) => r.theme === theme && r.engine === e))
     if (c.error || w.error) continue
-    const found = (r) => new Map([...[...r.rec.overflow].map((t) => `overflow: ${t}`), ...[...r.rec.layout].map((t) => `layout: ${t}`), ...[...r.rec.modifier].map((t) => `modifier: ${t}`)].map((t) => [gist(t), t]))
+    const found = (r) => new Map([...[...r.rec.overflow].map((t) => `overflow: ${t}`), ...[...r.rec.layout].map((t) => `layout: ${t}`), ...[...r.rec.modifier].map((t) => `modifier: ${t}`), ...[...r.rec.qr].map((t) => `qr: ${t}`)].map((t) => [gist(t), t]))
     const [fc, fw] = [found(c), found(w)]
     for (const [g, t] of fc) if (!fw.has(g)) diffs.push(`${theme ?? 'deck'}, Chromium only: ${t}`)
     for (const [g, t] of fw) if (!fc.has(g)) diffs.push(`${theme ?? 'deck'}, WebKit only: ${t}`)
@@ -288,5 +364,5 @@ else if (strayZones.length) console.log(`warning: templates that are no zone of 
 if (subtitleHeadings.length) console.log(`warning: an h3 right after the title is its subtitle, and these slides have more h3 in the body: did you mean a body heading? Put something before it (a p), or use template(#title) for the header (${subtitleHeadings.length} slides):\n  ${subtitleHeadings.join('\n  ')}`)
 if (several) console.log(`themes: ${themes.join(', ')}${offered.length > themes.length ? ` (the deck offers ${offered.join(', ')}; --themes all for every one)` : ''}; engines: ${opts.values.webkit ? 'Chromium, WebKit' : 'Chromium (--webkit for WebKit too)'}`)
 console.log(`screenshots: ${outDir}/${several ? '<theme>-<engine>/' : ''}`)
-const bad = runs.some((r) => r.error || r.rec.problems.length || r.rec.overflow.size || (opts.values['strict-layout'] && (r.rec.layout.size || r.rec.modifier.size)))
+const bad = runs.some((r) => r.error || r.rec.problems.length || r.rec.overflow.size || r.rec.qrWrong.length || (opts.values['strict-layout'] && (r.rec.layout.size || r.rec.modifier.size || r.rec.qr.size || r.rec.qrUnread.length)))
 process.exit(bad ? 1 : 0)

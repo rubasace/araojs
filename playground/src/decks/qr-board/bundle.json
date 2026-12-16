@@ -1,0 +1,17 @@
+{
+ "without": [
+  ["entry JS, minified", "378.2 kB (main: 377.2, +1.0)"],
+  ["stylesheet, minified", "303.8 kB (+2.5 kB: the .ar-qr box)"],
+  ["the QR chunk", "built, never fetched"],
+  ["fetched, 3 slides walked", "stylesheet, entry, the deck's chunk"]
+ ],
+ "withoutNote": "The chunk is in the build (the plugin registers Qr, so its import is reachable), but the page never asks for it. Measured: two projects, one deck each, built against this branch and against main.",
+ "with": [
+  ["entry JS, minified", "378.2 kB, the same"],
+  ["the QR chunk", "27.4 kB · 10.7 kB gzip"],
+  ["of which uqr (MIT)", "14.1 kB · 4.3 kB gzip"],
+  ["fetched", "the same + the QR chunk, 0.25 s in"]
+ ],
+ "withNote": "Fetched as the deck starts (every slide is set up then), with the rest. Until it is in, a placeholder keeps the box and data-ar-busy: no shift, and the export waits.",
+ "summary": "A deck without a QR pays 1.0 kB of JS and 2.5 kB of CSS (the placeholder, the lint's channel, the box's rules); the encoder, the geometry and the lint's rules, 27.4 kB, it never loads."
+}

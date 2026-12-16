@@ -69,7 +69,7 @@ const SIDES: Side[] = ['top', 'right', 'bottom', 'left']
 const px = (v: string) => parseFloat(v) || 0
 // a computed colour with nothing in it: transparent, or of alpha 0 (rgba(r, g, b, 0), or a colour
 // function's "/ 0"); rgb(r, g, 0) is blue-less, not see-through
-const clear = (c: string) => c === 'transparent' || /^rgba\((?:[^,]*,){3}\s*0\s*\)$/.test(c) || /\/\s*0\s*\)$/.test(c)
+export const clear = (c: string) => c === 'transparent' || /^rgba\((?:[^,]*,){3}\s*0\s*\)$/.test(c) || /\/\s*0\s*\)$/.test(c)
 
 const union = (a: Box | null, b: Box | null): Box | null =>
   !a ? b : !b ? a : { l: Math.min(a.l, b.l), t: Math.min(a.t, b.t), r: Math.max(a.r, b.r), b: Math.max(a.b, b.b) }

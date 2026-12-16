@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted, onUpdated, shallowRef, watch, type Ref } from 'vue'
 import { useEventListener } from '@vueuse/core'
-import { LINT_FIX, describeLint, lintModifiers, lintSlide } from '../core/lint'
+import { LINT_FIX, describeLint, lintModifiers, lintQr, lintSlide } from '../core/lint'
 import { describeOverflow, fitSlide, measureSlide, overflowFixes, sayFixes } from '../core/overflow'
 import { titleIn, type Role } from '../state/stage'
 
@@ -24,7 +24,8 @@ import { titleIn, type Role } from '../state/stage'
 //     one is, and one that is gone may come back later and be said again.
 //     Then, the same way, the layout lint (core/lint.ts): what fits but wraps, nearly wraps or
 //     misaligns without being meant to, a warning of its own ("[arao] layout: …"), once per slide
-//     and step as well.
+//     and step as well; the modifier lint ("[arao] modifier: …") and the QR lint, a QR code a
+//     camera may not read ("[arao] qr: …"), the same.
 //     The export measures every page itself (core/exporter.ts), and reports it to the CLI.
 // Nothing at all for a slide that is not on screen (it is not laid out: display none), nor, in a
 // production build, for a slide without fit outside the export: no observer, no measure.
@@ -71,6 +72,7 @@ export function useOverflow({ el, active, step, steps, index, role, theme, deck 
   const warned = new Map<number, string>()
   const linted = new Map<number, string>()
   const modded = new Map<number, string>()
+  const coded = new Map<number, string>()
   let timer: ReturnType<typeof setTimeout> | undefined
   let raf = 0
   let burst = 0 // fits on sizes alone in the current second, from burstAt
@@ -127,6 +129,9 @@ export function useOverflow({ el, active, step, steps, index, role, theme, deck 
     // a modifier where it draws nothing: each finding says what to do
     const mods = lintModifiers(slide)
     say(modded, 'modifier', mods.length ? `${describeLint(mods)}.` : null)
+    // a QR code a camera may not read: each finding names the token to change
+    const qrs = lintQr(slide)
+    say(coded, 'qr', qrs.length ? `${describeLint(qrs)}.` : null)
   }
 
   // the observers, while the slide is on screen and has something to watch for

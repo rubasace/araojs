@@ -6,7 +6,7 @@ slots and directives work in an HTML template ([Pug or HTML](../guide/concepts.m
 
 Globally registered: `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`,
 `Card`, `Badge`, `Table`, `Timeline`, `TimelineItem`, `Process`, `ProcessStep`, `Stat`, `StatCard`,
-`Compare`, `CompareOption`, `Callout`, `Quote`, `Statement`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
+`Compare`, `CompareOption`, `Callout`, `Quote`, `Statement`, `Qr`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
 by hand from `'araojs'`: the [addons](#addons) (`ProgressBar`, `SlideNumber`) and the
 [composables](composables.md) (`useDeck`, `useSlide`).
 
@@ -25,7 +25,7 @@ Contents: [Deck](#deck) · [Slide](#slide) · [Background](#background) ·
 [Notes](#notes) · [Agenda](#agenda) · [Card](#card) · [Badge](#badge) · [Table](#table) ·
 [Timeline](#timeline) · [Process](#process) · [Stat](#stat) · [StatCard](#statcard) ·
 [Compare](#compare) · [Callout](#callout) · [Quote](#quote) · [Statement](#statement) ·
-[Addons](#addons)
+[Qr](#qr) · [Addons](#addons)
 
 ## Deck
 
@@ -1443,6 +1443,55 @@ Slide(align="center")
   as they shrink the title.
 - A figure with its label, its change or its source is a [`Stat`](#stat).
 - Its tokens: [Quote, Statement](theme-tokens.md#quote-statement).
+
+## Qr
+
+A QR code: an address on a closing slide ("Scan for the slides"), any text. One SVG in module
+units, crisp at any size and in the PDF, the same for the same value and tokens. Its props say
+what it says; everything it looks like is a token.
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `value` | String | required | what the code says: an address, any text |
+| `logo` | String | none | a logo on a plate in its centre: a file of the images folder (`logo.svg`) or a URL |
+| `ecc` | `L`, `M`, `Q` or `H` | `M`; `Q` with a logo | the error correction (never under `Q` with a logo) |
+| `label` | String | its value | its name for a screen reader |
+
+Its `#logo` template is a logo of any markup (an `Icon`), and wins over `logo`.
+
+```pug
+Slide(layout="split" layout-columns="1fr auto")
+  .middle
+    h1 Thank you
+    p.kicker Scan for the slides
+  .middle
+    Qr.elevated(value="https://example.com/talk" logo="logo.svg" style="--ar-qr-size: 15em")
+```
+
+- **Its look is tokens**, set once by a theme (`[data-theme="x"] .ar-qr { … }`) or the deck's
+  CSS, and on one code by its `style` or a class of the deck's own: its size, its colours (unset,
+  the darker of the slide's text and background is the ink, the lighter the tile, so it is dark on
+  light in every theme), its quiet zone, the shapes of its modules and its eyes (words:
+  `--ar-qr-module: dots`, `--ar-qr-eye-outer: circle`), and its logo's plate. There is no look
+  prop and no preset class: a look is a block of tokens to paste. Every token, with its default,
+  is in `Qr.vue`'s style.
+- **A logo sits on a plate**, a shape of its own (`--ar-qr-logo-shape: rounded | circle | square`)
+  cleared of modules round it (`--ar-qr-logo-gap`), filled (`--ar-qr-logo-background`) and edged
+  (`--ar-qr-logo-border`) as the tokens say, the picture inside it contained or covering it
+  (`--ar-qr-logo-fit`, `--ar-qr-logo-padding`) and clipped to its shape. With a logo the error
+  correction goes up to `Q` (`H` where it fits), and the version where the plate needs it: the
+  plate is as large as the error correction pays for, unless `--ar-qr-logo-size` says.
+- **`.elevated`** raises its tile as any surface (`--ar-elevation`); its tile's colour, corners
+  and quiet zone are its own tokens. For a white tile in a dark theme:
+  `Qr.elevated(style="--ar-qr-bg-color: #fff")`.
+- **Readability is linted** as the slide is made, as overflow and layout are: too little contrast,
+  a quiet zone under 4 modules, modules under 4 px on the canvas, dots too small, bar-shaped eyes,
+  a logo past what the error correction mends, a value too long. In the console in development
+  (`[arao] qr: …`), at the end of `arao export`, in the skill's `check-deck` (which also decodes
+  every QR with jsQR, if the project has it); `--strict-layout` fails on them.
+- **It costs nothing to a deck without one**: its code (its encoder, uqr, MIT) is a chunk of its
+  own, fetched when a slide first renders a QR. Until then a placeholder holds its box, busy: the
+  export waits for it.
 
 ## Addons
 
