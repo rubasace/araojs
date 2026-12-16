@@ -82,6 +82,21 @@ Deck
     h2.visually-hidden The shape of a talk
     Statement(value="90 %") of the slides of a talk are a title and three points
 
+  //- people and companies: an Avatar each, a block of grid. No picture: its initials, neutral or
+  //- in a tone; a company's logo whole in its tile (logo), or its initials in that tile
+  Slide(layout="grid" layout-columns="4")
+    h2 Who to ask
+    Avatar(name="Ana García" role="Platform") @anagarcia
+    Avatar(name="Luis Pardo" role="Infrastructure" tone="info")
+    Avatar(logo name="Northwind Traders" role="Hosting partner")
+    Avatar(logo file="shapes.svg" name="Shapes Inc." initials="S" role="Design partner")
+
+  //- a quote's author with its picture: an Avatar in the author template (inline: beside it)
+  Slide(align="center")
+    Quote We stopped arguing about who broke the deploy, and started asking how fast we noticed.
+      template(#author)
+        Avatar(inline name="Ana García" role="Staff engineer")
+
   //- text over a picture: any layout, a Background under it, its opacity and its blur keeping
   //- the text legible (nothing recolours the text)
   Slide(align="bottom-start")

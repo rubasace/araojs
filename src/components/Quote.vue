@@ -18,20 +18,26 @@
      the words, in the accent. A theme, the project's :root, a slide, a block around it or the
      Quote itself (its style, a class of the deck's) sets them; the keywords are read by CSS
      style queries (@container style(…), below), so a token takes effect wherever and whenever it
-     is set. A word none of them knows draws the default, and in development warns. -->
+     is set. A word none of them knows draws the default, and in development warns.
+     The author template, when it writes something, is the author instead of the prop (as an
+     Img's caption template): an Avatar there (inline or stacked) is the author with its picture,
+     without the dash; anything else, as it is written.
+       Quote Simplicity is prerequisite for reliability.
+         template(#author)
+           Avatar(inline file="people/ana.svg" name="Ana García" role="Staff engineer · Acme") -->
 <template>
   <div ref="root" class="ar-quote">
     <div class="ar-quote-place">
       <figure class="ar-quote-box">
         <blockquote class="ar-quote-text"><span class="ar-quote-mark" aria-hidden="true" data-ar-bleed v-if="sign"><span class="ar-quote-glyph">{{ sign }}</span></span><slot /><span class="ar-quote-close" aria-hidden="true" data-ar-bleed v-if="closing"><span class="ar-quote-glyph">{{ closing }}</span></span></blockquote>
-        <figcaption class="ar-quote-author" v-if="author">{{ author }}</figcaption>
+        <figcaption class="ar-quote-author" v-if="written() || author"><slot v-if="written()" name="author" /><template v-else>{{ author }}</template></figcaption>
       </figure>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { Comment, Fragment, Text, computed, onMounted, ref, useSlots, type VNode } from 'vue'
 import { warnOnce as warn } from './warn-once'
 
 defineOptions({ name: 'Quote' })
@@ -42,6 +48,16 @@ const props = defineProps({
   // the decorative mark; none for none
   mark: { type: String, default: '“' },
 })
+
+// the author template, when it writes something (Img.vue's caption template, the same rule)
+const slots = useSlots()
+const blank = (nodes: VNode[]): boolean => nodes.every((n) =>
+  n.type === Comment || (n.type === Text && !String(n.children ?? '').trim())
+  || (n.type === Fragment && Array.isArray(n.children) && blank(n.children as VNode[])))
+const written = () => {
+  const nodes = slots.author?.() as VNode[] | undefined
+  return !!nodes && !blank(nodes)
+}
 
 const sign = computed(() => {
   const mark = props.mark.trim()
@@ -136,6 +152,9 @@ if (import.meta.env.DEV) onMounted(() => {
 @container style(--_ar-quote-author-align: end) {
   .ar-slide .ar-quote-author { text-align: end; }
 }
+/* an Avatar as its author: without the dash, a little further from the quote */
+.ar-slide .ar-quote-author:has(> .ar-avatar)::before { content: none; }
+.ar-slide .ar-quote-author:has(> .ar-avatar) { margin-top: .9em; }
 
 /* the marks. Each is an anchor in the words (the opening one before the first word, the closing
    one after the last) with its glyph in it, in the marks' colour, --_ar-quote-mark-size times

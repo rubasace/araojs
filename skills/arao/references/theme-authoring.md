@@ -70,7 +70,9 @@ start from one, copy it into `src/themes/` under another name.
    `plain`), `Compare`'s marker (`--ar-compare-marker-bg-color`, `-fg-color`), `Quote` and
    `Statement` (`--ar-quote-mark-color`, `--ar-statement-value-color`; a quote's look,
    `--ar-quote-mark-place`: `inline`, `hang`, `above`, `behind`, `--ar-quote-marks`,
-   `--ar-quote-align`, `--ar-quote-weight`…).
+   `--ar-quote-align`, `--ar-quote-weight`…), `Avatar`
+   (`--ar-avatar-radius`, `--ar-avatar-logo-radius`, `--ar-avatar-role-color`; its initials the palette's,
+   `--ar-avatar-color` and `--ar-avatar-tint` over its tone).
 9. Sections: `--ar-layout-section-bg-color` / `-fg-color`, a gradient with
    `[data-theme="acme"] .layout-section { --ar-slide-bg-image: … }`.
    A section recolours its own text (its title, its `.muted` lines straight on it) and swaps the

@@ -52,6 +52,7 @@ no box: each block here is a `Card`, whose leading `Icon` is in the card's accen
 | one picture, a video or a chart on the whole canvas | `full` |
 | a picture and its caption | the default layout and an `Img` with its `caption` ([A quote, a statement, a picture](#a-quote-a-statement-a-picture)) |
 | text over a picture | any layout and a `Background` under it, faint, soft or tinted (`opacity`, `blur`, `tint`), the text where the slide's `align` puts it ([Text over a picture](slides-and-layouts.md#text-over-a-picture)) |
+| a speaker; a team, partners, the people to ask | an `Avatar` each, a picture, a name and a line: a side of `split`; a block of `grid` (`logo` for a company); a `.row` of `Avatar(inline)` in a centred slide ([People and companies](#people-and-companies)) |
 | a quote; one phrase or figure | `Slide(align="center")` and a `Quote`; `Slide(align="center")` and a `Statement` ([A quote, a statement, a picture](#a-quote-a-statement-a-picture)) |
 | one thing in the middle | `Slide(align="center")` |
 | the same picture behind every slide | a `Background` in the `Deck`, outside every slide ([The deck's background](images-and-backgrounds.md#the-deck-s-background)) |
@@ -552,7 +553,7 @@ Deck
 
 | Component | What it draws | Its props |
 |---|---|---|
-| [`Quote`](../reference/components.md#quote) | the quote's words, big, bold and centred between its marks in the accent; its author under it, small and muted, after a dash | `author`; `mark` (`“` by default, the closing one its pair; `none` for none) |
+| [`Quote`](../reference/components.md#quote) | the quote's words, big, bold and centred between its marks in the accent; its author under it, small and muted, after a dash | `author`, or the `#author` template (an `Avatar`: its picture, name and role); `mark` (`“` by default, the closing one its pair; `none` for none) |
 | [`Statement`](../reference/components.md#statement) | a figure or a phrase, huge, in the accent; what explains it (its default slot) under it, small and muted | `value` (required) |
 | [`Img`](../reference/components.md#its-caption) with its caption | a picture as big as the room allows, whole; its caption small and centred under it | `caption` (plain text), or the `#caption` template (markup: bold, a link, an icon), with the picture's: `file` or `src`, `alt`, `fit`… |
 
@@ -584,6 +585,47 @@ Deck
 - A quote's and a statement's sizes come from the title's token, so `Slide(fit)` and the scales
   shrink them as they shrink the title; a caption is small text. Their tokens:
   [Quote, Statement](../reference/theme-tokens.md#quote-statement), [Img](../reference/theme-tokens.md#img).
+
+## People and companies
+
+A speaker, a team, the partners, the people to ask: an `Avatar` each, a picture, a name and a
+line under it, placed by the slide like any block (a block of `grid`, a side of `split`, a `.row`
+of them in a centred slide). A company or an organisation is an `Avatar(logo)`.
+
+<!-- example:avatar -->
+
+```vue
+<template lang="pug">
+Deck
+  Slide(layout="grid" layout-columns="4")
+    h2 Thanks to
+    Avatar(name="Ana García" role="Organiser") @anagarcia
+    Avatar(name="Luis Pardo" role="Speakers' host" tone="info")
+    Avatar(logo name="Northwind Traders" role="Gold sponsor")
+    Avatar(logo file="cies.svg" name="Cíes Sailing Club" role="Venue partner")
+</template>
+```
+
+<!-- /example -->
+
+![The avatar example: two people drawn as their initials, one neutral and one in the info tone, a company's initials and a club's logo, each in a tile](../assets/shots/avatar.png)
+
+- Every part is optional. No picture, or one that does not load: its initials, the first letter
+  of the name's first and last words, neutral, or in a `tone`; `initials="A"` where the name
+  does not give them (`Acme Inc.`).
+- `logo`: the picture whole, never cropped, in a tile half as wide again as it is tall; with no
+  picture, its initials in that tile.
+- Stacked by default, the picture over the text; `inline`, the text beside it: a contact, a
+  speaker beside the talk's text, a quote's author (an `Avatar` in a `Quote`'s `#author`
+  template, which then has no dash).
+- Who the picture is, for a screen reader: its `name`, read once, as text. A picture alone (a
+  row of faces) is named by its `alt`, or is decoration with `alt=""`; with neither, the
+  picture lint warns, `[arao] picture: …` (below).
+- Its sizes are `em` of the text around it; one Avatar of another size is `--ar-avatar-size` in
+  its `style` (`Avatar(style="--ar-avatar-size: 6em")`).
+
+Every prop and token: [Avatar](../reference/components.md#avatar),
+[Avatar tokens](../reference/theme-tokens.md#avatar).
 
 ## Timelines and processes
 
@@ -938,7 +980,8 @@ Arao lints the layout of what each slide shows and warns about these, in the sam
 console warning in development, `[arao] layout: …`, once per slide and step; a list at the end
 of `arao export`; the skill's `check-deck` script. They are warnings to read, not errors: look
 at the slide, then fix it or mark what is meant. A modifier written where it draws nothing (a
-rule on what is no surface) is said on a channel of its own, `[arao] modifier: …` (below).
+rule on what is no surface) is said on a channel of its own, `[arao] modifier: …` (below), and
+so is a picture that says nothing about who it is, `[arao] picture: …` (below).
 
 ```
 [arao] layout: deck "mytalk", slide 4 "Why we moved our whole platform to one runtime", the title
@@ -986,6 +1029,12 @@ class can be written, a `Snippet` or a picture included:
 | `has rule-info, the colour of a rule, but no rule` (or `highlight-info`, … of a highlight) | a modifier's tone class alone: it names a colour, and draws nothing | add the modifier (`.rule` or a side; `.highlight`), or drop the colour |
 
 `arao export --strict-layout` fails on these as on the layout warnings.
+
+A picture that says nothing about who it is, an `Avatar` with no `name` and no `alt` (or an
+`alt` of blanks alone), is a warning of its own too, `[arao] picture: …`, in the same places
+(`picture warnings` at the end of the export), once per slide with how many there are: a screen
+reader passes it by, as decoration. Give it `alt="…"`, who it is, or `alt=""` where it is
+decoration. `data-ar-wrap-ok` does not silence it, and `--strict-layout` fails on it.
 
 What is not linted: text that cannot wrap (`white-space: nowrap`, `pre`: it overflows instead,
 and the overflow check says so), the inside of a `Snippet` or an `Img`, a table's cells (a table

@@ -230,7 +230,7 @@ const look = computed(() => ({
    contain by default, fit="cover" fills it, cropped) takes the room the caption leaves, or, where
    its container has no height to give (a plain block), its own shape's; the caption as wide as
    the figure, where a layout aligns the picture in it too (grid). The figure's box at zero
-   specificity, as an Img's: a class on it wins (.avatar { flex: none; width: 320px; height:
+   specificity, as an Img's: a class on it wins (.photo { flex: none; width: 320px; height:
    320px }: the figure that size, the picture what the caption leaves of it); the rest (0,2,0)
    or more under .ar-slide. */
 :where(.ar-slide .ar-img-figure) {

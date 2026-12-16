@@ -6,7 +6,7 @@ slots and directives work in an HTML template ([Pug or HTML](../guide/concepts.m
 
 Globally registered: `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`,
 `Card`, `Badge`, `Table`, `Timeline`, `TimelineItem`, `Process`, `ProcessStep`, `Stat`, `StatCard`,
-`Compare`, `CompareOption`, `Callout`, `Quote`, `Statement`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
+`Compare`, `CompareOption`, `Callout`, `Quote`, `Statement`, `Avatar`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
 by hand from `'araojs'`: the [addons](#addons) (`ProgressBar`, `SlideNumber`) and the
 [composables](composables.md) (`useDeck`, `useSlide`).
 
@@ -25,7 +25,7 @@ Contents: [Deck](#deck) · [Slide](#slide) · [Background](#background) ·
 [Notes](#notes) · [Agenda](#agenda) · [Card](#card) · [Badge](#badge) · [Table](#table) ·
 [Timeline](#timeline) · [Process](#process) · [Stat](#stat) · [StatCard](#statcard) ·
 [Compare](#compare) · [Callout](#callout) · [Quote](#quote) · [Statement](#statement) ·
-[Addons](#addons)
+[Avatar](#avatar) · [Addons](#addons)
 
 ## Deck
 
@@ -1401,14 +1401,25 @@ Its default slot is the quote's words (a sentence, or a `p` or two).
 | `author` | String | none | who said it, under the quote |
 | `mark` | String | `“` | the mark that opens it, in the accent (`mark="«"`); the one that closes it is its pair (`”` for `“`, `»` for `«`, `“` for `„`; a mark with no pair, itself); `none`, or empty, for none |
 
+Slots:
+- `#author`: the author when it is more than a line of text: an [`Avatar`](#avatar), inline or
+  stacked (its picture, its name and its role), or markup (a link, a `span` around a role). Given
+  with the `author` prop, it wins. One that writes nothing (blank text, or only a `v-if` that is
+  off) is none: the `author` prop is the author then, as an `Img`'s `#caption`.
+
 ```pug
 Slide(align="center")
   Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
+Slide(align="center")
+  Quote Simplicity is prerequisite for reliability.
+    template(#author)
+      Avatar(inline name="Edsger W. Dijkstra" role="Computer scientist")
 ```
 
-- A `figure` in a block: the quote a `blockquote`, its author the `figcaption`, so a screen
-  reader reads the quote and then who said it. The marks are drawn (`aria-hidden`): a screen
-  reader reads the words alone.
+- A `figure` in a block: the quote a `blockquote`, its author the `figcaption` (the prop's text
+  or the template's), so a screen reader reads the quote and then who said it. The marks are
+  drawn (`aria-hidden`): a screen reader reads the words alone. An `Avatar` as the author has no
+  dash before it, and stands a little further from the quote.
 - The block or the slide it is in places its box, as wide as its content: in the middle in a
   centred slide, at the start elsewhere (a side of `split`). Inside it, its lines, its marks and
   its author are where its tokens put them. The quote is at most 24 `em` of its own text wide.
@@ -1469,12 +1480,89 @@ Slide(align="center")
 - Its parts are `div`s, never a heading (as a `Stat`'s): a Statement never names its slide. Its
   slide's name in the jump menu is its first heading: an `h2` over it, or a visually hidden one
   (`h2.visually-hidden Releases`).
-- It is always centred inside its box, as a Quote: the block or the slide it is in only places
+- It is always centred inside its box: the block or the slide it is in only places
   that box (in the middle in a centred slide, at the start elsewhere). It has no `align` prop. Its
   size is a part of the title's token (1.5x `--ar-title`): `Slide(fit)` and the scales shrink it
   as they shrink the title.
 - A figure with its label, its change or its source is a [`Stat`](#stat).
 - Its tokens: [Quote, Statement](theme-tokens.md#quote-statement).
+
+## Avatar
+
+A picture, a name and a line, for a person, a company or an organisation: a speaker, a team, a
+row of partners, a quote's author, a contact. A block, in any slide: a layout places it (a block
+of `grid`, a side of `split`), and a `.row` puts several side by side.
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `file` | String | none | its picture, in the images folder, as an `Img`'s (`team/ana.jpg`); wins over `src` |
+| `src` | String | none | its picture, any URL |
+| `name` | String | none | who it is: its first line, and its initials where there is no picture |
+| `role` | String | none | what they do, under the name, small and muted |
+| `alt` | String | none | a picture alone, with no `name`: who it is, for a screen reader; `alt=""`: decoration (an `alt` of blanks alone, `alt=" "`, names no one, as none) |
+| `inline` | Boolean | `false` | the text beside the picture; stacked, the picture over the text, by default |
+| `logo` | Boolean | `false` | a company or an organisation: its logo whole, in a rounded tile half as wide again as it is tall |
+| `tone` | `neutral`, `accent`, `info`, `success`, `warning`, `danger` | `neutral` | its initials' colour, one of the palette's six ([Palette](theme-tokens.md#palette)): the letters in `--ar-<tone>-color` (with a little of the text colour, for contrast) on its tint; `--ar-avatar-color` and `--ar-avatar-tint`, set, win over it |
+| `initials` | String | the name's | its initials, where the name's first and last words do not give them (`Acme Inc.`: `initials="A"`; `initials="CNG"`) |
+
+Its default slot is anything more, under the role and as it: a handle, a link, an email, a line
+of a bio. A picture of it: [People and companies](../guide/composition.md#people-and-companies).
+
+```pug
+Slide(layout="split" layout-columns="3fr 2fr")
+  h2 Scaling the edge without a rewrite
+  p How we moved the risk checks of every payment to the edge.
+  Avatar(file="speakers/ana.jpg" name="Ana García" role="Staff engineer" style="--ar-avatar-size: 6em") @anagarcia
+Slide(align="center")
+  h2 Questions? Talk to us
+  .row
+    Avatar(inline file="speakers/ana.jpg" name="Ana García" role="Staff engineer") ana@example.com
+    Avatar(inline name="Luis Pardo" role="Site reliability") luis@example.com
+Slide(align="center")
+  h2 Thank you
+  .row
+    Avatar(file="team/ben.jpg" alt="Ben Okafor")
+    Avatar(file="team/chen.jpg" alt="Chen Wei")
+```
+
+- Every part is optional: a picture with no name and no role is the picture alone (a row of faces,
+  each named by its `alt`); a name with no picture is the name and its initials.
+- Stacked, the picture is over the text and all of it centred; `inline`, the picture is at the
+  start and the text beside it, aligned at the start. The Avatar's box is as wide as what it
+  holds, placed by the text alignment around it, as a `Quote`'s: in the middle of a `grid`'s
+  block or a centred slide, at the start elsewhere.
+- No picture, or one that does not load: its initials in its place, the first letter of the
+  name's first word and of its last one (`Ana de la Fuente`: AF; a letter is what a reader takes
+  for one, an accented one or an emoji of several joined included), in the tone's colour on its
+  tint, neutral by default; with no name and no `initials`, a silhouette. A missing file still
+  warns in development, as an `Img`'s does, but draws no dashed box: the initials are there.
+  While its picture loads, its initials stay, and the picture replaces them once it is in (the
+  export waits for it, as for an `Img`).
+- Its initials are the tone's colour with 15 % of the text colour around it: at 3:1 at least on
+  their tile (large text: they are bold, 1.26em of the text around it) in every built-in theme
+  and every tone, on the slide's own background at the default size. The tile is a see-through
+  tint, so over a section background, a picture or a tinted surface, or at a smaller
+  `--ar-avatar-size`, check the letters yourself. `--ar-avatar-color` and `--ar-avatar-tint`, set on it or around it, win over
+  its `tone`, as given: `.brand { --ar-avatar-color: #0b7285 }` in the deck's CSS, `.brand` on
+  a block of Avatars.
+- `logo`: a company's or an organisation's picture is drawn whole (`contain`, never cropped),
+  with a margin, in a tile on the tone's tint, as tall as a face and half as wide again (a
+  wordmark in a square is a line of small print), its corners the middle radius step; with no
+  picture, its initials in the same tile. A dark logo on a dark theme is the deck's to avoid: pick
+  a theme it reads on, or a version of the logo that does.
+- Its picture's name, for a screen reader: with a `name`, none: the picture is decoration
+  (`aria-hidden`), and the name is read once, as text, beside it, not twice. With no name, `alt`
+  names it (`role="img"`, photo or initials alike, so a photo that does not load still says who
+  it is), and `alt=""` makes it decoration. With neither (or an `alt` of blanks alone), it is
+  decoration too, and the picture lint warns, `[arao] picture: …`, once per slide, naming how
+  many there are (a screen reader passes them by): in development, at the end of the export
+  (`picture warnings`) and in the skill's `check-deck`; `arao export --strict-layout` fails on
+  it. The `name` is always drawn.
+- Its sizes are `em` of the text around it: the picture 3.5 times it, the name at its size, the
+  role and the slot small. One Avatar of another size: `--ar-avatar-size` in its `style`. In a
+  `Quote`, it is the author: its [`#author`](#quote) template.
+- In development it warns about a `tone` it does not know, and draws it neutral.
+- Its tokens: [Avatar](theme-tokens.md#avatar).
 
 ## Addons
 
