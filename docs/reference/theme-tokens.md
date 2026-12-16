@@ -742,9 +742,9 @@ development.
 | Token | Default | Meaning |
 |---|---|---|
 | `--ar-qr-size` | `9em` | the tile's side, quiet zone included (em: of the text around it, so `Slide(fit)` and the scales size it with the rest) |
-| `--ar-qr-color` | unset: of the slide's text and background colours, the one farther from the tile as painted; with no tile, the slide's text colour (where neither is 3:1 from a tile set here, black or white) | the ink: the modules, and the code's text colour (`currentColor` in a token set on it, a logo of its `#logo` template) |
-| `--ar-qr-bg-color` | unset: in a light theme none (the slide round the code); `.elevated`, a card's fill (`--ar-card-tint`); in a dark theme the theme's text colour (the two swapped: dark on light) | the tile |
-| `--ar-qr-border` | unset: a card's edge (`--ar-card-border`) on a tile close to the slide's colour (`.elevated` in a light theme, a light tile set on a light slide), so that it reads as a surface; else none | the tile's edge, a CSS border |
+| `--ar-qr-color` | unset: with no tile, the text colour where it is (dark on what is behind it); on its light tile, the darker of the theme's two colours; on a tile set here, of the text colour and the theme's two colours, the one farther from the tile as painted (where none is 3:1 from it, black or white) | the ink: the modules, and the code's text colour (`currentColor` in a token set on it, a logo of its `#logo` template) |
+| `--ar-qr-bg-color` | unset, from what is painted behind the code: none where a colour around it reads dark on all of it at 4.5:1 (a light theme's slide), `.elevated` there a card's fill (`--ar-card-tint`); else (a dark theme, a dark section, a gradient dark in parts, a picture) the lighter of the theme's two colours (dark on light) | the tile |
+| `--ar-qr-border` | unset: a card's edge (`--ar-card-border`) on a tile close to what is behind it (`.elevated` on a light slide, a light tile set on a light slide), so that it reads as a surface; else none | the tile's edge, a CSS border |
 | `--ar-qr-radius` | unset: each corner nested round what sits in it (an eye's outer corner and the quiet zone) | the tile's corners, a CSS length or percentage |
 | `--ar-qr-edge-color` | unset: none | set, the modules in a radial gradient, from the ink in the middle to this at the corners |
 | `--ar-qr-eye-outer-color` | the ink | the eyes' outer parts |
@@ -757,16 +757,18 @@ development.
 | `--ar-qr-quiet-zone` | `4` | the light round the symbol, in modules (the standard asks for 4: the lint warns under it) |
 | `--ar-qr-logo-shape` | `rounded` | the logo's plate: `rounded`, `circle` or `square` (the knock-out follows it) |
 | `--ar-qr-logo-radius` | `.22` | a rounded plate's corners, a share of its side (0 to .5) |
-| `--ar-qr-logo-size` | `auto` | the plate's side, a share of the symbol's (`.25`), or `auto`: as large as the error correction affords (at most .36 with its knock-out) |
+| `--ar-qr-logo-size` | `auto` | the plate's side, a share of the symbol's (`.25`), or `auto`: as large as the error correction affords (at most .36 with its knock-out). A share it does not afford is drawn as large as it does, and the lint says so |
 | `--ar-qr-logo-gap` | `1` | the light round the plate, in modules: every module nearer the plate than this is left out whole (the knock-out, which the error correction pays for) |
 | `--ar-qr-logo-background` | `none` | the plate's fill, a CSS background (unset, the tile or the slide shows through it) |
 | `--ar-qr-logo-border` | `none` | the plate's edge, a CSS border |
 | `--ar-qr-logo-padding` | `.12` | the room between the plate's edge and the picture, a share of the plate's side (0 to .4) |
 | `--ar-qr-logo-fit` | `contain` | the picture in that room: `contain` (whole, the plate's shape round it) or `cover` (filling it, cut by the plate's shape: a photo) |
 
-A camera reads dark on light: unset, the colours are the slide's own two, dark on light in every
-theme. A colour of your own is measured by the QR lint, at 4.5:1 on its tile (a projector washes
-colours out), and a code drawn light on dark is said.
+A camera reads dark on light: unset, the colours follow what is painted behind the code, dark on
+light in every theme, on a section and over a picture. A colour of your own is measured by the QR
+lint as painted (a see-through one over what is behind it), at 4.5:1 on its tile (a projector
+washes colours out); a code drawn light on dark is said, and so is a tile a picture shows through,
+whose contrast cannot be measured.
 
 ### Looks to paste
 

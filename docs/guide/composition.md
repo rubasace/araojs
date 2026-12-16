@@ -636,14 +636,16 @@ Deck
 
 ![The QR code example](../assets/shots/qr.png)
 
-- **Dark on light, in every theme.** In a light theme it has no tile: the code sits on the slide,
-  in its text colour. In a dark theme its tile is the theme's text colour and its ink the
-  background, the two swapped: a camera reads dark on light. `Qr.elevated` puts it on a card's
-  surface, raised.
-- **Over a picture, raise it on a tile of its own.** On a `Background` picture in a light theme,
-  the picture shows through the light round the code, and through a card's tinted fill too: give
-  it an opaque tile, `Qr.elevated(style="--ar-qr-bg-color: #fff")`. The QR lint measures the
-  code's colours, not the picture behind it, and does not say so.
+- **Dark on light, on whatever is behind it.** Its colours follow what is painted behind it, not
+  only the theme: on a light slide or section it has no tile, the code sits on it in its text
+  colour. On anything darker (a dark theme, a dark section's colour or gradient) or anything no
+  single colour describes (a picture), it draws a light tile, the lighter of the theme's two
+  colours, and the darker as its ink: a camera reads dark on light. `Qr.elevated` puts it on a
+  card's surface, raised.
+- **Over a picture, raise it on a tile of its own.** On a `Background` picture it draws its light
+  tile; for a raised white one, `Qr.elevated(style="--ar-qr-bg-color: #fff")`, dark on light in
+  every theme. A tile of your own that lets the picture through (none, or a see-through colour)
+  cannot be measured, and the QR lint says so.
 - **A logo** in its middle: `logo="logo.svg"` (a file of the images folder, or a URL), or a
   `#logo` template (an `Icon`). It sits on a plate, every module near it left out whole, and the
   error correction goes up to pay for it.
@@ -652,11 +654,12 @@ Deck
   sets them for every code, a `style` for one. `module`, `eye-outer` and `eye-inner` are props
   too, but only defaults: a token set anywhere wins. A look is a block of tokens to paste, not a
   class: [Looks to paste](../reference/theme-tokens.md#looks-to-paste).
-- **It is checked.** A code a camera may not read (too little contrast, a quiet zone under 4
-  modules, modules too small on the canvas, a logo past what the error correction mends, a value
-  too long) is a QR warning: `[arao] qr: …` in the console in development, listed at the end of
-  `arao export`, which `--strict-layout` makes fail; the skill's `check-deck` decodes every code
-  as drawn.
+- **It is checked.** A code a camera may not read (too little contrast, measured as painted on
+  what is behind it, a quiet zone under 4 modules, modules too small on the canvas, a logo plate
+  larger than the error correction pays for, which it draws smaller, a value too long) is a QR
+  warning: `[arao] qr: …` in the console in development, again whenever it or a token round it
+  changes, listed at the end of `arao export`, which `--strict-layout` makes fail; the skill's
+  `check-deck` decodes every code as drawn, at every step where it looks different.
 - **A deck without one never fetches its code**: the encoder and the drawing are a chunk of their
   own, fetched when a deck that has a QR starts, and the export waits for it.
 
@@ -1072,10 +1075,11 @@ reader passes it by, as decoration. Give it `alt="…"`, who it is, or `alt=""` 
 decoration. `data-ar-wrap-ok` does not silence it, and `--strict-layout` fails on it.
 
 A QR code a camera may not read is a warning of its own too, `[arao] qr: …` (`QR warnings` at the
-end of the export), each finding naming the token to change: too little contrast on its tile,
-drawn light on dark, a quiet zone under 4 modules, modules under 4px on the canvas, dots under
-6px a module, bar-shaped eyes, a logo past what the error correction mends, a value too long
-([A QR code](#a-qr-code)). `data-ar-wrap-ok` does not silence it, and `--strict-layout` fails on it.
+end of the export), each finding naming the token to change: too little contrast on its tile (as
+painted, on what is behind it), drawn light on dark, a tile a picture shows through (its contrast
+cannot be measured), a quiet zone under 4 modules, modules under 4px on the canvas, dots under
+6px a module, bar-shaped eyes, a logo plate asked for larger than the error correction pays for
+(drawn smaller), a value too long ([A QR code](#a-qr-code)). `data-ar-wrap-ok` does not silence it, and `--strict-layout` fails on it.
 
 What is not linted: text that cannot wrap (`white-space: nowrap`, `pre`: it overflows instead,
 and the overflow check says so), the inside of a `Snippet` or an `Img`, a table's cells (a table

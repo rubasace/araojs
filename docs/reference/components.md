@@ -1572,12 +1572,15 @@ Slide(layout="split" layout-columns="1fr auto")
     Qr(value="https://example.com/talk" logo="logo.svg" style="--ar-qr-size: 15em")
 ```
 
-- **Its tile is drawn only where it is needed or asked for.** In a light theme it has none: the
-  code sits on the slide, its quiet zone the slide's colour. In a dark theme its tile is the
-  theme's text colour and its ink the background (the two swapped: a camera reads dark on light).
-  A tile a token paints (`--ar-qr-bg-color`) close to the slide's colour (white on a cream slide)
-  gets a card's edge (`--ar-qr-border`, unset `--ar-card-border`), so it reads as a surface and
-  not as a shadow.
+- **Its tile is drawn only where it is needed or asked for**, from what is painted behind it (the
+  blocks round it, a section's colour or gradient, a `Background`), not from the theme alone.
+  Where a colour around it reads dark on all of that at 4.5:1 (a light theme's slide) it has none:
+  the code sits on the slide, its quiet zone the slide's colour, its ink the text's. Anywhere
+  else (a dark theme, a dark section, a gradient dark in parts, a picture, which no colour
+  describes) its tile is the lighter of the theme's two colours and its ink the darker: a camera
+  reads dark on light. A tile a token paints (`--ar-qr-bg-color`) close to what is behind it
+  (white on a cream slide) gets a card's edge (`--ar-qr-border`, unset `--ar-card-border`), so
+  it reads as a surface and not as a shadow.
 - **Its look is tokens**, set once by a theme (`[data-theme="x"] .ar-qr { … }`) or the deck's
   CSS, and on one code by its `style` or a class of the deck's own: its size, its colours (unset,
   the ink is the one of the slide's text and background farther from the tile, the slide where
@@ -1592,26 +1595,33 @@ Slide(layout="split" layout-columns="1fr auto")
   and `--ar-qr-logo-border` say, the picture inside it contained or covering it
   (`--ar-qr-logo-fit`, `--ar-qr-logo-padding`) and clipped to its shape. With a logo the error
   correction goes up to `Q` (`H` where it fits), and the version where the plate needs it: the
-  plate is as large as the error correction pays for, unless `--ar-qr-logo-size` says.
+  plate is as large as the error correction pays for, unless `--ar-qr-logo-size` says. A size
+  larger than that, or whose knock-out would reach a finder, the timing, the format, the version
+  or the dark module, is never drawn: the plate is drawn as large as the error correction pays
+  for, and the QR lint says so.
 - **`.elevated`** puts it on a card's surface, raised: in a light theme a card's fill
   (`--ar-card-tint`, a tint of the ink), its edge and the shadow (`--ar-elevation`); in a dark
   theme its light tile, raised. Its tile's colour, corners and quiet zone are its own tokens. For
   a white tile in a dark theme: `Qr.elevated(style="--ar-qr-bg-color: #fff")`.
-- **Over a picture, raise it on a tile of its own.** In a light theme a code has no tile, so over
-  a `Background` picture the picture is its quiet zone, and its modules sit on whatever the
-  picture is there. `Qr.elevated` alone does not hide it (a card's fill is a tint: the picture
-  shows through): give it an opaque tile too, `Qr.elevated(style="--ar-qr-bg-color: #fff")`,
-  dark on light in every theme. The lint measures the code's own colours, not the picture behind
-  it, and does not say so.
-- **Readability is linted** as the slide is made, as overflow and layout are: too little contrast,
-  a quiet zone under 4 modules, modules under 4 px on the canvas, dots too small, bar-shaped eyes,
-  a logo past what the error correction mends, a value too long. In the console in development
-  (`[arao] qr: …`), at the end of `arao export`, in the skill's `check-deck` (which also decodes
-  every QR with jsQR, if the project has it); `--strict-layout` fails on them.
+- **Over a picture, raise it on a tile of its own.** Over a `Background` picture it draws its
+  light tile (no colour of a picture can be trusted). For a raised white one:
+  `Qr.elevated(style="--ar-qr-bg-color: #fff")`, dark on light in every theme. A tile a token
+  paints that lets the picture through (`transparent`, a see-through colour) cannot be measured:
+  the lint says so.
+- **Readability is linted** as the slide is made, as overflow and layout are, and again whenever
+  the code or a token round it changes: too little contrast (every colour as painted: a
+  see-through one over what is behind it, `currentColor` and a token's `var()` worked out on the
+  code), a quiet zone under 4 modules, modules under 4 px on the canvas, dots too small,
+  bar-shaped eyes, a logo plate drawn smaller than asked, a value too long. In the console in
+  development (`[arao] qr: …`), at the end of `arao export`, in the skill's `check-deck` (which
+  also decodes every QR as drawn, with jsQR and paulmillr's `qr` if the project has them);
+  `--strict-layout` fails on them.
 - **A deck without one never fetches its code**: the encoder ([uqr](https://github.com/unjs/uqr),
-  MIT) and the drawing are a chunk of their own (11 KB gzipped), fetched when a deck that has a QR
-  starts; every deck carries only its placeholder and its CSS (about 1 KB gzipped). Until the chunk
-  is in, the placeholder holds the code's box, busy (`data-ar-busy`): the export waits for it.
+  MIT) and the drawing are a chunk of their own (13 KB gzipped), fetched when a deck that has a QR
+  starts; every deck carries only its placeholder and its CSS (about 1.5 KB gzipped). Until the
+  chunk is in, the placeholder holds the code's box, busy (`data-ar-busy`): the export waits for it,
+  and for each code until it is drawn and its logo is in, each by a name of its own (one that never
+  comes is given up on alone).
 - Its tokens, and looks to paste: [Qr](theme-tokens.md#qr).
 
 ## Addons

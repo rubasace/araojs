@@ -120,8 +120,10 @@ theme from outside `src/themes`, declared in its own `<style>`. Then it:
    under `vite preview`, and walks each one with ArrowRight to its last step, and the playground's
    deck again in each built-in theme (the installed package's `themes/`). Any console warning or
    error, any page error, or a deck with no slides fails the test; a deck of QR codes
-   is decoded as drawn in every built-in theme (with jsQR, a development dependency), its code's
-   chunk fetched by that deck and by no other, and its export waits for it;
+   is decoded as drawn in every built-in theme (with jsQR, then paulmillr's `qr` where jsQR reads
+   nothing, as in dots: development dependencies), on a section and over a picture too, its code's
+   chunk fetched by that deck and by no other, and its export waits for it, each code by a name of
+   its own;
 3. opens `/` under both servers: it must list every deck, each card with its cover drawn in it,
    its title the file name in words (written out in the test) from the list's first render, and
    the same once the covers are in, the second and the fourth deck's cover heading under its
