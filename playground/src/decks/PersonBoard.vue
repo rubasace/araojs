@@ -8,8 +8,8 @@
      draws nothing different), with what speaks for and against each. The theme: the bar at the
      top right, or t; every option is drawn again in it.
      Decided by the owner, and written so everywhere: every part is optional (a picture with no
-     name is the picture alone: decision 3 has no slide), inline and logo are props, stacked is the
-     default. The rule: a closed option of one component is a prop; a class only for a modifier
+     name is the picture alone, named for a screen reader by alt: decision 3), inline and logo are
+     props, stacked is the default; a dark logo on a dark theme is the author's to avoid. The rule: a closed option of one component is a prop; a class only for a modifier
      that works on any element; values are tokens.
      The options are switched by what the board writes: Person's props, its board-only ones
      (fallback, company) too, and a stand-in below for an API that draws the same as another option
@@ -31,22 +31,12 @@ Deck
 
   Slide.pb-board(:footer="false")
     h2 The picks, at a glance
-    table.compact.pb-summary
-      thead
-        tr
-          th #
-          th Decision
-          th Options
-          th Pick
-      tbody
-        tr(v-for="d in summary" :key="d.n")
-          td {{ d.n }}
-          td {{ d.what }}
-          td.muted {{ d.options }}
-          td
-            Badge(v-if="d.decided" tone="success" look="solid") Decided
-            Badge(v-else tone="accent" look="solid") {{ d.pick }}
-            |  {{ d.short }}
+    .cols-4.pb-summary
+      Card(v-for="d in summary" :key="d.n" :class="d.decided ? 'pb-decided' : 'pb-picked'")
+        Badge(:tone="d.decided ? 'success' : 'accent'" pin="top-end") {{ d.decided ? 'Decided' : 'Recommended' }}
+        h3 {{ d.n }} · {{ d.what }}
+        p.pb-sum-pick #[b {{ d.pick }}]: {{ d.short }}
+        p.pb-sum-options {{ d.options }}
     p.pb-note.pb-rule The rule, decided: a closed option of one component is a prop (inline, logo); a class only for a modifier that works on any element (.muted, .accent); values are tokens (--ar-person-size).
 
   //- ---------------------------------------------------------------- 1 · the name
@@ -79,11 +69,11 @@ Deck
         p Elsewhere: Persona (Fluent UI), User (HeroUI), AvatarItem (Atlassian), Card.Meta (Ant Design). An Avatar is the picture alone in MUI, Chakra, Radix, shadcn/ui.
         p No Arao or HTML tag taken; Img.avatar is an example class in Arao's docs.
         p Also weighed: Contact (an email), Persona (a person), User (no users in a deck).
-      .pb-name-row(v-for="(c, i) in names" :key="c.name" :class="{ 'pb-picked-row': c.pick }")
+      .pb-name-row(v-for="(c, i) in names" :key="c.name" :class="{ 'pb-picked-row': c.pick, elevated: c.pick }")
         .pb-name
           span.pb-letter {{ 'ABCDEF'[i] }}
           b {{ c.name }}
-          Badge(v-if="c.pick" tone="accent") Recommended
+          Badge(v-if="c.pick" tone="accent" pin="top-end") Recommended
         pre.pb-code(v-for="(use, j) in uses" :key="j")
           template(v-for="(part, k) in use" :key="k")
             b.pb-tag(v-if="part === null") {{ c.name }}
@@ -94,15 +84,15 @@ Deck
           ul.cons(aria-label="Against")
             li {{ c.con }}
     p.pb-rec
-      Badge(tone="accent" look="solid") Pick A
+      Badge(tone="accent" look="solid") A
       span Avatar: the word one looks for, and a company has one. A picture alone is an Avatar as anywhere else; a name and a line add to it. Runner-up: Profile.
 
   //- ---------------------------------------------------------------- 1b · a company
   Slide.pb-board(:footer="false")
     h2 1b · A company
     h3 A logo for its picture; Northwind Traders has none.
-    .pb-options(style="--pb-rows: 4; --pb-cols: 2; --pb-col-max: 640px")
-      .pb-option
+    .pb-options(style="--pb-rows: 4; --pb-cols: 2; --pb-col-max: 620px")
+      .pb-option.elevated
         .pb-head
           span.pb-letter A
           b As a person
@@ -114,12 +104,12 @@ Deck
         .pb-closeup
           Person(v-for="p in companies" :key="p.name" v-bind="card(p)")
         pre.pb-code {{ companyCode.a }}
-      .pb-option.pb-picked
+      .pb-option.pb-picked.elevated
         .pb-head
           span.pb-letter B
           b logo
           span.pb-sub a prop
-          Badge(tone="accent") Recommended
+          Badge(tone="accent" pin="top-end") Recommended
         Scene
           Slide(layout="grid" layout-columns="5")
             h2 Thanks to our partners
@@ -128,8 +118,9 @@ Deck
           Person(logo v-for="p in companies" :key="p.name" v-bind="card(p)")
         pre.pb-code {{ companyCode.b }}
     p.pb-note The tile is 3:2: a wordmark in a square is small print. initials="…" where first + last word mislead (Acme Inc.).
+    p.pb-note A dark logo on a dark theme: the author picks a theme or a logo that reads on it; nothing is added for it.
     p.pb-rec
-      Badge(tone="accent" look="solid") Pick B
+      Badge(tone="accent" look="solid") B
       span A prop, as inline: the logo whole, and its initials, in a tile.
 
   //- ---------------------------------------------------------------- 2 · the fields
@@ -137,7 +128,7 @@ Deck
     h2 2 · Its lines
     h3 Name and role, a third prop of its own, or anything more in its slot. A speaker slide.
     .pb-options(style="--pb-rows: 4")
-      .pb-option
+      .pb-option.elevated
         .pb-head
           span.pb-letter A
           b name + role
@@ -153,7 +144,7 @@ Deck
         .pb-closeup
           Person(v-bind="card(ana)")
         pre.pb-code {{ fieldsCode.a }}
-      .pb-option
+      .pb-option.elevated
         .pb-head
           span.pb-letter B
           b + company
@@ -169,11 +160,12 @@ Deck
         .pb-closeup
           Person(:file="ana.file" :name="ana.name" role="Staff engineer" :company="ana.company")
         pre.pb-code {{ fieldsCode.b }}
-      .pb-option.pb-picked
+      .pb-option.pb-picked.elevated
         .pb-head
           span.pb-letter C
           b + its slot
-          Badge(tone="accent") Recommended
+          span.pb-sub anything more, a line of its own
+          Badge(tone="accent" pin="top-end") Recommended
         Scene
           Slide(layout="split" layout-columns="3fr 2fr")
             h2 Scaling the edge without a rewrite
@@ -186,15 +178,52 @@ Deck
           Person(v-bind="card(ana)") {{ ana.handle }} · ana.dev
         pre.pb-code {{ fieldsCode.c }}
     p.pb-rec
-      Badge(tone="accent" look="solid") Pick C
+      Badge(tone="accent" look="solid") C
       span Two props keep every team slide at two lines, and the slot takes a handle or a link on the slide that needs one, with no third prop to learn.
+
+  //- ---------------------------------------------------------------- 3 · the picture alone, named
+  Slide.pb-board(:footer="false")
+    h2 3 · The picture alone: who it is
+    h3 No name: alt says who it is. Neither: decoration, and the lint asks.
+    .pb-options(style="--pb-rows: 4; --pb-cols: 2; --pb-col-max: 640px")
+      .pb-option.pb-decided.elevated
+        .pb-head
+          span.pb-letter A
+          b With alt
+          span.pb-sub each face read as its name
+          Badge(tone="success" pin="top-end") Decided
+        Scene
+          Slide(align="center")
+            h2 Thank you
+            p.muted Built by the platform team
+            .row.pb-mid
+              Person(v-for="p in team6" :key="p.name" :file="p.file" :alt="p.name")
+        pre.pb-code {{ namedCode.a }}
+        p.pb-said A screen reader: "Ana García, image", "Ben Okafor, image"… Luis and Marta, with no photo, keep their names.
+      .pb-option.elevated
+        .pb-head
+          span.pb-letter B
+          b Without
+          span.pb-sub decoration, and the dev lint says so
+        Scene
+          Slide(align="center")
+            h2 Thank you
+            p.muted Built by the platform team
+            .row.pb-mid
+              Person(v-for="p in team6" :key="p.name" :file="p.file")
+        pre.pb-code {{ namedCode.b }}
+        pre.pb-code.pb-warn {{ namedWarning }}
+    p.pb-note With a name, the name is the picture's alt. alt="" says a picture is decoration: read past, and no warning.
+    p.pb-rec
+      Badge(tone="success" look="solid") A
+      span alt names a picture alone; with nothing said, it is decoration, and the lint asks in development.
 
   //- ---------------------------------------------------------------- 4 · the fallback
   Slide.pb-board(:footer="false")
     h2 4 · No picture: what stands in its place
     h3 A team of six in the grid layout. Luis and Marta have no picture.
     .pb-options(style="--pb-rows: 2")
-      .pb-option
+      .pb-option.elevated
         .pb-head
           span.pb-letter A
           b No initials
@@ -203,7 +232,7 @@ Deck
           Slide(layout="grid")
             h2 The platform team
             Person(v-for="p in team6" :key="p.name" v-bind="card(p)" fallback="none")
-      .pb-option
+      .pb-option.elevated
         .pb-head
           span.pb-letter B
           b Initials, accent
@@ -212,11 +241,11 @@ Deck
           Slide(layout="grid")
             h2 The platform team
             Person(v-for="p in team6" :key="p.name" v-bind="card(p)" fallback="accent")
-      .pb-option.pb-picked
+      .pb-option.pb-decided.elevated
         .pb-head
           span.pb-letter C
           b Initials, a tone
-          Badge(tone="accent") Recommended
+          Badge(tone="success" pin="top-end") Decided
         Scene
           Slide(layout="grid")
             h2 The platform team
@@ -227,7 +256,7 @@ Deck
         Person(inline v-bind="card(marta)" :fallback="f" :tone="f === 'tone' ? 'info' : 'neutral'")
     p.pb-note Close-ups of Luis and Marta, who have no picture. In C, Marta wears tone="info": any of the palette's six.
     p.pb-rec
-      Badge(tone="accent" look="solid") Pick C
+      Badge(tone="success" look="solid") C
       span Initials in the neutral tone (tone="…" for another) keep a missing photo as quiet as a photo, where on the accent the two people without one become the loudest thing on the slide.
 
   //- ---------------------------------------------------------------- 5 · the quote's author
@@ -235,7 +264,7 @@ Deck
     h2 5 · A quote's author
     h3 Text as today, a Person in an author template, or Quote's own props. B and C draw the same.
     .pb-options(style="--pb-rows: 3")
-      .pb-option
+      .pb-option.elevated
         .pb-head
           span.pb-letter A
           b Text
@@ -244,11 +273,11 @@ Deck
           Slide(align="center")
             Quote(author="Ana García, Staff engineer at Acme") {{ said }}
         pre.pb-code {{ quoteCode.a }}
-      .pb-option.pb-picked
+      .pb-option.pb-picked.elevated
         .pb-head
           span.pb-letter B
           b template(#author)
-          Badge(tone="accent") Recommended
+          Badge(tone="accent" pin="top-end") Recommended
         Scene
           Slide(align="center")
             Quote
@@ -256,7 +285,7 @@ Deck
               template(#author)
                 Person(inline v-bind="card(ana)")
         pre.pb-code {{ quoteCode.b }}
-      .pb-option
+      .pb-option.elevated
         .pb-head
           span.pb-letter C
           b Quote's props
@@ -266,7 +295,7 @@ Deck
             QuoteC(:author="ana.name" :author-role="ana.role" :author-file="ana.file") {{ said }}
         pre.pb-code {{ quoteCode.c }}
     p.pb-rec
-      Badge(tone="accent" look="solid") Pick B
+      Badge(tone="accent" look="solid") B
       span An author template, as Img has for its caption, lets any Person stand there without Quote copying its props, and the plain author stays as it is.
 
   //- ---------------------------------------------------------------- 6 · the arrangement
@@ -277,37 +306,39 @@ Deck
       span
       .pb-col Team, grid layout
       .pb-col Closing contact slide
-      .pb-head.pb-row.pb-picked-row
-        span.pb-letter A
-        .pb-row-text
-          b Stacked
-          .pb-sub inline, a prop, to opt in
-          Badge(tone="success") Decided
-      Scene
-        Slide(layout="grid")
-          h2 The platform team
-          Person(v-for="p in team4" :key="p.name" v-bind="card(p)")
-      Scene
-        Slide(align="center")
-          h2 Questions? Talk to us
-          .row.pb-mid.pb-gap
-            Person(v-for="p in contacts" :key="p.name" v-bind="card(p)") {{ p.email }}
-      .pb-head.pb-row
-        span.pb-letter B
-        .pb-row-text
-          b Inline
-          .pb-sub stacked, a prop, to opt in
-      Scene
-        Slide(layout="grid")
-          h2 The platform team
-          Person(inline v-for="p in team4" :key="p.name" v-bind="card(p)")
-      Scene
-        Slide(align="center")
-          h2 Questions? Talk to us
-          .row.pb-mid.pb-gap
-            Person(inline v-for="p in contacts" :key="p.name" v-bind="card(p)") {{ p.email }}
+      .pb-mrow.pb-decided.elevated
+        .pb-head.pb-row
+          span.pb-letter A
+          .pb-row-text
+            b Stacked
+            .pb-sub inline, a prop, to opt in
+          Badge(tone="success" pin="top-end") Decided
+        Scene
+          Slide(layout="grid")
+            h2 The platform team
+            Person(v-for="p in team4" :key="p.name" v-bind="card(p)")
+        Scene
+          Slide(align="center")
+            h2 Questions? Talk to us
+            .row.pb-mid.pb-gap
+              Person(v-for="p in contacts" :key="p.name" v-bind="card(p)") {{ p.email }}
+      .pb-mrow.elevated
+        .pb-head.pb-row
+          span.pb-letter B
+          .pb-row-text
+            b Inline
+            .pb-sub stacked, a prop, to opt in
+        Scene
+          Slide(layout="grid")
+            h2 The platform team
+            Person(inline v-for="p in team4" :key="p.name" v-bind="card(p)")
+        Scene
+          Slide(align="center")
+            h2 Questions? Talk to us
+            .row.pb-mid.pb-gap
+              Person(inline v-for="p in contacts" :key="p.name" v-bind="card(p)") {{ p.email }}
     p.pb-rec
-      Badge(tone="success" look="solid") Decided · A
+      Badge(tone="success" look="solid") A
       span Stacked by default, as the grid's blocks already are, and inline where a person sits beside text: a speaker, a contact, a quote's author.
 
   //- ---------------------------------------------------------------- the picks, at full size
@@ -348,7 +379,7 @@ Deck
     h2 Thank you
     p.muted Built by the platform team
     .row.pb-mid
-      Person(v-for="p in team6" :key="p.name" :file="p.file")
+      Person(v-for="p in team6" :key="p.name" :file="p.file" :alt="p.name")
 </template>
 
 <script setup>
@@ -370,13 +401,13 @@ const QuoteC = (props, { slots }) => h(Quote, null, {
 QuoteC.props = ['author', 'authorRole', 'authorFile']
 
 const summary = [
-  { n: 1, what: 'Its name', options: 'A\u00a0Avatar · B\u00a0Profile · C\u00a0Identity · D\u00a0Entity · E\u00a0Byline · F\u00a0Who', pick: 'A', short: 'Avatar: what one looks for, a company too' },
-  { n: '1b', what: 'A company', options: 'A as a person · B logo', pick: 'B', short: 'logo, a prop: the logo whole, in a tile' },
-  { n: 2, what: 'Its lines', options: 'A name + role · B + company · C + slot', pick: 'C', short: 'two props, more in the slot' },
-  { n: 3, what: 'The picture alone', options: 'Img rounded · .picture-only · its own component', decided: true, short: 'no variant: a picture with no name' },
-  { n: 4, what: 'No picture', options: 'A silhouette · B initials, accent · C initials, a tone', pick: 'C', short: 'neutral by default, tone="…"' },
-  { n: 5, what: "A quote's author", options: 'A text · B template(#author) · C Quote props', pick: 'B', short: 'a template, as Img\'s caption' },
-  { n: 6, what: 'The default arrangement', options: 'A stacked · B inline', decided: true, short: 'stacked; inline, a prop' },
+  { n: 1, what: 'Its name', pick: 'A Avatar', short: 'what one looks for; a company has one too', options: 'Also: Profile · Identity · Entity · Byline · Who' },
+  { n: '1b', what: 'A company', pick: 'B logo', short: 'a prop: the logo whole, its initials, in a 3:2 tile; a dark logo on a dark theme is the author\'s', options: 'Also: A round, as a person' },
+  { n: 2, what: 'Its lines', pick: 'C + slot', short: 'name and role, more in the slot', options: 'Also: A name + role · B + company' },
+  { n: 3, what: 'The picture alone', decided: true, pick: 'No variant', short: 'alt says who it is, else the name; neither: decoration, and the lint asks', options: 'Not: Img rounded · .picture-only · its own component' },
+  { n: 4, what: 'No picture', decided: true, pick: 'C initials, a tone', short: 'neutral by default, tone="…" for another', options: 'Not: A silhouette · B initials, accent' },
+  { n: 5, what: "A quote's author", pick: 'B template(#author)', short: "as Img's caption", options: 'Also: A text · C Quote props' },
+  { n: 6, what: 'The default arrangement', decided: true, pick: 'A stacked', short: 'inline, a prop, where it sits beside text', options: 'Not: B inline by default' },
 ]
 
 // 1: the three places a name is written (each drawn once: a name draws nothing different), and
@@ -411,6 +442,14 @@ const fieldsCode = {
   | @anagarcia · ana.dev`,
 }
 
+// 3
+const namedCode = {
+  a: `Person(file="people/ana.svg" alt="Ana García")`,
+  b: `Person(file="people/ana.svg")`,
+}
+// what the console says for B (the board's own slide 6 says it, live, in development)
+const namedWarning = `[arao] picture: deck "PersonBoard", slide 6 "3 · The picture alone: who it is": 6 pictures in the body (div.ar-person) have no name and no alt: a screen reader passes them by, as decoration (give each alt="…", who it is, or alt="" where it is decoration).`
+
 const quoteCode = {
   a: `Quote(author="Ana García, Staff engineer…")
   | We stopped arguing about…`,
@@ -435,14 +474,21 @@ const quoteCode = {
 /* the options side by side, their parts in rows shared across them (subgrid: a head that wraps in
    one moves the scene of every one), --pb-rows of them */
 .pb-options { display: grid; grid-template-columns: repeat(var(--pb-cols, 3), minmax(0, var(--pb-col-max, 1fr))); justify-content: center; column-gap: 36px; row-gap: 12px; align-items: start; }
+/* an option's card: a surface (.elevated in the markup: its shadow, and the box its pinned badge
+   sits on), its edge an outline; recommended in the accent, decided in the success tone */
 .pb-option {
   display: grid; grid-row: span var(--pb-rows, 2); grid-template-rows: subgrid; align-content: start; min-width: 0;
   padding: 14px; border-radius: 16px;
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ar-fg-color) 14%, transparent);
+  background: color-mix(in srgb, var(--ar-fg-color) 3%, var(--ar-bg-color));
+  outline: 2px solid color-mix(in srgb, var(--ar-fg-color) 14%, transparent); outline-offset: -2px;
 }
-.pb-option.pb-picked {
-  box-shadow: inset 0 0 0 4px var(--ar-accent-color);
-  background: color-mix(in srgb, var(--ar-accent-color) 7%, transparent);
+:is(.pb-option, .pb-mrow).pb-picked, .pb-name-row.pb-picked-row {
+  outline: 4px solid var(--ar-accent-color); outline-offset: -4px;
+  background: color-mix(in srgb, var(--ar-accent-color) 7%, var(--ar-bg-color));
+}
+:is(.pb-option, .pb-mrow).pb-decided {
+  outline: 4px solid var(--ar-success-color); outline-offset: -4px;
+  background: color-mix(in srgb, var(--ar-success-color) 7%, var(--ar-bg-color));
 }
 .pb-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; font-size: 26px; line-height: 1.2; }
 .pb-letter {
@@ -451,6 +497,7 @@ const quoteCode = {
   background: var(--ar-fg-color); color: var(--ar-bg-color);
 }
 .pb-picked .pb-letter, .pb-picked-row .pb-letter { background: var(--ar-accent-color); color: var(--ar-accent-foreground); }
+.pb-decided .pb-letter { background: var(--ar-success-color); color: var(--ar-bg-color); }
 .pb-sub { color: var(--ar-muted-color); font-size: .85em; }
 .pb-scene { border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ar-fg-color) 22%, transparent), 0 6px 18px rgb(0 0 0 / .12); }
 .pb-code {
@@ -475,12 +522,18 @@ const quoteCode = {
   grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center;
   padding: 6px 0; border-radius: 12px;
 }
-.pb-name-row.pb-picked-row { box-shadow: inset 0 0 0 3px var(--ar-accent-color); background: color-mix(in srgb, var(--ar-accent-color) 7%, transparent); }
+/* the picked row: its badge at the verdict's end, at the size of the row's small print, room above
+   and under it, so that it sits on the edge and over none of the words around it */
+.pb-name-row.pb-picked-row { --ar-badge-size: 18px; padding-block: 18px 8px; margin-block-start: 12px; }
 .pb-name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding-inline-start: 8px; font-size: 26px; line-height: 1.2; }
 .pb-names .pb-code { font-size: 15px; padding: 8px 12px; }
 .pb-tag { color: var(--ar-accent-color); font-weight: 700; }
 .pb-verdict { padding-inline-end: 10px; font-size: 18px; line-height: 1.3; }
 .pb-verdict :is(ul, li) { margin: 0; }
+
+/* 3: what a screen reader says, and the console's warning */
+.pb-said { margin: 0; font-size: 20px; line-height: 1.35; color: var(--ar-muted-color); }
+.pb-code.pb-warn { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ar-warning-color); background: color-mix(in srgb, var(--ar-warning-color) 10%, transparent); }
 
 /* 4: close-ups of the two without a picture, under each option */
 .pb-closeups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; margin-top: 18px; }
@@ -489,14 +542,25 @@ const quoteCode = {
 .pb-note { margin: 10px 0 0; font-size: 22px; color: var(--ar-muted-color); }
 
 /* 6: a matrix, the options as rows, the contexts as columns */
-.pb-matrix { display: grid; grid-template-columns: 300px minmax(0, 560px) minmax(0, 560px); gap: 22px 32px; align-items: center; justify-content: start; }
+.pb-matrix { display: grid; grid-template-columns: 300px minmax(0, 530px) minmax(0, 530px); gap: 22px 32px; align-items: center; justify-content: start; }
 .pb-col { font-size: 24px; color: var(--ar-muted-color); text-align: center; }
 .pb-row { align-self: center; align-items: flex-start; }
+.pb-mrow {
+  grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center;
+  padding: 14px; border-radius: 16px;
+  background: color-mix(in srgb, var(--ar-fg-color) 3%, var(--ar-bg-color));
+  outline: 2px solid color-mix(in srgb, var(--ar-fg-color) 14%, transparent); outline-offset: -2px;
+}
 .pb-row-text { display: flex; flex-direction: column; align-items: start; gap: 6px; }
 
-/* the summary */
-.pb-summary { font-size: 30px; }
-.pb-summary td:first-child { font-weight: 700; }
+/* the summary: a card per decision, its status pinned on its corner, its edge in the status's tone */
+.pb-summary { font-size: 24px; line-height: 1.3; }
+.ar-slide .pb-summary.cols-4 { gap: 40px 28px; }
+.pb-summary .ar-card.pb-picked { --ar-card-border: 3px solid var(--ar-accent-color); }
+.pb-summary .ar-card.pb-decided { --ar-card-border: 3px solid var(--ar-success-color); }
+.pb-summary h3 { margin: 0 0 .4em; font-size: 28px; }
+.pb-summary p { margin: 0 0 .4em; }
+.pb-sum-options { color: var(--ar-muted-color); font-size: 20px; }
 .pb-note.pb-rule { margin-top: 28px; font-size: 26px; line-height: 1.35; }
 
 /* inside the options' slides, what a deck would write itself: a wider row */

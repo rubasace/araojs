@@ -3,7 +3,7 @@
        Person(file="people/ana.svg" name="Ana García" role="Staff engineer · Acme")
        Person(inline name="Luis Pardo" role="SRE")
        Person(logo file="logos/acme.svg" name="Acme" role="Venue partner")
-       Person(file="people/ana.svg")
+       Person(file="people/ana.svg" alt="Ana García")
      The board (playground/src/decks/PersonBoard.vue) shows every open option side by side; what is
      marked "board switch" below exists only so that it can, and is not a proposal.
      Every part is optional: a picture with no name and no role is the picture alone (no variant
@@ -14,6 +14,10 @@
        name       who it is: the first line, and the initials of the fallback (none: no line, and
                   the fallback a neutral silhouette, having no letters to draw)
        role       what they do, under the name, small and muted
+       alt        what the picture says to a screen reader, where no name does: who it is
+                  (a picture alone); alt="" says it is decoration (read past). Without it, the
+                  name is said; with neither, the picture is decoration too, and in development
+                  the lint warns ("[arao] picture: …", core/lint.ts: data-ar-unnamed, below)
        inline     the text beside the picture instead of under it (stacked: the default)
        logo       a company or an organisation (decision 1b): its picture a logo, whole (contained,
                   not cropped) in a rounded tile on the fallback's tint, and its initials in that
@@ -27,12 +31,21 @@
      Its default slot: anything more under the role (a handle, a link, an icon), as the role's line.
      The rule its API follows: a closed option of one component is a prop (inline, logo); a class
      only for a modifier that works on any element; values are tokens (--ar-person-size, below).
-     Its picture is decorative (alt=""): its name, when it has one, is written beside it, and read
-     once. -->
+     Its picture's accessible name: alt, else the name (so a name is read twice, once as the picture
+     and once as the line: alt="" leaves the line alone), else none, decorative. It is the picture's
+     box that carries it (role="img", aria-label), photo or fallback alike, so a photo that does not
+     load still says who it is. A picture with neither name nor alt marks its root data-ar-unnamed,
+     which the dev lint reads. -->
 <template>
-  <div class="ar-person" :class="{ 'ar-person-inline': inline, 'ar-person-logo': logo }">
+  <div class="ar-person" :class="{ 'ar-person-inline': inline, 'ar-person-logo': logo }" :data-ar-unnamed="unnamed ? '' : undefined">
     <div class="ar-person-box">
-      <span class="ar-person-picture" :class="[`ar-person-fallback-${look}`, `ar-person-${hue}`]">
+      <span
+        class="ar-person-picture"
+        :class="[`ar-person-fallback-${look}`, `ar-person-${hue}`]"
+        :role="label ? 'img' : undefined"
+        :aria-label="label || undefined"
+        :aria-hidden="label ? undefined : 'true'"
+      >
         <span class="ar-person-initials" :class="{ 'ar-person-initials-long': letters.length > 2 }" aria-hidden="true">{{ look === 'none' ? '' : letters }}</span>
         <Img v-if="file || src" :file="file" :src="src" :fit="logo ? 'contain' : 'cover'" alt="" />
       </span>
@@ -58,6 +71,7 @@ const props = defineProps({
   src: String,
   name: String,
   role: String,
+  alt: { type: String, default: undefined },
   inline: Boolean,
   logo: Boolean,
   tone: { type: String as PropType<Tone>, default: 'neutral' },
@@ -80,6 +94,10 @@ const initials = computed(() => {
   return letters.toLocaleUpperCase()
 })
 const letters = computed(() => props.initials?.trim() || initials.value)
+// what the picture says: alt (alt="" too: decoration, said so), else the name, else nothing; and
+// whether nothing was said about it at all (the lint's: a face that names no one by accident)
+const label = computed(() => (props.alt !== undefined ? props.alt : props.name ?? '').trim())
+const unnamed = computed(() => !props.name?.trim() && props.alt === undefined)
 </script>
 
 <style>
