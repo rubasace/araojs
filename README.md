@@ -127,7 +127,8 @@ A cover, a split, a grid of features, a picture beside the text, a section, the 
 prop each, plain HTML inside, no CSS. What a slide shows comes as components: a `Card`, a `Badge`,
 a `Callout` (a note, a tip, a warning…), a `Table`, a key figure (`Stat`), a `Timeline`, a
 `Process`, options side by side (`Compare`), a `Quote`, a `Statement`, a captioned picture
-(`Img` with its `caption`), a QR code (`Qr`), an `Agenda` that follows the talk. Inside a block, a few utility classes (columns, a
+(`Img` with its `caption`), a person or a company with its picture (`Avatar`), a QR code (`Qr`),
+an `Agenda` that follows the talk. Inside a block, a few utility classes (columns, a
 row, a stack, sizes, the accent) read the theme's tokens. A layout of your own is one CSS file in
 `src/layouts`.
 

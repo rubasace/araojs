@@ -56,7 +56,8 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
   how to fix it. Fix each (below, Export);
 - lists the layout warnings (`[arao] layout: …`, below): what fits but wraps or misaligns;
   the modifier warnings (`[arao] modifier: …`): a class that draws nothing where it is; and the
-  QR warnings (`[arao] qr: …`, below): a QR code a camera may not read;
+  picture warnings (`[arao] picture: …`): an `Avatar` that names no one (no `name`, no `alt`);
+  and the QR warnings (`[arao] qr: …`, below): a QR code a camera may not read;
 - decodes every QR code (`Qr`) that shows, as drawn, with jsQR (a development dependency of the
   project: `npm i -D jsqr`; without it, it says so): lists those that do not decode, and those
   that decode to another value than their `value` (those fail the check);
@@ -66,9 +67,9 @@ It exits 2 on bad usage (an option it does not know, no URL). It exits 1 on any 
 quirks mode or content that does not fit; when no slide renders at the URL (wrong URL or port,
 server not running): it then prints the console problems it collected; when Chromium cannot
 start; when `--themes` names a theme the deck does not offer; and when a walk cannot run (`NOT
-CHECKED`: WebKit missing, with `--webkit`). The layout, modifier and QR warnings, and the QR codes
-that do not decode, leave the exit code alone (`--strict-layout` makes them fail it): they are
-there to be read.
+CHECKED`: WebKit missing, with `--webkit`). The layout, modifier, picture and QR warnings, and
+the QR codes that do not decode, leave the exit code alone (`--strict-layout` makes them fail it):
+they are there to be read.
 Without the script, do the same with Playwright by hand.
 
 ### Every theme, and WebKit

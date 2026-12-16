@@ -10,7 +10,7 @@ Behaviour and gotchas:
 - **No size of its own.** It fills the box its container gives it (the space under the title, a
   side of `split`, a column of `.cols`, a zone) and fits the picture inside. In a plain block it is as wide as
   the block and as tall as the picture's shape. For a fixed size, give it a class with width and
-  height (or one of them and the other `auto`): `.avatar { flex: none; width: 320px; height: 320px; }`.
+  height (or one of them and the other `auto`): `.photo { flex: none; width: 320px; height: 320px; }`.
 - **A caption** under the picture, small and centred: `caption="Taken from the hill"` (plain text),
   or the `#caption` template when it needs markup (bold, a link, an icon), which wins over the
   prop. The `Img` is then a `figure` in the same box, the picture taking what the caption leaves;
@@ -29,11 +29,11 @@ Behaviour and gotchas:
   Img(file="demo/landscape.svg")
   Img(file="demo/landscape.svg" fit="cover" rounded)
   .stack.center
-    Img.avatar(file="demo/city.svg" fit="cover" rounded="full")
+    Img.photo(file="demo/city.svg" fit="cover" rounded="full")
 ```
 
 (`.cols.grow`: columns filling the rest of the slide, so each `Img` has a box; `.stack.center`
-centres the sized avatar in its column: [utility classes](../reference/components.md#utility-classes).)
+centres the sized photo in its column: [utility classes](../reference/components.md#utility-classes).)
 
 ## Backgrounds
 

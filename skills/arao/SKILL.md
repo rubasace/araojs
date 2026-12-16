@@ -88,7 +88,7 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
   being `Agenda`'s: `ol.agenda`, a hand-written agenda in `Agenda`'s big numbered rows, with
   no state.
 - Global in templates: `Deck Slide Background Img Icon Snippet Notes Agenda Card Badge Table Stat StatCard Callout
-  Process ProcessStep Timeline TimelineItem Compare CompareOption Quote Statement Qr`, `v-step`,
+  Process ProcessStep Timeline TimelineItem Compare CompareOption Quote Statement Avatar Qr`, `v-step`,
   `v-step-from`. Addons (`ProgressBar`, `SlideNumber`) and composables (`useDeck`, `useSlide`)
   are imported from `'araojs'` in `<script setup>`.
 
@@ -106,9 +106,9 @@ Do:
   sides are `split`, blocks in rows (features, pillars, logos) are `grid`, columns of text
   `Slide(layout="grid" align="top-start" layout-align="start" layout-text-size="1em")`, one
   picture, video or page of your own over the whole canvas `full` (no padding, no footer; its
-  heading names the slide and is not drawn). Options to choose between, a quote, a statement and
-  a captioned picture are components in any layout (`Compare`, `Quote`, `Statement`, an `Img`
-  with its `caption`);
+  heading names the slide and is not drawn). Options to choose between, a quote, a statement, a
+  captioned picture and a person or a company with its picture are components in any layout
+  (`Compare`, `Quote`, `Statement`, an `Img` with its `caption`, `Avatar`);
   text over a picture is any layout with a `Background`. Tune a layout on one slide with its
   parameters, attributes named `layout-` and its token's `<thing>`:
   `Slide(layout="image-right" layout-columns="3fr 2fr")`,
@@ -202,7 +202,9 @@ Do:
   that draws nothing where it is, a rule on what is no surface, a rule's or a highlight's tone
   class with no rule or highlight. **Move the class to a surface, add what it colours (`rule` or
   a side class, `highlight`), or drop it.** `data-ar-wrap-ok` does not silence them, and
-  `--strict-layout` fails on them as on the layout warnings.
+  `--strict-layout` fails on them as on the layout warnings. The same for the picture warnings
+  (`[arao] picture: …`, "slides have picture warnings"): an `Avatar` that names no one; give it
+  `alt="…"`, or `alt=""` where it is decoration.
 - Read the QR warnings (`[arao] qr: …`, "slides have QR warnings"): a `Qr` a camera may not read
   (too little contrast, a quiet zone under 4 modules, modules too small, a logo past what the error
   correction mends, a value too long). **Change the token each names, or shorten the value** (a
@@ -256,6 +258,7 @@ where no token reaches, never a size or a place): another look is a theme
 | options to choose between; a before and an after | `Compare(marker="vs")`, a `CompareOption` per option (`marker="→"` for before and after) |
 | milestones; the steps of a method | `Timeline` of `TimelineItem(label="Q1")` (`direction="horizontal"`); `Process` of `ProcessStep(title="Build")` (chevrons); `advance` (all shown, the current one a step further at each step), `current="2"`, or `v-step` on the items (the last shown is current) |
 | a quote; one figure or phrase as the slide; a picture and its caption | `Slide(align="center")` + `Quote(author="…")`; `Slide(align="center")` + `Statement(value="90 %")`; `Img(file="…" alt="…" caption="Its caption")` (markup: `template(#caption)`) |
+| a speaker; a team, partners, a contact; a quote's author | `Avatar(file="…" name="…" role="…")` (the slot: a handle, an email), a block of `grid` or a side of `split`; `logo` for a company, `inline` beside text; a picture alone `Avatar(file="…" alt="…")`; in a `Quote`, `template(#author)` |
 | the one message the slide lands | `Callout(type="important" title="Takeaway")`: `note`, `tip`, `important`, `warning`, `caution` (GitHub's alerts); `tone="success"` another palette colour |
 | for and against | `ul.pros`, `ul.cons` |
 | a label on a thing | `Badge`: `tone="neutral"` / `accent` / `info` / `success` / `warning` / `danger`, `look="solid"` / `outlined`, `dot`; `pin` (or `pin="top-end"`…) on the edge of the surface it is in |
@@ -286,7 +289,7 @@ where no token reaches, never a size or a place): another look is a theme
 - **Slides start at the top.** The body sits right under the title, never centred unless asked
   (`Slide(align="center")`). A short slide that looks empty: centre it, or give it more to say.
 - **`Img` has no size of its own**: it fills the box its container gives it. Fixed size: a class
-  with both sizes (`.avatar { flex: none; width: 320px; height: 320px; }`). With a `caption`, it
+  with both sizes (`.photo { flex: none; width: 320px; height: 320px; }`). With a `caption`, it
   is a figure in that box, the picture taking what the caption leaves.
 - **Icon names must be written out in the source** (`lucide:rocket` in a template or in data).
   A name built at runtime shows a dashed box and warns.
@@ -298,7 +301,7 @@ More, with the fix for each: [references/troubleshooting.md](references/troubles
 | File | Read it when |
 |---|---|
 | [project-setup.md](references/project-setup.md) | creating a slides project, its folders and files |
-| [components.md](references/components.md) | choosing and writing a table, cards, badges, `Stat`, `Callout`, a `Timeline` or `Process`, `Compare`, `Quote`, `Statement`, a QR code (`Qr`), a captioned `Img`, a kicker |
+| [components.md](references/components.md) | choosing and writing a table, cards, badges, `Stat`, `Callout`, a `Timeline` or `Process`, `Compare`, `Quote`, `Statement`, `Avatar`, a QR code (`Qr`), a captioned `Img`, a kicker |
 | [recipes.md](references/recipes.md) | writing slides: skeleton, covers, steps, code, columns, images, backgrounds, text over a picture, a full-canvas slide, icons, notes, placing the content (`align`), footer, a crowded slide (`fit`, `scale`), tables, a layout of your own |
 | [themes-and-fonts.md](references/themes-and-fonts.md) | changing the look: a theme, theme sources and packages, web fonts, layout tokens |
 | [theme-authoring.md](references/theme-authoring.md) | making a theme (a brand, a venue): which tokens first, contrast, what a theme may not change, checking it |

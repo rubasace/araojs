@@ -22,7 +22,7 @@ Deck(duration="30m")      //- the deck: canvas, keys, URL, presenter view, expor
 
 `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`, `Card`, `Badge`, `Table`,
 `Stat`, `StatCard`, `Callout`, `Process`, `ProcessStep`, `Timeline`, `TimelineItem`, `Compare`,
-`CompareOption`, `Quote`, `Statement`, `Qr`, `v-step` and `v-step-from` are registered globally. Addons and composables are imported from `'araojs'`. A
+`CompareOption`, `Quote`, `Statement`, `Avatar`, `Qr`, `v-step` and `v-step-from` are registered globally. Addons and composables are imported from `'araojs'`. A
 slide's structure is its layout; inside it, a few [utility classes](composition.md) arrange and
 mark things (`.cols`, `.row`, `.accent`).
 

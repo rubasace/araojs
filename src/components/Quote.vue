@@ -13,20 +13,26 @@
      block or the slide it is in only places that box, as wide as its content: at the start of a
      slide aligned at the start, in the middle of a centred one, at the end (the text alignment
      around it). No align prop. Sizes from the title's token: Slide(fit) and the scales shrink it
-     as they shrink the title. The same on any slide. -->
+     as they shrink the title. The same on any slide.
+     The author template, when it writes something, is the author instead of the prop (as an
+     Img's caption template): an Avatar there (inline or stacked) is the author with its picture,
+     without the dash; anything else, as it is written.
+       Quote Simplicity is prerequisite for reliability.
+         template(#author)
+           Avatar(inline file="people/ana.svg" name="Ana García" role="Staff engineer · Acme") -->
 <template>
   <div class="ar-quote">
     <div class="ar-quote-place">
       <figure class="ar-quote-box">
         <blockquote class="ar-quote-text"><span class="ar-quote-mark" aria-hidden="true" v-if="sign">{{ sign }}</span><slot /></blockquote>
-        <figcaption class="ar-quote-author" v-if="author">{{ author }}</figcaption>
+        <figcaption class="ar-quote-author" v-if="written() || author"><slot v-if="written()" name="author" /><template v-else>{{ author }}</template></figcaption>
       </figure>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { Comment, Fragment, Text, computed, useSlots, type VNode } from 'vue'
 
 defineOptions({ name: 'Quote' })
 
@@ -36,6 +42,16 @@ const props = defineProps({
   // the decorative mark over its first line; none for none
   mark: { type: String, default: '“' },
 })
+
+// the author template, when it writes something (Img.vue's caption template, the same rule)
+const slots = useSlots()
+const blank = (nodes: VNode[]): boolean => nodes.every((n) =>
+  n.type === Comment || (n.type === Text && !String(n.children ?? '').trim())
+  || (n.type === Fragment && Array.isArray(n.children) && blank(n.children as VNode[])))
+const written = () => {
+  const nodes = slots.author?.() as VNode[] | undefined
+  return !!nodes && !blank(nodes)
+}
 
 const sign = computed(() => {
   const mark = props.mark.trim()
@@ -94,4 +110,7 @@ const sign = computed(() => {
   color: var(--_ar-quote-author-color);
 }
 .ar-slide .ar-quote-author::before { content: "\2014\00A0"; }
+/* an Avatar as its author: without the dash, a little further from the quote */
+.ar-slide .ar-quote-author:has(> .ar-avatar)::before { content: none; }
+.ar-slide .ar-quote-author:has(> .ar-avatar) { margin-top: .9em; }
 </style>

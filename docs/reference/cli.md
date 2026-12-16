@@ -25,7 +25,7 @@ arao export [--deck <name>] [--theme <name>] [--per-slide] [--notes] [--out <pat
 | `--out <path>` | output file or folder (default `exports/<deck>[-<theme>][-slides][-notes].pdf`); with several decks always a folder (a path ending in `.pdf` is an error) |
 | `--url <url>` | print from a running server instead of building: the site's URL, its base (`http://127.0.0.1:5173/`, or `…/talks/` under a base) |
 | `--strict` | exit with code 1 when a slide's content does not fit it (the PDFs are written all the same); without it, a warning |
-| `--strict-layout` | exit with code 1 when the layout lint, the modifier lint or the QR lint finds something (below; the PDFs are written all the same); without it, and with `--strict` alone, a warning |
+| `--strict-layout` | exit with code 1 when the layout lint, the modifier lint, the picture lint or the QR lint finds something (below; the PDFs are written all the same); without it, and with `--strict` alone, a warning |
 | `-h`, `--help` | print the usage and exit; an unknown option prints the error and the usage, and exits with code 1 |
 
 ### Behaviour
@@ -73,9 +73,11 @@ the end (fix the slide, or mark what is meant `data-ar-wrap-ok`). What it finds 
 [When it fits, but wraps or misaligns](../guide/composition.md#when-it-fits-but-wraps-or-misaligns).
 Then the modifier lint: `<n> slides have modifier warnings (…):`, a line per slide the same
 way, each finding with what to do (a modifier's class where it draws nothing: a rule on what is
-no surface, a rule's or a highlight's colour alone). Then the QR lint: `<n> slides have QR
-warnings (…):`, the same way, each finding with the token to change (a QR code a camera may not
-read: [A QR code](../guide/composition.md#a-qr-code)). Exit code 0, `--strict` included, unless
+no surface, a rule's or a highlight's colour alone). Then the picture lint: `<n> slides have
+picture warnings (…):`, the same way (a picture that says nothing about who it is: an `Avatar`
+with no `name` and no `alt`). Then the QR lint: `<n> slides have QR warnings (…):`, the same
+way, each finding with the token to change (a QR code a camera may not read: [A QR
+code](../guide/composition.md#a-qr-code)). Exit code 0, `--strict` included, unless
 `--strict-layout`, for any of them.
 
 - `--url <url>`: no build and no server of its own; prints from the server already running at

@@ -184,6 +184,11 @@ Slide(align="center")           //- a quote, a statement: components, in a centr
 Slide(align="center")
   h2.visually-hidden Releases     //- a Statement is no heading: this names the slide
   Statement(value="90 %") of our releases ship on a Friday
+Slide(layout="grid" layout-columns="3")  //- people, partners: an Avatar each (logo: a company)
+  h2 Thanks to
+  Avatar(file="team/ana.jpg" name="Ana García" role="Organiser")
+  Avatar(name="Luis Pardo" role="Speakers' host")
+  Avatar(logo file="logos/acme.svg" name="Acme" role="Venue partner")
 Slide(align="bottom-start")      //- text over a picture: any layout and a Background
   Background(src="city.jpg" opacity="0.3" blur="2")
   h2 Built for the city
@@ -484,6 +489,8 @@ Slide(layout="grid" layout-icon-size="120px")
 with `const tech = [{ icon: 'simple-icons:vuedotjs', label: 'Vue' }, { icon: 'simple-icons:kubernetes', label: 'Kubernetes' }, { icon: 'simple-icons:openjdk', label: 'Java' }]`
 in `<script setup>`. `grid` draws a block's leading icon at its `layout-icon-size`, in the text's
 colour. In the accent, there or anywhere: `Icon.accent(name="lucide:flame")`.
+Other sets (`npm install -D @iconify-json/<prefix>`, then `<prefix>:<name>`), with a table of well-known ones:
+`docs/guide/icons.md#sets`.
 
 ## Background image with opacity
 ```pug

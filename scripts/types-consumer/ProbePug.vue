@@ -82,6 +82,17 @@ Deck
       template(#caption) At #[strong night]
   <!-- @vue-expect-error value is required -->
   Statement
+  Slide(layout="grid")
+    h2 The team
+    Avatar(file="city.jpg" name="Ana García" role="Staff engineer") @anagarcia
+    Avatar(inline logo name="Acme Inc." initials="A" tone="info")
+    Avatar(file="city.jpg" alt="Ana García")
+  Slide(align="center")
+    Quote A ship in port is safe.
+      template(#author)
+        Avatar(inline name="Grace Hopper")
+  <!-- @vue-expect-error tone is one of the palette's six -->
+  Avatar(tone="violet")
   Slide(layout="split" layout-columns="1fr auto")
     .middle
       h2 Thank you

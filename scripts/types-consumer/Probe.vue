@@ -105,6 +105,16 @@
     <Statement :value="3" />
     <!-- @vue-expect-error value is required -->
     <Statement />
+    <!-- a picture, a name and a line: a person, a company (logo), a picture alone (alt); a Quote's
+         author template holding one -->
+    <Avatar file="city.jpg" name="Ana García" role="Staff engineer">@anagarcia</Avatar>
+    <Avatar inline logo name="Acme Inc." initials="A" tone="info" />
+    <Avatar src="https://example.com/ana.jpg" alt="Ana García" />
+    <Quote>Simplicity is prerequisite for reliability.<template #author><Avatar inline name="Edsger W. Dijkstra" /></template></Quote>
+    <!-- @vue-expect-error tone is one of the palette's six -->
+    <Avatar name="Ana García" tone="violet" />
+    <!-- @vue-expect-error inline is a boolean: bound, :inline="false" -->
+    <Avatar inline="yes" />
     <!-- a QR code: what it says, a logo (a file, or its #logo template), its error correction and
          its name; its shapes' defaults as props (a token wins over them); a modifier and tokens -->
     <Qr value="https://example.com/talk" />

@@ -162,6 +162,7 @@ the theme calls for it:
 | kicker | `--ar-kicker-color` (the accent), `--ar-kicker-case`, `--ar-kicker-tracking`, `--ar-kicker-weight` (the label's by default), `--ar-kicker-look` (`line`, `plain`), `--ar-kicker-line-color` |
 | `Compare` | its marker's colours, `--ar-compare-marker-bg-color`, `--ar-compare-marker-fg-color`; its line, `--ar-compare-divider` |
 | `Quote`, `Statement`, an `Img`'s caption | `--ar-quote-mark-color`, `--ar-quote-author-color`, `--ar-statement-value-color`, `--ar-statement-text-color`, `--ar-caption-color` |
+| `Avatar` | `--ar-avatar-radius` (round by default), `--ar-avatar-logo-radius`, `--ar-avatar-role-color`; its initials take the palette's colours, by its `tone` (`--ar-avatar-color`, `--ar-avatar-tint` win over it) |
 | `Qr` | unset, its colours are the slide's two, dark on light (in a dark theme its tile the text colour); its look, `--ar-qr-module`, `--ar-qr-eye-outer`, `--ar-qr-eye-inner` (words), `--ar-qr-eye-inner-color`, `--ar-qr-quiet-zone`, its logo's plate (`--ar-qr-logo-shape`…): [Qr tokens](../reference/theme-tokens.md#qr) |
 
 **Sections, and text over a picture.** A section's background is `--ar-layout-section-bg-color` (the accent by

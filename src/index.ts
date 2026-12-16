@@ -36,6 +36,7 @@ export { default as Compare } from './components/Compare.vue'
 export { default as CompareOption } from './components/CompareOption.vue'
 export { default as Quote } from './components/Quote.vue'
 export { default as Statement } from './components/Statement.vue'
+export { default as Avatar } from './components/Avatar.vue'
 // a chunk of its own, fetched when a slide renders one (components/qr/lazy.ts), typed as Qr.vue
 // (QrComponent, below)
 import QrLazy from './components/qr/lazy'
@@ -80,6 +81,7 @@ import type CompareComponent from './components/Compare.vue'
 import type CompareOptionComponent from './components/CompareOption.vue'
 import type QuoteComponent from './components/Quote.vue'
 import type StatementComponent from './components/Statement.vue'
+import type AvatarComponent from './components/Avatar.vue'
 import type QrComponent from './components/Qr.vue'
 import type { default as StepDirective, stepFrom as StepFromDirective } from './directives/step'
 declare module 'vue' {
@@ -106,6 +108,7 @@ declare module 'vue' {
     CompareOption: typeof CompareOptionComponent
     Quote: typeof QuoteComponent
     Statement: typeof StatementComponent
+    Avatar: typeof AvatarComponent
     Qr: typeof QrComponent
   }
   export interface GlobalDirectives {
