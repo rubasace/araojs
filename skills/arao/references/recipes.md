@@ -11,6 +11,7 @@ mental model in SKILL.md). Every prop and slot: `docs/reference/components.md`; 
 - Key figures (Stat): a row of KPIs, one hero figure, the delta's place
 - Bullet reveal, step variants, reusable steps
 - Code walkthrough, inline code
+- A screenshot in its device, a terminal (Frame)
 - Image + text, the whole canvas, background image, text over a picture, plain colour
 - Two columns, three columns, grids; cards and badges; callouts; a timeline, a process; options
   to compare, pros and cons; inside a block: utility classes; a crowded slide that must fit
@@ -126,7 +127,33 @@ Slide
   Snippet(file="DebugFilter.java" :highlights='{ "1": 2, "6-8:isDebug+++MDC.put": 3 }')
 ```
 Keys: `"4"`, `"4-7"`, `"1,10-14"`, optionally `:word+++word`. Inline code:
-`Snippet(code="npm run dev" lang="bash" name="terminal" fit :line-numbers="false")`.
+`Snippet(code="npm run dev" lang="bash" name="terminal" fit :line-numbers="false")`. Long code
+shrinks to fit, down to 60% of the theme's code size (`--ar-frame-min-scale`); past that it is cut
+and the layout lint says "a Snippet … clips its content": fewer lines (two slides), more room, or
+`Snippet(:size="32")`, whose 60% is smaller.
+
+## A screenshot in its device, a terminal (Frame)
+```pug
+Slide
+  h2 The islands, on every screen
+  .cols.grow(style="--ar-cols: 3fr 1fr")
+    Frame(url="https://example.com/islands/")
+      Img(file="cies.svg" alt="The Cíes islands at dusk, on the site's home page")
+    Frame(kind="phone")
+      Img(file="cies.svg" alt="The Cíes islands at dusk, in the app" position="30% top")
+
+Slide(layout="split")
+  h2 Install it
+  p One command, then the dev server.
+  Frame(kind="terminal" name="zsh")
+    pre npm create arao@latest
+```
+`Frame` fills its box as a `Snippet` does (`.grow` on columns around it); a window (`browser`, the
+default, `window`, `terminal`) is the slide's shape up to 1520px, a device (`phone`, `tablet`,
+`laptop`, `desktop`, `watch`) its own. An `Img` alone on it fills its screen from the top
+(`position` for a lower part). `caption="…"` under it, `chrome="dark"` for a dark bar or body
+whatever the theme. Its content shrinks to fit down to 60%; past that the layout lint says it
+"clips its content".
 
 ## Image + text
 ```pug
@@ -150,8 +177,9 @@ Slide(layout="full")
 ```
 `full`'s body is the whole slide, edge to edge: no padding, no header drawn, no footer
 (`Slide(layout="full" footer)` shows it, over the content). An `Img`, an
-`img`, a `picture` or a `video` covers the canvas (`fit="contain"` keeps a picture whole); a `Snippet` or an
-element with `.grow` fills it; anything else sits at the top start (`align` places it). A title
+`img`, a `picture` or a `video` covers the canvas (`fit="contain"` keeps a picture whole); an
+element with `.grow` or a `Snippet` fills it; a `Frame` keeps the slide's padding, centred (an
+object on the slide, clear of the footer); anything else sits at the top start (`align` places it). A title
 the slide shows is part of its content.
 
 ## Two sides with a header

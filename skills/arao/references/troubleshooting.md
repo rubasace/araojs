@@ -41,12 +41,18 @@
 
 ## Layout surprises
 
-- **What fills stays full height, whatever the body's placement.** `Img`, `Snippet`, an element
-  with `flex: 1` or `.grow` fill the body; the rest, the utility classes too (`.cols`, `.stack`),
-  is as tall as its content, so `Slide(align="center")` centres it.
-- **A `Snippet` in `.cols` shows as a sliver, or not at all**: the columns are as tall as their
-  content, and a snippet has none of its own (it fits the box it gets). Put `.grow` on the
-  columns: `.cols.grow`.
+- **What fills stays full height, whatever the body's placement.** `Img`, `Frame`, `Snippet`, an
+  element with `flex: 1` or `.grow` fill the body; the rest, the utility classes too (`.cols`,
+  `.stack`), is as tall as its content, so `Slide(align="center")` centres it.
+- **A `Snippet` or a `Frame` in `.cols` shows as a sliver, or not at all**: the columns are as
+  tall as their content, and a snippet or a frame has none of its own (it fits the box it gets).
+  Put `.grow` on the columns: `.cols.grow`.
+- **A `Frame` in `full` does not reach the edges**: it is an object on the slide, not a picture
+  of it, and keeps the slide's padding (clear of the footer). A picture over the whole canvas is
+  an `Img` straight in the body; a `Snippet` fills it, as before.
+- **A phone `Frame` is small in a wide box**: a device keeps its own shape, as large as fits the
+  box's height. Give it a narrow column (`.cols.grow(style="--ar-cols: 3fr 1fr")`) and the room
+  to the rest.
 - **A placement class on a layout's block does nothing**: `split`'s sides and `grid`'s blocks are
   laid out by the layout (a `div.row` written as a side stays a column). Put the class on an
   element inside the side. Gaps, sizes and colours do work on them, alignment on a side of
@@ -139,7 +145,10 @@
 | `[arao] Callout type="…" is none of note, tip, important, warning, caution` | a type the component does not know (`info`, a tone's name: `danger`): it draws a note | `note`, `tip`, `important`, `warning` or `caution` |
 | `[arao] Callout tone="…" is none of neutral, accent, info, success, warning, danger, important` | a tone the component does not know (`red`, a type's name: `caution`): it is drawn in its type's colour | `neutral`, `accent`, `info`, `success`, `warning`, `danger` or `important`; a colour of the deck's own is a class setting `--ar-callout-color` |
 | `[arao] layout: …` | it fits, but wraps or misaligns: a title on 3+ lines, an element marked `data-ar-nowrap` on more lines, a line that fits by a few px (fragile), cards side by side that do not line up | fix the slide, or mark what is meant `data-ar-wrap-ok`: [verify.md](verify.md#layout-warnings) |
-| `[arao] modifier: …` | a modifier's class where it draws nothing: a rule on what is no surface (`Stat.rule-top`, a plain `div.rule`, a `Snippet`, a `CompareOption`), a tone class with no rule or highlight (`Card.rule-info` alone) | what the finding says: the rule on the surface around it, the tone with its modifier, or drop it: [verify.md](verify.md#layout-warnings) |
+| `[arao] layout: … a terminal Frame in the body clips its content: 96px at the bottom cut off, even shrunk to 60%, its least (--ar-frame-min-scale: 0.6) …` (or `a Snippet in the body …`) | what is on a `Frame`'s screen, or a `Snippet`'s code, shrank as far as `--ar-frame-min-scale` (.6) lets it and is still cut at its edge; `shrinking does not help` when what it holds is sized in px | less in it (fewer lines, two slides); more room (a wider column, the whole body, `fit` on a window or a `Snippet`); a lower `size` on a `Snippet` (its floor is 60% of it); or lower `--ar-frame-min-scale` |
+| `[arao] Frame kind="…" is none of browser, window, terminal, phone, tablet, laptop, desktop, watch: it is drawn as a browser` (or `Frame chrome="…" is neither light nor dark …`) | a value the prop does not take | a kind it names; `chrome="light"` or `"dark"`, or none (the theme's) |
+| `[arao] Frame url="…": only a browser shows an address` (or `Frame kind="…" fit: a device keeps its own shape …`) | `url` on another kind; `fit` on a device | drop it, or make it a browser (`url`) or a window (`fit`); the title of a window or a terminal is `name` |
+| `[arao] modifier: …` | a modifier's class where it draws nothing: a rule on what is no surface (`Stat.rule-top`, a plain `div.rule`, a `Frame`, a `Snippet`, a `CompareOption`), a tone class with no rule or highlight (`Card.rule-info` alone) | what the finding says: the rule on the surface around it, the tone with its modifier, or drop it: [verify.md](verify.md#layout-warnings) |
 | `[arao] Deck themes: no theme …` | theme name no source gives | fix the name or add its source |
 | `[arao] … duration …` | `Deck(duration)` not a length | `duration="30m"`, `"1h30"`, `"45:00"` |
 | `[arao] src/layouts/x.css: --ar-layout-x-titleSize is no attribute of Slide(layout="x"): "titleSize" is not written in lower case, kebab-case …` | a layout token whose `<thing>` is not lower-case kebab-case | rename it (`--ar-layout-x-title-size`, the attribute `layout-title-size`); until then it works in `style` and themes only |

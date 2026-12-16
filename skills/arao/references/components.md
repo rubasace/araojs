@@ -18,7 +18,7 @@ component: every prop), `docs/guide/composition.md` (the guide, with pictures),
 - Which one
 - What they share
 - Each one: syntax and defaults (table, `Card`, `Badge`, Stat and StatCard, Callout, timeline and
-  process, Compare and pros/cons, Quote and Statement, a captioned Img, kicker)
+  process, Compare and pros/cons, Quote and Statement, a captioned Img, Frame, kicker)
 - The layout warnings they raise
 
 ## Which one
@@ -34,6 +34,7 @@ component: every prop), `docs/guide/composition.md` (the guide, with pictures),
 | the numbered steps of a method | `Process` of `ProcessStep`s | a timeline |
 | a quotation | `Quote(author="…")` (`Slide(align="center")` for a whole slide) | a `blockquote` of your own |
 | a picture and its caption | `Img(file="…" alt="…" caption="The caption")`; with markup, `template(#caption)` in it | an `Img` and a `p` |
+| a screenshot of a site or an app, in its device; a command and its output | a `Frame` (a browser by default, `url="…"`; `kind="phone"`, `tablet`, `laptop`, `desktop`, `watch`, `window`) with the `Img` in it; `Frame(kind="terminal")` with a `pre` | an `Img` with a border or a shadow of your own; a `Snippet` for a command's output |
 | the one message the slide lands: a takeaway, a warning, a decision | one `Callout` | a card, bold text |
 | what speaks for and against something | `ul.pros`, `ul.cons` | ✓ and ✗ typed in the text |
 | a word or two labelling a thing: a status, "Beta", "Recommended" | `Badge` | a kicker |
@@ -66,12 +67,15 @@ component: every prop), `docs/guide/composition.md` (the guide, with pictures),
   `table.elevated` raises a table inside a card). On a `Stat` it warns. `--ar-elevation: none` on a block around them (a row, a slide, a
   theme) or on one of them (`Card(style="--ar-elevation: none")`) lays it flat; one kind alone:
   `--ar-card-elevation`, `--ar-callout-elevation`, `--ar-table-elevation` (a shadow, or `none`).
-  A `Snippet`'s window and a pinned badge are no surfaces: their own shadows (`--ar-code-shadow`,
-  `--ar-badge-pin-shadow`) stay; `none` on those lays them flat.
+  A `Frame` (a `Snippet`'s window is one) is no surface but is raised too, its shadow drawn
+  around its outline: `--ar-frame-shadow`, else `--ar-elevation`. `--ar-elevation: none` lays it
+  flat only where `--ar-frame-shadow` is unset: every built-in theme but `base` sets one, so add
+  `--ar-frame-shadow: none` there. A pinned badge keeps its own shadow (`--ar-badge-pin-shadow`;
+  `none` lays it flat).
 - **Rules**: `.rule` (a bar on the start, as `.rule-start`) or
   `.rule-start`, `.rule-end`, `.rule-top`, `.rule-bottom` (start is the left, end the right), on a
   surface only: a card, a `StatCard`, a `Callout`, a table (along its rows), an `.elevated` block.
-  On a `Stat`, a `Snippet`, a `CompareOption` or a plain block it draws nothing, and the lint
+  On a `Stat`, a `Frame`, a `Snippet`, a `CompareOption` or a plain block it draws nothing, and the lint
   warns (a modifier warning): a `Stat`'s goes on its `StatCard`. Drawn inside the box, the
   rounded corners kept; the side it is on has room enough that a thick rule never covers the
   text (a surface's padding grows to 3.2 times its width; an `.elevated` block gets that room on
@@ -264,6 +268,38 @@ With a caption the `Img` is a `figure` (the picture, then a `figcaption`): its c
 `style` go on the figure, the picture taking what the caption leaves; `fit="cover"` fills that
 room, cropped. Its tokens: `--ar-caption-size`, `--ar-caption-color`, `--ar-caption-align`.
 
+### Frame
+
+A window or a device drawn around what is in it, its content (the default slot) on its screen:
+```pug
+Frame(url="https://example.com/islands/")          //- a browser, the default kind
+  Img(file="site.png" alt="The site's home page")
+Frame(kind="phone" chrome="dark")
+  Img(file="app.png" alt="The app's home screen" position="center 40%")
+Frame(kind="terminal" name="zsh")
+  pre npm create arao@latest
+```
+`kind`: the windows `browser` (default), `window`, `terminal`; the devices `phone`, `tablet`,
+`laptop`, `desktop`, `watch` (another warns and draws a browser). `url` a browser's address,
+shown without `https://` and a trailing `/` (`template(#url)` for markup: `example.com/#[strong
+docs]`); `name` a window's or a terminal's title; `fit` a window hugs its content (a device keeps
+its shape); `caption` as an `Img`'s (`template(#caption)` wins); `chrome="light"` / `"dark"` a
+fixed palette for its bar or body, none: the theme's. No picture prop: an `Img` in it is the
+screenshot, alone on the screen it fills it edge to edge from its top (its own `position` shows a
+lower part, `fit="contain"` keeps it whole); text or blocks sit padded on the slide's colours; a
+terminal is the code's colours and size, its lines never wrapped; a `Deck` in it is drawn as its
+first slide.
+
+No size of its own, like a `Snippet`: it fills its box (under the title, a side of `split`, a
+block of `grid`, `.cols.grow`), centred. A window is the slide's shape (`--ar-frame-aspect`, 16:9)
+as large as fits up to `--ar-frame-width` (1520px), the same on every slide; a device keeps its
+own shape. In `full` it keeps the slide's padding. What is on its screen shrinks to fit (never
+grows) down to `--ar-frame-min-scale` (.6); past that it is cut, and the layout lint says
+"clips its content". Its look is the `--ar-frame-*` tokens (a window's corners the theme's large
+step, a device's its own; its shadow `--ar-frame-shadow`, else `--ar-elevation`). The chrome is
+decoration (`aria-hidden`); give the `Img` its `alt`. A `Snippet`'s window is a `Frame`'s: the
+same sizing, `fit`, floor and tokens.
+
 ### Kicker
 
 `p.kicker Part 2 · Architecture` right before the slide's `h1`/`h2`: in the header, above the
@@ -285,7 +321,11 @@ these components:
 - a `Stat`'s figure (marked `data-ar-nowrap`) that wraps: fewer columns, `.text-sm`, or a unit
   (`€1.2M`, not `€1,200,000`);
 - cards, `StatCard`s or `Callout`s side by side that do not end level: a margin on one of them.
-  Give them all the same, or none.
+  Give them all the same, or none;
+- a `Frame` or a `Snippet` that "clips its content: …px at the bottom cut off, even shrunk to
+  60%": what it holds, shrunk as far as `--ar-frame-min-scale` (.6) lets it, is still cut at its
+  screen's edge. Put less in it (fewer lines, two slides), give it more room (a wider column, the
+  whole body, `fit` on a window or a `Snippet`), or a lower `size` on a `Snippet`.
 
 Mark your own pieces the same way (`data-ar-nowrap`, `data-ar-lines="2"`) and a wrap you mean
 `data-ar-wrap-ok`; how to read every warning: [verify.md](verify.md#layout-warnings).
