@@ -68,7 +68,9 @@ start from one, copy it into `src/themes/` under another name.
    surface), kicker
    (`--ar-kicker-color`, `-case`, `-tracking`, `-weight`, `--ar-kicker-look`: `line`,
    `plain`), `Compare`'s marker (`--ar-compare-marker-bg-color`, `-fg-color`), `Quote` and
-   `Statement` (`--ar-quote-mark-color`, `--ar-statement-value-color`).
+   `Statement` (`--ar-quote-mark-color`, `--ar-statement-value-color`; a quote's look,
+   `--ar-quote-mark-place`: `inline`, `hang`, `above`, `behind`, `--ar-quote-marks`,
+   `--ar-quote-align`, `--ar-quote-weight`…).
 9. Sections: `--ar-layout-section-bg-color` / `-fg-color`, a gradient with
    `[data-theme="acme"] .layout-section { --ar-slide-bg-image: … }`.
    A section recolours its own text (its title, its `.muted` lines straight on it) and swaps the
