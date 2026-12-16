@@ -552,12 +552,28 @@ Deck
 
 | Component | What it draws | Its props |
 |---|---|---|
-| [`Quote`](../reference/components.md#quote) | the quote's words, big, under a large mark in the accent; its author under it, small and muted, after a dash | `author`; `mark` (`“` by default, `none` for none) |
+| [`Quote`](../reference/components.md#quote) | the quote's words, big, bold and centred between its marks in the accent; its author under it, small and muted, after a dash | `author`; `mark` (`“` by default, the closing one its pair; `none` for none) |
 | [`Statement`](../reference/components.md#statement) | a figure or a phrase, huge, in the accent; what explains it (its default slot) under it, small and muted | `value` (required) |
 | [`Img`](../reference/components.md#its-caption) with its caption | a picture as big as the room allows, whole; its caption small and centred under it | `caption` (plain text), or the `#caption` template (markup: bold, a link, an icon), with the picture's: `file` or `src`, `alt`, `fit`… |
 
 - Each is aligned as the block it is in: centred in `Slide(align="center")`, at the start in the body of a
   plain slide or a side of `split` (a quote beside a photo of its author).
+- A quote's look is tokens, a keynote's by default (best for a line or two). A longer quote
+  reads better hanging, every line from one edge, its mark outside the first: paste the set for
+  every quote at the project's `:root`, or in one `Quote`'s `style`. Each token is one axis (where
+  the lines and the author align, where the marks sit, one or both, their size and colour, the
+  weight), so the looks mix ([Quote](../reference/components.md#quote)).
+
+  ```css
+  :root {
+    --ar-quote-mark-place: hang;
+    --ar-quote-marks: open;
+    --ar-quote-align: start;
+    --ar-quote-author-align: start;
+    --ar-quote-weight: 400;
+  }
+  ```
+
 - A `Statement` is no heading: its slide's name in the jump menu is its first heading. Give a
   slide that is one statement an `h2` over it, or a visually hidden one
   (`h2.visually-hidden Releases`): a header of hidden headings takes no room, so the statement

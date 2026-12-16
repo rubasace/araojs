@@ -1392,14 +1392,14 @@ Slide
 
 ## Quote
 
-A quotation, big, opened by a large decorative mark, its author under it, small and muted after a
-dash. A block, in any slide; a quote that is the slide is a centred slide with a `Quote` in it.
+A quotation, big, bold and centred between its marks, its author under it, small and muted after
+a dash. A block, in any slide; a quote that is the slide is a centred slide with a `Quote` in it.
 Its default slot is the quote's words (a sentence, or a `p` or two).
 
 | Prop | Type | Default | |
 |---|---|---|---|
 | `author` | String | none | who said it, under the quote |
-| `mark` | String | `“` | the decorative mark over its first line, in the accent (`mark="«"`); `none`, or empty, for none |
+| `mark` | String | `“` | the mark that opens it, in the accent (`mark="«"`); the one that closes it is its pair (`”` for `“`, `»` for `«`, `“` for `„`; a mark with no pair, itself); `none`, or empty, for none |
 
 ```pug
 Slide(align="center")
@@ -1407,14 +1407,46 @@ Slide(align="center")
 ```
 
 - A `figure` in a block: the quote a `blockquote`, its author the `figcaption`, so a screen
-  reader reads the quote and then who said it. The mark is drawn (`aria-hidden`): a screen reader
-  reads the words alone.
-- It is always centred inside its box: the mark, the lines and the author. The block or the slide
-  it is in only places that box: in the middle in a centred slide, at the start elsewhere (a side
-  of `split`). It has no `align` prop. The quote is at most 24 `em` of its own text wide, that
-  box centred in the figure.
-- Its size is a part of the title's token: `Slide(fit)` and the scales shrink it as they shrink the
-  title. Its tokens: [Quote, Statement](theme-tokens.md#quote-statement).
+  reader reads the quote and then who said it. The marks are drawn (`aria-hidden`): a screen
+  reader reads the words alone.
+- The block or the slide it is in places its box, as wide as its content: in the middle in a
+  centred slide, at the start elsewhere (a side of `split`). Inside it, its lines, its marks and
+  its author are where its tokens put them. The quote is at most 24 `em` of its own text wide.
+- Its look is tokens, not props: where its lines and its author align, where its marks sit, both
+  marks or the opening one, their size and their colour, the words' weight
+  ([Quote, Statement](theme-tokens.md#quote-statement)). The default is a keynote's quote:
+  centred and bold, both marks set in the words, in the accent; it reads best for a line or two.
+  Two other looks are sets of those tokens, to paste in a theme, at the project's `:root` (every
+  quote) or in one `Quote`'s `style`:
+
+| Look | Its tokens |
+|---|---|
+| Keynote, the default | none to set |
+| Hanging: the opening mark outside the first line, every line from one edge; for a longer quote | `--ar-quote-mark-place: hang; --ar-quote-marks: open; --ar-quote-align: start; --ar-quote-author-align: start; --ar-quote-weight: 400` |
+| Watermark: one giant faint mark behind the first line | `--ar-quote-mark-place: behind; --ar-quote-marks: open; --ar-quote-weight: 600` |
+
+```css
+:root {                                   /* every quote of the project, hanging */
+  --ar-quote-mark-place: hang;
+  --ar-quote-marks: open;
+  --ar-quote-align: start;
+  --ar-quote-author-align: start;
+  --ar-quote-weight: 400;
+}
+```
+
+```pug
+//- one quote, a watermark
+Quote(author="Edsger W. Dijkstra" style="--ar-quote-mark-place: behind; --ar-quote-marks: open; --ar-quote-weight: 600")
+  | Simplicity is prerequisite for reliability.
+```
+
+- Each token is one axis, so any mix is a look: the hanging look's marks in the text's colour
+  (`--ar-quote-mark-color: currentColor`), the keynote's words at 400, both marks above.
+  The keywords are read by container style queries: any other word, or a browser without them,
+  draws the default, and in development a word Quote does not know warns.
+- Its size is a part of the title's token: `Slide(fit)` and the scales shrink it as they shrink
+  the title. Its marks are decoration: what does not fit never counts them.
 
 ## Statement
 

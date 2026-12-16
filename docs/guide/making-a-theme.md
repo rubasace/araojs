@@ -161,7 +161,7 @@ the theme calls for it:
 | rules | `--ar-rule-look` (`band`, `capsule`, `short`), `--ar-rule-color` (one colour for every surface; a `rule-<tone>` class on one element wins), `--ar-rule-width` |
 | kicker | `--ar-kicker-color` (the accent), `--ar-kicker-case`, `--ar-kicker-tracking`, `--ar-kicker-weight` (the label's by default), `--ar-kicker-look` (`line`, `plain`), `--ar-kicker-line-color` |
 | `Compare` | its marker's colours, `--ar-compare-marker-bg-color`, `--ar-compare-marker-fg-color`; its line, `--ar-compare-divider` |
-| `Quote`, `Statement`, an `Img`'s caption | `--ar-quote-mark-color`, `--ar-quote-author-color`, `--ar-statement-value-color`, `--ar-statement-text-color`, `--ar-caption-color` |
+| `Quote`, `Statement`, an `Img`'s caption | `--ar-quote-mark-color`, `--ar-quote-author-color`, `--ar-statement-value-color`, `--ar-statement-text-color`, `--ar-caption-color`; a quote's look, `--ar-quote-mark-place` (`inline`, `hang`, `above`, `behind`), `--ar-quote-marks`, `--ar-quote-align`, `--ar-quote-weight`… |
 
 **Sections, and text over a picture.** A section's background is `--ar-layout-section-bg-color` (the accent by
 default), its text `--ar-layout-section-fg-color` (`--ar-accent-foreground`); a theme gives sections a gradient

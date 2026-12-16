@@ -700,11 +700,34 @@ they shrink the title.
 | Token | Default | Meaning |
 |---|---|---|
 | `--ar-quote-size` | 0.8x `--ar-title` | the quote's size |
-| `--ar-quote-mark-color` | `--ar-accent-color` | its decorative mark (the mark itself is the `mark` prop) |
+| `--ar-quote-mark-color` | `--ar-accent-color` | its decorative marks (the marks themselves are the `mark` prop); `currentColor`, the words' colour |
 | `--ar-quote-author-color` | `--ar-muted-color` | its author, under it |
+| `--ar-quote-align` | `center` | its lines, a keyword: `center` (their lengths evened out) or `start` |
+| `--ar-quote-author-align` | `center` | its author, a keyword: `center`, `start` or `end` |
+| `--ar-quote-mark-place` | `inline` | where its marks sit, a keyword: `inline` (in the words, as text, at their size and weight), `hang` (the opening one outside the first line, at its start, the closing one after the last word; the box keeps room for them), `above` (the opening one on a line of its own over the first line, the closing one under the last) or `behind` (a watermark: large and faint, the marks' colour at 18 %, under the start of the first line, the words over it keeping their contrast) |
+| `--ar-quote-marks` | `both` | a keyword: `both` (the opening mark and its pair, closing) or `open` (the opening one alone) |
+| `--ar-quote-mark-size` | by their place: `1` inline, `2.2` hang, `3` above, `7` behind | the marks' size, times the words', a plain number |
+| `--ar-quote-weight` | `700` | the words' weight (`400`, regular) |
 | `--ar-statement-size` | 1.5x `--ar-title` | the statement's figure or phrase |
 | `--ar-statement-value-color` | `--ar-accent-color` | its colour |
 | `--ar-statement-text-color` | `--ar-muted-color` | what explains it, under it (at the text's size) |
+
+A quote's keywords (`--ar-quote-align`, `-author-align`, `-mark-place`, `-marks`) are read with
+container style queries, on the Quote's own parts, from the Quote: set them on it (its `style`) or
+anywhere around it. Any other word, or a browser without style queries, draws the default; in
+development a word the Quote does not know warns. Its default is a keynote's look; the hanging and
+watermark looks are sets of these tokens ([Quote](components.md#quote)).
+
+```css
+[data-theme="venue"] {
+  --ar-quote-mark-place: hang;               /* the opening mark hung outside the first line */
+  --ar-quote-marks: open;
+  --ar-quote-align: start;
+  --ar-quote-author-align: start;
+  --ar-quote-weight: 400;
+  --ar-quote-mark-color: currentColor;       /* in the words' colour, not the accent */
+}
+```
 
 ## Interface
 
