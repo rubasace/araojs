@@ -725,7 +725,7 @@ tone: a class of the deck's, `.brand { --ar-avatar-color: #0b7285 }`, colours th
 | `--ar-avatar-name-weight` | `700` | its name's weight |
 | `--ar-avatar-role-size` | `--ar-text-small` | its role, and what its slot adds under it |
 | `--ar-avatar-role-color` | `--ar-muted-color` | their colour |
-| `--ar-avatar-color` | unset: its tone's colour (`--ar-<tone>-color`) with 15 % of the text colour around it | its initials' colour (a silhouette's, with no name). The mix keeps the letters at 3:1 at least (large text: they are bold, 1.26em of the text around it) on their tile in every built-in theme and every tone; a colour of your own is drawn as given |
+| `--ar-avatar-color` | unset: its tone's colour (`--ar-<tone>-color`) with 15 % of the text colour around it | its initials' colour (a silhouette's, with no name). The mix keeps the letters at 3:1 at least (large text: they are bold, 1.26em of the text around it) on their tile in every built-in theme and every tone, on the slide's own background at the default size (the tile is a see-through tint: over another background or at a smaller size, check it); a colour of your own is drawn as given |
 | `--ar-avatar-tint` | unset: its tone's tint (`--ar-<tone>-tint`) | the fill behind its initials, and a logo's tile |
 
 ## Interface

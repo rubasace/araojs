@@ -1508,7 +1508,9 @@ Slide(align="center")
   export waits for it, as for an `Img`).
 - Its initials are the tone's colour with 15 % of the text colour around it: at 3:1 at least on
   their tile (large text: they are bold, 1.26em of the text around it) in every built-in theme
-  and every tone. `--ar-avatar-color` and `--ar-avatar-tint`, set on it or around it, win over
+  and every tone, on the slide's own background at the default size. The tile is a see-through
+  tint, so over a section background, a picture or a tinted surface, or at a smaller
+  `--ar-avatar-size`, check the letters yourself. `--ar-avatar-color` and `--ar-avatar-tint`, set on it or around it, win over
   its `tone`, as given: `.brand { --ar-avatar-color: #0b7285 }` in the deck's CSS, `.brand` on
   a block of Avatars.
 - `logo`: a company's or an organisation's picture is drawn whole (`contain`, never cropped),
