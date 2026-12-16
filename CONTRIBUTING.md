@@ -4,6 +4,13 @@ How to work on Arao itself: the library, its tests, its docs and its releases. T
 with it, start at the [docs](docs/index.md); how the engine is built is in
 [docs/architecture.md](docs/architecture.md).
 
+## The design model
+
+The rules the API follows (what a layout, a component, a modifier and a token are; when
+something is a prop, a class or a token; naming; what goes into the core) are in
+[docs/contributing/design-model.md](docs/contributing/design-model.md). Read it before adding or
+changing a component, a prop, a class or a token.
+
 ## Development
 
 Node 20.19 or newer to use the library; 22.18 or newer to build it (the build loads the UI

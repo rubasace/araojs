@@ -314,4 +314,5 @@ More, with the fix for each: [references/troubleshooting.md](references/troubles
   `guide/presenting.md`, `guide/export.md`, `guide/hosting.md`, `guide/extending.md`.
 - Working examples: `examples/` (small one-slide decks), the project's own decks, and
   `playground/` in the Arao repository.
-- How the engine is built (only to change Arao itself): `architecture.md`.
+- How the engine is built (only to change Arao itself): `architecture.md`; the rules its API
+  follows: `contributing/design-model.md`.
