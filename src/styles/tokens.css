@@ -724,6 +724,27 @@
   --_ar-statement-value-color: var(--ar-statement-value-color, var(--ar-accent-color));
   --_ar-statement-text-color: var(--ar-statement-text-color, var(--ar-muted-color));
 }
+/* Avatar (Avatar.vue), read on the Avatar:
+     --ar-avatar-size          its picture's side: 3.5em (of the text around it); a logo's tile is
+                               as tall and half as wide again
+     --ar-avatar-radius        its picture's corners: --ar-radius-pill (round; a theme that squares
+                               its pills squares it too)
+     --ar-avatar-logo-radius   a logo's tile's corners (Avatar(logo)): --ar-radius-md
+     --ar-avatar-gap           between the picture and the text: --ar-gap-sm
+     --ar-avatar-name-size     its name: 1em, in the heading font
+     --ar-avatar-name-weight   its weight: 700
+     --ar-avatar-role-size     its role and what follows it: --ar-text-small
+     --ar-avatar-role-color    their colour: --ar-muted-color */
+:where(.ar-avatar) {
+  --_ar-avatar-size: var(--ar-avatar-size, 3.5em);
+  --_ar-avatar-radius: var(--ar-avatar-radius, var(--ar-radius-pill));
+  --_ar-avatar-logo-radius: var(--ar-avatar-logo-radius, var(--_ar-radius-md));
+  --_ar-avatar-gap: var(--ar-avatar-gap, var(--ar-gap-sm));
+  --_ar-avatar-name-size: var(--ar-avatar-name-size, 1em);
+  --_ar-avatar-name-weight: var(--ar-avatar-name-weight, 700);
+  --_ar-avatar-role-size: var(--ar-avatar-role-size, var(--ar-text-small));
+  --_ar-avatar-role-color: var(--ar-avatar-role-color, var(--ar-muted-color));
+}
 
 /* An Img's caption (Img.vue: its caption prop or template), read on its figure:
      --ar-caption-size    its text, under its picture: --ar-text-small
