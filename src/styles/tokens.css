@@ -734,7 +734,14 @@
      --ar-avatar-name-size     its name: 1em, in the heading font
      --ar-avatar-name-weight   its weight: 700
      --ar-avatar-role-size     its role and what follows it: --ar-text-small
-     --ar-avatar-role-color    their colour: --ar-muted-color */
+     --ar-avatar-role-color    their colour: --ar-muted-color
+     --ar-avatar-color         its initials' colour (a silhouette's): unset, its tone's
+                               (--ar-<tone>-color, by its tone prop, neutral's by default) with 15 %
+                               of the text colour around it, for contrast on its tile; set, it wins
+                               over the tone, as given
+     --ar-avatar-tint          the fill behind them (a logo's tile too): unset, its tone's tint
+                               (--ar-<tone>-tint); set, it wins over the tone
+   (those two read on its picture, in Avatar.vue, where its tone is known) */
 :where(.ar-avatar) {
   --_ar-avatar-size: var(--ar-avatar-size, 3.5em);
   --_ar-avatar-radius: var(--ar-avatar-radius, var(--ar-radius-pill));
