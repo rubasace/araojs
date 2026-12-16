@@ -11,7 +11,7 @@ this: [the docs](index.md) are their manual, [the Arao skill](../skills/arao/) t
 | `composables/` | effects | small internal composables, one per file, that tie the state to the browser: the URL, other windows, keys, touch, the mouse, fullscreen |
 | `core/` | the pure how | plain modules with no Vue component state: sync, exporter, flip, image, icons, overflow, lint, figures (a table's columns of figures, which `Slide` marks), outline (the deck's slides grouped under its sections, from their kinds: what the jump list nests and the PDF's bookmarks follow) |
 | `views/` | full screens | what a window shows: the deck's `AudienceView`, `PresenterView` and `ExportView`, and `DeckSelectorView`, the list of decks `createDeckApp` shows at `/` |
-| `components/` | what deck authors write | `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`, `Card`, `Badge`, `Table`, `Stat`, `StatCard`, `Callout`, `Process`, `ProcessStep`, `Timeline`, `TimelineItem`, `Compare`, `CompareOption`, `Quote`, `Statement`; `internal/` holds the engine's own components, which no author names: `Stage` (the scaled canvas), `Controls`, `PresenterBar`, `Thumbnail` (a deck drawn as its cover) and `DeckCover` (a cover in the list); `directives/` holds `v-step` and `v-step-from` |
+| `components/` | what deck authors write | `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`, `Card`, `Badge`, `Table`, `Stat`, `StatCard`, `Callout`, `Process`, `ProcessStep`, `Timeline`, `TimelineItem`, `Compare`, `CompareOption`, `Quote`, `Statement`, `Avatar`; `internal/` holds the engine's own components, which no author names: `Stage` (the scaled canvas), `Controls`, `PresenterBar`, `Thumbnail` (a deck drawn as its cover) and `DeckCover` (a cover in the list); `directives/` holds `v-step` and `v-step-from` |
 | `addons/` | drawn over every slide | `ProgressBar`, `SlideNumber` |
 | `i18n/` | the UI's words | the engine's own text, one catalogue per language (`en.ts`, `es.ts`, `de.ts`, `fr.ts`, `it.ts`, `pl.ts`, `ja.ts`, `zh-Hans.ts`), and `i18n.ts`, the lookup: `t(key, ...values)` and `lang` ([Interface language](#interface-language)) |
 | `env.d.ts` | types | the shapes of the virtual modules the Vite plugin gives the engine (`virtual:arao/decks`, `…/images`, `…/themes`…) |
@@ -180,7 +180,7 @@ and fullscreen.
 Every component carries its own CSS, in the `<style>` block of its `.vue` file: `Img`, `Icon`,
 `Snippet`, `Slide` (its zones, its footer, the slide's content, a plain table), `Background`,
 `Agenda`, `Card`, `Badge`, `Stat`, `StatCard`, `Callout`, `Process`, `Timeline`, `Compare` (its
-options' too), `Quote`, `Statement`, the addons, the views and their parts. The slide
+options' too), `Quote`, `Statement`, `Avatar`, the addons, the views and their parts. The slide
 layouts are not components' CSS: each is a file of its own ([Layouts](#layouts)). Not scoped: a theme or a deck must be able to override any of it, so
 the selectors are the `ar-` classes at a low specificity (zero, with `:where()`, where a deck's
 own rule must win); they are hooks for that, not classes a deck writes. `Notes` has
@@ -241,7 +241,7 @@ and its header says why: `tokens.css`; the views (through `Deck`); `Snippet`, `I
 `Background`), `Slide`, `Icon`, `Card`, `Badge` (after `Card`: a pinned badge in it), `Table`,
 `Stat` (after `Badge`: its delta is one), `StatCard` (after `Stat` and `Card`, which it holds),
 `Notes`, `Agenda`, `Callout` (after `Icon`, which it draws), `Process`, `Timeline`, `Compare`
-(after `Stat` and `StatCard`), `Quote`, `Statement`, then
+(after `Stat` and `StatCard`), `Quote`, `Statement`, `Avatar` (after `Img`, which it draws), then
 `utilities.css`: `Img` before the utility classes (the children of their columns clip
 `overflow-x`), `Slide` before them too (a plain table's look, which the table classes vary at the
 same zero specificity), `Card` and `Badge` before them (the marks and the text sizes win on a

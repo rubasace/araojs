@@ -1,7 +1,7 @@
 // The Vue plugin: app.use(Arao) registers what a deck uses without importing it.
 //   components   Deck, Slide, Background, Img, Icon, Notes, Snippet, Agenda, Card, Badge, Table,
 //                Stat, StatCard, Callout, Process, ProcessStep, Timeline, TimelineItem, Compare,
-//                CompareOption, Quote, Statement
+//                CompareOption, Quote, Statement, Avatar
 //   directives   v-step, v-step-from
 // The addons (ProgressBar, SlideNumber) are not global: a deck imports the ones it uses.
 // CSS: every component brings its own (its .vue file's <style>); styles/ holds what is global,
@@ -14,7 +14,7 @@
 //   Badge (after Card: a pinned badge in it), Table, Stat (after Badge: its delta is one, which it
 //   sizes), StatCard (after Stat and Card, which it holds), Notes, Agenda, Callout (after Icon,
 //   which it draws), Process, Timeline, Compare (after Stat and StatCard, whose rows it shares),
-//   Quote, Statement,
+//   Quote, Statement, Avatar (after Img, which it draws),
 //   then utilities.css: Img before the utility classes (the children of their columns clip
 //   overflow-x), Slide before them (the table classes vary a plain table's look at its zero
 //   specificity), Card and Badge before them (.muted, .upper and the text sizes win on a badge, at
@@ -49,6 +49,7 @@ import Compare from './components/Compare.vue'
 import CompareOption from './components/CompareOption.vue'
 import Quote from './components/Quote.vue'
 import Statement from './components/Statement.vue'
+import Avatar from './components/Avatar.vue'
 import step, { stepFrom } from './directives/step'
 import type { App, Plugin } from 'vue'
 import './styles/utilities.css'
@@ -82,6 +83,7 @@ const Arao: Plugin = {
     app.component('CompareOption', CompareOption)
     app.component('Quote', Quote)
     app.component('Statement', Statement)
+    app.component('Avatar', Avatar)
     app.directive('step', step)
     app.directive('step-from', stepFrom)
   },

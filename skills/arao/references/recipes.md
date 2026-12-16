@@ -184,6 +184,11 @@ Slide(align="center")           //- a quote, a statement: components, in a centr
 Slide(align="center")
   h2.visually-hidden Releases     //- a Statement is no heading: this names the slide
   Statement(value="90 %") of our releases ship on a Friday
+Slide(layout="grid" layout-columns="3")  //- people, partners: an Avatar each (logo: a company)
+  h2 Thanks to
+  Avatar(file="team/ana.jpg" name="Ana García" role="Organiser")
+  Avatar(name="Luis Pardo" role="Speakers' host")
+  Avatar(logo file="logos/acme.svg" name="Acme" role="Venue partner")
 Slide(align="bottom-start")      //- text over a picture: any layout and a Background
   Background(src="city.jpg" opacity="0.3" blur="2")
   h2 Built for the city
