@@ -484,6 +484,8 @@ Slide(layout="grid" layout-icon-size="120px")
 with `const tech = [{ icon: 'simple-icons:vuedotjs', label: 'Vue' }, { icon: 'simple-icons:kubernetes', label: 'Kubernetes' }, { icon: 'simple-icons:openjdk', label: 'Java' }]`
 in `<script setup>`. `grid` draws a block's leading icon at its `layout-icon-size`, in the text's
 colour. In the accent, there or anywhere: `Icon.accent(name="lucide:flame")`.
+Other sets (`npm install -D @iconify-json/<prefix>`, then `<prefix>:<name>`), with a table of well-known ones:
+`docs/guide/icons.md#sets`.
 
 ## Background image with opacity
 ```pug
