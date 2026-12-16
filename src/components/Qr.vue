@@ -25,28 +25,39 @@
      its lint's rules (qr/lint.ts): the plugin registers it as an async component (qr/lazy.ts) that
      fetches it when a slide first renders a QR, so a deck without one never loads any of it. Until
      then a placeholder holds its place: the same box (its CSS is in the library's stylesheet: its
-     size and its tile at once) carrying data-ar-busy, so the export waits for it; then, until it has
-     read its tokens and drawn, and while its logo loads, it carries data-ar-busy itself.
+     size and its tile at once) carrying data-ar-busy, named for the chunk, so the export waits for
+     it; then, until it has read its tokens and drawn, and while its logo loads, it carries
+     data-ar-busy itself, by a name of its own (and its logo's URL), so that the export, giving up
+     on one code, still waits for every other.
      The shapes and numbers are read from its computed style, as Badge reads its case: once
      mounted, and again when a class or a style on it changes, when the deck wears another theme
-     (data-theme) and when its slide is entered; a token changed on a block around it is read on
-     the next of those. A shape it does not know is the next one's (a token's, the prop; a prop's,
-     R's), with a development warning (qr/tokens.ts).
-     Its colours, unset, are the slide's, and its tile is drawn only where it is needed or asked
-     for. In a light theme it has none: the code sits on the slide, its quiet zone the slide's
-     colour; Qr.elevated raises it on a card's surface (a card's fill, a tint of the ink, its edge
-     and the shadow). In a dark theme its tile is the theme's text colour (the two swapped: a camera
-     reads dark on light). A tile a token sets is drawn as it says, with a card's edge where it is
-     close to the slide's colour (white on a cream slide), so that it reads as a surface and not as
-     a shadow. The ink, of the slide's two colours, the one farther from the tile (the slide, with
-     none); where neither is 3:1 from it, black or white. So it is dark on light in every theme, on
-     any tile, and never the tile's colour. Its text colour is the ink: currentColor, in a token set
-     on it, is the ink (a logo of the #logo template inherits it).
-     The QR lint (core/lint.ts, lintQr) reads it as drawn: its contrast, its quiet zone, its
-     modules' size on the canvas, its shapes and what its logo costs the error correction; it
-     publishes for it what CSS does not hold: data-ar-qr-value, -version, -ecc, -logo (the plate's
-     side, in modules), -logo-use (what the plate and its knock-out cost: qr/encode.ts, logoUse)
-     and -none (no code: empty, or long). -->
+     (data-theme), when its slide is entered and, while its slide is on screen, when a class, a
+     style or what is drawn changes anywhere on the slide (a token given to a block round it, a
+     step, a Background behind it). A shape a token names that it does not know is the prop's,
+     else R's, with a development warning (qr/tokens.ts); a look prop that names none is said
+     whatever a token says.
+     Its colours, unset, follow what is painted behind it (qr/tokens.ts, from core/colour.ts
+     paintedBehind: the blocks round it, a section's colour or gradient, a Background), and its tile
+     is drawn only where it is needed or asked for. Where a colour around it reads dark on all of
+     that (a light theme's slide) it has none: the code sits on the slide, its quiet zone the
+     slide's colour, its ink the text's; Qr.elevated raises it there on a card's surface (a card's
+     fill, a tint of the ink, its edge and the shadow). Anywhere else (a dark theme, a dark section,
+     a gradient dark in parts, a picture, which no colour describes) its tile is the lighter of the
+     theme's two colours and its ink the darker: a camera reads dark on light. A tile a token sets
+     is drawn as it says, with a card's edge where it is close to what is behind it (white on a
+     cream slide), so that it reads as a surface and not as a shadow, and its ink of the text
+     colour and the theme's two the one farther from it as painted; where none is 3:1 from it,
+     black or white. So it is dark on light in every theme, on any tile, and never the tile's
+     colour. Its text colour is the ink: currentColor, in a token set on it, is the ink (a logo of
+     the #logo template inherits it).
+     The QR lint (core/lint.ts, lintQr) reads it as drawn: its contrast as painted, its quiet
+     zone, its modules' size on the canvas, its shapes and what its logo costs the error
+     correction; it publishes for it what CSS does not hold: data-ar-qr-value, -version, -ecc,
+     -logo (the plate's side, in modules), -logo-use (what the plate and its knock-out cost:
+     qr/encode.ts, logoUse), -logo-asked (the side asked for, where it is drawn smaller: qr/draw.ts),
+     -none (no code: empty, or long) and -drawn (what it is drawn as, a key that changes with
+     anything it is drawn with: the slide's lint runs again when it does, and check-deck decodes
+     it again). -->
 <template>
   <div
     ref="root"
@@ -54,13 +65,15 @@
     role="img"
     :aria-label="label || value"
     :style="vars"
-    :data-ar-busy="busy ? 'qr' : undefined"
+    :data-ar-busy="busy"
     :data-ar-qr-value="value"
     :data-ar-qr-version="drawn?.version"
     :data-ar-qr-ecc="drawn?.ecc"
     :data-ar-qr-logo="plate || undefined"
     :data-ar-qr-logo-use="drawn?.use || undefined"
+    :data-ar-qr-logo-asked="(hasLogo && drawn?.asked) || undefined"
     :data-ar-qr-none="none"
+    :data-ar-qr-drawn="key"
   >
     <svg v-if="drawn" class="ar-qr-symbol" :viewBox="`0 0 ${drawn.symbol.side} ${drawn.symbol.side}`" aria-hidden="true" focusable="false">
       <defs v-if="tokens.gradient">
@@ -92,12 +105,12 @@ registerQrLint(checkQr)
 </script>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, useSlots, watch, type PropType } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, useSlots, watch, watchEffect, type PropType } from 'vue'
 import { useSlideActive } from '../state/slide'
 import { fileUrl, isUrl, withBase } from '../core/image'
 import { warnOnce } from './warn-once'
 import { drawQr } from './qr/draw'
-import { DEFAULT_LOOK, n, plateCorner, readTokens, type InnerShape, type ModuleShape, type OuterShape, type QrEcc, type QrTokens } from './qr/tokens'
+import { DEFAULT_LOOK, INNER_SHAPES, MODULE_SHAPES, OUTER_SHAPES, n, plateCorner, readTokens, type InnerShape, type ModuleShape, type OuterShape, type QrEcc, type QrTokens } from './qr/tokens'
 
 const props = defineProps({
   /** What the code says: an address, any text. */
@@ -119,12 +132,26 @@ const props = defineProps({
 defineSlots<{ logo?: () => unknown }>()
 const slots = useSlots()
 
+// a look prop naming no shape: said whatever a token says (the token's word, which wins over it,
+// qr/tokens.ts says)
+if (import.meta.env.DEV) watchEffect(() => {
+  const check = (prop: string, given: string | undefined, known: readonly string[]) => {
+    if (given !== undefined && !known.includes(given)) warnOnce(`Qr ${prop}="${given}" is no shape (there are: ${known.join(', ')}): drawn as its token says, else rounded`)
+  }
+  check('module', props.module, MODULE_SHAPES)
+  check('eye-outer', props.eyeOuter, OUTER_SHAPES)
+  check('eye-inner', props.eyeInner, INNER_SHAPES)
+})
+
 const root = ref<HTMLElement>()
-const gradientId = `ar-qr-${useId().replace(/[^\w-]/g, '')}`
+// this code's own: its gradient's id (unique in the page; the export's copies make theirs their
+// own: core/exporter.ts) and the name it is busy by (below)
+const own = useId().replace(/[^\w-]/g, '')
+const gradientId = `ar-qr-${own}`
 const crisp = (shape: string) => (shape === 'square' ? 'crispEdges' : undefined)
 
 // ---- the tokens, read from the computed style (above: when)
-const tokens = shallowRef<QrTokens>({ look: DEFAULT_LOOK, logoSize: 'auto', gradient: false, ink: 'var(--ar-fg-color)', paper: 'transparent', edge: 'none' })
+const tokens = shallowRef<QrTokens>({ look: DEFAULT_LOOK, logoSize: 'auto', gradient: false, ink: 'var(--ar-fg-color)', paper: 'transparent', edge: 'none', painted: '' })
 const read = ref(false)
 let said = ''
 function readAll() {
@@ -138,25 +165,45 @@ function readAll() {
   read.value = true
 }
 let observers: MutationObserver[] = []
+// while its slide is on screen: a class, a style or what is drawn changing anywhere on the slide
+// but inside the code (a block round it given a token, a step shown, a Background coming in
+// behind it: what it is drawn on), read again
+let around: MutationObserver | null = null
+const notMine = (records: MutationRecord[]) => records.some((r) => !root.value?.contains(r.target))
+function watchAround(on: boolean) {
+  around?.disconnect()
+  around = null
+  const slide = root.value?.closest('.ar-slide')
+  if (!on || !slide) return
+  around = new MutationObserver((records) => { if (notMine(records)) readAll() })
+  around.observe(slide, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] })
+}
+const active = useSlideActive()
 onMounted(() => {
   readAll()
   const el = root.value
   if (!el) return
   // a class or a style on it (its own inline tokens among them: reading them again changes
   // nothing unless a token did)
-  const own = new MutationObserver(readAll)
-  own.observe(el, { attributeFilter: ['class', 'style'] })
-  observers = [own]
+  const mine = new MutationObserver(readAll)
+  mine.observe(el, { attributeFilter: ['class', 'style'] })
+  observers = [mine]
   const themed = el.closest('[data-theme]')
   if (themed) {
     const theme = new MutationObserver(readAll)
     theme.observe(themed, { attributeFilter: ['data-theme'] })
     observers.push(theme)
   }
+  watchAround(!active || active.value)
 })
-const active = useSlideActive()
-if (active) watch(active, (on) => { if (on) readAll() }, { flush: 'post' })
-onBeforeUnmount(() => { for (const o of observers) o.disconnect() })
+if (active) watch(active, (on) => {
+  if (on) readAll()
+  watchAround(on)
+}, { flush: 'post' })
+onBeforeUnmount(() => {
+  for (const o of observers) o.disconnect()
+  watchAround(false)
+})
 
 // ---- the logo
 const hasLogo = computed(() => !!slots.logo || !!props.logo)
@@ -200,7 +247,28 @@ const plateBox = computed(() => {
   return { left: at, top: at, width: pct(s.logo), '--_ar-qr-plate-corner': n(plateCorner(tokens.value.look)) }
 })
 
-const busy = computed(() => !read.value || !result.value || (!!logoUrl.value && !!plate.value && logoLoaded.value !== logoUrl.value))
+// busy (data-ar-busy, which the export waits for) until it has read its tokens and drawn, and while
+// its logo loads; by a name of its own, with the logo's URL while it waits for that: what the export
+// gives up on for one code (core/exporter.ts: a name stalled is not waited for again), it still
+// waits for on every other
+const busy = computed(() => {
+  if (!read.value || !result.value) return `qr ${own}`
+  if (logoUrl.value && plate.value && logoLoaded.value !== logoUrl.value) return `qr ${own}: ${logoUrl.value}`
+  return undefined
+})
+
+// what it is drawn as, in one word that changes whenever anything it is drawn with does (its
+// value, its level, its shapes and numbers, its colours' tokens and defaults, its logo): the slide's
+// lint reads it again when it does (composables/useOverflow.ts), and the skill's check-deck decodes
+// it again
+const key = computed(() => {
+  const r = drawn.value
+  if (!r) return undefined
+  const text = JSON.stringify([props.value, r.version, r.ecc, r.use, r.asked, plate.value, tokens.value, logoUrl.value ?? !!slots.logo, logoLoaded.value === logoUrl.value])
+  let h = 0x811c9dc5 // FNV-1a
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193)
+  return (h >>> 0).toString(36)
+})
 </script>
 
 <style>

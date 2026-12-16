@@ -775,16 +775,19 @@
    below) is worked out on the code.
      --ar-qr-size            the tile's side, quiet zone included: 9em (of the text around it, so
                              Slide(fit) and the scales size it with the rest)
-     --ar-qr-color           the ink, the modules: of the slide's text and background colours,
-                             the one farther from the tile as painted, or the slide with no tile
-                             (the darker; black or white where neither is 3:1 from a tile set
-                             here) (its currentColor too)
-     --ar-qr-bg-color        the tile: in a light theme none (the slide's colour round the code),
-                             elevated a card's fill (--ar-card-tint: the ink at 6 %); in a dark
-                             theme the theme's text colour (dark on light there too: the theme's
-                             own two colours, swapped)
+     --ar-qr-color           the ink, the modules: with no tile, the text colour where it is (dark
+                             on what is behind it); on its light tile, the darker of the theme's
+                             two colours; on a tile set here, of those three the one farther from
+                             it as painted (black or white where none is 3:1 from it) (its
+                             currentColor too)
+     --ar-qr-bg-color        the tile, from what is painted behind the code (qr/tokens.ts): none
+                             where a colour around it reads dark on all of it at 4.5:1 (a light
+                             theme's slide: its colour round the code), elevated there a card's
+                             fill (--ar-card-tint: the ink at 6 %); else (a dark theme, a dark
+                             section, a gradient dark in parts, a picture) the lighter of the
+                             theme's two colours, dark on light
      --ar-qr-border          the tile's edge, a CSS border: a card's (--ar-card-border) on a tile
-                             close to the slide's colour (elevated in a light theme, or a light
+                             close to what is behind it (elevated on a light slide, or a light
                              tile set on a light slide), so it reads as a surface; else none
      --ar-qr-edge-color      unset: none; set, the modules in a radial gradient from the ink in the
                              middle to this at the corners
@@ -809,7 +812,8 @@
                              follows it, and the error correction pays for it): rounded
      --ar-qr-logo-radius     a rounded plate's corners, a share of its side (0 to .5): .22
      --ar-qr-logo-size       the plate's side, a share of the symbol's (.25), or auto: as large as
-                             the error correction affords (at most .36 with its knock-out): auto
+                             the error correction affords (at most .36 with its knock-out): auto.
+                             A share it does not afford is drawn as large as it does (said)
      --ar-qr-logo-gap        the light round the plate, in modules (its knock-out): 1
      --ar-qr-logo-background the plate's fill, a CSS background: none (the tile, or the slide,
                              through it: no plate seen but the light round the picture)

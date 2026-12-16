@@ -169,8 +169,10 @@ export function useOverflow({ el, active, step, steps, index, role, theme, deck 
     observeBoxes()
     mo = new MutationObserver(mutated)
     // (data-ar-unnamed: the picture lint's mark, which comes and goes with an alt bound to state
-    // while nothing else on the slide changes: core/lint.ts lintPictures)
-    mo.observe(el.value!, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'src', 'data-ar-unnamed'] })
+    // while nothing else on the slide changes: core/lint.ts lintPictures; data-ar-qr-drawn: what a
+    // QR code is drawn as, which changes with its value or a token while its box does not:
+    // components/Qr.vue, core/lint.ts lintQr)
+    mo.observe(el.value!, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'src', 'data-ar-unnamed', 'data-ar-qr-drawn'] })
   }
   function watchOff() {
     if (!watching.value) return
