@@ -17,9 +17,9 @@
        a window (browser, window, terminal) as a Snippet's: the slide's shape (--ar-frame-aspect,
        16:9, its bar included), as large as fits, up to --ar-frame-width (1520px), so that it has
        the same size and place on every slide; its content at its top start, at its own size,
-       shrunk just enough when it would not fit (never grown), down to --ar-frame-min-scale (.6,
-       as Slide(fit)); past that it is cut, and the layout lint says so (arao export
-       --strict-layout fails on it);
+       shrunk just enough when it would not fit (never grown: its text first, then all of it, px
+       and all), down to --ar-frame-min-scale (.6, as Slide(fit); 0, no floor); past that it is
+       cut, and the layout lint says so (arao export --strict-layout fails on it);
        with fit, the window hugs its content instead (as large as it needs, up to the box);
        a device (phone, tablet, laptop, desktop, watch) keeps its own shape, as large as fits.
      In a plain block (no height to give), its shape sets its height, as wide as the block. In
@@ -34,9 +34,10 @@
        caption  text under the frame, as Img's (#130): template(#caption) with markup wins (one
                 that writes nothing, blank or a v-if that is off, is none). Then a figure: the
                 frame takes the room the caption leaves
-       chrome   light or dark: the chrome's fixed palette, whatever the theme. None: it follows the
-                theme (a window's bar a shade of the slide; a device in the text colour, so that
-                its outline stands out on any slide)
+       chrome   light or dark: the chrome's colours from a fixed palette instead of the theme's
+                shades. None: the theme's (a window's bar a shade of the slide; a device in the
+                text colour, so that its outline stands out on any slide). A default: a colour
+                token set around it or on it (--ar-frame-bar-color…) wins over it
      Its look: every value a token (tokens.css, frames: the literal ones; those resolved here are
      below), set by a theme, the project's :root, a slide, a block or one Frame. A window's
      corners are the theme's (its large radius step: square in a square theme); a device's are its
@@ -80,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useSlots, watchEffect, type PropType } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect, type PropType } from 'vue'
 import { provideThumbnail } from '../state/deck'
 import { FRAME_KINDS as KINDS, fitFrame, type FrameKind as Kind } from '../core/frame'
 import { warnOnce as warn } from './warn-once'
@@ -98,7 +99,14 @@ const props = defineProps({
   fit: Boolean,
   caption: String,
 })
-const slots = useSlots()
+const slots = defineSlots<{
+  // what its screen shows: an Img (a screenshot), text or blocks, a pre (a terminal), a Deck
+  default?: () => unknown
+  // a browser's address with markup (a part in strong, b or mark), over the url prop
+  url?: () => unknown
+  // the caption with markup (bold, a link, an icon), over the caption prop
+  caption?: () => unknown
+}>()
 
 // with a caption (the prop, or the #caption template, which wins), a figure: this Frame without
 // it, then the caption under it (as Img does, #130). A template that writes nothing (blank text, a
@@ -122,14 +130,16 @@ provideThumbnail({ title: ref('') })
 // A window's bar is in px at full size (tokens.css): in a narrower window it is drawn at the
 // window's share of it, down to --ar-frame-chrome-min, so a small window's bar is as a large
 // one's, smaller. Its content, at its own size, shrinks just enough when it would not fit its
-// screen (never grows), as a Snippet's code and Slide(fit) do: a factor (--_ar-frame-fit) on the
-// screen's text size, which what is in em follows, the largest at which nothing is cut, to within
-// 1 %, down to --ar-frame-min-scale (.6, as Slide(fit)); below that it shrinks no further and is
-// cut, and the layout lint says so (core/lint.ts, frame). Both measured by core/frame.ts
-// (fitFrame), which the export and the slide's watch call again before they measure a slide.
-// Done on mount, then on the next frame when a size changes (the box, a picture loaded, a theme),
-// what is on the screen does (a step), or a font arrives (text overflows its box without changing
-// its size: no observer sees it).
+// screen (never grows), as a Snippet's code and Slide(fit) do: the largest factor at which nothing
+// is cut, to within 1 %, on its text size first (--_ar-frame-fit, which what is in em follows),
+// then, where that is not enough, on all of it (--_ar-frame-zoom, px and all), down to
+// --ar-frame-min-scale (.6, as Slide(fit)); below that it shrinks no further and is cut, and the
+// layout lint says so (core/lint.ts, frame). Both measured by core/frame.ts (fitFrame), which the
+// export and the slide's watch call again before they measure a slide.
+// Done when its frame is drawn (on mount, and again when a caption comes or goes: the frame is
+// this instance's, or the figure's inner one's), then on the next frame when a size changes (the
+// box, a picture loaded, a theme), what is on the screen does (a step), or a font arrives (text
+// overflows its box without changing its size: no observer sees it).
 const el = ref<HTMLElement>()
 const screen = ref<HTMLElement>()
 let raf = 0
@@ -148,27 +158,41 @@ function watchSizes() {
   ro.observe(screen.value)
   for (const child of screen.value.children) ro.observe(child)
 }
-onMounted(() => {
+// the frame and the screen its observers are on: none while this instance draws a figure (the
+// inner Frame watches its own)
+let bound: [HTMLElement | undefined, HTMLElement | undefined] = [undefined, undefined]
+function unbind() {
+  ro?.disconnect()
+  mo?.disconnect()
+  ro = mo = null
+  bound = [undefined, undefined]
+}
+function bind() {
+  if (bound[0] === el.value && bound[1] === screen.value) return
+  unbind()
   if (!el.value || !screen.value) return
+  bound = [el.value, screen.value]
   measure()
   watchSizes()
   // what is on the screen changes (a step, a child added): its children watched again, measured
-  // again; not the factor this sets on the screen itself
+  // again; not the factors this sets on the screen itself
   mo = new MutationObserver((records) => {
     if (records.every((r) => r.target === screen.value && r.type === 'attributes')) return
     watchSizes()
     later()
   })
   mo.observe(screen.value, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] })
-})
+}
+onMounted(bind)
+// a caption that comes or goes swaps what this instance draws (a figure, or the frame itself)
+watch([el, screen], bind, { flush: 'post' })
 onMounted(() => {
   document.fonts?.addEventListener('loadingdone', later)
   document.fonts?.ready.then(later)
 })
 onBeforeUnmount(() => {
   document.fonts?.removeEventListener('loadingdone', later)
-  ro?.disconnect()
-  mo?.disconnect()
+  unbind()
   if (raf) cancelAnimationFrame(raf)
 })
 
@@ -216,7 +240,9 @@ if (import.meta.env.DEV) watchEffect(() => {
 
 /* ---- its look: the tokens whose default is another token, resolved on the frame (as tokens.css's
    :where(*) block does, here alone: they depend on its kind and its chrome). The literal ones
-   are in tokens.css (frames).
+   are in tokens.css (frames). Its chrome prop gives the defaults of the colours it names
+   (--_ar-frame-chrome-*: the theme's shades, or its palette), never the colours: a token set
+   around it or on it wins, as a look prop's always does.
      --ar-frame-bar-color        a window's bar: the text colour at 8 % over the slide's (a shade
                                  of the slide, as a card's fill)
      --ar-frame-bar-foreground   its title, its address, its glyphs: the text at 78 % (4.5:1 at
@@ -243,10 +269,32 @@ if (import.meta.env.DEV) watchEffect(() => {
      --ar-frame-font             a title's and an address's font: --ar-font-sans
    A device's corners are its own, in every theme (tokens.css: --ar-frame-<kind>-radius) */
 .ar-frame {
-  --_ar-frame-bar: var(--ar-frame-bar-color, color-mix(in srgb, var(--ar-fg-color) 8%, var(--ar-bg-color)));
-  --_ar-frame-bar-fg: var(--ar-frame-bar-foreground, color-mix(in srgb, var(--ar-fg-color) 78%, var(--ar-bg-color)));
-  --_ar-frame-body: var(--ar-frame-body-color, color-mix(in srgb, var(--ar-fg-color) 88%, var(--ar-bg-color)));
-  --_ar-frame-body-fg: var(--ar-frame-body-foreground, var(--ar-bg-color));
+  /* what chrome gives (none: the theme's shades) */
+  --_ar-frame-chrome-bar: color-mix(in srgb, var(--ar-fg-color) 8%, var(--ar-bg-color));
+  --_ar-frame-chrome-bar-fg: color-mix(in srgb, var(--ar-fg-color) 78%, var(--ar-bg-color));
+  --_ar-frame-chrome-body: color-mix(in srgb, var(--ar-fg-color) 88%, var(--ar-bg-color));
+  --_ar-frame-chrome-body-fg: var(--ar-bg-color);
+  --_ar-frame-chrome-term: var(--ar-code-bg-color);
+  --_ar-frame-chrome-term-fg: var(--ar-code-fg-color);
+}
+/* chrome="light" | "dark": the fixed palettes, a window's bar and a device's body alike (a
+   terminal's screen with them) */
+.ar-frame.ar-frame-light {
+  --_ar-frame-chrome-bar: var(--ar-frame-chrome-light-color); --_ar-frame-chrome-bar-fg: var(--ar-frame-chrome-light-foreground);
+  --_ar-frame-chrome-body: var(--ar-frame-chrome-light-color); --_ar-frame-chrome-body-fg: var(--ar-frame-chrome-light-foreground);
+  --_ar-frame-chrome-term: var(--ar-frame-chrome-light-screen-color); --_ar-frame-chrome-term-fg: var(--ar-frame-chrome-light-screen-foreground);
+}
+.ar-frame.ar-frame-dark {
+  --_ar-frame-chrome-bar: var(--ar-frame-chrome-dark-color); --_ar-frame-chrome-bar-fg: var(--ar-frame-chrome-dark-foreground);
+  --_ar-frame-chrome-body: var(--ar-frame-chrome-dark-color); --_ar-frame-chrome-body-fg: var(--ar-frame-chrome-dark-foreground);
+  --_ar-frame-chrome-term: var(--ar-frame-chrome-dark-screen-color); --_ar-frame-chrome-term-fg: var(--ar-frame-chrome-dark-screen-foreground);
+}
+/* the tokens, which win over it */
+.ar-frame {
+  --_ar-frame-bar: var(--ar-frame-bar-color, var(--_ar-frame-chrome-bar));
+  --_ar-frame-bar-fg: var(--ar-frame-bar-foreground, var(--_ar-frame-chrome-bar-fg));
+  --_ar-frame-body: var(--ar-frame-body-color, var(--_ar-frame-chrome-body));
+  --_ar-frame-body-fg: var(--ar-frame-body-foreground, var(--_ar-frame-chrome-body-fg));
   --_ar-frame-screen: var(--ar-frame-screen-color, var(--ar-bg-color));
   --_ar-frame-ink: var(--ar-frame-screen-foreground, currentColor);
   --_ar-frame-radius: var(--ar-frame-radius, var(--_ar-radius-lg));
@@ -254,21 +302,9 @@ if (import.meta.env.DEV) watchEffect(() => {
   --_ar-frame-font: var(--ar-frame-font, var(--ar-font-sans));
 }
 .ar-frame-terminal {
-  --_ar-frame-screen: var(--ar-frame-terminal-color, var(--ar-code-bg-color));
-  --_ar-frame-ink: var(--ar-frame-terminal-foreground, var(--ar-code-fg-color));
+  --_ar-frame-screen: var(--ar-frame-terminal-color, var(--_ar-frame-chrome-term));
+  --_ar-frame-ink: var(--ar-frame-terminal-foreground, var(--_ar-frame-chrome-term-fg));
 }
-/* chrome="light" | "dark": the fixed palettes, a window's bar and a device's body alike (a
-   terminal's screen with them) */
-.ar-frame.ar-frame-light {
-  --_ar-frame-bar: var(--ar-frame-chrome-light-color); --_ar-frame-bar-fg: var(--ar-frame-chrome-light-foreground);
-  --_ar-frame-body: var(--ar-frame-chrome-light-color); --_ar-frame-body-fg: var(--ar-frame-chrome-light-foreground);
-}
-.ar-frame.ar-frame-dark {
-  --_ar-frame-bar: var(--ar-frame-chrome-dark-color); --_ar-frame-bar-fg: var(--ar-frame-chrome-dark-foreground);
-  --_ar-frame-body: var(--ar-frame-chrome-dark-color); --_ar-frame-body-fg: var(--ar-frame-chrome-dark-foreground);
-}
-.ar-frame-terminal.ar-frame-light { --_ar-frame-screen: var(--ar-frame-chrome-light-screen-color); --_ar-frame-ink: var(--ar-frame-chrome-light-screen-foreground); }
-.ar-frame-terminal.ar-frame-dark { --_ar-frame-screen: var(--ar-frame-chrome-dark-screen-color); --_ar-frame-ink: var(--ar-frame-chrome-dark-screen-foreground); }
 /* and those made of the ones above (resolved with whichever of them won) */
 .ar-frame {
   --_ar-frame-field: var(--ar-frame-field-color, color-mix(in srgb, var(--_ar-frame-bar-fg) 11%, transparent));
@@ -348,16 +384,20 @@ if (import.meta.env.DEV) watchEffect(() => {
   box-shadow: var(--_ar-frame-shadow);
   outline: 1px solid var(--_ar-frame-edge); outline-offset: -1px;
 }
-/* the screen: a column, as a zone (grow on a child fills the rest), its corners its own; its text
-   times the factor it is shrunk by to fit (Frame's script) */
+/* the screen: a column, as a zone (grow on a child fills the rest), its corners its own. What it
+   holds shrunk to fit (core/frame.ts, set on it by Frame's script): its text times
+   --_ar-frame-fit (what is in em follows), or all of it zoomed by --_ar-frame-zoom (laid out again
+   at that factor, px and all). Each screen's own: one in a Frame around it starts from 1 */
 .ar-frame-screen {
+  --_ar-frame-fit: 1; --_ar-frame-zoom: 1;
   position: relative; box-sizing: border-box;
   display: flex; flex-direction: column;
   flex: 1 1 0; min-height: 0; overflow: hidden;
   padding: var(--ar-frame-pad);
   background: var(--_ar-frame-screen); color: var(--_ar-frame-ink);
-  font-size: calc(var(--_ar-frame-fit, 1) * 1em);
+  font-size: calc(var(--_ar-frame-fit) * 1em);
 }
+.ar-frame-screen > * { zoom: var(--_ar-frame-zoom); }
 .ar-frame-screen > :first-child { margin-top: 0; }
 .ar-frame-screen > :last-child { margin-bottom: 0; }
 /* one picture, video or slide alone on it: edge to edge, and an Img covers it from its top
@@ -406,9 +446,12 @@ if (import.meta.env.DEV) watchEffect(() => {
    text shrunk to fit instead (as a Snippet's code: the two side by side read alike) */
 .ar-frame-terminal .ar-frame-screen {
   font-family: var(--_ar-frame-term-font); line-height: 1.5;
-  font-size: calc(var(--_ar-frame-term-size) * var(--_ar-frame-fit, 1));
+  font-size: calc(var(--_ar-frame-term-size) * var(--_ar-frame-fit));
 }
 .ar-frame-terminal .ar-frame-screen :is(pre, code) { margin: 0; font: inherit; background: none; padding: 0; color: inherit; white-space: pre; }
+/* a line as long as it is written: a pre as wide as its longest line, so that a line longer than
+   the screen is too wide for it, and is shrunk to fit inside its padding, as a taller text is */
+.ar-frame-terminal .ar-frame-screen > pre { min-width: max-content; }
 
 /* ---- devices: a body (the lid) with the screen in it, its corners the device's own in every
    theme; every part a fraction of its width (tokens.css: --ar-frame-<kind>-…) */

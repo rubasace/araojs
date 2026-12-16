@@ -58,10 +58,10 @@
 //     caption;
 //   - frame: a Frame (components/Frame.vue) whose screen cuts what it holds. A Frame shrinks its
 //     content to fit its screen, down to --ar-frame-min-scale (core/frame.ts); what is still past
-//     the screen then is cut at its edge, and is said here, with by how much and at what scale
-//     (or that it does not shrink: sized in px, not em). A Snippet's window is a Frame, its code
-//     shrunk by the Snippet's own rule to the same floor: a Snippet whose code is cut is said the
-//     same way. The overflow check measures a Frame (a Snippet) by its box (core/overflow.ts),
+//     the screen then (or at a box in it that clips) is cut, and is said here, with by how much
+//     and at what scale (or that shrinking does not help: sized or placed in % of the screen). A
+//     Snippet's window is a Frame, its code shrunk by the Snippet's own rule to the same floor: a
+//     Snippet whose code is cut is said the same way. The overflow check measures a Frame (a Snippet) by its box (core/overflow.ts),
 //     so a cut is said once, here.
 // Not checked: what an element marked data-ar-wrap-ok holds, or is (the element, or any element
 // around it: on a slide, the whole slide; on the deck, every slide).
@@ -403,7 +403,7 @@ function checkFrame(el: Element, w: Walk) {
   const scale = frameScale(screen)
   const floor = frameFloor(screen)
   const shrunk = scale >= 1
-    ? floor >= 1 ? 'and it may not shrink (--ar-frame-min-scale: 1)' : 'and shrinking does not help (what it holds is sized in px, not em)'
+    ? floor >= 1 ? 'and it may not shrink (--ar-frame-min-scale: 1)' : 'and shrinking does not help (what it holds is sized or placed in % of the screen)'
     : scale <= floor + 0.005 ? `even shrunk to ${Math.round(scale * 100)}%, its least (--ar-frame-min-scale: ${floor})` : `shrunk to ${Math.round(scale * 100)}%`
   const lost = sides.map((side) => `${Math.round(cut[side])}px at the ${side}`).join(' and ')
   const box = el.classList.contains('ar-snippet') ? 'a Snippet' : `a ${frameKind(el)} Frame`
