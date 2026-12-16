@@ -1,16 +1,17 @@
 // The layout lint: what still fits on a slide but wraps, nearly wraps or misaligns without being
-// meant to, measured on its section as it is laid out now, in canvas px; and the modifier lint: a
-// modifier's class where it draws nothing. Next to the overflow check (core/overflow.ts) and in
-// the same channels, each its own: the slide's own watch in development
-// (composables/useOverflow.ts, "[arao] layout: …" and "[arao] modifier: …"), the export
-// (exporter.ts, Ready's layout and modifiers, which the CLI lists), the skill's check-deck
-// script. Warnings, never failures, unless asked for (arao export --strict-layout, both). DOM
-// only, no Vue.
+// meant to, measured on its section as it is laid out now, in canvas px; the modifier lint: a
+// modifier's class where it draws nothing; and the picture lint: a picture that says nothing about
+// who it is. Next to the overflow check (core/overflow.ts) and in the same channels, each its own:
+// the slide's own watch in development (composables/useOverflow.ts, "[arao] layout: …",
+// "[arao] modifier: …" and "[arao] picture: …"), the export (exporter.ts, Ready's layout,
+// modifiers and pictures, which the CLI lists), the skill's check-deck script. Warnings, never
+// failures, unless asked for (arao export --strict-layout, check-deck --strict-layout: all three).
+// DOM only, no Vue.
 //
 //   lintSlide(section)      [] when nothing is found; else each finding { kind, box, text }
 //   lintModifiers(section)  the same, for the modifiers (kind modifier)
 //   lintPictures(section)   the same, for the pictures that say nothing about who they are (kind
-//                           unnamed; in development only, "[arao] picture: …")
+//                           unnamed)
 //   describeLint(found)     the findings in words (the warnings say it)
 //
 // What is checked, on what shows (as for overflow: not hidden, not a step still to come, not
@@ -441,8 +442,10 @@ export function lintModifiers(slide: HTMLElement): Lint[] {
 
 // The picture lint. A component whose picture can identify someone marks itself data-ar-unnamed
 // when nothing says who (no name, no alt: components/Avatar.vue); shown, it is said, once per zone
-// with how many there are. alt="" is the way to say a picture is decoration, and is not marked;
-// data-ar-wrap-ok, which is about wrapping, does not silence it.
+// with how many there are. alt="" is the way to say a picture is decoration, and is not marked; an
+// alt of blanks alone (alt=" ") says nothing, and is. data-ar-wrap-ok, which is about wrapping,
+// does not silence it. The slide's watch says it again when the mark comes or goes (an alt bound
+// to state: composables/useOverflow.ts observes data-ar-unnamed).
 const UNNAMED = '[data-ar-unnamed]'
 
 /**

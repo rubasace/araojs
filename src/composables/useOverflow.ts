@@ -24,7 +24,8 @@ import { titleIn, type Role } from '../state/stage'
 //     one is, and one that is gone may come back later and be said again.
 //     Then, the same way, the layout lint (core/lint.ts): what fits but wraps, nearly wraps or
 //     misaligns without being meant to, a warning of its own ("[arao] layout: …"), once per slide
-//     and step as well.
+//     and step as well; and the modifier lint and the picture lint, each on its own channel
+//     ("[arao] modifier: …", "[arao] picture: …").
 //     The export measures every page itself (core/exporter.ts), and reports it to the CLI.
 // Nothing at all for a slide that is not on screen (it is not laid out: display none), nor, in a
 // production build, for a slide without fit outside the export: no observer, no measure.
@@ -162,7 +163,9 @@ export function useOverflow({ el, active, step, steps, index, role, theme, deck 
     ro = new ResizeObserver(resized)
     observeBoxes()
     mo = new MutationObserver(mutated)
-    mo.observe(el.value!, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'src'] })
+    // (data-ar-unnamed: the picture lint's mark, which comes and goes with an alt bound to state
+    // while nothing else on the slide changes: core/lint.ts lintPictures)
+    mo.observe(el.value!, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'src', 'data-ar-unnamed'] })
   }
   function watchOff() {
     if (!watching.value) return
