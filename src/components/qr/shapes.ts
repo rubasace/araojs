@@ -15,7 +15,7 @@
 //
 // Deterministic: the same symbol and the same shapes give the same paths, numbers to three
 // decimals at most.
-import { knockout, ringed, underKnockout, type QrSymbol } from './encode'
+import { ringed, type QrSymbol } from './encode'
 import { n, plateCorner, type InnerShape, type ModuleShape, type OuterShape, type QrLook } from './tokens'
 
 type Corner = readonly [rx: number, ry: number]
@@ -180,10 +180,10 @@ export interface DrawnSymbol {
   side: number
   path: string
   eyes: { frame: string; pupil: string }[]
-  /** The logo plate's side, in modules (0: none), and its knock-out: the plate's shape grown by the
-   *  gap, drawn over the modules it cuts ('' for none, or a staircase of whole modules). */
+  /** The logo plate's side, in modules (0: none). Its knock-out is no shape of its own: every
+   *  module nearer the plate than the gap is left out whole (encode.ts, ringed: what the error
+   *  correction pays for), so no module is cut and none comes nearer it than the gap. */
   logo: number
-  knockout: string
   /** The tile's corners nested round what sits in each (an eye's outer corner, the data's square
    *  corner at the bottom right), the quiet zone away, in modules: top-left, top-right,
    *  bottom-right, bottom-left. */
@@ -198,8 +198,7 @@ export function drawSymbol({ modules: data }: QrSymbol, look: QrLook, logo: numb
   const frame = OUTERS[look.eyeOuter] ?? OUTERS.rounded
   const pupil = INNERS[look.eyeInner] ?? INNERS.rounded
   const corner = plateCorner(look)
-  const smooth = logo > 0 && look.knockout === 'smooth'
-  const covered = !logo ? () => false : (smooth ? underKnockout : ringed)(size, logo, corner, look.logoGap)
+  const covered = !logo ? () => false : ringed(size, logo, corner, look.logoGap)
   const inEye = (x: number, y: number) => (x < 7 || x >= size - 7) && (y < 7 || y >= size - 7) && !(x >= size - 7 && y >= size - 7)
   const dark = (x: number, y: number) => x >= 0 && y >= 0 && x < size && y < size && data[y][x] && !covered(x, y) && !inEye(x, y)
   let path = ''
@@ -214,11 +213,9 @@ export function drawSymbol({ modules: data }: QrSymbol, look: QrLook, logo: numb
     frame: frame.draw(eye, x + z, y + z, look),
     pupil: pupil(eye, x + z + 2, y + z + 2, look),
   }))
-  const ring = smooth ? knockout(size, logo, corner, look.logoGap) : null
   const outer = frame.corner(look)
   return {
     size, side: size + 2 * z, path, eyes, logo,
-    knockout: ring ? roundRect(z + ring.centre - ring.half, z + ring.centre - ring.half, 2 * ring.half, 2 * ring.half, ring.radius) : '',
     corners: [outer, outer, 0, outer].map((inner) => inner + z),
   }
 }

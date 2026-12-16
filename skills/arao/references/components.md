@@ -258,7 +258,8 @@ a `#logo` template), `ecc`, `label`; its look is tokens (`--ar-qr-size`, `--ar-q
 `--ar-qr-module: dots`, `--ar-qr-logo-shape: circle`…: `Qr.vue`'s style lists them), set by the
 theme or the deck's CSS, or on one code by its `style`. Its look props `module`, `eye-outer`,
 `eye-inner` are only the shape tokens' defaults: a token set anywhere wins over them. No
-placement prop: the layout places it. `Qr.elevated` raises its tile. On a
+placement prop: the layout places it. In a light theme it has no tile (it sits on the slide);
+`Qr.elevated` puts it on a card's surface, raised. On a
 closing slide: `Slide(layout="split" layout-columns="1fr auto")`, the words in the first
 `.middle`, the `Qr` (`--ar-qr-size: 15em`) in the second. The QR warnings (`[arao] qr: …`) say
 when a camera may not read it; `check-deck` decodes it.

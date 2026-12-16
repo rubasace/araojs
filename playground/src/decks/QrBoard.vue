@@ -1,4 +1,5 @@
-<!-- Qr, issue #142: what it is, in real slides. A closing slide in the default look; the presets,
+<!-- Qr, issue #142: what it is, in real slides. A closing slide in the default look; its tile, drawn
+     only where it is needed or asked for; the presets,
      blocks of tokens to paste; a logo of each kind on its plate; a dark theme; the shape props, a
      default a theme's token overrides; the lint on a bad code; its props and tokens. The theme: the
      bar at the top right, or t: every slide is drawn again in it (the dark theme's slide wears
@@ -34,6 +35,36 @@ Deck(:themes="THEMES")
       Qr(:value="SHORT" logo="qr/arao.svg" style="--ar-qr-size: 15em")
     Notes The default look, nothing set: Qr(value logo), sized 15em in its own style. The split layout places it.
 
+  //- ---------------------------------------------------------------- the tile
+  Slide.qb-board(:footer="false")
+    h2 Its tile: only where it is needed or asked for
+    h3 In a light theme the code sits on the slide; raised, on a card's surface. In a dark theme its tile is the light a camera needs.
+    .qb-tiles
+      figure
+        Qr(:value="SHORT" logo="qr/arao.svg")
+        figcaption
+          b Nothing set
+          pre.qb-code Qr(value="…")
+          p.qb-line(data-ar-wrap-ok)
+            span.qb-light No tile: the code on the slide, the slide's colour its quiet zone.
+            span.qb-darkish A dark theme: the theme's text colour its tile, its background the ink.
+      figure
+        Qr.elevated(:value="SHORT" logo="qr/arao.svg")
+        figcaption
+          b Raised: Qr.elevated
+          pre.qb-code Qr.elevated(value="…")
+          p.qb-line(data-ar-wrap-ok)
+            span.qb-light A card's surface: a card's fill (a tint of the ink), its edge and the theme's shadow.
+            span.qb-darkish The light tile, raised by the theme's shadow.
+      figure
+        Qr(:value="SHORT" logo="qr/arao.svg" style="--ar-qr-bg-color: #fff")
+        figcaption
+          b A tile a token paints
+          pre.qb-code .ar-qr { --ar-qr-bg-color: #fff; }
+          p.qb-line(data-ar-wrap-ok)
+            span.qb-light Close to the slide's colour: a card's edge round it, so it reads as a surface.
+            span.qb-darkish Far from the slide's colour: no edge needed.
+
   //- ---------------------------------------------------------------- the presets
   Slide.qb-board(:footer="false")
     h2 The presets: blocks of tokens to paste
@@ -50,7 +81,7 @@ Deck(:themes="THEMES")
   //- ---------------------------------------------------------------- the logo
   Slide.qb-board(:footer="false")
     h2 A logo on its plate
-    h3 Qr(logo="…") or its #logo template. Cleared of modules round it, the picture contained or covering it, clipped to its shape; the error correction pays for it.
+    h3 Qr(logo="…") or its #logo template. Every module within a module of the plate left out whole; the picture contained or covering it, clipped to its shape; the error correction pays.
     .qb-kinds
       .qb-kind-col(v-for="k in KINDS" :key="k.key")
         b {{ k.name }}
@@ -216,7 +247,8 @@ const PROPS = [
 const TOKENS = [
   ['--ar-qr-size', '9em: the tile, quiet zone in'],
   ['--ar-qr-color', 'of the slide\'s two colours, the one farther from the tile'],
-  ['--ar-qr-bg-color', 'the lighter of the two'],
+  ['--ar-qr-bg-color', 'light theme: none (elevated: a card\'s fill); dark: its text colour'],
+  ['--ar-qr-border', 'a card\'s edge on a tile near the slide\'s colour'],
   ['--ar-qr-edge-color', 'none (set: a radial gradient)'],
   ['--ar-qr-eye-outer-color', '--ar-qr-color'],
   ['--ar-qr-eye-inner-color', '--ar-qr-eye-outer-color'],
@@ -231,8 +263,7 @@ const TOKENS = [
   ['--ar-qr-logo-radius', '.22 of its side (rounded)'],
   ['--ar-qr-logo-size', 'auto: what the error correction pays for'],
   ['--ar-qr-logo-gap', '1 module of knock-out'],
-  ['--ar-qr-logo-knockout', 'smooth · modules'],
-  ['--ar-qr-logo-background', 'the tile\'s colour'],
+  ['--ar-qr-logo-background', 'none: the tile through it'],
   ['--ar-qr-logo-border', 'none'],
   ['--ar-qr-logo-padding', '.12 of the plate'],
   ['--ar-qr-logo-fit', 'contain · cover'],
@@ -257,6 +288,12 @@ const tokenHalves = [TOKENS.slice(0, 11), TOKENS.slice(11)]
 .qb-warn { color: var(--ar-warning-color); }
 .qb-closing-words h1 { margin: 0 0 .3em; }
 .qb-closing-words p { margin: .15em 0; }
+
+/* the tile */
+.qb-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
+.qb-tiles figure { display: grid; justify-items: center; align-content: start; gap: 18px; margin: 0; }
+.qb-tiles .ar-qr { --ar-qr-size: 320px; }
+.qb-tiles figcaption { display: grid; gap: 8px; justify-self: stretch; font-size: 21px; }
 
 /* the presets */
 /* each 260px: the squircle eyes (Sidevoice's) want 5px a module or more, which a decoder reads */

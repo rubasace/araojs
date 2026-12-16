@@ -78,24 +78,14 @@ export function knockout(size: number, side: number, corner: number, gap: number
 const EDGE = 1e-9
 
 /** Every module that comes nearer than `gap` to a logo `side` modules wide (corners a share
- *  `corner` of it): what the budget counts lost, whatever the ring's edge is drawn like. */
+ *  `corner` of it): the knock-out, left out whole (shapes.ts, drawSymbol), and what the budget
+ *  counts lost. */
 export function ringed(size: number, side: number, corner: number, gap: number) {
   const { centre, radius, straight } = knockout(size, side, corner, gap)
   return (x: number, y: number) => {
     const dx = Math.max(x - centre, 0, centre - x - 1) - straight
     const dy = Math.max(y - centre, 0, centre - y - 1) - straight
     return radius > 0 ? Math.max(dx, 0) ** 2 + Math.max(dy, 0) ** 2 < radius * radius - EDGE : dx < -EDGE && dy < -EDGE
-  }
-}
-
-/** Every module wholly under the ring (the smooth edge leaves out only those, and is drawn over
- *  the ones it cuts). */
-export function underKnockout(size: number, side: number, corner: number, gap: number) {
-  const { centre, radius, straight, half } = knockout(size, side, corner, gap)
-  return (x: number, y: number) => {
-    const fx = Math.max(Math.abs(x - centre), Math.abs(x + 1 - centre))
-    const fy = Math.max(Math.abs(y - centre), Math.abs(y + 1 - centre))
-    return fx <= half + EDGE && fy <= half + EDGE && Math.max(fx - straight, 0) ** 2 + Math.max(fy - straight, 0) ** 2 <= radius * radius + EDGE
   }
 }
 

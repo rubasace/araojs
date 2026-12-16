@@ -50,7 +50,7 @@ export const LOOKS: QrVariant[] = [
 const TINT = 'color-mix(in oklab, currentColor 9%, transparent)'
 /** Each kind of logo with the plate it wants (the board's logo slide). */
 export const KINDS: QrVariant[] = [
-  v('kind-mark', 'A', 'Transparent mark', 'nothing to set: the plate is the tile, the mark contained', [], { logo: 'qr/arao.svg' }),
+  v('kind-mark', 'A', 'Transparent mark', 'nothing to set: the plate unfilled (the slide or the tile through it), the mark contained', [], { logo: 'qr/arao.svg' }),
   v('kind-icon', 'B', 'Square app icon', 'the icon is its own plate: no padding, its corners the plate\'s', [['--ar-qr-logo-padding', '0']], { logo: 'qr/app-icon.svg' }),
   v('kind-wordmark', 'C', 'Wide wordmark', 'contained, it is a strip: a tint makes the plate read as one', [['--ar-qr-logo-background', TINT], ['--ar-qr-logo-padding', '.08']], { logo: 'qr/wordmark.svg' }),
   v('kind-photo', 'D', 'Photo', 'a disc it fills: circle, no padding, cover', [['--ar-qr-logo-shape', 'circle'], ['--ar-qr-logo-padding', '0'], ['--ar-qr-logo-fit', 'cover']], { logo: 'qr/avatar.jpg' }),

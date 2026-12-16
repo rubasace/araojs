@@ -4,7 +4,7 @@
        Qr(value="…" logo="logo.svg")              a logo on a plate in its centre: a file of the
                                                   images folder or a URL; or anything in its #logo
                                                   template (an Icon)
-       Qr.elevated(value="…")                     raised, as any surface (styles/modifiers/elevation.css)
+       Qr.elevated(value="…")                     on a card's surface, raised (styles/modifiers/elevation.css)
        Qr(value="…" style="--ar-qr-size: 6em")    one code changed: any token, on it
        Qr(value="…" eye-outer="leaf" eye-inner="leaf")   its shapes' defaults: a theme's token wins
      Its content props say what the code says: value, logo, ecc (L, M, Q, H) and label (its name
@@ -32,11 +32,16 @@
      (data-theme) and when its slide is entered; a token changed on a block around it is read on
      the next of those. A shape it does not know is the next one's (a token's, the prop; a prop's,
      R's), with a development warning (qr/tokens.ts).
-     Its colours, unset, are the slide's: the lighter of its text and background colours the tile,
-     and the ink, of the two, the one farther from the tile as it is painted: a tile a token sets
-     (Qr.elevated's white) has the darker; where neither is 3:1 from it, black or white. So it is
-     dark on light in every theme, on any tile, and never the tile's colour. Its text colour is the ink:
-     currentColor, in a token set on it, is the ink (a logo of the #logo template inherits it).
+     Its colours, unset, are the slide's, and its tile is drawn only where it is needed or asked
+     for. In a light theme it has none: the code sits on the slide, its quiet zone the slide's
+     colour; Qr.elevated raises it on a card's surface (a card's fill, a tint of the ink, its edge
+     and the shadow). In a dark theme its tile is the theme's text colour (the two swapped: a camera
+     reads dark on light). A tile a token sets is drawn as it says, with a card's edge where it is
+     close to the slide's colour (white on a cream slide), so that it reads as a surface and not as
+     a shadow. The ink, of the slide's two colours, the one farther from the tile (the slide, with
+     none); where neither is 3:1 from it, black or white. So it is dark on light in every theme, on
+     any tile, and never the tile's colour. Its text colour is the ink: currentColor, in a token set
+     on it, is the ink (a logo of the #logo template inherits it).
      The QR lint (core/lint.ts, lintQr) reads it as drawn: its contrast, its quiet zone, its
      modules' size on the canvas, its shapes and what its logo costs the error correction; it
      publishes for it what CSS does not hold: data-ar-qr-value, -version, -ecc, -logo (the plate's
@@ -65,7 +70,6 @@
         </radialGradient>
       </defs>
       <path class="ar-qr-modules" :d="drawn.symbol.path" :style="tokens.gradient ? { fill: `url(#${gradientId})` } : undefined" :shape-rendering="crisp(tokens.look.module)" />
-      <path v-if="drawn.symbol.knockout" class="ar-qr-knockout" :d="drawn.symbol.knockout" />
       <template v-for="(eye, i) in drawn.symbol.eyes" :key="i">
         <path class="ar-qr-eye-outer" :d="eye.frame" fill-rule="evenodd" :shape-rendering="crisp(tokens.look.eyeOuter)" />
         <path class="ar-qr-eye-inner" :d="eye.pupil" :shape-rendering="crisp(tokens.look.eyeInner)" />
@@ -120,7 +124,7 @@ const gradientId = `ar-qr-${useId().replace(/[^\w-]/g, '')}`
 const crisp = (shape: string) => (shape === 'square' ? 'crispEdges' : undefined)
 
 // ---- the tokens, read from the computed style (above: when)
-const tokens = shallowRef<QrTokens>({ look: DEFAULT_LOOK, logoSize: 'auto', gradient: false, ink: 'var(--ar-fg-color)', paper: 'var(--ar-bg-color)' })
+const tokens = shallowRef<QrTokens>({ look: DEFAULT_LOOK, logoSize: 'auto', gradient: false, ink: 'var(--ar-fg-color)', paper: 'transparent', edge: 'none' })
 const read = ref(false)
 let said = ''
 function readAll() {
@@ -184,6 +188,7 @@ const pct = (modules: number) => `${n((modules / (drawn.value?.symbol.side ?? 1)
 const vars = computed(() => ({
   '--_ar-qr-auto-ink': tokens.value.ink,
   '--_ar-qr-auto-paper': tokens.value.paper,
+  '--_ar-qr-auto-border': tokens.value.edge,
   '--_ar-qr-module-default': props.module || undefined,
   '--_ar-qr-eye-outer-default': props.eyeOuter || undefined,
   '--_ar-qr-eye-inner-default': props.eyeInner || undefined,
@@ -204,10 +209,16 @@ const busy = computed(() => !read.value || !result.value || (!!logoUrl.value && 
      --ar-qr-size            the tile's side, quiet zone included: 9em (of the text around it, so
                              Slide(fit) and the scales size it with the rest)
      --ar-qr-color           the ink, the modules: of the slide's text and background colours,
-                             the one farther from the tile as painted (the darker; black or
-                             white where neither is 3:1 from a tile set here) (its currentColor too)
-     --ar-qr-bg-color        the tile: the lighter of the two (so it is dark on light in a dark
-                             theme too: the theme's own two colours, swapped)
+                             the one farther from the tile as painted, or the slide with no tile
+                             (the darker; black or white where neither is 3:1 from a tile set
+                             here) (its currentColor too)
+     --ar-qr-bg-color        the tile: in a light theme none (the slide's colour round the code),
+                             elevated a card's fill (--ar-card-tint: the ink at 6 %); in a dark
+                             theme the theme's text colour (dark on light there too: the theme's
+                             own two colours, swapped)
+     --ar-qr-border          the tile's edge, a CSS border: a card's (--ar-card-border) on a tile
+                             close to the slide's colour (elevated in a light theme, or a light
+                             tile set on a light slide), so it reads as a surface; else none
      --ar-qr-edge-color      unset: none; set, the modules in a radial gradient from the ink in the
                              middle to this at the corners
      --ar-qr-eye-outer-color the eyes' outer parts: the ink
@@ -224,18 +235,17 @@ const busy = computed(() => !read.value || !result.value || (!!logoUrl.value && 
      --ar-qr-eye-outer-radius   the rounded outer part's corner, in modules (0 to 3.5): 2.5
      --ar-qr-eye-inner-radius   the rounded inner part's corner, in modules (0 to 1.5): 1
      --ar-qr-quiet-zone      the light round the symbol, in modules (the standard asks for 4): 4
-   The logo's: it sits on a plate, a shape of its own in the code's centre, cleared of modules
-   round it (its knock-out), the picture inside it, clipped to it:
+   The logo's: it sits on a plate, a shape of its own in the code's centre, the picture inside
+   it, clipped to it; round it its knock-out: every module nearer the plate than the gap left out
+   whole, so none is cut and the light round it is even (the error correction pays for them):
      --ar-qr-logo-shape      the plate: rounded | circle | square (read by script: the knock-out
                              follows it, and the error correction pays for it): rounded
      --ar-qr-logo-radius     a rounded plate's corners, a share of its side (0 to .5): .22
      --ar-qr-logo-size       the plate's side, a share of the symbol's (.25), or auto: as large as
                              the error correction affords (at most .36 with its knock-out): auto
      --ar-qr-logo-gap        the light round the plate, in modules (its knock-out): 1
-     --ar-qr-logo-knockout   smooth (the plate's shape grown by the gap, over the modules it cuts)
-                             | modules (whole modules left out, a staircase): smooth
-     --ar-qr-logo-background the plate's fill, a CSS background: the tile's colour
-                             (--ar-qr-bg-color: no plate seen but its shape)
+     --ar-qr-logo-background the plate's fill, a CSS background: none (the tile, or the slide,
+                             through it: no plate seen but the light round the picture)
      --ar-qr-logo-border     the plate's edge, a CSS border: none
      --ar-qr-logo-padding    the room between the plate's edge and the picture, a share of the
                              plate's side (0 to .4): .12
@@ -245,6 +255,7 @@ const busy = computed(() => !read.value || !result.value || (!!logoUrl.value && 
   --_ar-qr-size: var(--ar-qr-size, 9em);
   --_ar-qr-color: var(--ar-qr-color, var(--_ar-qr-auto-ink));
   --_ar-qr-bg-color: var(--ar-qr-bg-color, var(--_ar-qr-auto-paper));
+  --_ar-qr-border: var(--ar-qr-border, var(--_ar-qr-auto-border, none));
   --_ar-qr-edge-color: var(--ar-qr-edge-color, currentColor);
   --_ar-qr-eye-outer-color: var(--ar-qr-eye-outer-color, currentColor);
   --_ar-qr-eye-inner-color: var(--ar-qr-eye-inner-color, var(--_ar-qr-eye-outer-color));
@@ -259,8 +270,7 @@ const busy = computed(() => !read.value || !result.value || (!!logoUrl.value && 
   --_ar-qr-logo-radius: var(--ar-qr-logo-radius, .22);
   --_ar-qr-logo-size: var(--ar-qr-logo-size, auto);
   --_ar-qr-logo-gap: var(--ar-qr-logo-gap, 1);
-  --_ar-qr-logo-knockout: var(--ar-qr-logo-knockout, smooth);
-  --_ar-qr-logo-background: var(--ar-qr-logo-background, var(--_ar-qr-bg-color));
+  --_ar-qr-logo-background: var(--ar-qr-logo-background, none);
   --_ar-qr-logo-border: var(--ar-qr-logo-border, none);
   --_ar-qr-logo-padding: clamp(0, var(--ar-qr-logo-padding, .12), .4);
   --_ar-qr-logo-fit: var(--ar-qr-logo-fit, contain);
@@ -270,7 +280,7 @@ const busy = computed(() => !read.value || !result.value || (!!logoUrl.value && 
   position: relative; flex: none; box-sizing: border-box;
   width: var(--_ar-qr-size); max-width: 100%; aspect-ratio: 1;
   color: var(--_ar-qr-color);
-  background: var(--_ar-qr-bg-color); border-radius: var(--_ar-qr-radius);
+  background: var(--_ar-qr-bg-color); border: var(--_ar-qr-border); border-radius: var(--_ar-qr-radius);
   /* a camera reads the colours the deck chose: never a forced-colours mode's, printed as they are */
   forced-color-adjust: none; print-color-adjust: exact; -webkit-print-color-adjust: exact;
 }
@@ -278,8 +288,6 @@ const busy = computed(() => !read.value || !result.value || (!!logoUrl.value && 
 .ar-qr-modules { fill: currentColor; }
 .ar-qr-stop-centre { stop-color: currentColor; }
 .ar-qr-stop-edge { stop-color: var(--_ar-qr-edge-color); }
-/* the knock-out is the tile's: light round the plate, whatever the plate is filled with */
-.ar-qr-knockout { fill: var(--_ar-qr-bg-color); }
 .ar-qr-eye-outer { fill: var(--_ar-qr-eye-outer-color); }
 .ar-qr-eye-inner { fill: var(--_ar-qr-eye-inner-color); }
 /* the plate: its shape's corners (--_ar-qr-plate-corner, a share of its side: Qr.vue), its fill and

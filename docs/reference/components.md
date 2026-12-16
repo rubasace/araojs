@@ -1480,23 +1480,31 @@ Slide(layout="split" layout-columns="1fr auto")
     Qr.elevated(value="https://example.com/talk" logo="logo.svg" style="--ar-qr-size: 15em")
 ```
 
+- **Its tile is drawn only where it is needed or asked for.** In a light theme it has none: the
+  code sits on the slide, its quiet zone the slide's colour. In a dark theme its tile is the
+  theme's text colour and its ink the background (the two swapped: a camera reads dark on light).
+  A tile a token paints (`--ar-qr-bg-color`) close to the slide's colour (white on a cream slide)
+  gets a card's edge (`--ar-qr-border`, unset `--ar-card-border`), so it reads as a surface and
+  not as a shadow.
 - **Its look is tokens**, set once by a theme (`[data-theme="x"] .ar-qr { … }`) or the deck's
   CSS, and on one code by its `style` or a class of the deck's own: its size, its colours (unset,
-  the lighter of the slide's text and background is the tile, and the ink the one of the two
-  farther from the tile as painted: so it is dark on light in every theme, and on a tile a token
-  sets, `Qr.elevated`'s white among them; where neither is 3:1 from that tile, black or white),
-  its quiet zone, the shapes of its modules and its eyes (words: `--ar-qr-module: dots`,
-  `--ar-qr-eye-outer: circle`), and its logo's plate. There is no preset class: a look is a block
-  of tokens to paste. Every token, with its default, is in `Qr.vue`'s style.
-- **A logo sits on a plate**, a shape of its own (`--ar-qr-logo-shape: rounded | circle | square`)
-  cleared of modules round it (`--ar-qr-logo-gap`), filled (`--ar-qr-logo-background`) and edged
-  (`--ar-qr-logo-border`) as the tokens say, the picture inside it contained or covering it
+  the ink is the one of the slide's text and background farther from the tile, the slide where
+  it has none: so it is dark on light in every theme and on any tile a token sets; where neither
+  is 3:1 from that tile, black or white), its quiet zone, the shapes of its modules and its eyes
+  (words: `--ar-qr-module: dots`, `--ar-qr-eye-outer: circle`), and its logo's plate. There is no
+  preset class: a look is a block of tokens to paste. Every token, with its default, is in
+  `Qr.vue`'s style.
+- **A logo sits on a plate**, a shape of its own (`--ar-qr-logo-shape: rounded | circle | square`):
+  every module within `--ar-qr-logo-gap` modules of it (1) is left out whole, so none is cut and
+  none comes nearer it than the gap. It is unfilled and unedged unless `--ar-qr-logo-background`
+  and `--ar-qr-logo-border` say, the picture inside it contained or covering it
   (`--ar-qr-logo-fit`, `--ar-qr-logo-padding`) and clipped to its shape. With a logo the error
   correction goes up to `Q` (`H` where it fits), and the version where the plate needs it: the
   plate is as large as the error correction pays for, unless `--ar-qr-logo-size` says.
-- **`.elevated`** raises its tile as any surface (`--ar-elevation`); its tile's colour, corners
-  and quiet zone are its own tokens. For a white tile in a dark theme:
-  `Qr.elevated(style="--ar-qr-bg-color: #fff")`.
+- **`.elevated`** puts it on a card's surface, raised: in a light theme a card's fill
+  (`--ar-card-tint`, a tint of the ink), its edge and the shadow (`--ar-elevation`); in a dark
+  theme its light tile, raised. Its tile's colour, corners and quiet zone are its own tokens. For
+  a white tile in a dark theme: `Qr.elevated(style="--ar-qr-bg-color: #fff")`.
 - **Readability is linted** as the slide is made, as overflow and layout are: too little contrast,
   a quiet zone under 4 modules, modules under 4 px on the canvas, dots too small, bar-shaped eyes,
   a logo past what the error correction mends, a value too long. In the console in development

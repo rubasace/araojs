@@ -1,6 +1,6 @@
 // What Qr.vue reads from the computed style of its element: the tokens CSS alone cannot draw (the
 // shapes, the numbers its geometry is made of, whether there is a gradient), and its colours'
-// defaults (the slide's two colours: which is the tile, which the ink). Each token's default is in
+// defaults (the tile, where there is one, its edge, and the ink). Each token's default is in
 // Qr.vue's style, on a private --_ar-qr-… that this reads resolved; the public --ar-qr-… is set by
 // a theme, the deck's CSS, a block around the code or the code itself (its style).
 // The shapes: the token, else the code's prop (module, eye-outer, eye-inner: Qr.vue sets it as
@@ -26,9 +26,9 @@ export type InnerShape = (typeof INNER_SHAPES)[number]
 export type PlateShape = (typeof PLATE_SHAPES)[number]
 
 /** How a symbol is drawn: the shapes by name, the rounded shapes' radii, the quiet zone (in
- *  modules), the logo's plate (its shape, and a rounded one's corners as a share of its side), the
- *  light round it (in modules: its knock-out), and how that knock-out's edge is drawn (smooth: a
- *  shape nested round the plate, over the modules it cuts; modules: whole modules left out). */
+ *  modules), the logo's plate (its shape, and a rounded one's corners as a share of its side), and
+ *  the light round it (in modules: its knock-out, every module nearer the plate than that left out
+ *  whole). */
 export interface QrLook {
   module: ModuleShape
   eyeOuter: OuterShape
@@ -39,7 +39,6 @@ export interface QrLook {
   logoShape: PlateShape
   logoRadius: number
   logoGap: number
-  knockout: 'smooth' | 'modules'
 }
 
 /** The logo plate's corners, a share of its side: a circle's half, a square's none. */
@@ -54,19 +53,22 @@ export interface QrTokens {
   logoSize: number | 'auto'
   /** A radial gradient from the ink to --ar-qr-edge-color: only where it is set. */
   gradient: boolean
-  /** The colours' defaults, as CSS (Qr.vue sets them, --_ar-qr-auto-ink and -paper): the tile the
-   *  lighter of the slide's text and background colours (in a dark theme, its text: the two
-   *  swapped); the ink, of the two, the one farther from the tile as it is painted (a tile a token
-   *  sets, the white of Qr.elevated's, among them), or black or white where neither is 3:1 from it:
-   *  dark on light, never the tile's own colour. */
+  /** The colours' defaults, as CSS (Qr.vue sets them, --_ar-qr-auto-ink, -paper and -edge). The
+   *  tile only where it is needed or asked for: in a light theme none (the code on the slide, its
+   *  quiet zone the slide's colour), Qr.elevated a card's fill (a tint of the ink); in a dark theme
+   *  the theme's text colour (a camera reads dark on light); a token's, as it says. A tile drawn
+   *  close to the slide's colour (that tint, white on a cream slide) has a card's edge, so it reads
+   *  as a surface. The ink: of the slide's two colours, the one farther from the tile (the slide,
+   *  with none), or black or white where neither is 3:1 from it: never the tile's colour. */
   ink: string
   paper: string
+  edge: string
 }
 
 /** The look an unset token, or one naming no shape, draws. */
 export const DEFAULT_LOOK: QrLook = {
   module: 'rounded', eyeOuter: 'rounded', eyeInner: 'rounded', eyeOuterRadius: 2.5, eyeInnerRadius: 1,
-  quietZone: 4, logoShape: 'rounded', logoRadius: 0.22, logoGap: 1, knockout: 'smooth',
+  quietZone: 4, logoShape: 'rounded', logoRadius: 0.22, logoGap: 1,
 }
 
 /** Numbers in a path or a style, short: at most three decimals, no trailing zeros, no leading one. */
@@ -94,19 +96,24 @@ function shape<T extends string>(cs: CSSStyleDeclaration, token: string, prop: s
 
 const BLACK: Rgb = [0, 0, 0]
 const WHITE: Rgb = [255, 255, 255]
-// the colours' defaults (QrTokens: ink, paper), from the slide's two colours and the tile a token
-// may paint; unreadable colours, the slide's own: its text on its background
-function colours(cs: CSSStyleDeclaration) {
+/** A card's fill (Card.vue: a soft card with no tone), the tile Qr.elevated has in a light theme. */
+const CARD_FILL = 'var(--ar-card-tint, color-mix(in srgb, currentColor 6%, transparent))'
+// the colours' defaults (QrTokens: ink, paper, edge), from the slide's two colours, whether it is
+// raised (elevated) and the tile a token may paint; unreadable colours: the slide's text, no tile
+function colours(cs: CSSStyleDeclaration, elevated: boolean) {
   const fg = rgbOf(word(cs, '--ar-fg-color'))
   const bg = rgbOf(word(cs, '--ar-bg-color'))
-  if (!fg || !bg) return { ink: 'var(--ar-fg-color)', paper: 'var(--ar-bg-color)' }
-  const lightText = luminance(fg) > luminance(bg)
-  const paper = lightText ? 'var(--ar-fg-color)' : 'var(--ar-bg-color)'
+  if (!fg || !bg) return { ink: 'var(--ar-fg-color)', paper: elevated ? CARD_FILL : 'transparent', edge: elevated ? 'var(--ar-card-border)' : 'none' }
+  const darkTheme = luminance(fg) > luminance(bg)
   const set = word(cs, '--ar-qr-bg-color')
-  const tile = (set && rgbOf(set)) || (lightText ? fg : bg)
+  // the tile as painted (a tint of the ink is about the slide's colour)
+  const tile = (set && rgbOf(set)) || (darkTheme ? fg : bg)
+  const paper = darkTheme ? 'var(--ar-fg-color)' : elevated ? CARD_FILL : 'transparent'
+  const drawn = !!set || darkTheme || elevated
+  const edge = drawn && contrast(tile, bg) < 1.5 ? 'var(--ar-card-border)' : 'none'
   const [onFg, onBg] = [contrast(fg, tile), contrast(bg, tile)]
-  if (Math.max(onFg, onBg) >= 3) return { ink: onFg >= onBg ? 'var(--ar-fg-color)' : 'var(--ar-bg-color)', paper }
-  return { ink: contrast(BLACK, tile) >= contrast(WHITE, tile) ? '#000' : '#fff', paper }
+  if (Math.max(onFg, onBg) >= 3) return { ink: onFg >= onBg ? 'var(--ar-fg-color)' : 'var(--ar-bg-color)', paper, edge }
+  return { ink: contrast(BLACK, tile) >= contrast(WHITE, tile) ? '#000' : '#fff', paper, edge }
 }
 
 export function readTokens(el: Element): QrTokens {
@@ -124,10 +131,9 @@ export function readTokens(el: Element): QrTokens {
       logoShape: shape(cs, 'logo-shape', null, PLATE_SHAPES, d.logoShape),
       logoRadius: clamp(num(cs, '--_ar-qr-logo-radius', d.logoRadius), 0, 0.5),
       logoGap: Math.max(0, num(cs, '--_ar-qr-logo-gap', d.logoGap)),
-      knockout: word(cs, '--_ar-qr-logo-knockout') === 'modules' ? 'modules' : 'smooth',
     },
     logoSize: size === 'auto' || !(parseFloat(size) > 0) ? 'auto' : Math.min(parseFloat(size), 0.5),
     gradient: !!word(cs, '--ar-qr-edge-color'),
-    ...colours(cs),
+    ...colours(cs, el.classList.contains('elevated')),
   }
 }
