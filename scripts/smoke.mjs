@@ -2334,6 +2334,18 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
           else if (title !== want) complaints.push(`${where}: the card of ${href} is titled ${JSON.stringify(title)} in the list's first render, not ${JSON.stringify(want)} (its file name in words)`)
         }
       }
+      // a cover is drawn once its card comes near the viewport (DeckCover.vue), and stays: the
+      // cards brought into view one by one, as a reader scrolls the list, then its top again (with
+      // more decks than one screen holds, the last ones are below it)
+      await page.evaluate(async () => {
+        const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+        for (const c of document.querySelectorAll('.ar-decks-card')) {
+          c.scrollIntoView({ block: 'center' })
+          await frame()
+        }
+        for (const c of [document.scrollingElement, ...document.querySelectorAll('.ar-decks')]) if (c) c.scrollTop = 0
+        await frame()
+      })
       const drawn = await page.waitForFunction((n) => {
         const cards = [...document.querySelectorAll('.ar-decks-card')]
         return cards.length === n && cards.every((c) => c.querySelector('.ar-thumb .ar-slide'))
