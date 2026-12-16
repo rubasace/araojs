@@ -54,7 +54,8 @@ export interface ExportOptions { perStep: boolean; notes: boolean }
 // nearly wraps or misaligns), { slide, step, steps, title, what, kinds }: as overflow's, what it
 // found in words and the kinds found (lines, title, tight, row, pin: core/lint.ts LintKind).
 // modifiers: the pages where the modifier lint finds something (core/lint.ts: a modifier's class
-// where it draws nothing), the same way (its kinds: modifier).
+// where it draws nothing, a keyword token set to a word it does not take), the same way (its
+// kinds: modifier).
 // pictures: the pages where the picture lint finds something (core/lint.ts: a picture that says
 // nothing about who it is, an Avatar with no name and no alt), the same way (its kinds: unnamed).
 // bookmarks: the PDF's outline, as the CLI writes it into the file (bin/pdf-outline.js): the deck's

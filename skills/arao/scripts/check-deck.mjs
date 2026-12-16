@@ -10,12 +10,13 @@
 // it; the script waits on every step, so each is measured), the layout lint's findings (Arao's
 // "[arao] layout: …" warnings, as many: what fits but wraps, nearly wraps or misaligns without
 // being meant to), the modifier lint's ("[arao] modifier: …": a modifier's class where it draws
-// nothing, a rule on what is no surface), the picture lint's ("[arao] picture: …": a picture that
-// says nothing about who it is, an Avatar with no name and no alt), and saves a screenshot of
-// every step in outDir (default ./deck-check), named s<slide>-<step>.png. Exit code 1 if any
-// warning, error, overflow, quirks mode (no <!doctype html>) or no slide rendered. The layout
-// lint's, the modifier lint's and the picture lint's findings are read, not counted: they leave
-// the exit code alone, unless --strict-layout.
+// nothing, a rule on what is no surface; a keyword token set to a word it does not take), the
+// picture lint's ("[arao] picture: …": a picture that says nothing about who it is, an Avatar
+// with no name and no alt), and saves a screenshot of every step in outDir (default
+// ./deck-check), named s<slide>-<step>.png. Exit code 1 if any warning, error, overflow, quirks
+// mode (no <!doctype html>) or no slide rendered. The layout lint's, the modifier lint's and the
+// picture lint's findings are read, not counted: they leave the exit code alone, unless
+// --strict-layout.
 // Themes and engines: the deck is walked once per theme it offers (--themes all, the default:
 // the themes its "t" key cycles through; --themes a,b: those, each one of them), in Chromium, and
 // with --webkit in WebKit too (Playwright's: npx playwright-core install webkit, or a WebKit
@@ -264,7 +265,7 @@ for (const r of runs) {
   console.log(`steps per slide: ${Object.entries(r.steps).map(([k, v]) => `${k}:${v}`).join(' ')}`)
   list('content that does not fit (each says how to fix it; npm run export lists the same)', [...r.rec.overflow])
   list(`layout warnings (each a slide to look at: fix it, shorter text, more room, a smaller size, or mark what is meant data-ar-wrap-ok; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.layout])
-  list(`modifier warnings (each a class that draws nothing where it is, and what to do; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.modifier])
+  list(`modifier warnings (each a class or a keyword that draws nothing where it is, and what to do; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.modifier])
   list(`picture warnings (each a picture that says nothing about who it is, and what to do; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.picture])
   if (r.rec.problems.length) console.log(`console problems (${r.rec.problems.length}):\n  ${r.rec.problems.join('\n  ')}`)
   else console.log('console: clean')
