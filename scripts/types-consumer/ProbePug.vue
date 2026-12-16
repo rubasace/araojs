@@ -89,6 +89,12 @@ Deck
   Statement
   <!-- @vue-expect-error kind is one of the eight kinds -->
   Frame(kind="tv")
+  Frame
+    <!-- @vue-expect-error a Frame's templates are url and caption: address is none -->
+    template(#address) example.com
+  Frame(kind="window")
+    <!-- @vue-expect-error a Frame's templates are url and caption: title is none (a window's title is name) -->
+    template(#title) A title
   Slide(layout="grid")
     h2 The team
     Avatar(file="city.jpg" name="Ana García" role="Staff engineer") @anagarcia

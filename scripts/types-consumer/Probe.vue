@@ -129,6 +129,16 @@
     <Frame chrome="blue" />
     <!-- @vue-expect-error fit is a boolean: bound, :fit="false" -->
     <Frame fit="yes" />
+    <!-- a Frame's templates are url and caption (and its default slot, its screen) -->
+    <Frame kind="phone"><Img file="app.png" alt="The app" /></Frame>
+    <Frame>
+      <!-- @vue-expect-error a Frame's templates are url and caption: address is none -->
+      <template #address>example.com</template>
+    </Frame>
+    <Frame kind="window">
+      <!-- @vue-expect-error a Frame's templates are url and caption: title is none (a window's title is name) -->
+      <template #title>A title</template>
+    </Frame>
     <!-- @vue-expect-error width is a number -->
     <Deck :width="'wide'" />
     <!-- @vue-expect-error layout is a name, not a number -->
