@@ -742,6 +742,79 @@
   --_ar-background-tint-color: var(--ar-background-tint-color, var(--ar-bg-color));
 }
 
+/* A QR code (Qr.vue), read on the code: each public token unset by default, its default here, on
+   the code, where it is read, so that a token set as another token or currentColor (the ink,
+   below) is worked out on the code.
+     --ar-qr-size            the tile's side, quiet zone included: 9em (of the text around it, so
+                             Slide(fit) and the scales size it with the rest)
+     --ar-qr-color           the ink, the modules: of the slide's text and background colours,
+                             the one farther from the tile as painted, or the slide with no tile
+                             (the darker; black or white where neither is 3:1 from a tile set
+                             here) (its currentColor too)
+     --ar-qr-bg-color        the tile: in a light theme none (the slide's colour round the code),
+                             elevated a card's fill (--ar-card-tint: the ink at 6 %); in a dark
+                             theme the theme's text colour (dark on light there too: the theme's
+                             own two colours, swapped)
+     --ar-qr-border          the tile's edge, a CSS border: a card's (--ar-card-border) on a tile
+                             close to the slide's colour (elevated in a light theme, or a light
+                             tile set on a light slide), so it reads as a surface; else none
+     --ar-qr-edge-color      unset: none; set, the modules in a radial gradient from the ink in the
+                             middle to this at the corners
+     --ar-qr-eye-outer-color the eyes' outer parts: the ink
+     --ar-qr-eye-inner-color the eyes' inner parts: --ar-qr-eye-outer-color
+     --ar-qr-radius          the tile's corners: unset, each nested round what sits in it (an eye's
+                             outer corner + the quiet zone; the bottom right round the data's
+                             square corner); a CSS length or percentage for any other
+   Read by script (Qr.vue, qr/tokens.ts), each a word or a number. The three shapes' defaults
+   are the code's look props (module, eye-outer, eye-inner), else R's, rounded: a token set
+   anywhere (a theme, the deck's CSS, a block round it, its style) wins over the prop:
+     --ar-qr-module          rounded | square | dots
+     --ar-qr-eye-outer       rounded | square | circle | squircle | pill | leaf | drop | cut
+     --ar-qr-eye-inner       rounded | square | circle | squircle | leaf | drop | cut | sound | bars
+     --ar-qr-eye-outer-radius   the rounded outer part's corner, in modules (0 to 3.5): 2.5
+     --ar-qr-eye-inner-radius   the rounded inner part's corner, in modules (0 to 1.5): 1
+     --ar-qr-quiet-zone      the light round the symbol, in modules (the standard asks for 4): 4
+   The logo's: it sits on a plate, a shape of its own in the code's centre, the picture inside
+   it, clipped to it; round it its knock-out: every module nearer the plate than the gap left out
+   whole, so none is cut and the light round it is even (the error correction pays for them):
+     --ar-qr-logo-shape      the plate: rounded | circle | square (read by script: the knock-out
+                             follows it, and the error correction pays for it): rounded
+     --ar-qr-logo-radius     a rounded plate's corners, a share of its side (0 to .5): .22
+     --ar-qr-logo-size       the plate's side, a share of the symbol's (.25), or auto: as large as
+                             the error correction affords (at most .36 with its knock-out): auto
+     --ar-qr-logo-gap        the light round the plate, in modules (its knock-out): 1
+     --ar-qr-logo-background the plate's fill, a CSS background: none (the tile, or the slide,
+                             through it: no plate seen but the light round the picture)
+     --ar-qr-logo-border     the plate's edge, a CSS border: none
+     --ar-qr-logo-padding    the room between the plate's edge and the picture, a share of the
+                             plate's side (0 to .4): .12
+     --ar-qr-logo-fit        the picture in that room: contain (whole, the plate's shape round it)
+                             | cover (filling it, cut by the plate's shape: a photo): contain */
+:where(.ar-qr) {
+  --_ar-qr-size: var(--ar-qr-size, 9em);
+  --_ar-qr-color: var(--ar-qr-color, var(--_ar-qr-auto-ink));
+  --_ar-qr-bg-color: var(--ar-qr-bg-color, var(--_ar-qr-auto-paper));
+  --_ar-qr-border: var(--ar-qr-border, var(--_ar-qr-auto-border, none));
+  --_ar-qr-edge-color: var(--ar-qr-edge-color, currentColor);
+  --_ar-qr-eye-outer-color: var(--ar-qr-eye-outer-color, currentColor);
+  --_ar-qr-eye-inner-color: var(--ar-qr-eye-inner-color, var(--_ar-qr-eye-outer-color));
+  --_ar-qr-radius: var(--ar-qr-radius, var(--_ar-qr-nested));
+  --_ar-qr-module: var(--ar-qr-module, var(--_ar-qr-module-default, rounded));
+  --_ar-qr-eye-outer: var(--ar-qr-eye-outer, var(--_ar-qr-eye-outer-default, rounded));
+  --_ar-qr-eye-inner: var(--ar-qr-eye-inner, var(--_ar-qr-eye-inner-default, rounded));
+  --_ar-qr-eye-outer-radius: var(--ar-qr-eye-outer-radius, 2.5);
+  --_ar-qr-eye-inner-radius: var(--ar-qr-eye-inner-radius, 1);
+  --_ar-qr-quiet-zone: var(--ar-qr-quiet-zone, 4);
+  --_ar-qr-logo-shape: var(--ar-qr-logo-shape, rounded);
+  --_ar-qr-logo-radius: var(--ar-qr-logo-radius, .22);
+  --_ar-qr-logo-size: var(--ar-qr-logo-size, auto);
+  --_ar-qr-logo-gap: var(--ar-qr-logo-gap, 1);
+  --_ar-qr-logo-background: var(--ar-qr-logo-background, none);
+  --_ar-qr-logo-border: var(--ar-qr-logo-border, none);
+  --_ar-qr-logo-padding: clamp(0, var(--ar-qr-logo-padding, .12), .4);
+  --_ar-qr-logo-fit: var(--ar-qr-logo-fit, contain);
+}
+
 /* docked in the presenter view, the controls sit in no theme, so they have no accent to take:
    their accent defaults to their text colour. On them and inside them (each element resolves
    the private token again), after the block above, which it overrides; --ar-controls-accent-color set

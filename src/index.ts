@@ -36,6 +36,10 @@ export { default as Compare } from './components/Compare.vue'
 export { default as CompareOption } from './components/CompareOption.vue'
 export { default as Quote } from './components/Quote.vue'
 export { default as Statement } from './components/Statement.vue'
+// a chunk of its own, fetched when a slide renders one (components/qr/lazy.ts), typed as Qr.vue
+// (QrComponent, below)
+import QrLazy from './components/qr/lazy'
+export const Qr = QrLazy as unknown as typeof QrComponent
 export { default as step, stepFrom } from './directives/step'
 export { useDeck } from './state/deck'
 export { useSlide } from './state/slide'
@@ -51,6 +55,7 @@ export type { SequenceCurrent, SequenceState } from './core/sequence'
 export type { SlideAlign, SlideLayouts, SlideLayoutZones, ProjectLayouts, ProjectLayoutZones } from './components/Slide.vue'
 export type { DeckSlide, Role, SlideKind } from './state/stage'
 export type { Timer } from './state/timer'
+export type { QrEcc } from './components/qr/tokens'
 
 // Global components and directives (app.use(Arao) registers them, plugin.ts): typed for the
 // templates of a TypeScript project (Volar / vue-tsc check their props).
@@ -75,6 +80,7 @@ import type CompareComponent from './components/Compare.vue'
 import type CompareOptionComponent from './components/CompareOption.vue'
 import type QuoteComponent from './components/Quote.vue'
 import type StatementComponent from './components/Statement.vue'
+import type QrComponent from './components/Qr.vue'
 import type { default as StepDirective, stepFrom as StepFromDirective } from './directives/step'
 declare module 'vue' {
   export interface GlobalComponents {
@@ -100,6 +106,7 @@ declare module 'vue' {
     CompareOption: typeof CompareOptionComponent
     Quote: typeof QuoteComponent
     Statement: typeof StatementComponent
+    Qr: typeof QrComponent
   }
   export interface GlobalDirectives {
     vStep: typeof StepDirective

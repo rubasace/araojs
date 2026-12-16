@@ -172,8 +172,9 @@ export default defineConfig(({ command }) => command === 'build'
         copyPublicDir: false,
         minify: false, // a library: the project's build minifies it along with everything else
         lib: { entry: here('src/index.ts'), formats: ['es'], fileName: 'index', cssFileName: CSS.replace(/\.css$/, '') },
-        // dependencies stay imports, resolved in the project: vue (a peer), VueUse, Shiki
-        rolldownOptions: { external: [/^vue(\/|$)/, /^@vueuse\//, /^shiki(\/|$)/, /^virtual:arao\//] },
+        // dependencies stay imports, resolved in the project: vue (a peer), VueUse, Shiki, uqr (the QR
+        // encoder, imported by Qr.vue only when a QR is drawn: its own chunk in the project)
+        rolldownOptions: { external: [/^vue(\/|$)/, /^@vueuse\//, /^shiki(\/|$)/, /^uqr$/, /^virtual:arao\//] },
       },
     }
   : {
