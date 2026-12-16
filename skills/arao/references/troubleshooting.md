@@ -26,7 +26,7 @@
 - **`Img` has no size of its own.** It fills the box its container gives it (the space under the
   title, a side of `split`, a column of `.cols.grow`, a zone) and fits the picture inside; in a plain block it is
   as wide as the block. Fixed size: a class with both sizes,
-  `.avatar { flex: none; width: 320px; height: 320px; }`.
+  `.photo { flex: none; width: 320px; height: 320px; }`.
 - Pictures are named, never imported: `Img(file="team.jpg")` and `Background(src="team.jpg")` read
   `src/images/` (subfolders ok, case-sensitive). A missing file warns `[arao]`.
 - **Icon names must be written out in the source.** The build includes only the icons whose full
@@ -135,11 +135,12 @@
 | `[arao] Stat "…": its delta "…" has no sign, and its trend is up …` (or `… says up and its trend down …`, `… says up and its trend flat …`) | `trend` given, and the delta does not say the same: its mark alone (decorative, no text) would show it, or contradict it | write the sign in `delta` (`+12 pts`, `−3`; none, or `±`, for `flat`), or drop `trend` (the sign is the trend) |
 | `[arao] Stat "…": trend="…" is none of up, down, flat, none` (or `good="…" is none of up, down, none`) | a value the prop does not take | `trend`: `up`, `down`, `flat`, `none`; `good`: `up`, `down`, `none` |
 | `[arao] Stat "…": .elevated on a Stat raises nothing …` | a box asked of a Stat, which draws none | `StatCard(…)` (a card with the Stat in it, raised as every card), or a `Card` around the Stat |
-| `[arao] Card tone="…" is none of …` (or `look="…"`; `Badge tone="…"`, `look="…"`, `pin="…"`) | a value the prop does not take | `tone`: `neutral`, `accent`, `info`, `success`, `warning`, `danger`; a card's `look`: `soft`, `outlined`; a badge's: `soft`, `solid`, `outlined`; `pin`: alone, or `top-start`, `top`, `top-end`, `bottom-start`, `bottom`, `bottom-end` |
+| `[arao] Card tone="…" is none of …` (or `look="…"`; `Badge tone="…"`, `look="…"`, `pin="…"`; `Avatar tone="…"`) | a value the prop does not take | `tone`: `neutral`, `accent`, `info`, `success`, `warning`, `danger`; a card's `look`: `soft`, `outlined`; a badge's: `soft`, `solid`, `outlined`; `pin`: alone, or `top-start`, `top`, `top-end`, `bottom-start`, `bottom`, `bottom-end` |
 | `[arao] Callout type="…" is none of note, tip, important, warning, caution` | a type the component does not know (`info`, a tone's name: `danger`): it draws a note | `note`, `tip`, `important`, `warning` or `caution` |
 | `[arao] Callout tone="…" is none of neutral, accent, info, success, warning, danger, important` | a tone the component does not know (`red`, a type's name: `caution`): it is drawn in its type's colour | `neutral`, `accent`, `info`, `success`, `warning`, `danger` or `important`; a colour of the deck's own is a class setting `--ar-callout-color` |
 | `[arao] layout: …` | it fits, but wraps or misaligns: a title on 3+ lines, an element marked `data-ar-nowrap` on more lines, a line that fits by a few px (fragile), cards side by side that do not line up | fix the slide, or mark what is meant `data-ar-wrap-ok`: [verify.md](verify.md#layout-warnings) |
 | `[arao] modifier: …` | a modifier's class where it draws nothing: a rule on what is no surface (`Stat.rule-top`, a plain `div.rule`, a `Snippet`, a `CompareOption`), a tone class with no rule or highlight (`Card.rule-info` alone) | what the finding says: the rule on the surface around it, the tone with its modifier, or drop it: [verify.md](verify.md#layout-warnings) |
+| `[arao] picture: … a picture in the body (div.ar-avatar) has no name and no alt …` | an `Avatar` with no `name` and no `alt`: a screen reader passes its picture by, as decoration | `alt="…"`, who it is (a row of faces), `name` to draw it, or `alt=""` where it is decoration: [components.md](components.md#avatar) |
 | `[arao] Deck themes: no theme …` | theme name no source gives | fix the name or add its source |
 | `[arao] … duration …` | `Deck(duration)` not a length | `duration="30m"`, `"1h30"`, `"45:00"` |
 | `[arao] src/layouts/x.css: --ar-layout-x-titleSize is no attribute of Slide(layout="x"): "titleSize" is not written in lower case, kebab-case …` | a layout token whose `<thing>` is not lower-case kebab-case | rename it (`--ar-layout-x-title-size`, the attribute `layout-title-size`); until then it works in `style` and themes only |
