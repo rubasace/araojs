@@ -1,6 +1,7 @@
 import { onBeforeUnmount, onMounted, onUpdated, shallowRef, watch, type Ref } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import { LINT_FIX, describeLint, lintModifiers, lintSlide } from '../core/lint'
+import { fitFrames } from '../core/frame'
 import { describeOverflow, fitSlide, measureSlide, overflowFixes, sayFixes } from '../core/overflow'
 import { titleIn, type Role } from '../state/stage'
 
@@ -110,6 +111,8 @@ export function useOverflow({ el, active, step, steps, index, role, theme, deck 
     if (el.value !== slide || !active.value || step.value !== at) return
     const done = fitSlide(slide)
     if (!warns) return
+    // its frames fitted as the export fits them before it measures (core/frame.ts)
+    fitFrames(slide)
     const title = titleIn(slide)
     const where = [`deck ${deck ? `"${deck}"` : `at ${location.pathname}`}`, `slide ${index.value + 1}${title ? ` "${title}"` : ''}`, steps.value > 1 ? `step ${at} of ${steps.value}` : ''].filter(Boolean).join(', ')
     // a warning once per step: what was last said at this step is not said again; nothing found,

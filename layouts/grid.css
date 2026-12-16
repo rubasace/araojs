@@ -165,6 +165,13 @@
   align-items: var(--_ar-layout-grid-align); text-align: var(--_ar-layout-grid-align);
   padding: var(--_ar-layout-grid-pad);
 }
+/* a Frame as a block (components/Frame.vue): its row's share of the body's height, its shape
+   drawn as large as fits in it; not the whole body's height, which a Frame takes elsewhere (a
+   second row would start below the slide) */
+.layout-grid > .ar-body > :is(.ar-frame, .ar-frame-figure):not([hidden]) {
+  --_ar-layout-grid-rows: round(up, var(--_ar-layout-grid-count, 1) / var(--_ar-layout-grid-columns));
+  height: calc((100% - (var(--_ar-layout-grid-rows) - 1) * var(--_ar-layout-grid-gap)) / var(--_ar-layout-grid-rows));
+}
 /* its leading picture or icon, at one size (an Icon's size attribute gives way to it): the
    first thing in the block, or in the first thing of it, two wrappers deep (a link, a component
    of the project's), but never a heading's or a paragraph's own (an icon at the start of an h3

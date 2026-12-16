@@ -19,6 +19,7 @@ export const Slide = SlideImpl as unknown as SlideComponent
 export { default as Background } from './components/Background.vue'
 export { default as Img } from './components/Img.vue'
 export { default as Icon } from './components/Icon.vue'
+export { default as Frame } from './components/Frame.vue'
 export { default as Snippet } from './components/Snippet.vue'
 export { default as Notes } from './components/Notes.vue'
 export { default as Agenda } from './components/Agenda.vue'
@@ -58,6 +59,7 @@ import type DeckComponent from './components/Deck.vue'
 import type BackgroundComponent from './components/Background.vue'
 import type ImgComponent from './components/Img.vue'
 import type IconComponent from './components/Icon.vue'
+import type FrameComponent from './components/Frame.vue'
 import type SnippetComponent from './components/Snippet.vue'
 import type NotesComponent from './components/Notes.vue'
 import type AgendaComponent from './components/Agenda.vue'
@@ -83,6 +85,7 @@ declare module 'vue' {
     Background: typeof BackgroundComponent
     Img: typeof ImgComponent
     Icon: typeof IconComponent
+    Frame: typeof FrameComponent
     Snippet: typeof SnippetComponent
     Notes: typeof NotesComponent
     Agenda: typeof AgendaComponent

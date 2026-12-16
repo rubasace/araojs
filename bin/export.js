@@ -33,7 +33,7 @@
 // what overflows and by how many px (said by the page), and how to fix it. A warning: the exit
 // code stays 0 unless --strict, which makes it 1 (the PDFs are written all the same).
 // The layout lint too (src/core/lint.ts: what fits but wraps, nearly wraps or misaligns without
-// being meant to): its slides are listed after those that do not fit, each with what was found;
+// being meant to, and what a Frame or a Snippet cuts, shrunk to its floor): its slides are listed after those that do not fit, each with what was found;
 // then the modifier lint's (a modifier's class where it draws nothing), each with what to do. A
 // warning as well, which --strict leaves alone: --strict-layout makes either exit 1.
 // Stopped (Ctrl-C, SIGTERM, SIGHUP), it closes the browser and the server and removes its
@@ -101,8 +101,9 @@ footer, too wide): the slides that overflow are listed at the end, each with wha
 by how much, and how to fix it; a warning (exit 0), unless --strict.
 Then the layout lint: what fits but wraps (a title on 3 lines, an element marked data-ar-nowrap
 on 2), fills its line so tightly that another font or engine may wrap it, or does not line up
-with its neighbours (cards stretched side by side, one shorter): listed after it, each slide with
-what was found; a warning (exit 0), unless --strict-layout. Fix it, or mark what is meant
+with its neighbours (cards stretched side by side, one shorter), or is cut in a Frame or a
+Snippet shrunk as far as it goes (--ar-frame-min-scale): listed after it, each slide with what
+was found; a warning (exit 0), unless --strict-layout. Fix it, or mark what is meant
 data-ar-wrap-ok. Then the modifier lint: a modifier's class where it draws nothing (a rule on what
 is no surface, a rule's or a highlight's colour with no rule or highlight), each slide with what
 to do; a warning (exit 0), unless --strict-layout.

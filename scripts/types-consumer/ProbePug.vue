@@ -80,8 +80,15 @@ Deck
     Img(file="city.jpg" alt="The city" caption="At night")
     Img(file="city.jpg" alt="The city")
       template(#caption) At #[strong night]
+  Slide(layout="split")
+    Frame(kind="phone" caption="The app")
+      Img(file="app.png" alt="The app" position="center 40%")
+    Frame(kind="browser" url="https://example.com")
+      template(#url) #[strong example.com]/docs
   <!-- @vue-expect-error value is required -->
   Statement
+  <!-- @vue-expect-error kind is one of the eight kinds -->
+  Frame(kind="tv")
   Slide(layout="callout" layout-size="80px")
     blockquote Make it work.
     template(#author) Kent Beck

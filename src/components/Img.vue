@@ -73,7 +73,8 @@
 </template>
 
 <script setup lang="ts">
-import { Comment, Fragment, Text, computed, ref, watch, watchEffect, type PropType, type VNode } from 'vue'
+import { computed, ref, watch, watchEffect, type PropType } from 'vue'
+import { writes } from './written'
 import { blurStyle, blurValue, fileUrl, imagesDir, isBlur, isOpacity, opacityValue, warnOnce, withBase } from '../core/image'
 
 // its name: the figure of a captioned Img holds an Img, itself
@@ -98,13 +99,7 @@ const slots = defineSlots<{
 
 // the caption template, when it writes something: one that renders only comments (v-if) or blank
 // text is none, and the caption prop, if given, is the caption instead. Read in its render
-const blank = (nodes: VNode[]): boolean => nodes.every((n) =>
-  n.type === Comment || (n.type === Text && !String(n.children ?? '').trim())
-  || (n.type === Fragment && Array.isArray(n.children) && blank(n.children as VNode[])))
-const written = () => {
-  const nodes = slots.caption?.() as VNode[] | undefined
-  return !!nodes && !blank(nodes)
-}
+const written = () => writes(slots.caption)
 
 // what the figure's Img takes: every prop but the caption
 const picture = computed(() => {

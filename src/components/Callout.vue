@@ -260,7 +260,7 @@ if (import.meta.env.DEV) watchEffect(() => {
    data-ar-align-x), as wide as its content, in the middle or at the end: its box is its text's,
    not the slide's width. Not one with a Snippet in it: a Snippet measures no
    width of its own (container-type: inline-size, Snippet.vue), so the code would be as narrow as
-   the title; that one takes the body's width, the window centred in it (up to --ar-code-width) */
+   the title; that one takes the body's width, the window centred in it (up to --ar-frame-width) */
 .ar-slide[data-ar-align-x="center"] > .ar-body > .ar-callout:not(:has(.ar-snippet)) { align-self: center; }
 .ar-slide[data-ar-align-x="end"] > .ar-body > .ar-callout:not(:has(.ar-snippet)) { align-self: end; }
 </style>

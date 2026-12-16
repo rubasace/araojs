@@ -61,16 +61,16 @@
   margin-left: calc(var(--_ar-layout-split-gap) / -2);
   padding-left: calc(var(--_ar-layout-split-gap) / 2);
 }
-/* a Snippet that is a side: its window placed top to bottom as any side's content (a Snippet
-   centres its window otherwise: Snippet.vue reads this, its default center); a class on it
-   (.top, .middle, .bottom) still places it */
-:where(.layout-split > .ar-body > .ar-snippet) { --_ar-snippet-justify: safe var(--ar-body-align); }
-/* a Snippet in a side, or that is a side, keeps room beside its window for the window's shadow,
-   which the side's edge would cut (--ar-code-shadow-room, as in the utility classes' columns:
-   Snippet.vue); on a right-hand side that is one, after the padding the divider takes */
-:where(.layout-split > .ar-body) .ar-snippet { box-sizing: border-box; padding-inline: var(--ar-code-shadow-room); }
-.layout-split > .ar-body > .ar-snippet:nth-child(2n of :not([hidden])) {
-  padding-left: calc(var(--_ar-layout-split-gap) / 2 + var(--ar-code-shadow-room));
+/* a Frame that is a side (a Snippet is one): its window or device placed top to bottom as any
+   side's content (a Frame centres it otherwise: Frame.vue reads this, its default center); a
+   class on it (.top, .middle, .bottom) still places it */
+:where(.layout-split > .ar-body > .ar-frame) { --_ar-frame-justify: safe var(--ar-body-align); }
+/* a Frame in a side, or that is a side (a Snippet is one), keeps room beside it for its shadow,
+   which the side's edge would cut (--ar-frame-shadow-room, as in the utility classes' columns:
+   Frame.vue); on a right-hand side that is one, after the padding the divider takes */
+:where(.layout-split > .ar-body) .ar-frame { box-sizing: border-box; padding-inline: var(--ar-frame-shadow-room); }
+.layout-split > .ar-body > .ar-frame:nth-child(2n of :not([hidden])) {
+  padding-left: calc(var(--_ar-layout-split-gap) / 2 + var(--ar-frame-shadow-room));
 }
 /* a Callout that is a right-hand side is a box of its own (Callout.vue: its padding and its
    border, none, win over the divider's): it starts at its column, the whole gap before it, and draws no
