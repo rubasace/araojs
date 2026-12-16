@@ -26,7 +26,7 @@ export const AXES: Axis[] = [
   { key: 'color', token: '--ar-quote-mark-color', label: 'Mark colour', values: ['accent', 'text'], words: { accent: 'accent', text: 'text' }, css: { text: 'currentColor' }, def: 'accent' },
   { key: 'align', token: '--ar-quote-align', label: 'Lines', values: ['center', 'start'], words: { center: 'centre', start: 'start' }, def: 'center' },
   { key: 'author', token: '--ar-quote-author-align', label: 'Author', values: ['center', 'start', 'end'], words: { center: 'centre', start: 'start', end: 'end' }, def: 'center' },
-  { key: 'weight', token: '--ar-quote-weight', label: 'Weight', values: ['700', '600', 'normal'], words: { 700: 'bold', 600: 'semibold', normal: 'regular' }, def: '700' },
+  { key: 'weight', token: '--ar-quote-weight', label: 'Weight', values: ['700', '600', '400'], words: { 700: 'bold', 600: 'semibold', 400: 'regular' }, def: '700' },
 ]
 // the mark's size: auto (its place's: inline 1, hang 2.2, above 3, behind 7) or a factor of the
 // quote's size
@@ -53,7 +53,7 @@ export const PRESETS: Preset[] = [
   {
     id: 'hanging', name: 'Hanging',
     line: 'The opening mark hung outside the first line; every line starts on one edge.',
-    values: { ...DEFAULTS, mark: 'hang', marks: 'open', align: 'start', author: 'start', weight: 'normal' },
+    values: { ...DEFAULTS, mark: 'hang', marks: 'open', align: 'start', author: 'start', weight: '400' },
   },
   {
     id: 'watermark', name: 'Watermark',
