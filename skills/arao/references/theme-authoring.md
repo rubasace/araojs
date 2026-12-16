@@ -68,7 +68,9 @@ start from one, copy it into `src/themes/` under another name.
    surface), kicker
    (`--ar-kicker-color`, `-case`, `-tracking`, `-weight`, `--ar-kicker-look`: `line`,
    `plain`), `Compare`'s marker (`--ar-compare-marker-bg-color`, `-fg-color`), `Quote` and
-   `Statement` (`--ar-quote-mark-color`, `--ar-statement-value-color`).
+   `Statement` (`--ar-quote-mark-color`, `--ar-statement-value-color`), `Qr` (unset, its colours
+   are the slide's two, dark on light, a dark theme's swapped: leave them; its look,
+   `--ar-qr-module`, `--ar-qr-eye-outer`, `--ar-qr-eye-inner`, words, on `[data-theme="acme"] .ar-qr`).
 9. Sections: `--ar-layout-section-bg-color` / `-fg-color`, a gradient with
    `[data-theme="acme"] .layout-section { --ar-slide-bg-image: … }`.
    A section recolours its own text (its title, its `.muted` lines straight on it) and swaps the
