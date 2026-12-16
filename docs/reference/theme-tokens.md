@@ -706,6 +706,24 @@ they shrink the title.
 | `--ar-statement-value-color` | `--ar-accent-color` | its colour |
 | `--ar-statement-text-color` | `--ar-muted-color` | what explains it, under it (at the text's size) |
 
+## Avatar
+
+[`Avatar`](components.md#avatar), in any slide, read on the Avatar. Set them in a theme, at the
+project's `:root`, on one slide, or on the component in its `style`
+(`Avatar(style="--ar-avatar-size: 6em")`). Its sizes in `em` are of the text around it. The
+initials' colours are the palette's ([Palette](#palette)), by its `tone`.
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-avatar-size` | `3.5em` | its picture's side; a logo's tile is as tall, and half as wide again |
+| `--ar-avatar-radius` | `--ar-radius-pill` | its picture's corners: round (a theme that squares its pills squares it too) |
+| `--ar-avatar-logo-radius` | `--ar-radius-md` | a logo's tile's corners (`Avatar(logo)`) |
+| `--ar-avatar-gap` | `--ar-gap-sm` | between the picture and the text |
+| `--ar-avatar-name-size` | `1em` | its name, in the heading font |
+| `--ar-avatar-name-weight` | `700` | its name's weight |
+| `--ar-avatar-role-size` | `--ar-text-small` | its role, and what its slot adds under it |
+| `--ar-avatar-role-color` | `--ar-muted-color` | their colour |
+
 ## Interface
 
 The deck's own interface, outside the canvas (window px): the controls, the notice above them,

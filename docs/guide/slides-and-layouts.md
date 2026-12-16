@@ -20,7 +20,8 @@ edge-to-edge picture beside the text) and `full` (the body on the whole canvas: 
 video, a chart). A layout only places things: what is drawn is the components' and the theme's.
 Options side by side, a quote, a statement and a picture with its caption are components, in any
 layout: [`Compare`](composition.md#options-side-by-side), and [`Quote`, `Statement` and an `Img`
-with its `caption`](composition.md#a-quote-a-statement-a-picture). Text over a picture is any
+with its `caption`](composition.md#a-quote-a-statement-a-picture); a person or a company with
+its picture is an [`Avatar`](composition.md#people-and-companies). Text over a picture is any
 layout with a `Background` under it ([Text over a picture](#text-over-a-picture)). Each layout is
 one CSS file of the library; the full table, and the tokens each one reads:
 [Layouts](../reference/components.md#layouts). A name with no CSS behind it is the `default`
