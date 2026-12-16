@@ -706,6 +706,76 @@ they shrink the title.
 | `--ar-statement-value-color` | `--ar-accent-color` | its colour |
 | `--ar-statement-text-color` | `--ar-muted-color` | what explains it, under it (at the text's size) |
 
+## Qr
+
+[`Qr`](components.md#qr)'s look, in any slide. Set them in a theme (`[data-theme="x"] .ar-qr { … }`),
+in the deck's CSS for every code (`.ar-qr { … }`), on one slide, or on one code, in its `style` or
+a class of the deck's. Each is read on the code, so a token set to another token, or to
+`currentColor` (the ink), is worked out there. The shape tokens are words, which the code reads
+to draw its shapes: a theme sets them like any other token, and they win over the code's
+`module`, `eye-outer` and `eye-inner` props, which only give their defaults. A word that names
+no shape falls back (a token's to the prop, a prop's to `rounded`), with a warning in
+development.
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-qr-size` | `9em` | the tile's side, quiet zone included (em: of the text around it, so `Slide(fit)` and the scales size it with the rest) |
+| `--ar-qr-color` | unset: of the slide's text and background colours, the one farther from the tile as painted; with no tile, the slide's text colour (where neither is 3:1 from a tile set here, black or white) | the ink: the modules, and the code's text colour (`currentColor` in a token set on it, a logo of its `#logo` template) |
+| `--ar-qr-bg-color` | unset: in a light theme none (the slide round the code); `.elevated`, a card's fill (`--ar-card-tint`); in a dark theme the theme's text colour (the two swapped: dark on light) | the tile |
+| `--ar-qr-border` | unset: a card's edge (`--ar-card-border`) on a tile close to the slide's colour (`.elevated` in a light theme, a light tile set on a light slide), so that it reads as a surface; else none | the tile's edge, a CSS border |
+| `--ar-qr-radius` | unset: each corner nested round what sits in it (an eye's outer corner and the quiet zone) | the tile's corners, a CSS length or percentage |
+| `--ar-qr-edge-color` | unset: none | set, the modules in a radial gradient, from the ink in the middle to this at the corners |
+| `--ar-qr-eye-outer-color` | the ink | the eyes' outer parts |
+| `--ar-qr-eye-inner-color` | `--ar-qr-eye-outer-color` | the eyes' inner parts |
+| `--ar-qr-module` | the `module` prop's, else `rounded` | the modules: `rounded` (a row's run joined, its ends round), `square` (the standard's) or `dots` |
+| `--ar-qr-eye-outer` | the `eye-outer` prop's, else `rounded` | the eyes' outer parts: `rounded`, `square`, `circle`, `squircle`, `pill`, `leaf`, `drop` or `cut` |
+| `--ar-qr-eye-inner` | the `eye-inner` prop's, else `rounded` | the eyes' inner parts: `rounded`, `square`, `circle`, `squircle`, `leaf`, `drop`, `cut`, `sound` or `bars` (the last two break the pattern a reader finds the code by: the lint warns) |
+| `--ar-qr-eye-outer-radius` | `2.5` | a rounded outer part's corner, in modules (0 to 3.5) |
+| `--ar-qr-eye-inner-radius` | `1` | a rounded inner part's corner, in modules (0 to 1.5) |
+| `--ar-qr-quiet-zone` | `4` | the light round the symbol, in modules (the standard asks for 4: the lint warns under it) |
+| `--ar-qr-logo-shape` | `rounded` | the logo's plate: `rounded`, `circle` or `square` (the knock-out follows it) |
+| `--ar-qr-logo-radius` | `.22` | a rounded plate's corners, a share of its side (0 to .5) |
+| `--ar-qr-logo-size` | `auto` | the plate's side, a share of the symbol's (`.25`), or `auto`: as large as the error correction affords (at most .36 with its knock-out) |
+| `--ar-qr-logo-gap` | `1` | the light round the plate, in modules: every module nearer the plate than this is left out whole (the knock-out, which the error correction pays for) |
+| `--ar-qr-logo-background` | `none` | the plate's fill, a CSS background (unset, the tile or the slide shows through it) |
+| `--ar-qr-logo-border` | `none` | the plate's edge, a CSS border |
+| `--ar-qr-logo-padding` | `.12` | the room between the plate's edge and the picture, a share of the plate's side (0 to .4) |
+| `--ar-qr-logo-fit` | `contain` | the picture in that room: `contain` (whole, the plate's shape round it) or `cover` (filling it, cut by the plate's shape: a photo) |
+
+A camera reads dark on light: unset, the colours are the slide's own two, dark on light in every
+theme. A colour of your own is measured by the QR lint, at 4.5:1 on its tile (a projector washes
+colours out), and a code drawn light on dark is said.
+
+### Looks to paste
+
+The default look is rounded modules and rounded eyes: nothing to set. The others are blocks of
+tokens, not classes: paste one into a theme (`[data-theme="x"] .ar-qr`), the deck's CSS
+(`.ar-qr`, every code) or a class of the deck's own (one code).
+
+```css
+/* Gradient: square modules, from the ink in the middle to the accent at the corners */
+.ar-qr {
+  --ar-qr-module: square;
+  --ar-qr-eye-outer: rounded;
+  --ar-qr-eye-inner: rounded;
+  --ar-qr-edge-color: color-mix(in oklab, currentColor, var(--ar-accent-color) 45%);
+  --ar-qr-eye-outer-color: var(--ar-qr-edge-color);
+  --ar-qr-quiet-zone: 8;
+  --ar-qr-logo-gap: 3;
+  --ar-qr-logo-radius: .18;
+}
+/* Dots: a dot for each module, round eyes */
+.ar-qr { --ar-qr-module: dots; --ar-qr-eye-outer: circle; --ar-qr-eye-inner: circle; }
+/* Classic: the standard's, all square */
+.ar-qr { --ar-qr-module: square; --ar-qr-eye-outer: square; --ar-qr-eye-inner: square; --ar-qr-radius: 0; }
+/* Accent eyes: in a light theme only (in a dark one the accent is light on the code's light
+   tile), and one whose accent is dark enough on its background: meridian's and folio's are,
+   base's is not (3.7:1, which the lint says) */
+[data-theme="meridian"] .ar-qr { --ar-qr-eye-inner-color: var(--ar-accent-color); }
+/* A white tile in a dark theme, raised: Qr.elevated, with */
+[data-theme="carbon"] .ar-qr.elevated { --ar-qr-bg-color: #fff; }
+```
+
 ## Interface
 
 The deck's own interface, outside the canvas (window px): the controls, the notice above them,

@@ -569,6 +569,57 @@ Deck
   shrink them as they shrink the title; a caption is small text. Their tokens:
   [Quote, Statement](../reference/theme-tokens.md#quote-statement), [Img](../reference/theme-tokens.md#img).
 
+## A QR code
+
+A link to scan, for the slides, a survey or a repository: a `Qr`, its `value` what it says. It
+is a block like any other, and the slide's layout places it: on a closing slide, beside the words,
+`split` with the code in its second side, as wide as it is (`layout-columns="1fr auto"`).
+
+<!-- example:qr -->
+
+```vue
+<template lang="pug">
+Deck
+  Slide(layout="split" layout-columns="1fr auto")
+    .middle
+      h1 Thank you
+      p Scan for the slides, the code and the links
+      p.muted rubasace.github.io/araojs
+    .middle
+      Qr(value="https://rubasace.github.io/araojs/" style="--ar-qr-size: 15em")
+</template>
+```
+
+<!-- /example -->
+
+![The QR code example](../assets/shots/qr.png)
+
+- **Dark on light, in every theme.** In a light theme it has no tile: the code sits on the slide,
+  in its text colour. In a dark theme its tile is the theme's text colour and its ink the
+  background, the two swapped: a camera reads dark on light. `Qr.elevated` puts it on a card's
+  surface, raised.
+- **Over a picture, raise it on a tile of its own.** On a `Background` picture in a light theme,
+  the picture shows through the light round the code, and through a card's tinted fill too: give
+  it an opaque tile, `Qr.elevated(style="--ar-qr-bg-color: #fff")`. The QR lint measures the
+  code's colours, not the picture behind it, and does not say so.
+- **A logo** in its middle: `logo="logo.svg"` (a file of the images folder, or a URL), or a
+  `#logo` template (an `Icon`). It sits on a plate, every module near it left out whole, and the
+  error correction goes up to pay for it.
+- **Its look is tokens**: its size (`--ar-qr-size`, `9em` of the text around it), its colours,
+  its quiet zone, the shapes of its modules and eyes, its logo's plate. A theme or the deck's CSS
+  sets them for every code, a `style` for one. `module`, `eye-outer` and `eye-inner` are props
+  too, but only defaults: a token set anywhere wins. A look is a block of tokens to paste, not a
+  class: [Looks to paste](../reference/theme-tokens.md#looks-to-paste).
+- **It is checked.** A code a camera may not read (too little contrast, a quiet zone under 4
+  modules, modules too small on the canvas, a logo past what the error correction mends, a value
+  too long) is a QR warning: `[arao] qr: …` in the console in development, listed at the end of
+  `arao export`, which `--strict-layout` makes fail; the skill's `check-deck` decodes every code
+  as drawn.
+- **A deck without one never fetches its code**: the encoder and the drawing are a chunk of their
+  own, fetched when a deck that has a QR starts, and the export waits for it.
+
+Every prop: [Qr](../reference/components.md#qr); every token: [Qr tokens](../reference/theme-tokens.md#qr).
+
 ## Timelines and processes
 
 <!-- example:timeline -->
@@ -970,6 +1021,12 @@ class can be written, a `Snippet` or a picture included:
 | `has rule-info, the colour of a rule, but no rule` (or `highlight-info`, … of a highlight) | a modifier's tone class alone: it names a colour, and draws nothing | add the modifier (`.rule` or a side; `.highlight`), or drop the colour |
 
 `arao export --strict-layout` fails on these as on the layout warnings.
+
+A QR code a camera may not read is a warning of its own too, `[arao] qr: …` (`QR warnings` at the
+end of the export), each finding naming the token to change: too little contrast on its tile,
+drawn light on dark, a quiet zone under 4 modules, modules under 4px on the canvas, dots under
+6px a module, bar-shaped eyes, a logo past what the error correction mends, a value too long
+([A QR code](#a-qr-code)). `data-ar-wrap-ok` does not silence it, and `--strict-layout` fails on it.
 
 What is not linted: text that cannot wrap (`white-space: nowrap`, `pre`: it overflows instead,
 and the overflow check says so), the inside of a `Snippet` or an `Img`, a table's cells (a table
