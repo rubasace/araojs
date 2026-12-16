@@ -14,12 +14,13 @@
 // its own in src/themes (THEME, in a file of another name: the plugin names it by its selector;
 // and THEME-extra, in a partial that file @import-s), ROOM in src/venues, IMPORTED in a theme
 // package it depends on (vendor/, its CSS in the folder its package.json names), the playground's decks, images,
-// snippets, layouts (src/layouts) and slides (src/slides: a component wrapping Slide) as content, and ten decks of its own (so that the project has several and /
+// snippets, layouts (src/layouts) and slides (src/slides: a component wrapping Slide) as content, and eleven decks of its own (so that the project has several and /
 // lists them; the second has a duration and lists its themes, the third neither: it gets every
 // theme there is; the fourth a file name and a cover heading far too long for its card, and THEME
 // first; the fifth lists first IMPORTED, the theme package's; the sixth opens on its Agenda; the
 // seventh, DENSE, holds crowded slides that must fit; the eighth, PLACED, Slide's own props; the
-// ninth, LATE, has its cover after a first slide; the tenth, BADGES, badges and pins).
+// ninth, LATE, has its cover after a first slide; the tenth, BADGES, badges and pins; the
+// eleventh, AVATARS, avatars).
 // Then, in order:
 //   1. npm install
 //   2. vite build                      must pass, and write dist/404.html, a copy of index.html,
@@ -234,6 +235,20 @@
 //      title at CALLOUT_TITLE_CONTRAST at least on its fill (the accent's aside); one whose
 //      ancestor sets --ar-callout-color in that colour; the theme's muted text at MUTED_CONTRAST
 //      on its page and its footer at FOOTER_CONTRAST
+//   4m. avatars, under both servers, on the eleventh deck (AVATARS), at 1600x900: stacked in a
+//      grid, the picture over the text and its name, role and slot centred under it, the Avatar's
+//      box in the middle of its block, the picture a circle; inline in a grid, the picture before
+//      the text, the text in the middle of its height, its lines at its start, the box in the
+//      middle of its block; the initials (AVATAR_INITIALS) worked out of the name (its first and
+//      last words, one word's letter, accented capitals), given (three letters, smaller), in a
+//      tone (the palette's colour, resolved on the slide) or neutral, on a tint, aria-hidden, none
+//      and a silhouette; a logo's tile 3:2, its corners short of a capsule's, on its tint, its
+//      picture whole (contain) inside it with room around, its initials hidden, or its initials
+//      shown; a face beside it a circle its picture covers, on no tint; who each picture says it is
+//      (a name drawn: the picture aria-hidden, the name once; an alt alone, over a picture or
+//      initials: role="img" and its label; alt="": aria-hidden), none marked for the lint, each
+//      <img> alt="", and the accessibility tree holding the two images named by their alt and no
+//      other; a Quote's author template holding an inline Avatar, no dash before it
 //   5. useDeck()'s face, under the dev server, on the second deck: its slides, each with its
 //      layout and its kind (the cover's its kind's); frozen, its refs read-only all
 //      the way down, setTheme refuses a name the deck has not (one [arao] warning), and in the
@@ -294,7 +309,10 @@
 //      pushed); on its fifth to seventh (OVERFLOW_BELOW), one warning each at the bottom, its text
 //      measured by its lines or, transformed, by its box: a marked word turned on its side, an
 //      inline code padded far below its line, a marked text wrapped over more lines than the body
-//      holds. On a decks folder holding the second deck alone: it opens at
+//      holds. On the same folder, UNNAMED (the picture lint): one [arao] picture warning for its
+//      first slide (a face with no name and no alt), one for its second (three, said once with how
+//      many, UNNAMED_SAID), none for its third (a name, an alt, alt=""), none again on coming
+//      back. On a decks folder holding the second deck alone: it opens at
 //      / and at its path, and windows at / and /<second> move together, either way, / staying /
 //      ("p" at / opens /<second>?presenter); createDeckApp({ deckList: 'always' }) lists it at /,
 //      with its cover; createDeckApp({ deckList: 'sometimes' }) opens it, with one [arao]
@@ -1027,6 +1045,82 @@ const flip = () => { word.value = word.value === 'neuva' ? 'NEUVA' : 'neuva' }
 </script>
 `]
 
+// the eleventh deck, AVATARS (4m): Avatars stacked and inline, each in a grid (a photo, initials
+// with a role, initials alone); initials worked out of a name (two words and more, one word, the
+// initials prop, accented capitals, in a tone) and none (a silhouette, named by its alt); logos (a
+// picture in its tile, initials in one) beside a face; who each picture says it is (a name, an
+// alt, alt="", an alt over initials); a Quote's author template holding one. Its picture: the
+// playground's shapes.svg
+const AVATAR_INITIALS = [['av-two', 'AF'], ['av-one', 'C'], ['av-given', 'CNG'], ['av-accent', 'ÉÜ'], ['av-info', 'LP'], ['av-none', '']]
+const AVATARS = ['Avatars.vue', `<template lang="pug">
+Deck
+  Slide(layout="grid" layout-columns="3")
+    h2 Stacked
+    Avatar(file="shapes.svg" name="Ana García" role="Staff engineer") @anagarcia
+    Avatar(name="Luis Pardo" role="Site reliability")
+    Avatar(name="Marta Ruiz")
+  Slide(layout="grid" layout-columns="3")
+    h2 Inline
+    Avatar(inline file="shapes.svg" name="Ana García" role="Staff engineer") @anagarcia
+    Avatar(inline name="Luis Pardo" role="Site reliability")
+    Avatar(inline name="Marta Ruiz")
+  Slide
+    h2 Initials
+    .row
+      Avatar.av-two(name="Ana de la Fuente")
+      Avatar.av-one(name="Cher")
+      Avatar.av-given(name="Cloud Native Guild" initials="CNG")
+      Avatar.av-accent(name="Élise Ünal" tone="accent")
+      Avatar.av-info(name="Luis Pardo" tone="info")
+      Avatar.av-none(alt="Someone")
+  Slide
+    h2 Logos
+    .row
+      Avatar.av-logo-pic(logo file="shapes.svg" name="Shapes Inc." role="Design partner")
+      Avatar.av-logo-ini(logo name="Northwind Traders" role="Gold sponsor")
+      Avatar.av-face(file="shapes.svg" name="Ana García")
+  Slide(align="center")
+    h2 Who it is
+    .row
+      Avatar.av-named(file="shapes.svg" name="Ana García" role="Staff engineer")
+      Avatar.av-alt(file="shapes.svg" alt="Ben Okafor")
+      Avatar.av-deco(file="shapes.svg" alt="")
+      Avatar.av-initials-alt(alt="Chen Wei")
+  Slide(align="center")
+    h2.visually-hidden A quote
+    Quote Simplicity is prerequisite for reliability.
+      template(#author)
+        Avatar(inline name="Edsger W. Dijkstra" role="Computer scientist")
+</template>
+`]
+
+// a deck of a decks folder of its own (src/overflowing, 9), for the picture lint: a face with no
+// name and no alt, said once; three of them (two faces, a role with no name), said once with how
+// many; a name, an alt and alt="", none
+const UNNAMED = ['Unnamed.vue', `<template lang="pug">
+Deck
+  Slide
+    h2 One face
+    Avatar(file="shapes.svg")
+  Slide
+    h2 Three faces
+    .row
+      Avatar(file="shapes.svg")
+      Avatar(file="shapes.svg")
+      Avatar(role="Speaker")
+  Slide
+    h2 Named
+    .row
+      Avatar(file="shapes.svg" name="Ana García")
+      Avatar(file="shapes.svg" alt="Ben Okafor")
+      Avatar(file="shapes.svg" alt="")
+</template>
+`]
+const UNNAMED_SAID = [
+  [1, 'One face', 'a picture in the body (div.ar-avatar) has no name and no alt: a screen reader passes it by, as decoration (give it alt="…", who it is, or alt="" where it is decoration)'],
+  [2, 'Three faces', '3 pictures in the body (div.ar-avatar) have no name and no alt: a screen reader passes them by, as decoration (give each alt="…", who it is, or alt="" where it is decoration)'],
+]
+
 // a deck of a decks folder of its own (src/changing), for advancing lists that change while shown
 // (9; a folder of its own: a deck more in src/decks would be a card more in the list), through refs
 // the page reaches (window.__arChanging, one set for every drawing of the deck): two lists of a
@@ -1351,6 +1445,7 @@ const TITLES = {
   Placed: 'Placed',
   LateCover: 'Late Cover',
   Badges: 'Badges',
+  Avatars: 'Avatars',
   [basename(LONG[0], '.vue')]: 'The Deck Whose File Name is so long that no card of the list could ever hold it on one line',
 }
 
@@ -1457,6 +1552,7 @@ try {
   await writeFile(join(project, 'src', 'decks', PLACED[0]), PLACED[1])
   await writeFile(join(project, 'src', 'decks', LATE[0]), LATE[1])
   await writeFile(join(project, 'src', 'decks', BADGES[0]), BADGES[1])
+  await writeFile(join(project, 'src', 'decks', AVATARS[0]), AVATARS[1])
   const decks = (await readdir(join(project, 'src', 'decks'))).filter((f) => f.endsWith('.vue')).map((f) => basename(f, '.vue'))
   if (decks.length < 2) throw new Error('the project needs two decks or more to test the selector')
   log(`decks: ${decks.join(', ')}`)
@@ -3552,6 +3648,182 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     for (const c of complaints) fail(`${mode} badges: ${c}`)
   }
 
+  // Avatars (header, 4m), on the eleventh deck (AVATARS), at 1600x900, in canvas px: stacked and
+  // inline, each in a grid; the initials, worked out or given, in a tone, and the silhouette; a
+  // logo's tile and a face; what each picture says it is, in its attributes and in the
+  // accessibility tree (Playwright's roles, which leave out what is aria-hidden); a Quote's author
+  async function avatars(base, mode) {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
+    const complaints = []
+    page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`console ${m.type()}: ${m.text()}`))
+    page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    const at = async (n) => {
+      await page.evaluate((h) => { location.hash = h }, `#/${n}/1`)
+      await page.waitForFunction((h) => location.hash === h, `#/${n}/1`, { timeout: 5_000 }).catch(() => {})
+      await page.waitForFunction(() => !document.querySelector('[data-ar-busy]') && document.fonts.status === 'loaded', null, { timeout: 15_000 }).catch(() => {})
+      await pause(700)
+    }
+    // the n-th slide's Avatars: each one's boxes (its root, its box, its picture, its text, its
+    // name, its role, its slot: from the slide's corner), its picture's look, its initials and what
+    // it says; and the colours the palette's accent and info resolve to on that slide
+    const read = (n) => page.evaluate((i) => {
+      const s = document.querySelector('.ar-stage').querySelectorAll('.ar-slide')[i]
+      const k = s.getBoundingClientRect().width / s.offsetWidth
+      const sr = s.getBoundingClientRect()
+      const box = (el) => {
+        if (!el) return null
+        const r = el.getBoundingClientRect()
+        return { l: (r.left - sr.left) / k, r: (r.right - sr.left) / k, t: (r.top - sr.top) / k, b: (r.bottom - sr.top) / k, w: r.width / k, h: r.height / k }
+      }
+      const probe = (v) => {
+        const p = document.createElement('span')
+        p.style.color = `var(${v})`
+        s.append(p)
+        const c = getComputedStyle(p).color
+        p.remove()
+        return c
+      }
+      const figcaption = s.querySelector('.ar-quote-author')
+      return {
+        accent: probe('--ar-accent-color'), info: probe('--ar-info-color'),
+        dash: figcaption ? getComputedStyle(figcaption, '::before').content : null,
+        authored: !!figcaption?.querySelector(':scope > .ar-avatar.ar-avatar-inline'),
+        avatars: [...s.querySelectorAll('.ar-avatar')].map((a) => {
+          const pic = a.querySelector('.ar-avatar-picture')
+          const pcs = getComputedStyle(pic)
+          const ini = pic.querySelector('.ar-avatar-initials')
+          const ics = getComputedStyle(ini)
+          const img = pic.querySelector('.ar-img img')
+          return {
+            cls: [...a.classList].filter((c) => c.startsWith('av-')).join(' ') || `#${[...s.querySelectorAll('.ar-avatar')].indexOf(a) + 1}`,
+            root: box(a), box: box(a.querySelector('.ar-avatar-box')), pic: box(pic), text: box(a.querySelector('.ar-avatar-text')),
+            name: box(a.querySelector('.ar-avatar-name')), role: box(a.querySelector('.ar-avatar-role')), more: box(a.querySelector('.ar-avatar-more')),
+            names: a.querySelectorAll('.ar-avatar-name').length,
+            radius: parseFloat(pcs.borderTopLeftRadius), bg: pcs.backgroundColor, color: pcs.color,
+            letters: ini.textContent, shown: ics.visibility, lettersHidden: ini.getAttribute('aria-hidden'),
+            mask: `${ics.maskImage || ''}${ics.webkitMaskImage || ''}`, size: parseFloat(ics.fontSize),
+            img: img && { fit: getComputedStyle(img).objectFit, alt: img.getAttribute('alt'), ...box(img) },
+            aria: pic.getAttribute('role'), label: pic.getAttribute('aria-label'), hidden: pic.getAttribute('aria-hidden'),
+            unnamed: a.hasAttribute('data-ar-unnamed'),
+          }
+        }),
+      }
+    }, n - 1)
+    const near = (a, b, by = 1.5) => Math.abs(a - b) <= by
+    const mid = (b) => (b.l + b.r) / 2
+    const midY = (b) => (b.t + b.b) / 2
+    const clear = 'rgba(0, 0, 0, 0)'
+    try {
+      await page.goto(new URL('avatars#/1/1', base).href)
+      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+      await pause(500)
+      // 1, stacked in a grid: the picture over the text, the name, the role and the slot centred
+      // under it, the Avatar's box in the middle of its block; its picture a circle
+      await at(1)
+      let got = await read(1)
+      if (got.avatars.length !== 3) complaints.push(`stacked: ${got.avatars.length} Avatars, not 3`)
+      for (const a of got.avatars) {
+        const where = `stacked ${a.cls}`
+        if (!(a.pic.b <= a.text.t + 0.5)) complaints.push(`${where}: its picture (to ${a.pic.b.toFixed(1)}) is not over its text (from ${a.text.t.toFixed(1)})`)
+        for (const [part, b] of [['text', a.text], ['name', a.name], ['role', a.role], ['slot', a.more]])
+          if (b && !near(mid(b), mid(a.pic))) complaints.push(`${where}: its ${part} is centred at ${mid(b).toFixed(1)}, not under its picture (${mid(a.pic).toFixed(1)})`)
+        if (!near(mid(a.box), mid(a.root))) complaints.push(`${where}: its box is centred at ${mid(a.box).toFixed(1)}, not in the middle of its block (${mid(a.root).toFixed(1)})`)
+        if (!near(a.pic.w, a.pic.h, 0.5) || a.radius < a.pic.w / 2 - 0.5) complaints.push(`${where}: its picture is ${a.pic.w.toFixed(1)}x${a.pic.h.toFixed(1)}, its corners ${a.radius}px, not a circle`)
+      }
+      // 2, inline in a grid: the picture at the start, the text beside it, in the middle of its
+      // height, its lines at its start; the Avatar's box in the middle of its block
+      await at(2)
+      got = await read(2)
+      if (got.avatars.length !== 3) complaints.push(`inline: ${got.avatars.length} Avatars, not 3`)
+      for (const a of got.avatars) {
+        const where = `inline ${a.cls}`
+        if (!(a.pic.r < a.text.l)) complaints.push(`${where}: its picture (to ${a.pic.r.toFixed(1)}) is not before its text (from ${a.text.l.toFixed(1)})`)
+        if (!near(midY(a.pic), midY(a.text))) complaints.push(`${where}: its text's middle is at ${midY(a.text).toFixed(1)}, not its picture's (${midY(a.pic).toFixed(1)})`)
+        for (const [part, b] of [['name', a.name], ['role', a.role], ['slot', a.more]])
+          if (b && !near(b.l, a.text.l, 0.5)) complaints.push(`${where}: its ${part} starts at ${b.l.toFixed(1)}, not at its text's start (${a.text.l.toFixed(1)})`)
+        if (!near(mid(a.box), mid(a.root))) complaints.push(`${where}: its box is centred at ${mid(a.box).toFixed(1)}, not in the middle of its block (${mid(a.root).toFixed(1)})`)
+      }
+      // 3, the initials: worked out of the name (first and last word; one word, its letter; the
+      // accented capitals of another script's case), given, in a tone (the palette's colour) or
+      // neutral, drawn and hidden from a screen reader; three letters smaller; none, a silhouette
+      await at(3)
+      got = await read(3)
+      const by = Object.fromEntries(got.avatars.map((a) => [a.cls, a]))
+      for (const [cls, letters] of AVATAR_INITIALS) {
+        const a = by[cls]
+        if (!a) { complaints.push(`initials: no Avatar.${cls}`); continue }
+        if (a.letters !== letters) complaints.push(`initials ${cls}: "${a.letters}", not "${letters}"`)
+        if (a.shown !== 'visible') complaints.push(`initials ${cls}: ${a.shown}, not shown (no picture)`)
+        if (a.lettersHidden !== 'true') complaints.push(`initials ${cls}: not aria-hidden (the picture says who it is, not its letters)`)
+        if (!letters && !/url\(/.test(a.mask)) complaints.push(`initials ${cls}: no letters and no silhouette (mask ${a.mask || 'none'})`)
+        if (a.img) complaints.push(`initials ${cls}: a picture drawn where none was given`)
+      }
+      if (by['av-given'] && by['av-two'] && !(by['av-given'].size < by['av-two'].size)) complaints.push(`initials: three letters at ${by['av-given'].size}px, not smaller than two (${by['av-two'].size}px)`)
+      if (by['av-accent'] && by['av-accent'].color !== got.accent) complaints.push(`initials av-accent: in ${by['av-accent'].color}, not the accent (${got.accent})`)
+      if (by['av-info'] && by['av-info'].color !== got.info) complaints.push(`initials av-info: in ${by['av-info'].color}, not info\'s colour (${got.info})`)
+      if (by['av-two'] && [got.accent, got.info].includes(by['av-two'].color)) complaints.push(`initials av-two: neutral by default, but in ${by['av-two'].color}`)
+      if (by['av-two'] && by['av-two'].bg === clear) complaints.push('initials av-two: no tint behind them')
+      // 4, logos: a tile half as wide again as it is tall, its corners short of a capsule's, on
+      // the tint; its picture whole (contain) and inside it, with room around, the initials under
+      // it hidden; or its initials, shown; beside a face: a circle its picture covers (cover), on
+      // no tint, its initials hidden
+      await at(4)
+      got = await read(4)
+      const logos = Object.fromEntries(got.avatars.map((a) => [a.cls, a]))
+      for (const cls of ['av-logo-pic', 'av-logo-ini']) {
+        const a = logos[cls]
+        if (!a) { complaints.push(`logo: no Avatar.${cls}`); continue }
+        if (!near(a.pic.w, a.pic.h * 1.5, 1)) complaints.push(`logo ${cls}: its tile is ${a.pic.w.toFixed(1)}x${a.pic.h.toFixed(1)}, not 3:2`)
+        if (!(a.radius < a.pic.h / 2)) complaints.push(`logo ${cls}: its corners are ${a.radius}px, a capsule\'s, not a tile\'s`)
+        if (a.bg === clear) complaints.push(`logo ${cls}: no tint behind it`)
+      }
+      const lp = logos['av-logo-pic']
+      if (lp) {
+        if (lp.img?.fit !== 'contain') complaints.push(`logo av-logo-pic: its picture is ${lp.img?.fit ?? 'not drawn'}, not contain`)
+        else if (!(lp.img.l > lp.pic.l + 1 && lp.img.r < lp.pic.r - 1 && lp.img.t > lp.pic.t + 1 && lp.img.b < lp.pic.b - 1)) complaints.push('logo av-logo-pic: its picture is not inside its tile with room around it')
+        if (lp.shown !== 'hidden') complaints.push('logo av-logo-pic: its initials show over its picture')
+      }
+      if (logos['av-logo-ini'] && (logos['av-logo-ini'].letters !== 'NT' || logos['av-logo-ini'].shown !== 'visible')) complaints.push(`logo av-logo-ini: its initials are "${logos['av-logo-ini'].letters}", ${logos['av-logo-ini'].shown}, not "NT", shown`)
+      const face = logos['av-face']
+      if (face) {
+        if (!near(face.pic.w, face.pic.h, 0.5) || face.radius < face.pic.w / 2 - 0.5) complaints.push(`a face: its picture is ${face.pic.w.toFixed(1)}x${face.pic.h.toFixed(1)}, its corners ${face.radius}px, not a circle`)
+        if (face.img?.fit !== 'cover' || !near(face.img.w, face.pic.w, 1)) complaints.push(`a face: its picture is ${face.img?.fit ?? 'not drawn'}, ${face.img?.w.toFixed(1)}px wide, not cover, as wide as its circle`)
+        if (face.bg !== clear || face.shown !== 'hidden') complaints.push(`a face: ${face.bg} behind its picture, its initials ${face.shown}, not none and hidden`)
+      } else complaints.push('logo: no Avatar.av-face')
+      // 5, who it is: with a name drawn, its picture is decoration (the name read once, as text);
+      // alone, its alt names it (over its initials too); alt="" is decoration; none of them marked
+      // for the lint. Then the accessibility tree: the two named by their alt, and nothing more
+      await at(5)
+      got = await read(5)
+      const said = Object.fromEntries(got.avatars.map((a) => [a.cls, a]))
+      const wantSaid = {
+        'av-named': { aria: null, label: null, hidden: 'true', names: 1 },
+        'av-alt': { aria: 'img', label: 'Ben Okafor', hidden: null, names: 0 },
+        'av-deco': { aria: null, label: null, hidden: 'true', names: 0 },
+        'av-initials-alt': { aria: 'img', label: 'Chen Wei', hidden: null, names: 0 },
+      }
+      for (const [cls, want] of Object.entries(wantSaid)) {
+        const a = said[cls]
+        if (!a) { complaints.push(`who it is: no Avatar.${cls}`); continue }
+        const is = { aria: a.aria, label: a.label, hidden: a.hidden, names: a.names }
+        if (JSON.stringify(is) !== JSON.stringify(want)) complaints.push(`who it is ${cls}: ${JSON.stringify(is)}, not ${JSON.stringify(want)}`)
+        if (a.unnamed) complaints.push(`who it is ${cls}: marked data-ar-unnamed`)
+        if (a.img && a.img.alt !== '') complaints.push(`who it is ${cls}: its <img> has alt "${a.img.alt}", not "" (the picture\'s box says it)`)
+      }
+      const tree = await page.locator('.ar-stage .ar-slide').nth(4).getByRole('img').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))
+      if (JSON.stringify(tree) !== JSON.stringify(['Ben Okafor', 'Chen Wei'])) complaints.push(`who it is: the accessibility tree has the images ${JSON.stringify(tree)}, not ["Ben Okafor","Chen Wei"]`)
+      // 6, a Quote's author template holding an inline Avatar: no dash before it
+      await at(6)
+      got = await read(6)
+      if (!got.authored) complaints.push('a quote\'s author: no inline Avatar as its figcaption\'s')
+      if (got.dash !== 'none') complaints.push(`a quote\'s author: a dash before the Avatar (${got.dash})`)
+      console.log(`  ${mode} avatars: ${complaints.length ? 'problems below' : 'stacked and inline in a grid, centred in their blocks; initials worked out, given, toned, a silhouette; a logo\'s tile and a face; a name drawn leaves the picture as decoration, an alt names it; a quote\'s author'}`)
+    } finally {
+      await page.context().close()
+    }
+    for (const c of complaints) fail(`${mode} avatars: ${c}`)
+  }
+
   // the second accent and the Callout (header, 4l), on the playground's slides, in every built-in
   // theme. 1. On "On a section" (the section layout): the accent inside it is the section's
   // second one, not the theme's accent, which the slide itself keeps (its background); the kicker
@@ -5241,6 +5513,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await fits(base, mode, builtin)
       await sectionContrast(base, mode, builtin)
       await badges(base, mode, builtin)
+      await avatars(base, mode)
       await accents(base, mode, builtin)
       if (mode === 'dev') {
         await face(base)
@@ -5637,6 +5910,36 @@ Deck
     for (const c of complaints) fail(`dev ${variant.name}: ${c}`)
   }
 
+  // the picture lint (9), on UNNAMED, in dev: one [arao] picture warning for its first slide (a
+  // face with no name and no alt), one for its second (three of them, said once with how many),
+  // none for its third (a name, an alt, alt=""), none again on coming back
+  async function pictureWarnings(base, variant) {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
+    const complaints = []
+    const said = []
+    page.on('console', (m) => {
+      if (!['warning', 'error'].includes(m.type())) return
+      if (m.type() === 'warning' && m.text().startsWith('[arao] picture: ')) said.push(m.text())
+      else complaints.push(`console ${m.type()}: ${m.text()}`)
+    })
+    page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    try {
+      await page.goto(new URL('unnamed#/1/1', base).href)
+      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+      await pause(1500)
+      for (const hash of ['#/2/1', '#/3/1', '#/1/1']) {
+        await page.evaluate((h) => { location.hash = h }, hash)
+        await pause(1500)
+      }
+      const want = UNNAMED_SAID.map(([n, title, what]) => `[arao] picture: deck "Unnamed", slide ${n} "${title}": ${what}.`)
+      if (said.length !== want.length || want.some((w, i) => said[i] !== w)) complaints.push(`not one picture warning for each of slides 1 and 2 (${want.join(' | ')}), and none for slide 3 or again, but ${said.length}: ${said.join(' | ') || 'none'}`)
+      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one picture warning for a face with no name and no alt, one for three of them with how many, none for a name, an alt or alt="", none again'}`)
+    } finally {
+      await page.context().close()
+    }
+    for (const c of complaints) fail(`dev ${variant.name}: ${c}`)
+  }
+
   // A rule on a block .elevated that is a track (RULED: a side of split, a column of cols-2),
   // holding a picture wider than itself: the track clips it at its edge, and the rule, drawn
   // inside the block at its padding edge, is not cut. On the pixels of a screenshot: the picture
@@ -5712,13 +6015,13 @@ Deck
     for (const c of complaints) fail(`dev ${variant.name}: ${c}`)
   }
 
-  const overflowing = 'src/overflowing' // a decks folder holding OVERFLOWING and LINTING
+  const overflowing = 'src/overflowing' // a decks folder holding OVERFLOWING, LINTING and UNNAMED
   const changingDecks = 'src/changing' // a decks folder holding CHANGING
   const tintDecks = 'src/tints' // a decks folder holding TINTS
   const ruledDecks = 'src/ruled' // a decks folder holding RULED
   const variants = [
     { name: 'a deck that overflows', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${overflowing}',`) },
-      checks: [overflowWarnings, layoutWarnings] },
+      checks: [overflowWarnings, layoutWarnings, pictureWarnings] },
     { name: 'one deck', files: { 'vite.config.js': alone },
       visits: [{ path: '', deck: true }, { path: second, deck: true }], checks: [together] },
     { name: `one deck, createDeckApp({ deckList: 'always' })`, files: { 'vite.config.js': alone, 'src/main.js': withOptions(`{ deckList: 'always' }`) },
@@ -5793,6 +6096,7 @@ Deck
   await mkdir(join(project, overflowing), { recursive: true })
   await writeFile(join(project, overflowing, OVERFLOWING[0]), OVERFLOWING[1])
   await writeFile(join(project, overflowing, LINTING[0]), LINTING[1])
+  await writeFile(join(project, overflowing, UNNAMED[0]), UNNAMED[1])
   await mkdir(join(project, changingDecks), { recursive: true })
   await writeFile(join(project, changingDecks, CHANGING[0]), CHANGING[1])
   await mkdir(join(project, tintDecks), { recursive: true })
