@@ -202,7 +202,9 @@ Do:
   that draws nothing where it is, a rule on what is no surface, a rule's or a highlight's tone
   class with no rule or highlight. **Move the class to a surface, add what it colours (`rule` or
   a side class, `highlight`), or drop it.** `data-ar-wrap-ok` does not silence them, and
-  `--strict-layout` fails on them as on the layout warnings. Before calling a deck done, run `check-deck.mjs`:
+  `--strict-layout` fails on them as on the layout warnings. The same for the picture warnings
+  (`[arao] picture: …`, "slides have picture warnings"): an `Avatar` that names no one; give it
+  `alt="…"`, or `alt=""` where it is decoration. Before calling a deck done, run `check-deck.mjs`:
   it walks every theme the deck offers (`--themes a,b` for some), and WebKit too with `--webkit`
   ([verify.md](references/verify.md)).
 - Name files, never import them: `Snippet(file="App.java")` from `src/snippets/`,

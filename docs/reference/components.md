@@ -1467,10 +1467,10 @@ of `grid`, a side of `split`), and a `.row` puts several side by side.
 | `src` | String | none | its picture, any URL |
 | `name` | String | none | who it is: its first line, and its initials where there is no picture |
 | `role` | String | none | what they do, under the name, small and muted |
-| `alt` | String | none | a picture alone, with no `name`: who it is, for a screen reader; `alt=""`: decoration |
+| `alt` | String | none | a picture alone, with no `name`: who it is, for a screen reader; `alt=""`: decoration (an `alt` of blanks alone, `alt=" "`, names no one, as none) |
 | `inline` | Boolean | `false` | the text beside the picture; stacked, the picture over the text, by default |
 | `logo` | Boolean | `false` | a company or an organisation: its logo whole, in a rounded tile half as wide again as it is tall |
-| `tone` | `neutral`, `accent`, `info`, `success`, `warning`, `danger` | `neutral` | its initials' colour, one of the palette's six ([Palette](theme-tokens.md#palette)): the letters in `--ar-<tone>-color` on its tint |
+| `tone` | `neutral`, `accent`, `info`, `success`, `warning`, `danger` | `neutral` | its initials' colour, one of the palette's six ([Palette](theme-tokens.md#palette)): the letters in `--ar-<tone>-color` (with a little of the text colour, for contrast) on its tint; `--ar-avatar-color` and `--ar-avatar-tint`, set, win over it |
 | `initials` | String | the name's | its initials, where the name's first and last words do not give them (`Acme Inc.`: `initials="A"`; `initials="CNG"`) |
 
 Its default slot is anything more, under the role and as it: a handle, a link, an email, a line
@@ -1500,9 +1500,17 @@ Slide(align="center")
   holds, placed by the text alignment around it, as a `Quote`'s: in the middle of a `grid`'s
   block or a centred slide, at the start elsewhere.
 - No picture, or one that does not load: its initials in its place, the first letter of the
-  name's first word and of its last one (`Ana de la Fuente`: AF), in the tone's colour on its
+  name's first word and of its last one (`Ana de la Fuente`: AF; a letter is what a reader takes
+  for one, an accented one or an emoji of several joined included), in the tone's colour on its
   tint, neutral by default; with no name and no `initials`, a silhouette. A missing file still
   warns in development, as an `Img`'s does, but draws no dashed box: the initials are there.
+  While its picture loads, its initials stay, and the picture replaces them once it is in (the
+  export waits for it, as for an `Img`).
+- Its initials are the tone's colour with 15 % of the text colour around it: at 3:1 at least on
+  their tile (large text: they are bold, 1.26em of the text around it) in every built-in theme
+  and every tone. `--ar-avatar-color` and `--ar-avatar-tint`, set on it or around it, win over
+  its `tone`, as given: `.brand { --ar-avatar-color: #0b7285 }` in the deck's CSS, `.brand` on
+  a block of Avatars.
 - `logo`: a company's or an organisation's picture is drawn whole (`contain`, never cropped),
   with a margin, in a tile on the tone's tint, as tall as a face and half as wide again (a
   wordmark in a square is a line of small print), its corners the middle radius step; with no
@@ -1511,9 +1519,11 @@ Slide(align="center")
 - Its picture's name, for a screen reader: with a `name`, none: the picture is decoration
   (`aria-hidden`), and the name is read once, as text, beside it, not twice. With no name, `alt`
   names it (`role="img"`, photo or initials alike, so a photo that does not load still says who
-  it is), and `alt=""` makes it decoration. With neither, it is decoration too, and in
-  development `[arao] picture: …` warns, once per slide, naming how many there are: a screen
-  reader passes them by. The `name` is always drawn.
+  it is), and `alt=""` makes it decoration. With neither (or an `alt` of blanks alone), it is
+  decoration too, and the picture lint warns, `[arao] picture: …`, once per slide, naming how
+  many there are (a screen reader passes them by): in development, at the end of the export
+  (`picture warnings`) and in the skill's `check-deck`; `arao export --strict-layout` fails on
+  it. The `name` is always drawn.
 - Its sizes are `em` of the text around it: the picture 3.5 times it, the name at its size, the
   role and the slot small. One Avatar of another size: `--ar-avatar-size` in its `style`. In a
   `Quote`, it is the author: its [`#author`](#quote) template.

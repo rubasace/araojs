@@ -34,8 +34,9 @@ The layout lint is listed after it: what fits but wraps (a title on three lines,
 `data-ar-nowrap` on two), fills its line so tightly that another font or browser may wrap it, or
 does not line up with its neighbours ([When it fits, but wraps or misaligns](composition.md#when-it-fits-but-wraps-or-misaligns)).
 Then the modifier lint's: a modifier's class where it draws nothing (a rule on what is no
-surface), each with what to do. Warnings too, which `--strict` leaves alone: `--strict-layout`
-makes either exit 1.
+surface), each with what to do; then the picture lint's: a picture that says nothing about who
+it is (an `Avatar` with no `name` and no `alt`). Warnings too, which `--strict` leaves alone:
+`--strict-layout` makes any of them exit 1.
 
 ```
 1 slide has layout warnings (a warning: --strict-layout makes it an error):
@@ -118,7 +119,8 @@ by hand, or transformed) or `placed` (past the top or the left: mark it, or move
 `layout` lists the pages where the layout lint finds something, each `{ slide, step, steps,
 title, what, kinds }`: as `overflow`'s, what it found in words, and the kinds found (`lines`,
 `title`, `tight`, `row`, `pin`). `modifiers` lists those where the modifier lint finds
-something, the same way (their kind `modifier`). `bookmarks` is what the CLI writes as the PDF's bookmarks:
+something, the same way (their kind `modifier`), and `pictures` those where the picture lint
+does (their kind `unnamed`). `bookmarks` is what the CLI writes as the PDF's bookmarks:
 the top entries in order, each `{ title, page, slides }` (its title, its first page from 1, and
 for a section its slides, each `{ title, page }`).
 

@@ -603,8 +603,8 @@ Deck
   speaker beside the talk's text, a quote's author (an `Avatar` in a `Quote`'s `#author`
   template, which then has no dash).
 - Who the picture is, for a screen reader: its `name`, read once, as text. A picture alone (a
-  row of faces) is named by its `alt`, or is decoration with `alt=""`; with neither,
-  `[arao] picture: …` warns in development.
+  row of faces) is named by its `alt`, or is decoration with `alt=""`; with neither, the
+  picture lint warns, `[arao] picture: …` (below).
 - Its sizes are `em` of the text around it; one Avatar of another size is `--ar-avatar-size` in
   its `style` (`Avatar(style="--ar-avatar-size: 6em")`).
 
@@ -964,7 +964,8 @@ Arao lints the layout of what each slide shows and warns about these, in the sam
 console warning in development, `[arao] layout: …`, once per slide and step; a list at the end
 of `arao export`; the skill's `check-deck` script. They are warnings to read, not errors: look
 at the slide, then fix it or mark what is meant. A modifier written where it draws nothing (a
-rule on what is no surface) is said on a channel of its own, `[arao] modifier: …` (below).
+rule on what is no surface) is said on a channel of its own, `[arao] modifier: …` (below), and
+so is a picture that says nothing about who it is, `[arao] picture: …` (below).
 
 ```
 [arao] layout: deck "mytalk", slide 4 "Why we moved our whole platform to one runtime", the title
@@ -1012,6 +1013,12 @@ class can be written, a `Snippet` or a picture included:
 | `has rule-info, the colour of a rule, but no rule` (or `highlight-info`, … of a highlight) | a modifier's tone class alone: it names a colour, and draws nothing | add the modifier (`.rule` or a side; `.highlight`), or drop the colour |
 
 `arao export --strict-layout` fails on these as on the layout warnings.
+
+A picture that says nothing about who it is, an `Avatar` with no `name` and no `alt` (or an
+`alt` of blanks alone), is a warning of its own too, `[arao] picture: …`, in the same places
+(`picture warnings` at the end of the export), once per slide with how many there are: a screen
+reader passes it by, as decoration. Give it `alt="…"`, who it is, or `alt=""` where it is
+decoration. `data-ar-wrap-ok` does not silence it, and `--strict-layout` fails on it.
 
 What is not linted: text that cannot wrap (`white-space: nowrap`, `pre`: it overflows instead,
 and the overflow check says so), the inside of a `Snippet` or an `Img`, a table's cells (a table

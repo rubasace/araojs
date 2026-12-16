@@ -265,17 +265,18 @@ and a line, for a person, a company or an organisation; the slot is anything mor
 
 - Stacked (the picture over the text, centred) by default; `inline`, the text beside the picture:
   a contact, a quote's author, a speaker beside the talk's text.
-- No picture (or one that does not load): the initials of `name` (first and last word), neutral;
-  `tone="info"` (the palette's six) colours them; `initials="A"` where the name does not give
-  them (`Acme Inc.`).
+- No picture (or one that does not load, or until it has): the initials of `name` (first and
+  last word), neutral; `tone="info"` (the palette's six) colours them; `initials="A"` where the
+  name does not give them (`Acme Inc.`). `--ar-avatar-color` and `--ar-avatar-tint` (a class of
+  the deck's around them) win over the tone.
 - `logo`: a company's or an organisation's logo, whole (never cropped) in a 3:2 rounded tile; with
   no picture, its initials in that tile. A dark logo on a dark theme is yours to avoid.
 - Its picture's accessible name: with `name` the picture is decoration (the name is read once, as
   text). A picture alone (no `name`) needs `alt="Ana García"`, or `alt=""` when it is decoration;
-  with neither, `[arao] picture: …` warns (below).
+  with neither (or `alt=" "`), `[arao] picture: …` warns (below).
 - One bigger or smaller: `Avatar(style="--ar-avatar-size: 6em")` (3.5em of the text around it by
   default). Its tokens: `--ar-avatar-size`, `-radius`, `-logo-radius`, `-gap`, `-name-size`,
-  `-name-weight`, `-role-size`, `-role-color`.
+  `-name-weight`, `-role-size`, `-role-color`, `-color`, `-tint`.
 
 ```pug
 Slide(layout="grid" layout-columns="4")
@@ -332,7 +333,8 @@ these components:
 Mark your own pieces the same way (`data-ar-nowrap`, `data-ar-lines="2"`) and a wrap you mean
 `data-ar-wrap-ok`; how to read every warning: [verify.md](verify.md#layout-warnings).
 
-An `Avatar` with no `name` and no `alt` warns in development, once per slide:
-`[arao] picture: … a picture in the body (div.ar-avatar) has no name and no alt: a screen reader
-passes it by, as decoration …`. Give it `alt="…"`, who it is, or `alt=""` where it is decoration.
-`check-deck.mjs` lists it with the other warnings, and fails on it.
+An `Avatar` with no `name` and no `alt` (or an `alt` of blanks alone) is the picture lint's,
+once per slide: `[arao] picture: … a picture in the body (div.ar-avatar) has no name and no alt: a
+screen reader passes it by, as decoration …`, in dev, in `check-deck.mjs` ("picture warnings")
+and at the end of the export. Give it `alt="…"`, who it is, or `alt=""` where it is decoration.
+Like the layout warnings, `--strict-layout` (of the export, of `check-deck.mjs`) fails on it.
