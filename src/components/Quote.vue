@@ -2,7 +2,8 @@
      block, in any layout; a quote that is the slide is a centred slide with a Quote in it:
        Slide(align="center")
          Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
-     Its content is the default slot: the quote's words (a sentence, or paragraphs). Its props:
+     Its content is the default slot: the quote's words (a sentence, or paragraphs; a list, a
+     heading, code or a picture too: then its marks stand above and under them). Its props:
        author   who said it, under the quote, after a dash (none by default)
        mark     its decorative mark ("“" by default: mark="«" another; none for none); the
                 closing one is its pair (” for “, » for «; a mark with no pair, itself)
@@ -18,7 +19,8 @@
      the words, in the accent. A theme, the project's :root, a slide, a block around it or the
      Quote itself (its style, a class of the deck's) sets them; the keywords are read by CSS
      style queries (@container style(…), below), so a token takes effect wherever and whenever it
-     is set. A word none of them knows draws the default, and in development warns.
+     is set. A word none of them knows draws the default, and the lint says so (a modifier
+     warning, core/lint.ts: data-ar-keywords on its root names them and their words).
      The author template, when it writes something, is the author instead of the prop (as an
      Img's caption template): an Avatar there (inline or stacked) is the author with its picture,
      without the dash; anything else, as it is written.
@@ -26,10 +28,10 @@
          template(#author)
            Avatar(inline file="people/ana.svg" name="Ana García" role="Staff engineer · Acme") -->
 <template>
-  <div ref="root" class="ar-quote">
+  <div class="ar-quote" :data-ar-keywords="KEYWORDS">
     <div class="ar-quote-place">
       <figure class="ar-quote-box">
-        <blockquote class="ar-quote-text"><span class="ar-quote-mark" aria-hidden="true" data-ar-bleed v-if="sign"><span class="ar-quote-glyph">{{ sign }}</span></span><slot /><span class="ar-quote-close" aria-hidden="true" data-ar-bleed v-if="closing"><span class="ar-quote-glyph">{{ closing }}</span></span></blockquote>
+        <blockquote class="ar-quote-text"><span class="ar-quote-mark" aria-hidden="true" v-if="sign"><span class="ar-quote-glyph" data-ar-ornament>{{ sign }}</span></span><VNodes :nodes="words()" /><span class="ar-quote-close" aria-hidden="true" v-if="closing"><span class="ar-quote-glyph" data-ar-ornament>{{ closing }}</span></span></blockquote>
         <figcaption class="ar-quote-author" v-if="written() || author"><slot v-if="written()" name="author" /><template v-else>{{ author }}</template></figcaption>
       </figure>
     </div>
@@ -37,8 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import { Comment, Fragment, Text, computed, onMounted, ref, useSlots, type VNode } from 'vue'
-import { warnOnce as warn } from './warn-once'
+import { Comment, Fragment, Text, cloneVNode, computed, createTextVNode, useSlots, type FunctionalComponent, type VNode } from 'vue'
 
 defineOptions({ name: 'Quote' })
 
@@ -59,6 +60,42 @@ const written = () => {
   return !!nodes && !blank(nodes)
 }
 
+// The words, the blanks at their two ends taken off. An HTML template's "<Quote>", a line break,
+// the words, a line break, "</Quote>" reaches the slot as " Words. " (Vue keeps a space at each
+// end), which would set a space between a mark and its word, and let the closing mark wrap alone
+// onto a line of its own. Taken off the first text and the last, inside the fragment, the p or
+// the element set in a line (an em, a strong…) they start or end in: never inside a pre, code or
+// a component, whose blanks are theirs. (Slide.vue's VNodes, the same way of drawing them.)
+const VNodes: FunctionalComponent<{ nodes: VNode[] }> = (p) => p.nodes
+const OPEN = /^(p|a|abbr|b|bdi|bdo|cite|data|dfn|em|i|mark|q|s|small|span|strong|sub|sup|time|u)$/
+// a node changed here is diffed whole (PatchFlags.BAIL: Vue drops its dynamic children), not by
+// what its template marked dynamic
+const BAIL = -2
+function trimmed(nodes: VNode[], end: boolean): VNode[] {
+  const out = nodes.slice()
+  for (let k = 0; k < out.length; k++) {
+    const i = end ? out.length - 1 - k : k
+    const n = out[i]
+    if (n.type === Comment) continue
+    if (n.type === Text) {
+      const text = String(n.children ?? '')
+      out[i] = createTextVNode(end ? text.trimEnd() : text.trimStart())
+      if (text.trim()) return out
+      continue
+    }
+    if (n.type !== Fragment && !(typeof n.type === 'string' && OPEN.test(n.type))) return out
+    const c = cloneVNode(n)
+    if (typeof n.children === 'string') c.children = end ? n.children.trimEnd() : n.children.trimStart()
+    else if (Array.isArray(n.children)) c.children = trimmed(n.children as VNode[], end)
+    else return out
+    c.patchFlag = BAIL
+    out[i] = c
+    return out
+  }
+  return out
+}
+const words = () => trimmed(trimmed(slots.default?.() ?? [], false), true)
+
 const sign = computed(() => {
   const mark = props.mark.trim()
   return mark && mark !== 'none' ? mark : null
@@ -67,23 +104,10 @@ const sign = computed(() => {
 const PAIRS: Record<string, string> = { '“': '”', '„': '“', '«': '»', '»': '«', '‘': '’', '‚': '‘', '‹': '›', '「': '」', '『': '』' }
 const closing = computed(() => (sign.value ? PAIRS[sign.value] ?? sign.value : null))
 
-// in development (once per page): a keyword token that names none of its words, which draws the
-// default (the first)
-const root = ref<HTMLElement | null>(null)
-const KEYWORDS: Record<string, readonly string[]> = {
-  'align': ['center', 'start'],
-  'author-align': ['center', 'start', 'end'],
-  'mark-place': ['inline', 'hang', 'above', 'behind'],
-  'marks': ['both', 'open'],
-}
-if (import.meta.env.DEV) onMounted(() => {
-  if (!root.value) return
-  const cs = getComputedStyle(root.value)
-  for (const [token, known] of Object.entries(KEYWORDS)) {
-    const word = cs.getPropertyValue(`--_ar-quote-${token}`).trim()
-    if (word && !known.includes(word)) warn(`Quote: --ar-quote-${token}: ${word} is none of ${known.join(', ')}: it is drawn ${known[0]}`)
-  }
-})
+// its keyword tokens and the words each takes, its default first, as the style queries below read
+// them: named on its root for the modifier lint (core/lint.ts), which says a word none of them is,
+// one that draws the default, wherever and whenever it is set
+const KEYWORDS = '--ar-quote-align: center start; --ar-quote-author-align: center start end; --ar-quote-mark-place: inline hang above behind; --ar-quote-marks: both open'
 </script>
 
 <style>
@@ -107,8 +131,15 @@ if (import.meta.env.DEV) onMounted(() => {
    @container style(--_ar-quote-mark-place: behind) applies to an element whose parent computes
    that value, which every part of the Quote inherits from its root (tokens.css). The rules outside
    any query are the default's (centred, inline, both): a word no query knows, or a browser
-   without style queries, draws them */
-.ar-slide .ar-quote { margin: 0; }
+   without style queries, draws them.
+   What its words are is read the same way, from --_ar-quote-flow on its root: lines (text,
+   paragraphs, what is set in a line: a strong, an em, a link, code, an icon…), or blocks when
+   they hold anything else (a list, a heading, a pre, an Img, a div), which no line opens or
+   closes (below) */
+.ar-slide .ar-quote { margin: 0; --_ar-quote-flow: lines; }
+.ar-slide .ar-quote:has(> .ar-quote-place > .ar-quote-box > .ar-quote-text > :not(p, .ar-quote-mark, .ar-quote-close, a, abbr, b, bdi, bdo, br, cite, code, data, dfn, em, i, img, kbd, mark, q, s, samp, small, span, strong, sub, sup, svg, time, u, var, wbr)) {
+  --_ar-quote-flow: blocks;
+}
 .ar-slide .ar-quote-place { display: block; min-width: 0; }
 .ar-slide .ar-quote-box {
   /* the marks' size, times the words': by their place unless --ar-quote-mark-size is set */
@@ -135,9 +166,19 @@ if (import.meta.env.DEV) onMounted(() => {
   .ar-slide .ar-quote-text { text-wrap: pretty; }
 }
 /* its paragraphs (a p or two): runs of its lines, each from a line of its own a little under the
-   last, so that the marks open the first and close the last as they do a sentence */
-.ar-slide .ar-quote-text > p { display: inline; margin: 0; }
+   last, so that the marks open the first and close the last as they do a sentence (an inline
+   box: its margins, a slide's paragraph's, take no room). Among blocks, blocks, as on any slide.
+   Its first block (after the opening mark) with no room over it, its last (before the closing
+   mark) none under it: the marks keep their own gap to the words, whatever the words are (the
+   marks themselves left out: around text alone, the one is the other's neighbour) */
+.ar-slide .ar-quote-text > p { display: inline; }
 .ar-slide .ar-quote-text > p + p::before { content: ""; display: block; height: .4em; }
+@container style(--_ar-quote-flow: blocks) {
+  .ar-slide .ar-quote-text > p { display: block; }
+  .ar-slide .ar-quote-text > p + p::before { content: none; }
+}
+.ar-slide .ar-quote-text > :not(.ar-quote-mark, .ar-quote-close):is(:first-child, .ar-quote-mark + *) { margin-top: 0; }
+.ar-slide .ar-quote-text > :not(.ar-quote-mark, .ar-quote-close):is(:last-child, :has(+ .ar-quote-close)) { margin-bottom: 0; }
 .ar-slide .ar-quote-author {
   margin: 0;
   font-size: var(--ar-text-small);
@@ -158,7 +199,9 @@ if (import.meta.env.DEV) onMounted(() => {
 
 /* the marks. Each is an anchor in the words (the opening one before the first word, the closing
    one after the last) with its glyph in it, in the marks' colour, --_ar-quote-mark-size times
-   the words' size. They are decoration (data-ar-bleed: what does not fit never counts them).
+   the words' size. In the flow (inline, above), what does not fit counts them as the words; a
+   glyph placed out of it (hang, behind) is an ornament (data-ar-ornament, core/overflow.ts): it
+   counts where it is cut off, past the slide's edge, never in the room kept for it.
    inline (the default): set in the words, as text, at their size and weight */
 .ar-slide .ar-quote-mark,
 .ar-slide .ar-quote-close { color: var(--_ar-quote-mark-color); }
@@ -174,8 +217,10 @@ if (import.meta.env.DEV) onMounted(() => {
    padding: .7 of the glyph, a monospace glyph and its gap, the widest), at its end too unless the
    lines start on one edge after a single mark. The glyph's offsets are in the words' em (its own
    over --_ar-quote-mark-size), whatever its size; its box trimmed to its cap height and baseline
-   (text-box), so its top meets the words' cap height */
-@container style(--_ar-quote-mark-place: hang) {
+   (text-box), so its top meets the words' cap height. The room is a single glyph's: a mark of
+   more characters (mark="<<") reaches past the box, over what is beside it. Words that are blocks
+   have no first line to hang from: their marks stand above and under them (above's, below) */
+@container style(--_ar-quote-mark-place: hang) and (not style(--_ar-quote-flow: blocks)) {
   .ar-slide .ar-quote-box { --_ar-quote-mark-size: var(--ar-quote-mark-size, 2.2); }
   .ar-slide .ar-quote-box:has(.ar-quote-mark) {
     padding-inline: calc(var(--_ar-quote-size) * var(--_ar-quote-mark-size) * .7);
@@ -189,26 +234,27 @@ if (import.meta.env.DEV) onMounted(() => {
   .ar-slide .ar-quote-mark > .ar-quote-glyph { inset-inline-end: calc(.1em / var(--_ar-quote-mark-size)); }
   .ar-slide .ar-quote-close > .ar-quote-glyph { inset-inline-start: calc(.06em / var(--_ar-quote-mark-size)); }
 }
-@container style(--_ar-quote-mark-place: hang) and style(--_ar-quote-marks: open) and style(--_ar-quote-align: start) {
+@container style(--_ar-quote-mark-place: hang) and style(--_ar-quote-marks: open) and style(--_ar-quote-align: start) and (not style(--_ar-quote-flow: blocks)) {
   .ar-slide .ar-quote-box:has(.ar-quote-mark) { padding-inline-end: 0; }
 }
 
 /* above: the opening mark on a line of its own over the first one, aligned as the lines are (its
    box trimmed to the glyph's cap height and its text edge, so it ends above the words); the
    closing one under the last line, in the middle (at the end where the lines start on one edge),
-   its box trimmed to its cap height and the room under its ink taken back (-.4 of it), inside its
-   anchor (a flow-root: the negative margin never reaches past the quote, its box under the
-   author's) */
-@container style(--_ar-quote-mark-place: above) {
+   its box from its cap height as tall as its ink (.3 of it: a mark's ink is at its top), the room
+   under it given to the author. Both in the flow: what does not fit counts their boxes (a box
+   trimmed to its text is measured by it: core/overflow.ts). Words that are blocks (a list, a
+   heading, code, a picture) get these marks whatever the place, but behind */
+@container style(--_ar-quote-mark-place: above) or (style(--_ar-quote-flow: blocks) and (not style(--_ar-quote-mark-place: behind))) {
   .ar-slide .ar-quote-box { --_ar-quote-mark-size: var(--ar-quote-mark-size, 3); }
   .ar-slide .ar-quote-mark,
   .ar-slide .ar-quote-close { display: block; font-weight: normal; }
   .ar-slide .ar-quote-mark { margin-bottom: .1em; }
-  .ar-slide .ar-quote-close { display: flow-root; margin-top: .25em; text-align: center; }
+  .ar-slide .ar-quote-close { margin-top: .25em; text-align: center; }
   .ar-slide .ar-quote-glyph { display: block; text-box: trim-both cap text; }
-  .ar-slide .ar-quote-close > .ar-quote-glyph { text-box: trim-both cap alphabetic; margin-bottom: -.4em; }
+  .ar-slide .ar-quote-close > .ar-quote-glyph { height: .3em; text-box: trim-start cap; }
 }
-@container style(--_ar-quote-mark-place: above) and style(--_ar-quote-align: start) {
+@container (style(--_ar-quote-mark-place: above) or (style(--_ar-quote-flow: blocks) and (not style(--_ar-quote-mark-place: behind)))) and style(--_ar-quote-align: start) {
   .ar-slide .ar-quote-close { text-align: end; }
 }
 
@@ -228,6 +274,15 @@ if (import.meta.env.DEV) onMounted(() => {
   }
   .ar-slide .ar-quote-mark > .ar-quote-glyph { inset-inline-start: calc(-.4em / var(--_ar-quote-mark-size)); }
   .ar-slide .ar-quote-close > .ar-quote-glyph { inset-inline-end: calc(-.4em / var(--_ar-quote-mark-size)); }
+}
+/* behind, words that are blocks: each anchor a block of no height, the opening one over the first
+   block, the closing one under the last, the glyph drawn from it as from the words' first and last
+   line (from a block's edge, not a line's baseline: a line's height higher) */
+@container style(--_ar-quote-mark-place: behind) and style(--_ar-quote-flow: blocks) {
+  .ar-slide .ar-quote-mark,
+  .ar-slide .ar-quote-close { display: block; width: auto; height: 0; }
+  .ar-slide .ar-quote-mark > .ar-quote-glyph { top: calc(-.65em / var(--_ar-quote-mark-size)); }
+  .ar-slide .ar-quote-close > .ar-quote-glyph { top: calc(-1.9em / var(--_ar-quote-mark-size)); }
 }
 
 /* open: the opening mark alone (last, so that it wins over a place's closing mark) */
