@@ -74,7 +74,7 @@ export default defineConfig({
       { text: 'Introduction', items: [{ text: 'Overview', link: '/' }, { text: 'Getting started', link: '/getting-started' }] },
       { text: 'Guide', items: items('guide', guide) },
       { text: 'Reference', items: items('reference', reference) },
-      { text: 'Contributors', collapsed: true, items: [{ text: 'Architecture', link: '/architecture' }] },
+      { text: 'Contributors', collapsed: true, items: [{ text: 'Architecture', link: '/architecture' }, { text: 'Design model', link: '/contributing/design-model' }] },
     ],
     socialLinks: [{ icon: 'github', link: REPO }],
     search: { provider: 'local' },
