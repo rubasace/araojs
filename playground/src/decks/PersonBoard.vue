@@ -1,9 +1,9 @@
 <!-- The board of issue #131, closed: Avatar (src/components/Avatar.vue), a picture, a name and a
      line, as decided, in real slides: a speaker, a team in the grid layout, a row of partners
      (people and companies, logos and initials), a quote's author, a contact slide, initials in a
-     tone, faces alone (named by alt); and one slide of its props, its slot and its tokens. Every
-     option that lost is gone, and the switches that drew them with it. The theme: the bar at the
-     top right, or t; every slide is drawn again in it.
+     tone, faces alone (no name drawn: named by alt); and one slide of its props, its slot and its
+     tokens. Every option that lost is gone, and the switches that drew them with it. The theme: the
+     bar at the top right, or t; every slide is drawn again in it.
      The file keeps its name so that the board keeps its address (/personboard). -->
 <template lang="pug">
 Deck
@@ -57,7 +57,8 @@ Deck
     h2 Who to ask
     Avatar(v-for="p in askers" :key="p.name" :name="p.name" :role="p.role" :tone="p.tone")
 
-  //- faces alone: no name to show, alt says who each is (a screen reader reads six names); with
+  //- faces alone: no name drawn, so each picture is named by its alt (a screen reader reads six
+  //- names, one per face); everywhere else the name is drawn and the picture is decoration. With
   //- no name, no initials either: Luis and Marta, who have no picture, are a silhouette
   Slide(align="center")
     h2 Thank you
@@ -106,9 +107,9 @@ const said = 'We stopped arguing about who broke the deploy, and started asking 
 
 const api = [
   { prop: 'file · src', does: 'The picture: a file of the images folder, or a URL. None: its initials.' },
-  { prop: 'name', does: 'Who it is: the first line, the initials, what the picture says.' },
+  { prop: 'name', does: 'Who it is: the first line and the initials. Read once, as text: the picture beside it is decoration.' },
   { prop: 'role', does: 'What they do, under the name, small and muted.' },
-  { prop: 'alt', does: 'A picture alone: who it is. alt="": decoration. Neither: decoration, and a warning in development.' },
+  { prop: 'alt', does: 'A picture alone, with no name: who it is. alt="": decoration. Neither: decoration, and a warning in development.' },
   { prop: 'inline', does: 'The text beside the picture. Stacked by default.' },
   { prop: 'logo', does: 'A company: its logo whole, its initials, in a 3:2 tile.' },
   { prop: 'tone', does: 'The initials\' colour, one of the six. Neutral by default.' },

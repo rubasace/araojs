@@ -10,12 +10,12 @@
        file, src  the picture, as an Img's (file in the images folder, or any URL); none, or one
                   that does not load: its initials in its place, never a hole
        name       who it is: the first line, and the initials (none: no line, and a silhouette in
-                  the initials' place, having no letters to draw)
+                  the initials' place, having no letters to draw). Always drawn: no prop hides it
        role       what they do, under the name, small and muted
-       alt        what the picture says to a screen reader, where no name does: who it is (a
-                  picture alone); alt="" says it is decoration (read past). Without it, the name
-                  is said; with neither, the picture is decoration too, and in development the
-                  lint warns ("[arao] picture: …", core/lint.ts: data-ar-unnamed, below)
+       alt        a picture alone (no name): who it is, said to a screen reader; alt="" says it
+                  is decoration (read past). With neither name nor alt, the picture is decoration
+                  too, and in development the lint warns ("[arao] picture: …", core/lint.ts:
+                  data-ar-unnamed, below). With a name, alt is not read: the name says it
        inline     the text beside the picture instead of under it (stacked: the default)
        logo       a company or an organisation: its picture a logo, whole (contained, not cropped)
                   in a rounded tile on the tone's tint, and its initials in that tile, not a circle
@@ -27,11 +27,12 @@
      role's line. A Quote's author template takes an Avatar (Quote.vue).
      The rule its API follows: a closed option of one component is a prop (inline, logo); a class
      only for a modifier that works on any element; values are tokens (--ar-avatar-size, below).
-     Its picture's accessible name: alt, else the name (so a name is read twice, once as the picture
-     and once as the line: alt="" leaves the line alone), else none, decorative. It is the picture's
-     box that carries it (role="img", aria-label), photo or initials alike, so a photo that does not
-     load still says who it is. A picture with neither name nor alt marks its root data-ar-unnamed,
-     which the dev lint reads. -->
+     Its picture's accessible name, as for any picture beside text that says the same: with a
+     name, drawn beside it, none (the picture is decoration, aria-hidden, so a screen reader reads
+     the name once, as text, not twice); with no name (a picture alone), alt, which the picture's
+     box carries (role="img", aria-label), photo or initials alike, so a photo that does not load
+     still says who it is; with neither, none, decoration. A picture with neither name nor alt marks
+     its root data-ar-unnamed, which the dev lint reads. -->
 <template>
   <div class="ar-avatar" :class="{ 'ar-avatar-inline': inline, 'ar-avatar-logo': logo }" :data-ar-unnamed="unnamed ? '' : undefined">
     <div class="ar-avatar-box">
@@ -45,8 +46,8 @@
         <span class="ar-avatar-initials" :class="{ 'ar-avatar-initials-long': letters.length > 2 }" aria-hidden="true">{{ letters }}</span>
         <Img v-if="file || src" :file="file" :src="src" :fit="logo ? 'contain' : 'cover'" alt="" />
       </span>
-      <span class="ar-avatar-text" v-if="name || role || $slots.default">
-        <span class="ar-avatar-name" v-if="name">{{ name }}</span>
+      <span class="ar-avatar-text" v-if="shown || role || $slots.default">
+        <span class="ar-avatar-name" v-if="shown">{{ shown }}</span>
         <span class="ar-avatar-role" v-if="role">{{ role }}</span>
         <span class="ar-avatar-more" v-if="$slots.default"><slot /></span>
       </span>
@@ -85,10 +86,12 @@ const initials = computed(() => {
 })
 // no name and no initials given: no letters, so the silhouette
 const letters = computed(() => props.initials?.trim() || initials.value)
-// what the picture says: alt (alt="" too: decoration, said so), else the name, else nothing; and
-// whether nothing was said about it at all (the lint's: a face that names no one by accident)
-const label = computed(() => (props.alt !== undefined ? props.alt : props.name ?? '').trim())
-const unnamed = computed(() => !props.name?.trim() && props.alt === undefined)
+// the name as drawn; what the picture says: with a name drawn, nothing (it is decoration: the name
+// says it, as text); alone, its alt (alt="" too: decoration, said so); and whether nothing was
+// said about it at all (the lint's: a face that names no one by accident)
+const shown = computed(() => props.name?.trim() ?? '')
+const label = computed(() => (shown.value ? '' : (props.alt ?? '').trim()))
+const unnamed = computed(() => !shown.value && props.alt === undefined)
 </script>
 
 <style>
