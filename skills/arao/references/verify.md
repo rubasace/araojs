@@ -122,7 +122,7 @@ finding means:
   on its screen to fit, a `Snippet` its code, down to `--ar-frame-min-scale` (.6); this one is
   still cut at its edge. Put less in it (fewer lines, two slides), give it more room (a wider
   column, the whole body, `fit` on a window or a `Snippet`), or a lower `size` on a `Snippet`;
-  `shrinking does not help` means what it holds is sized in px: size it in `em`. Look at the
+  `shrinking does not help` means what it holds is sized or placed in `%` of the screen. Look at the
   screenshot: a cut terminal or snippet hides its last lines.
 
 For each: fix the slide, or, when the wrap or the difference is what you want, mark it as meant

@@ -39,7 +39,7 @@ in development, in `check-deck` and at the end of `arao export` (`--strict-layou
 
 Show fewer lines (two snippets, or the lines that matter), give it more room (a wider column, the
 whole body), lower its `size` (its floor is a share of it), or, for a deck that would rather
-shrink further, lower `--ar-frame-min-scale`.
+shrink further, lower `--ar-frame-min-scale` (`0`: no floor).
 
 **Its look.** The code's own colours are `--ar-code-*` (the Shiki theme, the background, the line
 numbers, the highlight); the window's (its bar, its lights, its corners, its shadow) are the

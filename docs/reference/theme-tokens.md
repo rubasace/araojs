@@ -455,9 +455,10 @@ as before).
 
 The look of a [`Frame`](components.md#frame), and of a `Snippet`'s window, which is one. Every
 value is a token: set them in a theme, at the project's `:root`, on one slide, on a block around
-it, or on one `Frame` in its `style`. The ones whose default is another token follow it (and the
-frame's `chrome`: `light` and `dark` set the bar's and the body's colours from their own
-palettes, below).
+it, or on one `Frame` in its `style`. The ones whose default is another token follow it, and the
+frame's `chrome` (`light`, `dark`) changes the default of the bar's, the body's and a terminal
+screen's colours to its own palette, below: a default, which these tokens, set anywhere around
+the frame or on it, win over.
 
 A window (`browser`, `window`, `terminal`, a `Snippet`'s):
 
@@ -486,7 +487,7 @@ Its screen:
 | Token | Default | Meaning |
 |---|---|---|
 | `--ar-frame-pad` | `.6em .8em` | the padding around text or blocks on the screen (`em`: of its text); none around one `Img`, `img`, `video` or `Deck` alone on it |
-| `--ar-frame-min-scale` | `.6` | the least what is on a screen shrinks to when it would not fit, a share of its size (as `Slide(fit)`'s floor), a `Snippet`'s code too (of its standard size): past it, it is cut, and the layout lint says so (kind `frame`) |
+| `--ar-frame-min-scale` | `.6` | the least what is on a screen shrinks to when it would not fit, a share of its size (as `Slide(fit)`'s floor), a `Snippet`'s code too (of its standard size): past it, it is cut, and the layout lint says so (kind `frame`). `0`: no floor, it shrinks as far as it must |
 | `--ar-frame-screen-color` | `--ar-bg-color` | under what is on the screen |
 | `--ar-frame-screen-foreground` | the text colour around it (`currentColor`) | its text |
 | `--ar-frame-terminal-color` | `--ar-code-bg-color` | a terminal's screen |
@@ -531,8 +532,8 @@ Raised, and its palettes:
 |---|---|---|
 | `--ar-frame-shadow` | unset: `--ar-elevation` | its shadow, a CSS `box-shadow` drawn around its outline (a phone's corners, a laptop's base), not its box; `none`: flat. Where set it wins over `--ar-elevation`: every built-in theme but `base` sets its own, so `--ar-elevation: none` leaves its frames raised (set this one there too). `.elevated` on a frame raises it with `--ar-elevation` whatever this says |
 | `--ar-frame-shadow-room` | `24px` | room kept on each side of a frame in a column of `.cols`, `.cols-*` or `.rows`, a side of `split` or a zone (they clip what is wider than them), so its shadow is not cut: keep it at least the shadow's sideways reach, its blur + spread + x offset (the widest of its shadows; `meridian`, `folio` and `terminal` set `70px`, `carbon` `80px`, `aurora` `90px`). Only sideways: they clip no height |
-| `--ar-frame-chrome-light-color` / `-foreground` | `#e3e5e9` / `#3b3f47` | `chrome="light"`: a window's bar and a device's body; what is drawn on them (the title, the address) |
-| `--ar-frame-chrome-light-screen-color` / `-screen-foreground` | `#f7f8fa` / `#1f2328` | … a terminal's screen, and its text |
+| `--ar-frame-chrome-light-color` / `-foreground` | `#e3e5e9` / `#3b3f47` | `chrome="light"`: the default of a window's bar and a device's body, and of what is drawn on them (the title, the address); `--ar-frame-bar-color`, `--ar-frame-bar-foreground`, `--ar-frame-body-color` or `--ar-frame-body-foreground`, where set, win |
+| `--ar-frame-chrome-light-screen-color` / `-screen-foreground` | `#f7f8fa` / `#1f2328` | … of a terminal's screen, and its text (`--ar-frame-terminal-color` and `-foreground` win) |
 | `--ar-frame-chrome-dark-color` / `-foreground` | `#24262b` / `#c6c9d0` | `chrome="dark"`: the same |
 | `--ar-frame-chrome-dark-screen-color` / `-screen-foreground` | `#15161a` / `#e4e6eb` | … a terminal's screen, and its text |
 

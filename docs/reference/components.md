@@ -565,7 +565,7 @@ Deck
 | `name` | String | none | a window's or a terminal's title, centred in its bar |
 | `fit` | Boolean | `false` | a window hugs its content instead of taking the standard size (below). A device keeps its own shape: on one it does nothing, and warns in development |
 | `caption` | String | none | plain text under the frame, small and centred, as an `Img`'s ([Its caption](#its-caption)); for markup, the `#caption` template |
-| `chrome` | String | none: it follows the theme | `light` or `dark`: its chrome in a fixed palette, whatever the theme (a window's bar, a device's body, and a terminal's screen with them). Another value warns in development and follows the theme |
+| `chrome` | String | none: it follows the theme | `light` or `dark`: its chrome's colours from a fixed palette instead of the theme's shades (a window's bar, a device's body, and a terminal's screen with them). A default, as a look prop is: a colour token set by the theme, around it or on it (`--ar-frame-bar-color`, `--ar-frame-body-color`…) wins over it ([Its look](#frame)). Another value warns in development and follows the theme |
 
 Slots:
 - default: what its screen shows.
@@ -625,23 +625,33 @@ its own props (its `alt` first). A terminal's screen is the code's (`--ar-code-b
 as written, never wrapped: a terminal beside a `Snippet` reads alike.
 
 **When its content does not fit.** What is on the screen is drawn at its own size, and shrinks just
-enough when it would not fit (never grows), all of it with its text (what is in `em` follows), as
-`Slide(fit)` shrinks a body, down to `--ar-frame-min-scale` (`.6`, as `Slide(fit)`'s floor). Past
-that it shrinks no further and is cut at the screen's edge, and the layout lint says so (a finding
-of kind `frame`; `arao export --strict-layout` fails on it):
+enough when it would not fit (never grows), down to `--ar-frame-min-scale` (`.6`, as
+`Slide(fit)`'s floor; `0`: no floor). First its text, as `Slide(fit)` shrinks a body: what is in
+`em` follows, and its text stays crisp and wraps again. Where that is not enough (a block sized
+in px, a picture of a set width), all of it instead, px and all: a CSS `zoom` on what the screen
+holds, which lays it out again at that size. What is cut is what is past the screen's edge, or
+past the edge of a box in it that clips (`overflow: hidden`, `clip`, `auto`); what overflows a box
+that does not clip is drawn, and is not cut. Past the floor it shrinks no further and is cut, and
+the layout lint says so (a finding of kind `frame`; `arao export --strict-layout` fails on it):
 
 ```
 [arao] layout: deck "mytalk", slide 5 "Install it": a terminal Frame in the body clips its content: 96px at the bottom cut off, even shrunk to 60%, its least (--ar-frame-min-scale: 0.6) (put less in it, or give it more room: a larger block, or fit on a window or a Snippet; or lower --ar-frame-min-scale). Fix the slide (shorter text, more room, a smaller size), or, if it is meant, mark it data-ar-wrap-ok.
 ```
 
-Content sized in px rather than `em` does not shrink: the finding says that shrinking does not
-help. The overflow check measures a `Frame` by its box, so a cut is said once, by the layout lint;
-the export fits every frame before it measures and prints a page.
+Content sized or placed in `%` of the screen does not shrink with it: the finding says that
+shrinking does not help. The overflow check measures a `Frame` by its box, so a cut is said once,
+by the layout lint; the export fits every frame before it measures and prints a page.
 
 **Its look.** Every value is a token, `--ar-frame-*` ([Frames](theme-tokens.md#frames)), set by a
 theme, the project's `:root`, a slide, a block around it or one `Frame` in its `style`. Without
 `chrome` it follows the theme: a window's bar a shade of the slide, a device's body in the text
-colour, so that its outline stands out on any slide. A window's corners are the theme's large
+colour, so that its outline stands out on any slide. `chrome` gives those colours from its
+palette instead, as defaults: a colour token wins over it wherever it is set. The built-in
+themes but `base` set the bar's colour and its text's (`--ar-frame-bar-color`,
+`--ar-frame-bar-foreground`), so there `chrome` changes a device's body and a terminal's screen,
+and a window's bar keeps the theme's; for a dark bar on one frame in those themes, set the tokens
+on it (`style="--ar-frame-bar-color: #24262b; --ar-frame-bar-foreground: #c6c9d0"`, or a class of
+yours that sets them). A window's corners are the theme's large
 radius step (`--ar-radius-lg`: square in a square theme, `terminal`) unless `--ar-frame-radius`
 says; a device's are its own in every theme (a phone is round whatever the theme). It is raised:
 its shadow (`--ar-frame-shadow`, else `--ar-elevation`; `none` lays it flat) is drawn around its

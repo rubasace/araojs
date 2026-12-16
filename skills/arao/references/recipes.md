@@ -151,9 +151,10 @@ Slide(layout="split")
 `Frame` fills its box as a `Snippet` does (`.grow` on columns around it); a window (`browser`, the
 default, `window`, `terminal`) is the slide's shape up to 1520px, a device (`phone`, `tablet`,
 `laptop`, `desktop`, `watch`) its own. An `Img` alone on it fills its screen from the top
-(`position` for a lower part). `caption="…"` under it, `chrome="dark"` for a dark bar or body
-whatever the theme. Its content shrinks to fit down to 60%; past that the layout lint says it
-"clips its content".
+(`position` for a lower part). `caption="…"` under it, `chrome="dark"` for a dark body or
+terminal screen (a window's bar too where the theme sets no bar colour: `base`; a colour token
+wins over it). Its content shrinks to fit down to 60%; past that the layout lint says it "clips
+its content".
 
 ## Image + text
 ```pug

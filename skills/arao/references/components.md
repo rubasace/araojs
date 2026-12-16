@@ -327,7 +327,10 @@ Frame(kind="terminal" name="zsh")
 shown without `https://` and a trailing `/` (`template(#url)` for markup: `example.com/#[strong
 docs]`); `name` a window's or a terminal's title; `fit` a window hugs its content (a device keeps
 its shape); `caption` as an `Img`'s (`template(#caption)` wins); `chrome="light"` / `"dark"` a
-fixed palette for its bar or body, none: the theme's. No picture prop: an `Img` in it is the
+fixed palette for its bar or body, none: the theme's; a default only: a colour token wins (the
+built-in themes but `base` set the bar's, so there it changes a device's body and a terminal's
+screen; a dark bar on one frame: `--ar-frame-bar-color` and `-foreground` on it). No picture
+prop: an `Img` in it is the
 screenshot, alone on the screen it fills it edge to edge from its top (its own `position` shows a
 lower part, `fit="contain"` keeps it whole); text or blocks sit padded on the slide's colours; a
 terminal is the code's colours and size, its lines never wrapped; a `Deck` in it is drawn as its
@@ -337,8 +340,9 @@ No size of its own, like a `Snippet`: it fills its box (under the title, a side 
 block of `grid`, `.cols.grow`), centred. A window is the slide's shape (`--ar-frame-aspect`, 16:9)
 as large as fits up to `--ar-frame-width` (1520px), the same on every slide; a device keeps its
 own shape. In `full` it keeps the slide's padding. What is on its screen shrinks to fit (never
-grows) down to `--ar-frame-min-scale` (.6); past that it is cut, and the layout lint says
-"clips its content". Its look is the `--ar-frame-*` tokens (a window's corners the theme's large
+grows; its text first, then all of it, px and all) down to `--ar-frame-min-scale` (.6; `0`, no
+floor); past that it is cut (at the screen's edge, or at a box in it that clips), and the layout
+lint says "clips its content". Its look is the `--ar-frame-*` tokens (a window's corners the theme's large
 step, a device's its own; its shadow `--ar-frame-shadow`, else `--ar-elevation`). The chrome is
 decoration (`aria-hidden`); give the `Img` its `alt`. A `Snippet`'s window is a `Frame`'s: the
 same sizing, `fit`, floor and tokens.
