@@ -253,10 +253,12 @@ slide, either goes in a `Slide(align="center")`. Both are always centred inside 
 ### Qr
 
 `Qr(value="https://…" logo="logo.svg")`: a QR code, dark on light in every theme, its logo on a
-plate in its centre (the error correction raised to pay for it). Props: `value`, `logo` (or a
-`#logo` template), `ecc`, `label`; its look is tokens only (`--ar-qr-size`, `--ar-qr-color`,
+plate in its centre (the error correction raised to pay for it). Content props: `value`, `logo` (or
+a `#logo` template), `ecc`, `label`; its look is tokens (`--ar-qr-size`, `--ar-qr-color`,
 `--ar-qr-module: dots`, `--ar-qr-logo-shape: circle`…: `Qr.vue`'s style lists them), set by the
-theme or the deck's CSS, or on one code by its `style`. `Qr.elevated` raises its tile. On a
+theme or the deck's CSS, or on one code by its `style`. Its look props `module`, `eye-outer`,
+`eye-inner` are only the shape tokens' defaults: a token set anywhere wins over them. No
+placement prop: the layout places it. `Qr.elevated` raises its tile. On a
 closing slide: `Slide(layout="split" layout-columns="1fr auto")`, the words in the first
 `.middle`, the `Qr` (`--ar-qr-size: 15em`) in the second. The QR warnings (`[arao] qr: …`) say
 when a camera may not read it; `check-deck` decodes it.

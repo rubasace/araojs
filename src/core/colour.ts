@@ -8,10 +8,36 @@
 
 export type Rgb = readonly [number, number, number]
 
-// One canvas for every colour measured: any CSS colour the page takes, as the sRGB it paints,
-// over white where it is translucent; null where the canvas does not take it (a var(), currentColor).
+// A colour in hex or rgb(), as a theme and the computed style write them, read as it is: over
+// white where it is translucent, as the canvas paints it. No canvas: a browser that guards its
+// canvas against fingerprinting (noise in what getImageData gives, or nothing) reads these right.
+const over = (rgb: number[], alpha: number): Rgb => {
+  const [r, g, b] = rgb.map((c) => Math.round(Math.min(Math.max(c, 0), 255) * alpha + 255 * (1 - alpha)))
+  return [r, g, b]
+}
+function spelt(colour: string): Rgb | null {
+  const s = colour.trim().toLowerCase()
+  const hex = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/.exec(s)?.[1]
+  if (hex) {
+    const full = hex.length <= 4 ? [...hex].map((c) => c + c).join('') : hex
+    const [r, g, b, a] = (full.match(/../g) ?? []).map((x) => parseInt(x, 16))
+    return over([r, g, b], a === undefined ? 1 : a / 255)
+  }
+  const rgb = /^rgba?\(\s*([\d.]+)(?:\s*,\s*|\s+)([\d.]+)(?:\s*,\s*|\s+)([\d.]+)(?:\s*[,/]\s*([\d.]+)(%?))?\s*\)$/.exec(s)
+  if (rgb) {
+    const a = rgb[4] === undefined ? 1 : parseFloat(rgb[4]) / (rgb[5] ? 100 : 1)
+    return over([+rgb[1], +rgb[2], +rgb[3]], Math.min(Math.max(a, 0), 1))
+  }
+  return null
+}
+
+// One canvas for every other colour measured (a named one, oklch(), color-mix()…): any CSS colour
+// the page takes, as the sRGB it paints, over white where it is translucent; null where the canvas
+// does not take it (a var(), currentColor).
 let painter: CanvasRenderingContext2D | null | undefined
 export function rgbOf(colour: string): Rgb | null {
+  const plain = colour ? spelt(colour) : null
+  if (plain) return plain
   if (painter === undefined) {
     const canvas = typeof document === 'undefined' ? null : document.createElement('canvas')
     if (canvas) canvas.width = canvas.height = 1
@@ -19,8 +45,8 @@ export function rgbOf(colour: string): Rgb | null {
   }
   const ctx = painter
   if (!ctx || !colour) return null
-  const spelt = (start: string) => { ctx.fillStyle = start; ctx.fillStyle = colour; return String(ctx.fillStyle) }
-  if (spelt('#000000') !== spelt('#ffffff')) return null
+  const taken = (start: string) => { ctx.fillStyle = start; ctx.fillStyle = colour; return String(ctx.fillStyle) }
+  if (taken('#000000') !== taken('#ffffff')) return null
   ctx.clearRect(0, 0, 1, 1)
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, 1, 1)

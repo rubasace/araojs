@@ -1447,8 +1447,9 @@ Slide(align="center")
 ## Qr
 
 A QR code: an address on a closing slide ("Scan for the slides"), any text. One SVG in module
-units, crisp at any size and in the PDF, the same for the same value and tokens. Its props say
-what it says; everything it looks like is a token.
+units, crisp at any size and in the PDF, the same for the same value and tokens. Its content
+props say what it says; everything it looks like is a token, and its look props are only the
+shape tokens' defaults.
 
 | Prop | Type | Default | |
 |---|---|---|---|
@@ -1456,6 +1457,17 @@ what it says; everything it looks like is a token.
 | `logo` | String | none | a logo on a plate in its centre: a file of the images folder (`logo.svg`) or a URL |
 | `ecc` | `L`, `M`, `Q` or `H` | `M`; `Q` with a logo | the error correction (never under `Q` with a logo) |
 | `label` | String | its value | its name for a screen reader |
+| `module` | `rounded`, `square` or `dots` | `rounded` | the modules' shape: a default, `--ar-qr-module` wins |
+| `eye-outer` | `rounded`, `square`, `circle`, `squircle`, `pill`, `leaf`, `drop` or `cut` | `rounded` | the eyes' outer part: a default, `--ar-qr-eye-outer` wins |
+| `eye-inner` | `rounded`, `square`, `circle`, `squircle`, `leaf`, `drop`, `cut`, `sound` or `bars` | `rounded` | their inner part: a default, `--ar-qr-eye-inner` wins |
+
+**Which wins.** Content props (`value`, `logo`, `ecc`, `label`) win: no token changes what the
+code says. Look props (`module`, `eye-outer`, `eye-inner`) are defaults: a token set anywhere
+(a theme, the deck's CSS, a block round the code, its `style`) wins over them, then the prop,
+then `rounded`. A deck draws its codes in leaves with `Qr(eye-outer="leaf" eye-inner="leaf")`; a
+conference's theme that sets `--ar-qr-eye-outer: square` still draws them square. A word that
+names no shape falls back (a token's to the prop, a prop's to `rounded`), with a warning in
+development. It has no placement prop: the slide's layout places it, as any block.
 
 Its `#logo` template is a logo of any markup (an `Icon`), and wins over `logo`.
 
@@ -1470,11 +1482,12 @@ Slide(layout="split" layout-columns="1fr auto")
 
 - **Its look is tokens**, set once by a theme (`[data-theme="x"] .ar-qr { … }`) or the deck's
   CSS, and on one code by its `style` or a class of the deck's own: its size, its colours (unset,
-  the darker of the slide's text and background is the ink, the lighter the tile, so it is dark on
-  light in every theme), its quiet zone, the shapes of its modules and its eyes (words:
-  `--ar-qr-module: dots`, `--ar-qr-eye-outer: circle`), and its logo's plate. There is no look
-  prop and no preset class: a look is a block of tokens to paste. Every token, with its default,
-  is in `Qr.vue`'s style.
+  the lighter of the slide's text and background is the tile, and the ink the one of the two
+  farther from the tile as painted: so it is dark on light in every theme, and on a tile a token
+  sets, `Qr.elevated`'s white among them; where neither is 3:1 from that tile, black or white),
+  its quiet zone, the shapes of its modules and its eyes (words: `--ar-qr-module: dots`,
+  `--ar-qr-eye-outer: circle`), and its logo's plate. There is no preset class: a look is a block
+  of tokens to paste. Every token, with its default, is in `Qr.vue`'s style.
 - **A logo sits on a plate**, a shape of its own (`--ar-qr-logo-shape: rounded | circle | square`)
   cleared of modules round it (`--ar-qr-logo-gap`), filled (`--ar-qr-logo-background`) and edged
   (`--ar-qr-logo-border`) as the tokens say, the picture inside it contained or covering it

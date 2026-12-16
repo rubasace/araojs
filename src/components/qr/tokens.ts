@@ -1,13 +1,16 @@
 // What Qr.vue reads from the computed style of its element: the tokens CSS alone cannot draw (the
-// shapes, the numbers its geometry is made of, whether there is a gradient), and which of the
-// slide's two colours is the darker. Each token's default is in Qr.vue's style, on a private
-// --_ar-qr-… that this reads resolved; the public --ar-qr-… is set by a theme, the deck's CSS, a
-// block around the code or the code itself (its style). A shape it does not know is the
-// default's, with a development warning.
+// shapes, the numbers its geometry is made of, whether there is a gradient), and its colours'
+// defaults (the slide's two colours: which is the tile, which the ink). Each token's default is in
+// Qr.vue's style, on a private --_ar-qr-… that this reads resolved; the public --ar-qr-… is set by
+// a theme, the deck's CSS, a block around the code or the code itself (its style).
+// The shapes: the token, else the code's prop (module, eye-outer, eye-inner: Qr.vue sets it as
+// --_ar-qr-<token>-default, the token's default), else R's (rounded). A word that names no shape
+// is a development warning, and the next of them: a token's, the prop's (if it names one) or
+// R's; a prop's, R's.
 // In the QR's own chunk (lazy.ts), with the rest of it: the shapes' names only (their geometry is
 // shapes.ts, typed by them).
 import { warnOnce } from '../warn-once'
-import { luminance, rgbOf } from '../../core/colour'
+import { contrast, luminance, rgbOf, type Rgb } from '../../core/colour'
 
 /** A level of error correction: L, M, Q or H (about 7, 15, 25 and 30 % of the code mended). */
 export type QrEcc = 'L' | 'M' | 'Q' | 'H'
@@ -51,9 +54,13 @@ export interface QrTokens {
   logoSize: number | 'auto'
   /** A radial gradient from the ink to --ar-qr-edge-color: only where it is set. */
   gradient: boolean
-  /** Whether the slide's text is lighter than its background (a dark theme): the QR's own colours,
-   *  unset, are then the two swapped, so that it is dark on light. */
-  swap: boolean
+  /** The colours' defaults, as CSS (Qr.vue sets them, --_ar-qr-auto-ink and -paper): the tile the
+   *  lighter of the slide's text and background colours (in a dark theme, its text: the two
+   *  swapped); the ink, of the two, the one farther from the tile as it is painted (a tile a token
+   *  sets, the white of Qr.elevated's, among them), or black or white where neither is 3:1 from it:
+   *  dark on light, never the tile's own colour. */
+  ink: string
+  paper: string
 }
 
 /** The look an unset token, or one naming no shape, draws. */
@@ -71,35 +78,56 @@ const num = (cs: CSSStyleDeclaration, name: string, fallback: number) => {
   return Number.isFinite(v) ? v : fallback
 }
 const clamp = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high)
-// a shape token's word, if it names a shape there is; else the default, said once
-function shape<T extends string>(cs: CSSStyleDeclaration, token: string, known: readonly T[], fallback: T): T {
+// a shape: the word the token, the prop or R gave (CSS: --_ar-qr-<token>), if it names a shape there
+// is; else the next of them, said once, naming where the word came from
+function shape<T extends string>(cs: CSSStyleDeclaration, token: string, prop: string | null, known: readonly T[], fallback: T): T {
   const name = word(cs, `--_ar-qr-${token}`)
-  if ((known as readonly string[]).includes(name)) return name as T
-  warnOnce(`Qr: --ar-qr-${token}: ${name} is no shape (there are: ${known.join(', ')}): drawn ${fallback}`)
-  return fallback
+  const knows = (w: string): w is T => (known as readonly string[]).includes(w)
+  if (knows(name)) return name
+  const fromToken = !!word(cs, `--ar-qr-${token}`)
+  const given = prop ? word(cs, `--_ar-qr-${token}-default`) : ''
+  const next = fromToken && knows(given) ? given : fallback
+  const said = fromToken ? `--ar-qr-${token}: ${name}` : `${prop}="${name}"`
+  warnOnce(`Qr: ${said} is no shape (there are: ${known.join(', ')}): drawn ${next}`)
+  return next
+}
+
+const BLACK: Rgb = [0, 0, 0]
+const WHITE: Rgb = [255, 255, 255]
+// the colours' defaults (QrTokens: ink, paper), from the slide's two colours and the tile a token
+// may paint; unreadable colours, the slide's own: its text on its background
+function colours(cs: CSSStyleDeclaration) {
+  const fg = rgbOf(word(cs, '--ar-fg-color'))
+  const bg = rgbOf(word(cs, '--ar-bg-color'))
+  if (!fg || !bg) return { ink: 'var(--ar-fg-color)', paper: 'var(--ar-bg-color)' }
+  const lightText = luminance(fg) > luminance(bg)
+  const paper = lightText ? 'var(--ar-fg-color)' : 'var(--ar-bg-color)'
+  const set = word(cs, '--ar-qr-bg-color')
+  const tile = (set && rgbOf(set)) || (lightText ? fg : bg)
+  const [onFg, onBg] = [contrast(fg, tile), contrast(bg, tile)]
+  if (Math.max(onFg, onBg) >= 3) return { ink: onFg >= onBg ? 'var(--ar-fg-color)' : 'var(--ar-bg-color)', paper }
+  return { ink: contrast(BLACK, tile) >= contrast(WHITE, tile) ? '#000' : '#fff', paper }
 }
 
 export function readTokens(el: Element): QrTokens {
   const cs = getComputedStyle(el)
   const size = word(cs, '--_ar-qr-logo-size')
-  const fg = rgbOf(word(cs, '--ar-fg-color'))
-  const bg = rgbOf(word(cs, '--ar-bg-color'))
   const d = DEFAULT_LOOK
   return {
     look: {
-      module: shape(cs, 'module', MODULE_SHAPES, d.module),
-      eyeOuter: shape(cs, 'eye-outer', OUTER_SHAPES, d.eyeOuter),
-      eyeInner: shape(cs, 'eye-inner', INNER_SHAPES, d.eyeInner),
+      module: shape(cs, 'module', 'module', MODULE_SHAPES, d.module),
+      eyeOuter: shape(cs, 'eye-outer', 'eye-outer', OUTER_SHAPES, d.eyeOuter),
+      eyeInner: shape(cs, 'eye-inner', 'eye-inner', INNER_SHAPES, d.eyeInner),
       eyeOuterRadius: num(cs, '--_ar-qr-eye-outer-radius', d.eyeOuterRadius),
       eyeInnerRadius: num(cs, '--_ar-qr-eye-inner-radius', d.eyeInnerRadius),
       quietZone: Math.max(0, num(cs, '--_ar-qr-quiet-zone', d.quietZone)),
-      logoShape: shape(cs, 'logo-shape', PLATE_SHAPES, d.logoShape),
+      logoShape: shape(cs, 'logo-shape', null, PLATE_SHAPES, d.logoShape),
       logoRadius: clamp(num(cs, '--_ar-qr-logo-radius', d.logoRadius), 0, 0.5),
       logoGap: Math.max(0, num(cs, '--_ar-qr-logo-gap', d.logoGap)),
       knockout: word(cs, '--_ar-qr-logo-knockout') === 'modules' ? 'modules' : 'smooth',
     },
     logoSize: size === 'auto' || !(parseFloat(size) > 0) ? 'auto' : Math.min(parseFloat(size), 0.5),
     gradient: !!word(cs, '--ar-qr-edge-color'),
-    swap: !!fg && !!bg && luminance(fg) > luminance(bg),
+    ...colours(cs),
   }
 }

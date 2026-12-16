@@ -1,13 +1,13 @@
-// The QR's scannability check (#142, a prototype): every option of the QR board, in every theme,
-// decoded from what the browser draws. (A deck's own QR codes are decoded by the skill's
+// The QR's scannability check (#142): every look of the QR board, in every theme, decoded from what
+// the browser draws. (A deck's own QR codes are decoded by the skill's
 // check-deck script, with jsQR, as drawn on its slides; this measures the board's options.)
 //
 //   node scripts/qr-scan.mjs [base URL, http://127.0.0.1:5173] [--json <file>] [--summary <file>]
 //
 // Needs the playground's dev server (npm run dev) and Playwright's Chromium. It opens the scan
-// fixture (playground/src/decks/QrScan.vue: each option a slide, its codes on it, a short and a
-// long address with no logo and with one, or, for the logo plate's options, with each of four test
-// logos: a transparent mark, an app icon, a wordmark, a photo), takes a picture of each code as
+// fixture (playground/src/decks/QrScan.vue: each look a slide, its codes on it, a short and a long
+// address with no logo and with the mark, or, for a kind of logo, with its own: a transparent mark,
+// an app icon, a wordmark, a photo, a dark mark in a dark theme), takes a picture of each code as
 // drawn (an element screenshot: the tile, the symbol and the plate over it) and reads it back
 // three ways, as
 // Sidevoice's design system read its QR:
@@ -18,8 +18,8 @@
 // measured) and paulmillr's qr (the one its design system reads with). A read is the value back,
 // dark on light: jsQR is told not to invert, and one it reads only inverted (light on dark) is a
 // failure, flagged "inverted".
-// The looks (the board's presets, the logo plate's options and the colour options) are read in
-// every theme; the shapes (each eye's outer part round the rounded inner one, each inner part in
+// The looks (the default, the presets, the white tile and the kinds of logo) are read in every
+// theme; the shapes (each eye's outer part round the rounded inner one, each inner part in
 // the rounded outer one, each module shape) in one, meridian: a shape reads the same in any
 // colours, and the colours are the looks' part.
 // And the contrast: each colour the symbol is drawn in (its modules, the gradient's edge, the
@@ -163,7 +163,7 @@ for (const [variant, byTheme] of Object.entries(results)) {
 }
 
 const pad = (v, w) => String(v).padEnd(w)
-console.log(`reads of each option's codes x 3 ways (sharp, small, soft) in each theme (4 codes: of 12; a plate's 8: of 24): j jsQR ${VERSIONS.jsqr}, p paulmillr qr ${VERSIONS.paulmillr}; the lowest contrast on the tile; inv: light on dark`)
+console.log(`reads of each look's codes x 3 ways (sharp, small, soft) in each theme (4 codes: of 12; a kind of logo's 2: of 6): j jsQR ${VERSIONS.jsqr}, p paulmillr qr ${VERSIONS.paulmillr}; the lowest contrast on the tile; inv: light on dark`)
 console.log(pad('look', 16) + THEMES.map((t) => pad(t, 20)).join(''))
 for (const [variant, s] of Object.entries(summary)) {
   if (isShape(variant)) continue

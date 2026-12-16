@@ -12,7 +12,7 @@ import { defineAsyncComponent, defineComponent, h } from 'vue'
 
 const Pending = defineComponent({
   name: 'QrPending',
-  props: ['value', 'logo', 'ecc', 'label'],
+  props: ['value', 'logo', 'ecc', 'label', 'module', 'eyeOuter', 'eyeInner'],
   setup: (props) => () => h('div', { class: 'ar-qr', role: 'img', 'aria-label': props.label || props.value, 'aria-busy': 'true', 'data-ar-busy': 'qr' }),
 })
 

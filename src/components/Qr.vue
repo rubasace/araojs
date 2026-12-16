@@ -6,10 +6,15 @@
                                                   template (an Icon)
        Qr.elevated(value="…")                     raised, as any surface (styles/modifiers/elevation.css)
        Qr(value="…" style="--ar-qr-size: 6em")    one code changed: any token, on it
-     Its props are what the code says: value, logo, ecc (L, M, Q, H) and label (its name for a
-     screen reader, its value by default). Everything it looks like is a token (below), set once by
-     a theme or the deck's CSS for every code, and on one code by its style or a class of the deck's
-     own: no look prop and no preset classes.
+       Qr(value="…" eye-outer="leaf" eye-inner="leaf")   its shapes' defaults: a theme's token wins
+     Its content props say what the code says: value, logo, ecc (L, M, Q, H) and label (its name
+     for a screen reader, its value by default); no token changes them. Everything it looks like is
+     a token (below), set once by a theme or the deck's CSS for every code, and on one code by its
+     style or a class of the deck's own: no preset classes. Its look props, module, eye-outer and
+     eye-inner, are the shape tokens' defaults, no more: a deck draws its codes in leaves with them,
+     and a theme or a stylesheet that sets --ar-qr-module, --ar-qr-eye-outer or --ar-qr-eye-inner
+     wins over them (a token, then the prop, then R's: rounded). It has no placement prop: the
+     slide's layout places it, as any block.
      One SVG in module units (crisp at any size and in the PDF export), drawn by script from the
      value and the tokens, the same for the same value and tokens. Its tile is a box --ar-qr-size
      wide, the quiet zone inside it. Error correction: M, raised to Q with a logo (each raised
@@ -25,9 +30,12 @@
      The shapes and numbers are read from its computed style, as Badge reads its case: once
      mounted, and again when a class or a style on it changes, when the deck wears another theme
      (data-theme) and when its slide is entered; a token changed on a block around it is read on
-     the next of those. A shape it does not know is the default's, with a development warning.
-     Its colours, unset, are the slide's: the darker of its text and background colours the ink,
-     the lighter the tile, so that it is dark on light in every theme. Its text colour is the ink:
+     the next of those. A shape it does not know is the next one's (a token's, the prop; a prop's,
+     R's), with a development warning (qr/tokens.ts).
+     Its colours, unset, are the slide's: the lighter of its text and background colours the tile,
+     and the ink, of the two, the one farther from the tile as it is painted: a tile a token sets
+     (Qr.elevated's white) has the darker; where neither is 3:1 from it, black or white. So it is
+     dark on light in every theme, on any tile, and never the tile's colour. Its text colour is the ink:
      currentColor, in a token set on it, is the ink (a logo of the #logo template inherits it).
      The QR lint (core/lint.ts, lintQr) reads it as drawn: its contrast, its quiet zone, its
      modules' size on the canvas, its shapes and what its logo costs the error correction; it
@@ -85,7 +93,7 @@ import { useSlideActive } from '../state/slide'
 import { fileUrl, isUrl, withBase } from '../core/image'
 import { warnOnce } from './warn-once'
 import { drawQr } from './qr/draw'
-import { DEFAULT_LOOK, n, plateCorner, readTokens, type QrEcc, type QrTokens } from './qr/tokens'
+import { DEFAULT_LOOK, n, plateCorner, readTokens, type InnerShape, type ModuleShape, type OuterShape, type QrEcc, type QrTokens } from './qr/tokens'
 
 const props = defineProps({
   /** What the code says: an address, any text. */
@@ -97,6 +105,12 @@ const props = defineProps({
   ecc: { type: String as PropType<QrEcc>, default: undefined, validator: (v: string) => ['L', 'M', 'Q', 'H'].includes(v) },
   /** Its name for a screen reader: its value by default. */
   label: { type: String, default: undefined },
+  /** The modules' shape, rounded, square or dots: a default, which --ar-qr-module wins over. */
+  module: { type: String as PropType<ModuleShape>, default: undefined },
+  /** The eyes' outer parts' shape: a default, which --ar-qr-eye-outer wins over. */
+  eyeOuter: { type: String as PropType<OuterShape>, default: undefined },
+  /** The eyes' inner parts' shape: a default, which --ar-qr-eye-inner wins over. */
+  eyeInner: { type: String as PropType<InnerShape>, default: undefined },
 })
 defineSlots<{ logo?: () => unknown }>()
 const slots = useSlots()
@@ -106,7 +120,7 @@ const gradientId = `ar-qr-${useId().replace(/[^\w-]/g, '')}`
 const crisp = (shape: string) => (shape === 'square' ? 'crispEdges' : undefined)
 
 // ---- the tokens, read from the computed style (above: when)
-const tokens = shallowRef<QrTokens>({ look: DEFAULT_LOOK, logoSize: 'auto', gradient: false, swap: false })
+const tokens = shallowRef<QrTokens>({ look: DEFAULT_LOOK, logoSize: 'auto', gradient: false, ink: 'var(--ar-fg-color)', paper: 'var(--ar-bg-color)' })
 const read = ref(false)
 let said = ''
 function readAll() {
@@ -164,16 +178,17 @@ watch(result, (r) => {
 })
 const plate = computed(() => (drawn.value && hasLogo.value ? drawn.value.symbol.logo : 0))
 
-// ---- what CSS draws with: the colours' defaults, the tile's corners, the plate's box and corners
+// ---- what CSS draws with: the colours' defaults, the shapes' (the look props: the tokens'
+// defaults, read back with them), the tile's corners, the plate's box and corners
 const pct = (modules: number) => `${n((modules / (drawn.value?.symbol.side ?? 1)) * 100)}%`
-const vars = computed(() => {
-  const swap = tokens.value.swap
-  return {
-    '--_ar-qr-auto-ink': swap ? 'var(--ar-bg-color)' : 'var(--ar-fg-color)',
-    '--_ar-qr-auto-paper': swap ? 'var(--ar-fg-color)' : 'var(--ar-bg-color)',
-    '--_ar-qr-nested': drawn.value ? drawn.value.symbol.corners.map(pct).join(' ') : '0',
-  }
-})
+const vars = computed(() => ({
+  '--_ar-qr-auto-ink': tokens.value.ink,
+  '--_ar-qr-auto-paper': tokens.value.paper,
+  '--_ar-qr-module-default': props.module || undefined,
+  '--_ar-qr-eye-outer-default': props.eyeOuter || undefined,
+  '--_ar-qr-eye-inner-default': props.eyeInner || undefined,
+  '--_ar-qr-nested': drawn.value ? drawn.value.symbol.corners.map(pct).join(' ') : '0',
+}))
 const plateBox = computed(() => {
   const s = drawn.value!.symbol
   const at = pct((s.side - s.logo) / 2)
@@ -188,8 +203,9 @@ const busy = computed(() => !read.value || !result.value || (!!logoUrl.value && 
    so a token set as another token or currentColor (the ink, below) is worked out on the code.
      --ar-qr-size            the tile's side, quiet zone included: 9em (of the text around it, so
                              Slide(fit) and the scales size it with the rest)
-     --ar-qr-color           the ink, the modules: the darker of the slide's text and background
-                             colours (its currentColor too)
+     --ar-qr-color           the ink, the modules: of the slide's text and background colours,
+                             the one farther from the tile as painted (the darker; black or
+                             white where neither is 3:1 from a tile set here) (its currentColor too)
      --ar-qr-bg-color        the tile: the lighter of the two (so it is dark on light in a dark
                              theme too: the theme's own two colours, swapped)
      --ar-qr-edge-color      unset: none; set, the modules in a radial gradient from the ink in the
@@ -199,7 +215,9 @@ const busy = computed(() => !read.value || !result.value || (!!logoUrl.value && 
      --ar-qr-radius          the tile's corners: unset, each nested round what sits in it (an eye's
                              outer corner + the quiet zone; the bottom right round the data's
                              square corner); a CSS length or percentage for any other
-   Read by script (Qr.vue, qr/tokens.ts), each a word or a number:
+   Read by script (Qr.vue, qr/tokens.ts), each a word or a number. The three shapes' defaults
+   are the code's look props (module, eye-outer, eye-inner), else R's, rounded: a token set
+   anywhere (a theme, the deck's CSS, a block round it, its style) wins over the prop:
      --ar-qr-module          rounded | square | dots
      --ar-qr-eye-outer       rounded | square | circle | squircle | pill | leaf | drop | cut
      --ar-qr-eye-inner       rounded | square | circle | squircle | leaf | drop | cut | sound | bars
@@ -231,9 +249,9 @@ const busy = computed(() => !read.value || !result.value || (!!logoUrl.value && 
   --_ar-qr-eye-outer-color: var(--ar-qr-eye-outer-color, currentColor);
   --_ar-qr-eye-inner-color: var(--ar-qr-eye-inner-color, var(--_ar-qr-eye-outer-color));
   --_ar-qr-radius: var(--ar-qr-radius, var(--_ar-qr-nested));
-  --_ar-qr-module: var(--ar-qr-module, rounded);
-  --_ar-qr-eye-outer: var(--ar-qr-eye-outer, rounded);
-  --_ar-qr-eye-inner: var(--ar-qr-eye-inner, rounded);
+  --_ar-qr-module: var(--ar-qr-module, var(--_ar-qr-module-default, rounded));
+  --_ar-qr-eye-outer: var(--ar-qr-eye-outer, var(--_ar-qr-eye-outer-default, rounded));
+  --_ar-qr-eye-inner: var(--ar-qr-eye-inner, var(--_ar-qr-eye-inner-default, rounded));
   --_ar-qr-eye-outer-radius: var(--ar-qr-eye-outer-radius, 2.5);
   --_ar-qr-eye-inner-radius: var(--ar-qr-eye-inner-radius, 1);
   --_ar-qr-quiet-zone: var(--ar-qr-quiet-zone, 4);
