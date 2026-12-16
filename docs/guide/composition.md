@@ -168,7 +168,7 @@ takes props, not classes: `align`, `footer`, `fit`, `scale`
 ([Slide](../reference/components.md#slide)).
 
 - A placement class is as tall as its content; `grow` makes it fill the rest of its container. A
-  `Snippet`, or an `Img` that should fill, needs that box: `.cols.grow` around them.
+  `Frame`, a `Snippet`, or an `Img` that should fill, needs that box: `.cols.grow` around them.
 - Put the placement classes on an element of yours inside the block: a layout lays out its own
   blocks (a `.row` written on a side of `split` stays a column). Gaps, sizes and colours work on a
   layout's blocks too, and so does alignment on a side of `split` or a zone (`div.middle` as a
@@ -829,7 +829,9 @@ What is measured: the slide's header, body and zones against the space they have
 the title, above the footer's band), each block of a layout (a side of `split`, a block of `grid`,
 a paragraph too wide) against its own box, and whatever clips (the columns of `.cols`) against its
 own. What is meant to reach past its box is not: a `Background`, an element positioned absolutely
-(a decoration placed by hand), the inside of an `Img`, a `Snippet` or an `Icon`, a step not shown
+(a decoration placed by hand), the inside of an `Img`, a `Snippet` or an `Icon`, the inside of a
+`Frame` (it shrinks what it holds to fit its screen itself, and what its screen still cuts is
+the layout lint's to say: [below](#when-it-fits-but-wraps-or-misaligns)), a step not shown
 yet, and anything marked `data-ar-bleed` (a picture you pull out to the slide's edge with negative
 margins):
 
@@ -917,7 +919,8 @@ description each.
 
 Some layout goes wrong while everything still fits: a title that breaks onto a third line, a
 badge that drops a word onto a second, a line that fits by two pixels in Chromium and wraps in
-Safari, cards side by side where one ends higher than the others. Next to the overflow check,
+Safari, cards side by side where one ends higher than the others, a `Frame` or a `Snippet` that
+shrank what it holds as far as it may and still cuts its last lines. Next to the overflow check,
 Arao lints the layout of what each slide shows and warns about these, in the same places: a
 console warning in development, `[arao] layout: …`, once per slide and step; a list at the end
 of `arao export`; the skill's `check-deck` script. They are warnings to read, not errors: look
@@ -938,6 +941,7 @@ What it finds:
 | `the title wraps onto N lines (2 allowed: …)` | the slide's title (its `h1` or `h2`) takes more than two lines | a shorter title, a subtitle (`h3`) for the rest |
 | `fills its line to within Npx of its box: … (fragile)` | the last line of a text has less than 4px (or 1% of its box's width) left: another font, another browser, or one more letter puts a word on a new line | a little more room, or a few letters less |
 | `stretches its children to one height, but child N … ends Npx above the row's bottom` (or starts below its top) | blocks side by side that the layout stretches to one height (`.cols-*`, `.cols`, a grid, a flex row with its default `align-items`) and that show their box (a background, a border, a shadow: cards) do not line up: one ends higher or starts lower than the row, usually by a margin of its own (or a transform) | remove the margin, or give the same one to all of them |
+| `a terminal Frame … clips its content: Npx at the bottom cut off, even shrunk to 60%, its least (--ar-frame-min-scale: 0.6)` (or `a Snippet …`) | a [`Frame`](../reference/components.md#frame) shrinks what is on its screen to fit, and a `Snippet` its code, down to `--ar-frame-min-scale` (60%); there it is still cut at the screen's edge, by so many px at the bottom or the right (`shrinking does not help`: what it holds is sized in px, not `em`). Its kind is `frame` | put less in it (fewer lines, two slides), give it more room (a larger block, `fit` on a window or a `Snippet`), a lower `size` on a `Snippet`; or lower `--ar-frame-min-scale` |
 
 Mark what must not wrap, or what may:
 
@@ -966,7 +970,7 @@ class can be written, a `Snippet` or a picture included:
 
 | Finding | What it means | The usual fix |
 |---|---|---|
-| `has rule-top, a rule, which is drawn on a surface only (…): here nothing is drawn` | a rule class (`rule`, `rule-start`, `rule-end`, `rule-top`, `rule-bottom`) on what is no surface (a `Stat`, a paragraph, a plain `div`, a kicker, a list item, a cell, a badge, a `Snippet`, a `CompareOption`, `.elevated` or not): a rule is drawn on a card, a `StatCard`, a `Callout`, a table or an `.elevated` block only | put it on the surface around it (a `Stat`'s on its `StatCard`), or drop it |
+| `has rule-top, a rule, which is drawn on a surface only (…): here nothing is drawn` | a rule class (`rule`, `rule-start`, `rule-end`, `rule-top`, `rule-bottom`) on what is no surface (a `Stat`, a paragraph, a plain `div`, a kicker, a list item, a cell, a badge, a `Frame`, a `Snippet`, a `CompareOption`, `.elevated` or not): a rule is drawn on a card, a `StatCard`, a `Callout`, a table or an `.elevated` block only | put it on the surface around it (a `Stat`'s on its `StatCard`), or drop it |
 | `has rule-info, the colour of a rule, but no rule` (or `highlight-info`, … of a highlight) | a modifier's tone class alone: it names a colour, and draws nothing | add the modifier (`.rule` or a side; `.highlight`), or drop the colour |
 
 `arao export --strict-layout` fails on these as on the layout warnings.

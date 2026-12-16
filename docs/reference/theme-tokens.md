@@ -63,7 +63,7 @@ What the engine works out from a token is a private copy of the same name, `--_a
 | `--ar-text-small` | `.75em` | `.text-sm` ([utility classes](components.md#utility-classes)) |
 | `--ar-text-large` | `1.25em` | `.text-lg` |
 | `--ar-text-xlarge` | `1.6em` | `.text-xl` |
-| `--ar-highlight-color` | `--ar-accent-color` | a highlight's colour, a colour: the marker behind `.highlight` text is it at 25 %; a highlighted row, cell or column of a table, at 13 %, and the header of a highlighted column, in it. A `highlight-<tone>` class on one wins |
+| `--ar-highlight-color` | `--ar-accent-color` | a highlight's colour, a colour: the marker behind `.highlight` text is it at 25 %; a highlighted row, cell or column of a table, at 13 %, and the header of a highlighted column, in it; a `Snippet`'s highlights too, unless `--ar-code-hl-color` says ([Code](#code-snippet)). A `highlight-<tone>` class on one wins |
 | `--ar-placeholder-color` | `currentColor` (the text colour where drawn) | colour of the missing-picture and missing-icon boxes |
 
 ## Palette
@@ -183,7 +183,7 @@ but for three: a kicker and a table's header are in the accent (`--ar-kicker-col
 | `--ar-radius` | `4px` | the theme's corner radius: the three steps below are made of it ([Corners](../guide/themes.md#corners)) |
 | `--ar-radius-sm` | half `--ar-radius` | the small step: the marker behind `.highlight` text |
 | `--ar-radius-md` | `--ar-radius` | the middle step: a `Callout` (`--ar-callout-radius`), `Img rounded`, the missing-picture box |
-| `--ar-radius-lg` | twice `--ar-radius` | the large step: a card (`--ar-card-radius`; a `StatCard` too), a table (`--ar-table-radius`), the code window (`--ar-code-radius`) |
+| `--ar-radius-lg` | twice `--ar-radius` | the large step: a card (`--ar-card-radius`; a `StatCard` too), a table (`--ar-table-radius`), a window (`--ar-frame-radius`: a `Frame`'s, a `Snippet`'s too) |
 | `--ar-radius-pill` | `999px` | the step of what is always round, whatever its size: a badge (`--ar-badge-radius`), a badge's dot, a timeline's dots, a rule's ends, a Stat's delta, a `Compare`'s marker, the cover's `.bar` (terminal squares them: `0px`) |
 | `--ar-gap-sm` / `-md` / `-lg` | `24px` / `48px` / `80px` | `.gap-sm`, `.gap`, `.gap-lg`; `md` is the gap of `.cols`, `.rows`, `.stack` and `.row`; `lg` between `split`'s sides; `sm` between `grid`'s blocks and the footer's children |
 
@@ -343,7 +343,7 @@ element's `style`), else a card's tone (its accent with none), a `Callout`'s col
 
 | Token | Default | Meaning |
 |---|---|---|
-| `--ar-elevation` | a hairline shadow and a soft one under it | the system's elevation, a CSS `box-shadow`: what a card, a `Callout`, a table and `.elevated` are raised with, unless their own token says; keep its blur not much more than the spread it is pulled in by, so it falls under the element and a box that clips its sides (a column, a side of `split`) cuts none of it. `none` lays flat what is raised where it is set (a theme, the project's `:root`, a slide, a block around it, the element itself); what is no surface keeps its own shadow (a pinned badge, `--ar-badge-pin-shadow`; a `Snippet`'s window, `--ar-code-shadow`) |
+| `--ar-elevation` | a hairline shadow and a soft one under it | the system's elevation, a CSS `box-shadow`: what a card, a `Callout`, a table, `.elevated` and a `Frame` are raised with, unless their own token says; keep its blur not much more than the spread it is pulled in by, so it falls under the element and a box that clips its sides (a column, a side of `split`) cuts none of it. `none` lays flat what is raised where it is set (a theme, the project's `:root`, a slide, a block around it, the element itself). A `Frame` (a `Snippet`'s window too) is raised with it where `--ar-frame-shadow` is unset ([Frames](#frames)); a pinned badge keeps its own shadow, `--ar-badge-pin-shadow` |
 | `--ar-card-elevation` | unset: `--ar-elevation` | a card's shadow (a `StatCard`'s too), a CSS `box-shadow` (`none`: flat); where set, it wins over `--ar-elevation`, wherever that one is set: a theme that sets it keeps its cards raised in a block set `--ar-elevation: none` (set this one there) |
 | `--ar-callout-elevation` | unset: `--ar-elevation` | a `Callout`'s shadow, the same way |
 | `--ar-table-elevation` | unset: `--ar-elevation` | a table's shadow, the same way; inside another surface a table lies flat whatever it says |
@@ -410,25 +410,140 @@ project's `:root`, on one slide, or on the `Img` in its `style`.
 
 ## Code (Snippet)
 
+The code's own look, in a [`Snippet`](components.md#snippet). Its window is a `Frame`'s: the bar,
+its lights and title, the corners, the shadow, the window's shape and width are the frames'
+tokens ([Frames](#frames)).
+
 | Token | Default | Meaning |
 |---|---|---|
 | `--ar-code-theme` | `github-light` | Shiki theme; set to nothing, the code shows without colours |
-| `--ar-code-size` | `42px` | standard code font size |
-| `--ar-code-width` | `1520px` | standard window width |
-| `--ar-code-aspect` | `16 / 9` | window shape (width / height); the window is as large as fits with this shape |
-| `--ar-code-bg-color` | `#ffffff` | window background |
-| `--ar-code-bar-color` | `#e9e6df` | title bar |
-| `--ar-code-fg-color` | `#24292e` | text before colours load |
+| `--ar-code-size` | `42px` | the code's standard font size (a `Snippet`'s `size` says its own): a snippet that would not fit at it shrinks, down to `--ar-frame-min-scale` of it; a terminal `Frame`'s text too |
+| `--ar-code-bg-color` | `#ffffff` | under the code: a `Snippet`'s window, a terminal `Frame`'s screen |
+| `--ar-code-fg-color` | `#24292e` | text before colours load; a terminal `Frame`'s text |
 | `--ar-code-muted-color` | `#8b95a1` | line numbers |
-| `--ar-code-title-color` | `#3b4048` | title bar text |
-| `--ar-code-title-size` | `34px` | title bar text size |
-| `--ar-code-hl-color` | `--ar-accent-color` | highlight colour: the line numbers of highlighted lines, and the highlight background unless `--ar-code-hl-tint` says |
+| `--ar-code-hl-color` | unset: `--ar-highlight-color` (the accent, unless the theme sets it) | highlight colour: the line numbers of highlighted lines, and the highlight background unless `--ar-code-hl-tint` says. A theme's highlight colour is its code's too, unless it sets this one |
 | `--ar-code-hl-tint` | `--ar-code-hl-color` at 14 % (a line) or 22 % (a word) | background of highlighted lines and words; a pale colour keeps the code's colours legible on a light window (the tint of a dark highlight colour lowers their contrast) |
-| `--ar-code-radius` | `--ar-radius-lg`, the large step | window corner radius |
-| `--ar-code-shadow` | `0 30px 70px rgba(0,0,0,.35), 0 8px 20px rgba(0,0,0,.2), inset 0 0 0 1px rgba(255,255,255,.06)` | the window's shadow |
-| `--ar-code-shadow-room` | `70px` | room kept on each side of the window in a column of `.cols`, `.cols-*` or `.rows`, a side of `split` or a zone (they clip what is wider than them), so its shadow is not cut: keep it at least the shadow's sideways reach, its blur + spread + x offset (the widest of its shadows; `aurora` sets `90px`, `carbon` `80px`). Only sideways: they clip no height |
-| `--ar-code-light-1-color` / `-2` / `-3` | `#ff5f57` / `#febc2e` / `#28c840` | the title bar's three lights, left to right |
 | `--ar-code-duration` | `.3s` | lines and words dimming and lighting up between steps |
+
+**Renamed in this version.** The window's tokens were the code's; the window is a `Frame`'s now,
+and they are the frames', for a `Frame` and a `Snippet` alike. The old names are gone, with no
+alias: a theme that sets one sets nothing. Rename them:
+
+| Old name | New name |
+|---|---|
+| `--ar-code-bar-color` | `--ar-frame-bar-color` |
+| `--ar-code-title-color` | `--ar-frame-bar-foreground` |
+| `--ar-code-title-size` | `--ar-frame-text-size` |
+| `--ar-code-light-1-color` / `-2` / `-3` | `--ar-frame-light-1-color` / `-2` / `-3` |
+| `--ar-code-radius` | `--ar-frame-radius` |
+| `--ar-code-shadow` | `--ar-frame-shadow` |
+| `--ar-code-shadow-room` | `--ar-frame-shadow-room` |
+| `--ar-code-aspect` | `--ar-frame-aspect` |
+| `--ar-code-width` | `--ar-frame-width` |
+
+Their defaults are a frame's: the bar a shade of the slide and its title the text colour at 78 %
+(they were fixed colours), the shadow `--ar-elevation` where `--ar-frame-shadow` is unset
+(lighter than the old one; `--ar-elevation: none` lays a snippet flat there), and the room beside
+it `24px` (it was `70px`; the built-in themes that keep a larger shadow set theirs). The highlight
+colour's default is `--ar-highlight-color` (it was the accent; no built-in theme sets
+`--ar-highlight-color`, so none changes). And a snippet's code no longer shrinks without end: it
+stops at `--ar-frame-min-scale` (`.6`) of its size, as a `Frame`'s content does, and is cut past
+it, which the layout lint says (`--ar-frame-min-scale: 0` on the `Snippet` or its slide shrinks it
+as before).
+
+## Frames
+
+The look of a [`Frame`](components.md#frame), and of a `Snippet`'s window, which is one. Every
+value is a token: set them in a theme, at the project's `:root`, on one slide, on a block around
+it, or on one `Frame` in its `style`. The ones whose default is another token follow it (and the
+frame's `chrome`: `light` and `dark` set the bar's and the body's colours from their own
+palettes, below).
+
+A window (`browser`, `window`, `terminal`, a `Snippet`'s):
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-frame-aspect` | `16 / 9` | a window's shape (width / height), its bar included: it is as large as fits with this shape |
+| `--ar-frame-width` | `1520px` | the widest a window is (with `fit` too) |
+| `--ar-frame-bar-size` | `80px` | the bar's height |
+| `--ar-frame-bar-pad` | `30px` | its padding at both ends |
+| `--ar-frame-text-size` | `34px` | a title's and an address's size |
+| `--ar-frame-light-size` | `24px` | the three lights' size |
+| `--ar-frame-light-gap` | `18px` | the space between them |
+| `--ar-frame-light-1-color` / `-2` / `-3` | `#ff5f57` / `#febc2e` / `#28c840` | the three lights, left to right |
+| `--ar-frame-field-size` | `52px` | a browser's address field: its height |
+| `--ar-frame-chrome-min` | `.7` | a number: the least the bar shrinks to. The bar's sizes above are its full size, in a window 1380px wide or more; in a narrower one they shrink with it, down to this share of them |
+| `--ar-frame-bar-color` | the text colour at 8 % over the slide's background | a window's bar: a shade of the slide, as a card's fill |
+| `--ar-frame-bar-foreground` | the text colour at 78 % over the slide's background | its title, its address and its marks (4.5:1 at least on the address field) |
+| `--ar-frame-field-color` | `--ar-frame-bar-foreground` at 11 % over the bar | a browser's address field |
+| `--ar-frame-field-radius` | `--ar-radius-md`, the middle step | its corners (never rounder than a pill) |
+| `--ar-frame-edge-color` | `--ar-frame-bar-foreground` at 16 % (a device's: `--ar-frame-body-foreground` at 16 %) | a hairline around the frame's edge, and under a window's bar |
+| `--ar-frame-radius` | `--ar-radius-lg`, the large step | a window's corners: square in a square theme (`terminal`) |
+| `--ar-frame-font` | `--ar-font-sans` | a title's and an address's font |
+
+Its screen:
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-frame-pad` | `.6em .8em` | the padding around text or blocks on the screen (`em`: of its text); none around one `Img`, `img`, `video` or `Deck` alone on it |
+| `--ar-frame-min-scale` | `.6` | the least what is on a screen shrinks to when it would not fit, a share of its size (as `Slide(fit)`'s floor), a `Snippet`'s code too (of its standard size): past it, it is cut, and the layout lint says so (kind `frame`) |
+| `--ar-frame-screen-color` | `--ar-bg-color` | under what is on the screen |
+| `--ar-frame-screen-foreground` | the text colour around it (`currentColor`) | its text |
+| `--ar-frame-terminal-color` | `--ar-code-bg-color` | a terminal's screen |
+| `--ar-frame-terminal-foreground` | `--ar-code-fg-color` | its text |
+| `--ar-frame-terminal-font` | `--ar-font-mono` | its font |
+| `--ar-frame-terminal-size` | `--ar-code-size` | its text's size, before it shrinks to fit |
+
+A `Snippet`'s window sets its own screen: the code's background (`--ar-code-bg-color`) and text, no
+padding (the code has its own).
+
+A device (`phone`, `tablet`, `laptop`, `desktop`, `watch`):
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-frame-body-color` | the text colour at 88 % over the slide's background | a device's body, its bezel: its outline stands out on any slide |
+| `--ar-frame-body-foreground` | `--ar-bg-color` | what is drawn on it (a camera, a laptop's notch) |
+| `--ar-frame-island-color` | nearly black (the body at 12 % in black) | a phone's island, whatever the body, as a real one |
+| `--ar-frame-camera-color` | `--ar-frame-body-foreground` at 35 % over the body | a camera, a laptop's notch |
+| `--ar-frame-base-color` | the body with 15 % of `--ar-frame-body-foreground` | a laptop's base, a desktop's stand, a watch's band |
+
+A device keeps its own shape and corners in every theme (a phone is round whatever the theme's
+radius). Each part is a fraction of the device's width, a number with no unit (devices.css's
+measures), so it fits any box:
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-frame-<kind>-aspect` | phone `.4931`, tablet `.7198`, laptop `1.7584`, desktop `1.3187`, watch `.5618` | its shape, width / height: an iPhone 14 Pro (428 x 868), an iPad Pro (560 x 778), a MacBook Pro with its base (740 x 421), a 16:9 screen with its chin and its stand, a 45 mm watch with its band |
+| `--ar-frame-<kind>-bezel` | phone `.044`, tablet `.048`, laptop `.0122`, desktop `.018`, watch `.07` | the bezel around its screen |
+| `--ar-frame-<kind>-radius` | phone `.159`, tablet `.064`, laptop `.027`, desktop `.018`, watch `.24` | its body's corners (a laptop's lid: its top ones) |
+| `--ar-frame-<kind>-screen-radius` | phone `.115`, tablet `.02`, laptop `.008`, desktop `.004`, watch `.17` | its screen's corners |
+| `--ar-frame-phone-island-width` / `-height` / `-top` | `.28` / `.082` / `.068` | a phone's island: its width, its height, and how far below the body's top |
+| `--ar-frame-tablet-camera` | `.011` | a tablet's camera, its size (a laptop's and a desktop's are a part of their bezel) |
+| `--ar-frame-laptop-lid` | `.835` | a laptop's lid, its width (its base is the whole width) |
+| `--ar-frame-laptop-chin` / `--ar-frame-desktop-chin` | `.031` / `.06` | the bezel under the screen |
+| `--ar-frame-laptop-base` / `-notch` | `.028` / `.16` | a laptop's base, its height; the notch to open it, its width |
+| `--ar-frame-desktop-stand-width` / `-stand-height` / `-foot-width` | `.14` / `.12` / `.3` | a desktop's stand: its neck's width and height, its foot's width |
+| `--ar-frame-watch-band` | `.7` | a watch's band, its width |
+
+Raised, and its palettes:
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-frame-shadow` | unset: `--ar-elevation` | its shadow, a CSS `box-shadow` drawn around its outline (a phone's corners, a laptop's base), not its box; `none`: flat. Where set it wins over `--ar-elevation`: every built-in theme but `base` sets its own, so `--ar-elevation: none` leaves its frames raised (set this one there too). `.elevated` on a frame raises it with `--ar-elevation` whatever this says |
+| `--ar-frame-shadow-room` | `24px` | room kept on each side of a frame in a column of `.cols`, `.cols-*` or `.rows`, a side of `split` or a zone (they clip what is wider than them), so its shadow is not cut: keep it at least the shadow's sideways reach, its blur + spread + x offset (the widest of its shadows; `meridian`, `folio` and `terminal` set `70px`, `carbon` `80px`, `aurora` `90px`). Only sideways: they clip no height |
+| `--ar-frame-chrome-light-color` / `-foreground` | `#e3e5e9` / `#3b3f47` | `chrome="light"`: a window's bar and a device's body; what is drawn on them (the title, the address) |
+| `--ar-frame-chrome-light-screen-color` / `-screen-foreground` | `#f7f8fa` / `#1f2328` | … a terminal's screen, and its text |
+| `--ar-frame-chrome-dark-color` / `-foreground` | `#24262b` / `#c6c9d0` | `chrome="dark"`: the same |
+| `--ar-frame-chrome-dark-screen-color` / `-screen-foreground` | `#15161a` / `#e4e6eb` | … a terminal's screen, and its text |
+
+```css
+/* a theme's frames: flat, square, a darker bar */
+[data-theme="venue"] {
+  --ar-frame-shadow: none;
+  --ar-frame-radius: 0px;
+  --ar-frame-bar-color: #d9dde3;
+}
+```
 
 ## Timelines and processes
 

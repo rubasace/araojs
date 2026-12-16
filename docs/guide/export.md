@@ -28,11 +28,13 @@ PDFs still written), for a CI that must not ship a slide cut off:
   To fit it: Slide(fit) (shrinks the body just enough), Slide(scale="80") (any percentage), a .scale-90, .scale-80 or .scale-70 class on a block, or fewer blocks.
 ```
 
-A `Slide(fit)` is fitted before its page is taken.
+A `Slide(fit)` is fitted before its page is taken, and so is every `Frame` (a `Snippet`'s window
+too): its content shrunk to fit its screen, as it is on screen.
 
 The layout lint is listed after it: what fits but wraps (a title on three lines, an element marked
-`data-ar-nowrap` on two), fills its line so tightly that another font or browser may wrap it, or
-does not line up with its neighbours ([When it fits, but wraps or misaligns](composition.md#when-it-fits-but-wraps-or-misaligns)).
+`data-ar-nowrap` on two), fills its line so tightly that another font or browser may wrap it,
+does not line up with its neighbours, or is cut by the `Frame` or the `Snippet` it is in, shrunk
+as far as it goes ([When it fits, but wraps or misaligns](composition.md#when-it-fits-but-wraps-or-misaligns)).
 Then the modifier lint's: a modifier's class where it draws nothing (a rule on what is no
 surface), each with what to do. Warnings too, which `--strict` leaves alone: `--strict-layout`
 makes either exit 1.
@@ -43,7 +45,7 @@ makes either exit 1.
   Fix the slide (shorter text, more room, a smaller size), or, if it is meant, mark it data-ar-wrap-ok.
 
 1 slide has modifier warnings (a warning: --strict-layout makes it an error):
-  mytalk, slide 6 "Numbers": a div.rule-top in the body has rule-top, a rule, which is drawn on a surface only (a card, a StatCard, a Callout, a table, a block .elevated makes one; not a list item, a cell, a kicker, a badge, a Snippet or a CompareOption): here nothing is drawn (put it on the surface around it, a Stat's on its StatCard, or drop it)
+  mytalk, slide 6 "Numbers": a div.rule-top in the body has rule-top, a rule, which is drawn on a surface only (a card, a StatCard, a Callout, a table, a block .elevated makes one; not a list item, a cell, a kicker, a badge, a Frame, a Snippet or a CompareOption): here nothing is drawn (put it on the surface around it, a Stat's on its StatCard, or drop it)
 ```
 
 Opening `/<deck>?export` in a normal browser and printing to PDF gives the same pages, without
@@ -117,7 +119,7 @@ blocks), `floor` (`fit` at 60% and still too much), `stuck` (`fit` cannot shrink
 by hand, or transformed) or `placed` (past the top or the left: mark it, or move it back in).
 `layout` lists the pages where the layout lint finds something, each `{ slide, step, steps,
 title, what, kinds }`: as `overflow`'s, what it found in words, and the kinds found (`lines`,
-`title`, `tight`, `row`, `pin`). `modifiers` lists those where the modifier lint finds
+`title`, `tight`, `row`, `pin`, `frame`). `modifiers` lists those where the modifier lint finds
 something, the same way (their kind `modifier`). `bookmarks` is what the CLI writes as the PDF's bookmarks:
 the top entries in order, each `{ title, page, slides }` (its title, its first page from 1, and
 for a section its slides, each `{ title, page }`).

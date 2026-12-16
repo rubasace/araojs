@@ -127,7 +127,8 @@ A cover, a split, a grid of features, a picture beside the text, a section, the 
 prop each, plain HTML inside, no CSS. What a slide shows comes as components: a `Card`, a `Badge`,
 a `Callout` (a note, a tip, a warning…), a `Table`, a key figure (`Stat`), a `Timeline`, a
 `Process`, options side by side (`Compare`), a `Quote`, a `Statement`, a captioned picture
-(`Img` with its `caption`), an `Agenda` that follows the talk. Inside a block, a few utility classes (columns, a
+(`Img` with its `caption`), a screenshot in a browser, a phone or a terminal (`Frame`), an
+`Agenda` that follows the talk. Inside a block, a few utility classes (columns, a
 row, a stack, sizes, the accent) read the theme's tokens. A layout of your own is one CSS file in
 `src/layouts`.
 
@@ -276,7 +277,10 @@ with `npx skills add rubasace/araojs`, and your agent writes and checks decks th
 <sub>Arao owes its starting idea to [eagle.js](https://github.com/Zulko/eagle.js), by Zulko and its
 contributors: slides as Vue components. Icons come from the [Lucide](https://lucide.dev) and
 [Simple Icons](https://simpleicons.org) sets through [Iconify](https://iconify.design), and code
-colours from [Shiki](https://shiki.style/), each under its own licence.</sub>
+colours from [Shiki](https://shiki.style/), each under its own licence. A `Frame`'s chrome follows
+the mockups of [daisyUI](https://github.com/saadeghi/daisyui) (MIT, © 2020 Pouya Saadeghi) and its
+devices' proportions [devices.css](https://github.com/picturepan2/devices.css) (MIT, © 2017 Yan
+Zhu): their notices are in `Frame.vue` and in the published `arao.css`.</sub>
 
 </td>
 </tr>

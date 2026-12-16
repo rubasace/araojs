@@ -66,10 +66,14 @@ warning uses ([When it does not fit](../guide/composition.md#when-it-does-not-fi
 nothing else: exit code 0, unless `--strict`, which makes it 1 (after writing every PDF; a deck
 that fails makes it 1 either way).
 
-Then the layout lint, measured on the same pages: `<n> slides have layout warnings (…):`, a line
+Then the layout lint, measured on the same pages, each `Frame` (a `Snippet`'s window too) fitted
+first: `<n> slides have layout warnings (…):`, a line
 per slide (its steps found alike together),
 `<deck>, slide <n> "<title>"[, steps <a>-<b> of <s>]: <what was found>`, and what to do once at
-the end (fix the slide, or mark what is meant `data-ar-wrap-ok`). What it finds and the attributes that steer it:
+the end (fix the slide, or mark what is meant `data-ar-wrap-ok`). It finds what fits but wraps,
+nearly wraps or misaligns, a pinned badge off its surface's edge, and a `Frame` or a `Snippet`
+whose content is cut, shrunk as far as `--ar-frame-min-scale` lets it (`a terminal Frame in the
+body clips its content: …`, `a Snippet in the body clips its content: …`). What it finds and the attributes that steer it:
 [When it fits, but wraps or misaligns](../guide/composition.md#when-it-fits-but-wraps-or-misaligns).
 Then the modifier lint: `<n> slides have modifier warnings (…):`, a line per slide the same
 way, each finding with what to do (a modifier's class where it draws nothing: a rule on what is
