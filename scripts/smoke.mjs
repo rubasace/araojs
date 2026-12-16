@@ -234,6 +234,18 @@
 //      title at CALLOUT_TITLE_CONTRAST at least on its fill (the accent's aside); one whose
 //      ancestor sets --ar-callout-color in that colour; the theme's muted text at MUTED_CONTRAST
 //      on its page and its footer at FOOTER_CONTRAST
+//   4m. quotes, under both servers, on DENSE's quote slides (QUOTE_SLIDES), each a Slide(fit), in
+//      every built-in theme: none shrunk by fit (its marks are decoration: what does not fit never
+//      counts them, the closing one above included); the default's look, a keynote's: both marks
+//      shown, set in the words (the opening one on the first line, the closing one, the pair of
+//      mark, on the last), in the accent, at QUOTE_MARK_CONTRAST at least on the theme's
+//      background, the words bold (700), the lines and the author centred; a quote of two
+//      paragraphs (mark="«"): its marks in the first's first line and the last's last line (» the
+//      pair of «), the second paragraph from a line of its own; the hanging set on the slide
+//      (QUOTE_HANGING): the opening mark alone, out of the first line at its start and inside the
+//      quote's box, the lines and the author at the start, the words at 400; marks above (on the
+//      Quote's style): the opening one over the first line, the closing one under the last; a
+//      watermark: the mark behind the words (z-index -1), the accent at 18 %, inside the box
 //   5. useDeck()'s face, under the dev server, on the second deck: its slides, each with its
 //      layout and its kind (the cover's its kind's); frozen, its refs read-only all
 //      the way down, setTheme refuses a name the deck has not (one [arao] warning), and in the
@@ -314,7 +326,9 @@
 //      not on its line) give one [arao] warning each, naming the line, the word and what the line
 //      holds, and those whose words are there (on its line; across a range, each line one of them)
 //      none; and what a word rule lights, on its lines: two words that overlap (foo, foo.bar) all
-//      of foo.bar, a word after a character beyond the BMP (😀) itself, not shifted. On a decks folder
+//      of foo.bar, a word after a character beyond the BMP (😀) itself, not shifted; and a Quote
+//      whose --ar-quote-mark-place is a word it does not know gives one [arao] warning, its marks
+//      drawn as the default's (inline), its --ar-quote-marks (open) taken. On a decks folder
 //      holding CHANGING, advancing lists that change while shown: two lists of a keyed v-for
 //      reversed (the same elements moved, not remounted; the new first one takes steps 1 and 2,
 //      the other 3 and 4, in the audience view and in the presenter view, its slide and its
@@ -651,8 +665,10 @@ const CALLOUT_ICON_CENTRING = 1
 // on the body's first line, on the text's lines and on lines of 1 (its marker painted over its
 // font's box, taller than its line, so past the body's top: not overflow); a figure .elevated
 // beside a Card, and a list and a p .elevated beside one (no margin in columns: they line up);
-// two figures .elevated one under the other (their margin between them kept). No theme listed: it
-// is checked in every built-in one (4f)
+// two figures .elevated one under the other (their margin between them kept); and a quote on each
+// of QUOTE_SLIDES, each a Slide(fit) (4m): the default, one of two paragraphs, one hanging (the
+// set on its slide, QUOTE_HANGING), one with its marks above and a watermark (on the Quote's
+// style). No theme listed: it is checked in every built-in one (4f, 4m)
 const DENSE_BLOCKS = [
   ['lucide:file-code', 'One Vue file', 'Slides as components'], ['lucide:monitor', 'Any screen', 'One canvas, scaled'],
   ['lucide:printer', 'And a PDF', 'Every step a page'], ['lucide:palette', 'Themes', 'Tokens, not CSS'],
@@ -670,6 +686,13 @@ const DENSE_SLIDES = {
 const DENSE_SECTIONS = ['Why we started', 'The first prototype', 'What broke', 'Rewriting the core', 'Themes as tokens',
   'Layouts in CSS', 'Measuring overflow', 'Exporting to PDF', 'What users asked for', 'What comes next']
 const DENSE_ICON = 300
+const QUOTE_SLIDES = {
+  keynote: 'A quote', paragraphs: 'A quote of two paragraphs', hanging: 'A quote hung', above: 'A quote, its marks above',
+  behind: 'A quote over its mark',
+}
+const QUOTE_HANGING = '--ar-quote-mark-place: hang; --ar-quote-marks: open; --ar-quote-align: start; --ar-quote-author-align: start; --ar-quote-weight: 400'
+// the least contrast of a quote's marks (the accent) on the theme's background: large text's
+const QUOTE_MARK_CONTRAST = 3
 const DENSE = ['Dense.vue', `<template lang="pug">
 Deck
   Slide(v-for="n in [11, 12, 13]" :key="n" layout="grid")
@@ -724,6 +747,23 @@ Deck
     div
       figure.elevated A figure raised
       figure.elevated And one under it
+  Slide(fit)
+    h2 ${QUOTE_SLIDES.keynote}
+    Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
+  Slide(fit)
+    h2 ${QUOTE_SLIDES.paragraphs}
+    Quote(author="The smoke test" mark="«")
+      p The first paragraph of it, a line or two long.
+      p And the second, from a line of its own.
+  Slide(fit style="${QUOTE_HANGING}")
+    h2 ${QUOTE_SLIDES.hanging}
+    Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
+  Slide(fit)
+    h2 ${QUOTE_SLIDES.above}
+    Quote(author="Edsger W. Dijkstra" style="--ar-quote-mark-place: above") Simplicity is prerequisite for reliability.
+  Slide(fit)
+    h2 ${QUOTE_SLIDES.behind}
+    Quote(author="Edsger W. Dijkstra" style="--ar-quote-mark-place: behind; --ar-quote-marks: open; --ar-quote-weight: 600") Simplicity is prerequisite for reliability.
   Slide(v-for="t in sections" :key="t" kind="section")
     h1 {{ t }}
 </template>
@@ -3972,6 +4012,142 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     for (const c of complaints) fail(`${mode} crowded slides: ${c}`)
   }
 
+  // quotes (header, 4m), on the dense deck's quote slides, in every built-in theme, each a
+  // Slide(fit) that fits as it is: its body never shrunk (--_ar-fit 1: a quote's marks are
+  // decoration, data-ar-bleed, and the overflow check never counts them, the closing mark above
+  // included). Measured on the canvas (px over its scale): where each mark's glyph is against the
+  // words' lines (a Range's rects of the blockquote's own text; a paragraph's own rects, inline)
+  // and the quote's box; its colour against the accent and the theme's background, as the
+  // browser resolves them in the quote
+  async function quotes(base, mode, themes) {
+    const complaints = []
+    const contrasts = {}
+    const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+    const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05)
+    for (const theme of themes) {
+      const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
+      page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`${theme}: console ${m.type()}: ${m.text()}`))
+      page.on('pageerror', (e) => complaints.push(`${theme}: page error: ${e.message}`))
+      try {
+        await page.goto(new URL(`dense?theme=${theme}#/1/1`, base).href)
+        await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+        const titles = await page.evaluate(() => [...document.querySelectorAll('.ar-slide')].map((s) => s.querySelector('.ar-title')?.textContent.trim()))
+        for (const [kind, title] of Object.entries(QUOTE_SLIDES)) {
+          const n = titles.indexOf(title) + 1
+          if (!n) {
+            complaints.push(`${theme}: no slide "${title}"`)
+            continue
+          }
+          await page.evaluate((h) => { location.hash = h }, `#/${n}/1`)
+          await page.waitForFunction((h) => location.hash === h, `#/${n}/1`, { timeout: 5_000 }).catch(() => {})
+          await page.waitForFunction(() => !document.querySelector('[data-ar-busy]') && document.fonts.status === 'loaded', null, { timeout: 15_000 }).catch(() => {})
+          await pause(1200) // the slide's fade, then fit's measure
+          const got = await page.evaluate((i) => {
+            const s = document.querySelectorAll('.ar-slide')[i]
+            const body = s.querySelector(':scope > .ar-body')
+            const q = s.querySelector('.ar-quote')
+            if (!q) return null
+            const k = s.getBoundingClientRect().width / s.offsetWidth
+            const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left / k, r: r.right / k, t: r.top / k, b: r.bottom / k } }
+            const rects = (list) => [...list].filter((r) => r.width > 0.5).map((r) => ({ l: r.left / k, r: r.right / k, t: r.top / k, b: r.bottom / k }))
+            const text = q.querySelector('.ar-quote-text')
+            // the words' lines: the paragraphs' own (inline), or the blockquote's own text's; a
+            // fragment of no width is none (the second paragraph's start, empty, on the line the first
+            // ends on, before the block that breaks it)
+            const ps = [...text.querySelectorAll(':scope > p')]
+            const lines = ps.length ? ps.map((p) => rects(p.getClientRects())) : [[...text.childNodes].filter((t) => t.nodeType === Node.TEXT_NODE && t.textContent.trim()).flatMap((t) => {
+              const range = document.createRange()
+              range.selectNodeContents(t)
+              return rects(range.getClientRects())
+            })]
+            const mark = (sel) => {
+              const a = q.querySelector(sel)
+              if (!a || getComputedStyle(a).display === 'none') return null
+              const g = a.querySelector('.ar-quote-glyph')
+              const gcs = getComputedStyle(g)
+              return { box: box(g), sign: g.textContent, color: gcs.color, position: gcs.position, z: gcs.zIndex, bleed: a.hasAttribute('data-ar-bleed') }
+            }
+            // a colour as the browser resolves it in the quote, as [r, g, b, a]
+            const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+            const rgba = (v) => { canvas.clearRect(0, 0, 1, 1); canvas.fillStyle = '#000'; canvas.fillStyle = v; canvas.fillRect(0, 0, 1, 1); const d = canvas.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], +(d[3] / 255).toFixed(3)] }
+            const resolve = (value) => { const p = document.createElement('span'); p.style.color = value; q.append(p); const c = getComputedStyle(p).color; p.remove(); return rgba(c) }
+            const open = mark('.ar-quote-mark'), close = mark('.ar-quote-close')
+            return {
+              fit: parseFloat(body.style.getPropertyValue('--_ar-fit')) || 1,
+              box: box(q.querySelector('.ar-quote-box')),
+              lines,
+              open: open && { ...open, color: rgba(open.color) },
+              close: close && { ...close, color: rgba(close.color) },
+              accent: resolve('var(--ar-accent-color)'),
+              faint: resolve('color-mix(in srgb, var(--ar-accent-color) 18%, transparent)'),
+              bg: resolve('var(--ar-bg-color)'),
+              weight: getComputedStyle(text).fontWeight,
+              align: getComputedStyle(q.querySelector('.ar-quote-box')).textAlign,
+              author: getComputedStyle(q.querySelector('.ar-quote-author')).textAlign,
+            }
+          }, n - 1)
+          const where = `${theme}: "${title}"`
+          if (!got) {
+            complaints.push(`${where} holds no Quote`)
+            continue
+          }
+          if (got.fit !== 1) complaints.push(`${where} is shrunk by fit (--_ar-fit ${got.fit}): it fits as it is, its marks decoration`)
+          const first = got.lines[0]?.[0], last = got.lines.at(-1)?.at(-1)
+          if (!first || !last) {
+            complaints.push(`${where}: its words have no lines`)
+            continue
+          }
+          const mid = (b) => (b.t + b.b) / 2
+          const on = (g, line) => mid(g) >= line.t - 1 && mid(g) <= line.b + 1
+          const inside = (g) => g.l >= got.box.l - 1 && g.r <= got.box.r + 1
+          const same = (a, b) => a && b && a.every((v, i) => Math.abs(v - b[i]) <= (i === 3 ? 0.02 : 1))
+          const show = (c) => (c ? `rgba(${c.join(', ')})` : 'none')
+          if (!got.open) {
+            complaints.push(`${where} draws no opening mark`)
+            continue
+          }
+          if (!got.open.bleed || (got.close && !got.close.bleed)) complaints.push(`${where}'s marks are not data-ar-bleed: the overflow check would count them`)
+          if (kind === 'keynote' || kind === 'paragraphs') {
+            const pair = kind === 'keynote' ? ['“', '”'] : ['«', '»']
+            if (!got.close) complaints.push(`${where} draws no closing mark: the default draws both`)
+            else if (got.open.sign !== pair[0] || got.close.sign !== pair[1]) complaints.push(`${where}'s marks are ${got.open.sign} and ${got.close.sign}, not ${pair.join(' and ')}: the closing one the pair of mark`)
+            if (got.open.position !== 'static' || !on(got.open.box, first)) complaints.push(`${where}'s opening mark is not set in its first line (${got.open.position})`)
+            if (got.close && (got.close.position !== 'static' || !on(got.close.box, last))) complaints.push(`${where}'s closing mark is not set in its last line (${got.close.position})`)
+            if (kind === 'paragraphs' && got.lines.length === 2 && !(got.lines[1][0].t >= got.lines[0].at(-1).b - 1)) complaints.push(`${where}'s second paragraph does not start on a line of its own`)
+            if (kind === 'keynote') {
+              if (!same(got.open.color, got.accent)) complaints.push(`${where}'s marks are ${show(got.open.color)}, not the accent ${show(got.accent)}`)
+              const c = contrast(got.open.color, got.bg)
+              contrasts[theme] = c
+              if (!(c >= QUOTE_MARK_CONTRAST)) complaints.push(`${where}'s marks have ${c.toFixed(2)}:1 on the theme's background, not ${QUOTE_MARK_CONTRAST}:1`)
+              if (got.weight !== '700' || got.align !== 'center' || got.author !== 'center') complaints.push(`${where}: its words ${got.weight}, its lines ${got.align}, its author ${got.author}: not the default's 700, center, center`)
+            }
+          }
+          if (kind === 'hanging') {
+            if (got.close) complaints.push(`${where} draws a closing mark: the set asks for the opening one alone`)
+            if (got.open.position !== 'absolute' || !(got.open.box.r <= first.l + 1) || !(got.open.box.t >= first.t - 1 && got.open.box.t <= mid(first))) complaints.push(`${where}'s opening mark is not hung out of its first line, at its start (${got.open.position}, its end at ${got.open.box.r.toFixed(1)}px and its top at ${got.open.box.t.toFixed(1)}px, the line from ${first.l.toFixed(1)}px and from ${first.t.toFixed(1)}px to ${first.b.toFixed(1)}px)`)
+            if (!inside(got.open.box)) complaints.push(`${where}'s opening mark reaches out of the quote's box (${got.open.box.l.toFixed(1)}px, the box from ${got.box.l.toFixed(1)}px)`)
+            if (got.weight !== '400' || got.align !== 'start' || got.author !== 'start') complaints.push(`${where}: its words ${got.weight}, its lines ${got.align}, its author ${got.author}: not the slide's 400, start, start`)
+          }
+          if (kind === 'above') {
+            if (!(got.open.box.b <= mid(first))) complaints.push(`${where}'s opening mark is not over its first line (its foot at ${got.open.box.b.toFixed(1)}px, the line's middle at ${mid(first).toFixed(1)}px)`)
+            if (!got.close || !(got.close.box.t >= mid(last))) complaints.push(`${where}'s closing mark is not under its last line`)
+          }
+          if (kind === 'behind') {
+            if (got.close) complaints.push(`${where} draws a closing mark: its style asks for the opening one alone`)
+            if (got.open.z !== '-1' || got.open.position !== 'absolute') complaints.push(`${where}'s mark is not behind the words (z-index ${got.open.z}, ${got.open.position})`)
+            if (!same(got.open.color, got.faint)) complaints.push(`${where}'s mark is ${show(got.open.color)}, not the accent at 18 %`)
+            if (!inside(got.open.box)) complaints.push(`${where}'s mark reaches out of the quote's box`)
+          }
+        }
+      } finally {
+        await page.context().close()
+      }
+    }
+    console.log(`  ${mode} quotes: ${complaints.length ? 'problems below' : `none shrunk by Slide(fit); the default's marks both in the words (” the pair of “, » of «, in a quote of two paragraphs too), in the accent (${Object.entries(contrasts).map(([t, c]) => `${t} ${c.toFixed(1)}:1`).join(', ')} on the background), the words bold and centred; the hanging set on a slide hangs the opening mark alone inside the box, the lines at the start; marks above over the first line and under the last; a watermark behind the words, the accent at 18 %; in ${themes.join(', ')}`}`)
+    for (const c of complaints) fail(`${mode} quotes: ${c}`)
+  }
+
   // Slide's own props, on the placed deck (header, 4e). align: at each of its nine points
   // (PLACES), the section carries data-ar-align-y and -x, the title's text and the line's sit
   // across at the start, the centre or the end of the slide's padding box, and the line top to
@@ -5239,6 +5415,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await captionLoad(base, mode)
       await deckBackgrounds(base, mode)
       await fits(base, mode, builtin)
+      await quotes(base, mode, builtin)
       await sectionContrast(base, mode, builtin)
       await badges(base, mode, builtin)
       await accents(base, mode, builtin)
@@ -5307,7 +5484,9 @@ throw new Error('smoke: this deck throws as it is drawn')
   // it only inside "println", each lighting nothing there; "println" on line 5, and a range whose
   // lines each hold one of its words, lighting what they say; and EDGES' rules: "foo+++foo.bar"
   // (the words overlap: all of foo.bar lit), "foo" after an emoji (two UTF-16 units: foo lit, not
-  // shifted), "present+++absent" on a line holding only present (absent lit nowhere: it warns)
+  // shifted), "present+++absent" on a line holding only present (absent lit nowhere: it warns);
+  // and a Quote whose --ar-quote-mark-place is a word it does not know (drawn as the default,
+  // inline; its --ar-quote-marks, open, a word it knows, taken)
   const valued = 'src/valued'
   const valuedLayouts = 'src/valued-layouts'
   const PROBE = `/**
@@ -5350,6 +5529,9 @@ Deck
   Slide
     h2 Words that overlap, a character beyond the BMP, a word not there
     Snippet(code="foo.bar();\\n😀 foo = 1;\\nint present = 1;" lang="java" name="Edges" :highlights='{ "1:foo+++foo.bar": 2, "2:foo": 3, "3:present+++absent": 4 }')
+  Slide
+    h2 A quote's look, a word it does not know
+    Quote(author="Edsger W. Dijkstra" style="--ar-quote-mark-place: middle; --ar-quote-marks: open") Simplicity is prerequisite for reliability.
 </template>
 ` }
   const crowded = { 'Broken.vue': tiny('Broken', ['base'], THROWS_DRAWN), 'Café.vue': tiny('Café', ['base']) }
@@ -5524,6 +5706,7 @@ Deck
       'Snippet "Hello.java" highlights "4:println": line 4 has no "println" (it reads: String name = args.length > 0 ? args[0] : "world";): this rule lights nothing on it',
       'Snippet "Inline" highlights "1:print": line 1 has no "print" (it reads: System.out.println(x);) ("print" only inside a longer word: a word matches whole): this rule lights nothing on it',
       'Snippet "Edges" highlights "3:present+++absent": line 3 has no "absent" (it reads: int present = 1;): this rule lights it nowhere',
+      'Quote: --ar-quote-mark-place: middle is none of inline, hang, above, behind: it is drawn inline',
     ]
     try {
       await page.goto(base)
@@ -5567,13 +5750,25 @@ Deck
         })()`)
         if (got !== want) complaints.push(`the Snippet "Edges" at step ${step} lights "${got || 'nothing'}", not "${want}" (words that overlap: the longer whole; a word after an emoji: itself, not shifted)`)
       }
+      // the Quote of slide 12: a word it does not know drawn as the default (inline: its opening
+      // mark in the words, static), the one it knows taken (open: no closing mark)
+      await page.evaluate((h) => { location.hash = h }, '#/12/1')
+      await page.waitForFunction(() => location.hash === '#/12/1', null, { timeout: 5_000 }).catch(() => {})
+      await pause(900)
+      const quoted = await page.evaluate(() => {
+        const q = [...document.querySelectorAll('.ar-viewport .ar-slide')].find((x) => getComputedStyle(x).display !== 'none')?.querySelector('.ar-quote')
+        if (!q) return null
+        const cs = (s) => getComputedStyle(q.querySelector(s))
+        return [cs('.ar-quote-mark').display, cs('.ar-quote-mark > .ar-quote-glyph').position, cs('.ar-quote-close').display].join(' ')
+      })
+      if (quoted !== 'inline static none') complaints.push(`the Quote of --ar-quote-mark-place: middle and --ar-quote-marks: open draws its marks ${quoted ?? 'nowhere'} (the opening one's display and its glyph's position, the closing one's display), not inline static none: the default's place, and one mark`)
       for (const w of WANTED) {
         const n = warned.filter((t) => t.startsWith(w)).length
         if (n !== 1) complaints.push(`${n} warnings "${PREFIX}${w}…", not 1`)
       }
       const others = warned.filter((t) => !WANTED.some((w) => t.startsWith(w)))
       if (others.length) complaints.push(`warnings for values it takes: ${others.join(' / ')}`)
-      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one warning per value it does not take (layout-position, layout-strength; align, scale, kind; a Callout\'s tone, drawn in its type\'s colour), saying what it takes; none for a word or a number in range; one per Snippet word rule that lights nothing on a line (a word not there, one only inside a longer word), naming the line, the word and what the line holds; none for a word on its line, nor for a range whose lines each hold one; words that overlap light the longer whole, a word after an emoji lights itself'}`)
+      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one warning per value it does not take (layout-position, layout-strength; align, scale, kind; a Callout\'s tone, drawn in its type\'s colour; a Quote\'s keyword token, drawn as its default), saying what it takes; none for a word or a number in range; one per Snippet word rule that lights nothing on a line (a word not there, one only inside a longer word), naming the line, the word and what the line holds; none for a word on its line, nor for a range whose lines each hold one; words that overlap light the longer whole, a word after an emoji lights itself'}`)
     } finally {
       await context.close()
     }
