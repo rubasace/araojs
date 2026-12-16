@@ -55,7 +55,14 @@
 //     visible, under any class of the deck's), it is cut by the surface's edge; on a table's edge
 //     on its caption's side (its middle in that half of the table's box, the caption's side its
 //     caption-side), it is on the caption's edge, not on its rows': a table's box holds its
-//     caption.
+//     caption;
+//   - frame: a Frame (components/Frame.vue) whose screen cuts what it holds. A Frame shrinks its
+//     content to fit its screen, down to --ar-frame-min-scale (core/frame.ts); what is still past
+//     the screen then (or at a box in it that clips) is cut, and is said here, with by how much
+//     and at what scale (or that shrinking does not help: sized or placed in % of the screen). A
+//     Snippet's window is a Frame, its code shrunk by the Snippet's own rule to the same floor: a
+//     Snippet whose code is cut is said the same way. The overflow check measures a Frame (a Snippet) by its box (core/overflow.ts),
+//     so a cut is said once, here.
 // Not checked: what an element marked data-ar-wrap-ok holds, or is (the element, or any element
 // around it: on a slide, the whole slide; on the deck, every slide).
 // The modifier lint (lintModifiers), on what shows in the slide's zones, data-ar-wrap-ok or not
@@ -63,8 +70,8 @@
 // go into (a Snippet, a picture: the element itself, not what it holds):
 //   - a rule (rule, rule-start, rule-end, rule-top, rule-bottom: styles/modifiers/rule.css) on
 //     what is no surface (a card, a StatCard, a Callout, a table, a block .elevated makes one;
-//     not a list item, a cell, a kicker, a badge, a Snippet or a CompareOption, whose ::before is
-//     a mark of their own): the stylesheet draws it on a surface only, so there it draws nothing.
+//     not a list item, a cell, a kicker, a badge, a Frame, a Snippet or a CompareOption, whose
+//     ::before is a mark of their own, or which draw an outline, not a box): the stylesheet draws it on a surface only, so there it draws nothing.
 //     Asked of the stylesheet, the one place that says what a surface is: its rule's ::before (a
 //     table's, its row groups') carries --_ar-rule-drawn, which no other ::before does; a ::before
 //     of the element's own (a kicker's line, a pro's check, a Compare's marker) is no rule;
@@ -79,6 +86,7 @@
 
 import { OPAQUE, named, paints } from './overflow'
 import { holdsFixed } from './fixed'
+import { frameCut, frameFloor, frameKind, frameScale, frameScreen } from './frame'
 
 // a title on more lines than this is most likely not meant (data-ar-title-lines changes it)
 export const TITLE_LINES = 2
@@ -96,7 +104,7 @@ export const ROW_PX = 2
 // the deck did not write
 export const NOWRAP = '[data-ar-nowrap], .ar-slide .ar-badge, .ar-slide .kicker'
 
-export type LintKind = 'lines' | 'title' | 'tight' | 'row' | 'modifier' | 'pin' | 'unnamed'
+export type LintKind = 'lines' | 'title' | 'tight' | 'row' | 'modifier' | 'pin' | 'frame' | 'unnamed'
 export interface Lint {
   kind: LintKind
   // what it is about, in words: 'the title', 'a span.ar-badge in the body', 'a div.cols-3 in the body'
@@ -321,7 +329,7 @@ const MODIFIED = [...RULES, ...TONED.flatMap((m) => m.tones)].map((c) => `.${c}`
 function checkModifiers(el: Element, w: Walk) {
   const rules = RULES.filter((r) => el.classList.contains(r))
   if (rules.length && !(el.localName === 'table' ? [...el.querySelectorAll(PIECES)].some(ruled) : ruled(el))) {
-    w.found.push({ kind: 'modifier', box: what(el, w), text: `has ${rules.join(', ')}, a rule, which is drawn on a surface only (a card, a StatCard, a Callout, a table, a block .elevated makes one; not a list item, a cell, a kicker, a badge, a Snippet or a CompareOption): here nothing is drawn (put it on the surface around it, a Stat's on its StatCard, or drop it)` })
+    w.found.push({ kind: 'modifier', box: what(el, w), text: `has ${rules.join(', ')}, a rule, which is drawn on a surface only (a card, a StatCard, a Callout, a table, a block .elevated makes one; not a list item, a cell, a kicker, a badge, a Frame, a Snippet or a CompareOption): here nothing is drawn (put it on the surface around it, a Stat's on its StatCard, or drop it)` })
   }
   for (const m of TONED) {
     const tones = m.tones.filter((t) => el.classList.contains(t))
@@ -383,11 +391,32 @@ function checkPin(el: Element, cs: CSSStyleDeclaration, w: Walk) {
   }
 }
 
+// a Frame whose screen still cuts what it holds, shrunk as far as it goes (Frame.vue fits it,
+// a Snippet its code: core/frame.ts)
+function checkFrame(el: Element, w: Walk) {
+  if (!el.classList.contains('ar-frame')) return
+  const screen = frameScreen(el)
+  if (!screen) return
+  const cut = frameCut(screen)
+  const sides = (['bottom', 'right'] as const).filter((side) => cut[side] > 0)
+  if (!sides.length) return
+  const scale = frameScale(screen)
+  const floor = frameFloor(screen)
+  const shrunk = scale >= 1
+    ? floor >= 1 ? 'and it may not shrink (--ar-frame-min-scale: 1)' : 'and shrinking does not help (what it holds is sized or placed in % of the screen)'
+    : scale <= floor + 0.005 ? `even shrunk to ${Math.round(scale * 100)}%, its least (--ar-frame-min-scale: ${floor})` : `shrunk to ${Math.round(scale * 100)}%`
+  const lost = sides.map((side) => `${Math.round(cut[side])}px at the ${side}`).join(' and ')
+  const box = el.classList.contains('ar-snippet') ? 'a Snippet' : `a ${frameKind(el)} Frame`
+  w.found.push({ kind: 'frame', box: `${box} in ${w.zoneName}`, text: `clips its content: ${lost} cut off, ${shrunk} (put less in it, or give it more room: a larger block, or fit on a window or a Snippet; or lower --ar-frame-min-scale)` })
+}
+
 function walk(el: Element, w: Walk) {
   for (const child of el.children) {
     if (child.hasAttribute('hidden') || child.hasAttribute('data-ar-wrap-ok')) continue
     const cs = getComputedStyle(child)
     if (!shown(cs)) continue
+    // a Snippet is a Frame: its cut is said, and nothing inside it is walked
+    checkFrame(child, w)
     if (child.matches(OPAQUE)) continue
     checkLines(child, w)
     checkTight(child, cs, w)

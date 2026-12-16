@@ -116,7 +116,14 @@ finding means:
   surface's edge. Write it inside the surface it belongs to (a `Card`, a `StatCard`, a `Callout`,
   a table, an `.elevated` block), outside a box in it that is transformed, filtered or contained
   (a `Snippet`), drop the overflow of the deck's on its surface, or pin it to the edge away from a
-  table's caption.
+  table's caption;
+- `a terminal Frame in the body clips its content: 96px at the bottom cut off, even shrunk to 60%,
+  its least (--ar-frame-min-scale: 0.6)` (or `a Snippet in the body …`): a `Frame` shrinks what is
+  on its screen to fit, a `Snippet` its code, down to `--ar-frame-min-scale` (.6); this one is
+  still cut at its edge. Put less in it (fewer lines, two slides), give it more room (a wider
+  column, the whole body, `fit` on a window or a `Snippet`), or a lower `size` on a `Snippet`;
+  `shrinking does not help` means what it holds is sized or placed in `%` of the screen. Look at the
+  screenshot: a cut terminal or snippet hides its last lines.
 
 For each: fix the slide, or, when the wrap or the difference is what you want, mark it as meant
 with `data-ar-wrap-ok` on the element (or on the slide, for all of it). Do not mark warnings away
@@ -128,7 +135,7 @@ each says what to do:
 
 - `a … in the body has rule-top, a rule, which is drawn on a surface only (…): here nothing is
   drawn`: a rule class on what is no surface (a `Stat`, a paragraph, a plain `div`; a kicker, a
-  list item, a cell, a badge, a `Snippet` or a `CompareOption`, even `.elevated`). Put it on
+  list item, a cell, a badge, a `Frame`, a `Snippet` or a `CompareOption`, even `.elevated`). Put it on
   the surface around it (a card, a `StatCard`, a `Callout`, a table, an `.elevated` block): a
   `Stat`'s on its `StatCard`;
 - `a … has rule-info, the colour of a rule, but no rule` (or `highlight-info`, … of a

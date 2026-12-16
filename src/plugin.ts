@@ -1,5 +1,5 @@
 // The Vue plugin: app.use(Arao) registers what a deck uses without importing it.
-//   components   Deck, Slide, Background, Img, Icon, Notes, Snippet, Agenda, Card, Badge, Table,
+//   components   Deck, Slide, Background, Img, Icon, Notes, Frame, Snippet, Agenda, Card, Badge, Table,
 //                Stat, StatCard, Callout, Process, ProcessStep, Timeline, TimelineItem, Compare,
 //                CompareOption, Quote, Statement, Avatar
 //   directives   v-step, v-step-from
@@ -10,7 +10,7 @@
 // here, vite.config.js).
 // Import order is CSS order, and it matters where two rules of the same specificity meet:
 //   tokens.css first (the defaults, zero specificity);
-//   the views (through Deck), then Snippet, Img (and Background, which uses it), Slide, Icon, Card,
+//   the views (through Deck), then Frame and Snippet (which draws its window with it), Img (and Background, which uses it), Slide, Icon, Card,
 //   Badge (after Card: a pinned badge in it), Table, Stat (after Badge: its delta is one, which it
 //   sizes), StatCard (after Stat and Card, which it holds), Notes, Agenda, Callout (after Icon,
 //   which it draws), Process, Timeline, Compare (after Stat and StatCard, whose rows it shares),
@@ -28,6 +28,7 @@
 // overflow-x of an Img in a column of the utility classes, the table classes, the step fade.
 import './styles/tokens.css'
 import Deck from './components/Deck.vue'
+import Frame from './components/Frame.vue'
 import Snippet from './components/Snippet.vue'
 import Img from './components/Img.vue'
 import Background from './components/Background.vue'
@@ -67,6 +68,7 @@ const Arao: Plugin = {
     app.component('Img', Img)
     app.component('Icon', Icon)
     app.component('Notes', Notes)
+    app.component('Frame', Frame)
     app.component('Snippet', Snippet)
     app.component('Agenda', Agenda)
     app.component('Card', Card)

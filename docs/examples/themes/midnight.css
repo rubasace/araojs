@@ -11,9 +11,9 @@
   --ar-radius: 12px;
   --ar-code-theme: github-dark-default;
   --ar-code-bg-color: #0d1117;
-  --ar-code-bar-color: #1b2129;
+  --ar-frame-bar-color: #1b2129;
   --ar-code-fg-color: #e6edf3;
   --ar-code-muted-color: #6e7681;
-  --ar-code-title-color: #c9d1d9;
+  --ar-frame-bar-foreground: #c9d1d9;
   --ar-code-hl-color: #58a6ff;
 }

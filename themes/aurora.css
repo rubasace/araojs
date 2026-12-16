@@ -41,13 +41,13 @@
 
   --ar-code-theme: catppuccin-mocha;
   --ar-code-bg-color: #1a1730;
-  --ar-code-bar-color: #241f40;
+  --ar-frame-bar-color: #241f40;
   --ar-code-fg-color: #cdd6f4;
   --ar-code-muted-color: #9399b2;
-  --ar-code-title-color: #cdd6f4;
+  --ar-frame-bar-foreground: #cdd6f4;
   --ar-code-hl-color: #ff2aa8;
-  --ar-code-shadow: 0 30px 80px rgb(4 2 20 / .6), 0 0 90px rgb(168 85 247 / .22), inset 0 0 0 1px rgb(255 255 255 / .08);
-  --ar-code-shadow-room: 90px;       /* the glow reaches 90px sideways */
+  --ar-frame-shadow: 0 30px 80px rgb(4 2 20 / .6), 0 0 90px rgb(168 85 247 / .22), inset 0 0 0 1px rgb(255 255 255 / .08);
+  --ar-frame-shadow-room: 90px;       /* the glow reaches 90px sideways */
 }
 [data-theme="aurora"] .layout-cover {
   --ar-slide-bg-image:

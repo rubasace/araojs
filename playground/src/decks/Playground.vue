@@ -172,6 +172,17 @@ Deck
     h2 A snippet
     Snippet(file="Hello.java" :highlights='{ "4": 2, "5:println": 3 }')
 
+  //- frames (components/Frame.vue): a window or a device drawn around anything, a picture or text;
+  //- each block of grid holds one, as large as fits (a device in its own shape)
+  Slide(layout="grid")
+    h2 Frames
+    Frame(kind="browser" url="https://example.com/islands")
+      Img(file="cies.svg" alt="The Cíes islands at dusk")
+    Frame(kind="phone")
+      Img(file="cies.svg" alt="The Cíes islands at dusk" position="30% top")
+    Frame(kind="terminal" name="zsh")
+      pre npm create arao@latest
+
   Slide
     Background(src="shapes.svg" opacity="0.15")
     h2 A background
@@ -450,11 +461,13 @@ Deck
       Callout(type="tip" title="Not sure?") Start with Starter: it moves up with you.
 
   //- beside a Snippet, in columns: the code fills its column (.grow on the columns), the
-  //- callouts a stack beside it; the second one at step 2
+  //- callouts a stack beside it; the second one at step 2. Its standard size lowered (size): in
+  //- that column its longest line would need less than --ar-frame-min-scale of the theme's, and
+  //- be cut
   Slide
     h2 Before you call it
     .cols.grow.middle(style="--ar-cols: 3fr 2fr")
-      Snippet(file="Hello.java")
+      Snippet(file="Hello.java" :size="32")
       .stack.gap-sm
         Callout(type="tip") Run it with #[code java Hello.java]: no build step since Java 11.
         Callout(type="warning" title="Watch out" v-step="2") The class name must match the file's.

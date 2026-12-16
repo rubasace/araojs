@@ -19,6 +19,9 @@ export const Slide = SlideImpl as unknown as SlideComponent
 export { default as Background } from './components/Background.vue'
 export { default as Img } from './components/Img.vue'
 export { default as Icon } from './components/Icon.vue'
+import FrameImpl, { type FrameSlots } from './components/Frame.vue'
+// its templates are url and caption and no other (Frame.vue): a misspelt one is a type error
+export const Frame = FrameImpl as unknown as OnlySlots<typeof FrameImpl, FrameSlots>
 export { default as Snippet } from './components/Snippet.vue'
 export { default as Notes } from './components/Notes.vue'
 export { default as Agenda } from './components/Agenda.vue'
@@ -53,6 +56,12 @@ export type { SlideAlign, SlideLayouts, SlideLayoutZones, ProjectLayouts, Projec
 export type { DeckSlide, Role, SlideKind } from './state/stage'
 export type { Timer } from './state/timer'
 
+// A component's type as Vue gives it leaves its slots open: its instance's $slots takes any name
+// (an index signature), whatever defineSlots declares, so a template with a misspelt name
+// compiles and draws nothing. This one has the slots S and no other, its props as they were.
+type OnlySlots<C extends abstract new (...args: any) => any, S> =
+  new (...args: any[]) => Omit<InstanceType<C>, '$slots'> & { $slots: S }
+
 // Global components and directives (app.use(Arao) registers them, plugin.ts): typed for the
 // templates of a TypeScript project (Volar / vue-tsc check their props).
 import type DeckComponent from './components/Deck.vue'
@@ -85,6 +94,7 @@ declare module 'vue' {
     Background: typeof BackgroundComponent
     Img: typeof ImgComponent
     Icon: typeof IconComponent
+    Frame: typeof Frame
     Snippet: typeof SnippetComponent
     Notes: typeof NotesComponent
     Agenda: typeof AgendaComponent

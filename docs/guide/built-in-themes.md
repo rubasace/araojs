@@ -137,7 +137,7 @@ code highlights included), at each slide's last step. The lowest ratio of each k
 | code | 6.5 | 8.2 | 10.3 | 10.0 | 10.2 | 9.9 |
 | highlighted code | 4.9 | 4.7 | 6.0 | 7.3 | 7.3 | 5.2 |
 | line numbers | **3.0** | 6.1 | 7.3 | 5.5 | 5.0 | 6.3 |
-| code window title | 8.3 | 10.8 | 10.4 | 7.9 | 7.5 | 7.9 |
+| code window title | 5.8 | 10.8 | 10.4 | 7.9 | 7.5 | 7.9 |
 
 The palette's colours as text, on the theme's background (`--ar-bg-color`), on their own tint (a soft
 badge) and on a `Callout`'s fill (the colour at 18 % in the background), the lowest of the three,

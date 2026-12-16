@@ -30,21 +30,28 @@ A theme is a `[data-theme="<name>"] { --ar-…: …; }` block in a CSS file of `
   --ar-letterbox-color: #0a0d11;
   --ar-font-sans: "Inter", system-ui, sans-serif;
   --ar-title-align: center;
-  /* the code window: its defaults are light */
+  /* the code: its defaults are light */
   --ar-code-theme: github-dark-default;
   --ar-code-bg-color: #0d1117;
-  --ar-code-bar-color: #1b2129;
   --ar-code-fg-color: #e6edf3;
   --ar-code-muted-color: #6e7681;
-  --ar-code-title-color: #c9d1d9;
   --ar-code-hl-color: #58a6ff;
+  /* the windows' bar (a Snippet's, a Frame's): a shade of the page unset */
+  --ar-frame-bar-color: #1b2129;
+  --ar-frame-bar-foreground: #c9d1d9;
 }
 ```
 
-- **A dark theme sets the code tokens too**: the code window's defaults are light
+- **A dark theme sets the code tokens too**: the code's defaults are light
   (`--ar-code-theme: github-light`, a white `--ar-code-bg-color`), so a dark page with them shows a
-  white window. `--ar-code-theme` is a Shiki theme name (`github-dark-default`,
-  `material-theme-darker`…). Tables follow the theme's colours (their bands are the text colour
+  white editor. `--ar-code-theme` is a Shiki theme name (`github-dark-default`,
+  `material-theme-darker`…). The window around it is a `Frame`'s, its tokens `--ar-frame-*`
+  (the bar, its title, the lights, the corners, the shadow), shared with every `Frame`: unset,
+  its bar is a shade of the page and a device's body the text colour, so they follow a dark page.
+  They were `--ar-code-bar-color`, `--ar-code-title-color`, `--ar-code-shadow`… before this
+  version: renamed, with no alias ([theme-authoring.md](theme-authoring.md), step 6). A
+  `Snippet`'s highlight is the theme's highlight colour (`--ar-highlight-color`, the accent by
+  default) unless `--ar-code-hl-color` is set. Tables follow the theme's colours (their bands are the text colour
   at 5 %, the header's rule the header's colour, a highlight the accent, the marks the palette's
   success, danger and warning), so they need nothing; a header background is `--ar-table-head-bg-color`, the bands `--ar-table-stripe-tint`, a line
   between rows `--ar-table-border`, a header without capitals `--ar-table-head-case: none` with

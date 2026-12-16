@@ -14,13 +14,13 @@
 // its own in src/themes (THEME, in a file of another name: the plugin names it by its selector;
 // and THEME-extra, in a partial that file @import-s), ROOM in src/venues, IMPORTED in a theme
 // package it depends on (vendor/, its CSS in the folder its package.json names), the playground's decks, images,
-// snippets, layouts (src/layouts) and slides (src/slides: a component wrapping Slide) as content, and eleven decks of its own (so that the project has several and /
+// snippets, layouts (src/layouts) and slides (src/slides: a component wrapping Slide) as content, and twelve decks of its own (so that the project has several and /
 // lists them; the second has a duration and lists its themes, the third neither: it gets every
 // theme there is; the fourth a file name and a cover heading far too long for its card, and THEME
 // first; the fifth lists first IMPORTED, the theme package's; the sixth opens on its Agenda; the
 // seventh, DENSE, holds crowded slides that must fit; the eighth, PLACED, Slide's own props; the
 // ninth, LATE, has its cover after a first slide; the tenth, BADGES, badges and pins; the
-// eleventh, AVATARS, avatars).
+// eleventh, AVATARS, avatars; the twelfth, FRAMES, frames).
 // Then, in order:
 //   1. npm install
 //   2. vite build                      must pass, and write dist/404.html, a copy of index.html,
@@ -260,6 +260,25 @@
 //      missing. Then, in every built-in theme, the six tones in a row at the top of a slide:
 //      each tile's pixels, its initials hidden, against the initials' colour, AVATAR_CONTRAST
 //      at least
+//   4n. frames, under both servers, on the twelfth deck (FRAMES), in every built-in theme under
+//      the dev server, in FRAME_THEMES only under vite preview (the text, fit and the Snippet in
+//      FRAME_THEMES under both, a round theme and a square one): each of the
+//      eight kinds drawn whole within its box, and its box within the body, its screen in
+//      its lid, a device in its own shape and its corners the same share of its width in every
+//      theme, a window's the theme's large radius step (not one in every theme); a terminal's
+//      text shrunk just enough (between --ar-frame-min-scale and 1, nothing cut) and, too long
+//      (?smoke-clip), at the floor, cut, and one layout warning saying so (kind frame) under the
+//      dev server, none in the production build (which lints in its export), a Snippet's code
+//      the same (at the floor's share of its size), and no overflow said; fit, a window as
+//      tall as its line beside a standard one; a Snippet drawn in Frame's window, its name in the
+//      bar, its line and word highlights at their steps; --ar-frame-min-scale: 0, a terminal and
+//      a Snippet shrunk past the default floor, nothing cut; a paragraph overflowing itself inside
+//      its screen not cut, text in a box that clips it cut there (and said); a block in px wider
+//      than the screen zoomed to fit; chrome's palette under the colour tokens (set on a frame,
+//      around it, or by the theme); a caption dropped and put back, the frame fitted after each
+//      change; what is cut measured on what is drawn; the export view waiting for the pictures
+//      in frames (held), then printing them loaded, its frames fitted, nothing missing or
+//      stalled, and, with ?smoke-clip, the three cuts among its layout findings
 //   5. useDeck()'s face, under the dev server, on the second deck: its slides, each with its
 //      layout and its kind (the cover's its kind's); frozen, its refs read-only all
 //      the way down, setTheme refuses a name the deck has not (one [arao] warning), and in the
@@ -395,7 +414,11 @@
 //        last (the second slide not listed); with --strict, the same and exit 1; LINTING and
 //        MODIFIED, the layout lint and the modifier lint; UNNAMED, the picture lint: three
 //        slides listed (UNNAMED_SAID), not the one named nor the one whose alt is "", exit 0;
-//        with --strict-layout, exit 1
+//        with --strict-layout, exit 1; CLIPPING: its PDF written, exit 0, and two slides listed
+//        with a layout warning, a terminal Frame cut past its floor and a window whose text a box
+//        in it clips, said as the dev server says them (its slide of pictures in frames not
+//        listed, nor its window whose paragraph overflows itself inside the screen); with
+//        --strict-layout, the same and exit 1
 // The package name and the CLI's name are read from package.json: nothing here names them.
 //
 // Environment:
@@ -961,6 +984,140 @@ ${BADGE_LOOKS.map((look, i) => `      Badge(tone="danger"${look}) ${words[i].toL
 }
 const STAT_ICON = `url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 10 10%22%3E%3Crect width=%2210%22 height=%2210%22/%3E%3C/svg%3E')`
 const STANDARD_STYLE = Object.entries(STANDARD_FILLS).map(([t, c]) => `--ar-${t}-color: ${c}`).join('; ')
+// the twelfth deck (header, 4n): Frames, each of FRAME_KINDS in a block of grid (a picture on
+// its screen, text on a terminal's); a terminal whose text shrinks to fit (FRAME_LINES lines) and
+// a Snippet at its size, both past their floor with ?smoke-clip (FRAME_CLIP_LINES lines: the walk,
+// which opens the deck with no query, meets no warning; with ?smoke-slow, the pictures are
+// /smoke-frame.svg, which the smoke serves and holds); two windows of one short line, standard
+// and fit; a Snippet in Frame's window, its lines and a word lit at steps 2 and 3. Then: a
+// terminal and a Snippet with --ar-frame-min-scale: 0 (FRAME_CLIP_LINES lines with ?smoke-clip:
+// shrunk past the default floor, nothing cut); a window whose paragraph is one line tall and
+// shows three (they overflow it, inside the screen: nothing cut) beside one whose text is in a
+// box of 120px that clips it, inside a block (one line; FRAME_NESTED_LINES with ?smoke-clip: cut
+// there, not past the screen); a window holding a heading and a block 1600px wide (FRAME_PX_WIDTH,
+// past the screen: shrunk, px and all); a browser, a phone and a terminal in each chrome, the
+// colour tokens on each (FRAME_OWN_TOKENS), then around them (FRAME_AROUND_TOKENS, on the slide),
+// then none; a terminal whose caption and lines the smoke changes (window.__smokeCaption: cap,
+// none when empty, and n)
+const FRAME_FLOOR = 0.6 // --ar-frame-min-scale's default (tokens.css)
+const FRAME_KINDS = ['browser', 'window', 'terminal', 'phone', 'tablet', 'laptop', 'desktop', 'watch']
+const FRAME_LINES = 13
+// the themes the frames' text, fit and Snippet are checked in (the kinds in every built-in one):
+// a round one, and a square one whose code is another size
+const FRAME_THEMES = ['meridian', 'terminal']
+const FRAME_CLIP_LINES = 48
+const FRAME_NESTED_LINES = 12
+const FRAME_PX_WIDTH = 1600
+// the colours chrome gives a default for, set as tokens: on each Frame, then around them: the
+// bar, the title or address on it, a device's body, a terminal's screen and its text
+const FRAME_CHROME_TOKENS = { bar: '--ar-frame-bar-color', barFg: '--ar-frame-bar-foreground', body: '--ar-frame-body-color', term: '--ar-frame-terminal-color', termFg: '--ar-frame-terminal-foreground' }
+const FRAME_OWN_TOKENS = { bar: 'rgb(20, 30, 90)', barFg: 'rgb(240, 240, 250)', body: 'rgb(90, 20, 30)', term: 'rgb(20, 70, 40)', termFg: 'rgb(230, 250, 235)' }
+const FRAME_AROUND_TOKENS = { bar: 'rgb(200, 220, 240)', barFg: 'rgb(10, 20, 40)', body: 'rgb(240, 200, 120)', term: 'rgb(40, 20, 60)', termFg: 'rgb(250, 240, 255)' }
+const frameStyle = (tokens) => Object.entries(tokens).map(([k, v]) => `${FRAME_CHROME_TOKENS[k]}: ${v}`).join('; ')
+const FRAME_CHROMES = ['dark', 'light']
+// a browser, a phone and a terminal in each chrome, with attrs (Pug)
+const chromeFrames = (attrs = '') => FRAME_CHROMES.flatMap((c) => ['browser', 'phone', 'terminal'].map((k) =>
+  `    Frame(kind="${k}" chrome="${c}"${k === 'terminal' ? ` name="${c}"` : ''}${attrs} data-smoke-chrome="${c}")${k === 'terminal' ? '\n      pre ls' : ''}`)).join('\n')
+const FRAMES = ['Frames.vue', `<template lang="pug">
+Deck
+  Slide(layout="grid")
+    h2 Eight kinds
+    Frame(v-for="k in kinds" :key="k" :kind="k" :name="k === 'browser' ? undefined : k" :url="k === 'browser' ? 'https://example.com/' : undefined" :data-smoke-kind="k")
+      pre(v-if="k === 'terminal'") npm run dev
+      Img(v-else v-bind="picture" alt="")
+  Slide
+    h2 Shrunk to fit
+    Frame(kind="terminal" name="build" data-smoke-shrink)
+      pre {{ lines(clip ? ${FRAME_CLIP_LINES} : ${FRAME_LINES}) }}
+  Slide
+    h2 A long Snippet
+    Snippet(:code="lines(clip ? ${FRAME_CLIP_LINES} : 6)" lang="text" name="long.txt" :line-numbers="false" data-smoke-long)
+  Slide
+    h2 Fit
+    .cols-2
+      Frame(kind="window" name="standard" data-smoke-fit="standard")
+        p Saved.
+      Frame(kind="window" name="fit" fit data-smoke-fit="fit")
+        p Saved.
+  Slide
+    h2 A Snippet in Frame's window
+    Snippet(code="const a = 1\\nconst b = 2\\nconsole.log('hello world')" lang="js" name="hello.js" :highlights='{ "2": 2, "3:world": 3 }' data-smoke-lit)
+  Slide
+    h2 No floor
+    .cols-2.grow
+      Frame(kind="terminal" name="all of it" style="--ar-frame-min-scale: 0" data-smoke-nofloor="a terminal")
+        pre {{ lines(clip ? ${FRAME_CLIP_LINES} : 6) }}
+      Snippet(:code="lines(clip ? ${FRAME_CLIP_LINES} : 6)" lang="text" name="all.txt" :line-numbers="false" style="--ar-frame-min-scale: 0" data-smoke-nofloor="a Snippet")
+  Slide
+    h2 Cut, and not
+    .cols-2.grow
+      Frame(kind="window" name="spilt" data-smoke-spill)
+        p(style="height: 1em; margin: 0") first line#[br]second line#[br]third line
+      Frame(kind="window" name="clipped" data-smoke-clipped)
+        div
+          div(style="height: 120px; overflow: hidden; white-space: pre-line") {{ lines(clip ? ${FRAME_NESTED_LINES} : 1) }}
+  Slide
+    h2 Sized in px
+    Frame(kind="window" name="px" data-smoke-px)
+      h3 A heading in em
+      div(data-smoke-block style="flex: none; width: ${FRAME_PX_WIDTH}px; height: 100px; background: currentColor")
+  Slide(layout="grid")
+    h2 Chrome, its tokens on it
+${chromeFrames(` style="${frameStyle(FRAME_OWN_TOKENS)}"`)}
+  Slide(layout="grid" style="${frameStyle(FRAME_AROUND_TOKENS)}")
+    h2 Chrome, its tokens around it
+${chromeFrames()}
+  Slide(layout="grid")
+    h2 Chrome alone
+${chromeFrames()}
+  Slide
+    h2 A caption that comes and goes
+    Frame(kind="terminal" name="caption" :caption="caption.cap" data-smoke-caption)
+      pre {{ lines(caption.n) }}
+</template>
+
+<script setup>
+import { reactive } from 'vue'
+const kinds = ${JSON.stringify(FRAME_KINDS).replace(/"/g, "'")}
+const clip = new URLSearchParams(location.search).has('smoke-clip')
+// with ?smoke-slow, a picture the smoke serves itself (and holds): a project's own is inlined
+const picture = new URLSearchParams(location.search).has('smoke-slow') ? { src: '/smoke-frame.svg' } : { file: 'cies.svg' }
+const lines = (n) => Array.from({ length: n }, (_, i) => \`line \${i + 1}: all checks passed\`).join('\\n')
+// what the smoke changes on the last slide: its terminal's caption (none when empty) and lines
+const caption = reactive({ cap: 'With a caption', n: 6 })
+window.__smokeCaption = caption
+</script>
+`]
+// the warnings of a Frame and of a Snippet cut past their floor (core/lint.ts, kind frame)
+const FRAME_CUT = (what) => new RegExp(`${what} in the body clips its content: \\d+px at the bottom cut off, even shrunk to ${Math.round(FRAME_FLOOR * 100)}%, its least \\(--ar-frame-min-scale: ${FRAME_FLOOR}\\)`)
+// an export case's deck (src/cases): a terminal cut past its floor, then frames holding pictures,
+// which the export waits for and prints whole; a window whose text is cut by a box in it that
+// clips; a window whose paragraph's lines overflow it, inside the screen (not cut)
+const CLIPPING = ['Clipping.vue', `<template lang="pug">
+Deck
+  Slide
+    h2 Too long
+    Frame(kind="terminal" name="test")
+      pre {{ Array.from({ length: ${FRAME_CLIP_LINES} }, (_, i) => 'line ' + (i + 1)).join('\\n') }}
+  Slide(layout="split")
+    h2 Pictures
+    Frame(kind="browser" url="https://example.com/")
+      Img(file="cies.svg" alt="The Cíes islands")
+    Frame(kind="phone")
+      Img(file="cies.svg" alt="The Cíes islands" position="30% top")
+  Slide
+    h2 Clipped inside
+    Frame(kind="window" name="clipped")
+      div
+        div(style="height: 120px; overflow: hidden; white-space: pre-line") {{ Array.from({ length: ${FRAME_NESTED_LINES} }, (_, i) => 'line ' + (i + 1)).join('\\n') }}
+  Slide
+    h2 Spilt
+    Frame(kind="window" name="spilt")
+      p(style="height: 1em; margin: 0") first line#[br]second line#[br]third line
+</template>
+`]
+const CLIPPING_SAID = new RegExp(`^  Clipping, slide 1 "Too long": ${FRAME_CUT('a terminal Frame').source} \\(.*\\)$`, 'm')
+const CLIPPING_NESTED_SAID = new RegExp(`^  Clipping, slide 3 "Clipped inside": ${FRAME_CUT('a window Frame').source} \\(.*\\)$`, 'm')
 const BADGES = ['Badges.vue', `<template lang="pug">
 Deck
   Slide
@@ -1522,6 +1679,7 @@ const TITLES = {
   LateCover: 'Late Cover',
   Badges: 'Badges',
   Avatars: 'Avatars',
+  Frames: 'Frames',
   [basename(LONG[0], '.vue')]: 'The Deck Whose File Name is so long that no card of the list could ever hold it on one line',
 }
 
@@ -1629,6 +1787,7 @@ try {
   await writeFile(join(project, 'src', 'decks', LATE[0]), LATE[1])
   await writeFile(join(project, 'src', 'decks', BADGES[0]), BADGES[1])
   await writeFile(join(project, 'src', 'decks', AVATARS[0]), AVATARS[1])
+  await writeFile(join(project, 'src', 'decks', FRAMES[0]), FRAMES[1])
   const decks = (await readdir(join(project, 'src', 'decks'))).filter((f) => f.endsWith('.vue')).map((f) => basename(f, '.vue'))
   if (decks.length < 2) throw new Error('the project needs two decks or more to test the selector')
   log(`decks: ${decks.join(', ')}`)
@@ -2175,6 +2334,18 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
           else if (title !== want) complaints.push(`${where}: the card of ${href} is titled ${JSON.stringify(title)} in the list's first render, not ${JSON.stringify(want)} (its file name in words)`)
         }
       }
+      // a cover is drawn once its card comes near the viewport (DeckCover.vue), and stays: the
+      // cards brought into view one by one, as a reader scrolls the list, then its top again (with
+      // more decks than one screen holds, the last ones are below it)
+      await page.evaluate(async () => {
+        const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+        for (const c of document.querySelectorAll('.ar-decks-card')) {
+          c.scrollIntoView({ block: 'center' })
+          await frame()
+        }
+        for (const c of [document.scrollingElement, ...document.querySelectorAll('.ar-decks')]) if (c) c.scrollTop = 0
+        await frame()
+      })
       const drawn = await page.waitForFunction((n) => {
         const cards = [...document.querySelectorAll('.ar-decks-card')]
         return cards.length === n && cards.every((c) => c.querySelector('.ar-thumb .ar-slide'))
@@ -4110,6 +4281,364 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
   // it, its title and its fill. On each slide of the default layout, the theme's muted colour at
   // MUTED_CONTRAST on the page and its footer at FOOTER_CONTRAST. Colours compared once resolved
   // by the browser (rgb), within 1 of 255 per channel
+  // frames (header, 4n), on the twelfth deck (FRAMES): the kinds in every built-in theme, the
+  // rest in FRAME_THEMES. The kinds: each
+  // drawn whole within its box (its shell, lid, screen, bands, base and stand), its box within the
+  // body, its screen inside its lid; a device in its own shape (its outline's width over its
+  // height, --ar-frame-<kind>-aspect), its corners the same share of its width in every theme
+  // (--ar-frame-<kind>-radius); a window's corners the theme's large radius step (a box with
+  // border-radius: var(--_ar-radius-lg) beside it), not the same in every theme. Chrome alone:
+  // each colour its palette's, or the theme's token where it sets one. What is cut is measured
+  // here on what is drawn (screenOf: text and blocks against the boxes that clip them), not as
+  // core/frame.ts measures it. Text that does not fit shrinks just enough (a factor between the
+  // floor and 1, nothing cut) and, past the floor (?smoke-clip), stops at it, is cut, and the
+  // layout lint says so, once, for a Frame and for a Snippet (its code at the floor's share of
+  // its standard size), under the dev server (a production build says nothing: it lints in its
+  // export), and the overflow check does not. fit: a window as tall as its line, no wider than
+  // the standard one, beside it. A Snippet: a Frame's window, its name in the bar, its lines plain
+  // at step 1, line 2 lit and the others dimmed at step 2, the word lit at step 3. With
+  // --ar-frame-min-scale: 0, a terminal and a Snippet shrunk past the default floor, nothing cut.
+  // A paragraph whose lines overflow it inside the screen: whole, nothing cut or said, beside text
+  // in a box that clips it: whole when it fits, and past the floor (?smoke-clip) at the floor, cut
+  // and said once. A block in px wider than the screen: zoomed (its text size as it was), narrower,
+  // nothing cut. Chrome under the colour tokens, set on each frame and around them: the tokens'
+  // colours. A caption dropped, put back and dropped again, the frame fitted after each change
+  // of its lines. The export (?export&per-slide): with the picture held, not ready (it waits for
+  // a picture in a frame), then ready with every picture of its pages loaded, its frames fitted
+  // (the shrunk one's factor), nothing missing or stalled, and with ?smoke-clip its layout
+  // findings the three cuts (kind frame)
+  async function frames(base, mode, themes) {
+    const complaints = []
+    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
+    let expected = [] // warnings the page may give now
+    const said = []
+    page.on('console', (m) => {
+      if (!['warning', 'error'].includes(m.type())) return
+      said.push(m.text())
+      if (!(m.type() === 'warning' && expected.some((re) => re.test(m.text())))) complaints.push(`console ${m.type()}: ${m.text()}`)
+    })
+    page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    const deck = basename(FRAMES[0], '.vue').toLowerCase()
+    const visible = () => [...document.querySelectorAll('.ar-viewport .ar-slide')].find((s) => getComputedStyle(s).display !== 'none')
+    const open = async (theme, n, step = 1, query = '') => {
+      await page.goto(new URL(`${deck}?theme=${theme}${query}#/${n}/${step}`, base).href)
+      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+      await page.waitForFunction(() => !document.querySelector('[data-ar-busy]') && document.fonts.status === 'loaded', null, { timeout: 15_000 })
+        .catch(() => complaints.push(`${theme}: slide ${n} still busy after 15 s`))
+      await pause(900)
+    }
+    // the screen of the Frame marked so on the slide on screen (in a figure, the Frame in it): the
+    // factor its content is drawn at (its text's, --_ar-frame-fit, times its zoom's,
+    // --_ar-frame-zoom: Frame.vue), a Snippet's code size over its standard one, a block's width
+    // ([data-smoke-block]), and how much of what it holds is cut, measured on what is drawn, not
+    // as core/frame.ts measures it: each line of text (its rects) and each box with nothing in it
+    // (a block), against what every box around it that clips leaves visible (the screen's
+    // padding box first), in the slide's px (the canvas's scale taken out)
+    const screenOf = (mark) => page.evaluate(([visible, mark]) => {
+      const s = new Function(`return (${visible})()`)()
+      const frame = s.querySelector(`[${mark}]`)
+      const screen = frame?.querySelector('.ar-frame-screen')
+      if (!screen) return null
+      const own = (name) => {
+        const v = parseFloat(screen.style.getPropertyValue(name))
+        return Number.isFinite(v) ? v : 1
+      }
+      // an element's padding box, as drawn (its own scale: the canvas's, a zoom's)
+      const inner = (e) => {
+        const r = e.getBoundingClientRect()
+        const k = r.width / (e.offsetWidth || 1)
+        return { right: r.left + (e.clientLeft + e.clientWidth) * k, bottom: r.top + (e.clientTop + e.clientHeight) * k }
+      }
+      const shown = (node) => {
+        let v = inner(screen)
+        for (let e = node.parentElement; e && e !== screen; e = e.parentElement) {
+          const cs = getComputedStyle(e)
+          if (cs.overflowX !== 'visible') v = { ...v, right: Math.min(v.right, inner(e).right) }
+          if (cs.overflowY !== 'visible') v = { ...v, bottom: Math.min(v.bottom, inner(e).bottom) }
+        }
+        return v
+      }
+      let cut = 0
+      const take = (rects, node) => {
+        const v = shown(node)
+        for (const r of rects) if (r.width > 0 && r.height > 0) cut = Math.max(cut, r.bottom - v.bottom, r.right - v.right)
+      }
+      const texts = document.createTreeWalker(screen, NodeFilter.SHOW_TEXT)
+      for (let t = texts.nextNode(); t; t = texts.nextNode()) {
+        if (!t.textContent.trim()) continue
+        const range = document.createRange()
+        range.selectNodeContents(t)
+        take(range.getClientRects(), t)
+      }
+      for (const e of screen.querySelectorAll('*')) if (!e.children.length && !e.textContent.trim()) take([e.getBoundingClientRect()], e)
+      const k = screen.getBoundingClientRect().width / screen.offsetWidth
+      const code = frame.querySelector('.ar-snippet-code')
+      const block = frame.querySelector('[data-smoke-block]')
+      return {
+        factor: own('--_ar-frame-fit') * own('--_ar-frame-zoom'), text: own('--_ar-frame-fit'), zoom: own('--_ar-frame-zoom'),
+        cut: Math.max(0, cut / k), figure: !!frame.closest('figure'),
+        block: block ? block.getBoundingClientRect().width / k : null,
+        code: code ? parseFloat(getComputedStyle(code).fontSize) / parseFloat(getComputedStyle(code.closest('.ar-snippet')).getPropertyValue('--sn-size-std')) : null,
+      }
+    }, [visible.toString(), mark])
+    // the chrome slides' frames (data-smoke-chrome): the colours they are drawn in (a bar and its
+    // text, a phone's body, a terminal's screen and its text), and those they must be: the tokens
+    // set on them (mode own), around them (around), or, alone, the theme's token where it sets
+    // one, else their chrome's palette (tokens.css: --ar-frame-chrome-<chrome>-…)
+    const chromeOf = (mode) => page.evaluate(([visible, mode, names, own, around]) => {
+      const s = new Function(`return (${visible})()`)()
+      const resolve = (at, value) => {
+        const p = document.createElement('i')
+        p.style.color = value
+        at.append(p)
+        const c = getComputedStyle(p).color
+        p.remove()
+        return c
+      }
+      const palette = { bar: 'color', barFg: 'foreground', body: 'color', term: 'screen-color', termFg: 'screen-foreground' }
+      return [...s.querySelectorAll('[data-smoke-chrome]')].map((f) => {
+        const kind = ['browser', 'phone', 'terminal'].find((k) => f.classList.contains(`ar-frame-${k}`))
+        const chrome = f.getAttribute('data-smoke-chrome')
+        const bar = f.querySelector('.ar-frame-bar')
+        const got = {
+          ...(bar ? { bar: getComputedStyle(bar).backgroundColor, barFg: getComputedStyle(bar).color } : {}),
+          ...(kind === 'phone' ? { body: getComputedStyle(f.querySelector('.ar-frame-lid')).backgroundColor } : {}),
+          ...(kind === 'terminal' ? { term: getComputedStyle(f.querySelector('.ar-frame-screen')).backgroundColor, termFg: getComputedStyle(f.querySelector('.ar-frame-screen')).color } : {}),
+        }
+        const want = Object.fromEntries(Object.keys(got).map((k) => [k, resolve(f, mode === 'own' ? own[k] : mode === 'around' ? around[k]
+          : getComputedStyle(f).getPropertyValue(names[k]).trim() ? `var(${names[k]})` : `var(--ar-frame-chrome-${chrome}-${palette[k]})`)]))
+        return { kind, chrome, got, want }
+      })
+    }, [visible.toString(), mode, FRAME_CHROME_TOKENS, FRAME_OWN_TOKENS, FRAME_AROUND_TOKENS])
+    const chromeWrong = (theme, mode, frames) => [
+      ...(frames.length === FRAME_CHROMES.length * 3 ? [] : [`${theme}: ${frames.length} frames on the chrome slide (${mode}), not ${FRAME_CHROMES.length * 3}`]),
+      ...frames.flatMap((f) => Object.keys(f.got).filter((k) => f.got[k] !== f.want[k]).map((k) =>
+        `${theme}: a ${f.kind} with chrome="${f.chrome}", ${mode === 'alone' ? 'no token set on it or on its slide' : `${FRAME_CHROME_TOKENS[k]} set ${mode === 'own' ? 'on it' : 'on its slide'}`}: its ${k} ${f.got[k]}, not ${f.want[k]}${mode === 'alone' ? ' (the theme\'s token, else the palette)' : ' (the token)'}`)),
+    ]
+    // the layout lint speaks in development only (useOverflow.ts): one warning under the dev
+    // server, none in a production build, which lints in its export (checked below)
+    const lints = mode === 'dev' ? 1 : 0
+    // the warnings matching re said within 4 s (the lint speaks a moment after the slide settles);
+    // in a production build, those said by then (none is to come)
+    const heard = async (re) => {
+      if (lints) for (const end = Date.now() + 4000; Date.now() < end && !said.some((t) => re.test(t));) await pause(100)
+      return said.filter((t) => re.test(t)).length
+    }
+    const radii = {} // kind → theme → its corners over its width (a device), or in px (a window)
+    let kindsChecked = 0
+    try {
+      for (const theme of themes) {
+        // the kinds
+        await open(theme, 1)
+        const kinds = await page.evaluate((visible) => {
+          const s = new Function(`return (${visible})()`)()
+          const rect = (e) => e.getBoundingClientRect()
+          const body = rect(s.querySelector(':scope > .ar-body'))
+          const past = (a, b) => Math.max(b.left - a.left, a.right - b.right, b.top - a.top, a.bottom - b.bottom)
+          return [...s.querySelectorAll('[data-smoke-kind]')].map((f) => {
+            const kind = f.getAttribute('data-smoke-kind')
+            const box = rect(f)
+            const parts = [...f.querySelectorAll('.ar-frame-shell, .ar-frame-lid, .ar-frame-screen, .ar-frame-band, .ar-frame-base, .ar-frame-stand, .ar-frame-stand > i, .ar-frame-bar')].map(rect).filter((r) => r.width && r.height)
+            const outline = parts.reduce((u, r) => ({ left: Math.min(u.left, r.left), top: Math.min(u.top, r.top), right: Math.max(u.right, r.right), bottom: Math.max(u.bottom, r.bottom) }), { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity })
+            const lid = f.querySelector('.ar-frame-lid')
+            const screen = f.querySelector('.ar-frame-screen')
+            const shell = f.querySelector('.ar-frame-shell')
+            const probe = document.createElement('div')
+            probe.style.borderRadius = 'var(--_ar-radius-lg)'
+            f.append(probe)
+            const theme = parseFloat(getComputedStyle(probe).borderTopLeftRadius) || 0
+            probe.remove()
+            const corner = parseFloat(getComputedStyle(lid).borderTopLeftRadius) || 0
+            const w = parseFloat(getComputedStyle(shell).getPropertyValue('--_ar-frame-w'))
+            return {
+              kind, window: f.classList.contains('ar-frame-family-window'),
+              outside: past(outline, box), offBody: past(box, body), screenOff: past(rect(screen), rect(lid)),
+              screen: rect(screen).width * rect(screen).height, bar: !!f.querySelector('.ar-frame-bar'),
+              shape: (outline.right - outline.left) / (outline.bottom - outline.top),
+              aspect: parseFloat(getComputedStyle(f).getPropertyValue(`--ar-frame-${kind}-aspect`)),
+              corner, theme, share: corner / w,
+            }
+          })
+        }, visible.toString())
+        if (kinds.length !== FRAME_KINDS.length) complaints.push(`${theme}: ${kinds.length} frames on the kinds' slide, not ${FRAME_KINDS.length}`)
+        for (const k of kinds) {
+          const at = `${theme}: a ${k.kind}`
+          if (k.outside > 1) complaints.push(`${at} is drawn ${k.outside.toFixed(1)}px past its box`)
+          if (k.offBody > 1) complaints.push(`${at}'s box reaches ${k.offBody.toFixed(1)}px past the body`)
+          if (k.screenOff > 1 || !(k.screen > 0)) complaints.push(`${at}'s screen is ${k.screen > 0 ? `${k.screenOff.toFixed(1)}px past its lid` : 'not drawn'}`)
+          if (k.window !== !!k.bar) complaints.push(`${at} ${k.bar ? 'has' : 'has no'} bar`)
+          if (!k.window && Math.abs(k.shape / k.aspect - 1) > 0.03) complaints.push(`${at} is ${k.shape.toFixed(3)} wide to 1 high, not its --ar-frame-${k.kind}-aspect (${k.aspect})`)
+          if (k.window && Math.abs(k.corner - k.theme) > 0.5) complaints.push(`${at}'s corners are ${k.corner}px, not the theme's large radius step (${k.theme}px)`)
+          ;(radii[k.kind] ??= {})[theme] = k.window ? k.corner : k.share
+          kindsChecked++
+        }
+        // chrome alone: its palette, under the theme's tokens where it sets them (a window's bar)
+        await open(theme, 11)
+        complaints.push(...chromeWrong(theme, 'alone', await chromeOf('alone')))
+        // the rest in FRAME_THEMES only: what it checks is the same in every theme
+        if (!FRAME_THEMES.includes(theme)) continue
+        // shrunk to fit: a factor between the floor and 1, nothing cut, nothing said
+        await open(theme, 2)
+        let got = await screenOf('data-smoke-shrink')
+        if (!got) complaints.push(`${theme}: no terminal on slide 2`)
+        else if (!(got.factor > FRAME_FLOOR + 0.005 && got.factor < 1) || got.cut > 1) complaints.push(`${theme}: ${FRAME_LINES} lines on a terminal: drawn at ${got.factor}, ${got.cut}px cut, not shrunk between ${FRAME_FLOOR} and 1 with nothing cut`)
+        // past the floor: at it, cut, said once (and no overflow)
+        expected = [FRAME_CUT('a terminal Frame')]
+        said.length = 0
+        await open(theme, 2, 1, '&smoke-clip')
+        got = await screenOf('data-smoke-shrink')
+        if (!got || Math.abs(got.factor - FRAME_FLOOR) > 0.005 || !(got.cut > 1)) complaints.push(`${theme}: ${FRAME_CLIP_LINES} lines on a terminal: drawn at ${got?.factor}, ${got?.cut}px cut, not at ${FRAME_FLOOR} and cut`)
+        let n = await heard(expected[0])
+        if (n !== lints) complaints.push(`${theme}: a terminal cut past its floor: ${n} layout warnings saying so, not ${lints}${lints ? '' : ' (a production build lints in its export only)'} (${said.slice(-2).join(' | ')})`)
+        // a Snippet: its code at its size, then at the floor, cut, said once
+        expected = []
+        await open(theme, 3)
+        got = await screenOf('data-smoke-long')
+        if (!got || Math.abs(got.code - 1) > 0.005 || got.cut > 1) complaints.push(`${theme}: a Snippet of 6 lines drawn at ${got?.code} of its size, ${got?.cut}px cut, not 1 with nothing cut`)
+        expected = [FRAME_CUT('a Snippet')]
+        said.length = 0
+        await open(theme, 3, 1, '&smoke-clip')
+        got = await screenOf('data-smoke-long')
+        if (!got || Math.abs(got.code - FRAME_FLOOR) > 0.005 || !(got.cut > 1)) complaints.push(`${theme}: a Snippet of ${FRAME_CLIP_LINES} lines drawn at ${got?.code} of its size, ${got?.cut}px cut, not at ${FRAME_FLOOR} and cut`)
+        n = await heard(expected[0])
+        if (n !== lints) complaints.push(`${theme}: a Snippet cut past its floor: ${n} layout warnings saying so, not ${lints}${lints ? '' : ' (a production build lints in its export only)'}`)
+        expected = []
+        // fit: as tall as its line, no wider than the standard window
+        await open(theme, 4)
+        const fit = await page.evaluate((visible) => {
+          const s = new Function(`return (${visible})()`)()
+          const lid = (k) => s.querySelector(`[data-smoke-fit="${k}"] .ar-frame-lid`)?.getBoundingClientRect()
+          const factor = (k) => parseFloat(s.querySelector(`[data-smoke-fit="${k}"] .ar-frame-screen`)?.style.getPropertyValue('--_ar-frame-fit')) || 1
+          const a = lid('standard'), b = lid('fit')
+          return a && b ? { standard: [a.width, a.height], fit: [b.width, b.height], factor: factor('fit') } : null
+        }, visible.toString())
+        if (!fit) complaints.push(`${theme}: no windows on the fit slide`)
+        else if (!(fit.fit[1] < fit.standard[1] * 0.6) || fit.fit[0] > fit.standard[0] + 1 || fit.factor !== 1)
+          complaints.push(`${theme}: a window with fit is ${fit.fit.map(Math.round).join('x')} (its text at ${fit.factor}) beside a standard one of ${fit.standard.map(Math.round).join('x')}: not hugging its line`)
+        // a Snippet in Frame's window, step by step
+        for (const step of [1, 2, 3]) {
+          await open(theme, 5, step)
+          const lit = await page.evaluate((visible) => {
+            const s = new Function(`return (${visible})()`)()
+            const sn = s.querySelector('[data-smoke-lit]')
+            const lines = [...(sn?.querySelectorAll('.ar-snippet-line') ?? [])]
+            return {
+              frame: !!sn?.matches('.ar-frame.ar-frame-window.ar-snippet'), name: sn?.querySelector('.ar-frame-name')?.textContent.trim(),
+              lines: lines.map((l) => [...l.classList].filter((c) => c !== 'ar-snippet-line').join(' ') || '-').join(','),
+              word: lines[2] ? [...lines[2].querySelectorAll('.hl')].map((e) => e.textContent).join('') : '',
+            }
+          }, visible.toString())
+          const want = ['-,-,-', 'dim,hl,dim', 'dim,dim,words'][step - 1]
+          if (!lit.frame || lit.name !== 'hello.js') complaints.push(`${theme}: the Snippet is ${lit.frame ? '' : 'no Frame window, '}named "${lit.name}"`)
+          if (lit.lines !== want || (step === 3 && !lit.word.includes('world'))) complaints.push(`${theme}: the Snippet at step ${step}: lines ${lit.lines}${step === 3 ? `, lit "${lit.word}"` : ''}, not ${want}${step === 3 ? ' with "world" lit' : ''}`)
+        }
+        // no floor (--ar-frame-min-scale: 0): a terminal and a Snippet too long for the default
+        // floor shrunk past it, nothing cut, nothing said
+        await open(theme, 6, 1, '&smoke-clip')
+        for (const what of ['a terminal', 'a Snippet']) {
+          got = await screenOf(`data-smoke-nofloor="${what}"`)
+          const at = what === 'a Snippet' ? got?.code : got?.factor
+          if (!got || !(at < FRAME_FLOOR - 0.005) || got.cut > 1) complaints.push(`${theme}: ${what} of ${FRAME_CLIP_LINES} lines with --ar-frame-min-scale: 0 drawn at ${at}, ${got?.cut}px cut: not shrunk past ${FRAME_FLOOR} with nothing cut`)
+        }
+        // what is cut, and what is not: a paragraph whose lines overflow it inside the screen is
+        // drawn whole, not shrunk, and nothing is said of it; text in a box in the screen that
+        // clips it is fitted, and, too long for the floor (?smoke-clip), cut and said
+        await open(theme, 7)
+        for (const [mark, what] of [['data-smoke-spill', 'a window whose paragraph overflows itself inside the screen'], ['data-smoke-clipped', 'a window with a line in a box that clips']]) {
+          got = await screenOf(mark)
+          if (!got || got.factor !== 1 || got.cut > 1) complaints.push(`${theme}: ${what}: drawn at ${got?.factor}, ${got?.cut}px cut, not whole with nothing cut`)
+        }
+        expected = [FRAME_CUT('a window Frame')]
+        said.length = 0
+        await open(theme, 7, 1, '&smoke-clip')
+        got = await screenOf('data-smoke-spill')
+        if (!got || got.factor !== 1 || got.cut > 1) complaints.push(`${theme}: a window whose paragraph overflows itself inside the screen: drawn at ${got?.factor}, ${got?.cut}px cut, not whole with nothing cut (beside a cut one)`)
+        got = await screenOf('data-smoke-clipped')
+        if (!got || Math.abs(got.factor - FRAME_FLOOR) > 0.005 || !(got.cut > 1)) complaints.push(`${theme}: a window with ${FRAME_NESTED_LINES} lines in a box of 120px that clips: drawn at ${got?.factor}, ${got?.cut}px cut, not at ${FRAME_FLOOR} and cut`)
+        n = await heard(expected[0])
+        const cutsSaid = said.filter((t) => expected[0].test(t)).map((t) => t.split('clips its content').length - 1)
+        if (n !== lints || cutsSaid.some((c) => c !== 1)) complaints.push(`${theme}: two windows, one cut by a box in it: ${n} layout warnings saying so (cuts in each: ${cutsSaid.join(', ') || 'none'}), not ${lints} of one cut (${said.slice(-2).join(' | ')})`)
+        expected = []
+        // a block sized in px, wider than the screen: all of it shrunk (zoomed, its text size as
+        // it was), the block narrower, nothing cut
+        await open(theme, 8)
+        got = await screenOf('data-smoke-px')
+        if (!got || got.text !== 1 || !(got.zoom < 1 && got.zoom > FRAME_FLOOR) || got.cut > 1 || !(got.block < FRAME_PX_WIDTH - 1))
+          complaints.push(`${theme}: a window holding a block ${FRAME_PX_WIDTH}px wide: its text at ${got?.text}, zoomed to ${got?.zoom}, the block ${got?.block?.toFixed(1)}px wide, ${got?.cut}px cut: not shrunk whole (zoomed between ${FRAME_FLOOR} and 1, its text size as it was) with nothing cut`)
+        // chrome under the colour tokens: set on each frame, then on their slide, they win
+        await open(theme, 9)
+        complaints.push(...chromeWrong(theme, 'own', await chromeOf('own')))
+        await open(theme, 10)
+        complaints.push(...chromeWrong(theme, 'around', await chromeOf('around')))
+        // a caption that comes and goes: the frame drawn (this Frame's, or its figure's) fitted
+        // after each change of its lines
+        await open(theme, 12)
+        for (const [what, cap, lines, shrunk] of [
+          ['with its caption, 6 lines', null, 6, false],
+          [`its caption dropped, then ${FRAME_LINES} lines`, '', FRAME_LINES, true],
+          ['then 6 lines', null, 6, false],
+          [`its caption back, then ${FRAME_LINES} lines`, 'With a caption', FRAME_LINES, true],
+          ['its caption dropped again, then 6 lines', '', 6, false],
+          [`then ${FRAME_LINES} lines`, null, FRAME_LINES, true],
+        ]) {
+          if (cap !== null) {
+            await page.evaluate((cap) => { window.__smokeCaption.cap = cap }, cap)
+            await pause(400)
+          }
+          await page.evaluate((n) => { window.__smokeCaption.n = n }, lines)
+          await pause(600)
+          got = await screenOf('data-smoke-caption')
+          const figure = what.includes('back') || what.startsWith('with its caption')
+          if (!got || got.figure !== figure || (shrunk ? !(got.factor < 1) : got.factor !== 1) || got.cut > 1)
+            complaints.push(`${theme}: a terminal ${what}: ${got ? `${got.figure ? 'a figure' : 'no figure'}, drawn at ${got.factor}, ${got.cut}px cut` : 'not found'}, not ${figure ? 'a figure' : 'without a figure'}, ${shrunk ? 'shrunk' : 'whole'} with nothing cut`)
+        }
+      }
+      // a device's corners, the same share of its width in every theme; a window's, the theme's
+      for (const [kind, by] of Object.entries(radii)) {
+        const values = Object.values(by)
+        if (FRAME_KINDS.slice(0, 3).includes(kind)) {
+          if (themes.length > 1 && new Set(values.map((v) => v.toFixed(1))).size < 2) complaints.push(`a ${kind}'s corners are ${values[0]}px in every theme: not the theme's`)
+        } else if (Math.max(...values) - Math.min(...values) > 0.002) complaints.push(`a ${kind}'s corners are ${Object.entries(by).map(([t, v]) => `${t} ${v.toFixed(3)}`).join(', ')} of its width: not one in every theme`)
+      }
+      // the export: a picture in a frame waited for, the frames fitted, the cuts said (each in a
+      // context of its own: no picture cached)
+      for (const query of ['', '&smoke-clip']) {
+        let open = null
+        const held = new Promise((r) => { open = r })
+        const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } })
+        const page = await ctx.newPage()
+        page.on('pageerror', (e) => complaints.push(`the export: page error: ${e.message}`))
+        await page.route((url) => url.pathname.endsWith('/smoke-frame.svg'), async (route) => {
+          await held
+          await route.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100"><rect width="160" height="100" fill="teal"/></svg>' }).catch(() => {})
+        })
+        await page.goto(new URL(`${deck}?export&per-slide&smoke-slow${query}`, base).href, { waitUntil: 'domcontentloaded' })
+        await pause(2000)
+        const early = await page.evaluate(() => !!window.__araoReady)
+        open()
+        const ready = await page.waitForFunction(() => window.__araoReady, null, { timeout: 60_000, polling: 200 }).then((h) => h.jsonValue(), () => null)
+        const what = `the export${query ? ' with ?smoke-clip' : ''}`
+        if (early) complaints.push(`${what}: ready while the pictures in its frames were held`)
+        if (!ready) { complaints.push(`${what}: not ready after 60 s`); await ctx.close(); continue }
+        if (ready.missing?.length || ready.stalled?.length) complaints.push(`${what}: missing ${JSON.stringify(ready.missing)}, stalled ${JSON.stringify(ready.stalled)}`)
+        const book = await page.evaluate(() => {
+          const pics = [...document.querySelectorAll('.ar-book .ar-frame img')]
+          const shrunk = document.querySelector('.ar-book [data-smoke-shrink] .ar-frame-screen')
+          return { pics: pics.length, loaded: pics.filter((i) => i.complete && i.naturalWidth > 0).length, factor: parseFloat(shrunk?.style.getPropertyValue('--_ar-frame-fit')) || 1 }
+        })
+        if (book.pics < 7 || book.loaded !== book.pics) complaints.push(`${what}: ${book.loaded} of the ${book.pics} pictures in its frames loaded`)
+        if (!(book.factor < 1)) complaints.push(`${what}: its shrunk terminal printed at ${book.factor}, not shrunk`)
+        const cuts = (ready.layout ?? []).filter((p) => p.kinds?.includes('frame')).map((p) => p.slide).join(',')
+        if (cuts !== (query ? '2,3,7' : '')) complaints.push(`${what}: frames cut on slides "${cuts}", not "${query ? '2,3,7' : ''}" (${JSON.stringify(ready.layout)})`)
+        await ctx.close()
+      }
+      console.log(`  ${mode} frames: ${complaints.length ? 'problems below' : `${kindsChecked / themes.length} kinds whole in their boxes in ${themes.length} themes, devices in their shape and their corners alike in all, windows' the theme's, chrome under the theme's tokens; shrunk, then cut at ${FRAME_FLOOR}${lints ? ' and said' : ', nothing said'} (a Frame and a Snippet), or not at 0; fit; a Snippet's highlights by step; an overflow inside the screen not cut, a box that clips cut; a block in px zoomed; chrome under tokens on and around it; a caption toggled, fitted still; the export waiting for their pictures, fitted, its cuts said`}`)
+    } finally {
+      await page.context().close()
+    }
+    for (const c of complaints) fail(`${mode} frames: ${c}`)
+  }
+
   async function accents(base, mode, themes) {
     const complaints = []
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
@@ -5773,6 +6302,9 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await badges(base, mode, builtin)
       await avatars(base, mode, builtin)
       await accents(base, mode, builtin)
+      // the kinds in every built-in theme under the dev server; under vite preview, whose CSS is
+      // the same, in FRAME_THEMES only (its fitting, its export: the production build's)
+      await frames(base, mode, mode === 'dev' ? builtin : builtin.filter((t) => FRAME_THEMES.includes(t)))
       if (mode === 'dev') {
         await face(base)
         await themes(base)
@@ -6673,6 +7205,20 @@ Deck
       code: 1, pdfs: { 'unnamed.pdf': 5 },
       errs: [/^3 slides have picture warnings \(--strict-layout: exit 1\):$/m],
       notErrs: [/layout warnings/, /modifier warnings/, /do not fit/] },
+    // a frame cut past its floor, and one cut by a box in it that clips (core/lint.ts, kind
+    // frame): layout warnings, as the dev server says them, exit 0; its slide of pictures in
+    // frames printed and not listed (nothing stalled), nor its paragraph that overflows itself
+    // inside its screen; --strict-layout: exit 1
+    { name: 'frame', args: [],
+      files: { [CLIPPING[0]]: CLIPPING[1] },
+      code: 0, pdfs: { 'clipping.pdf': 4 },
+      errs: [/^2 slides have layout warnings \(a warning: --strict-layout makes it an error\):$/m, CLIPPING_SAID, CLIPPING_NESTED_SAID],
+      notErrs: [/do not fit/, /slide 2/, /slide 4/, /still loading/] },
+    { name: 'strict-frame', args: ['--strict-layout'],
+      files: { [CLIPPING[0]]: CLIPPING[1] },
+      code: 1, pdfs: { 'clipping.pdf': 4 },
+      errs: [/^2 slides have layout warnings \(--strict-layout: exit 1\):$/m, CLIPPING_SAID, CLIPPING_NESTED_SAID],
+      notErrs: [/slide 4/] },
   ]
   try {
     for (const c of cases) {

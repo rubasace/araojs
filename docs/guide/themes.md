@@ -202,7 +202,11 @@ every layout at once; set a layout's own token only to set it apart.
 
 A token whose default is another token (`--ar-footer-color` is `--ar-muted-color`, the slide title's
 colour is `--ar-accent-color`) follows that token wherever it is read: a theme that changes `--ar-muted-color`
-changes the footer too, unless it sets `--ar-footer-color`. The deck's own interface (the
+changes the footer too, unless it sets `--ar-footer-color`. So with the code's highlight: a
+`Snippet`'s highlight colour (`--ar-code-hl-color`) is the theme's highlight colour
+(`--ar-highlight-color`), itself the accent unless the theme sets it; and with the frames: a
+window's bar (`--ar-frame-bar-color`) is a shade of the page, and its corners the large radius
+step ([Frames](../reference/theme-tokens.md#frames)). The deck's own interface (the
 controls, the presenter view, the export's notes pages) has tokens too: a theme restyles the
 controls and the notes pages (they sit inside it); the presenter view sits outside every theme,
 so its tokens are set at `:root`.
@@ -216,7 +220,7 @@ so its tokens are set at `:root`.
   --ar-accent-color: #0a7;
   --ar-font-sans: system-ui, sans-serif;
   --ar-title: 88px; --ar-radius: 12px;
-  --ar-code-bg-color: #f6f8fa; --ar-code-bar-color: #e6e8eb;
+  --ar-code-bg-color: #f6f8fa; --ar-frame-bar-color: #e6e8eb;
 }
 ```
 
@@ -229,7 +233,7 @@ checked: [Making a theme](making-a-theme.md).
 
 A theme sets one radius, `--ar-radius`, and every rounded thing Arao draws reads a step made of
 it: `--ar-radius-sm`, half of it (the `.highlight` marker); `--ar-radius-md`, itself (a
-`Callout`, `Img rounded`, the box of a missing picture); `--ar-radius-lg`, twice it (a card, a `StatCard`, a table, the code window); and `--ar-radius-pill`,
+`Callout`, `Img rounded`, the box of a missing picture); `--ar-radius-lg`, twice it (a card, a `StatCard`, a table, a window: a `Frame`'s, a `Snippet`'s); and `--ar-radius-pill`,
 round whatever the size (a badge, a badge's dot, a timeline's dots, a rule's ends, a Stat's delta, a `Compare`'s marker, the cover's `.bar`). What is rounded inside a card (a
 table, another card, a `StatCard`, a `Callout`) takes the corners left inside it, the card's less its padding, so that the
 two run alike; inside a `Callout`, the same. So `--ar-radius: 12px` makes the whole deck rounder or sharper at once. Set a

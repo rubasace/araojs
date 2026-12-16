@@ -112,7 +112,9 @@ export interface LibraryLayouts {
    * Its body takes the whole slide, edge to edge: no padding, no header, no footer. What fills a
    * body fills it: an `Img`, an `img`, a `picture` or a `video` covers the canvas (`fit="contain"`
    * keeps a picture whole; an `Img` with its caption, the room the caption leaves under it), a
-   * `Snippet` or an element with `.grow` fills it; anything else sits at its top
+   * `Snippet` or an element with `.grow` fills it; a `Frame` is an object on the slide, not a
+   * picture of it: it keeps the slide's padding (the footer's band and the slide number's corner
+   * stay clear), centred, as large as fits, its shadow under it; anything else sits at its top
    * start (the slide's `align` places it). A heading it starts with is still its title, for the
    * jump menu, the presenter view and a screen reader, but is not drawn: a title the slide shows is
    * part of the content. The deck's footer is hidden (a slide's `footer` prop shows it, over the
@@ -132,7 +134,9 @@ export interface LibraryLayouts {
      * Its body takes the whole slide, edge to edge: no padding, no header, no footer. What fills a
      * body fills it: an `Img`, an `img`, a `picture` or a `video` covers the canvas (`fit="contain"`
      * keeps a picture whole; an `Img` with its caption, the room the caption leaves under it), a
-     * `Snippet` or an element with `.grow` fills it; anything else sits at its top
+     * `Snippet` or an element with `.grow` fills it; a `Frame` is an object on the slide, not a
+     * picture of it: it keeps the slide's padding (the footer's band and the slide number's corner
+     * stay clear), centred, as large as fits, its shadow under it; anything else sits at its top
      * start (the slide's `align` places it). A heading it starts with is still its title, for the
      * jump menu, the presenter view and a screen reader, but is not drawn: a title the slide shows is
      * part of the content. The deck's footer is hidden (a slide's `footer` prop shows it, over the

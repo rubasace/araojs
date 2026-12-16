@@ -27,16 +27,36 @@ start from one, copy it into `src/themes/` under another name.
    Google Fonts, Bunny Fonts, Fontshare or Fontsource have; another needs its `@font-face` in the
    theme file; system fonts need nothing.
 4. Corners: `--ar-radius` alone (the steps `-sm` / `-md` / `-lg` are made of it);
-   `--ar-radius-pill: 0px` squares badges, dots, rules' ends, deltas, the cover's bar too. The code
-   window reads the large step (`--ar-code-radius` sets its own).
-5. Depth: `--ar-elevation` (cards, `StatCard`s, `Callout`s, tables, `.elevated`: one shadow; one
-   kind apart: `--ar-card-elevation`, `--ar-callout-elevation`, `--ar-table-elevation`),
-   `--ar-elevation: none` for a flat look (the pin's and the code window's shadows are their own:
-   `none` too), `--ar-badge-pin-shadow`; code: `--ar-code-shadow` with
-   `--ar-code-shadow-room` as wide as it reaches sideways.
-6. A dark page: the code window too (`--ar-code-theme`, a Shiki theme; `--ar-code-bg-color`, `-bar-color`,
-   `-fg-color`, `-muted-color`, `-title-color`): the defaults are a light window. The highlight follows the accent
-   (`--ar-code-hl-color`, `--ar-code-hl-tint` from it) unless the code theme's colours need another.
+   `--ar-radius-pill: 0px` squares badges, dots, rules' ends, deltas, the cover's bar too. A
+   window (a `Frame`'s, a `Snippet`'s) reads the large step (`--ar-frame-radius` sets its own); a
+   device (a phone, a laptop) keeps its own corners in every theme.
+5. Depth: `--ar-elevation` (cards, `StatCard`s, `Callout`s, tables, `.elevated`, and the frames:
+   one shadow; one kind apart: `--ar-card-elevation`, `--ar-callout-elevation`,
+   `--ar-table-elevation`, `--ar-frame-shadow`), `--ar-elevation: none` for a flat look (a kind
+   whose own token the theme sets stays raised: set that one to `none` too; the pin's shadow is
+   its own, `--ar-badge-pin-shadow`: `none` too). Frames (a `Frame`, a `Snippet`'s window):
+   `--ar-frame-shadow`, drawn around the outline, with `--ar-frame-shadow-room` (`24px`) at least
+   as wide as it reaches sideways (blur + spread + x offset).
+6. A dark page: the code too (`--ar-code-theme`, a Shiki theme; `--ar-code-bg-color`,
+   `-fg-color`, `-muted-color`): the defaults are a light editor (a terminal `Frame` takes them
+   too). The windows' bars and the devices' bodies follow the page with nothing set
+   (`--ar-frame-bar-color` a shade of the slide, `--ar-frame-bar-foreground` the text at 78 %,
+   `--ar-frame-body-color` the text colour); set them, and the lights
+   (`--ar-frame-light-1-color` / `-2` / `-3`), where the look calls for it. The highlight is the
+   theme's highlight colour (`--ar-code-hl-color` unset: `--ar-highlight-color`, the accent unless
+   the theme sets it; `--ar-code-hl-tint` made from it) unless the code theme's colours need
+   another.
+
+   **Renamed in this version** (no aliases: an old name sets nothing). The window's tokens are
+   the frames', for a `Frame` and a `Snippet` alike: `--ar-code-bar-color` → `--ar-frame-bar-color`;
+   `--ar-code-title-color` → `--ar-frame-bar-foreground`; `--ar-code-title-size` →
+   `--ar-frame-text-size`; `--ar-code-light-1-color` / `-2` / `-3` → `--ar-frame-light-1-color` /
+   `-2` / `-3`; `--ar-code-radius` → `--ar-frame-radius`; `--ar-code-shadow` →
+   `--ar-frame-shadow`; `--ar-code-shadow-room` → `--ar-frame-shadow-room` (default `24px`, was
+   `70px`); `--ar-code-aspect` → `--ar-frame-aspect`; `--ar-code-width` → `--ar-frame-width`. The
+   code keeps `--ar-code-theme`, `-size`, `-bg-color`, `-fg-color`, `-muted-color`, `-hl-color`,
+   `-hl-tint`, `-duration`. Every `--ar-frame-*` token, with its default:
+   `docs/reference/theme-tokens.md#frames`.
 7. The palette, six tones (`neutral`, `accent`, `info`, `success`, `warning`, `danger`) and
    `important` (`--ar-important-color`, a violet, no tint): the standard colours by default
    (`info` `#2563eb`, `success` `#16a34a`, `warning` `#d97706`, `danger` `#dc2626`,
@@ -97,7 +117,8 @@ start from one, copy it into `src/themes/` under another name.
 - Section slides: `--ar-layout-section-fg-color` on `--ar-layout-section-bg-color` (and its
   gradient); `--ar-accent-alt-color` on it at 4.5:1. What else is on a section is drawn as on any
   slide: a neutral badge in the theme's grey may not read there.
-- Code: every colour of the code theme on `--ar-code-bg-color` and on `--ar-code-hl-tint`.
+- Code: every colour of the code theme on `--ar-code-bg-color` and on `--ar-code-hl-tint`; a
+  window's title and address (`--ar-frame-bar-foreground`) on its bar (`--ar-frame-bar-color`).
 
 ## The limit
 

@@ -31,7 +31,8 @@ changes: the same deck wears any theme.
 4. **The fonts**: `--ar-font-heading`, `--ar-font-sans`, `--ar-font-mono` (the build fetches them:
    [Fonts](themes.md#fonts)).
 5. **Corners and depth**: `--ar-radius`, then `--ar-elevation`.
-6. **The code window**, if the page is dark: its defaults are a light window (`--ar-code-*`).
+6. **The code**, if the page is dark: its defaults are a light editor (`--ar-code-*`); the windows
+   around it and every `Frame` follow the page (`--ar-frame-*`).
 7. **The palette** where your colours call for it: `--ar-info-color`, `--ar-success-color`,
    `--ar-warning-color`, `--ar-danger-color`, hues no one mistakes for your accent; then a
    component's own token where one needs another colour.
@@ -120,28 +121,48 @@ one may wrap in another, so check every deck in the theme.
 (`--ar-radius-sm` half of it, `-md` itself, `-lg` twice it), and what is always round reads
 `--ar-radius-pill` (a badge, a timeline's dots, a rule's ends, a `Stat`'s delta, a `Compare`'s marker).
 `--ar-radius: 0px` squares every step; `--ar-radius-pill: 0px` squares the round ones too, as
-`terminal` does ([Corners](themes.md#corners)). The code window reads the large step
-(`--ar-code-radius` sets its own).
+`terminal` does ([Corners](themes.md#corners)). A window (a `Frame`'s, a `Snippet`'s) reads the
+large step (`--ar-frame-radius` sets its own); a device (a phone, a laptop) keeps its own corners
+in every theme.
 
 **Depth.** A card, a `StatCard`, a `Callout` and a table are raised by default (any other block
 with `.elevated`): `--ar-elevation` is that shadow, one for all of them (a surface's own,
 `--ar-card-elevation`, `--ar-callout-elevation`, `--ar-table-elevation`, sets one kind apart). Keep its blur close to the spread it is
 pulled in by, so it falls under the element and a column that clips its sides cuts none of it.
-`--ar-elevation: none` lays flat every surface, for a theme whose look is flat (its pinned badges
-and code windows too: set theirs to `none` as well); `--ar-badge-pin-shadow` is a pinned badge's lift. The code window's shadow is `--ar-code-shadow`,
-with `--ar-code-shadow-room` as wide as it reaches sideways.
+`--ar-elevation: none` lays flat every surface, for a theme whose look is flat, and the frames
+(a `Frame`, a `Snippet`'s window) where `--ar-frame-shadow` is unset; a pinned badge keeps its
+lift, `--ar-badge-pin-shadow`: set it to `none` as well. A
+frame's shadow of its own, drawn around its outline, is `--ar-frame-shadow` (`none`: flat), with
+`--ar-frame-shadow-room` (`24px`) at least as wide as it reaches sideways (blur + spread + x
+offset): a heavier shadow than `--ar-elevation` needs more (`meridian`, `folio` and `terminal`
+set `70px`).
 
 **Backgrounds and textures.** `--ar-slide-bg-image` (a gradient, or `url(…)` relative to the theme
 file) over every slide but one with a `Background` (its own, or the deck's), or over one layout's (`[data-theme="acme"] .layout-cover { … }`, as
 `meridian`'s and `aurora`'s covers and sections); `--ar-process-chevron-shade`, the gradient over a
 process's chevrons (`none`: flat ones).
 
-**The code window.** `--ar-code-theme` (a Shiki theme), `--ar-code-bg-color`, `--ar-code-bar-color`,
-`--ar-code-fg-color`, `--ar-code-muted-color`, `--ar-code-title-color`, `--ar-code-hl-color` and `--ar-code-hl-tint` (the
-highlight: keep every colour of the code theme legible on it), `--ar-code-light-1-color` / `-2` / `-3`. The
-defaults are a light window: a dark theme sets the theme, the window's colours and its title's;
-the highlight follows the accent (`--ar-code-hl-color`, and `--ar-code-hl-tint` from it) unless the code
-theme's colours need another.
+**The code.** `--ar-code-theme` (a Shiki theme), `--ar-code-bg-color`, `--ar-code-fg-color`,
+`--ar-code-muted-color`, `--ar-code-hl-color` and `--ar-code-hl-tint` (the highlight: keep every
+colour of the code theme legible on it). The defaults are a light editor: a dark theme sets the
+Shiki theme and the code's colours (a terminal `Frame`'s screen takes them too). The highlight is
+the theme's highlight colour (`--ar-highlight-color`, the accent by default), and
+`--ar-code-hl-tint` is made from it, unless the code theme's colours need another
+(`--ar-code-hl-color`).
+
+**Windows and devices.** A `Snippet`'s window is a `Frame`'s, and every `Frame` is drawn with the
+frames' tokens, `--ar-frame-*` ([Frames](../reference/theme-tokens.md#frames)). Unset, they follow
+the page: a window's bar is a shade of the slide (`--ar-frame-bar-color`), its title and address
+the text colour at 78 % (`--ar-frame-bar-foreground`), a device's body the text colour
+(`--ar-frame-body-color`), so a dark theme gets dark bars and light devices with nothing set (a
+snippet's code still needs the code's colours, above). A theme sets them where its look calls for
+it: the bar and its title, the lights (`--ar-frame-light-1-color` / `-2` / `-3`: `carbon`,
+`folio` and `terminal` set all three to one muted colour), the corners
+(`--ar-frame-radius`), the shadow (`--ar-frame-shadow`, with `--ar-frame-shadow-room`). The
+devices' shapes (`--ar-frame-phone-aspect`, `-bezel`…) are proportions, not a look: leave them.
+These were the code's tokens before (`--ar-code-bar-color`, `--ar-code-title-color`,
+`--ar-code-shadow`…): a theme written for an earlier version renames them
+([Renamed in this version](../reference/theme-tokens.md#code-snippet)).
 
 **Tables.** `--ar-table-head-bg-color`, `--ar-table-head-color` (the accent by default, a section's second one there; the text colour where it is drawn, a section's there too: `currentColor`; not `var(--ar-accent-color)` or `var(--ar-fg-color)` at the theme's root, which is worked out there, to its page's colour, on a section too; a colour of its own is its page's: give a section the default back, `[data-theme="acme"] .layout-section { --ar-table-head-color: initial; }`, as `base` does),
 `--ar-table-stripe-tint` (the bands), `--ar-table-head-case` with `--ar-table-head-tracking` (a header
@@ -212,7 +233,8 @@ and for marks and icons.
   fades towards `--ar-bg-color`), or under the tint they use (`tint="bg"`, or `Background(tint)` in
   your `--ar-background-tint-color`), on the picture's lightest or darkest part.
 - **Code**: every colour of the code theme on `--ar-code-bg-color` and on `--ar-code-hl-tint`; the line
-  numbers (`--ar-code-muted-color`) too.
+  numbers (`--ar-code-muted-color`) too. A window's title and address
+  (`--ar-frame-bar-foreground`) at 4.5:1 on its bar and on a browser's address field.
 - **A `Callout`'s title** at 3:1 on its fill (large text, bold), its icon too: check a palette colour you change.
 
 ## What a theme may not change

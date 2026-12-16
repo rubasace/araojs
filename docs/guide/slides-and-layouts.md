@@ -184,7 +184,9 @@ components, placed by the slide like any block.
 The whole canvas for one thing (a picture, a video, a chart): `full`. Its body takes the slide
 edge to edge, with no padding, no header and no footer. A picture (`Img`, `img`) or a video in it
 covers the canvas (`Img(fit="contain")` keeps a picture whole); a `Snippet` or an element with
-`.grow` fills it; anything else sits at its top start, where the slide's `align` moves it. A
+`.grow` fills it; a [`Frame`](../reference/components.md#frame) is an object on the slide, not a
+picture of it: it keeps the slide's padding (the footer's band and the slide number stay clear),
+centred, as large as fits; anything else sits at its top start, where the slide's `align` moves it. A
 heading it starts with is still its title, for the jump menu, the presenter view and a screen
 reader, but is not drawn: a title the slide shows is part of the content. `Slide(layout="full"
 footer)` shows the deck's footer, over the content.
@@ -290,8 +292,8 @@ Slide
 - **Body**: everything else, in a column that fills the space under the header. It starts at the
   top, right under the header, so content begins at the same height on every slide. What does not
   fit overflows at the bottom, never at the top. What fills the body fills it, wherever the body
-  sits: `Img`, `Snippet`, an element with `flex: 1` or the class `.grow`; the rest is as tall as
-  its content (the [utility classes](composition.md#inside-a-block-utility-classes) too) and moves
+  sits: `Img`, `Frame`, `Snippet`, an element with `flex: 1` or the class `.grow`; the rest is as
+  tall as its content (the [utility classes](composition.md#inside-a-block-utility-classes) too) and moves
   with the body.
 - **Zones**: each named template (`template(#image)`…) is a zone of its own, a column with the
   class `ar-zone-<name>` (`#title` is the header's). The layout's CSS places it: `#image` beside

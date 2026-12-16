@@ -84,7 +84,8 @@ may want is reachable without a new API.
 A component does not depend on another, and has no slot for another unless that one is its own
 child (`ProcessStep` in `Process`, `CompareOption` in `Compare`). The exceptions are deliberate
 and named in the component: `StatCard` is a `Card` around a `Stat`, a `Stat`'s delta is a
-`Badge`, a `Callout`'s icon is an `Icon`, a `Background`'s picture is an `Img`.
+`Badge`, a `Callout`'s icon is an `Icon`, a `Background`'s picture is an `Img`, a `Snippet`'s
+window is a `Frame`'s.
 *Why:* each component can change without breaking another, and pieces combine in the template
 (a `Badge` pins itself to the surface it is written in) rather than through slots.
 

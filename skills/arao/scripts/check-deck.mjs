@@ -9,13 +9,14 @@
 // "[arao] overflow: …", one per slide and step: what overflows, by how many px, and how to fix
 // it; the script waits on every step, so each is measured), the layout lint's findings (Arao's
 // "[arao] layout: …" warnings, as many: what fits but wraps, nearly wraps or misaligns without
-// being meant to), the modifier lint's ("[arao] modifier: …": a modifier's class where it draws
-// nothing, a rule on what is no surface), the picture lint's ("[arao] picture: …": a picture that
-// says nothing about who it is, an Avatar with no name and no alt), and saves a screenshot of
-// every step in outDir (default ./deck-check), named s<slide>-<step>.png. Exit code 1 if any
-// warning, error, overflow, quirks mode (no <!doctype html>) or no slide rendered. The layout
-// lint's, the modifier lint's and the picture lint's findings are read, not counted: they leave
-// the exit code alone, unless --strict-layout.
+// being meant to, and what a Frame or a Snippet cuts, shrunk to its floor), the modifier lint's
+// ("[arao] modifier: …": a modifier's class where it draws nothing, a rule on what is no
+// surface), the picture lint's ("[arao] picture: …": a picture that says nothing about who it
+// is, an Avatar with no name and no alt), and saves a screenshot of every step in outDir (default
+// ./deck-check), named s<slide>-<step>.png. Exit code 1 if any warning, error, overflow, quirks
+// mode (no <!doctype html>) or no slide rendered. The layout lint's, the modifier lint's and the
+// picture lint's findings are read, not counted: they leave the exit code alone, unless
+// --strict-layout.
 // Themes and engines: the deck is walked once per theme it offers (--themes all, the default:
 // the themes its "t" key cycles through; --themes a,b: those, each one of them), in Chromium, and
 // with --webkit in WebKit too (Playwright's: npx playwright-core install webkit, or a WebKit

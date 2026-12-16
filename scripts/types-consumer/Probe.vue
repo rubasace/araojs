@@ -119,6 +119,26 @@
     <Img file="city.jpg" alt="The city"><template #caption>The city <strong>at night</strong></template></Img>
     <!-- @vue-expect-error a caption is plain text: markup goes in the caption template -->
     <Img file="city.jpg" :caption="42" />
+    <Frame kind="browser" url="https://example.com/docs" caption="The docs"><Img file="docs.png" alt="The docs" /></Frame>
+    <Frame><template #url><strong>example.com</strong>/docs</template><template #caption>The <em>docs</em></template></Frame>
+    <Frame kind="terminal" name="zsh" chrome="dark" fit><pre>npm run dev</pre></Frame>
+    <Frame kind="watch" />
+    <!-- @vue-expect-error kind is browser, window, terminal, phone, tablet, laptop, desktop or watch -->
+    <Frame kind="tv" />
+    <!-- @vue-expect-error chrome is light or dark -->
+    <Frame chrome="blue" />
+    <!-- @vue-expect-error fit is a boolean: bound, :fit="false" -->
+    <Frame fit="yes" />
+    <!-- a Frame's templates are url and caption (and its default slot, its screen) -->
+    <Frame kind="phone"><Img file="app.png" alt="The app" /></Frame>
+    <Frame>
+      <!-- @vue-expect-error a Frame's templates are url and caption: address is none -->
+      <template #address>example.com</template>
+    </Frame>
+    <Frame kind="window">
+      <!-- @vue-expect-error a Frame's templates are url and caption: title is none (a window's title is name) -->
+      <template #title>A title</template>
+    </Frame>
     <!-- @vue-expect-error width is a number -->
     <Deck :width="'wide'" />
     <!-- @vue-expect-error layout is a name, not a number -->

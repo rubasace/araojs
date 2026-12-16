@@ -87,7 +87,7 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
   layouts` prints the layouts, then every class, each described. One class it does not print,
   being `Agenda`'s: `ol.agenda`, a hand-written agenda in `Agenda`'s big numbered rows, with
   no state.
-- Global in templates: `Deck Slide Background Img Icon Snippet Notes Agenda Card Badge Table Stat StatCard Callout
+- Global in templates: `Deck Slide Background Img Icon Frame Snippet Notes Agenda Card Badge Table Stat StatCard Callout
   Process ProcessStep Timeline TimelineItem Compare CompareOption Quote Statement Avatar`, `v-step`,
   `v-step-from`. Addons (`ProgressBar`, `SlideNumber`) and composables (`useDeck`, `useSlide`)
   are imported from `'araojs'` in `<script setup>`.
@@ -107,8 +107,9 @@ Do:
   `Slide(layout="grid" align="top-start" layout-align="start" layout-text-size="1em")`, one
   picture, video or page of your own over the whole canvas `full` (no padding, no footer; its
   heading names the slide and is not drawn). Options to choose between, a quote, a statement, a
-  captioned picture and a person or a company with its picture are components in any layout
-  (`Compare`, `Quote`, `Statement`, an `Img` with its `caption`, `Avatar`);
+  captioned picture, a screenshot in its device and a person or a company with its picture are
+  components in any layout (`Compare`, `Quote`, `Statement`, an `Img` with its `caption`, a
+  `Frame`, `Avatar`);
   text over a picture is any layout with a `Background`. Tune a layout on one slide with its
   parameters, attributes named `layout-` and its token's `<thing>`:
   `Slide(layout="image-right" layout-columns="3fr 2fr")`,
@@ -119,8 +120,9 @@ Do:
   own blocks): `.row` for an icon or a picture beside its text (`.grow` on the text), `.cols` /
   `.cols-2…4` for columns (uneven: `.cols(style="--ar-cols: 2fr 1fr")`), `.stack` for a column with
   a gap, `.top` / `.middle` / `.bottom` / `.center` to place content, `.gap-sm` / `.gap-lg`,
-  `.text-sm` / `.text-lg` / `.text-xl`, `.accent`, `.muted`, `.highlight`. A `Snippet` (or an `Img`
-  that should fill) inside columns needs `.grow` on them: they are as tall as their content.
+  `.text-sm` / `.text-lg` / `.text-xl`, `.accent`, `.muted`, `.highlight`. A `Snippet`, a `Frame`
+  (or an `Img` that should fill) inside columns needs `.grow` on them: they are as tall as their
+  content.
 - Say figures, options, steps, labels and takeaways with the library's components (a `table`,
   `Card`, `Stat`, `Compare`, `Timeline` / `Process`, `Callout`, `Badge`, `p.kicker`:
   [Visual components](#visual-components) below), never with boxes of your own.
@@ -194,7 +196,9 @@ Do:
   layout warnings" at the end of the export): what fits but wraps or misaligns without being
   meant to. A title on 3+ lines; an element marked `data-ar-nowrap` (or `data-ar-lines="N"`) on
   more lines (a `Badge`, a `.kicker` and a `Stat`'s figure are marked already); a line that fits by a few px ("fragile": another font or browser wraps it); cards
-  stretched side by side that do not line up. They fail nothing unless `--strict-layout` says
+  stretched side by side that do not line up; a `Frame` or a `Snippet` that "clips its content"
+  (shrunk to 60%, `--ar-frame-min-scale`, and still cut: put less in it, give it more room, or a
+  lower `size` on a `Snippet`). They fail nothing unless `--strict-layout` says
   so: **read each one and either fix the slide** (shorter text, more room, a smaller size, the
   same margin on every card) **or mark the wrap as meant** with `data-ar-wrap-ok` on the element
   (or the slide). Mark your own must-not-wrap pieces `data-ar-nowrap`.
@@ -254,6 +258,7 @@ where no token reaches, never a size or a place): another look is a theme
 | options to choose between; a before and an after | `Compare(marker="vs")`, a `CompareOption` per option (`marker="→"` for before and after) |
 | milestones; the steps of a method | `Timeline` of `TimelineItem(label="Q1")` (`direction="horizontal"`); `Process` of `ProcessStep(title="Build")` (chevrons); `advance` (all shown, the current one a step further at each step), `current="2"`, or `v-step` on the items (the last shown is current) |
 | a quote; one figure or phrase as the slide; a picture and its caption | `Slide(align="center")` + `Quote(author="…")`; `Slide(align="center")` + `Statement(value="90 %")`; `Img(file="…" alt="…" caption="Its caption")` (markup: `template(#caption)`) |
+| a screenshot, a site or an app in its device; a command and its output | `Frame(url="https://…")` (a browser) or `Frame(kind="phone")` (`window`, `tablet`, `laptop`, `desktop`, `watch`) with an `Img` in it, the screenshot; `Frame(kind="terminal" name="zsh")` with a `pre` |
 | a speaker; a team, partners, a contact; a quote's author | `Avatar(file="…" name="…" role="…")` (the slot: a handle, an email), a block of `grid` or a side of `split`; `logo` for a company, `inline` beside text; a picture alone `Avatar(file="…" alt="…")`; in a `Quote`, `template(#author)` |
 | the one message the slide lands | `Callout(type="important" title="Takeaway")`: `note`, `tip`, `important`, `warning`, `caution` (GitHub's alerts); `tone="success"` another palette colour |
 | for and against | `ul.pros`, `ul.cons` |
@@ -296,7 +301,7 @@ More, with the fix for each: [references/troubleshooting.md](references/troubles
 | File | Read it when |
 |---|---|
 | [project-setup.md](references/project-setup.md) | creating a slides project, its folders and files |
-| [components.md](references/components.md) | choosing and writing a table, cards, badges, `Stat`, `Callout`, a `Timeline` or `Process`, `Compare`, `Quote`, `Statement`, `Avatar`, a captioned `Img`, a kicker |
+| [components.md](references/components.md) | choosing and writing a table, cards, badges, `Stat`, `Callout`, a `Timeline` or `Process`, `Compare`, `Quote`, `Statement`, `Avatar`, a captioned `Img`, a `Frame`, a kicker |
 | [recipes.md](references/recipes.md) | writing slides: skeleton, covers, steps, code, columns, images, backgrounds, text over a picture, a full-canvas slide, icons, notes, placing the content (`align`), footer, a crowded slide (`fit`, `scale`), tables, a layout of your own |
 | [themes-and-fonts.md](references/themes-and-fonts.md) | changing the look: a theme, theme sources and packages, web fonts, layout tokens |
 | [theme-authoring.md](references/theme-authoring.md) | making a theme (a brand, a venue): which tokens first, contrast, what a theme may not change, checking it |

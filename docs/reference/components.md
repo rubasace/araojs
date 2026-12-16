@@ -4,7 +4,7 @@ Every component a deck writes: their props, slots and rules. Sizes are canvas px
 1920x1080 unless `Deck` says otherwise). Examples are Pug, the recommended form; the same props,
 slots and directives work in an HTML template ([Pug or HTML](../guide/concepts.md#pug-or-html)).
 
-Globally registered: `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Snippet`, `Notes`, `Agenda`,
+Globally registered: `Deck`, `Slide`, `Background`, `Img`, `Icon`, `Frame`, `Snippet`, `Notes`, `Agenda`,
 `Card`, `Badge`, `Table`, `Timeline`, `TimelineItem`, `Process`, `ProcessStep`, `Stat`, `StatCard`,
 `Compare`, `CompareOption`, `Callout`, `Quote`, `Statement`, `Avatar`, and the directives `v-step` and `v-step-from` ([Directives](directives.md)). Imported
 by hand from `'araojs'`: the [addons](#addons) (`ProgressBar`, `SlideNumber`) and the
@@ -21,7 +21,7 @@ is type-checked only with Volar's Pug plugin: `npm install -D @vue/language-plug
 it, `vue-tsc` and the editor skip Pug templates.
 
 Contents: [Deck](#deck) · [Slide](#slide) · [Background](#background) ·
-[Utility classes](#utility-classes) · [Img](#img) · [Icon](../guide/icons.md) · [Snippet](#snippet) ·
+[Utility classes](#utility-classes) · [Img](#img) · [Icon](../guide/icons.md) · [Frame](#frame) · [Snippet](#snippet) ·
 [Notes](#notes) · [Agenda](#agenda) · [Card](#card) · [Badge](#badge) · [Table](#table) ·
 [Timeline](#timeline) · [Process](#process) · [Stat](#stat) · [StatCard](#statcard) ·
 [Compare](#compare) · [Callout](#callout) · [Quote](#quote) · [Statement](#statement) ·
@@ -169,7 +169,7 @@ file of the same name replaces it.
 | `split` | the header across the top, then the body's two children side by side, its two sides, filling the rest; a side may start with an `h3` (after a badge or two, or a `.kicker`), its heading (`layout-columns="2fr 1fr"`, `layout-gap`, `layout-divider="2px solid …"`; default `1fr 1fr`, no divider) | default, `#title` |
 | `grid` | each child of the body a block (a leading `Icon`/`Img`/`img`/`svg` at one size, an `h3`, a `p`), in rows balanced by their count (1-3 in a row, 4: 2+2, 5: 3+2, 6: 3+3, 7: 4+3, 8: 4+4, 9: 3+3+3, 10: 5+5, 11: 4+4+3, 12: 4x3, 13 and more at `layout-max-columns`), the last one centred; the rows in the middle of the space under the title (the slide's `align` moves them); the more blocks, the smaller their pictures, padding, gap and text (from 9, 11, 12 and 16 blocks), so that up to 20 fit, each a title and a one-line description; a block's parts found at any depth in it. It places and sizes, and colours nothing: a block's parts are in the text's colours (`Icon.accent`, `p.muted` for others), and a box around one is a `Card` (`layout-columns`, `layout-rows`, `layout-max-columns`, `layout-gap`, `layout-align`, `layout-icon-size`, `layout-text-size`) | default, `#title` |
 | `image-left` / `image-right` | `#image` fills its side, full height and edge to edge (no padding); the other side is the text, padded like any slide: the header at the height of every other slide's title, then the body. The footer stays, over the picture. Widths: `layout-columns="3fr 2fr"` (`--ar-layout-image-left-columns` / `--ar-layout-image-right-columns`), left to right (default `1fr 1fr`) | default (the text side), `#title`, `#image` |
-| `full` | the whole canvas for one thing: the body edge to edge, no padding; an `Img`, an `img`, a `picture` or a `video` covers it (`fit="contain"` keeps a picture whole), a `Snippet` or a `.grow` element fills it, anything else at its top start (the slide's `align` places it); its title read (the jump menu, the presenter view, a screen reader) but not drawn; no footer (the slide's `footer` shows it, over the content); no parameters | default, `#title` |
+| `full` | the whole canvas for one thing: the body edge to edge, no padding; an `Img`, an `img`, a `picture` or a `video` covers it (`fit="contain"` keeps a picture whole), a `Snippet` or a `.grow` element fills it, a [`Frame`](#frame) keeps the slide's padding, centred, as large as fits (an object on the slide, not a picture of it: the footer's band and the slide number stay clear), anything else at its top start (the slide's `align` places it); its title read (the jump menu, the presenter view, a screen reader) but not drawn; no footer (the slide's `footer` shows it, over the content); no parameters | default, `#title` |
 
 A quote, a statement and options side by side are components, in any layout:
 [`Quote`](#quote), [`Statement`](#statement), [`Compare`](#compare); a picture with its caption is
@@ -301,14 +301,14 @@ raised by `.elevated`:
 
 | Class | Effect |
 |---|---|
-| `.elevated` | on any block (a `div`, a `p`, a figure, a table inside another surface): a surface, lifted, a shadow under it (`--ar-elevation`), no margin across, as a card has none (not the browser's 40px around a figure), and none against its container's edge: its top margin goes when it is the first child there, its bottom one when it is the last, both as a cell of `.cols`, `.cols-2`…, `.rows` or a `.row`, where the gap spaces it (beside a card it lines up with it); its margin against a block above or below it stays (two `figure.elevated` one under the other keep the space between them), and its padding is its own, a list's indent for its markers too. Nothing else: it keeps the colour it has without it and its corners, and gets no edge. A card, a `Callout` and a table are lifted without it (on them it raises with `--ar-elevation` what their own token lays flat); a table inside another surface (a card, a `Callout`, an `.elevated` block, another table) lies flat unless it has the class. On a `Stat`, which has no box, it raises nothing and warns in development (`StatCard` is the card); a `Snippet`'s window has a shadow of its own (`--ar-code-shadow`). It is the same on any slide, a `section` included. `--ar-elevation: none` (a theme, the project's `:root`, a slide, a block around it, the element itself) lays flat the surfaces there: a card, a `Callout`, a table (a pinned badge and a `Snippet`'s window keep their own shadows, `--ar-badge-pin-shadow` and `--ar-code-shadow`); a surface's own token set to `none` lays that kind flat (`--ar-table-elevation: none`) |
+| `.elevated` | on any block (a `div`, a `p`, a figure, a table inside another surface): a surface, lifted, a shadow under it (`--ar-elevation`), no margin across, as a card has none (not the browser's 40px around a figure), and none against its container's edge: its top margin goes when it is the first child there, its bottom one when it is the last, both as a cell of `.cols`, `.cols-2`…, `.rows` or a `.row`, where the gap spaces it (beside a card it lines up with it); its margin against a block above or below it stays (two `figure.elevated` one under the other keep the space between them), and its padding is its own, a list's indent for its markers too. Nothing else: it keeps the colour it has without it and its corners, and gets no edge. A card, a `Callout` and a table are lifted without it (on them it raises with `--ar-elevation` what their own token lays flat); a table inside another surface (a card, a `Callout`, an `.elevated` block, another table) lies flat unless it has the class. On a `Stat`, which has no box, it raises nothing and warns in development (`StatCard` is the card). A [`Frame`](#frame) (a `Snippet`'s window is one) is no surface but is raised too, its shadow drawn around its outline (`--ar-frame-shadow`, else `--ar-elevation`): `.elevated` on it raises it with `--ar-elevation`, whatever its own token says, and makes it nothing more. It is the same on any slide, a `section` included. `--ar-elevation: none` (a theme, the project's `:root`, a slide, a block around it, the element itself) lays flat the surfaces there, a card, a `Callout`, a table, and the frames (a pinned badge keeps its own shadow, `--ar-badge-pin-shadow`); a surface's own token set to `none` lays that kind flat (`--ar-table-elevation: none`). Where a kind's own token is set it wins over `--ar-elevation`: every built-in theme but `base` sets `--ar-frame-shadow`, so its frames stay raised there unless `--ar-frame-shadow: none` is set too |
 
 **Rules**, a modifier: a bar along one side of a surface (a card, a `StatCard`, a `Callout`, a
 table, a block `.elevated` makes one), inside its box: it takes no room, and its rounded corners
 stay round ([Theme tokens](theme-tokens.md#elevation-and-rules)). On a table it runs along its
 rows, its caption outside it. On anything that is no surface (a `Stat`, a paragraph, a plain
-`div`; a kicker, a list item, a table's cell, a badge, a `Snippet` or a `CompareOption`, which
-draw marks of their own, even `.elevated`) it draws nothing, and the lint says so (a modifier
+`div`; a kicker, a list item, a table's cell, a badge, a `Frame`, a `Snippet` or a
+`CompareOption`, which draw marks of their own, even `.elevated`) it draws nothing, and the lint says so (a modifier
 warning): a `Stat`'s rule goes on its `StatCard`. The side it is on has room for 3.2 times its
 width, so a thick rule never covers the text: on a card, a `StatCard`, a `Callout` and a table,
 its padding there (its own where that is more); on an `.elevated` block, that side's padding is
@@ -440,7 +440,7 @@ Slide(layout="split")
   a layout's blocks too, and alignment on a side of `split` or a zone; a block of `grid` takes
   `.top`, `.middle` and `.bottom`, but across it follows grid's `align` (`.center` on it centres
   top to bottom only).
-- A `Snippet`, or an `Img` that should fill, needs a box with a height: `.grow` on the columns
+- A `Frame`, a `Snippet`, or an `Img` that should fill, needs a box with a height: `.grow` on the columns
   around it.
 - In columns and rows, a child is never wider than its track: what is wider inside it is clipped
   at the track's edge, never painted over its neighbour; rows grow to fit their content. A child
@@ -531,21 +531,171 @@ vectors in the PDF.
 
 Sets, how icons get into the build, their look, missing icons and licences: [Icons](../guide/icons.md).
 
+## Frame
+
+A window or a device drawn around what is in it: a browser, an app window, a terminal, a phone, a
+tablet, a laptop, a desktop screen, a watch. A block, in any slide. Its content is the default
+slot, drawn on its screen: an `Img` (a screenshot), text or blocks, a `pre` in a terminal, or a
+whole `Deck`, drawn as a picture of its first slide. A `Snippet`'s window is a `Frame`'s
+([Snippet](#snippet)).
+
+<!-- example:frame -->
+
+```vue
+<template lang="pug">
+Deck
+  Slide
+    h2 The islands, on every screen
+    .cols.grow(style="--ar-cols: 3fr 1fr")
+      Frame(url="https://example.com/islands/")
+        Img(file="cies.svg" alt="The Cíes islands at dusk, on the site's home page")
+      Frame(kind="phone")
+        Img(file="cies.svg" alt="The Cíes islands at dusk, in the app" position="30% top")
+</template>
+```
+
+<!-- /example -->
+
+![The frame example: a browser and a phone, the same picture on each screen](../assets/shots/frame.png)
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `kind` | String | `browser` | what it draws: a window, `browser`, `window` or `terminal`, or a device, `phone`, `tablet`, `laptop`, `desktop` or `watch`. Another value warns in development (once) and draws a browser |
+| `url` | String | none: an empty address field | a browser's address, shown as a browser shows it: no `https://`, no trailing `/` (`https://example.com/islands/` shows `example.com/islands`). Another kind shows no address: on one it warns in development |
+| `name` | String | none | a window's or a terminal's title, centred in its bar |
+| `fit` | Boolean | `false` | a window hugs its content instead of taking the standard size (below). A device keeps its own shape: on one it does nothing, and warns in development |
+| `caption` | String | none | plain text under the frame, small and centred, as an `Img`'s ([Its caption](#its-caption)); for markup, the `#caption` template |
+| `chrome` | String | none: it follows the theme | `light` or `dark`: its chrome's colours from a fixed palette instead of the theme's shades (a window's bar, a device's body, and a terminal's screen with them). A default, as a look prop is: a colour token set by the theme, around it or on it (`--ar-frame-bar-color`, `--ar-frame-body-color`…) wins over it ([Its look](#frame)). Another value warns in development and follows the theme |
+
+Slots:
+- default: what its screen shows.
+- `#url`: a browser's address with markup (a part in `strong` or `b`, bold; in `mark`, on a tint of
+  the accent); given with `url`, it wins.
+- `#caption`: the caption when it needs markup (bold, a link, an icon); given with the `caption`
+  prop, it wins (one that writes nothing, blank or a `v-if` that is off, is none, as an `Img`'s).
+  With a caption the frame is a `figure`, the caption its `figcaption`, the frame
+  taking the room the caption leaves.
+
+```pug
+Slide
+  h2 Install it
+  Frame(kind="terminal" name="zsh")
+    pre npm create arao@latest
+Slide(layout="split")
+  h2 The docs, on a phone too
+  Frame(url="https://example.com/docs")
+    template(#url) example.com/#[strong docs]
+    Img(file="docs.png" alt="The docs' home page")
+  Frame(kind="phone" chrome="dark" caption="The same page, on a phone")
+    Img(file="docs-phone.png" alt="The docs' home page on a phone" position="center 40%")
+Slide
+  h2 Q3, as the board saw it
+  Frame(kind="laptop")
+    Deck
+      Slide(kind="cover")
+        h1 Q3 review
+```
+
+**Its size.** None of its own: it takes the box its container gives it (the rest of the slide
+under the title, a side of `split`, a block of `grid`, a column of `.cols.grow`, a zone) and
+draws in it, centred:
+
+- a window (`browser`, `window`, `terminal`) as a `Snippet`'s: the slide's shape
+  (`--ar-frame-aspect`, 16:9, its bar included), as large as fits, up to `--ar-frame-width`
+  (1520px), so that it has the same size and place on every slide. With `fit` it hugs its content
+  instead, as large as it needs, up to the box. Its bar is drawn at its full size in a window
+  1380px wide or more, and shrinks with a narrower one, down to `--ar-frame-chrome-min` (`.7`) of
+  it;
+- a device keeps its own shape (`--ar-frame-<kind>-aspect`), as large as fits.
+
+In a plain block, which has no height to give, its shape sets its height, as wide as the block; in
+columns it needs a box with a height, as a `Snippet` does: `.grow` on the columns. As a side of
+`split` it is placed top to bottom as any side's content (a class on it, `.top`, `.middle`,
+`.bottom`, still places it). In the `full` layout it is an object on the slide, not a picture of
+it: it keeps the slide's padding (at the bottom, at least the footer's band, so that a footer shown
+there and the slide number never sit on it), centred, as large as fits.
+
+**Its screen.** The slide's background and text, padded (`--ar-frame-pad`, `.6em .8em`), a column
+as a zone is (`.grow` on a child fills the rest). One `Img`, `img`, `video` or `Deck` alone on it
+is drawn edge to edge, with no padding, and an `Img` covers it from its top, as a screenshot is
+read: the `Img`'s own `position` shows a lower part of a tall one (`position="center 40%"`), its
+`fit="contain"` keeps it whole. There is no picture prop: the `Img` in it is the screenshot, with
+its own props (its `alt` first). A terminal's screen is the code's (`--ar-code-bg-color`,
+`--ar-code-fg-color`), its text in the mono font at the code's size (`--ar-code-size`), its lines
+as written, never wrapped: a terminal beside a `Snippet` reads alike.
+
+**When its content does not fit.** What is on the screen is drawn at its own size, and shrinks just
+enough when it would not fit (never grows), down to `--ar-frame-min-scale` (`.6`, as
+`Slide(fit)`'s floor; `0`: no floor). First its text, as `Slide(fit)` shrinks a body: what is in
+`em` follows, and its text stays crisp and wraps again. Where that is not enough (a block sized
+in px, a picture of a set width), all of it instead, px and all: a CSS `zoom` on what the screen
+holds, which lays it out again at that size. What is cut is what is past the screen's edge, or
+past the edge of a box in it that clips (`overflow: hidden`, `clip`, `auto`); what overflows a box
+that does not clip is drawn, and is not cut. Past the floor it shrinks no further and is cut, and
+the layout lint says so (a finding of kind `frame`; `arao export --strict-layout` fails on it):
+
+```
+[arao] layout: deck "mytalk", slide 5 "Install it": a terminal Frame in the body clips its content: 96px at the bottom cut off, even shrunk to 60%, its least (--ar-frame-min-scale: 0.6) (put less in it, or give it more room: a larger block, or fit on a window or a Snippet; or lower --ar-frame-min-scale). Fix the slide (shorter text, more room, a smaller size), or, if it is meant, mark it data-ar-wrap-ok.
+```
+
+Content sized or placed in `%` of the screen does not shrink with it: the finding says that
+shrinking does not help. The overflow check measures a `Frame` by its box, so a cut is said once,
+by the layout lint; the export fits every frame before it measures and prints a page.
+
+**Its look.** Every value is a token, `--ar-frame-*` ([Frames](theme-tokens.md#frames)), set by a
+theme, the project's `:root`, a slide, a block around it or one `Frame` in its `style`. Without
+`chrome` it follows the theme: a window's bar a shade of the slide, a device's body in the text
+colour, so that its outline stands out on any slide. `chrome` gives those colours from its
+palette instead, as defaults: a colour token wins over it wherever it is set. The built-in
+themes but `base` set the bar's colour and its text's (`--ar-frame-bar-color`,
+`--ar-frame-bar-foreground`), so there `chrome` changes a device's body and a terminal's screen,
+and a window's bar keeps the theme's; for a dark bar on one frame in those themes, set the tokens
+on it (`style="--ar-frame-bar-color: #24262b; --ar-frame-bar-foreground: #c6c9d0"`, or a class of
+yours that sets them). A window's corners are the theme's large
+radius step (`--ar-radius-lg`: square in a square theme, `terminal`) unless `--ar-frame-radius`
+says; a device's are its own in every theme (a phone is round whatever the theme). It is raised:
+its shadow (`--ar-frame-shadow`, else `--ar-elevation`; `none` lays it flat) is drawn around its
+outline (a phone's round corners, a laptop's base), not its box, and `.elevated` on it raises it
+with `--ar-elevation`. In the columns of the utility classes (`.cols`, `.cols-*`, `.rows`), a
+side of `split` or a zone, which clip what is wider than them, it keeps room beside it for its
+shadow (`--ar-frame-shadow-room`, `24px`; `meridian`, `folio` and `terminal` set `70px`,
+`carbon` `80px`, `aurora` `90px`).
+
+- **Accessible.** The chrome is decoration (`aria-hidden`): the lights, the island, the camera, the
+  base, the stand, the band. The address and the title are text, read as such, at 4.5:1 on their
+  bar in the default palettes. What is on its screen is read as anywhere: give an `Img` its `alt`.
+- It is no surface: a rule on it draws nothing (a modifier warning). What is on its screen is
+  linted as any block is (a `Badge` there that wraps is said).
+- Its structure follows daisyUI's mockups (a bar and its lights, a screen with its own corners
+  inside a bezel); its devices' proportions follow devices.css (an iPhone 14 Pro, an iPad Pro, a
+  MacBook Pro), turned into fractions of the device's width. Both are MIT; their notices are in
+  `Frame.vue` and in the published `arao.css`.
+- Its classes (`ar-frame`…) are its own, internal, and may change: change its look through its
+  tokens.
+
 ## Snippet
 
-A code window: macOS-style title bar, Shiki syntax colours, line numbers, per-step highlights.
+A code window: Shiki syntax colours, line numbers, per-step highlights, in a [`Frame`](#frame)'s
+window. The window is a frame's: its bar (three lights, the file's name), its size, `fit`, its
+shadow and the room kept for it, and their tokens (`--ar-frame-*`: [Frames](theme-tokens.md#frames));
+the code's own look is `--ar-code-*` ([Code](theme-tokens.md#code-snippet)).
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `file` | String | — | path inside the snippets folder (`src/snippets` by default) |
 | `code` | String | — | inline code, instead of `file` (wins if both are given) |
 | `lang` | String | from the extension of `file`; plain text with no `file` (inline `code`) | any Shiki language; unknown → plain text. Mapped extensions: `yml`→yaml, `kt`/`kts`→kotlin, `sh`→bash, `md`→markdown, `py`→python, `rb`→ruby, `rs`→rust, `ts`→typescript, `js`→javascript, `h`→c, `hpp`→cpp, `cs`→csharp, `txt`→text, `factories`→properties |
-| `name` | String | the last path segment of `file` (`legacy/App.java` → `App.java`); empty with no `file` | the title bar text |
+| `name` | String | the last path segment of `file` (`legacy/App.java` → `App.java`); empty with no `file` | the window's title, in its bar |
 | `highlights` | Object | `{}` | `{ "<lines>[:<word>+++<word>]": <step> }` ([Highlights](../guide/code.md)) |
 | `line-numbers` | Boolean | `true` | `:line-numbers="false"` hides them |
-| `fit` | Boolean | `false` | the window hugs the code instead of the standard frame (small inline snippets) |
-| `size` | Number | theme's `--ar-code-size` | font size in px (`:size="36"`); still shrinks to fit |
+| `fit` | Boolean | `false` | the window hugs the code instead of the standard size, as a `Frame`'s `fit` (small inline snippets) |
+| `size` | Number | theme's `--ar-code-size` | its standard font size in px (`:size="36"`); it still shrinks to fit, down to `--ar-frame-min-scale` (`.6`) of it |
 | `theme` | String | theme's `--ar-code-theme` (`github-light` by default) | a Shiki theme name for this snippet |
+
+Its code shrinks to fit the window, never grows, and never below `--ar-frame-min-scale` of its
+standard size: longer code is cut at the window's edge, and the layout lint says so (`a Snippet
+in the body clips its content: …`, a finding of kind `frame`, which `arao export --strict-layout`
+fails on). Fewer lines, a lower `size`, more room for it, or `fit`.
 
 Frame, size and highlights: [Code](../guide/code.md).
 
@@ -1377,10 +1527,11 @@ Slide
   middle radius step), and what is rounded inside it (a table, a card) takes the corners left
   inside the `Callout` the same way.
 - **A `Snippet` in it** takes its natural height and the callout's width, its code at the theme's
-  size, smaller when its longest line would not fit (`fit` makes the window hug the code). In
+  size, smaller when its longest line would not fit, down to `--ar-frame-min-scale` (`.6`) of it
+  (`fit` makes the window hug the code). In
   `Slide(align="center")`, where a `Callout` is as wide as its text, one with a `Snippet` in it takes the
   body's width instead (a `Snippet` has no width of its own to give it), the window in the middle
-  of it, up to `--ar-code-width`.
+  of it, up to `--ar-frame-width`.
 - `v-step` reveals it like any element, `v-step.collapse` too.
 - **Its icons** are `lucide` names every published `@iconify-json/lucide` has, but `key-round`
   (the `important` type's), there since 1.1.97 (June 2023). A set is looked up in the project first
