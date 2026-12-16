@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 120" width="360" height="120">
+  <path d="M14 98 L58 20 L102 98 Z" fill="#e4572e"/>
+  <path d="M44 98 L68 56 L92 98 Z" fill="#f3a712"/>
+  <text x="114" y="90" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="80" font-weight="800" letter-spacing="-3" fill="#e4572e">acme</text>
+</svg>

@@ -19,7 +19,7 @@
      there is the author with its picture, without the dash.
        Quote Simplicity is prerequisite for reliability.
          template(#author)
-           Person.inline(file="people/ana.svg" name="Ana García" role="Staff engineer · Acme") -->
+           Person(inline file="people/ana.svg" name="Ana García" role="Staff engineer · Acme") -->
 <template>
   <div class="ar-quote">
     <div class="ar-quote-place">

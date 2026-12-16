@@ -1,30 +1,43 @@
-<!-- PROTOTYPE for issue #131 (design board, not merged): a person, a picture, a name and a role.
+<!-- PROTOTYPE for issue #131 (design board, not merged): a picture, a name and a line, for a
+     person, a company or an organisation (Person is the board's working name: decision 1).
        Person(file="people/ana.svg" name="Ana García" role="Staff engineer · Acme")
-       Person.inline(name="Luis Pardo" role="SRE")
+       Person(inline name="Luis Pardo" role="SRE")
+       Person(logo file="logos/acme.svg" name="Acme" role="Venue partner")
+       Person(file="people/ana.svg")
      The board (playground/src/decks/PersonBoard.vue) shows every open option side by side; what is
      marked "board switch" below exists only so that it can, and is not a proposal.
+     Every part is optional: a picture with no name and no role is the picture alone (no variant
+     of its own); a name with no picture, the name and its initials.
      Its props:
        file, src  the picture, as an Img's (file in the images folder, or any URL); none, or one
                   that does not load: the fallback (below) in its place, never a hole
-       name       who it is (required): the first line, and the initials of the fallback
+       name       who it is: the first line, and the initials of the fallback (none: no line, and
+                  the fallback a neutral silhouette, having no letters to draw)
        role       what they do, under the name, small and muted
+       inline     the text beside the picture instead of under it (stacked: the default)
+       logo       a company or an organisation (decision 1b): its picture a logo, whole (contained,
+                  not cropped) in a rounded tile on the fallback's tint, and its initials in that
+                  tile, not a circle
        tone       the fallback's colour, one of the palette's six (neutral by default)
+       initials   the fallback's letters, where the name's first and last words do not give them
+                  (Acme Inc.: initials="A"; Cloud Native Guild: initials="CNG")
        company    board switch, option 2B: a third line of its own
        fallback   board switch, decision 4: none (a neutral silhouette, no initials), accent
                   (initials on the accent) or tone (initials in the tone, on its tint: the default)
      Its default slot: anything more under the role (a handle, a link, an icon), as the role's line.
-     Modifiers (classes on it): .inline, the picture beside the text instead of above it;
-     .picture-only, the picture alone, its name and role kept for a screen reader.
-     Its picture is decorative (alt=""): its name is written beside it, and read once. -->
+     The rule its API follows: a closed option of one component is a prop (inline, logo); a class
+     only for a modifier that works on any element; values are tokens (--ar-person-size, below).
+     Its picture is decorative (alt=""): its name, when it has one, is written beside it, and read
+     once. -->
 <template>
-  <div class="ar-person">
+  <div class="ar-person" :class="{ 'ar-person-inline': inline, 'ar-person-logo': logo }">
     <div class="ar-person-box">
       <span class="ar-person-picture" :class="[`ar-person-fallback-${look}`, `ar-person-${hue}`]">
-        <span class="ar-person-initials" aria-hidden="true">{{ look === 'none' ? '' : initials }}</span>
-        <Img v-if="file || src" :file="file" :src="src" fit="cover" alt="" />
+        <span class="ar-person-initials" :class="{ 'ar-person-initials-long': letters.length > 2 }" aria-hidden="true">{{ look === 'none' ? '' : letters }}</span>
+        <Img v-if="file || src" :file="file" :src="src" :fit="logo ? 'contain' : 'cover'" alt="" />
       </span>
-      <span class="ar-person-text">
-        <span class="ar-person-name">{{ name }}</span>
+      <span class="ar-person-text" v-if="name || role || company || $slots.default">
+        <span class="ar-person-name" v-if="name">{{ name }}</span>
         <span class="ar-person-role" v-if="role">{{ role }}</span>
         <span class="ar-person-company" v-if="company">{{ company }}</span>
         <span class="ar-person-more" v-if="$slots.default"><slot /></span>
@@ -43,25 +56,30 @@ defineOptions({ name: 'Person' })
 const props = defineProps({
   file: String,
   src: String,
-  name: { type: String, required: true },
+  name: String,
   role: String,
+  inline: Boolean,
+  logo: Boolean,
   tone: { type: String as PropType<Tone>, default: 'neutral' },
+  initials: String,
   // board switches (not a proposal: see the comment above)
   company: String,
   fallback: { type: String as PropType<'none' | 'accent' | 'tone'>, default: 'tone' },
 })
 
 const hue = computed(() => (TONES.includes(props.tone) ? props.tone : 'neutral'))
-const look = computed(() => (['none', 'accent', 'tone'].includes(props.fallback) ? props.fallback : 'tone'))
+// no name and no initials given: no letters to draw, so the silhouette
+const look = computed(() => (!letters.value ? 'none' : ['none', 'accent', 'tone'].includes(props.fallback) ? props.fallback : 'tone'))
 // the first letter of the first word and of the last one ("Ana de la Fuente": AF); one word, its
 // first letter. A letter is a grapheme (an accented capital, a letter of any script)
 const initials = computed(() => {
-  const words = props.name.trim().split(/\s+/).filter(Boolean)
+  const words = (props.name ?? '').trim().split(/\s+/).filter(Boolean)
   const first = (w: string) => Array.from(w)[0] ?? ''
   if (!words.length) return ''
   const letters = words.length === 1 ? first(words[0]) : first(words[0]) + first(words[words.length - 1])
   return letters.toLocaleUpperCase()
 })
+const letters = computed(() => props.initials?.trim() || initials.value)
 </script>
 
 <style>
@@ -92,7 +110,8 @@ const initials = computed(() => {
   max-width: 100%; box-sizing: border-box;
   text-align: center;
 }
-.ar-slide .ar-person.inline > .ar-person-box { flex-direction: row; text-align: start; }
+/* inline: the picture beside the text */
+.ar-slide .ar-person-inline > .ar-person-box { flex-direction: row; text-align: start; }
 
 /* the picture: a square of its size, its corners its radius; under the photo, its fallback (the
    initials, or the silhouette), which shows where there is no photo or it does not load (the
@@ -138,6 +157,19 @@ const initials = computed(() => {
 .ar-slide .ar-person-picture:has(> .ar-img:not(.ar-img-missing)) { background: none; }
 .ar-slide .ar-person-picture:has(> .ar-img:not(.ar-img-missing)) > .ar-person-initials { visibility: hidden; }
 
+/* logo: a company's or an organisation's picture. A rounded tile (the middle radius step, an Img
+   rounded's: never a capsule, even in a theme of round corners, and square in one that squares
+   them), as tall as a face and half as wide again
+   (3:2: most logos are wider than tall, and a wordmark in a square is a line of small print), the
+   logo whole inside it, a margin around it, on the fallback's tint, which stays behind a logo
+   too: a row of logos and initials is a row of the same tiles, and a logo with its own
+   background (a JPEG) reads as a tile in a tile */
+.ar-slide .ar-person-logo .ar-person-picture { width: calc(var(--_ar-person-size) * 1.5); border-radius: var(--_ar-radius-md); }
+.ar-slide .ar-person-logo .ar-person-picture > .ar-img { inset: 14% 10%; width: 80%; height: 72%; }
+.ar-slide .ar-person-logo .ar-person-picture:has(> .ar-img:not(.ar-img-missing)) { background: var(--_ar-person-tint); }
+/* three letters or more (initials="CNG"): smaller, to stay inside */
+.ar-slide .ar-person-initials-long { font-size: calc(var(--_ar-person-size) * .26); }
+
 /* the text: the name, then the role and what follows it, small and muted */
 .ar-slide .ar-person-text { display: flex; flex-direction: column; gap: .15em; min-width: 0; }
 .ar-slide .ar-person-name {
@@ -150,10 +182,4 @@ const initials = computed(() => {
   color: var(--_ar-person-role-color);
 }
 .ar-slide .ar-person-more > :is(p, ul, ol):last-child { margin-bottom: 0; }
-
-/* .picture-only: the picture alone; its text kept for a screen reader (visually hidden) */
-.ar-slide .ar-person.picture-only .ar-person-text {
-  position: absolute; width: 1px; height: 1px; overflow: hidden;
-  clip-path: inset(50%); white-space: nowrap;
-}
 </style>
