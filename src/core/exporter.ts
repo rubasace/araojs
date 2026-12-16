@@ -26,8 +26,11 @@ export interface ExportOptions { perStep: boolean; notes: boolean }
 // How: the deck is rendered once, as usual, and walked page by page; at each page the slide on
 // screen and the addons over it (slide number, progress…) are copied into the book as they
 // stand. The copies are static DOM, so what does not survive a copy is not printed as shown:
-// pixels drawn by script (canvas, WebGL), video frames, iframes, shadow DOM, and references by
-// element id (an SVG gradient url(#id): ids repeat in the book, the first one wins).
+// pixels drawn by script (canvas, WebGL), video frames, iframes and shadow DOM. Ids inside an SVG
+// (a gradient, a mask, a clip path) are made each copy's own, and what refers to them in the copy
+// (url(#id), href="#id") with them (ownIds below): every copy of a slide would repeat them, and a
+// reference finds the first in the document, another page's (a gradient whose colours change
+// between steps would print the first step's). An id referred to from a stylesheet is not.
 // What Chromium prints differently from what it shows, and the book works around:
 //   - a page is one piece (.ar-page, ExportView.vue): otherwise content whose box reaches past the
 //     bottom of its page, even clipped or moved back up by a transform, is split there and the
@@ -125,6 +128,30 @@ function copyCanvas(canvas: HTMLElement, slide: HTMLElement) {
     }
   }
   return copy
+}
+
+// ids inside an SVG in a page's copy made its own (<id>-<tag>), and what refers to them there:
+// url(#id) in an attribute or a style, href and xlink:href="#id"
+const REF = /url\((["']?)#([^"')]+)\1\)/g
+function ownIds(copy: Element, tag: string) {
+  const ids = new Map<string, string>()
+  for (const el of copy.querySelectorAll('svg [id]')) {
+    const next = `${el.id}-${tag}`
+    ids.set(el.id, next)
+    el.id = next
+  }
+  if (!ids.size) return
+  for (const el of copy.querySelectorAll('svg, svg *, [style*="url("]')) {
+    for (const attr of el.attributes) {
+      const v = attr.value
+      if ((attr.name === 'href' || attr.name === 'xlink:href') && v.startsWith('#')) {
+        const next = ids.get(v.slice(1))
+        if (next) attr.value = `#${next}`
+      } else if (v.includes('url(')) {
+        attr.value = v.replace(REF, (all, q: string, id: string) => (ids.has(id) ? `url(${q}#${ids.get(id)}${q})` : all))
+      }
+    }
+  }
 }
 
 function page(width: number, height: number, cls: string, ...children: Node[]) {
@@ -498,6 +525,7 @@ export async function buildBook({ stage, canvas, book, notes, title, perStep, wi
       const qrs = lintQr(slide)
       if (qrs.length) qr.push({ slide: i + 1, step: s, steps: total, title: title(i), what: describeLint(qrs), kinds: ['qr'] })
       const copy = page(width, height, 'ar-page', copyCanvas(canvas, slide))
+      ownIds(copy, `p${pages + 1}`)
       book.append(copy)
       await printableShadows(copy, drawn)
       await printableFilters(copy, drawn)
@@ -511,6 +539,7 @@ export async function buildBook({ stage, canvas, book, notes, title, perStep, wi
       head.textContent = [t('slide', i + 1), title(i)].filter(Boolean).join(' · ')
       const body = notes.cloneNode(true) as HTMLElement
       body.className = 'ar-notes-body'
+      ownIds(body, `p${pages + 1}`)
       book.append(page(width, height, 'ar-page ar-notes-page', head, body))
       pages++
     }

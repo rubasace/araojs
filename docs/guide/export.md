@@ -166,5 +166,7 @@ filtered element as a picture with transparency, which every reader draws (its t
 that picture, not selectable).
 
 > [!WARNING]
-> Pages are static DOM copies: canvas/WebGL drawings, video frames, iframes, shadow DOM and
-> `url(#id)` references (ids repeat) are not printed faithfully.
+> Pages are static DOM copies: canvas/WebGL drawings, video frames, iframes and shadow DOM are not
+> printed faithfully. Ids inside an SVG (a gradient, a mask, a clip path) are made each page's own,
+> with the `url(#id)` and `href="#id"` in the page that refer to them; an id a stylesheet refers
+> to is not.
