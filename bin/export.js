@@ -33,9 +33,11 @@
 // what overflows and by how many px (said by the page), and how to fix it. A warning: the exit
 // code stays 0 unless --strict, which makes it 1 (the PDFs are written all the same).
 // The layout lint too (src/core/lint.ts: what fits but wraps, nearly wraps or misaligns without
-// being meant to, and what a Frame or a Snippet cuts, shrunk to its floor): its slides are listed after those that do not fit, each with what was found;
-// then the modifier lint's (a modifier's class where it draws nothing), each with what to do. A
-// warning as well, which --strict leaves alone: --strict-layout makes either exit 1.
+// being meant to, and what a Frame or a Snippet cuts, shrunk to its floor): its slides are listed
+// after those that do not fit, each with what was found; then the modifier lint's (a modifier's
+// class where it draws nothing), each with what to do, and the picture lint's (a picture that
+// says nothing about who it is). A warning as well, which --strict leaves alone: --strict-layout
+// makes any of them exit 1.
 // Stopped (Ctrl-C, SIGTERM, SIGHUP), it closes the browser and the server and removes its
 // temporary build.
 //
@@ -56,13 +58,14 @@ import { projectPlugin } from './project.js'
  * @typedef {{ kind: 'usual' | 'floor' | 'stuck' | 'placed', text: string }} Fix
  * @typedef {{ slide: number, step: number, steps: number, title: string, what: string, fixes: Fix[] }} OverflowPage
  * layout: the pages where the layout lint finds something, said by the page (src/core/lint.ts);
- * modifiers: those where the modifier lint does, the same way.
+ * modifiers: those where the modifier lint does, the same way; pictures: those where the picture
+ * lint does (a picture that says nothing about who it is).
  * @typedef {{ slide: number, step: number, steps: number, title: string, what: string, kinds: string[] }} LayoutPage
  * bookmarks: the PDF's outline (src/core/outline.ts), its top entries, a section's slides nested.
  * @typedef {import('./pdf-outline.js').Bookmark} Bookmark
  * @typedef {{ deck?: string | null, error?: string, code?: string, themes?: string[], theme?: string,
  *   pages: number, slides: number, steps: number, width: number, height: number,
- *   missing: string[], stalled?: string[], overflow?: OverflowPage[], layout?: LayoutPage[], modifiers?: LayoutPage[],
+ *   missing: string[], stalled?: string[], overflow?: OverflowPage[], layout?: LayoutPage[], modifiers?: LayoutPage[], pictures?: LayoutPage[],
  *   bookmarks?: Bookmark[] }} Ready
  */
 
@@ -82,8 +85,8 @@ const HELP = `Usage: arao export [options]     (in a project: npm run export -- 
                   http://127.0.0.1:5173/talks/), not a deck's; each deck opens at <url><deck>
   --strict        exit with 1 when a slide's content does not fit it (the PDFs are written all
                   the same); without it the overflow is a warning
-  --strict-layout exit with 1 when the layout lint or the modifier lint finds something
-                  (below); without it, and with --strict alone, those are warnings
+  --strict-layout exit with 1 when the layout lint, the modifier lint or the picture lint finds
+                  something (below); without it, and with --strict alone, those are warnings
   -h, --help      this help
 
 Run it in the slides project: its folder is the current directory, its decks folder the one its
@@ -106,7 +109,9 @@ Snippet shrunk as far as it goes (--ar-frame-min-scale): listed after it, each s
 was found; a warning (exit 0), unless --strict-layout. Fix it, or mark what is meant
 data-ar-wrap-ok. Then the modifier lint: a modifier's class where it draws nothing (a rule on what
 is no surface, a rule's or a highlight's colour with no rule or highlight), each slide with what
-to do; a warning (exit 0), unless --strict-layout.
+to do; a warning (exit 0), unless --strict-layout. Then the picture lint: a picture that says
+nothing about who it is (an Avatar with no name and no alt), each slide with what to do; a
+warning (exit 0), unless --strict-layout.
 Chromium: npx playwright-core install chromium, or ARAO_CHROMIUM=/path/to/chrome.`
 
 const root = process.cwd()
@@ -414,6 +419,7 @@ async function exportDeck(base, deck, { theme, fallback = false } = {}) {
   if (ready.overflow?.length) overflowing.push({ deck, pages: ready.overflow })
   if (ready.layout?.length) linted.push({ deck, pages: ready.layout })
   if (ready.modifiers?.length) modded.push({ deck, pages: ready.modifiers })
+  if (ready.pictures?.length) pictured.push({ deck, pages: ready.pictures })
   if (ready.missing.length) console.warn(`  ${ready.missing.length} pictures missing, printed as placeholders: ${ready.missing.join(', ')}`)
   if (stalled.length) console.warn(`  ${stalled.length} still loading when printed (no answer in time), printed as they stood: ${stalled.join(', ')}`)
   const said = fallback ? ` (it does not list ${args.theme}: its first theme)` : ''
@@ -430,6 +436,8 @@ const overflowing = [] // the decks written whose pages do not all fit, in the o
 const linted = [] // the decks written with pages the layout lint finds something on
 /** @type {{ deck: string, pages: LayoutPage[] }[]} */
 const modded = [] // the decks written with pages the modifier lint finds something on
+/** @type {{ deck: string, pages: LayoutPage[] }[]} */
+const pictured = [] // the decks written with pages the picture lint finds something on
 
 // The slides that do not fit, after everything else: one line per slide (its steps that overflow
 // alike put together: steps 2-4 of 5), what overflows as the page said it, and how to fix it, by
@@ -463,13 +471,14 @@ function reportOverflow() {
   if (usual) console.warn(`  ${cap(usual.text)}.`)
   return slides
 }
-// The slides where the layout lint finds something, after those that do not fit, and then those
-// where the modifier lint does: one line per slide (its steps found alike put together, as above),
-// what was found as the page said it, and, for the layout lint, what to do once at the end (a
-// modifier's finding says its own). Returns how many slides.
+// The slides where the layout lint finds something, after those that do not fit, then those where
+// the modifier lint does, then those where the picture lint does: one line per slide (its steps
+// found alike put together, as above), what was found as the page said it, and, for the layout
+// lint, what to do once at the end (a modifier's or a picture's finding says its own). Returns how
+// many slides.
 /**
  * @param {{ deck: string, pages: LayoutPage[] }[]} found
- * @param {string} said what they are: layout warnings, modifier warnings
+ * @param {string} said what they are: layout warnings, modifier warnings, picture warnings
  * @param {string | null} fix
  */
 function reportLint(found, said, fix) {
@@ -567,7 +576,8 @@ try {
   const overflow = stopping ? 0 : reportOverflow()
   const layout = stopping ? 0 : reportLint(linted, 'layout warnings', 'Fix the slide (shorter text, more room, a smaller size), or, if it is meant, mark it data-ar-wrap-ok.')
   const modifiers = stopping ? 0 : reportLint(modded, 'modifier warnings', null)
-  if (failed.length || (overflow && args.strict) || ((layout || modifiers) && args['strict-layout'])) process.exitCode = 1
+  const unnamed = stopping ? 0 : reportLint(pictured, 'picture warnings', null)
+  if (failed.length || (overflow && args.strict) || ((layout || modifiers || unnamed) && args['strict-layout'])) process.exitCode = 1
 } catch (e) {
   // stopping: what broke is what the signal handler is closing, nothing to report
   if (!stopping) console.error(`export: ${e instanceof ExportError ? e.message : /** @type {Error} */ (e).stack}`)

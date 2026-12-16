@@ -14,13 +14,13 @@
 // its own in src/themes (THEME, in a file of another name: the plugin names it by its selector;
 // and THEME-extra, in a partial that file @import-s), ROOM in src/venues, IMPORTED in a theme
 // package it depends on (vendor/, its CSS in the folder its package.json names), the playground's decks, images,
-// snippets, layouts (src/layouts) and slides (src/slides: a component wrapping Slide) as content, and eleven decks of its own (so that the project has several and /
+// snippets, layouts (src/layouts) and slides (src/slides: a component wrapping Slide) as content, and twelve decks of its own (so that the project has several and /
 // lists them; the second has a duration and lists its themes, the third neither: it gets every
 // theme there is; the fourth a file name and a cover heading far too long for its card, and THEME
 // first; the fifth lists first IMPORTED, the theme package's; the sixth opens on its Agenda; the
 // seventh, DENSE, holds crowded slides that must fit; the eighth, PLACED, Slide's own props; the
 // ninth, LATE, has its cover after a first slide; the tenth, BADGES, badges and pins; the
-// eleventh, FRAMES, frames).
+// eleventh, AVATARS, avatars; the twelfth, FRAMES, frames).
 // Then, in order:
 //   1. npm install
 //   2. vite build                      must pass, and write dist/404.html, a copy of index.html,
@@ -235,7 +235,32 @@
 //      title at CALLOUT_TITLE_CONTRAST at least on its fill (the accent's aside); one whose
 //      ancestor sets --ar-callout-color in that colour; the theme's muted text at MUTED_CONTRAST
 //      on its page and its footer at FOOTER_CONTRAST
-//   4m. frames, under both servers, on the eleventh deck (FRAMES), in every built-in theme under
+//   4m. avatars, under both servers, on the eleventh deck (AVATARS), at 1600x900: stacked in a
+//      grid, the picture over the text and its name, role and slot centred under it, the Avatar's
+//      box in the middle of its block, the picture a circle; inline in a grid, the picture before
+//      the text, the text in the middle of its height, its lines at its start, the box in the
+//      middle of its block; the initials (AVATAR_INITIALS) worked out of the name (its first and
+//      last words, one word's letter, accented capitals; a letter and a combining accent, an emoji
+//      of several joined, whole, at two letters' size: AVATAR_GRAPHEMES), given (three letters,
+//      smaller), in a tone (the palette's colour with 15 % of the text's, resolved on the slide) or
+//      neutral, on a tint, aria-hidden, none and a silhouette; a logo's tile 3:2, its corners short of a capsule's, on its tint, its
+//      picture whole (contain) inside it with room around, its initials hidden, or its initials
+//      shown; a face beside it a circle its picture covers, on no tint; who each picture says it is
+//      (a name drawn: the picture aria-hidden, the name once; an alt alone, over a picture or
+//      initials: role="img" and its label; alt="": aria-hidden), none marked for the lint, each
+//      <img> alt="", and the accessibility tree holding the two images named by their alt and no
+//      other; a Quote's author template holding an inline Avatar, no dash before it;
+//      --ar-avatar-color and --ar-avatar-tint (AVATAR_OWN) set around Avatars of a tone, of none
+//      and with no letters, their colour and fill, over the tone, and --ar-avatar-color on one;
+//      a picture answered late (held), its initials on their tint until it has loaded, the
+//      picture unseen and its Img busy meanwhile, then the picture alone; one answered with a
+//      500, its initials; another src after a failure and after a loaded picture, the initials
+//      again until it is in; the box the same throughout; in the export, a picture answered late
+//      on its page and its initials hidden, nothing stalled, one that fails its initials, in
+//      missing. Then, in every built-in theme, the six tones in a row at the top of a slide:
+//      each tile's pixels, its initials hidden, against the initials' colour, AVATAR_CONTRAST
+//      at least
+//   4n. frames, under both servers, on the twelfth deck (FRAMES), in every built-in theme under
 //      the dev server, in FRAME_THEMES only under vite preview (the text, fit and the Snippet in
 //      FRAME_THEMES under both, a round theme and a square one): each of the
 //      eight kinds drawn whole within its box, and its box within the body, its screen in
@@ -309,7 +334,12 @@
 //      pushed); on its fifth to seventh (OVERFLOW_BELOW), one warning each at the bottom, its text
 //      measured by its lines or, transformed, by its box: a marked word turned on its side, an
 //      inline code padded far below its line, a marked text wrapped over more lines than the body
-//      holds. On a decks folder holding the second deck alone: it opens at
+//      holds. On the same folder, UNNAMED (the picture lint): one [arao] picture warning for its
+//      first slide (a face with no name and no alt), one for its second (three, said once with how
+//      many, UNNAMED_SAID), none for its third (a name, an alt, alt=""), one for its fourth
+//      (alt=" "), none for its fifth while its alt is "", and one each time that alt, set from
+//      state, goes (to none, back to "", to none again: nothing else on the slide changes), none
+//      again on coming back. On a decks folder holding the second deck alone: it opens at
 //      / and at its path, and windows at / and /<second> move together, either way, / staying /
 //      ("p" at / opens /<second>?presenter); createDeckApp({ deckList: 'always' }) lists it at /,
 //      with its cover; createDeckApp({ deckList: 'sometimes' }) opens it, with one [arao]
@@ -376,10 +406,13 @@
 //        OVERFLOWING: its PDF written, exit 0, and at the end six slides listed as not fitting:
 //        the first, steps 2-3 on one line, at the px the dev server said; the third and the fourth
 //        with their own fix on their line; the fifth to seventh at the bottom; the usual fix once,
-//        last (the second slide not listed); with --strict, the same and exit 1;
-//        CLIPPING: its PDF written, exit 0, and one slide listed with a layout warning, a terminal
-//        Frame cut past its floor, said as the dev server says it (its slide of pictures in frames
-//        not listed); with --strict-layout, the same and exit 1
+//        last (the second slide not listed); with --strict, the same and exit 1; LINTING and
+//        MODIFIED, the layout lint and the modifier lint; UNNAMED, the picture lint: three
+//        slides listed (UNNAMED_SAID), not the one named nor the one whose alt is "", exit 0;
+//        with --strict-layout, exit 1; CLIPPING: its PDF written, exit 0, and one slide listed
+//        with a layout warning, a terminal Frame cut past its floor, said as the dev server says
+//        it (its slide of pictures in frames not listed); with --strict-layout, the same and
+//        exit 1
 // The package name and the CLI's name are read from package.json: nothing here names them.
 //
 // Environment:
@@ -945,7 +978,7 @@ ${BADGE_LOOKS.map((look, i) => `      Badge(tone="danger"${look}) ${words[i].toL
 }
 const STAT_ICON = `url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 10 10%22%3E%3Crect width=%2210%22 height=%2210%22/%3E%3C/svg%3E')`
 const STANDARD_STYLE = Object.entries(STANDARD_FILLS).map(([t, c]) => `--ar-${t}-color: ${c}`).join('; ')
-// the eleventh deck (header, 4m): Frames, each of FRAME_KINDS in a block of grid (a picture on
+// the twelfth deck (header, 4n): Frames, each of FRAME_KINDS in a block of grid (a picture on
 // its screen, text on a terminal's); a terminal whose text shrinks to fit (FRAME_LINES lines) and
 // a Snippet at its size, both past their floor with ?smoke-clip (FRAME_CLIP_LINES lines: the walk,
 // which opens the deck with no query, meets no warning; with ?smoke-slow, the pictures are
@@ -1110,6 +1143,142 @@ const word = ref('neuva')
 const flip = () => { word.value = word.value === 'neuva' ? 'NEUVA' : 'neuva' }
 </script>
 `]
+
+// the eleventh deck, AVATARS (4m): Avatars stacked and inline, each in a grid (a photo, initials
+// with a role, initials alone); initials worked out of a name (two words and more, one word, the
+// initials prop, accented capitals, in a tone) and none (a silhouette, named by its alt); logos (a
+// picture in its tile, initials in one) beside a face; who each picture says it is (a name, an
+// alt, alt="", an alt over initials); a Quote's author template holding one. Then, at the end: the
+// six tones in a row at the top of a slide (AVATAR_TONES), where a theme's glow is; the colour
+// tokens set around Avatars of a tone and of none, and on one (AVATAR_OWN); an Avatar whose src
+// the smoke sets (smokeAvatarSrc; its first one window.smokeAvatarStart, when a page sets it
+// before the deck runs); initials that are graphemes of more than one code point
+// (AVATAR_GRAPHEMES: a letter and a combining accent; an emoji of two joined by U+200D, a name of
+// one word, which fits its circle drawn as two glyphs too, where no font has it whole). Its
+// picture: the playground's shapes.svg
+const AVATAR_INITIALS = [['av-two', 'AF'], ['av-one', 'C'], ['av-given', 'CNG'], ['av-accent', 'ÉÜ'], ['av-info', 'LP'], ['av-none', '']]
+const AVATAR_TONES = [['neutral', 'Ana Ruiz'], ['accent', 'Luis Gil'], ['info', 'Eva Paz'], ['success', 'Tom Lee'], ['warning', 'Ida Roe'], ['danger', 'Max Kay']]
+const AVATAR_GRAPHEMES = [['av-decomposed', 'E\u0301mile Zola', 'E\u0301Z'], ['av-emoji', '\u{1F469}\u200D\u{1F4BB}', '\u{1F469}\u200D\u{1F4BB}']]
+// the lowest contrast of an Avatar's initials on their tile, WCAG 2's for large text (they are
+// bold, 1.26em of the text around them)
+const AVATAR_CONTRAST = 3
+// what the smoke sets as the colour tokens, around Avatars and on one
+const AVATAR_OWN = { color: 'rgb(10, 20, 30)', tint: 'rgb(200, 210, 220)', self: 'rgb(30, 20, 10)' }
+// the picture the smoke answers for an Avatar (smoke-avatar.svg)
+const AVATAR_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="teal"/></svg>'
+const AVATARS = ['Avatars.vue', `<template lang="pug">
+Deck
+  Slide(layout="grid" layout-columns="3")
+    h2 Stacked
+    Avatar(file="shapes.svg" name="Ana García" role="Staff engineer") @anagarcia
+    Avatar(name="Luis Pardo" role="Site reliability")
+    Avatar(name="Marta Ruiz")
+  Slide(layout="grid" layout-columns="3")
+    h2 Inline
+    Avatar(inline file="shapes.svg" name="Ana García" role="Staff engineer") @anagarcia
+    Avatar(inline name="Luis Pardo" role="Site reliability")
+    Avatar(inline name="Marta Ruiz")
+  Slide
+    h2 Initials
+    .row
+      Avatar.av-two(name="Ana de la Fuente")
+      Avatar.av-one(name="Cher")
+      Avatar.av-given(name="Cloud Native Guild" initials="CNG")
+      Avatar.av-accent(name="Élise Ünal" tone="accent")
+      Avatar.av-info(name="Luis Pardo" tone="info")
+      Avatar.av-none(alt="Someone")
+  Slide
+    h2 Logos
+    .row
+      Avatar.av-logo-pic(logo file="shapes.svg" name="Shapes Inc." role="Design partner")
+      Avatar.av-logo-ini(logo name="Northwind Traders" role="Gold sponsor")
+      Avatar.av-face(file="shapes.svg" name="Ana García")
+  Slide(align="center")
+    h2 Who it is
+    .row
+      Avatar.av-named(file="shapes.svg" name="Ana García" role="Staff engineer")
+      Avatar.av-alt(file="shapes.svg" alt="Ben Okafor")
+      Avatar.av-deco(file="shapes.svg" alt="")
+      Avatar.av-initials-alt(alt="Chen Wei")
+  Slide(align="center")
+    h2.visually-hidden A quote
+    Quote Simplicity is prerequisite for reliability.
+      template(#author)
+        Avatar(inline name="Edsger W. Dijkstra" role="Computer scientist")
+  Slide
+    h2.visually-hidden Tones
+    .row
+${AVATAR_TONES.map(([tone, name]) => `      Avatar.av-tone(name="${name}" tone="${tone}")`).join('\n')}
+  Slide
+    h2 Own colours
+    .row(style="--ar-avatar-color: ${AVATAR_OWN.color}; --ar-avatar-tint: ${AVATAR_OWN.tint}")
+      Avatar.av-own-warning(name="Ana Ruiz" tone="warning")
+      Avatar.av-own-neutral(name="Luis Gil")
+      Avatar.av-own-none(alt="Eva Paz" tone="danger")
+    .row
+      Avatar.av-own-self(name="Tom Lee" tone="info" style="--ar-avatar-color: ${AVATAR_OWN.self}")
+  Slide
+    h2 Loading
+    Avatar.av-slow(:src="slow" name="Ana Ruiz")
+  Slide
+    h2 Graphemes
+    .row
+${AVATAR_GRAPHEMES.map(([cls, name]) => `      Avatar.${cls}(name="${name}")`).join('\n')}
+</template>
+
+<script setup>
+import { nextTick, ref } from 'vue'
+// the smoke's hand on the Loading slide's Avatar: it resolves once the page has drawn the change
+const slow = ref(window.smokeAvatarStart)
+window.smokeAvatarSrc = async (src) => { slow.value = src; await nextTick() }
+</script>
+`]
+
+// a deck of a decks folder of its own (src/overflowing, 9), for the picture lint: a face with no
+// name and no alt, said once; three of them (two faces, a role with no name), said once with how
+// many; a name, an alt and alt="", none; an alt of blanks alone, said once; an alt the smoke sets
+// (smokeAlt: "" at first, none, "" again, none again), said each time it goes, on its slide, with
+// nothing else changing
+const UNNAMED = ['Unnamed.vue', `<template lang="pug">
+Deck
+  Slide
+    h2 One face
+    Avatar(file="shapes.svg")
+  Slide
+    h2 Three faces
+    .row
+      Avatar(file="shapes.svg")
+      Avatar(file="shapes.svg")
+      Avatar(role="Speaker")
+  Slide
+    h2 Named
+    .row
+      Avatar(file="shapes.svg" name="Ana García")
+      Avatar(file="shapes.svg" alt="Ben Okafor")
+      Avatar(file="shapes.svg" alt="")
+  Slide
+    h2 Blank alt
+    Avatar(file="shapes.svg" alt=" ")
+  Slide
+    h2 Toggled
+    Avatar(file="shapes.svg" :alt="alt")
+</template>
+
+<script setup>
+import { nextTick, ref } from 'vue'
+// the smoke's hand on the last slide's alt (undefined: none): it resolves once the page has drawn it
+const alt = ref('')
+window.smokeAlt = async (value) => { alt.value = value; await nextTick() }
+</script>
+`]
+// a text as a regular expression that matches it alone
+const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const ONE_UNNAMED = 'a picture in the body (div.ar-avatar) has no name and no alt: a screen reader passes it by, as decoration (give it alt="…", who it is, or alt="" where it is decoration)'
+const UNNAMED_SAID = [
+  [1, 'One face', ONE_UNNAMED],
+  [2, 'Three faces', '3 pictures in the body (div.ar-avatar) have no name and no alt: a screen reader passes them by, as decoration (give each alt="…", who it is, or alt="" where it is decoration)'],
+  [4, 'Blank alt', ONE_UNNAMED],
+]
 
 // a deck of a decks folder of its own (src/changing), for advancing lists that change while shown
 // (9; a folder of its own: a deck more in src/decks would be a card more in the list), through refs
@@ -1435,6 +1604,7 @@ const TITLES = {
   Placed: 'Placed',
   LateCover: 'Late Cover',
   Badges: 'Badges',
+  Avatars: 'Avatars',
   Frames: 'Frames',
   [basename(LONG[0], '.vue')]: 'The Deck Whose File Name is so long that no card of the list could ever hold it on one line',
 }
@@ -1542,6 +1712,7 @@ try {
   await writeFile(join(project, 'src', 'decks', PLACED[0]), PLACED[1])
   await writeFile(join(project, 'src', 'decks', LATE[0]), LATE[1])
   await writeFile(join(project, 'src', 'decks', BADGES[0]), BADGES[1])
+  await writeFile(join(project, 'src', 'decks', AVATARS[0]), AVATARS[1])
   await writeFile(join(project, 'src', 'decks', FRAMES[0]), FRAMES[1])
   const decks = (await readdir(join(project, 'src', 'decks'))).filter((f) => f.endsWith('.vue')).map((f) => basename(f, '.vue'))
   if (decks.length < 2) throw new Error('the project needs two decks or more to test the selector')
@@ -3638,6 +3809,364 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     for (const c of complaints) fail(`${mode} badges: ${c}`)
   }
 
+  // Avatars (header, 4m), on the eleventh deck (AVATARS), at 1600x900, in canvas px: stacked and
+  // inline, each in a grid; the initials, worked out or given, in a tone, and the silhouette; a
+  // logo's tile and a face; what each picture says it is, in its attributes and in the
+  // accessibility tree (Playwright's roles, which leave out what is aria-hidden); a Quote's author;
+  // the colour tokens; a picture that arrives late or fails, live and in the export (its pictures
+  // answered here: smoke-avatar.svg, held until let go, or a 500); initials of graphemes; and the
+  // initials' contrast on their tile in every built-in theme (themes)
+  async function avatars(base, mode, themes) {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
+    const complaints = []
+    // (what a picture the smoke fails on purpose says, in development, is no complaint)
+    const failing = (m) => m.text().includes('smoke-avatar') || (m.location()?.url ?? '').includes('smoke-avatar')
+    page.on('console', (m) => ['warning', 'error'].includes(m.type()) && !failing(m) && complaints.push(`console ${m.type()}: ${m.text()}`))
+    page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    const gates = {}
+    const gate = (key) => (gates[key] ??= (() => { let open; const held = new Promise((r) => { open = r }); return { held, open } })())
+    await page.route((url) => url.pathname.endsWith('/smoke-avatar.svg'), async (route) => {
+      const key = new URL(route.request().url()).search.slice(1)
+      // (a request let go once the page is closing is no one's to answer)
+      if (key.startsWith('fail')) return route.fulfill({ status: 500, body: 'not now' }).catch(() => {})
+      if (key.startsWith('held')) await gate(key).held
+      await route.fulfill({ status: 200, contentType: 'image/svg+xml', headers: { 'cache-control': 'no-store' }, body: AVATAR_SVG }).catch(() => {})
+    })
+    const at = async (n) => {
+      await page.evaluate((h) => { location.hash = h }, `#/${n}/1`)
+      await page.waitForFunction((h) => location.hash === h, `#/${n}/1`, { timeout: 5_000 }).catch(() => {})
+      await page.waitForFunction(() => !document.querySelector('[data-ar-busy]') && document.fonts.status === 'loaded', null, { timeout: 15_000 }).catch(() => {})
+      await pause(700)
+    }
+    // the n-th slide's Avatars: each one's boxes (its root, its box, its picture, its text, its
+    // name, its role, its slot: from the slide's corner), its picture's look, its initials and what
+    // it says; and the colours the palette's accent and info resolve to on that slide, as the
+    // initials draw them (with 15 % of the slide's text colour: Avatar.vue)
+    const read = (n) => page.evaluate((i) => {
+      const s = document.querySelector('.ar-stage').querySelectorAll('.ar-slide')[i]
+      const k = s.getBoundingClientRect().width / s.offsetWidth
+      const sr = s.getBoundingClientRect()
+      const box = (el) => {
+        if (!el) return null
+        const r = el.getBoundingClientRect()
+        return { l: (r.left - sr.left) / k, r: (r.right - sr.left) / k, t: (r.top - sr.top) / k, b: (r.bottom - sr.top) / k, w: r.width / k, h: r.height / k }
+      }
+      const probe = (v) => {
+        const p = document.createElement('span')
+        p.style.color = `color-mix(in oklab, var(${v}) 85%, currentColor)`
+        s.append(p)
+        const c = getComputedStyle(p).color
+        p.remove()
+        return c
+      }
+      const figcaption = s.querySelector('.ar-quote-author')
+      return {
+        accent: probe('--ar-accent-color'), info: probe('--ar-info-color'),
+        dash: figcaption ? getComputedStyle(figcaption, '::before').content : null,
+        authored: !!figcaption?.querySelector(':scope > .ar-avatar.ar-avatar-inline'),
+        avatars: [...s.querySelectorAll('.ar-avatar')].map((a) => {
+          const pic = a.querySelector('.ar-avatar-picture')
+          const pcs = getComputedStyle(pic)
+          const ini = pic.querySelector('.ar-avatar-initials')
+          const ics = getComputedStyle(ini)
+          const img = pic.querySelector('.ar-img img')
+          return {
+            cls: [...a.classList].filter((c) => c.startsWith('av-')).join(' ') || `#${[...s.querySelectorAll('.ar-avatar')].indexOf(a) + 1}`,
+            root: box(a), box: box(a.querySelector('.ar-avatar-box')), pic: box(pic), text: box(a.querySelector('.ar-avatar-text')),
+            name: box(a.querySelector('.ar-avatar-name')), role: box(a.querySelector('.ar-avatar-role')), more: box(a.querySelector('.ar-avatar-more')),
+            names: a.querySelectorAll('.ar-avatar-name').length,
+            radius: parseFloat(pcs.borderTopLeftRadius), bg: pcs.backgroundColor, color: pcs.color,
+            letters: ini.textContent, shown: ics.visibility, lettersHidden: ini.getAttribute('aria-hidden'), ink: ics.backgroundColor,
+            mask: `${ics.maskImage || ''}${ics.webkitMaskImage || ''}`, size: parseFloat(ics.fontSize),
+            img: img && { fit: getComputedStyle(img).objectFit, alt: img.getAttribute('alt'), ...box(img) },
+            aria: pic.getAttribute('role'), label: pic.getAttribute('aria-label'), hidden: pic.getAttribute('aria-hidden'),
+            unnamed: a.hasAttribute('data-ar-unnamed'),
+          }
+        }),
+      }
+    }, n - 1)
+    const near = (a, b, by = 1.5) => Math.abs(a - b) <= by
+    const mid = (b) => (b.l + b.r) / 2
+    const midY = (b) => (b.t + b.b) / 2
+    const clear = 'rgba(0, 0, 0, 0)'
+    try {
+      await page.goto(new URL('avatars#/1/1', base).href)
+      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+      await pause(500)
+      // 1, stacked in a grid: the picture over the text, the name, the role and the slot centred
+      // under it, the Avatar's box in the middle of its block; its picture a circle
+      await at(1)
+      let got = await read(1)
+      if (got.avatars.length !== 3) complaints.push(`stacked: ${got.avatars.length} Avatars, not 3`)
+      for (const a of got.avatars) {
+        const where = `stacked ${a.cls}`
+        if (!(a.pic.b <= a.text.t + 0.5)) complaints.push(`${where}: its picture (to ${a.pic.b.toFixed(1)}) is not over its text (from ${a.text.t.toFixed(1)})`)
+        for (const [part, b] of [['text', a.text], ['name', a.name], ['role', a.role], ['slot', a.more]])
+          if (b && !near(mid(b), mid(a.pic))) complaints.push(`${where}: its ${part} is centred at ${mid(b).toFixed(1)}, not under its picture (${mid(a.pic).toFixed(1)})`)
+        if (!near(mid(a.box), mid(a.root))) complaints.push(`${where}: its box is centred at ${mid(a.box).toFixed(1)}, not in the middle of its block (${mid(a.root).toFixed(1)})`)
+        if (!near(a.pic.w, a.pic.h, 0.5) || a.radius < a.pic.w / 2 - 0.5) complaints.push(`${where}: its picture is ${a.pic.w.toFixed(1)}x${a.pic.h.toFixed(1)}, its corners ${a.radius}px, not a circle`)
+      }
+      // 2, inline in a grid: the picture at the start, the text beside it, in the middle of its
+      // height, its lines at its start; the Avatar's box in the middle of its block
+      await at(2)
+      got = await read(2)
+      if (got.avatars.length !== 3) complaints.push(`inline: ${got.avatars.length} Avatars, not 3`)
+      for (const a of got.avatars) {
+        const where = `inline ${a.cls}`
+        if (!(a.pic.r < a.text.l)) complaints.push(`${where}: its picture (to ${a.pic.r.toFixed(1)}) is not before its text (from ${a.text.l.toFixed(1)})`)
+        if (!near(midY(a.pic), midY(a.text))) complaints.push(`${where}: its text's middle is at ${midY(a.text).toFixed(1)}, not its picture's (${midY(a.pic).toFixed(1)})`)
+        for (const [part, b] of [['name', a.name], ['role', a.role], ['slot', a.more]])
+          if (b && !near(b.l, a.text.l, 0.5)) complaints.push(`${where}: its ${part} starts at ${b.l.toFixed(1)}, not at its text's start (${a.text.l.toFixed(1)})`)
+        if (!near(mid(a.box), mid(a.root))) complaints.push(`${where}: its box is centred at ${mid(a.box).toFixed(1)}, not in the middle of its block (${mid(a.root).toFixed(1)})`)
+      }
+      // 3, the initials: worked out of the name (first and last word; one word, its letter; the
+      // accented capitals of another script's case), given, in a tone (the palette's colour) or
+      // neutral, drawn and hidden from a screen reader; three letters smaller; none, a silhouette
+      await at(3)
+      got = await read(3)
+      const by = Object.fromEntries(got.avatars.map((a) => [a.cls, a]))
+      for (const [cls, letters] of AVATAR_INITIALS) {
+        const a = by[cls]
+        if (!a) { complaints.push(`initials: no Avatar.${cls}`); continue }
+        if (a.letters !== letters) complaints.push(`initials ${cls}: "${a.letters}", not "${letters}"`)
+        if (a.shown !== 'visible') complaints.push(`initials ${cls}: ${a.shown}, not shown (no picture)`)
+        if (a.lettersHidden !== 'true') complaints.push(`initials ${cls}: not aria-hidden (the picture says who it is, not its letters)`)
+        if (!letters && !/url\(/.test(a.mask)) complaints.push(`initials ${cls}: no letters and no silhouette (mask ${a.mask || 'none'})`)
+        if (a.img) complaints.push(`initials ${cls}: a picture drawn where none was given`)
+      }
+      if (by['av-given'] && by['av-two'] && !(by['av-given'].size < by['av-two'].size)) complaints.push(`initials: three letters at ${by['av-given'].size}px, not smaller than two (${by['av-two'].size}px)`)
+      if (by['av-accent'] && by['av-accent'].color !== got.accent) complaints.push(`initials av-accent: in ${by['av-accent'].color}, not the accent (${got.accent})`)
+      if (by['av-info'] && by['av-info'].color !== got.info) complaints.push(`initials av-info: in ${by['av-info'].color}, not info\'s colour (${got.info})`)
+      if (by['av-two'] && [got.accent, got.info].includes(by['av-two'].color)) complaints.push(`initials av-two: neutral by default, but in ${by['av-two'].color}`)
+      if (by['av-two'] && by['av-two'].bg === clear) complaints.push('initials av-two: no tint behind them')
+      // 4, logos: a tile half as wide again as it is tall, its corners short of a capsule's, on
+      // the tint; its picture whole (contain) and inside it, with room around, the initials under
+      // it hidden; or its initials, shown; beside a face: a circle its picture covers (cover), on
+      // no tint, its initials hidden
+      await at(4)
+      got = await read(4)
+      const logos = Object.fromEntries(got.avatars.map((a) => [a.cls, a]))
+      for (const cls of ['av-logo-pic', 'av-logo-ini']) {
+        const a = logos[cls]
+        if (!a) { complaints.push(`logo: no Avatar.${cls}`); continue }
+        if (!near(a.pic.w, a.pic.h * 1.5, 1)) complaints.push(`logo ${cls}: its tile is ${a.pic.w.toFixed(1)}x${a.pic.h.toFixed(1)}, not 3:2`)
+        if (!(a.radius < a.pic.h / 2)) complaints.push(`logo ${cls}: its corners are ${a.radius}px, a capsule\'s, not a tile\'s`)
+        if (a.bg === clear) complaints.push(`logo ${cls}: no tint behind it`)
+      }
+      const lp = logos['av-logo-pic']
+      if (lp) {
+        if (lp.img?.fit !== 'contain') complaints.push(`logo av-logo-pic: its picture is ${lp.img?.fit ?? 'not drawn'}, not contain`)
+        else if (!(lp.img.l > lp.pic.l + 1 && lp.img.r < lp.pic.r - 1 && lp.img.t > lp.pic.t + 1 && lp.img.b < lp.pic.b - 1)) complaints.push('logo av-logo-pic: its picture is not inside its tile with room around it')
+        if (lp.shown !== 'hidden') complaints.push('logo av-logo-pic: its initials show over its picture')
+      }
+      if (logos['av-logo-ini'] && (logos['av-logo-ini'].letters !== 'NT' || logos['av-logo-ini'].shown !== 'visible')) complaints.push(`logo av-logo-ini: its initials are "${logos['av-logo-ini'].letters}", ${logos['av-logo-ini'].shown}, not "NT", shown`)
+      const face = logos['av-face']
+      if (face) {
+        if (!near(face.pic.w, face.pic.h, 0.5) || face.radius < face.pic.w / 2 - 0.5) complaints.push(`a face: its picture is ${face.pic.w.toFixed(1)}x${face.pic.h.toFixed(1)}, its corners ${face.radius}px, not a circle`)
+        if (face.img?.fit !== 'cover' || !near(face.img.w, face.pic.w, 1)) complaints.push(`a face: its picture is ${face.img?.fit ?? 'not drawn'}, ${face.img?.w.toFixed(1)}px wide, not cover, as wide as its circle`)
+        if (face.bg !== clear || face.shown !== 'hidden') complaints.push(`a face: ${face.bg} behind its picture, its initials ${face.shown}, not none and hidden`)
+      } else complaints.push('logo: no Avatar.av-face')
+      // 5, who it is: with a name drawn, its picture is decoration (the name read once, as text);
+      // alone, its alt names it (over its initials too); alt="" is decoration; none of them marked
+      // for the lint. Then the accessibility tree: the two named by their alt, and nothing more
+      await at(5)
+      got = await read(5)
+      const said = Object.fromEntries(got.avatars.map((a) => [a.cls, a]))
+      const wantSaid = {
+        'av-named': { aria: null, label: null, hidden: 'true', names: 1 },
+        'av-alt': { aria: 'img', label: 'Ben Okafor', hidden: null, names: 0 },
+        'av-deco': { aria: null, label: null, hidden: 'true', names: 0 },
+        'av-initials-alt': { aria: 'img', label: 'Chen Wei', hidden: null, names: 0 },
+      }
+      for (const [cls, want] of Object.entries(wantSaid)) {
+        const a = said[cls]
+        if (!a) { complaints.push(`who it is: no Avatar.${cls}`); continue }
+        const is = { aria: a.aria, label: a.label, hidden: a.hidden, names: a.names }
+        if (JSON.stringify(is) !== JSON.stringify(want)) complaints.push(`who it is ${cls}: ${JSON.stringify(is)}, not ${JSON.stringify(want)}`)
+        if (a.unnamed) complaints.push(`who it is ${cls}: marked data-ar-unnamed`)
+        if (a.img && a.img.alt !== '') complaints.push(`who it is ${cls}: its <img> has alt "${a.img.alt}", not "" (the picture\'s box says it)`)
+      }
+      const tree = await page.locator('.ar-stage .ar-slide').nth(4).getByRole('img').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))
+      if (JSON.stringify(tree) !== JSON.stringify(['Ben Okafor', 'Chen Wei'])) complaints.push(`who it is: the accessibility tree has the images ${JSON.stringify(tree)}, not ["Ben Okafor","Chen Wei"]`)
+      // 6, a Quote's author template holding an inline Avatar: no dash before it
+      await at(6)
+      got = await read(6)
+      if (!got.authored) complaints.push('a quote\'s author: no inline Avatar as its figcaption\'s')
+      if (got.dash !== 'none') complaints.push(`a quote\'s author: a dash before the Avatar (${got.dash})`)
+      // 8, the colour tokens: --ar-avatar-color and --ar-avatar-tint set around Avatars of a tone,
+      // of none (neutral) and with no letters (a silhouette) win over their tone, as given; set on
+      // one, its colour too
+      await at(8)
+      got = await read(8)
+      const own = Object.fromEntries(got.avatars.map((a) => [a.cls, a]))
+      for (const cls of ['av-own-warning', 'av-own-neutral', 'av-own-none']) {
+        const a = own[cls]
+        if (!a) { complaints.push(`own colours: no Avatar.${cls}`); continue }
+        if (a.color !== AVATAR_OWN.color || a.bg !== AVATAR_OWN.tint) complaints.push(`own colours ${cls}: its initials in ${a.color} on ${a.bg}, not --ar-avatar-color (${AVATAR_OWN.color}) on --ar-avatar-tint (${AVATAR_OWN.tint}), set around it, over its tone`)
+      }
+      if (own['av-own-none'] && own['av-own-none'].ink !== AVATAR_OWN.color) complaints.push(`own colours av-own-none: its silhouette in ${own['av-own-none'].ink}, not ${AVATAR_OWN.color}`)
+      if (!own['av-own-self']) complaints.push('own colours: no Avatar.av-own-self')
+      else if (own['av-own-self'].color !== AVATAR_OWN.self || own['av-own-self'].bg === clear) complaints.push(`own colours av-own-self: its initials in ${own['av-own-self'].color} on ${own['av-own-self'].bg}, not ${AVATAR_OWN.self} (--ar-avatar-color on it) on its tone's tint`)
+      // 9, a picture that arrives late (its src set from here, answered by the route above): its
+      // initials, on their tint, until it has loaded, the picture unseen meanwhile and its Img busy;
+      // then the picture alone; one that fails, its initials; a src after a failure and one after a
+      // loaded picture, the initials again until the new one is in. Its box the same throughout
+      await at(9)
+      const loading = () => page.evaluate(() => {
+        const pic = document.querySelector('.ar-stage').querySelector('.av-slow .ar-avatar-picture')
+        const img = pic.querySelector(':scope > .ar-img')
+        const r = pic.getBoundingClientRect()
+        return {
+          img: !!img, busy: img?.getAttribute('data-ar-busy') ?? null, missing: !!img?.classList.contains('ar-img-missing'),
+          loaded: (img?.querySelector('img')?.naturalWidth ?? 0) > 0, picture: img ? getComputedStyle(img).visibility : null,
+          initials: getComputedStyle(pic.querySelector('.ar-avatar-initials')).visibility, tint: getComputedStyle(pic).backgroundColor, w: r.width, h: r.height,
+        }
+      })
+      const state = (g) => `${!g.img ? 'no picture' : g.busy ? 'busy' : g.missing ? 'missing' : g.loaded ? 'loaded' : 'neither busy nor loaded'}, the picture ${g.picture ?? 'none'}, its initials ${g.initials}, ${g.tint === clear ? 'no tint' : 'on their tint'}`
+      const first = await loading()
+      const sameBox = (g, what) => (near(g.w, first.w, 0.5) && near(g.h, first.h, 0.5)) || complaints.push(`${what}: its picture is ${g.w.toFixed(1)}x${g.h.toFixed(1)}, not ${first.w.toFixed(1)}x${first.h.toFixed(1)} as with none`)
+      const given = async (src) => {
+        await page.evaluate((v) => window.smokeAvatarSrc(v), src)
+        await pause(300)
+        return loading()
+      }
+      const settled = (what) => page.waitForFunction(() => {
+        const img = document.querySelector('.ar-stage').querySelector('.av-slow .ar-img')
+        return !!img && !img.hasAttribute('data-ar-busy')
+      }, null, { timeout: 10_000 }).then(() => true, () => { complaints.push(`${what}: still busy after 10 s`); return false })
+      const waiting = (g, what) => {
+        if (!g.busy || g.picture !== 'hidden' || g.initials !== 'visible' || g.tint === clear) complaints.push(`${what}: ${state(g)}, not busy, its initials on their tint, the picture unseen`)
+        sameBox(g, what)
+      }
+      const shown = async (what) => {
+        if (!(await settled(what))) return
+        const g = await loading()
+        if (!g.loaded || g.picture !== 'visible' || g.initials !== 'hidden' || g.tint !== clear) complaints.push(`${what}: ${state(g)}, not loaded, the picture alone`)
+        sameBox(g, what)
+      }
+      if (first.img || first.initials !== 'visible') complaints.push(`loading, no src yet: ${state(first)}, not its initials`)
+      waiting(await given('/smoke-avatar.svg?held-1'), 'a picture loading')
+      gate('held-1').open()
+      await shown('the picture, let go')
+      await given('/smoke-avatar.svg?fail-1')
+      if (await settled('a picture that fails')) {
+        const g = await loading()
+        if (!g.missing || g.initials !== 'visible' || g.tint === clear) complaints.push(`a picture that fails: ${state(g)}, not missing, its initials on their tint`)
+        sameBox(g, 'a picture that fails')
+      }
+      waiting(await given('/smoke-avatar.svg?held-2'), 'another src, after a failure, loading')
+      gate('held-2').open()
+      await shown('the other picture, let go')
+      waiting(await given('/smoke-avatar.svg?held-3'), 'another src, after a loaded picture, loading')
+      gate('held-3').open()
+      await shown('the third picture, let go')
+      // 10, initials that are graphemes of more than one code point: a letter and a combining
+      // accent, an emoji of several joined, whole; two of them, at two letters' size
+      await at(10)
+      got = await read(10)
+      const marks = Object.fromEntries(got.avatars.map((a) => [a.cls, a]))
+      for (const [cls, , letters] of AVATAR_GRAPHEMES) {
+        const a = marks[cls]
+        if (!a) { complaints.push(`graphemes: no Avatar.${cls}`); continue }
+        if (a.letters !== letters) complaints.push(`graphemes ${cls}: ${JSON.stringify(a.letters)}, not ${JSON.stringify(letters)}`)
+        if (by['av-two'] && !near(a.size, by['av-two'].size, 0.01)) complaints.push(`graphemes ${cls}: at ${a.size}px, not two letters' ${by['av-two'].size}px`)
+      }
+      // 7, the initials' contrast on their tile, in every built-in theme, every tone, at the top
+      // of a slide (where a theme's glow is: aurora's): each tile's pixels, its letters hidden,
+      // against its letters' colour, AVATAR_CONTRAST at least
+      const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+      const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+      const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05)
+      const lowest = {}
+      for (const theme of themes) {
+        await page.goto(new URL(`avatars?theme=${encodeURIComponent(theme)}#/7/1`, base).href)
+        await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+        await page.waitForFunction(() => !document.querySelector('[data-ar-busy]') && document.fonts.status === 'loaded', null, { timeout: 15_000 }).catch(() => {})
+        await pause(900)
+        const tiles = await page.evaluate(() => {
+          const worn = document.querySelector('.ar-viewport[data-theme]')?.getAttribute('data-theme')
+          const s = document.querySelector('.ar-stage').querySelectorAll('.ar-slide')[6]
+          const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+          const rgba = (v) => { c.clearRect(0, 0, 1, 1); c.fillStyle = '#000'; c.fillStyle = v; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data] }
+          return { worn, tiles: [...s.querySelectorAll('.av-tone .ar-avatar-picture')].map((pic) => {
+            pic.querySelector('.ar-avatar-initials').style.visibility = 'hidden'
+            const r = pic.getBoundingClientRect()
+            return { color: rgba(getComputedStyle(pic).color), x: r.x, y: r.y, w: r.width, h: r.height }
+          }) }
+        })
+        if (tiles.worn !== theme) { complaints.push(`contrast: ?theme=${theme} wears ${tiles.worn}`); continue }
+        if (tiles.tiles.length !== AVATAR_TONES.length) { complaints.push(`contrast in ${theme}: ${tiles.tiles.length} tiles, not ${AVATAR_TONES.length}`); continue }
+        const shot = (await page.screenshot()).toString('base64')
+        // each tile's pixels inside 60 % of its circle, every other one
+        const pixels = await page.evaluate(async ([shot, tiles]) => {
+          const img = new Image()
+          img.src = 'data:image/png;base64,' + shot
+          await img.decode()
+          const c = document.createElement('canvas')
+          c.width = img.width
+          c.height = img.height
+          const x = c.getContext('2d', { willReadFrequently: true })
+          x.drawImage(img, 0, 0)
+          return tiles.map((t) => {
+            const out = []
+            const cx = t.x + t.w / 2, cy = t.y + t.h / 2, r = Math.min(t.w, t.h) * 0.3
+            for (let j = Math.ceil(cy - r); j <= cy + r; j += 2) for (let i = Math.ceil(cx - r); i <= cx + r; i += 2) {
+              if ((i - cx) ** 2 + (j - cy) ** 2 > r * r) continue
+              const d = x.getImageData(i, j, 1, 1).data
+              out.push([d[0], d[1], d[2]])
+            }
+            return out
+          })
+        }, [shot, tiles.tiles])
+        for (const [i, t] of tiles.tiles.entries()) {
+          if (t.color[3] !== 255) complaints.push(`contrast in ${theme}, ${AVATAR_TONES[i][0]}: its initials' colour is translucent (${t.color.join(', ')})`)
+          const worst = Math.min(...pixels[i].map((p) => ratio(t.color, p)))
+          if (!(worst >= AVATAR_CONTRAST)) complaints.push(`contrast in ${theme}, ${AVATAR_TONES[i][0]}: its initials rgb(${t.color.slice(0, 3).join(', ')}) at ${worst.toFixed(2)}:1 on their tile, not ${AVATAR_CONTRAST}:1`)
+          if (!(lowest[theme]?.[1] <= worst)) lowest[theme] = [AVATAR_TONES[i][0], worst]
+        }
+      }
+      // the export: the Loading Avatar given a picture from its start (smokeAvatarStart), answered
+      // late: its page has the picture, its initials hidden, nothing stalled; answered with a 500:
+      // its initials, the picture in Ready's missing
+      for (const key of ['late', 'fail']) {
+        const context = await browser.newContext({ viewport: { width: 1600, height: 900 } })
+        try {
+          const book = await context.newPage()
+          await context.addInitScript((src) => { window.smokeAvatarStart = src }, `/smoke-avatar.svg?${key}`)
+          await book.route((url) => url.pathname.endsWith('/smoke-avatar.svg'), async (route) => {
+            if (key === 'fail') return route.fulfill({ status: 500, body: 'not now' }).catch(() => {})
+            await pause(1500)
+            await route.fulfill({ status: 200, contentType: 'image/svg+xml', headers: { 'cache-control': 'no-store' }, body: AVATAR_SVG }).catch(() => {})
+          })
+          await book.goto(new URL('avatars?export', base).href)
+          await book.waitForSelector('.ar-export-done', { state: 'attached', timeout: 60_000 })
+          const out = await book.evaluate(() => ({
+            stalled: window.__araoReady?.stalled ?? null, missing: window.__araoReady?.missing ?? null,
+            pages: [...document.querySelectorAll('.ar-book .av-slow .ar-avatar-picture')].map((pic) => {
+              const img = pic.querySelector(':scope > .ar-img')
+              return { img: !!img, busy: !!img?.hasAttribute('data-ar-busy'), missing: !!img?.classList.contains('ar-img-missing'), picture: img ? getComputedStyle(img).visibility : null, initials: getComputedStyle(pic.querySelector('.ar-avatar-initials')).visibility }
+            }),
+          }))
+          const what = `the export, its Avatar's picture ${key === 'late' ? 'answered late' : 'failing'}`
+          if (out.pages.length !== 1) complaints.push(`${what}: ${out.pages.length} pages with it, not 1`)
+          for (const p of out.pages) {
+            const ok = key === 'late' ? p.img && !p.busy && !p.missing && p.picture === 'visible' && p.initials === 'hidden' : p.img && !p.busy && p.missing && p.initials === 'visible'
+            if (!ok) complaints.push(`${what}: its page has ${JSON.stringify(p)}, not ${key === 'late' ? 'the picture alone' : 'its initials'}`)
+          }
+          if (out.stalled?.length) complaints.push(`${what}: stalled ${out.stalled.join(', ')}`)
+          if (key === 'fail' && !out.missing?.includes('smoke-avatar.svg')) complaints.push(`${what}: missing is ${JSON.stringify(out.missing)}, without smoke-avatar.svg`)
+          if (key === 'late' && out.missing?.length) complaints.push(`${what}: missing ${out.missing.join(', ')}`)
+        } finally {
+          await context.close()
+        }
+      }
+      console.log(`  ${mode} avatars: ${complaints.length ? 'problems below' : `stacked and inline in a grid, centred in their blocks; initials worked out, given, toned, a silhouette, a letter with a combining accent and an emoji of several joined whole; a logo\'s tile and a face; a name drawn leaves the picture as decoration, an alt names it; a quote\'s author; --ar-avatar-color and -tint over the tone, around them and on one; a picture's initials until it has loaded (held, failed, another src after either), in the export too; the initials at ${AVATAR_CONTRAST}:1 at least on their tile in every tone (lowest ${Object.entries(lowest).map(([t, [tone, r]]) => `${t} ${tone} ${r.toFixed(2)}`).join(', ')})`}`)
+    } finally {
+      await page.context().close()
+    }
+    for (const c of complaints) fail(`${mode} avatars: ${c}`)
+  }
+
   // the second accent and the Callout (header, 4l), on the playground's slides, in every built-in
   // theme. 1. On "On a section" (the section layout): the accent inside it is the section's
   // second one, not the theme's accent, which the slide itself keeps (its background); the kicker
@@ -3666,7 +4195,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
   // it, its title and its fill. On each slide of the default layout, the theme's muted colour at
   // MUTED_CONTRAST on the page and its footer at FOOTER_CONTRAST. Colours compared once resolved
   // by the browser (rgb), within 1 of 255 per channel
-  // frames (header, 4m), on the eleventh deck (FRAMES): the kinds in every built-in theme, the
+  // frames (header, 4n), on the twelfth deck (FRAMES): the kinds in every built-in theme, the
   // rest in FRAME_THEMES. The kinds: each
   // drawn whole within its box (its shell, lid, screen, bands, base and stand), its box within the
   // body, its screen inside its lid; a device in its own shape (its outline's width over its
@@ -5539,6 +6068,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await fits(base, mode, builtin)
       await sectionContrast(base, mode, builtin)
       await badges(base, mode, builtin)
+      await avatars(base, mode, builtin)
       await accents(base, mode, builtin)
       // the kinds in every built-in theme under the dev server; under vite preview, whose CSS is
       // the same, in FRAME_THEMES only (its fitting, its export: the production build's)
@@ -5938,6 +6468,47 @@ Deck
     for (const c of complaints) fail(`dev ${variant.name}: ${c}`)
   }
 
+  // the picture lint (9), on UNNAMED, in dev: one [arao] picture warning for its first slide (a
+  // face with no name and no alt), one for its second (three of them, said once with how many),
+  // none for its third (a name, an alt, alt=""), one for its fourth (alt=" ", blanks alone), none
+  // for its fifth while its alt is "", then, on that slide, with nothing else changing: its alt
+  // none (said), "" again (not), none again (said again: the finding went, and came back); none
+  // again on coming back to the first
+  async function pictureWarnings(base, variant) {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
+    const complaints = []
+    const said = []
+    page.on('console', (m) => {
+      if (!['warning', 'error'].includes(m.type())) return
+      if (m.type() === 'warning' && m.text().startsWith('[arao] picture: ')) said.push(m.text())
+      else complaints.push(`console ${m.type()}: ${m.text()}`)
+    })
+    page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+    try {
+      await page.goto(new URL('unnamed#/1/1', base).href)
+      await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+      await pause(1500)
+      for (const hash of ['#/2/1', '#/3/1', '#/4/1', '#/5/1']) {
+        await page.evaluate((h) => { location.hash = h }, hash)
+        await pause(1500)
+      }
+      await page.waitForFunction(() => typeof window.smokeAlt === 'function', null, { timeout: 10_000 })
+      for (const alt of [undefined, '', undefined]) {
+        await page.evaluate((v) => window.smokeAlt(v ?? undefined), alt)
+        await pause(1500)
+      }
+      await page.evaluate(() => { location.hash = '#/1/1' })
+      await pause(1500)
+      const toggled = [5, 'Toggled', ONE_UNNAMED]
+      const want = [...UNNAMED_SAID, toggled, toggled].map(([n, title, what]) => `[arao] picture: deck "Unnamed", slide ${n} "${title}": ${what}.`)
+      if (said.length !== want.length || want.some((w, i) => said[i] !== w)) complaints.push(`not one picture warning for each of slides 1, 2 and 4, and two for slide 5, as its alt went twice (${want.join(' | ')}), and none for slide 3 or again, but ${said.length}: ${said.join(' | ') || 'none'}`)
+      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one picture warning for a face with no name and no alt, one for three of them with how many, one for alt=" ", none for a name, an alt or alt="", one each time an alt set from state goes (alt="" to none, twice) and none while it is "", none again'}`)
+    } finally {
+      await page.context().close()
+    }
+    for (const c of complaints) fail(`dev ${variant.name}: ${c}`)
+  }
+
   // A rule on a block .elevated that is a track (RULED: a side of split, a column of cols-2),
   // holding a picture wider than itself: the track clips it at its edge, and the rule, drawn
   // inside the block at its padding edge, is not cut. On the pixels of a screenshot: the picture
@@ -6013,13 +6584,13 @@ Deck
     for (const c of complaints) fail(`dev ${variant.name}: ${c}`)
   }
 
-  const overflowing = 'src/overflowing' // a decks folder holding OVERFLOWING and LINTING
+  const overflowing = 'src/overflowing' // a decks folder holding OVERFLOWING, LINTING and UNNAMED
   const changingDecks = 'src/changing' // a decks folder holding CHANGING
   const tintDecks = 'src/tints' // a decks folder holding TINTS
   const ruledDecks = 'src/ruled' // a decks folder holding RULED
   const variants = [
     { name: 'a deck that overflows', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${overflowing}',`) },
-      checks: [overflowWarnings, layoutWarnings] },
+      checks: [overflowWarnings, layoutWarnings, pictureWarnings] },
     { name: 'one deck', files: { 'vite.config.js': alone },
       visits: [{ path: '', deck: true }, { path: second, deck: true }], checks: [together] },
     { name: `one deck, createDeckApp({ deckList: 'always' })`, files: { 'vite.config.js': alone, 'src/main.js': withOptions(`{ deckList: 'always' }`) },
@@ -6094,6 +6665,7 @@ Deck
   await mkdir(join(project, overflowing), { recursive: true })
   await writeFile(join(project, overflowing, OVERFLOWING[0]), OVERFLOWING[1])
   await writeFile(join(project, overflowing, LINTING[0]), LINTING[1])
+  await writeFile(join(project, overflowing, UNNAMED[0]), UNNAMED[1])
   await mkdir(join(project, changingDecks), { recursive: true })
   await writeFile(join(project, changingDecks, CHANGING[0]), CHANGING[1])
   await mkdir(join(project, tintDecks), { recursive: true })
@@ -6387,6 +6959,20 @@ Deck
       code: 1, pdfs: { 'modified.pdf': 1 },
       errs: [/^1 slide has modifier warnings \(--strict-layout: exit 1\):$/m, MODIFIED_SAID],
       notErrs: [/layout warnings/, /Fix the slide/, /data-ar-wrap-ok/, /do not fit/] },
+    // the picture lint: UNNAMED's slides with a picture that names no one listed (UNNAMED_SAID: a
+    // face, three, an alt of blanks), each with what to do, not those named or alt="" (its third,
+    // and its fifth, whose alt is ""); a warning, exit 0; --strict-layout fails on it alone
+    { name: 'picture', args: [],
+      files: { [UNNAMED[0]]: UNNAMED[1] },
+      code: 0, pdfs: { 'unnamed.pdf': 5 },
+      errs: [/^3 slides have picture warnings \(a warning: --strict-layout makes it an error\):$/m,
+        ...UNNAMED_SAID.map(([n, title, what]) => new RegExp(`^  Unnamed, slide ${n} "${title}": ${escapeRe(what)}$`, 'm'))],
+      notErrs: [/layout warnings/, /modifier warnings/, /Fix the slide/, /do not fit/, /slide 3 "Named"/, /slide 5 "Toggled"/] },
+    { name: 'strict-picture', args: ['--strict-layout'],
+      files: { [UNNAMED[0]]: UNNAMED[1] },
+      code: 1, pdfs: { 'unnamed.pdf': 5 },
+      errs: [/^3 slides have picture warnings \(--strict-layout: exit 1\):$/m],
+      notErrs: [/layout warnings/, /modifier warnings/, /do not fit/] },
     // a frame cut past its floor (core/lint.ts, kind frame): a layout warning, as the dev server
     // says it, exit 0; its slide of pictures in frames printed and not listed (nothing stalled);
     // --strict-layout: exit 1

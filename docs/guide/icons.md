@@ -54,10 +54,55 @@ layout's `layout-icon-size`, whatever its own `size`, in the text's colour like 
 
 `lucide` (UI icons, [lucide.dev](https://lucide.dev)) and `simple-icons` (logos of
 technologies and brands, [simpleicons.org](https://simpleicons.org)) come with the library. Any
-other Iconify set works once the slides project installs its package,
-`npm install -D @iconify-json/<prefix>` (`@iconify-json/mdi`, `@iconify-json/logos`, …: the prefix is
-the one in the set's address on icon-sets.iconify.design). A set installed in the project wins over
-the library's copy of the same set, so a project can pin another version of Lucide.
+other [Iconify](https://icon-sets.iconify.design/) set works too; nothing else is bundled, so a
+project installs the ones it wants.
+
+### Adding a set
+
+1. Find the set and the icon on [icon-sets.iconify.design](https://icon-sets.iconify.design/):
+   the prefix is the first part of the set's address (`…/icon-sets.iconify.design/tabler/` is
+   `tabler`), and an icon's page shows its full name (`tabler:rocket`).
+2. Install its package in the slides project, as a dev dependency:
+   `npm install -D @iconify-json/<prefix>` (`npm install -D @iconify-json/tabler`).
+3. Write the name: `Icon(name="tabler:rocket")`. A name built at runtime also goes in
+   `arao({ icons: [...] })` (see [How icons get in](#how-icons-get-in)).
+
+There is nothing to register: the Vite plugin looks for `@iconify-json/<prefix>` in the project
+first and then in the library's own dependencies, so a set installed in the project wins over the
+library's copy of the same set (a project can pin another version of Lucide that way). A set
+installed while the dev server runs is found at the next save of a file that uses it.
+
+**Size.** A set's package holds every icon of the set, as JSON, so it weighs on `node_modules`:
+from under 1 MB (Heroicons, Lucide) to over 10 MB (Fluent, theSVG Color). The built deck does not
+grow with it: only the icons the deck names are built in (a few hundred bytes each), whatever the
+size of the sets installed.
+
+### Well-known sets
+
+Counts and licences as Iconify lists them in December 2026, rounded; sets grow with each release.
+Monochrome icons take the text's colour; colour ones keep their own (see [Look](#look)).
+
+| Set | Prefix | Style | Licence | Icons |
+| --- | --- | --- | --- | --- |
+| Lucide (bundled) | `lucide` | UI, outline | ISC | ~2,200 |
+| Material Design Icons | `mdi` | UI, filled and outline | Apache 2.0 | ~7,400 |
+| Material Symbols | `material-symbols` | UI, Google's, filled, outlined, rounded and sharp | Apache 2.0 | ~15,800 |
+| Tabler Icons | `tabler` | UI, outline (some filled) | MIT | ~7,000 |
+| Phosphor | `ph` | UI, six weights (thin to fill, duotone) | MIT | ~9,100 |
+| Heroicons | `heroicons` | UI, outline and solid (Tailwind's) | MIT | ~1,300 |
+| Remix Icon | `ri` | UI, line and fill | Apache 2.0 | ~3,200 |
+| Carbon | `carbon` | UI, IBM's | Apache 2.0 | ~2,600 |
+| Fluent UI System Icons | `fluent` | UI, Microsoft's, regular, filled and light, several sizes | MIT | ~20,300 |
+| Font Awesome 7 | `fa7-solid`, `fa7-regular`, `fa7-brands` | UI, solid and regular; brand logos | CC BY 4.0 (attribution) | ~2,000, ~270, ~600 |
+| Simple Icons (bundled) | `simple-icons` | brand logos, monochrome | CC0 (logos are trademarks) | ~3,500 |
+| SVG Logos | `logos` | brand logos, colour | CC0 (logos are trademarks) | ~2,100 |
+| theSVG | `thesvg` | brand logos, monochrome | MIT (logos are trademarks) | ~3,900 |
+| theSVG Color | `thesvg-color` | brand logos, colour | MIT (logos are trademarks) | ~5,400 |
+
+Font Awesome 6 (`fa6-solid`, `fa6-brands`, …) still installs and works, but Iconify lists it as
+archived: prefer `fa7-*` for a new deck. Every Font Awesome set is CC BY 4.0, so a published talk
+that uses one credits it (see [Licences](#licences)). The logo sets carry the brands' trademarks
+whatever the licence of the drawings, as Simple Icons does.
 
 ## How icons get in
 

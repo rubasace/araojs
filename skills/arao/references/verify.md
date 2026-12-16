@@ -55,15 +55,16 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
   by 46px at the bottom, under the footer. To fit it: …`): what overflows, by how many px, and
   how to fix it. Fix each (below, Export);
 - lists the layout warnings (`[arao] layout: …`, below): what fits but wraps or misaligns;
-  and the modifier warnings (`[arao] modifier: …`): a class that draws nothing where it is;
+  the modifier warnings (`[arao] modifier: …`): a class that draws nothing where it is; and the
+  picture warnings (`[arao] picture: …`): an `Avatar` that names no one (no `name`, no `alt`);
 - saves a screenshot of every step (`deck-check/s<slide>-<step>.png`): look at them.
 
 It exits 2 on bad usage (an option it does not know, no URL). It exits 1 on any warning, error,
 quirks mode or content that does not fit; when no slide renders at the URL (wrong URL or port,
 server not running): it then prints the console problems it collected; when Chromium cannot
 start; when `--themes` names a theme the deck does not offer; and when a walk cannot run (`NOT
-CHECKED`: WebKit missing, with `--webkit`). The layout and modifier warnings leave the exit code
-alone (`--strict-layout` makes them fail it): they are there to be read.
+CHECKED`: WebKit missing, with `--webkit`). The layout, modifier and picture warnings leave the
+exit code alone (`--strict-layout` makes them fail it): they are there to be read.
 Without the script, do the same with Playwright by hand.
 
 ### Every theme, and WebKit

@@ -18,8 +18,8 @@ component: every prop), `docs/guide/composition.md` (the guide, with pictures),
 - Which one
 - What they share
 - Each one: syntax and defaults (table, `Card`, `Badge`, Stat and StatCard, Callout, timeline and
-  process, Compare and pros/cons, Quote and Statement, a captioned Img, Frame, kicker)
-- The layout warnings they raise
+  process, Compare and pros/cons, Quote and Statement, Avatar, a captioned Img, Frame, kicker)
+- The layout warnings they raise, and the picture warning
 
 ## Which one
 
@@ -32,7 +32,8 @@ component: every prop), `docs/guide/composition.md` (the guide, with pictures),
 | two to four options to choose between; a before and an after | `Compare`, a `CompareOption` each, holding its own cards, `StatCard`s, lists or tables | `split` with hand-made "vs" |
 | milestones in time: a roadmap, a history | `Timeline` of `TimelineItem`s (`direction="horizontal"` across) | a process |
 | the numbered steps of a method | `Process` of `ProcessStep`s | a timeline |
-| a quotation | `Quote(author="…")` (`Slide(align="center")` for a whole slide) | a `blockquote` of your own |
+| a quotation | `Quote(author="…")` (`Slide(align="center")` for a whole slide); its author with a picture, an `Avatar` in `template(#author)` | a `blockquote` of your own |
+| a person or a company: a speaker, a team, partners, the people to ask | `Avatar(file="…" name="…" role="…")`, a block each (`grid`, a side of `split`); `logo` for a company, `inline` beside text | an `Img.rounded` and two `p`s, a `Card` per person |
 | a picture and its caption | `Img(file="…" alt="…" caption="The caption")`; with markup, `template(#caption)` in it | an `Img` and a `p` |
 | a screenshot of a site or an app, in its device; a command and its output | a `Frame` (a browser by default, `url="…"`; `kind="phone"`, `tablet`, `laptop`, `desktop`, `watch`, `window`) with the `Img` in it; `Frame(kind="terminal")` with a `pre` | an `Img` with a border or a shadow of your own; a `Snippet` for a command's output |
 | the one message the slide lands: a takeaway, a warning, a decision | one `Callout` | a card, bold text |
@@ -251,7 +252,49 @@ mark in the accent (`mark="«"`, `mark="none"`), its author under it. `Statement
 our releases ship on a Friday`: the value huge in the accent, the slot small and muted under it;
 no heading, so give its slide an `h2` (or `h2.visually-hidden`) for the jump menu. As the whole
 slide, either goes in a `Slide(align="center")`. Both are always centred inside their box (no
-`align` prop): the slide or the block only places the box.
+`align` prop): the slide or the block only places the box. A quote's author with its picture is
+an `Avatar` in its `#author` template (it wins over the prop; no dash before it):
+```pug
+Quote Simplicity is prerequisite for reliability.
+  template(#author)
+    Avatar(inline file="people/edsger.jpg" name="Edsger W. Dijkstra" role="Computer scientist")
+```
+
+### Avatar
+
+`Avatar(file="team/ana.jpg" name="Ana García" role="Staff engineer") @anagarcia`: a picture, a name
+and a line, for a person, a company or an organisation; the slot is anything more under the role
+(a handle, an email, a link). A block: a layout places it (a block of `grid`, a side of `split`),
+`.row` puts several side by side.
+
+- Stacked (the picture over the text, centred) by default; `inline`, the text beside the picture:
+  a contact, a quote's author, a speaker beside the talk's text.
+- No picture (or one that does not load, or until it has): the initials of `name` (first and
+  last word), neutral; `tone="info"` (the palette's six) colours them; `initials="A"` where the
+  name does not give them (`Acme Inc.`). `--ar-avatar-color` and `--ar-avatar-tint` (a class of
+  the deck's around them) win over the tone.
+- `logo`: a company's or an organisation's logo, whole (never cropped) in a 3:2 rounded tile; with
+  no picture, its initials in that tile. A dark logo on a dark theme is yours to avoid.
+- Its picture's accessible name: with `name` the picture is decoration (the name is read once, as
+  text). A picture alone (no `name`) needs `alt="Ana García"`, or `alt=""` when it is decoration;
+  with neither (or `alt=" "`), `[arao] picture: …` warns (below).
+- One bigger or smaller: `Avatar(style="--ar-avatar-size: 6em")` (3.5em of the text around it by
+  default). Its tokens: `--ar-avatar-size`, `-radius`, `-logo-radius`, `-gap`, `-name-size`,
+  `-name-weight`, `-role-size`, `-role-color`, `-color`, `-tint`.
+
+```pug
+Slide(layout="grid" layout-columns="4")
+  h2 Thanks to
+  Avatar(file="team/ana.jpg" name="Ana García" role="Organiser")
+  Avatar(name="Luis Pardo" role="Speakers' host")
+  Avatar(logo file="logos/acme.svg" name="Acme" role="Venue partner")
+  Avatar(logo name="Northwind Traders" role="Gold sponsor")
+Slide(align="center")
+  h2 Thank you
+  .row
+    Avatar(file="team/ana.jpg" alt="Ana García")
+    Avatar(file="team/ben.jpg" alt="Ben Okafor")
+```
 
 ### A captioned Img
 
@@ -329,3 +372,9 @@ these components:
 
 Mark your own pieces the same way (`data-ar-nowrap`, `data-ar-lines="2"`) and a wrap you mean
 `data-ar-wrap-ok`; how to read every warning: [verify.md](verify.md#layout-warnings).
+
+An `Avatar` with no `name` and no `alt` (or an `alt` of blanks alone) is the picture lint's,
+once per slide: `[arao] picture: … a picture in the body (div.ar-avatar) has no name and no alt: a
+screen reader passes it by, as decoration …`, in dev, in `check-deck.mjs` ("picture warnings")
+and at the end of the export. Give it `alt="…"`, who it is, or `alt=""` where it is decoration.
+Like the layout warnings, `--strict-layout` (of the export, of `check-deck.mjs`) fails on it.

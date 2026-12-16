@@ -89,6 +89,17 @@ Deck
   Statement
   <!-- @vue-expect-error kind is one of the eight kinds -->
   Frame(kind="tv")
+  Slide(layout="grid")
+    h2 The team
+    Avatar(file="city.jpg" name="Ana García" role="Staff engineer") @anagarcia
+    Avatar(inline logo name="Acme Inc." initials="A" tone="info")
+    Avatar(file="city.jpg" alt="Ana García")
+  Slide(align="center")
+    Quote A ship in port is safe.
+      template(#author)
+        Avatar(inline name="Grace Hopper")
+  <!-- @vue-expect-error tone is one of the palette's six -->
+  Avatar(tone="violet")
   Slide(layout="callout" layout-size="80px")
     blockquote Make it work.
     template(#author) Kent Beck

@@ -111,7 +111,7 @@ deck's call: a `layout-bg-color` of the slide's own, or another tone.
 A `Callout`'s colour is its tone's, one token, `--ar-callout-color` ([Callout](#callout)): its
 fill, opaque, follows it. A card's and a badge's tones are the palette's: a tone of your own for
 them is its `--ar-<tone>-color` (and its tint), or their fill tokens (`--ar-card-tint`,
-`--ar-badge-tint`).
+`--ar-badge-tint`); an `Avatar`'s, `--ar-avatar-color` and `--ar-avatar-tint` ([Avatar](#avatar)).
 
 ## The second accent
 
@@ -820,6 +820,28 @@ they shrink the title.
 | `--ar-statement-size` | 1.5x `--ar-title` | the statement's figure or phrase |
 | `--ar-statement-value-color` | `--ar-accent-color` | its colour |
 | `--ar-statement-text-color` | `--ar-muted-color` | what explains it, under it (at the text's size) |
+
+## Avatar
+
+[`Avatar`](components.md#avatar), in any slide, read on the Avatar. Set them in a theme, at the
+project's `:root`, on one slide, or on the component in its `style`
+(`Avatar(style="--ar-avatar-size: 6em")`). Its sizes in `em` are of the text around it. The
+initials' colours are the palette's ([Palette](#palette)), by its `tone`; `--ar-avatar-color` and
+`--ar-avatar-tint`, set, win over the tone (a look prop is a default: a token wins), for every
+tone: a class of the deck's, `.brand { --ar-avatar-color: #0b7285 }`, colours the Avatars in it.
+
+| Token | Default | Meaning |
+|---|---|---|
+| `--ar-avatar-size` | `3.5em` | its picture's side; a logo's tile is as tall, and half as wide again |
+| `--ar-avatar-radius` | `--ar-radius-pill` | its picture's corners: round (a theme that squares its pills squares it too) |
+| `--ar-avatar-logo-radius` | `--ar-radius-md` | a logo's tile's corners (`Avatar(logo)`) |
+| `--ar-avatar-gap` | `--ar-gap-sm` | between the picture and the text |
+| `--ar-avatar-name-size` | `1em` | its name, in the heading font |
+| `--ar-avatar-name-weight` | `700` | its name's weight |
+| `--ar-avatar-role-size` | `--ar-text-small` | its role, and what its slot adds under it |
+| `--ar-avatar-role-color` | `--ar-muted-color` | their colour |
+| `--ar-avatar-color` | unset: its tone's colour (`--ar-<tone>-color`) with 15 % of the text colour around it | its initials' colour (a silhouette's, with no name). The mix keeps the letters at 3:1 at least (large text: they are bold, 1.26em of the text around it) on their tile in every built-in theme and every tone, on the slide's own background at the default size (the tile is a see-through tint: over another background or at a smaller size, check it); a colour of your own is drawn as given |
+| `--ar-avatar-tint` | unset: its tone's tint (`--ar-<tone>-tint`) | the fill behind its initials, and a logo's tile |
 
 ## Interface
 
