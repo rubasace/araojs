@@ -1,0 +1,45 @@
+/* night: the landing's dark look, as an Arao theme. Near-black, warm white type, the brand's
+   orange lightened for text on it. Geist and Geist Mono, as on the page around it.
+   A candidate built-in theme, ported from the Arao landing (arao-landing, src/themes/night.css) as
+   it is written there, but for its fonts: named as Google Fonts names them ("Geist", not
+   @fontsource's "Geist Variable"), which the build fetches, as for every built-in theme, instead of
+   the landing's @fontsource imports (the themes board, issue #134, measures its contrast). */
+[data-theme="night"] {
+  --ar-letterbox-color: #08090c;
+  --ar-bg-color: #14171d;
+  --ar-fg-color: #ecebe6;
+  --ar-muted-color: #9aa3ae;
+  --ar-accent-color: #ff8a63;
+  --ar-accent-foreground: #0f1115;
+  --ar-font-heading: "Geist", system-ui, sans-serif;
+  --ar-font-sans: "Geist", system-ui, sans-serif;
+  --ar-font-mono: "Geist Mono", ui-monospace, monospace;
+  --ar-text-base: 42px;
+  --ar-title: 104px;
+  --ar-radius: 14px;
+  --ar-list-gap: .3em;
+  --ar-highlight-color: #ff6a3d;
+
+  /* titles in the text colour where they are drawn: on a section, its own */
+  --ar-title-color: currentColor;
+  --ar-layout-cover-bar-color: #ff6a3d;
+  --ar-slide-bg-image: radial-gradient(80% 70% at 100% 0%, rgb(255 106 61 / .07), transparent 60%);
+
+  --ar-code-theme: vitesse-dark;
+  --ar-code-size: 38px;
+  --ar-code-bg-color: #0f1115;
+  --ar-code-bar-color: #1c2027;
+  --ar-code-fg-color: #dbd7ca;
+  --ar-code-muted-color: #5f6672;
+  --ar-code-title-color: #9aa3ae;
+  --ar-code-hl-color: #ff8a63;
+  --ar-code-radius: 18px;
+  --ar-code-shadow: 0 30px 80px rgb(0 0 0 / .55), inset 0 0 0 1px rgb(255 255 255 / .07);
+  --ar-code-light-1-color: #2b3039;
+  --ar-code-light-2-color: #2b3039;
+  --ar-code-light-3-color: #2b3039;
+}
+[data-theme="night"] :is(h1, h2, h3, .ar-title) { letter-spacing: -.025em; }
+[data-theme="night"] .layout-cover {
+  --ar-slide-bg-image: radial-gradient(60% 80% at 100% 100%, rgb(255 106 61 / .14), rgb(255 106 61 / .04) 45%, transparent 75%);
+}

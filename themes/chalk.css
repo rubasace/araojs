@@ -1,0 +1,16 @@
+/* chalk: a classroom's board, for a lesson. A dark green board, chalk-white text, a yellow chalk
+   for the details and the section slides; handwriting throughout: Caveat for headings, Patrick Hand
+   for text. A candidate built-in theme, ported from the Arao landing (arao-landing,
+   src/themes/chalk.css) as it is written there, over the defaults: its code window, status colours
+   and contrast are the defaults' (the themes board, issue #134, measures them). */
+[data-theme="chalk"] {
+  --ar-bg-color: #23372e;
+  --ar-fg-color: #eef0e6;
+  --ar-muted-color: #b5c2b4;
+  --ar-accent-color: #f4d35e;
+  --ar-accent-foreground: #23372e;
+  --ar-letterbox-color: #5a3d26;
+  --ar-font-heading: "Caveat", cursive;
+  --ar-font-sans: "Patrick Hand", sans-serif;
+  --ar-title: 120px;
+}

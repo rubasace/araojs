@@ -1,0 +1,17 @@
+/* orchard: plum on cream. A cream page, near-black text, a deep plum for the details and the
+   section slides. Playfair Display for headings, DM Sans for text, DM Mono for code. A candidate
+   built-in theme, ported from the Arao landing (arao-landing, src/themes/orchard.css) as it is
+   written there, over the defaults: its code window and status colours are the defaults' (the
+   themes board, issue #134, measures them). */
+[data-theme="orchard"] {
+  --ar-bg-color: #fbf6ee;
+  --ar-fg-color: #2e2a33;
+  --ar-muted-color: #665f6b;
+  --ar-accent-color: #7a3e65;
+  --ar-accent-foreground: #ffffff;
+  --ar-letterbox-color: #1d1a20;
+  --ar-font-heading: "Playfair Display", Georgia, serif;
+  --ar-font-sans: "DM Sans", system-ui, sans-serif;
+  --ar-font-mono: "DM Mono", ui-monospace, monospace;
+  --ar-radius: 18px;
+}

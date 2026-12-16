@@ -1,0 +1,13 @@
+/* harbor: a bike shop's brand. A warm cream page, navy text, a burnt orange for the details and
+   the section slides, round corners. Bricolage Grotesque for headings, Figtree for text. A
+   candidate built-in theme, ported from the Arao landing (arao-landing, src/themes/harbor.css) as
+   it is written there, over the defaults: its muted grey, code window and status colours are the
+   defaults' (the themes board, issue #134, measures them). */
+[data-theme="harbor"] {
+  --ar-bg-color: #fff8ef;
+  --ar-fg-color: #12355b;
+  --ar-accent-color: #c8401a;
+  --ar-font-heading: "Bricolage Grotesque", system-ui, sans-serif;
+  --ar-font-sans: "Figtree", system-ui, sans-serif;
+  --ar-radius: 22px;
+}

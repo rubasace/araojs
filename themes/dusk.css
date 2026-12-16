@@ -1,0 +1,24 @@
+/* dusk: meridian's type and teal, after dark. A deep navy page, cool white text, a light teal
+   for the details, section slides in a dark teal, a dark code window (GitHub Dark colours).
+   Manrope for headings, Source Sans 3 for text, Source Code Pro for code. A candidate built-in
+   theme, ported from the Arao landing (arao-landing, src/themes/dusk.css) as it is written there,
+   over the defaults (the themes board, issue #134, measures its contrast). */
+[data-theme="dusk"] {
+  --ar-letterbox-color: #050b14;
+  --ar-bg-color: #0d1b2a;
+  --ar-fg-color: #e6edf5;
+  --ar-muted-color: #9fb0c3;
+  --ar-accent-color: #5ccbe3;
+  --ar-accent-foreground: #0d1b2a;
+  --ar-title-color: currentColor;
+  --ar-font-heading: "Manrope", system-ui, sans-serif;
+  --ar-font-sans: "Source Sans 3", system-ui, sans-serif;
+  --ar-font-mono: "Source Code Pro", ui-monospace, monospace;
+  --ar-radius: 10px;
+  --ar-layout-section-bg-color: #0f4560;
+  --ar-layout-section-fg-color: #e6edf5;
+  --ar-code-theme: github-dark;
+  --ar-code-bg-color: #0a1520;
+  --ar-code-bar-color: #16283c;
+  --ar-code-fg-color: #e6edf5;
+}

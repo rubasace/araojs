@@ -1,0 +1,50 @@
+/* paper: the landing's light look, as an Arao theme. The brand's paper and ink, its orange kept
+   for what is drawn (the cover's bar, the progress, highlights) and a darker orange for text, so
+   that every word keeps 4.5:1. Geist and Geist Mono, as on the page around it.
+   A candidate built-in theme, ported from the Arao landing (arao-landing, src/themes/paper.css) as
+   it is written there, but for its fonts: named as Google Fonts names them ("Geist", not
+   @fontsource's "Geist Variable"), which the build fetches, as for every built-in theme, instead of
+   the landing's @fontsource imports (the themes board, issue #134, measures its contrast). */
+[data-theme="paper"] {
+  --ar-letterbox-color: #1b2a3a;
+  --ar-bg-color: #fbfaf6;
+  --ar-fg-color: #1b2a3a;
+  --ar-muted-color: #55606c;
+  --ar-accent-color: #b5431c;
+  --ar-accent-foreground: #fbfaf6;
+  --ar-font-heading: "Geist", system-ui, sans-serif;
+  --ar-font-sans: "Geist", system-ui, sans-serif;
+  --ar-font-mono: "Geist Mono", ui-monospace, monospace;
+  --ar-text-base: 42px;
+  --ar-title: 104px;
+  --ar-radius: 14px;
+  --ar-list-gap: .3em;
+  --ar-highlight-color: #ff6a3d;
+
+  /* titles and a table's head in the text colour where they are drawn: on a section, its own */
+  --ar-title-color: currentColor;
+  --ar-table-head-color: currentColor;
+  --ar-layout-cover-bar-color: #ff6a3d;
+
+  --ar-code-theme: vitesse-light;
+  --ar-code-size: 38px;
+  --ar-code-bg-color: #ffffff;
+  --ar-code-bar-color: #efebe2;
+  --ar-code-fg-color: #1b2a3a;
+  --ar-code-muted-color: #8b9199;
+  --ar-code-title-color: #55606c;
+  --ar-code-hl-color: #b5431c;
+  --ar-code-hl-tint: #fff0e6;
+  --ar-code-radius: 18px;
+  --ar-code-shadow: 0 24px 60px rgb(27 42 58 / .12), 0 2px 6px rgb(27 42 58 / .06), inset 0 0 0 1px rgb(27 42 58 / .08);
+  --ar-code-light-1-color: #ddd6c8;
+  --ar-code-light-2-color: #ddd6c8;
+  --ar-code-light-3-color: #ddd6c8;
+
+  --ar-controls-accent-color: #ff8a63;
+}
+[data-theme="paper"] :is(h1, h2, h3, .ar-title) { letter-spacing: -.025em; }
+/* the cover: a warm light in its far corner */
+[data-theme="paper"] .layout-cover {
+  --ar-slide-bg-image: radial-gradient(60% 80% at 100% 100%, rgb(255 106 61 / .16), rgb(255 106 61 / .05) 45%, transparent 75%);
+}
