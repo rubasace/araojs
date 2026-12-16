@@ -55,7 +55,7 @@ import { projectPlugin } from './project.js'
 /**
  * What the export page reports (src/core/exporter.ts, ExportView.vue): window.__araoReady.
  * overflow: the pages whose slide does not fit, said by the page (src/core/overflow.ts).
- * @typedef {{ kind: 'usual' | 'floor' | 'stuck' | 'placed', text: string }} Fix
+ * @typedef {{ kind: 'usual' | 'floor' | 'stuck' | 'placed' | 'ornament', text: string }} Fix
  * @typedef {{ slide: number, step: number, steps: number, title: string, what: string, fixes: Fix[] }} OverflowPage
  * layout: the pages where the layout lint finds something, said by the page (src/core/lint.ts);
  * modifiers: those where the modifier lint does, the same way; pictures: those where the picture

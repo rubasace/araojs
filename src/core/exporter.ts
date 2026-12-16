@@ -48,8 +48,8 @@ export interface ExportOptions { perStep: boolean; notes: boolean }
 // overflow: the pages whose slide does not fit, as the CLI prints them (core/overflow.ts),
 // { slide, step, steps, title, what, fixes }: the slide's number (1-based) and its step (of
 // steps), its title, what overflows and by how much, and how to fix it, each fix { kind, text }
-// (kind: usual, floor, stuck or placed: core/overflow.ts FixKind). Each page's slide is fitted first
-// (Slide(fit), on a slide with fit (data-ar-fit)), then measured, then copied.
+// (kind: usual, floor, stuck, placed or ornament: core/overflow.ts FixKind). Each page's slide is
+// fitted first (Slide(fit), on a slide with fit (data-ar-fit)), then measured, then copied.
 // layout: the pages where the layout lint finds something (core/lint.ts: what fits but wraps,
 // nearly wraps or misaligns), { slide, step, steps, title, what, kinds }: as overflow's, what it
 // found in words and the kinds found (lines, title, tight, row, pin: core/lint.ts LintKind).

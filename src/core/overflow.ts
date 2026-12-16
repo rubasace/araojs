@@ -27,7 +27,9 @@
 // or as its font's size when that is more, not as its glyphs' box), media and the library's
 // components that crop by design (Img, Snippet, Icon, img, svg, video, canvas…: their own box,
 // nothing inside; of a captioned Img, its picture: its caption is text), and the box of an element
-// that paints itself (a background, a border, a shadow: a card); an inline one by its lines (a
+// that paints itself (a background, a border, a shadow: a card), or that is trimmed to its text
+// (text-box: a Quote's mark over its words, a badge's label; its text by that box, not by its
+// font's room past it, which text-box takes off by design); an inline one by its lines (a
 // span.highlight's marker, a code's fill: a background fills its font's box, taller than its line
 // in some fonts, and that is not past its box), its own padding and border with them. Text inside
 // an element drawn transformed (turned, scaled, moved) or zoomed, between it and its zone, by its
@@ -39,6 +41,14 @@
 // inside it counts; nor does an element marked data-ar-bleed (a picture meant to reach the slide's
 // edge, say). Nor what is not shown: hidden elements, a step not reached yet (opacity 0),
 // visibility hidden.
+// But an ornament, placed so by its component (data-ar-ornament: a Quote's mark hung out of its
+// lines, or behind them as a watermark) over or under what is around it, is placed by design
+// only as far as the slide goes: what of its ink is cut off, past the slide's edge or past a box
+// around it that clips (overflow other than visible), counts, as that edge's ("past the slide's
+// edge", "cut off at its edge"), with a fix of its own (give it room); the rest of it never does.
+// Its ink: its text as its font draws it, from its baseline (a canvas's measureText), not its
+// box, which holds its font's room, empty under a mark's ink; across, its text's box. In the
+// flow, an ornament is content as any other.
 // Overflow under TOLERANCE px is rounding, not overflow (Slide(fit) is stricter: FIT_TOLERANCE).
 // Positions are read with getBoundingClientRect: transforms count as drawn. The canvas's own
 // scale is taken out (k); what moves (a step's glide, a fade) is to be measured once it is still:
@@ -59,6 +69,8 @@ export interface Overflow {
   // below a zone: whether it ends under the footer, in the bottom margin, or past the slide's edge
   // (cut off); a box that clips: cut, its content is cut off at its edge
   where?: 'footer' | 'margin' | 'edge' | 'cut'
+  // an ornament's (data-ar-ornament), cut off: its own fix
+  ornament?: boolean
 }
 // a rectangle in the viewport's px
 type Box = { l: number; t: number; r: number; b: number }
@@ -151,14 +163,22 @@ interface Walk {
   zoneName: string
   found: Overflow[]
   tol: number
+  // the ornaments placed out of the flow in it (data-ar-ornament): measured against what cuts them
+  ornaments: Element[]
 }
+
+// whether an element's box is trimmed to its text (text-box-trim: its first line's top, its last
+// line's bottom, at the font's cap height, its baseline…): its text is drawn to that box's edges
+const trimmed = (cs: CSSStyleDeclaration) => !['', 'none'].includes(cs.getPropertyValue('text-box-trim').trim())
 
 // The text sticking out of an element: its own text nodes, when its content is wider (or taller)
 // than its box, by their lines (flat: nothing between it and its zone is transformed; else by
 // their box). Inline elements have none of their own (their box is their text's: content() takes
 // their lines).
 function text(el: Element, cs: CSSStyleDeclaration, k: number, flat: boolean): Box | null {
-  if (cs.display === 'inline') return null
+  // a box trimmed to its text: its box is what its text shows (content() counts it), the room the
+  // font has past it is none of it
+  if (cs.display === 'inline' || trimmed(cs)) return null
   const wide = el.scrollWidth > el.clientWidth + 1
   const tall = el.scrollHeight > el.clientHeight + 1
   if (!wide && !tall) return null
@@ -182,8 +202,12 @@ function content(el: Element, cs: CSSStyleDeclaration, w: Walk, flat: boolean): 
   for (const child of el.children) {
     if (child.hasAttribute('hidden') || child.hasAttribute('data-ar-bleed')) continue
     const ccs = getComputedStyle(child)
-    if (ccs.display === 'none' || ccs.position === 'absolute' || ccs.position === 'fixed') continue
+    if (ccs.display === 'none') continue
     if (ccs.visibility === 'hidden' || ccs.visibility === 'collapse' || parseFloat(ccs.opacity) === 0) continue
+    if (ccs.position === 'absolute' || ccs.position === 'fixed') {
+      if (child.hasAttribute('data-ar-ornament')) w.ornaments.push(child)
+      continue
+    }
     if (ccs.display === 'contents') {
       out = union(out, content(child, ccs, w, flat))
       continue
@@ -217,6 +241,62 @@ function content(el: Element, cs: CSSStyleDeclaration, w: Walk, flat: boolean): 
     out = union(out, inner)
   }
   return out
+}
+
+// An ornament's ink (viewport px): its text's box across, and, top to bottom, as far as its
+// glyphs reach from their baseline (the baseline: its content area's top, its font's ascent
+// under it); its box when it holds no text, or when the browser does not say
+let pen: CanvasRenderingContext2D | null | undefined
+function ink(el: Element, k: number): Box {
+  const box = fromRect(el.getBoundingClientRect())
+  const node = [...el.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim())
+  if (pen === undefined) pen = document.createElement('canvas').getContext('2d')
+  if (!node || !pen) return box
+  const cs = getComputedStyle(el)
+  pen.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+  const m = pen.measureText(node.textContent!)
+  if (!m.fontBoundingBoxAscent) return box
+  const range = document.createRange()
+  range.selectNodeContents(node)
+  const r = range.getBoundingClientRect()
+  const base = r.top + m.fontBoundingBoxAscent * k
+  return { l: r.left, r: r.right, t: base - m.actualBoundingBoxAscent * k, b: base + m.actualBoundingBoxDescent * k }
+}
+
+// the ornaments placed out of the flow (data-ar-ornament): what of each one's ink is past the
+// slide's edge, or past the padding box of an element around it, up to its zone, that clips, on
+// the axis it clips. Two of one name cut on one side (a quote's two marks at the slide's top) are
+// said once, by the more
+function cut(w: Walk, slide: Box) {
+  const add = (o: Overflow) => {
+    const said = w.found.find((f) => f.ornament && f.box === o.box && f.side === o.side && f.where === o.where)
+    if (said) said.px = Math.max(said.px, o.px)
+    else w.found.push(o)
+  }
+  for (const el of w.ornaments) {
+    const drawn = ink(el, w.k)
+    if (drawn.r <= drawn.l && drawn.b <= drawn.t) continue
+    const box = `a ${named(el)} in ${w.zoneName}`
+    const over = past(drawn, slide, w.k)
+    const said = new Set<Side>()
+    for (const side of SIDES) {
+      if (!(over[side] > w.tol)) continue
+      add({ box, side, px: Math.round(over[side]), where: 'edge', ornament: true })
+      said.add(side)
+    }
+    for (let e = el.parentElement; e && e !== w.zone.parentElement; e = e.parentElement) {
+      const cs = getComputedStyle(e)
+      const clipsX = cs.overflowX !== 'visible'
+      const clipsY = cs.overflowY !== 'visible'
+      if (!clipsX && !clipsY) continue
+      const by = past(drawn, inset(e, cs, w.k, 'padding'), w.k)
+      for (const side of SIDES) {
+        if (said.has(side) || !(side === 'left' || side === 'right' ? clipsX : clipsY) || !(by[side] > w.tol)) continue
+        add({ box, side, px: Math.round(by[side]), where: 'cut', ornament: true })
+        said.add(side)
+      }
+    }
+  }
 }
 
 // a block of the zone, or an element that clips: what shows in it past its content box
@@ -255,9 +335,13 @@ export function measureSlide(slide: HTMLElement, only?: 'body', tol = TOLERANCE)
     const zcs = getComputedStyle(zone)
     if (zcs.display === 'none' || zcs.visibility === 'hidden' || parseFloat(zcs.opacity) === 0) continue
     const name = zoneName(zone)
-    const w: Walk = { k, zone, zoneName: name, found: [], tol }
+    const w: Walk = { k, zone, zoneName: name, found: [], tol, ornaments: [] }
     const inner = content(zone, zcs, w, !transformed(zcs))
-    if (!inner) continue
+    cut(w, edge)
+    if (!inner) {
+      found.push(...w.found)
+      continue
+    }
     // what shows past the zone's content box, and past the slide's padding, grown by as much as a
     // negative margin pulls the zone out
     const out = (side: string) => Math.max(0, -px(zcs.getPropertyValue(`margin-${side}`))) * k
@@ -380,20 +464,24 @@ export function describeOverflow(found: readonly Overflow[]) {
  * A way to fix an overflow, and which: usual, the fit, the scales or fewer blocks (too much at the
  * bottom or on the right); floor, Slide(fit) at FIT_MIN and still too much; stuck, Slide(fit) could
  * not shrink it (sized in px, transformed); placed, past the top or the left (and not past the
- * bottom or the right too, as centred content too big is), where content is put, not pushed.
+ * bottom or the right too, as centred content too big is), where content is put, not pushed;
+ * ornament, a component's ornament cut off (data-ar-ornament), which its component placed.
  */
-export type FixKind = 'usual' | 'floor' | 'stuck' | 'placed'
+export type FixKind = 'usual' | 'floor' | 'stuck' | 'placed' | 'ornament'
 export interface Fix { kind: FixKind; text: string }
 const FIXES: Record<FixKind, string> = {
   usual: 'to fit it: Slide(fit) (shrinks the body just enough), Slide(scale="80") (any percentage), a .scale-90, .scale-80 or .scale-70 class on a block, or fewer blocks',
   floor: `Slide(fit) shrank its body to ${Math.round(FIT_MIN * 100)}%, its floor, and it still does not fit: fewer blocks, less text, or two slides`,
   stuck: 'Slide(fit) cannot shrink it (it is sized in px by hand, or transformed): make it smaller, or fewer blocks',
   placed: 'past the top or the left it is placed, not pushed (a negative margin, a transform): if it is meant to reach out (a decoration), give it position: absolute or data-ar-bleed; else move it back in',
+  ornament: 'an ornament its component draws out of its lines (a Quote\'s hanging mark, its watermark) is cut off: give it room (move the component in from the edge), or make it smaller (--ar-quote-mark-size, a one-character mark)',
 }
 
 /** How to fix what measureSlide found, given what fitSlide did (null: no fit on the slide). */
 export function overflowFixes(found: readonly Overflow[], fit: FitResult | null): Fix[] {
   const fixes: Fix[] = []
+  const ornaments = found.some((o) => o.ornament)
+  found = found.filter((o) => !o.ornament)
   if (found.some((o) => shrinks(o.side))) {
     const kind: FixKind = fit && !fit.helps ? 'stuck' : fit && !fit.fits ? 'floor' : 'usual'
     fixes.push({ kind, text: FIXES[kind] })
@@ -402,6 +490,7 @@ export function overflowFixes(found: readonly Overflow[], fit: FitResult | null)
   // spills on both sides: that one is too much, not placed)
   const opposite = { top: 'bottom', left: 'right', bottom: 'top', right: 'left' } as const
   if (found.some((o) => !shrinks(o.side) && !found.some((p) => p.box === o.box && p.side === opposite[o.side]))) fixes.push({ kind: 'placed', text: FIXES.placed })
+  if (ornaments) fixes.push({ kind: 'ornament', text: FIXES.ornament })
   return fixes
 }
 
