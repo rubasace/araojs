@@ -1465,13 +1465,24 @@ Quote(author="Edsger W. Dijkstra" style="--ar-quote-mark-place: behind; --ar-quo
   first block and the end of the last). The first block keeps no room over it, the last none
   under it.
 - `hang` keeps room at the quote's side for a mark of one character: a longer one
-  (`mark="<<"`) reaches past the box, over what is beside it. Keep it to one character there,
-  or make it smaller (`--ar-quote-mark-size`).
+  (`mark="<<"`) reaches past the box, over what is beside it, and nothing warns unless the
+  slide's edge cuts it off (below). Keep it to one character there, or make it smaller
+  (`--ar-quote-mark-size`).
 - Its size is a part of the title's token: `Slide(fit)` and the scales shrink it as they shrink
   the title. Its marks count where they are in the lines (inline, above) as its words do: a
   closing mark past the bottom is something that does not fit, and `Slide(fit)` shrinks for it.
-  A mark hung out of the lines, or a watermark, is decoration: only what of it the slide's edge
-  (or a box that clips) cuts off counts, and its warning says what to do (room, a smaller mark).
+  A mark that reaches past its own box (a tall `mark` under the last line) counts as far as it
+  reaches. A mark hung out of the lines, or a watermark, is decoration: only what of it the
+  slide's edge (or a box that clips) cuts off counts, one finding for each `Quote` cut, with
+  what to do (room, a smaller mark). Either is overflow: `arao export --strict` fails on it.
+- Its words are told apart by the tags of the slot's own children, not by how they are drawn: a
+  `span` styled as a block still counts as text (its marks set around it in the lines), and a
+  component written in a line that draws a `div` counts as a block (its marks above and under
+  it). A mark under an element drawn turned or scaled inside the slide is measured as if it were
+  not (its ink at the slide's scale): check that slide by eye.
+- The blanks a template leaves at the two ends of the words (spaces, tabs, line breaks, as an HTML
+  `<Quote>` on its own line has them) are taken off, so no space sits between a mark and its
+  word; a space written on purpose (`&nbsp;`) stays.
 - Its look before this one (a single large mark above the first line, the words at the theme's
   weight) is close to `--ar-quote-mark-place: above; --ar-quote-marks: open; --ar-quote-weight:
   400`, pasted where the look above is (`:root`, a theme, a `Quote`'s `style`). Close, not

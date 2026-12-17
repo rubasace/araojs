@@ -897,7 +897,8 @@ Img(file="skyline.jpg" data-ar-bleed style="margin: 0 calc(-1 * var(--ar-pad-x))
 
 A component's ornament, drawn out of its lines by design (a `Quote`'s hanging mark, its
 watermark), counts only where it is cut off: past the slide's edge, or past a box around it that
-clips. Its warning says to give it room (move the component in from the edge) or make it smaller.
+clips, one finding for each component cut. Its warning says to give it room (move the component
+in from the edge) or make it smaller; it is overflow, so `--strict` fails on it.
 
 Text counts as tall as its lines, not as its font's box, and so does what a word in it paints (a
 `span.highlight`'s marker, an inline `code`'s fill): in a font whose box is taller than its line
