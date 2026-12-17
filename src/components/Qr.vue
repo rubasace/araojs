@@ -30,10 +30,11 @@
      data-ar-busy itself, by a name of its own (and its logo's URL), so that the export, giving up
      on one code, still waits for every other.
      The shapes and numbers are read from its computed style, as Badge reads its case: once
-     mounted, and again when a class or a style on it changes, when the deck wears another theme
-     (data-theme), when its slide is entered and, while its slide is on screen, when a class, a
-     style or what is drawn changes anywhere on the slide (a token given to a block round it, a
-     step, a Background behind it). A shape a token names that it does not know is the prop's,
+     mounted, and again when a class or a style on it changes, when its slide is entered and,
+     while its slide is on screen, when the deck wears another theme (data-theme) or a class, a
+     style or what is drawn changes anywhere on the slide outside every code (a token given to a
+     block round it, a step, a Background behind it): one watcher per slide for all its codes
+     (qr/watch.ts), each code reading again once a frame later at the soonest, busy until then. A shape a token names that it does not know is the prop's,
      else R's, with a development warning (qr/tokens.ts); a look prop that names none is said
      whatever a token says.
      Its colours, unset, follow what is painted behind it (qr/tokens.ts, from core/colour.ts
@@ -55,9 +56,9 @@
      correction; it publishes for it what CSS does not hold: data-ar-qr-value, -version, -ecc,
      -logo (the plate's side, in modules), -logo-use (what the plate and its knock-out cost:
      qr/encode.ts, logoUse), -logo-asked (the side asked for, where it is drawn smaller: qr/draw.ts),
-     -none (no code: empty, or long) and -drawn (what it is drawn as, a key that changes with
-     anything it is drawn with: the slide's lint runs again when it does, and check-deck decodes
-     it again). -->
+     -none (no code: empty, or long) and, in development, -drawn (what it is drawn as, a key that
+     changes with anything it is drawn with: the slide's lint runs again when it does, and
+     check-deck decodes it again). -->
 <template>
   <div
     ref="root"
@@ -110,6 +111,7 @@ import { useSlideActive } from '../state/slide'
 import { fileUrl, isUrl, withBase } from '../core/image'
 import { warnOnce } from './warn-once'
 import { drawQr } from './qr/draw'
+import { watchSlide } from './qr/watch'
 import { DEFAULT_LOOK, INNER_SHAPES, MODULE_SHAPES, OUTER_SHAPES, n, plateCorner, readTokens, type InnerShape, type ModuleShape, type OuterShape, type QrEcc, type QrTokens } from './qr/tokens'
 
 const props = defineProps({
@@ -165,18 +167,37 @@ function readAll() {
   read.value = true
 }
 let observers: MutationObserver[] = []
-// while its slide is on screen: a class, a style or what is drawn changing anywhere on the slide
-// but inside the code (a block round it given a token, a step shown, a Background coming in
-// behind it: what it is drawn on), read again
-let around: MutationObserver | null = null
-const notMine = (records: MutationRecord[]) => records.some((r) => !root.value?.contains(r.target))
+// a change around it (qr/watch.ts: on its slide, or the theme) read again once, a frame later at
+// the soonest and STALE_MS after the last read at the soonest, however many changes came: stale,
+// and busy meanwhile (below), so that the export waits for it
+const STALE_MS = 100
+const stale = ref(false)
+let last = 0
+let frame = 0
+let delay: ReturnType<typeof setTimeout> | undefined
+function onStale() {
+  if (stale.value) return
+  stale.value = true
+  const run = () => {
+    delay = undefined
+    frame = requestAnimationFrame(() => {
+      frame = 0
+      last = performance.now()
+      stale.value = false
+      readAll()
+    })
+  }
+  const wait = last + STALE_MS - performance.now()
+  if (wait > 0) delay = setTimeout(run, wait)
+  else run()
+}
+// while its slide is on screen: the slide's one watcher for its codes (qr/watch.ts)
+let leave: (() => void) | null = null
 function watchAround(on: boolean) {
-  around?.disconnect()
-  around = null
+  leave?.()
+  leave = null
   const slide = root.value?.closest('.ar-slide')
-  if (!on || !slide) return
-  around = new MutationObserver((records) => { if (notMine(records)) readAll() })
-  around.observe(slide, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] })
+  if (on && slide) leave = watchSlide(slide, onStale)
 }
 const active = useSlideActive()
 onMounted(() => {
@@ -188,9 +209,10 @@ onMounted(() => {
   const mine = new MutationObserver(readAll)
   mine.observe(el, { attributeFilter: ['class', 'style'] })
   observers = [mine]
-  const themed = el.closest('[data-theme]')
+  // outside every slide (an addon), no slide to watch: the theme alone
+  const themed = el.closest('.ar-slide') ? null : el.closest('[data-theme]')
   if (themed) {
-    const theme = new MutationObserver(readAll)
+    const theme = new MutationObserver(onStale)
     theme.observe(themed, { attributeFilter: ['data-theme'] })
     observers.push(theme)
   }
@@ -203,6 +225,8 @@ if (active) watch(active, (on) => {
 onBeforeUnmount(() => {
   for (const o of observers) o.disconnect()
   watchAround(false)
+  cancelAnimationFrame(frame)
+  clearTimeout(delay)
 })
 
 // ---- the logo
@@ -247,12 +271,12 @@ const plateBox = computed(() => {
   return { left: at, top: at, width: pct(s.logo), '--_ar-qr-plate-corner': n(plateCorner(tokens.value.look)) }
 })
 
-// busy (data-ar-busy, which the export waits for) until it has read its tokens and drawn, and while
-// its logo loads; by a name of its own, with the logo's URL while it waits for that: what the export
-// gives up on for one code (core/exporter.ts: a name stalled is not waited for again), it still
-// waits for on every other
+// busy (data-ar-busy, which the export waits for) until it has read its tokens and drawn, while a
+// change around it waits to be read (stale), and while its logo loads; by a name of its own, with
+// the logo's URL while it waits for that: what the export gives up on for one code
+// (core/exporter.ts: a name stalled is not waited for again), it still waits for on every other
 const busy = computed(() => {
-  if (!read.value || !result.value) return `qr ${own}`
+  if (!read.value || !result.value || stale.value) return `qr ${own}`
   if (logoUrl.value && plate.value && logoLoaded.value !== logoUrl.value) return `qr ${own}: ${logoUrl.value}`
   return undefined
 })
@@ -260,10 +284,10 @@ const busy = computed(() => {
 // what it is drawn as, in one word that changes whenever anything it is drawn with does (its
 // value, its level, its shapes and numbers, its colours' tokens and defaults, its logo): the slide's
 // lint reads it again when it does (composables/useOverflow.ts), and the skill's check-deck decodes
-// it again
+// it again. In development only: both run there
 const key = computed(() => {
   const r = drawn.value
-  if (!r) return undefined
+  if (!import.meta.env.DEV || !r) return undefined
   const text = JSON.stringify([props.value, r.version, r.ecc, r.use, r.asked, plate.value, tokens.value, logoUrl.value ?? !!slots.logo, logoLoaded.value === logoUrl.value])
   let h = 0x811c9dc5 // FNV-1a
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193)
