@@ -1610,12 +1610,13 @@ Slide(layout="split" layout-columns="1fr auto")
   the lint says so.
 - **Readability is linted** as the slide is made, as overflow and layout are, and again whenever
   the code or a token round it changes: too little contrast (every colour as painted: a
-  see-through one over what is behind it, `currentColor` and a token's `var()` worked out on the
-  code), a quiet zone under 4 modules, modules under 4 px on the canvas, dots too small,
-  bar-shaped eyes, a logo plate drawn smaller than asked, a value too long. In the console in
-  development (`[arao] qr: …`), at the end of `arao export`, in the skill's `check-deck` (which
-  also decodes every QR as drawn, with jsQR and paulmillr's `qr` if the project has them);
-  `--strict-layout` fails on them.
+  see-through one over what is behind it, a gradient behind it as its stops and the colours
+  between them, `currentColor` and a token's `var()` worked out on the code; blend modes,
+  filters and what is positioned over the code are not worked out), a quiet zone under 4
+  modules, modules under 4 px on the canvas, dots too small, bar-shaped eyes, a logo plate drawn
+  smaller than asked, a value too long. In the console in development (`[arao] qr: …`), at the
+  end of `arao export`, in the skill's `check-deck` (which also decodes every QR as drawn, with
+  jsQR and paulmillr's `qr` if the project has them); `--strict-layout` fails on them.
 - **A deck without one never fetches its code**: the encoder ([uqr](https://github.com/unjs/uqr),
   MIT) and the drawing are a chunk of their own (13 KB gzipped), fetched when a deck that has a QR
   starts; every deck carries only its placeholder and its CSS (about 1.5 KB gzipped). Until the

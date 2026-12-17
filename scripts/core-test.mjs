@@ -8,7 +8,10 @@
 // never on a finder, a separator, the timing, the format, the version or the dark module (a mask
 // of them made here from the standard, not from the encoder's own types), within what the error
 // correction pays for, and a plate asked for larger than that drawn smaller and said
-// (QR_CASES). The modules are TypeScript and import Vite's virtual
+// (QR_CASES). And what a QR code is measured on (src/core/colour.ts): a gradient behind it as every
+// colour it passes through, its stops and the colours between them, so that an ink with 4.5:1 on
+// both ends of a black-to-white gradient is still found to vanish in its middle (GRADIENTS). The
+// modules are TypeScript and import Vite's virtual
 // modules: a Vite server, with no config file and no HTTP server, loads them, the layouts' values
 // given as the plugin gives them. `npm test` runs it, and `npm run build` runs that first, so CI
 // does too; it exits 1 when a case disagrees, listing every one that did.
@@ -65,6 +68,32 @@ try {
   const { drawQr } = await server.ssrLoadModule('/src/components/qr/draw.ts')
   const { ringed } = await server.ssrLoadModule('/src/components/qr/encode.ts')
   const { DEFAULT_LOOK, plateCorner } = await server.ssrLoadModule('/src/components/qr/tokens.ts')
+  const { contrast, gradientOver, surfaceOf, worstOn } = await server.ssrLoadModule('/src/core/colour.ts')
+  const { QR_CONTRAST } = await server.ssrLoadModule('/src/components/qr/lint.ts')
+
+  // ---- a QR code's ink on a gradient: every colour the gradient passes through ---------------
+  // [what, the gradient's stops (rgba), whether it repeats, the surface under it, the ink (rgba),
+  // the worst contrast at least, at most]
+  const WHITE = [255, 255, 255]
+  const GRADIENTS = [
+    // mid grey: 4.6:1 on black and 4.5:1 on white, the ends; 1.2:1 on the grey between them
+    ['mid grey on black to white', [[0, 0, 0, 1], [255, 255, 255, 1]], false, [WHITE], [118, 118, 118, 1], 1, 1.5],
+    ['mid grey on white to black to white', [[255, 255, 255, 1], [0, 0, 0, 1], [255, 255, 255, 1]], false, [WHITE], [118, 118, 118, 1], 1, 1.5],
+    ['mid grey on a repeating black to white', [[0, 0, 0, 1], [255, 255, 255, 1]], true, [WHITE], [118, 118, 118, 1], 1, 1.5],
+    ['near black on white to light grey', [[255, 255, 255, 1], [220, 220, 220, 1]], false, [WHITE], [20, 20, 20, 1], QR_CONTRAST, 21],
+    // a see-through gradient over white: its middle half as dark, premultiplied
+    ['mid grey on black fading out, over white', [[0, 0, 0, 1], [0, 0, 0, 0]], false, [WHITE], [118, 118, 118, 1], 1, 2],
+  ]
+  for (const [what, stops, wrap, under, ink, low, high] of GRADIENTS) {
+    cases++
+    const surface = gradientOver(stops, surfaceOf(under), 1, wrap)
+    const worst = worstOn(ink, surface)
+    if (worst < low || worst > high) wrong.push(`an ink rgb(${ink.slice(0, 3).join(' ')}) on a gradient, ${what}: its worst contrast ${worst.toFixed(2)}:1, not between ${low} and ${high}`)
+  }
+  // the first case's ink reads on both ends: only the colours between them find it
+  cases++
+  const ends = Math.min(contrast([118, 118, 118], [0, 0, 0]), contrast([118, 118, 118], WHITE))
+  if (ends < QR_CONTRAST) wrong.push(`mid grey on black and on white: ${ends.toFixed(2)}:1, under ${QR_CONTRAST}: the gradient case proves nothing`)
 
   // ---- a QR code's logo plate: never on a pattern no error correction brings back --------------
   // the modules of the patterns a reader needs whole, by the standard (ISO/IEC 18004): the three

@@ -6,10 +6,15 @@
 //                        where it is none
 //   rgbOf(colour)        the same, over white where it is see-through (as a canvas paints it)
 //   over(top, under)     a see-through colour painted over another
-//   paintedBehind(el)    what shows behind an element, as painted: its darkest and its lightest
-//                        colour, or null where a picture is there
+//   paintedBehind(el)    what shows behind an element, as painted: every colour a box drawn there
+//                        may meet (a Surface), or null where a picture is there
+//   gradientOver(…)      a gradient's colours painted over a Surface: its stops and between them
+//   worstOn(c, surface)  the lowest contrast a colour has on a Surface, painted over each colour
 //   luminance(rgb)       WCAG's relative luminance
 //   contrast(a, b)       WCAG's contrast ratio (1 to 21)
+// What the model leaves out: blend modes (mix-blend-mode, background-blend-mode), filters and
+// backdrop filters, a sibling positioned over the element, an ancestor's opacity (each layer's own
+// is counted): what they do to the colours is not worked out.
 
 export type Rgb = readonly [number, number, number]
 /** A colour and its alpha (0 to 1). */
@@ -120,18 +125,59 @@ export function contrast(a: Rgb, b: Rgb) {
 
 // ---- what shows behind an element -----------------------------------------------------------
 
-/** What is painted under something: the darkest colour there and the lightest (the same where it
- *  is one colour). */
-export interface Surface { dark: Rgb; light: Rgb }
+/** What is painted under something: every colour a box drawn there may meet (colours: a gradient's
+ *  stops and the colours between them, each over what is under it), and of them the darkest and
+ *  the lightest (the same where it is one colour). */
+export interface Surface { dark: Rgb; light: Rgb; colours: readonly Rgb[] }
 
-/** The darkest and the lightest of some colours. */
+// a Surface holds this many colours at most: past it, as many spread over their luminance, the
+// darkest and the lightest among them (gradients over gradients)
+const MOST = 96
+/** Some colours as a Surface: each once, and their darkest and lightest. */
 export function surfaceOf(colours: readonly Rgb[]): Surface {
-  let [dark, light] = [colours[0], colours[0]]
-  for (const c of colours) {
-    if (luminance(c) < luminance(dark)) dark = c
-    if (luminance(c) > luminance(light)) light = c
+  const seen = new Map<string, Rgb>()
+  for (const c of colours) seen.set(c.join(), c)
+  let list = [...seen.values()].sort((a, b) => luminance(a) - luminance(b))
+  if (list.length > MOST) list = Array.from({ length: MOST }, (_, i) => list[Math.round((i * (list.length - 1)) / (MOST - 1))])
+  return { dark: list[0], light: list[list.length - 1], colours: list }
+}
+
+/** The lowest contrast `c` has on a surface: painted over each colour of it (where it is
+ *  see-through), against that colour. */
+export function worstOn(c: Rgba, surface: Surface) {
+  let worst = 21
+  for (const x of surface.colours) worst = Math.min(worst, contrast(over(c, x), x))
+  return worst
+}
+
+// halfway between two colour stops, as a gradient paints it (premultiplied by their alpha)
+function halfway(a: Rgba, b: Rgba): Rgba {
+  const alpha = (a[3] + b[3]) / 2
+  if (!alpha) return [0, 0, 0, 0]
+  const mix = (i: number) => (a[i] * a[3] + b[i] * b[3]) / 2 / alpha
+  return [mix(0), mix(1), mix(2), alpha]
+}
+
+/**
+ * A gradient's colours painted over a surface, seen through `opacity`: each of its stops and the
+ * colour halfway between each two adjacent (a gradient passes through every colour between them:
+ * a code's ink may be one of those, which neither end shows), each over every colour of the
+ * surface; `wrap`, a repeating gradient, from its last stop back to its first too. What the
+ * gradient leaves (a background size, a repeat) shows too: the surface's colours are kept.
+ */
+export function gradientOver(stops: readonly Rgba[], under: Surface, opacity = 1, wrap = false): Surface {
+  const points: Rgba[] = []
+  stops.forEach((s, i) => {
+    points.push(s)
+    const next = stops[i + 1] ?? (wrap && stops.length > 1 ? stops[0] : null)
+    if (next) points.push(halfway(s, next))
+  })
+  const met: Rgb[] = [...under.colours]
+  for (const p of points) {
+    const seen: Rgba = [p[0], p[1], p[2], p[3] * opacity]
+    for (const x of under.colours) met.push(over(seen, x))
   }
-  return { dark, light }
+  return surfaceOf(met)
 }
 
 // One element's own background, a layer of what is under a box: its colour, then its images over
@@ -180,22 +226,25 @@ function images(value: string) {
   return out.filter((s) => s && s !== 'none')
 }
 const STOP = /(?:rgba?|color|oklab|oklch|lab|lch|hsla?|hwb)\([^()]*\)|#[\da-f]{3,8}\b|\btransparent\b|\bcurrentcolor\b/gi
-// a gradient's colour stops, each as it paints (null: not a gradient, a picture)
-function stops(image: string, tint: string): Rgba[] | null {
-  if (!/^(?:repeating-)?(?:linear|radial|conic)-gradient\(/i.test(image)) return null
+// a gradient's colour stops, in order, each as it paints, and whether it repeats (null: not a
+// gradient, a picture)
+function stops(image: string, tint: string): { stops: Rgba[]; wrap: boolean } | null {
+  const kind = /^(repeating-)?(?:linear|radial|conic)-gradient\(/i.exec(image)
+  if (!kind) return null
   const found = (image.match(STOP) ?? []).map((s) => rgbaOf(/^currentcolor$/i.test(s) ? tint : s))
-  return found.length && found.every((c) => c) ? (found as Rgba[]) : null
+  return found.length && found.every((c) => c) ? { stops: found as Rgba[], wrap: !!kind[1] } : null
 }
 
 /**
- * What shows behind `el`, not counting its own background: the darkest and the lightest colour a
- * box drawn there may meet ({ dark, light }, the same where it is one colour), as the page paints
- * them; null where a picture is there (a url() image, an img, a video, a Background holding
- * content): no colour of it can be trusted. Read up from `el`: the backgrounds of the elements
- * around it, see-through ones over what is under them; on its slide, the slide's background layer
- * (its theme's default background, its Backgrounds: Slide.vue, .ar-slide-bg) between them and the
- * slide's own background; a gradient as its stops (each over what is under it); then the page's,
- * white past it. Under the first opaque colour nothing counts.
+ * What shows behind `el`, not counting its own background: every colour a box drawn there may
+ * meet (a Surface: its darkest and its lightest among them), as the page paints them; null where
+ * a picture is there (a url() image, an img, a video, a Background holding content): no colour of
+ * it can be trusted. Read up from `el`: the backgrounds of the elements around it, see-through
+ * ones over what is under them; on its slide, the slide's background layer (its theme's default
+ * background, its Backgrounds: Slide.vue, .ar-slide-bg) between them and the slide's own
+ * background; a gradient as its stops and the colours halfway between them (gradientOver, each
+ * over what is under it); then the page's, white past it. Under the first opaque colour nothing
+ * counts. Blend modes, filters and what is positioned over it are not worked out (above).
  */
 export function paintedBehind(el: Element): Surface | null {
   const layers: Layer[] = [] // top first
@@ -215,11 +264,11 @@ export function paintedBehind(el: Element): Surface | null {
   }
   // the first opaque colour that covers it all, from the top: what is under it does not show
   let base = layers.findIndex((l) => l !== PICTURE && l.whole && l.colour !== null && l.colour[3] * l.opacity >= 0.999)
-  let surface: Surface = { dark: WHITE, light: WHITE }
+  let surface = surfaceOf([WHITE])
   if (base < 0) base = layers.length
   else {
     const c = (layers[base] as Paint).colour!
-    surface = { dark: [c[0], c[1], c[2]], light: [c[0], c[1], c[2]] }
+    surface = surfaceOf([[c[0], c[1], c[2]]])
   }
   for (let i = base; i >= 0; i--) {
     const layer = layers[i]
@@ -229,18 +278,12 @@ export function paintedBehind(el: Element): Surface | null {
     const { colour, opacity, whole } = layer
     if (i !== base && colour && colour[3] > 0) {
       const seen: Rgba = [colour[0], colour[1], colour[2], colour[3] * opacity]
-      surface = surfaceOf([over(seen, surface.dark), over(seen, surface.light), ...(whole ? [] : [surface.dark, surface.light])])
+      surface = surfaceOf([...surface.colours.map((x) => over(seen, x)), ...(whole ? [] : surface.colours)])
     }
     for (const image of images(layer.images).reverse()) {
       const found = stops(image, layer.tint)
       if (!found) return null
-      // what the gradient leaves (a size, a repeat) shows too: kept
-      const met: Rgb[] = [surface.dark, surface.light]
-      for (const s of found) {
-        const seen: Rgba = [s[0], s[1], s[2], s[3] * opacity]
-        met.push(over(seen, surface.dark), over(seen, surface.light))
-      }
-      surface = surfaceOf(met)
+      surface = gradientOver(found.stops, surface, opacity, found.wrap)
     }
   }
   return surface

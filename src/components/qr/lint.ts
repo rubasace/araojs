@@ -9,8 +9,8 @@
 //     on dark, which many readers do not read). Every colour as painted: its tile (its own
 //     background, the computed colour: a var() or currentColor in a token worked out on it) over
 //     what is behind it where it is see-through (core/colour.ts, paintedBehind: the colours round
-//     it, a section's, a gradient's darkest and lightest), and each part over that; a part is
-//     measured on both the darkest and the lightest of a tile that is not one colour. A tile that
+//     it, a section's, a gradient's stops and the colours halfway between them), and each part
+//     over that; a part is measured on every colour of a tile that is not one colour (its worst). A tile that
 //     lets a picture show through (none, or a see-through one, over a Background's picture) cannot
 //     be measured: said, as such;
 //   - quiet: a quiet zone under QR_QUIET modules (the standard's 4);
@@ -27,7 +27,7 @@
 
 import type { QrRules } from '../../core/lint'
 import { clear } from '../../core/overflow'
-import { contrast, luminance, over, paintedBehind, rgbaOf, surfaceOf, type Surface } from '../../core/colour'
+import { luminance, over, paintedBehind, rgbaOf, surfaceOf, worstOn, type Surface } from '../../core/colour'
 
 // a projector washes colours out: a code reads like text, 4.5:1 at least
 export const QR_CONTRAST = 4.5
@@ -40,23 +40,22 @@ export const QR_MODULE_PX = 4
 export const QR_DOT_PX = 6
 const QR_BARS = ['sound', 'bars']
 
-// the tile as painted: its own background over what is behind it (both the darkest and the
-// lightest of it); null where a picture shows through it
+// the tile as painted: its own background over what is behind it (every colour of it: a
+// gradient's stops and the colours between them); null where a picture shows through it
 function tileOf(qr: Element): Surface | null {
   const c = getComputedStyle(qr).backgroundColor
   const own = clear(c) ? null : rgbaOf(c)
-  if (own && own[3] >= 0.999) return { dark: [own[0], own[1], own[2]], light: [own[0], own[1], own[2]] }
+  if (own && own[3] >= 0.999) return surfaceOf([[own[0], own[1], own[2]]])
   const under = paintedBehind(qr)
   if (!under || !own) return under
-  return surfaceOf([over(own, under.dark), over(own, under.light)])
+  return surfaceOf(under.colours.map((x) => over(own, x)))
 }
-// a part's colour, painted over each end of the tile: its worst contrast there, and whether it is
-// lighter than all of it
+// a part's colour, painted over each colour of the tile: its worst contrast there, and whether it
+// is lighter than all of it
 function measure(colour: string, tile: Surface) {
   const c = rgbaOf(colour)
   if (!c) return null
-  const [onDark, onLight] = [over(c, tile.dark), over(c, tile.light)]
-  return { ratio: Math.min(contrast(onDark, tile.dark), contrast(onLight, tile.light)), lighter: luminance(onLight) > luminance(tile.light) }
+  return { ratio: worstOn(c, tile), lighter: luminance(over(c, tile.light)) > luminance(tile.light) }
 }
 
 /** What the rules find on one Qr, drawn now: [] when nothing. */

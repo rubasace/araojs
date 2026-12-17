@@ -11,7 +11,7 @@
 // In the QR's own chunk (lazy.ts), with the rest of it: the shapes' names only (their geometry is
 // shapes.ts, typed by them).
 import { warnOnce } from '../warn-once'
-import { contrast, luminance, over, paintedBehind, rgbaOf, rgbOf, surfaceOf, type Rgb, type Surface } from '../../core/colour'
+import { contrast, luminance, over, paintedBehind, rgbaOf, rgbOf, surfaceOf, worstOn, type Rgb, type Surface } from '../../core/colour'
 import { QR_CONTRAST } from './lint'
 
 /** A level of error correction: L, M, Q or H (about 7, 15, 25 and 30 % of the code mended). */
@@ -109,7 +109,8 @@ const WHITE: Rgb = [255, 255, 255]
 const CARD_FILL = 'var(--ar-card-tint, color-mix(in srgb, currentColor 6%, transparent))'
 const CARD_EDGE = 'var(--ar-card-border)'
 const same = (a: Rgb, b: Rgb) => a.every((v, i) => Math.abs(v - b[i]) <= 1)
-const worst = (c: Rgb, s: Surface) => Math.min(contrast(c, s.dark), contrast(c, s.light))
+// its worst contrast on every colour of a surface (a gradient's between its stops too)
+const worst = (c: Rgb, s: Surface) => worstOn([c[0], c[1], c[2], 1], s)
 // the colours' defaults (QrTokens: ink, paper, edge), from what is painted behind the code, the
 // theme's two colours and the text colour where it is (a section's own), whether it is raised
 // (elevated) and the tile a token may paint; unreadable theme colours: the slide's text, no tile
@@ -137,10 +138,9 @@ function colours(el: Element, cs: CSSStyleDeclaration, elevated: boolean): Pick<
     // the code), over what is behind it where it is see-through; over a picture, over white (its
     // ink dark: the lint says its contrast cannot be measured)
     const own = rgbaOf(cs.backgroundColor)
-    const flat = (c: Rgb): Surface => ({ dark: c, light: c })
-    const tile = !own ? flat(rgbOf(set) ?? light)
-      : own[3] >= 0.999 || !under ? flat(over(own, WHITE))
-      : surfaceOf([over(own, under.dark), over(own, under.light)])
+    const tile = !own ? surfaceOf([rgbOf(set) ?? light])
+      : own[3] >= 0.999 || !under ? surfaceOf([over(own, WHITE)])
+      : surfaceOf(under.colours.map((x) => over(own, x)))
     return { ink: inkOn(tile), paper: 'transparent', edge: close(tile) ? CARD_EDGE : 'none' }
   }
   // no tile, where a colour around reads dark on all of what is behind it
@@ -150,7 +150,7 @@ function colours(el: Element, cs: CSSStyleDeclaration, elevated: boolean): Pick<
     if (best && worst(best, under) >= QR_CONTRAST) return { ink: css(best), paper: elevated ? CARD_FILL : 'transparent', edge: elevated ? CARD_EDGE : 'none' }
   }
   // else a light tile, dark on light
-  const tile: Surface = { dark: light, light }
+  const tile = surfaceOf([light])
   return { ink: contrast(dark, light) >= 3 ? css(dark) : inkOn(tile), paper: css(light), edge: close(tile) ? CARD_EDGE : 'none' }
 }
 // the colour tokens set on the code or around it, as their words
