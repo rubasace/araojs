@@ -28,14 +28,17 @@
 // components that crop by design (Img, Snippet, Icon, img, svg, video, canvas…: their own box,
 // nothing inside; of a captioned Img, its picture: its caption is text), and the box of an element
 // that paints itself (a background, a border, a shadow: a card), or that is trimmed to its text
-// (text-box: a Quote's mark over its words, a badge's label; its text by that box, not by its
-// font's room past it, which text-box takes off by design); an inline one by its lines (a
+// (text-box: a Quote's mark over its words); an inline one by its lines (a
 // span.highlight's marker, a code's fill: a background fills its font's box, taller than its line
 // in some fonts, and that is not past its box), its own padding and border with them. Text inside
 // an element drawn transformed (turned, scaled, moved) or zoomed, between it and its zone, by its
 // box instead: its rects are not its lines at the canvas's scale then. An element that paints
 // nothing is only what it holds: a list as tall as the items still to come (a step not shown yet
-// takes its room) shows only its items shown.
+// takes its room) shows only its items shown. An element trimmed to its text (text-box-trim) is
+// its box and its text's ink (below) past it, but on the edges it trims: there the font's room
+// past the box, which text-box takes off by design, is none of it, nor is a glyph's ink over the
+// edge it is trimmed to (a mark over the cap height); on its other edges (the foot of a box
+// trimmed at its start only, as tall as it was told), its glyphs count as far as they reach.
 // What does not: what is meant to reach past its box. The background layer (Background) and the
 // footer are no zone; an element positioned absolutely or fixed is placed by design, and nothing
 // inside it counts; nor does an element marked data-ar-bleed (a picture meant to reach the slide's
@@ -47,8 +50,15 @@
 // around it that clips (overflow other than visible), counts, as that edge's ("past the slide's
 // edge", "cut off at its edge"), with a fix of its own (give it room); the rest of it never does.
 // Its ink: its text as its font draws it, from its baseline (a canvas's measureText), not its
-// box, which holds its font's room, empty under a mark's ink; across, its text's box. In the
-// flow, an ornament is content as any other.
+// box, which holds its font's room, empty under a mark's ink; across, its text's box. Each
+// ornament's cut is said (two Quotes cut on one side, two findings; a zone that overflows on that
+// side too, both), but the ornaments of one component, which the value of data-ar-ornament names
+// (a Quote's two marks), are said once a side, by the more. In the flow, an ornament is content
+// as any other.
+// Not measured as drawn: ink (an ornament's, a trimmed box's) inside an element drawn transformed
+// (turned, scaled) between it and the slide: its glyphs' reach is the font's at the canvas's
+// scale (k), its rects the transformed ones. Nor what an ornament reaches over that does not cut
+// it (a long hung mark over the words beside it): it is cut off nowhere.
 // Overflow under TOLERANCE px is rounding, not overflow (Slide(fit) is stricter: FIT_TOLERANCE).
 // Positions are read with getBoundingClientRect: transforms count as drawn. The canvas's own
 // scale is taken out (k); what moves (a step's glide, a fade) is to be measured once it is still:
@@ -167,18 +177,29 @@ interface Walk {
   ornaments: Element[]
 }
 
-// whether an element's box is trimmed to its text (text-box-trim: its first line's top, its last
-// line's bottom, at the font's cap height, its baseline…): its text is drawn to that box's edges
-const trimmed = (cs: CSSStyleDeclaration) => !['', 'none'].includes(cs.getPropertyValue('text-box-trim').trim())
+// which edges of an element's box are trimmed to its text (text-box-trim: its first line's top,
+// its last line's bottom, at the font's cap height, its baseline…): none, the start, the end, both
+function trims(cs: CSSStyleDeclaration): { start: boolean; end: boolean } | null {
+  const v = cs.getPropertyValue('text-box-trim').trim()
+  if (!v || v === 'none') return null
+  return { start: v !== 'trim-end', end: v !== 'trim-start' }
+}
 
 // The text sticking out of an element: its own text nodes, when its content is wider (or taller)
 // than its box, by their lines (flat: nothing between it and its zone is transformed; else by
 // their box). Inline elements have none of their own (their box is their text's: content() takes
 // their lines).
 function text(el: Element, cs: CSSStyleDeclaration, k: number, flat: boolean): Box | null {
-  // a box trimmed to its text: its box is what its text shows (content() counts it), the room the
-  // font has past it is none of it
-  if (cs.display === 'inline' || trimmed(cs)) return null
+  if (cs.display === 'inline') return null
+  // a box trimmed to its text: its box (content() counts it), and its glyphs' ink past it but on a
+  // trimmed edge, where the font's room and the glyph over the edge it is trimmed to are none of it
+  const trim = trims(cs)
+  if (trim) {
+    const drawn = inked(el, k)
+    if (!drawn) return null
+    const box = fromRect(el.getBoundingClientRect())
+    return { l: drawn.l, r: drawn.r, t: trim.start ? Math.max(drawn.t, box.t) : drawn.t, b: trim.end ? Math.min(drawn.b, box.b) : drawn.b }
+  }
   const wide = el.scrollWidth > el.clientWidth + 1
   const tall = el.scrollHeight > el.clientHeight + 1
   if (!wide && !tall) return null
@@ -243,46 +264,61 @@ function content(el: Element, cs: CSSStyleDeclaration, w: Walk, flat: boolean): 
   return out
 }
 
-// An ornament's ink (viewport px): its text's box across, and, top to bottom, as far as its
-// glyphs reach from their baseline (the baseline: its content area's top, its font's ascent
-// under it); its box when it holds no text, or when the browser does not say
+// An element's own text as its font draws it (viewport px): each line's box across, and, top to
+// bottom, as far as its glyphs reach from the line's baseline (its content area's top, its font's
+// ascent under it; their reach a canvas's measureText of the text, at its font). null when it
+// holds no text, or when the browser does not say
 let pen: CanvasRenderingContext2D | null | undefined
-function ink(el: Element, k: number): Box {
-  const box = fromRect(el.getBoundingClientRect())
-  const node = [...el.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim())
+function inked(el: Element, k: number): Box | null {
   if (pen === undefined) pen = document.createElement('canvas').getContext('2d')
-  if (!node || !pen) return box
+  if (!pen) return null
   const cs = getComputedStyle(el)
   pen.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
-  const m = pen.measureText(node.textContent!)
-  if (!m.fontBoundingBoxAscent) return box
   const range = document.createRange()
-  range.selectNodeContents(node)
-  const r = range.getBoundingClientRect()
-  const base = r.top + m.fontBoundingBoxAscent * k
-  return { l: r.left, r: r.right, t: base - m.actualBoundingBoxAscent * k, b: base + m.actualBoundingBoxDescent * k }
+  let out: Box | null = null
+  for (const node of el.childNodes) {
+    if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) continue
+    const m = pen.measureText(node.textContent)
+    if (!m.fontBoundingBoxAscent) return null
+    range.selectNodeContents(node)
+    for (const r of range.getClientRects()) {
+      const base = r.top + m.fontBoundingBoxAscent * k
+      out = union(out, { l: r.left, r: r.right, t: base - m.actualBoundingBoxAscent * k, b: base + m.actualBoundingBoxDescent * k })
+    }
+  }
+  return out
 }
+// an ornament's ink: its text's (inked), or its box when it holds no text
+const ink = (el: Element, k: number): Box => inked(el, k) ?? fromRect(el.getBoundingClientRect())
 
 // the ornaments placed out of the flow (data-ar-ornament): what of each one's ink is past the
 // slide's edge, or past the padding box of an element around it, up to its zone, that clips, on
-// the axis it clips. Two of one name cut on one side (a quote's two marks at the slide's top) are
-// said once, by the more
+// the axis it clips. Each one's cut is its own finding, but those of one component (the value of
+// their data-ar-ornament: a Quote's two marks at the slide's top) cut on one side are said once,
+// by the more
 function cut(w: Walk, slide: Box) {
-  const add = (o: Overflow) => {
-    const said = w.found.find((f) => f.ornament && f.box === o.box && f.side === o.side && f.where === o.where)
-    if (said) said.px = Math.max(said.px, o.px)
-    else w.found.push(o)
-  }
+  const said = new Map<string, Overflow>()
+  let alone = 0
   for (const el of w.ornaments) {
+    const of = el.getAttribute('data-ar-ornament') || `\0${alone++}`
+    const add = (o: Overflow) => {
+      const key = `${of}\n${o.side}\n${o.where}`
+      const before = said.get(key)
+      if (before) before.px = Math.max(before.px, o.px)
+      else {
+        said.set(key, o)
+        w.found.push(o)
+      }
+    }
     const drawn = ink(el, w.k)
     if (drawn.r <= drawn.l && drawn.b <= drawn.t) continue
     const box = `a ${named(el)} in ${w.zoneName}`
     const over = past(drawn, slide, w.k)
-    const said = new Set<Side>()
+    const edged = new Set<Side>()
     for (const side of SIDES) {
       if (!(over[side] > w.tol)) continue
       add({ box, side, px: Math.round(over[side]), where: 'edge', ornament: true })
-      said.add(side)
+      edged.add(side)
     }
     for (let e = el.parentElement; e && e !== w.zone.parentElement; e = e.parentElement) {
       const cs = getComputedStyle(e)
@@ -291,9 +327,9 @@ function cut(w: Walk, slide: Box) {
       if (!clipsX && !clipsY) continue
       const by = past(drawn, inset(e, cs, w.k, 'padding'), w.k)
       for (const side of SIDES) {
-        if (said.has(side) || !(side === 'left' || side === 'right' ? clipsX : clipsY) || !(by[side] > w.tol)) continue
+        if (edged.has(side) || !(side === 'left' || side === 'right' ? clipsX : clipsY) || !(by[side] > w.tol)) continue
         add({ box, side, px: Math.round(by[side]), where: 'cut', ornament: true })
-        said.add(side)
+        edged.add(side)
       }
     }
   }
@@ -355,9 +391,10 @@ export function measureSlide(slide: HTMLElement, only?: 'body', tol = TOLERANCE)
       if (side === 'bottom') o.where = inner.b > edge.b + tol * k ? 'edge' : band != null && inner.b > band + tol * k ? 'footer' : 'margin'
       found.push(o)
     }
-    // a block's or a clipping element's overflow on a side its zone already overflows is that one
+    // a block's or a clipping element's overflow on a side its zone already overflows is that one;
+    // an ornament's cut is its own (its fix is not the zone's)
     const said = new Set(found.filter((o) => o.box === name).map((o) => o.side))
-    found.push(...w.found.filter((o) => !said.has(o.side)))
+    found.push(...w.found.filter((o) => o.ornament || !said.has(o.side)))
   }
   return found
 }

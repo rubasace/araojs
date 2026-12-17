@@ -31,7 +31,7 @@
   <div class="ar-quote" :data-ar-keywords="KEYWORDS">
     <div class="ar-quote-place">
       <figure class="ar-quote-box">
-        <blockquote class="ar-quote-text"><span class="ar-quote-mark" aria-hidden="true" v-if="sign"><span class="ar-quote-glyph" data-ar-ornament>{{ sign }}</span></span><VNodes :nodes="words()" /><span class="ar-quote-close" aria-hidden="true" v-if="closing"><span class="ar-quote-glyph" data-ar-ornament>{{ closing }}</span></span></blockquote>
+        <blockquote class="ar-quote-text"><span class="ar-quote-mark" aria-hidden="true" v-if="sign"><span class="ar-quote-glyph" :data-ar-ornament="owner">{{ sign }}</span></span><VNodes :nodes="words()" /><span class="ar-quote-close" aria-hidden="true" v-if="closing"><span class="ar-quote-glyph" :data-ar-ornament="owner">{{ closing }}</span></span></blockquote>
         <figcaption class="ar-quote-author" v-if="written() || author"><slot v-if="written()" name="author" /><template v-else>{{ author }}</template></figcaption>
       </figure>
     </div>
@@ -39,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import { Comment, Fragment, Text, cloneVNode, computed, createTextVNode, useSlots, type FunctionalComponent, type VNode } from 'vue'
+import { Comment, Fragment, Text, cloneVNode, computed, createTextVNode, useId, useSlots, type FunctionalComponent, type VNode } from 'vue'
 
 defineOptions({ name: 'Quote' })
 
@@ -95,6 +95,9 @@ function trimmed(nodes: VNode[], end: boolean): VNode[] {
   return out
 }
 const words = () => trimmed(trimmed(slots.default?.() ?? [], false), true)
+
+// its ornaments' component (data-ar-ornament: core/overflow.ts says its two marks' cut once a side)
+const owner = useId()
 
 const sign = computed(() => {
   const mark = props.mark.trim()
@@ -252,7 +255,7 @@ const KEYWORDS = '--ar-quote-align: center start; --ar-quote-author-align: cente
   .ar-slide .ar-quote-mark { margin-bottom: .1em; }
   .ar-slide .ar-quote-close { margin-top: .25em; text-align: center; }
   .ar-slide .ar-quote-glyph { display: block; text-box: trim-both cap text; }
-  .ar-slide .ar-quote-close > .ar-quote-glyph { height: .3em; text-box: trim-start cap; }
+  .ar-slide .ar-quote-close > .ar-quote-glyph { height: .3em; text-box: trim-start cap text; }
 }
 @container (style(--_ar-quote-mark-place: above) or (style(--_ar-quote-flow: blocks) and (not style(--_ar-quote-mark-place: behind)))) and style(--_ar-quote-align: start) {
   .ar-slide .ar-quote-close { text-align: end; }
