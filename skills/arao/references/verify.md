@@ -64,12 +64,13 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
   development dependencies of the project, `npm i -D jsqr qr`, each used if it is there. It lists
   those that do not decode, and those that decode to another value than their `value` (those fail
   the check). With neither reader usable, it counts the codes and says them `NOT DECODED`,
-  each reader as not installed or failed to load (with why): `--strict-layout` fails on that.
-  A code that shows with nothing drawn (its chunk still loading after the wait, or failed to
-  load; a value too long), or under 8px wide, is listed `NOT CHECKED`: `--strict-layout` fails
-  on it too. Install both readers: with jsQR alone, a code drawn in dots that jsQR misses cannot be
-  verified here, and it fails `--strict-layout` as a code that does not decode. What it does not
-  see: a step that only clips a code, covers it or changes an ancestor's opacity is not decoded
+  each reader as not installed or failed to load (with why: an export it lacks, an import that
+  throws): `--strict-layout` fails on that. A code with no box of its own (`display: contents`),
+  or that shows with nothing drawn (its chunk still loading after the wait, or failed to load; a
+  value too long), or under 8px wide, is listed `NOT CHECKED` at each step it is found so, with
+  the readers' state: `--strict-layout` fails on it too. Install both readers: with jsQR alone, a
+  code drawn in dots that jsQR misses cannot be verified here, and it fails `--strict-layout` as
+  a code that does not decode. What it does not see: a step that only clips a code, covers it or changes an ancestor's opacity is not decoded
   again (it compares what the code is drawn with, not the pixels); and `qr`'s answer counts as
   dark on light by a heuristic (the code's quiet zone lighter than the code), which a light
   border round an inverted code or an uneven backdrop can fool: look at the screenshots;

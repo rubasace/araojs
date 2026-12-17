@@ -23,9 +23,11 @@
 // there. Those that no reader decodes are listed, and those that decode to another value than
 // their value prop. With neither reader usable, the codes found are counted and said NOT
 // DECODED, and --strict-layout fails on it: a check that read none of them is no check; a reader
-// is said not installed, or failed to load (it is there, its import fails), and why. A code that
-// shows but has nothing drawn (its chunk still loading after the wait, or failed to load; a value
-// too long) or is under 8px wide is listed NOT CHECKED, and --strict-layout fails on it too.
+// is said not installed, or failed to load (it is there, but its module or the export asked for is
+// missing, or its import fails), and why. A code that has no box of its own (display: contents),
+// or shows but has nothing drawn (its chunk still loading after the wait, or failed to load; a
+// value too long) or is under 8px wide, is listed NOT CHECKED, at each step it is found so, with
+// the readers' state, and --strict-layout fails on it too.
 // What it does not see: the dedupe of looks reads what the code is drawn with and what is behind
 // it, not the pixels, so a later step that clips it, covers it with something else or changes an
 // ancestor's opacity, and nothing else, is not decoded again. qr's answer is taken as dark on
@@ -37,8 +39,8 @@
 // Exit code 1 if any warning, error, overflow, a QR code read as another value, quirks mode (no
 // <!doctype html>) or no slide rendered. The layout lint's, the modifier lint's, the picture
 // lint's and the QR lint's findings, the QR codes that do not decode, those not decoded (no
-// reader) and those not checked (not drawn, too small), are read, not counted: they leave the
-// exit code alone, unless --strict-layout.
+// reader) and those not checked (no box, not drawn, too small), are read, not counted: they leave
+// the exit code alone, unless --strict-layout.
 // Themes and engines: the deck is walked once per theme it offers (--themes all, the default:
 // the themes its "t" key cycles through; --themes a,b: those, each one of them), in Chromium, and
 // with --webkit in WebKit too (Playwright's: npx playwright-core install webkit, or a WebKit
@@ -56,7 +58,7 @@
 // h3 subtitle (the h3 right after its title) while its body goes on with h3 headings: the first
 // one was most likely meant as a heading of the body too.
 import { spawnSync } from 'node:child_process'
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
@@ -74,37 +76,55 @@ const resolvePw = () => {
   }
 }
 const pw = await import(pathToFileURL(resolvePw()).href)
-// the QR readers: the project's (development dependencies), each tried in turn. One not found is
-// not installed; one found that does not load (its import throws, or it holds no function) failed
-// to load, and is said so with why (readerTrouble), not as not installed
+// the QR readers: the project's (development dependencies), each tried in turn. One whose package
+// is in no node_modules on the way up is not installed; one whose package is there but does not
+// load failed to load, and is said so with why (readerTrouble), never as not installed: the module
+// asked for is not in it (its package.json does not export it, or its entry is missing: missing
+// export "./decode.js"), its import throws, or it holds no reader function (missing export
+// decodeQR)
 const readerTrouble = []
-const reader = async (name, pick) => {
+const packageOf = (name) => name.split('/').slice(0, name.startsWith('@') ? 2 : 1).join('/')
+const firstLine = (e) => String(e?.message ?? e).split('\n')[0]
+const installed = (from, pkg) => {
+  for (let dir = dirname(from); ; dir = dirname(dir)) {
+    if (existsSync(join(dir, 'node_modules', pkg, 'package.json'))) return true
+    if (dirname(dir) === dir) return false
+  }
+}
+const reader = async (name, expected, pick) => {
+  const pkg = packageOf(name)
   let found = null
+  let failure = null
   for (const from of [join(process.cwd(), 'package.json'), join(process.cwd(), 'node_modules/araojs/package.json')]) {
     try {
       found = createRequire(from).resolve(name)
       break
-    } catch {}
+    } catch (e) {
+      if (!failure && installed(from, pkg)) failure = e
+    }
   }
   if (!found) {
-    readerTrouble.push({ name, why: 'not installed' })
+    const subpath = `.${name.slice(pkg.length)}`
+    readerTrouble.push({ name, why: failure ? `failed to load (missing export "${subpath}": ${failure.code === 'ERR_PACKAGE_PATH_NOT_EXPORTED' ? `not in ${pkg}'s package.json exports` : firstLine(failure)})` : 'not installed' })
     return null
   }
   try {
     const fn = pick(await import(pathToFileURL(found).href))
     if (typeof fn === 'function') return fn
-    readerTrouble.push({ name, why: `failed to load (${found} holds no reader function)` })
+    readerTrouble.push({ name, why: `failed to load (missing export ${expected} in ${found})` })
   } catch (e) {
-    readerTrouble.push({ name, why: `failed to load (${String(e?.message ?? e).split('\n')[0]})` })
+    readerTrouble.push({ name, why: `failed to load (${firstLine(e)})` })
   }
   return null
 }
 // jsQR (rgba, width, height, options) → { data } | null; qr's decodeQR({ width, height, data }) →
 // string, or throws
-const jsQR = await reader('jsqr', (m) => m.default?.default ?? m.default ?? m)
-const qrDecode = await reader('qr/decode.js', (m) => m.decodeQR ?? m.default)
+const jsQR = await reader('jsqr', 'default (jsQR)', (m) => m.default?.default ?? m.default ?? m)
+const qrDecode = await reader('qr/decode.js', 'decodeQR', (m) => m.decodeQR ?? m.default)
 // what became of the readers that are not used, for the report: "jsqr: not installed"
-const troubles = () => readerTrouble.map((t) => `${t.name.replace(/\/.*/, '')}: ${t.why}`).join('; ')
+const troubles = () => readerTrouble.map((t) => `${packageOf(t.name)}: ${t.why}`).join('; ')
+// each reader as it stands, used or why not: "jsqr: used; qr: not installed"
+const readerStatus = () => [['jsqr', jsQR], ['qr', qrDecode]].map(([n, fn]) => `${n}: ${fn ? 'used' : readerTrouble.find((t) => packageOf(t.name) === n)?.why}`).join('; ')
 // each reader as { name, read(px) }: what it reads dark on light, or null; and what it reads light
 // on dark (inverted), or null. qr reads both at once: its reading is dark on light where the code's
 // quiet zone (px.quiet: a ring just inside its box) is lighter than the code as a whole
@@ -249,7 +269,7 @@ async function walk(page, dir, rec) {
     const [s, st] = parse(await hash())
     steps[s] = Math.max(steps[s] || 0, st)
     await page.screenshot({ path: join(dir, `s${s}-${st}.png`) })
-    await decodeQrs(page, s, rec)
+    await decodeQrs(page, s, st, rec)
   }
   await visit()
   for (let guard = 0; guard < 2000; guard++) {
@@ -270,36 +290,59 @@ async function walk(page, dir, rec) {
 // that changes anything it is drawn with (its key, data-ar-qr-drawn: its value, its tokens, its
 // logo; its colours as computed; its size; what is behind it: the slide's background layer) reads
 // it again. Lands in rec.qrSeen (each look), rec.qrRead (decoded, as the prop says), rec.qrUnread
-// and rec.qrWrong; with no reader, each look is counted, and none decoded. Every code that shows
-// is found, drawn or not: one with no code drawn (its chunk still loading after the wait, or
+// and rec.qrWrong; with no reader, each look is counted, and none decoded. Every code on the slide
+// is found, drawn or not, with a box or not: one with no box of its own (display: contents: the
+// page cannot place it), one with no code drawn (its chunk still loading after the wait, or
 // failed: lazy.ts; a value too long) and one under QR_MIN_PX wide, too small to read, land in
-// rec.qrNotChecked, each once.
+// rec.qrNotChecked, once per code and step: the key holds its slide, its step and the code itself
+// (an id given to its element here), so another code in its place at another step is another.
+// Only a code that is not displayed (display: none on it or round it: a step that collapses it,
+// hidden) or does not show (a step still to come, opacity 0; visibility hidden) is passed over:
+// it is checked where it shows.
 const QR_MIN_PX = 8
-async function decodeQrs(page, slide, rec) {
-  // the slide on screen's codes, in its order (a code in a step still to come does not show)
+async function decodeQrs(page, slide, step, rec) {
+  // the slide on screen's codes, in its order
   const codes = await page.locator('.ar-slide:visible').last().locator('.ar-qr').all()
   for (const [i, code] of codes.entries()) {
-    // shown: not in a step still to come (opacity 0), not hidden, not in something not displayed;
-    // its size is not asked (a placeholder whose CSS has not come has none)
-    const state = await code.evaluate((q) => ({
-      shown: q.checkVisibility ? q.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : q.getClientRects().length > 0,
-      version: q.dataset.arQrVersion ?? null, busy: q.dataset.arBusy ?? null, failed: q.hasAttribute('data-ar-qr-failed'),
-      none: q.dataset.arQrNone ?? null, value: q.dataset.arQrValue ?? q.getAttribute('aria-label') ?? '',
-    }))
+    const state = await code.evaluate((q) => {
+      // not displayed: display none on it or on what holds it
+      let collapsed = false
+      for (let el = q; el && !collapsed; el = el.parentElement) collapsed = getComputedStyle(el).display === 'none'
+      // a box of its own (none with display: contents); its size is not asked (a placeholder
+      // whose CSS has not come has none)
+      const boxed = q.getClientRects().length > 0
+      window.__arCheckQr ??= { ids: new WeakMap(), next: 1 }
+      const ids = window.__arCheckQr
+      if (!ids.ids.has(q)) ids.ids.set(q, ids.next++)
+      return {
+        collapsed, boxed, display: getComputedStyle(q).display, id: ids.ids.get(q),
+        // shows: not in a step still to come (opacity 0), not visibility hidden
+        shown: boxed && (q.checkVisibility ? q.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : true),
+        version: q.dataset.arQrVersion ?? null, busy: q.dataset.arBusy ?? null, failed: q.hasAttribute('data-ar-qr-failed'),
+        none: q.dataset.arQrNone ?? null, value: q.dataset.arQrValue ?? q.getAttribute('aria-label') ?? '',
+      }
+    })
+    if (state.collapsed) continue
+    const at = `${slide}:${step}:${state.id}`
+    const named = `slide ${slide}, step ${step}, QR ${i + 1} ("${state.value.slice(0, 48)}${state.value.length > 48 ? '…' : ''}")`
+    // no box before whether it shows: an element with no box never shows, its content may
+    if (!state.boxed) {
+      rec.qrNotChecked.set(`${at}:nobox`, `${named}: no box of its own (display: ${state.display}), so it cannot be found on the page to be read${state.version ? '' : ', and nothing drawn'}: drop the display: ${state.display} from it`)
+      continue
+    }
     if (!state.shown) continue
     const box = await code.boundingBox()
-    const named = `slide ${slide}, QR ${i + 1} ("${state.value.slice(0, 48)}${state.value.length > 48 ? '…' : ''}")`
     if (!state.version) {
       const why = state.failed ? 'its code (the Qr chunk) failed to load'
         : state.busy === 'qr chunk' ? 'its code (the Qr chunk) still loading after the wait'
           : state.none === 'long' ? 'its value is too long for a QR code'
             : state.none ? `nothing to draw (${state.none})`
               : state.busy ? `still busy after the wait (${state.busy})` : 'nothing drawn'
-      rec.qrNotChecked.set(`${slide}:${i}:none`, `${named}: not drawn: ${why}`)
+      rec.qrNotChecked.set(`${at}:none`, `${named}: not drawn: ${why}`)
       continue
     }
     if (!box || box.width < QR_MIN_PX) {
-      rec.qrNotChecked.set(`${slide}:${i}:small`, `${named}: too small to read (${box ? `${box.width.toFixed(1)}px` : 'no box'} wide on the 1920x1080 page; ${QR_MIN_PX}px at least to be checked)`)
+      rec.qrNotChecked.set(`${at}:small`, `${named}: too small to read (${box ? `${box.width.toFixed(1)}px` : 'no box'} wide on the 1920x1080 page; ${QR_MIN_PX}px at least to be checked)`)
       continue
     }
     const value = await code.getAttribute('data-ar-qr-value')
@@ -458,7 +501,7 @@ for (const r of runs) {
     list(`QR codes that do not decode (${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'}: a phone may still read them, but no reader here does; the QR warnings above say why, most often)`, r.rec.qrUnread)
     list('QR codes that decode to another value than their value prop (they fail the check)', r.rec.qrWrong)
   }
-  list(`QR codes NOT CHECKED, none decoded (${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check; --strict-layout fails on them'})`, [...r.rec.qrNotChecked.values()])
+  list(`QR codes NOT CHECKED, none decoded (QR readers: ${readerStatus()}; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check; --strict-layout fails on them'})`, [...r.rec.qrNotChecked.values()])
   if (r.rec.problems.length) console.log(`console problems (${r.rec.problems.length}):\n  ${r.rec.problems.join('\n  ')}`)
   else console.log('console: clean')
 }
