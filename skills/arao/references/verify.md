@@ -171,9 +171,12 @@ still does not fit warns); `.scale-90` / `.scale-80` / `.scale-70` on the block 
 shrink it" means what overflows is sized in px by hand (a width in a
 style) or transformed: make it smaller, or size it in em. Overflow at the top or the left was put there (a negative margin, a
 transform): if it is meant to reach past its box (a decoration), `position: absolute` or
-`data-ar-bleed` on it; else move it back in. A `Quote`'s hung mark or watermark cut off at the
-slide's edge ("an ornament … is cut off"): give it room, or a smaller mark. The export's exit
-code stays 0 with overflow;
+`data-ar-bleed` on it; else move it back in. A `Quote`'s hung mark or watermark counts only
+where it is cut off, past the slide's edge or a box that clips ("an ornament … is cut off", a
+part for each `Quote` cut): give it room, or a smaller mark. A `Quote`'s mark in its lines that
+reaches past its box (a tall `mark` under the last line) counts as far as it reaches. Both are
+overflow like the rest: `Slide(fit)` shrinks for them at the bottom and on the right, and
+`--strict` fails on them, not `--strict-layout`. The export's exit code stays 0 with overflow;
 `--strict` makes it 1 (for CI). The layout warnings come after, as "<n> slides have layout
 warnings": the same findings as above, read and fixed or marked the same way (`--strict-layout`
 makes them exit 1). The check-deck script reports overflow only against the dev
