@@ -260,6 +260,29 @@
 //      missing. Then, in every built-in theme, the six tones in a row at the top of a slide:
 //      each tile's pixels, its initials hidden, against the initials' colour, AVATAR_CONTRAST
 //      at least
+//   4n. quotes, under both servers, on DENSE's quote slides (QUOTE_SLIDES), each a Slide(fit), in
+//      every built-in theme: none shrunk by fit (its marks in the lines counted as its words are,
+//      the closing one above included: a box trimmed to its text is measured by it; a glyph hung
+//      or a watermark, out of the lines (position absolute), an ornament, data-ar-ornament; no
+//      mark data-ar-bleed); the default's look, a keynote's: both marks
+//      shown, set in the words (the opening one on the first line, the closing one, the pair of
+//      mark, on the last), in the accent, at QUOTE_MARK_CONTRAST at least on the theme's
+//      background, the words bold (700), the lines and the author centred; a quote of two
+//      paragraphs (mark="«"): its marks in the first's first line and the last's last line (» the
+//      pair of «), the second paragraph from a line of its own; the hanging set on the slide
+//      (QUOTE_HANGING): the opening mark alone, out of the first line at its start and inside the
+//      quote's box, the lines and the author at the start, the words at 400; marks above (on the
+//      Quote's style): the opening one over the first line, the closing one under the last; a
+//      watermark: the mark behind the words (z-index -1), the accent at 18 %, inside the box; a
+//      quote written as HTML (a space at each end of its words, as Vue keeps it): no space between
+//      a mark and its word; one written as HTML with a &nbsp; inside each of those spaces: the
+//      &nbsp; kept at each end (a blank taken off is a template's, never one written); a quote of a list, one of a p and a pre, one of an Img: words that are
+//      blocks (--_ar-quote-flow), the opening mark over the first block and the closing one under
+//      the last (above's), the last block with no margin under it; a list over a watermark: its
+//      anchors blocks of no height, its glyph behind (z-index -1), inside the box; a quote at the
+//      foot (marks above): a spacer (which does not shrink) set so that its closing mark starts
+//      just above the body's foot, its words over it: past it, Slide(fit) shrinks it (the mark
+//      counts); the closing mark gone (--ar-quote-marks: open), whole again
 //   5. useDeck()'s face, under the dev server, on the second deck: its slides, each with its
 //      layout and its kind (the cover's its kind's); frozen, its refs read-only all
 //      the way down, setTheme refuses a name the deck has not (one [arao] warning), and in the
@@ -320,7 +343,18 @@
 //      pushed); on its fifth to seventh (OVERFLOW_BELOW), one warning each at the bottom, its text
 //      measured by its lines or, transformed, by its box: a marked word turned on its side, an
 //      inline code padded far below its line, a marked text wrapped over more lines than the body
-//      holds. On the same folder, UNNAMED (the picture lint): one [arao] picture warning for its
+//      holds. On the same folder, QUOTED (4n), on the full layout (no padding): one [arao]
+//      overflow warning for a watermark whose ink reaches past the slide's top, one for a mark of
+//      two characters hung past its start, each a span.ar-quote-glyph past the slide's edge (cut
+//      off) with the ornament's fix, none for a mark of one character hung in its room (the two
+//      under a line of text, at the slide's start); one for a tall mark (|) above at the slide's
+//      foot, the body past the slide's edge, with the usual fix (its closing glyph is words: no
+//      ornament's); one for two watermarks cut at the top, each said (two parts); one for a body
+//      pulled up past the top with a watermark cut there, both said (the placed fix and the
+//      ornament's). Then the same with data-ar-ornament taken off every glyph as it is drawn: no
+//      warning for the watermarks or the long mark, the others' without the ornament: the cuts
+//      above are said because the glyphs are ornaments. On the
+//      same folder, UNNAMED (the picture lint): one [arao] picture warning for its
 //      first slide (a face with no name and no alt), one for its second (three, said once with how
 //      many, UNNAMED_SAID), none for its third (a name, an alt, alt=""), one for its fourth
 //      (alt=" "), none for its fifth while its alt is "", and one each time that alt, set from
@@ -345,7 +379,11 @@
 //      not on its line) give one [arao] warning each, naming the line, the word and what the line
 //      holds, and those whose words are there (on its line; across a range, each line one of them)
 //      none; and what a word rule lights, on its lines: two words that overlap (foo, foo.bar) all
-//      of foo.bar, a word after a character beyond the BMP (😀) itself, not shifted. On a decks folder
+//      of foo.bar, a word after a character beyond the BMP (😀) itself, not shifted; and a Quote
+//      whose --ar-quote-mark-place is a word it does not know gives one [arao] modifier warning
+//      (the lint, QUOTE_SAID), its marks drawn as the default's (inline), its --ar-quote-marks
+//      (open) taken; a class setting --ar-quote-align to a word it does not take, added to it once
+//      drawn, one more, saying both. On a decks folder
 //      holding CHANGING, advancing lists that change while shown: two lists of a keyed v-for
 //      reversed (the same elements moved, not remounted; the new first one takes steps 1 and 2,
 //      the other 3 and 4, in the audience view and in the presenter view, its slide and its
@@ -393,7 +431,11 @@
 //        the first, steps 2-3 on one line, at the px the dev server said; the third and the fourth
 //        with their own fix on their line; the fifth to seventh at the bottom; the usual fix once,
 //        last (the second slide not listed); with --strict, the same and exit 1; LINTING and
-//        MODIFIED, the layout lint and the modifier lint; UNNAMED, the picture lint: three
+//        MODIFIED, the layout lint and the modifier lint (MODIFIED: a rule's colour alone;
+//        --strict-layout fails on it); WORDED, a Quote's keyword token set to a word it does not
+//        take, its only finding: a modifier warning, exit 0, and 1 with --strict-layout; CUT, a
+//        Quote's watermark cut off at the slide's top, its only finding: overflow with the
+//        ornament's fix, exit 0, 1 with --strict, 0 with --strict-layout; UNNAMED, the picture lint: three
 //        slides listed (UNNAMED_SAID), not the one named nor the one whose alt is "", exit 0;
 //        with --strict-layout, exit 1
 // The package name and the CLI's name are read from package.json: nothing here names them.
@@ -685,8 +727,14 @@ const CALLOUT_ICON_CENTRING = 1
 // on the body's first line, on the text's lines and on lines of 1 (its marker painted over its
 // font's box, taller than its line, so past the body's top: not overflow); a figure .elevated
 // beside a Card, and a list and a p .elevated beside one (no margin in columns: they line up);
-// two figures .elevated one under the other (their margin between them kept). No theme listed: it
-// is checked in every built-in one (4f)
+// two figures .elevated one under the other (their margin between them kept); and a quote on each
+// of QUOTE_SLIDES, each a Slide(fit) (4n): the default, one of two paragraphs, one hanging (the
+// set on its slide, QUOTE_HANGING), one with its marks above and a watermark (on the Quote's
+// style); one written as HTML (a space at each end of its words: a line of HTML in the Pug); one
+// of a list, one of a p and a pre, one of an Img, a list over a watermark; and one with its marks
+// above under a spacer of no height that does not shrink (flex: none, in the body's column),
+// which the smoke sets (data-smoke-spacer). No theme listed:
+// it is checked in every built-in one (4f, 4n)
 const DENSE_BLOCKS = [
   ['lucide:file-code', 'One Vue file', 'Slides as components'], ['lucide:monitor', 'Any screen', 'One canvas, scaled'],
   ['lucide:printer', 'And a PDF', 'Every step a page'], ['lucide:palette', 'Themes', 'Tokens, not CSS'],
@@ -704,6 +752,17 @@ const DENSE_SLIDES = {
 const DENSE_SECTIONS = ['Why we started', 'The first prototype', 'What broke', 'Rewriting the core', 'Themes as tokens',
   'Layouts in CSS', 'Measuring overflow', 'Exporting to PDF', 'What users asked for', 'What comes next']
 const DENSE_ICON = 300
+const QUOTE_SLIDES = {
+  keynote: 'A quote', paragraphs: 'A quote of two paragraphs', hanging: 'A quote hung', above: 'A quote, its marks above',
+  behind: 'A quote over its mark', html: 'A quote written as HTML', nbsp: 'A quote that keeps its spaces',
+  list: 'A quote of a list', code: 'A quote with code',
+  picture: 'A quote of a picture', listBehind: 'A list over its mark', foot: 'A quote at the foot',
+}
+// the quote slides whose words are blocks (a list, a pre, an Img): their marks above and under them
+const QUOTE_BLOCKS = ['list', 'code', 'picture', 'listBehind']
+const QUOTE_HANGING = '--ar-quote-mark-place: hang; --ar-quote-marks: open; --ar-quote-align: start; --ar-quote-author-align: start; --ar-quote-weight: 400'
+// the least contrast of a quote's marks (the accent) on the theme's background: large text's
+const QUOTE_MARK_CONTRAST = 3
 const DENSE = ['Dense.vue', `<template lang="pug">
 Deck
   Slide(v-for="n in [11, 12, 13]" :key="n" layout="grid")
@@ -758,6 +817,55 @@ Deck
     div
       figure.elevated A figure raised
       figure.elevated And one under it
+  Slide(fit)
+    h2 ${QUOTE_SLIDES.keynote}
+    Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
+  Slide(fit)
+    h2 ${QUOTE_SLIDES.paragraphs}
+    Quote(author="The smoke test" mark="«")
+      p The first paragraph of it, a line or two long.
+      p And the second, from a line of its own.
+  Slide(fit style="${QUOTE_HANGING}")
+    h2 ${QUOTE_SLIDES.hanging}
+    Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.
+  Slide(fit)
+    h2 ${QUOTE_SLIDES.above}
+    Quote(author="Edsger W. Dijkstra" style="--ar-quote-mark-place: above") Simplicity is prerequisite for reliability.
+  Slide(fit)
+    h2 ${QUOTE_SLIDES.behind}
+    Quote(author="Edsger W. Dijkstra" style="--ar-quote-mark-place: behind; --ar-quote-marks: open; --ar-quote-weight: 600") Simplicity is prerequisite for reliability.
+  Slide(fit)
+    h2 ${QUOTE_SLIDES.html}
+    <Quote author="The smoke test"> Words written as HTML writes them, a space at each end. </Quote>
+  Slide(fit)
+    h2 ${QUOTE_SLIDES.nbsp}
+    <Quote author="The smoke test"> &nbsp;Words kept a space from their marks.&nbsp; </Quote>
+  Slide(fit)
+    h2 ${QUOTE_SLIDES.list}
+    Quote(author="The smoke test")
+      ul
+        li One thing said
+        li And another one
+  Slide(fit)
+    h2 ${QUOTE_SLIDES.code}
+    Quote
+      p The words, then code:
+      pre
+        code int x = 1;
+  Slide(fit)
+    h2 ${QUOTE_SLIDES.picture}
+    Quote(author="The smoke test")
+      Img(file="shapes.svg" alt="Shapes" style="width: 240px")
+  Slide(fit)
+    h2 ${QUOTE_SLIDES.listBehind}
+    Quote(style="--ar-quote-mark-place: behind; --ar-quote-marks: open")
+      ul
+        li One thing said
+        li And another one
+  Slide(fit)
+    h2 ${QUOTE_SLIDES.foot}
+    div(data-smoke-spacer style="flex: none")
+    Quote(style="--ar-quote-mark-place: above") Simplicity is prerequisite for reliability.
   Slide(v-for="t in sections" :key="t" kind="section")
     h1 {{ t }}
 </template>
@@ -1151,6 +1259,46 @@ window.smokeAvatarSrc = async (src) => { slow.value = src; await nextTick() }
 </script>
 `]
 
+// a deck of a decks folder of its own (src/overflowing, 9), for a Quote's ornaments (4n): on the
+// full layout (no padding: the quote at the slide's start), a watermark whose ink reaches past the
+// slide's top, a mark of two characters hung past its start (a room for one), and one of one
+// character hung in its room. The two hung under a line of text: at the slide's very top, a mark
+// whose ink rises over the words' capitals (a serif theme's “) is cut off there, and said. Then
+// a tall mark (|) above, at the slide's foot: its closing glyph, in the lines, reaches far under
+// its box (trimmed at its top only), past the slide's edge; two watermarks side by side at the
+// top, each cut; and a watermark at the top of a body pulled up past the slide's top (a negative
+// margin), the body's overflow and the mark's cut both there
+const QUOTE_CUT = ['A watermark at the top', 'A long mark hung at the start', 'A mark hung in its room',
+  'A tall mark at the foot', 'Two watermarks at the top', 'A watermark on a body pulled up']
+const QUOTE_BEHIND = '--ar-quote-mark-place: behind; --ar-quote-marks: open'
+const QUOTED = ['Quoted.vue', `<template lang="pug">
+Deck
+  Slide(layout="full")
+    h2 ${QUOTE_CUT[0]}
+    Quote(style="${QUOTE_BEHIND}") Words of a quote at the top of the slide.
+  Slide(layout="full")
+    h2 ${QUOTE_CUT[1]}
+    p A line over it.
+    Quote(mark="<<" style="--ar-quote-mark-place: hang; --ar-quote-marks: open; --ar-quote-align: start") Words of a quote at the start of the slide.
+  Slide(layout="full")
+    h2 ${QUOTE_CUT[2]}
+    p A line over it.
+    Quote(style="--ar-quote-mark-place: hang; --ar-quote-marks: open; --ar-quote-align: start") Words of a quote at the start of the slide.
+  Slide(layout="full" align="bottom")
+    h2 ${QUOTE_CUT[3]}
+    Quote(mark="|" style="--ar-quote-mark-place: above") Words of a quote at the foot of the slide.
+  Slide(layout="full")
+    h2 ${QUOTE_CUT[4]}
+    div(style="display: flex; gap: 2em")
+      Quote(style="${QUOTE_BEHIND}") One quote.
+      Quote(style="${QUOTE_BEHIND}; --ar-quote-mark-size: 6") Another one.
+  Slide(layout="full")
+    h2 ${QUOTE_CUT[5]}
+    p(style="margin-top: -40px") A line pulled up past the top.
+    Quote(style="${QUOTE_BEHIND}") Words of a quote under it.
+</template>
+`]
+
 // a deck of a decks folder of its own (src/overflowing, 9), for the picture lint: a face with no
 // name and no alt, said once; three of them (two faces, a role with no name), said once with how
 // many; a name, an alt and alt="", none; an alt of blanks alone, said once; an alt the smoke sets
@@ -1447,6 +1595,24 @@ Deck
       p A colour, no rule
 </template>
 `]
+// a deck whose only finding is a Quote's keyword token set to a word it does not take (a modifier
+// warning): --strict-layout is seen to fail on it alone
+const WORDED = ['Worded.vue', `<template lang="pug">
+Deck
+  Slide
+    h2 A word a quote does not take
+    Quote(style="--ar-quote-mark-place: middle") Words.
+</template>
+`]
+// a deck whose only finding is a Quote's watermark cut off at the slide's top (an ornament, on the
+// full layout): overflow, so --strict fails on it, and --strict-layout alone does not
+const CUT = ['Cut.vue', `<template lang="pug">
+Deck
+  Slide(layout="full")
+    h2 A watermark cut off
+    Quote(style="--ar-quote-mark-place: behind; --ar-quote-marks: open") Words of a quote at the top of the slide.
+</template>
+`]
 // a deck of a decks folder of its own (src/ruled): a rule on a block .elevated that is a track,
 // a side of split, then a column of cols-2, holding a picture wider than itself (RULED_WIDE's
 // colour, as wide as two sides: it reaches the one beside it; data-ar-bleed, the overflow lint
@@ -1481,6 +1647,8 @@ const wide = \`data:image/svg+xml,\${encodeURIComponent('<svg xmlns="http://www.
 </script>
 `]
 const MODIFIED_SAID = /^  Modified, slide 1 "Only a colour": a div\.rule-info in the body has rule-info, the colour of a rule, but no rule: nothing is drawn \(add rule or a side, rule-start, rule-end, rule-top, rule-bottom, or drop the colour\)$/m
+const WORDED_SAID = /^  Worded, slide 1 "A word a quote does not take": a div\.ar-quote in the body has --ar-quote-mark-place: middle, none of the words it takes \(inline, hang, above, behind\): it is drawn inline, its default \(write one of them, or drop it\)$/m
+const CUT_SAID = /^  Cut, slide 1 "A watermark cut off": a span\.ar-quote-glyph in the body overflows by \d+px at the top, past the slide's edge \(cut off\)\. An ornament its component draws out of its lines \(a Quote's hanging mark, its watermark\) is cut off: give it room \(move the component in from the edge\), or make it smaller \(--ar-quote-mark-size, a one-character mark\)$/m
 
 // the first theme each deck's cover wears in the list, by deck name, and its canvas's background
 // (SAMPLE's, HALL's; null: the theme's, whatever it is); a deck not here lists no theme, and wears
@@ -4502,6 +4670,224 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
     for (const c of complaints) fail(`${mode} crowded slides: ${c}`)
   }
 
+  // quotes (header, 4n), on the dense deck's quote slides, in every built-in theme, each a
+  // Slide(fit) that fits as it is: its body never shrunk (--_ar-fit 1: a quote's marks in its
+  // lines are measured as its words, the closing mark above included, by its box, trimmed to its
+  // ink; a mark hung or a watermark is an ornament, counted only where it is cut off). Measured on
+  // the canvas (px over its scale): where each mark's glyph is against the words' lines (a Range's
+  // rects of their text: the blockquote's own, or each paragraph's), or against its blocks, and
+  // the quote's box; its colour against the accent and the theme's background, as the browser
+  // resolves them in the quote. The quote at the foot: its spacer set so that its closing mark
+  // starts just above the body's foot (its words end over it, with the mark's gap), then its
+  // closing mark taken away (--ar-quote-marks: open), each time Slide(fit) read again
+  async function quotes(base, mode, themes) {
+    const complaints = []
+    const contrasts = {}
+    const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+    const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05)
+    for (const theme of themes) {
+      const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
+      page.on('console', (m) => ['warning', 'error'].includes(m.type()) && complaints.push(`${theme}: console ${m.type()}: ${m.text()}`))
+      page.on('pageerror', (e) => complaints.push(`${theme}: page error: ${e.message}`))
+      try {
+        await page.goto(new URL(`dense?theme=${theme}#/1/1`, base).href)
+        await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+        const titles = await page.evaluate(() => [...document.querySelectorAll('.ar-slide')].map((s) => s.querySelector('.ar-title')?.textContent.trim()))
+        for (const [kind, title] of Object.entries(QUOTE_SLIDES)) {
+          const n = titles.indexOf(title) + 1
+          if (!n) {
+            complaints.push(`${theme}: no slide "${title}"`)
+            continue
+          }
+          await page.evaluate((h) => { location.hash = h }, `#/${n}/1`)
+          await page.waitForFunction((h) => location.hash === h, `#/${n}/1`, { timeout: 5_000 }).catch(() => {})
+          await page.waitForFunction(() => !document.querySelector('[data-ar-busy]') && document.fonts.status === 'loaded', null, { timeout: 15_000 }).catch(() => {})
+          await pause(1200) // the slide's fade, then fit's measure
+          const got = await page.evaluate((i) => {
+            const s = document.querySelectorAll('.ar-slide')[i]
+            const body = s.querySelector(':scope > .ar-body')
+            const q = s.querySelector('.ar-quote')
+            if (!q) return null
+            const k = s.getBoundingClientRect().width / s.offsetWidth
+            const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left / k, r: r.right / k, t: r.top / k, b: r.bottom / k } }
+            const rects = (list) => [...list].filter((r) => r.width > 0.5).map((r) => ({ l: r.left / k, r: r.right / k, t: r.top / k, b: r.bottom / k }))
+            const text = q.querySelector('.ar-quote-text')
+            // the words' lines: each paragraph's text's (a Range's rects), or the blockquote's own
+            // text's. Not a paragraph's own rects: the block that breaks the line before the second
+            // one is one of them, and so is its start, empty, on the line the first ends on
+            const words = (el) => [...el.childNodes].filter((t) => t.nodeType === Node.TEXT_NODE && t.textContent.trim()).flatMap((t) => {
+              const range = document.createRange()
+              range.selectNodeContents(t)
+              return rects(range.getClientRects())
+            })
+            const ps = [...text.querySelectorAll(':scope > p')]
+            const lines = ps.length ? ps.map(words) : [words(text)]
+            // its blocks (words that are more than text and paragraphs): each one's box, display
+            // and bottom margin
+            const blocks = [...text.children].filter((c) => !c.matches('.ar-quote-mark, .ar-quote-close')).map((c) => {
+              const ccs = getComputedStyle(c)
+              return { tag: c.localName, box: box(c), display: ccs.display, mb: parseFloat(ccs.marginBottom) }
+            })
+            const mark = (sel) => {
+              const a = q.querySelector(sel)
+              if (!a || getComputedStyle(a).display === 'none') return null
+              const g = a.querySelector('.ar-quote-glyph')
+              const gcs = getComputedStyle(g)
+              const acs = getComputedStyle(a)
+              return { box: box(g), sign: g.textContent, color: gcs.color, position: gcs.position, z: gcs.zIndex,
+                bleed: a.hasAttribute('data-ar-bleed') || g.hasAttribute('data-ar-bleed'), ornament: g.hasAttribute('data-ar-ornament'),
+                anchor: { display: acs.display, height: a.getBoundingClientRect().height / k } }
+            }
+            // the gap between the opening mark and the first letter of the words, and between the
+            // last letter and the closing mark (canvas px); the text's first and last characters
+            const texts = [...text.querySelectorAll('*'), text].flatMap((e) => e.closest('.ar-quote-mark, .ar-quote-close') ? [] : [...e.childNodes])
+              .filter((t) => t.nodeType === Node.TEXT_NODE && t.textContent.trim())
+              .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+            const letter = (t, i) => { const r = document.createRange(); r.setStart(t, i); r.setEnd(t, i + 1); return box(r) }
+            const firstText = texts[0], lastText = texts.at(-1)
+            const ends = firstText && {
+              first: firstText.textContent[0], last: lastText.textContent.at(-1),
+              open: letter(firstText, firstText.textContent.search(/\S/)),
+              close: letter(lastText, lastText.textContent.trimEnd().length - 1),
+            }
+            // a colour as the browser resolves it in the quote, as [r, g, b, a]
+            const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+            const rgba = (v) => { canvas.clearRect(0, 0, 1, 1); canvas.fillStyle = '#000'; canvas.fillStyle = v; canvas.fillRect(0, 0, 1, 1); const d = canvas.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], +(d[3] / 255).toFixed(3)] }
+            const resolve = (value) => { const p = document.createElement('span'); p.style.color = value; q.append(p); const c = getComputedStyle(p).color; p.remove(); return rgba(c) }
+            const open = mark('.ar-quote-mark'), close = mark('.ar-quote-close')
+            return {
+              fit: parseFloat(body.style.getPropertyValue('--_ar-fit')) || 1,
+              box: box(q.querySelector('.ar-quote-box')),
+              size: parseFloat(getComputedStyle(text).fontSize),
+              flow: getComputedStyle(q).getPropertyValue('--_ar-quote-flow').trim(),
+              lines, blocks, ends,
+              open: open && { ...open, color: rgba(open.color) },
+              close: close && { ...close, color: rgba(close.color) },
+              accent: resolve('var(--ar-accent-color)'),
+              faint: resolve('color-mix(in srgb, var(--ar-accent-color) 18%, transparent)'),
+              bg: resolve('var(--ar-bg-color)'),
+              weight: getComputedStyle(text).fontWeight,
+              align: getComputedStyle(q.querySelector('.ar-quote-box')).textAlign,
+              author: ((a) => a && getComputedStyle(a).textAlign)(q.querySelector('.ar-quote-author')),
+            }
+          }, n - 1)
+          const where = `${theme}: "${title}"`
+          if (!got) {
+            complaints.push(`${where} holds no Quote`)
+            continue
+          }
+          const mid = (b) => (b.t + b.b) / 2
+          const on = (g, line) => mid(g) >= line.t - 1 && mid(g) <= line.b + 1
+          const inside = (g) => g.l >= got.box.l - 1 && g.r <= got.box.r + 1
+          const same = (a, b) => a && b && a.every((v, i) => Math.abs(v - b[i]) <= (i === 3 ? 0.02 : 1))
+          const show = (c) => (c ? `rgba(${c.join(', ')})` : 'none')
+          if (got.fit !== 1) complaints.push(`${where} is shrunk by fit (--_ar-fit ${got.fit}): it fits as it is, its marks counted where they are`)
+          if (got.open?.bleed || got.close?.bleed) complaints.push(`${where}'s marks are data-ar-bleed: what does not fit would never count them`)
+          const loose = [got.open, got.close].filter((g) => g && g.position === 'absolute' && !g.ornament)
+          if (loose.length) complaints.push(`${where}: ${loose.length} of its glyphs placed out of the lines (position absolute) not data-ar-ornament: what of them is cut off would not count`)
+          const blocky = QUOTE_BLOCKS.includes(kind)
+          if (got.flow !== (blocky ? 'blocks' : 'lines')) complaints.push(`${where}: its words are ${got.flow || 'nothing'} (--_ar-quote-flow), not ${blocky ? 'blocks' : 'lines'}`)
+          if (blocky) {
+            const [top, end] = [got.blocks[0], got.blocks.at(-1)]
+            if (!top || !got.open) {
+              complaints.push(`${where}: ${top ? 'no opening mark' : 'no blocks in its words'}`)
+              continue
+            }
+            if (end.mb > 0.5) complaints.push(`${where}: its last block (${end.tag}) keeps ${end.mb}px under it, not 0`)
+            if (kind === 'listBehind') {
+              if (got.open.z !== '-1' || got.open.position !== 'absolute') complaints.push(`${where}'s mark is not behind the list (z-index ${got.open.z}, ${got.open.position})`)
+              if (got.open.anchor.display !== 'block' || got.open.anchor.height > 0.5) complaints.push(`${where}'s opening anchor is ${got.open.anchor.display}, ${got.open.anchor.height.toFixed(1)}px tall: not a block of no height, the list on the quote's first line`)
+              if (!inside(got.open.box)) complaints.push(`${where}'s mark reaches out of the quote's box`)
+              if (!(got.open.box.t <= top.box.t + got.size)) complaints.push(`${where}'s mark is not by the list's first item (its top at ${got.open.box.t.toFixed(1)}px, the list's at ${top.box.t.toFixed(1)}px)`)
+            } else {
+              if (got.open.position !== 'static' || !(got.open.box.b <= top.box.t + 1)) complaints.push(`${where}'s opening mark is not over its first block (${got.open.position}, its foot at ${got.open.box.b.toFixed(1)}px, the ${top.tag} from ${top.box.t.toFixed(1)}px)`)
+              if (!got.close || got.close.position !== 'static' || !(got.close.box.t >= end.box.b - 1)) complaints.push(`${where}'s closing mark is not under its last block (${got.close ? `its top at ${got.close.box.t.toFixed(1)}px` : 'none'}, the ${end.tag} to ${end.box.b.toFixed(1)}px)`)
+              if (got.blocks.some((b) => b.tag === 'p' && b.display !== 'block')) complaints.push(`${where}: a p among its blocks is ${got.blocks.find((b) => b.tag === 'p').display}, not a block`)
+            }
+            continue
+          }
+          if (kind === 'foot') {
+            const fitAt = () => page.evaluate((i) => parseFloat(document.querySelectorAll('.ar-slide')[i].querySelector(':scope > .ar-body').style.getPropertyValue('--_ar-fit')) || 1, n - 1)
+            await page.evaluate((i) => {
+              const s = document.querySelectorAll('.ar-slide')[i]
+              const body = s.querySelector(':scope > .ar-body')
+              const k = s.getBoundingClientRect().width / s.offsetWidth
+              const bcs = getComputedStyle(body)
+              const foot = (body.getBoundingClientRect().bottom - (parseFloat(bcs.paddingBottom) + parseFloat(bcs.borderBottomWidth)) * k) / k
+              // the closing mark's anchor: under the words' last line by its own gap
+              const close = s.querySelector('.ar-quote-close').getBoundingClientRect().top / k
+              const spacer = s.querySelector('[data-smoke-spacer]')
+              spacer.style.height = `${Math.max(0, spacer.offsetHeight + foot - close - 4)}px`
+            }, n - 1)
+            await pause(1500)
+            const shrunk = await fitAt()
+            await page.evaluate((i) => document.querySelectorAll('.ar-slide')[i].querySelector('.ar-quote').style.setProperty('--ar-quote-marks', 'open'), n - 1)
+            await pause(1500)
+            const whole = await fitAt()
+            if (!(shrunk < 1)) complaints.push(`${where}: its closing mark starts just above the body's foot and ends past it, and Slide(fit) leaves it whole (--_ar-fit ${shrunk}): the mark is not counted`)
+            if (whole !== 1) complaints.push(`${where}: its closing mark gone (--ar-quote-marks: open), its words fit, and Slide(fit) still shrinks it (--_ar-fit ${whole})`)
+            continue
+          }
+          const first = got.lines[0]?.[0], last = got.lines.at(-1)?.at(-1)
+          if (!first || !last) {
+            complaints.push(`${where}: its words have no lines`)
+            continue
+          }
+          if (!got.open) {
+            complaints.push(`${where} draws no opening mark`)
+            continue
+          }
+          if (kind === 'html') {
+            const e = got.ends
+            const gap = (a, b) => (b - a) / got.size
+            if (!e || /\s/.test(e.first) || /\s/.test(e.last)) complaints.push(`${where}: its words start or end with a blank (${JSON.stringify(e?.first)} … ${JSON.stringify(e?.last)}): the slot's ends are not trimmed`)
+            else if (!got.close || gap(got.open.box.r, e.open.l) > 0.12 || gap(e.close.r, got.close.box.l) > 0.12) complaints.push(`${where}: a space between a mark and its word (${gap(got.open.box.r, e.open.l).toFixed(2)}em after the opening one, ${got.close ? gap(e.close.r, got.close.box.l).toFixed(2) : '-'}em before the closing one)`)
+          }
+          if (kind === 'nbsp') {
+            const e = got.ends
+            if (!e || e.first !== '\u00a0' || e.last !== '\u00a0') complaints.push(`${where}: its words start with ${JSON.stringify(e?.first)} and end with ${JSON.stringify(e?.last)}, not the &nbsp; written at each end: a space written on purpose was taken off`)
+          }
+          if (kind === 'keynote' || kind === 'paragraphs') {
+            const pair = kind === 'keynote' ? ['“', '”'] : ['«', '»']
+            if (!got.close) complaints.push(`${where} draws no closing mark: the default draws both`)
+            else if (got.open.sign !== pair[0] || got.close.sign !== pair[1]) complaints.push(`${where}'s marks are ${got.open.sign} and ${got.close.sign}, not ${pair.join(' and ')}: the closing one the pair of mark`)
+            if (got.open.position !== 'static' || !on(got.open.box, first)) complaints.push(`${where}'s opening mark is not set in its first line (${got.open.position})`)
+            if (got.close && (got.close.position !== 'static' || !on(got.close.box, last))) complaints.push(`${where}'s closing mark is not set in its last line (${got.close.position})`)
+            if (kind === 'paragraphs' && got.lines.length === 2 && !(got.lines[1][0].t >= got.lines[0].at(-1).b - 1)) complaints.push(`${where}'s second paragraph does not start on a line of its own`)
+            if (kind === 'keynote') {
+              if (!same(got.open.color, got.accent)) complaints.push(`${where}'s marks are ${show(got.open.color)}, not the accent ${show(got.accent)}`)
+              const c = contrast(got.open.color, got.bg)
+              contrasts[theme] = c
+              if (!(c >= QUOTE_MARK_CONTRAST)) complaints.push(`${where}'s marks have ${c.toFixed(2)}:1 on the theme's background, not ${QUOTE_MARK_CONTRAST}:1`)
+              if (got.weight !== '700' || got.align !== 'center' || got.author !== 'center') complaints.push(`${where}: its words ${got.weight}, its lines ${got.align}, its author ${got.author}: not the default's 700, center, center`)
+            }
+          }
+          if (kind === 'hanging') {
+            if (got.close) complaints.push(`${where} draws a closing mark: the set asks for the opening one alone`)
+            if (got.open.position !== 'absolute' || !(got.open.box.r <= first.l + 1) || !(got.open.box.t >= first.t - 1 && got.open.box.t <= mid(first))) complaints.push(`${where}'s opening mark is not hung out of its first line, at its start (${got.open.position}, its end at ${got.open.box.r.toFixed(1)}px and its top at ${got.open.box.t.toFixed(1)}px, the line from ${first.l.toFixed(1)}px and from ${first.t.toFixed(1)}px to ${first.b.toFixed(1)}px)`)
+            if (!inside(got.open.box)) complaints.push(`${where}'s opening mark reaches out of the quote's box (${got.open.box.l.toFixed(1)}px, the box from ${got.box.l.toFixed(1)}px)`)
+            if (got.weight !== '400' || got.align !== 'start' || got.author !== 'start') complaints.push(`${where}: its words ${got.weight}, its lines ${got.align}, its author ${got.author}: not the slide's 400, start, start`)
+          }
+          if (kind === 'above') {
+            if (!(got.open.box.b <= mid(first))) complaints.push(`${where}'s opening mark is not over its first line (its foot at ${got.open.box.b.toFixed(1)}px, the line's middle at ${mid(first).toFixed(1)}px)`)
+            if (!got.close || !(got.close.box.t >= mid(last))) complaints.push(`${where}'s closing mark is not under its last line`)
+          }
+          if (kind === 'behind') {
+            if (got.close) complaints.push(`${where} draws a closing mark: its style asks for the opening one alone`)
+            if (got.open.z !== '-1' || got.open.position !== 'absolute') complaints.push(`${where}'s mark is not behind the words (z-index ${got.open.z}, ${got.open.position})`)
+            if (!same(got.open.color, got.faint)) complaints.push(`${where}'s mark is ${show(got.open.color)}, not the accent at 18 %`)
+            if (!inside(got.open.box)) complaints.push(`${where}'s mark reaches out of the quote's box`)
+          }
+        }
+      } finally {
+        await page.context().close()
+      }
+    }
+    console.log(`  ${mode} quotes: ${complaints.length ? 'problems below' : `none shrunk by Slide(fit); the default's marks both in the words (” the pair of “, » of «, in a quote of two paragraphs too), in the accent (${Object.entries(contrasts).map(([t, c]) => `${t} ${c.toFixed(1)}:1`).join(', ')} on the background), the words bold and centred; the hanging set on a slide hangs the opening mark alone inside the box, the lines at the start; marks above over the first line and under the last; a watermark behind the words, the accent at 18 %; written as HTML, no space between a mark and its word, a &nbsp; written at each end kept; a glyph out of the lines an ornament; a list, code and a picture between marks above and under them, the last block with no room under it, a list over a watermark; at the foot, its closing mark counted (fit shrinks it), and whole without it; in ${themes.join(', ')}`}`)
+    for (const c of complaints) fail(`${mode} quotes: ${c}`)
+  }
+
   // Slide's own props, on the placed deck (header, 4e). align: at each of its nine points
   // (PLACES), the section carries data-ar-align-y and -x, the title's text and the line's sit
   // across at the start, the centre or the end of the slide's padding box, and the line top to
@@ -5769,6 +6155,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       await captionLoad(base, mode)
       await deckBackgrounds(base, mode)
       await fits(base, mode, builtin)
+      await quotes(base, mode, builtin)
       await sectionContrast(base, mode, builtin)
       await badges(base, mode, builtin)
       await avatars(base, mode, builtin)
@@ -5838,7 +6225,9 @@ throw new Error('smoke: this deck throws as it is drawn')
   // it only inside "println", each lighting nothing there; "println" on line 5, and a range whose
   // lines each hold one of its words, lighting what they say; and EDGES' rules: "foo+++foo.bar"
   // (the words overlap: all of foo.bar lit), "foo" after an emoji (two UTF-16 units: foo lit, not
-  // shifted), "present+++absent" on a line holding only present (absent lit nowhere: it warns)
+  // shifted), "present+++absent" on a line holding only present (absent lit nowhere: it warns);
+  // and a Quote whose --ar-quote-mark-place is a word it does not know (drawn as the default,
+  // inline; its --ar-quote-marks, open, a word it knows, taken)
   const valued = 'src/valued'
   const valuedLayouts = 'src/valued-layouts'
   const PROBE = `/**
@@ -5881,6 +6270,9 @@ Deck
   Slide
     h2 Words that overlap, a character beyond the BMP, a word not there
     Snippet(code="foo.bar();\\n😀 foo = 1;\\nint present = 1;" lang="java" name="Edges" :highlights='{ "1:foo+++foo.bar": 2, "2:foo": 3, "3:present+++absent": 4 }')
+  Slide
+    h2 A quote's look, a word it does not know
+    Quote(author="Edsger W. Dijkstra" style="--ar-quote-mark-place: middle; --ar-quote-marks: open") Simplicity is prerequisite for reliability.
 </template>
 ` }
   const crowded = { 'Broken.vue': tiny('Broken', ['base'], THROWS_DRAWN), 'Café.vue': tiny('Café', ['base']) }
@@ -6056,6 +6448,15 @@ Deck
       'Snippet "Inline" highlights "1:print": line 1 has no "print" (it reads: System.out.println(x);) ("print" only inside a longer word: a word matches whole): this rule lights nothing on it',
       'Snippet "Edges" highlights "3:present+++absent": line 3 has no "absent" (it reads: int present = 1;): this rule lights it nowhere',
     ]
+    // the Quote of slide 12, said by the modifier lint (core/lint.ts): its word as written, then,
+    // a class setting another token to a word it does not take added once it is drawn, both
+    const QUOTED_AT = 'modifier: deck "[^"]+", slide 12 "A quote\'s look, a word it does not know": '
+    const NOT_TAKEN = (token, word, words) => `has ${token}: ${word}, none of the words it takes \\(${words.join(', ')}\\): it is drawn ${words[0]}, its default \\(write one of them, or drop it\\)`
+    const PLACE = NOT_TAKEN('--ar-quote-mark-place', 'middle', ['inline', 'hang', 'above', 'behind'])
+    const QUOTE_SAID = [
+      new RegExp(`^${QUOTED_AT}a div\\.ar-quote in the body ${PLACE}\\.$`),
+      new RegExp(`^${QUOTED_AT}a div\\.smoke-odd in the body ${NOT_TAKEN('--ar-quote-align', 'sideways', ['center', 'start'])}; a div\\.smoke-odd in the body ${PLACE}\\.$`),
+    ]
     try {
       await page.goto(base)
       const opened = await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 }).then(() => true, () => false)
@@ -6098,13 +6499,32 @@ Deck
         })()`)
         if (got !== want) complaints.push(`the Snippet "Edges" at step ${step} lights "${got || 'nothing'}", not "${want}" (words that overlap: the longer whole; a word after an emoji: itself, not shifted)`)
       }
+      // the Quote of slide 12: a word it does not know drawn as the default (inline: its opening
+      // mark in the words, static), the one it knows taken (open: no closing mark)
+      await page.evaluate((h) => { location.hash = h }, '#/12/1')
+      await page.waitForFunction(() => location.hash === '#/12/1', null, { timeout: 5_000 }).catch(() => {})
+      await pause(900)
+      const quoted = await page.evaluate(() => {
+        const q = [...document.querySelectorAll('.ar-viewport .ar-slide')].find((x) => getComputedStyle(x).display !== 'none')?.querySelector('.ar-quote')
+        if (!q) return null
+        const cs = (s) => getComputedStyle(q.querySelector(s))
+        return [cs('.ar-quote-mark').display, cs('.ar-quote-mark > .ar-quote-glyph').position, cs('.ar-quote-close').display].join(' ')
+      })
+      if (quoted !== 'inline static none') complaints.push(`the Quote of --ar-quote-mark-place: middle and --ar-quote-marks: open draws its marks ${quoted ?? 'nowhere'} (the opening one's display and its glyph's position, the closing one's display), not inline static none: the default's place, and one mark`)
+      // once it is drawn, a class of the deck's setting --ar-quote-align to a word it does not
+      // take: the lint reads it again, at the next pass (the class is a change of the slide's)
+      await page.addStyleTag({ content: '.smoke-odd { --ar-quote-align: sideways; }' })
+      await page.evaluate(() => [...document.querySelectorAll('.ar-viewport .ar-slide')].find((x) => getComputedStyle(x).display !== 'none')?.querySelector('.ar-quote')?.classList.add('smoke-odd'))
+      await pause(1200)
       for (const w of WANTED) {
         const n = warned.filter((t) => t.startsWith(w)).length
         if (n !== 1) complaints.push(`${n} warnings "${PREFIX}${w}…", not 1`)
       }
-      const others = warned.filter((t) => !WANTED.some((w) => t.startsWith(w)))
+      const modded = warned.filter((t) => t.startsWith('modifier: '))
+      if (modded.length !== 2 || QUOTE_SAID.some((re, i) => !re.test(modded[i] ?? ''))) complaints.push(`not one modifier warning for the Quote's word (${QUOTE_SAID[0]}), then one with the class's too (${QUOTE_SAID[1]}), but ${modded.length}: ${modded.join(' | ') || 'none'}`)
+      const others = warned.filter((t) => !WANTED.some((w) => t.startsWith(w)) && !t.startsWith('modifier: '))
       if (others.length) complaints.push(`warnings for values it takes: ${others.join(' / ')}`)
-      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one warning per value it does not take (layout-position, layout-strength; align, scale, kind; a Callout\'s tone, drawn in its type\'s colour), saying what it takes; none for a word or a number in range; one per Snippet word rule that lights nothing on a line (a word not there, one only inside a longer word), naming the line, the word and what the line holds; none for a word on its line, nor for a range whose lines each hold one; words that overlap light the longer whole, a word after an emoji lights itself'}`)
+      console.log(`  dev ${variant.name}: ${complaints.length ? 'problems below' : 'one warning per value it does not take (layout-position, layout-strength; align, scale, kind; a Callout\'s tone, drawn in its type\'s colour), saying what it takes; a Quote\'s keyword token drawn as its default, said by the modifier lint, and said again with a word a class brings once it is drawn; none for a word or a number in range; one per Snippet word rule that lights nothing on a line (a word not there, one only inside a longer word), naming the line, the word and what the line holds; none for a word on its line, nor for a range whose lines each hold one; words that overlap light the longer whole, a word after an emoji lights itself'}`)
     } finally {
       await context.close()
     }
@@ -6174,6 +6594,69 @@ Deck
   // for its fifth while its alt is "", then, on that slide, with nothing else changing: its alt
   // none (said), "" again (not), none again (said again: the finding went, and came back); none
   // again on coming back to the first
+  // A Quote's ornaments (4n), QUOTED: a mark hung out of its lines, or a watermark, counts where
+  // it is cut off: one [arao] overflow warning for the watermark past the slide's top and one for
+  // the long mark past its start, each naming the glyph, with the ornament's fix (not placed's);
+  // none for the mark in its room; one for the tall mark at the foot, the body's (its closing
+  // glyph is in the lines), with the usual fix, not the ornament's; one for the two watermarks,
+  // two parts; one for the body pulled up and its watermark, the placed fix and the ornament's.
+  // Then the deck again with data-ar-ornament taken off every element as it is drawn: the tall
+  // mark and the body pulled up still said, without an ornament, the rest not: what the first
+  // walk says of the hung marks and the watermarks is said because their glyphs are ornaments
+  async function quoteCuts(base, variant) {
+    const complaints = []
+    const walk = async (strip) => {
+      const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
+      const warned = []
+      page.on('console', (m) => {
+        if (!['warning', 'error'].includes(m.type())) return
+        if (m.type() === 'warning' && m.text().startsWith('[arao] overflow: ')) warned.push(m.text())
+        else complaints.push(`console ${m.type()}: ${m.text()}`)
+      })
+      page.on('pageerror', (e) => complaints.push(`page error: ${e.message}`))
+      if (strip) await page.addInitScript(() => {
+        const off = () => document.querySelectorAll('[data-ar-ornament]').forEach((e) => e.removeAttribute('data-ar-ornament'))
+        new MutationObserver(off).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-ar-ornament'] })
+      })
+      try {
+        await page.goto(new URL('quoted#/1/1', base).href)
+        await page.waitForSelector('.ar-slide', { state: 'attached', timeout: 30_000 })
+        await pause(1500)
+        for (let n = 2; n <= QUOTE_CUT.length; n++) {
+          const hash = `#/${n}/1`
+          await page.evaluate((h) => { location.hash = h }, hash)
+          await page.waitForFunction((h) => location.hash === h, hash, { timeout: 5_000 }).catch(() => complaints.push(`${hash} not reached`))
+          await pause(1500)
+        }
+        if (strip && await page.evaluate(() => document.querySelectorAll('[data-ar-ornament]').length)) complaints.push('data-ar-ornament not taken off')
+      } finally {
+        await page.context().close()
+      }
+      return warned
+    }
+    const at = (n) => `^\\[arao\\] overflow: deck "Quoted", slide ${n} "${QUOTE_CUT[n - 1]}": `
+    const glyph = (side) => `a span\\.ar-quote-glyph in the body overflows by \\d+px at the ${side}, past the slide's edge \\(cut off\\)`
+    const fix = ' An ornament its component draws out of its lines \\(a Quote\'s hanging mark, its watermark\\) is cut off: give it room'
+    const usual = ' To fit it: Slide\\(fit\\)'
+    const placed = ' Past the top or the left it is placed, not pushed'
+    const want = [
+      new RegExp(`${at(1)}${glyph('top')}\\.${fix}`),
+      new RegExp(`${at(2)}${glyph('left')}\\.${fix}`),
+      new RegExp(`${at(4)}the body overflows by \\d+px at the bottom, past the slide's edge \\(cut off\\)\\.${usual}`),
+      new RegExp(`${at(5)}${glyph('top')}, and by \\d+px at the top, past the slide's edge \\(cut off\\)\\.${fix}`),
+      new RegExp(`${at(6)}the body overflows by \\d+px at the top; ${glyph('top')}\\.${placed}.*\\.${fix}`),
+    ]
+    const warned = await walk(false)
+    if (warned.length !== want.length || want.some((re, i) => !re.test(warned[i] ?? '')) || [0, 1, 3].some((i) => /placed, not pushed/.test(warned[i] ?? '')) || /ornament/i.test(warned[2] ?? ''))
+      complaints.push(`not ${want.length} warnings, ${want.map(String).join(' | ')}, none for slide 3, but ${warned.length}: ${warned.join(' | ') || 'none'}`)
+    const bare = await walk(true)
+    const wantBare = [want[2], new RegExp(`${at(6)}the body overflows by \\d+px at the top\\.${placed}`)]
+    if (bare.length !== wantBare.length || wantBare.some((re, i) => !re.test(bare[i] ?? '')) || bare.some((w) => /ornament/i.test(w)))
+      complaints.push(`data-ar-ornament taken off: not the tall mark's and the pulled body's warnings alone (${wantBare.map(String).join(' | ')}), with no ornament, but ${bare.length}: ${bare.join(' | ') || 'none'}`)
+    console.log(`  dev ${variant.name}, quoted: ${complaints.length ? 'problems below' : 'a watermark past the slide\'s top and a long mark hung past its start each said once, cut off past the slide\'s edge, with the fix to give it room; a mark hung in its room, nothing; a tall mark at the foot said as the body\'s, with the usual fix; two watermarks cut, each said; a body pulled up and its watermark, both said; without data-ar-ornament, the hung mark and the watermarks unsaid'}`)
+    for (const c of complaints) fail(`dev ${variant.name}: ${c}`)
+  }
+
   async function pictureWarnings(base, variant) {
     const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
     const complaints = []
@@ -6284,13 +6767,13 @@ Deck
     for (const c of complaints) fail(`dev ${variant.name}: ${c}`)
   }
 
-  const overflowing = 'src/overflowing' // a decks folder holding OVERFLOWING, LINTING and UNNAMED
+  const overflowing = 'src/overflowing' // a decks folder holding OVERFLOWING, LINTING, UNNAMED and QUOTED
   const changingDecks = 'src/changing' // a decks folder holding CHANGING
   const tintDecks = 'src/tints' // a decks folder holding TINTS
   const ruledDecks = 'src/ruled' // a decks folder holding RULED
   const variants = [
     { name: 'a deck that overflows', files: { 'vite.config.js': asIs['vite.config.js'].replace('arao({', `arao({ decks: '${overflowing}',`) },
-      checks: [overflowWarnings, layoutWarnings, pictureWarnings] },
+      checks: [overflowWarnings, layoutWarnings, pictureWarnings, quoteCuts] },
     { name: 'one deck', files: { 'vite.config.js': alone },
       visits: [{ path: '', deck: true }, { path: second, deck: true }], checks: [together] },
     { name: `one deck, createDeckApp({ deckList: 'always' })`, files: { 'vite.config.js': alone, 'src/main.js': withOptions(`{ deckList: 'always' }`) },
@@ -6366,6 +6849,7 @@ Deck
   await writeFile(join(project, overflowing, OVERFLOWING[0]), OVERFLOWING[1])
   await writeFile(join(project, overflowing, LINTING[0]), LINTING[1])
   await writeFile(join(project, overflowing, UNNAMED[0]), UNNAMED[1])
+  await writeFile(join(project, overflowing, QUOTED[0]), QUOTED[1])
   await mkdir(join(project, changingDecks), { recursive: true })
   await writeFile(join(project, changingDecks, CHANGING[0]), CHANGING[1])
   await mkdir(join(project, tintDecks), { recursive: true })
@@ -6647,8 +7131,8 @@ Deck
       files: { [LINTING[0]]: LINTING[1] },
       code: 1, pdfs: { 'linting.pdf': 6 },
       errs: [/^4 slides have layout warnings \(--strict-layout: exit 1\):$/m, /^3 slides have modifier warnings \(--strict-layout: exit 1\):$/m] },
-    // a modifier warning alone: said, exit 0; --strict-layout fails on it alone (exit 1), with no
-    // layout warning and no line on wrapping
+    // modifier warnings alone (a colour with no rule): said, exit 0; --strict-layout fails on them
+    // alone (exit 1), with no layout warning and no line on wrapping
     { name: 'modifier', args: [],
       files: { [MODIFIED[0]]: MODIFIED[1] },
       code: 0, pdfs: { 'modified.pdf': 1 },
@@ -6659,6 +7143,36 @@ Deck
       code: 1, pdfs: { 'modified.pdf': 1 },
       errs: [/^1 slide has modifier warnings \(--strict-layout: exit 1\):$/m, MODIFIED_SAID],
       notErrs: [/layout warnings/, /Fix the slide/, /data-ar-wrap-ok/, /do not fit/] },
+    // a Quote's word it does not take, the deck's only finding: said, exit 0; --strict-layout fails
+    // on it alone (exit 1)
+    { name: 'word', args: [],
+      files: { [WORDED[0]]: WORDED[1] },
+      code: 0, pdfs: { 'worded.pdf': 1 },
+      errs: [/^1 slide has modifier warnings \(a warning: --strict-layout makes it an error\):$/m, WORDED_SAID],
+      notErrs: [/layout warnings/, /Fix the slide/, /data-ar-wrap-ok/, /do not fit/, /rule/] },
+    { name: 'strict-word', args: ['--strict-layout'],
+      files: { [WORDED[0]]: WORDED[1] },
+      code: 1, pdfs: { 'worded.pdf': 1 },
+      errs: [/^1 slide has modifier warnings \(--strict-layout: exit 1\):$/m, WORDED_SAID],
+      notErrs: [/layout warnings/, /Fix the slide/, /data-ar-wrap-ok/, /do not fit/, /rule/] },
+    // a Quote's watermark cut off, the deck's only finding: overflow, with the ornament's fix on its
+    // line (no usual fix); a warning, exit 0; --strict fails on it (exit 1); --strict-layout,
+    // which is about the lints, does not (exit 0)
+    { name: 'cut', args: [],
+      files: { [CUT[0]]: CUT[1] },
+      code: 0, pdfs: { 'cut.pdf': 1 },
+      errs: [/^1 slide does not fit \(a warning: --strict makes it an error\):$/m, CUT_SAID],
+      notErrs: [/layout warnings/, /modifier warnings/, /To fit it/, /placed, not pushed/] },
+    { name: 'strict-cut', args: ['--strict'],
+      files: { [CUT[0]]: CUT[1] },
+      code: 1, pdfs: { 'cut.pdf': 1 },
+      errs: [/^1 slide does not fit \(--strict: exit 1\):$/m, CUT_SAID],
+      notErrs: [/layout warnings/, /modifier warnings/, /To fit it/] },
+    { name: 'strict-layout-cut', args: ['--strict-layout'],
+      files: { [CUT[0]]: CUT[1] },
+      code: 0, pdfs: { 'cut.pdf': 1 },
+      errs: [/^1 slide does not fit \(a warning: --strict makes it an error\):$/m, CUT_SAID],
+      notErrs: [/layout warnings/, /modifier warnings/, /exit 1/] },
     // the picture lint: UNNAMED's slides with a picture that names no one listed (UNNAMED_SAID: a
     // face, three, an alt of blanks), each with what to do, not those named or alt="" (its third,
     // and its fifth, whose alt is ""); a warning, exit 0; --strict-layout fails on it alone

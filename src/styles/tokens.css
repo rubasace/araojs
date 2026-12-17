@@ -708,8 +708,20 @@
 /* Quote (Quote.vue):
      --ar-quote-size          the quote's size: 0.8x --ar-title (from the title's token, so
                               Slide(fit) and the scales shrink it as they shrink the title's)
-     --ar-quote-mark-color    its decorative mark: --ar-accent-color
+     --ar-quote-mark-color    its decorative marks: --ar-accent-color (currentColor: the words')
      --ar-quote-author-color  its author, under it: --ar-muted-color
+     its look, a keynote's by default (the keywords read in Quote.vue by CSS style queries: any
+     other word draws the default):
+     --ar-quote-align         its lines: center (the default) or start
+     --ar-quote-author-align  its author: center (the default), start or end
+     --ar-quote-mark-place    where its marks sit: inline (the default: set in the words, as
+                              text), hang (outside the first line, at its start), above (over
+                              the first line) or behind (a watermark under it)
+     --ar-quote-marks         both (the default: the opening mark and its pair, closing) or open
+                              (the opening one alone)
+     --ar-quote-mark-size     the marks, times the words' size, a plain number: by their place
+                              unless set (inline 1, hang 2.2, above 3, behind 7; read in Quote.vue)
+     --ar-quote-weight        the words' weight: 700
    Statement (Statement.vue):
      --ar-statement-size        its figure or phrase: 1.5x --ar-title
      --ar-statement-value-color its colour: --ar-accent-color
@@ -718,6 +730,11 @@
   --_ar-quote-size: var(--ar-quote-size, calc(var(--ar-title) * .8));
   --_ar-quote-mark-color: var(--ar-quote-mark-color, var(--ar-accent-color));
   --_ar-quote-author-color: var(--ar-quote-author-color, var(--ar-muted-color));
+  --_ar-quote-align: var(--ar-quote-align, center);
+  --_ar-quote-author-align: var(--ar-quote-author-align, center);
+  --_ar-quote-mark-place: var(--ar-quote-mark-place, inline);
+  --_ar-quote-marks: var(--ar-quote-marks, both);
+  --_ar-quote-weight: var(--ar-quote-weight, 700);
 }
 :where(.ar-statement) {
   --_ar-statement-size: var(--ar-statement-size, calc(var(--ar-title) * 1.5));

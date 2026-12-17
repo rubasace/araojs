@@ -34,9 +34,10 @@
 // code stays 0 unless --strict, which makes it 1 (the PDFs are written all the same).
 // The layout lint too (src/core/lint.ts: what fits but wraps, nearly wraps or misaligns without
 // being meant to): its slides are listed after those that do not fit, each with what was found;
-// then the modifier lint's (a modifier's class where it draws nothing), each with what to do, and
-// the picture lint's (a picture that says nothing about who it is). A warning as well, which
-// --strict leaves alone: --strict-layout makes any of them exit 1.
+// then the modifier lint's (a modifier's class where it draws nothing, a keyword token set to a
+// word it does not take), each with what to do, and the picture lint's (a picture that says
+// nothing about who it is). A warning as well, which --strict leaves alone: --strict-layout
+// makes any of them exit 1.
 // Stopped (Ctrl-C, SIGTERM, SIGHUP), it closes the browser and the server and removes its
 // temporary build.
 //
@@ -54,7 +55,7 @@ import { projectPlugin } from './project.js'
 /**
  * What the export page reports (src/core/exporter.ts, ExportView.vue): window.__araoReady.
  * overflow: the pages whose slide does not fit, said by the page (src/core/overflow.ts).
- * @typedef {{ kind: 'usual' | 'floor' | 'stuck' | 'placed', text: string }} Fix
+ * @typedef {{ kind: 'usual' | 'floor' | 'stuck' | 'placed' | 'ornament', text: string }} Fix
  * @typedef {{ slide: number, step: number, steps: number, title: string, what: string, fixes: Fix[] }} OverflowPage
  * layout: the pages where the layout lint finds something, said by the page (src/core/lint.ts);
  * modifiers: those where the modifier lint does, the same way; pictures: those where the picture
@@ -106,8 +107,9 @@ on 2), fills its line so tightly that another font or engine may wrap it, or doe
 with its neighbours (cards stretched side by side, one shorter): listed after it, each slide with
 what was found; a warning (exit 0), unless --strict-layout. Fix it, or mark what is meant
 data-ar-wrap-ok. Then the modifier lint: a modifier's class where it draws nothing (a rule on what
-is no surface, a rule's or a highlight's colour with no rule or highlight), each slide with what
-to do; a warning (exit 0), unless --strict-layout. Then the picture lint: a picture that says
+is no surface, a rule's or a highlight's colour with no rule or highlight), or a keyword token
+set to a word it does not take (--ar-quote-mark-place: middle), each slide with what to do; a
+warning (exit 0), unless --strict-layout. Then the picture lint: a picture that says
 nothing about who it is (an Avatar with no name and no alt), each slide with what to do; a
 warning (exit 0), unless --strict-layout.
 Chromium: npx playwright-core install chromium, or ARAO_CHROMIUM=/path/to/chrome.`

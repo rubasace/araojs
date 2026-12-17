@@ -1,12 +1,14 @@
 // Checks of the runtime's decisions that need no browser, against tables of cases: how many lines
-// the lint lets an element take (src/core/lint.ts, lineLimit), and which values a layout parameter
-// that lists what it takes accepts, and what it says of the rest (src/core/layout-values.ts),
-// with what a layout's doc block lists: a layout written here (PROBE), whose parameters take a
-// CSS string or none, two words, and a range of numbers or none (the library's own layouts list
-// none: their parameters take any value). The modules are TypeScript and import Vite's virtual
-// modules: a Vite server, with no config file and no HTTP server, loads them, the layouts' values
-// given as the plugin gives them. `npm test` runs it, and `npm run build` runs that first, so CI
-// does too; it exits 1 when a case disagrees, listing every one that did.
+// the lint lets an element take (src/core/lint.ts, lineLimit), which fixes an overflow is given
+// (src/core/overflow.ts, overflowFixes: an ornament cut off, its own), and which values a layout
+// parameter that lists what it takes accepts, and what it says of the rest
+// (src/core/layout-values.ts), with what a layout's doc block lists: a layout written here
+// (PROBE), whose parameters take a CSS string or none, two words, and a range of numbers or none
+// (the library's own layouts list none: their parameters take any value). The modules are
+// TypeScript and import Vite's virtual modules: a Vite server, with no config file and no HTTP
+// server, loads them, the layouts' values given as the plugin gives them. `npm test` runs it, and
+// `npm run build` runs that first, so CI does too; it exits 1 when a case disagrees, listing
+// every one that did.
 //   node scripts/core-test.mjs
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -57,6 +59,7 @@ let cases = 0
 try {
   const { lineLimit, TITLE_LINES } = await server.ssrLoadModule('/src/core/lint.ts')
   const { checkLayoutParam, takesValue } = await server.ssrLoadModule('/src/core/layout-values.ts')
+  const { overflowFixes } = await server.ssrLoadModule('/src/core/overflow.ts')
 
   // ---- lines: what an element may take, and why ----------------------------------------------
   const said = (over) => ({ lines: null, nowrap: false, nowrapAttribute: false, title: false, titleLines: null, ...over })
@@ -83,6 +86,26 @@ try {
   }
   cases++
   if (lineLimit(said({ title: true }), 4)?.max !== 4) wrong.push('lineLimit, the title with the walk\'s default of 4: not 4')
+
+  // ---- overflow: the fixes said, by kind -------------------------------------------------------
+  const body = (side, px = 20) => ({ box: 'the body', side, px })
+  const mark = (side, where = 'edge') => ({ box: 'a span.ar-quote-glyph in the body', side, px: 12, where, ornament: true })
+  const FIXES = [
+    // [what, found, what fit did (null: no fit), the fixes' kinds]
+    ['too much at the bottom', [body('bottom')], null, ['usual']],
+    ['too much at the bottom, fit at its floor', [body('bottom')], { scale: 0.6, fits: false, helps: true }, ['floor']],
+    ['placed past the left', [body('left')], null, ['placed']],
+    ['an ornament cut at the top', [mark('top')], null, ['ornament']],
+    ['an ornament cut at the left: its own fix, not placed\'s', [mark('left')], null, ['ornament']],
+    ['an ornament cut at the right: its own fix, not the usual', [mark('right')], null, ['ornament']],
+    ['an ornament cut by a box that clips', [mark('left', 'cut')], null, ['ornament']],
+    ['the body at the bottom and an ornament at the top', [body('bottom'), mark('top')], null, ['usual', 'ornament']],
+  ]
+  for (const [what, found, fit, want] of FIXES) {
+    cases++
+    const got = overflowFixes(found, fit).map((x) => x.kind)
+    if (JSON.stringify(got) !== JSON.stringify(want)) wrong.push(`overflowFixes, ${what}: ${JSON.stringify(got)}, not ${JSON.stringify(want)}`)
+  }
 
   // ---- layout parameters: what each takes ------------------------------------------------------
   const TAKES = [

@@ -1392,14 +1392,15 @@ Slide
 
 ## Quote
 
-A quotation, big, opened by a large decorative mark, its author under it, small and muted after a
-dash. A block, in any slide; a quote that is the slide is a centred slide with a `Quote` in it.
-Its default slot is the quote's words (a sentence, or a `p` or two).
+A quotation, big, bold and centred between its marks, its author under it, small and muted after
+a dash. A block, in any slide; a quote that is the slide is a centred slide with a `Quote` in it.
+Its default slot is the quote's words (a sentence, or a `p` or two; or blocks, a list, a heading,
+code, an `Img`: below).
 
 | Prop | Type | Default | |
 |---|---|---|---|
 | `author` | String | none | who said it, under the quote |
-| `mark` | String | `“` | the decorative mark over its first line, in the accent (`mark="«"`); `none`, or empty, for none |
+| `mark` | String | `“` | the mark that opens it, in the accent (`mark="«"`); the one that closes it is its pair (`”` for `“`, `»` for `«`, `“` for `„`; a mark with no pair, itself); `none`, or empty, for none |
 
 Slots:
 - `#author`: the author when it is more than a line of text: an [`Avatar`](#avatar), inline or
@@ -1417,15 +1418,78 @@ Slide(align="center")
 ```
 
 - A `figure` in a block: the quote a `blockquote`, its author the `figcaption` (the prop's text
-  or the template's), so a screen reader reads the quote and then who said it. The mark is drawn
-  (`aria-hidden`): a screen reader reads the words alone. An `Avatar` as the author has no dash
-  before it, and stands a little further from the quote.
-- It is always centred inside its box: the mark, the lines and the author. The block or the slide
-  it is in only places that box: in the middle in a centred slide, at the start elsewhere (a side
-  of `split`). It has no `align` prop. The quote is at most 24 `em` of its own text wide, that
-  box centred in the figure.
-- Its size is a part of the title's token: `Slide(fit)` and the scales shrink it as they shrink the
-  title. Its tokens: [Quote, Statement](theme-tokens.md#quote-statement).
+  or the template's), so a screen reader reads the quote and then who said it. The marks are
+  drawn (`aria-hidden`): a screen reader reads the words alone. An `Avatar` as the author has no
+  dash before it, and stands a little further from the quote.
+- The block or the slide it is in places its box, as wide as its content: in the middle in a
+  centred slide, at the start elsewhere (a side of `split`). Inside it, its lines, its marks and
+  its author are where its tokens put them. The quote is at most 24 `em` of its own text wide.
+- Its look is tokens, not props: where its lines and its author align, where its marks sit, both
+  marks or the opening one, their size and their colour, the words' weight
+  ([Quote, Statement](theme-tokens.md#quote-statement)). The default is a keynote's quote:
+  centred and bold, both marks set in the words, in the accent; it reads best for a line or two.
+  Two other looks are sets of those tokens, to paste in a theme, at the project's `:root` (every
+  quote) or in one `Quote`'s `style`:
+
+| Look | Its tokens |
+|---|---|
+| Keynote, the default | none to set |
+| Hanging: the opening mark outside the first line, every line from one edge; for a longer quote | `--ar-quote-mark-place: hang; --ar-quote-marks: open; --ar-quote-align: start; --ar-quote-author-align: start; --ar-quote-weight: 400` |
+| Watermark: one giant faint mark behind the first line | `--ar-quote-mark-place: behind; --ar-quote-marks: open; --ar-quote-weight: 600` |
+
+```css
+:root {                                   /* every quote of the project, hanging */
+  --ar-quote-mark-place: hang;
+  --ar-quote-marks: open;
+  --ar-quote-align: start;
+  --ar-quote-author-align: start;
+  --ar-quote-weight: 400;
+}
+```
+
+```pug
+//- one quote, a watermark
+Quote(author="Edsger W. Dijkstra" style="--ar-quote-mark-place: behind; --ar-quote-marks: open; --ar-quote-weight: 600")
+  | Simplicity is prerequisite for reliability.
+```
+
+- Each token is one axis, so any mix is a look: the hanging look's marks in the text's colour
+  (`--ar-quote-mark-color: currentColor`), the keynote's words at 400, both marks above.
+  The keywords are read by container style queries: any other word, or a browser without them,
+  draws the default. A word a `Quote` does not take is a modifier warning (`[arao] modifier: …`,
+  in development, at the end of the export and in `check-deck`; `--strict-layout` fails on it),
+  wherever it is set and whenever (a class or a theme that sets it later is read then).
+- Words that are more than text and paragraphs (a list, a heading, code, an `Img`: a block in
+  them) have no line for a mark to open or close: their marks stand above and under them, as
+  `above` draws them, whatever the place (`behind` stays a watermark, under the start of the
+  first block and the end of the last). The first block keeps no room over it, the last none
+  under it.
+- `hang` keeps room at the quote's side for a mark of one character: a longer one
+  (`mark="<<"`) reaches past the box, over what is beside it, and nothing warns unless the
+  slide's edge cuts it off (below). Keep it to one character there, or make it smaller
+  (`--ar-quote-mark-size`).
+- Its size is a part of the title's token: `Slide(fit)` and the scales shrink it as they shrink
+  the title. Its marks count where they are in the lines (inline, above) as its words do: a
+  closing mark past the bottom is something that does not fit, and `Slide(fit)` shrinks for it.
+  A mark that reaches past its own box (a tall `mark` under the last line) counts as far as it
+  reaches. A mark hung out of the lines, or a watermark, is decoration: only what of it the
+  slide's edge (or a box that clips) cuts off counts, one finding for each `Quote` cut, with
+  what to do (room, a smaller mark). Either is overflow: `arao export --strict` fails on it.
+- Its words are told apart by the tags of the slot's own children, not by how they are drawn: a
+  `span` styled as a block still counts as text (its marks set around it in the lines), and a
+  component written in a line that draws a `div` counts as a block (its marks above and under
+  it). A mark under an element drawn turned or scaled inside the slide is measured as if it were
+  not (its ink at the slide's scale): check that slide by eye.
+- The blanks a template leaves at the two ends of the words (spaces, tabs, line breaks, as an HTML
+  `<Quote>` on its own line has them) are taken off, so no space sits between a mark and its
+  word; a space written on purpose (`&nbsp;`) stays.
+- Its look before this one (a single large mark above the first line, the words at the theme's
+  weight) is close to `--ar-quote-mark-place: above; --ar-quote-marks: open; --ar-quote-weight:
+  400`, pasted where the look above is (`:root`, a theme, a `Quote`'s `style`). Close, not
+  the same: the mark is .1em further from the words, the lines are evened out (`text-wrap:
+  balance`) where they were filled one by one, two paragraphs are .4em apart where they were a
+  slide's .6em, and 400 is the words' weight where it was the theme's body weight (400 in the
+  built-in themes).
 
 ## Statement
 
@@ -1448,7 +1512,7 @@ Slide(align="center")
 - Its parts are `div`s, never a heading (as a `Stat`'s): a Statement never names its slide. Its
   slide's name in the jump menu is its first heading: an `h2` over it, or a visually hidden one
   (`h2.visually-hidden Releases`).
-- It is always centred inside its box, as a Quote: the block or the slide it is in only places
+- It is always centred inside its box: the block or the slide it is in only places
   that box (in the middle in a centred slide, at the start elsewhere). It has no `align` prop. Its
   size is a part of the title's token (1.5x `--ar-title`): `Slide(fit)` and the scales shrink it
   as they shrink the title.
