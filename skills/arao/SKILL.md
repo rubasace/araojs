@@ -200,8 +200,9 @@ Do:
   (or the slide). Mark your own must-not-wrap pieces `data-ar-nowrap`.
 - Read the modifier warnings (`[arao] modifier: …`, "slides have modifier warnings"): a class
   that draws nothing where it is, a rule on what is no surface, a rule's or a highlight's tone
-  class with no rule or highlight. **Move the class to a surface, add what it colours (`rule` or
-  a side class, `highlight`), or drop it.** `data-ar-wrap-ok` does not silence them, and
+  class with no rule or highlight, a keyword token set to a word it does not take
+  (`--ar-quote-mark-place: middle`). **Move the class to a surface, add what it colours (`rule`
+  or a side class, `highlight`), write a word the token takes, or drop it.** `data-ar-wrap-ok` does not silence them, and
   `--strict-layout` fails on them as on the layout warnings. The same for the picture warnings
   (`[arao] picture: …`, "slides have picture warnings"): an `Avatar` that names no one; give it
   `alt="…"`, or `alt=""` where it is decoration.

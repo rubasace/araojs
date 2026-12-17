@@ -244,13 +244,36 @@ anywhere, not only in a Compare.
 
 ### Quote, Statement
 
-`Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.`: a big quote under a
-mark in the accent (`mark="«"`, `mark="none"`), its author under it. `Statement(value="90 %") of
+`Quote(author="Edsger W. Dijkstra") Simplicity is prerequisite for reliability.`: a big quote,
+bold and centred between its marks in the accent (`mark="«"` closes with `»`; `mark="none"`),
+its author under it. Its slot is a sentence, a `p` or two, or blocks. `Statement(value="90 %") of
 our releases ship on a Friday`: the value huge in the accent, the slot small and muted under it;
 no heading, so give its slide an `h2` (or `h2.visually-hidden`) for the jump menu. As the whole
-slide, either goes in a `Slide(align="center")`. Both are always centred inside their box (no
-`align` prop): the slide or the block only places the box. A quote's author with its picture is
-an `Avatar` in its `#author` template (it wins over the prop; no dash before it):
+slide, either goes in a `Slide(align="center")`; the slide or the block places the box.
+
+A Quote's look is tokens, never props (no `align`, no `look`): `--ar-quote-mark-place` (`inline`,
+the default, `hang`, `above`, `behind`), `--ar-quote-marks` (`both`, `open`), `--ar-quote-align`
+(`center`, `start`), `--ar-quote-author-align` (`center`, `start`, `end`), `--ar-quote-mark-size`,
+`--ar-quote-mark-color` (the accent; `currentColor`), `--ar-quote-weight` (`700`). The default is
+a keynote's, best for a line or two; for a longer quote, the hanging set, at `:root` for every
+quote or in one Quote's `style`:
+```css
+:root {
+  --ar-quote-mark-place: hang;
+  --ar-quote-marks: open;
+  --ar-quote-align: start;
+  --ar-quote-author-align: start;
+  --ar-quote-weight: 400;
+}
+```
+A watermark: `--ar-quote-mark-place: behind; --ar-quote-marks: open; --ar-quote-weight: 600`.
+A word a keyword token does not take (`hang` is one, `Hang` and `"hang"` are not) draws the default
+and is a modifier warning; `check-deck` lists it. Blocks in the slot (a list, code, an `Img`) take
+the marks above and under them (`behind` stays behind them); `hang` has room for a one-character
+mark.
+
+A quote's author with its picture is an `Avatar` in its `#author` template (it wins over the
+prop; no dash before it):
 ```pug
 Quote Simplicity is prerequisite for reliability.
   template(#author)

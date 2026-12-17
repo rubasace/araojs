@@ -553,12 +553,28 @@ Deck
 
 | Component | What it draws | Its props |
 |---|---|---|
-| [`Quote`](../reference/components.md#quote) | the quote's words, big, under a large mark in the accent; its author under it, small and muted, after a dash | `author`, or the `#author` template (an `Avatar`: its picture, name and role); `mark` (`“` by default, `none` for none) |
+| [`Quote`](../reference/components.md#quote) | the quote's words, big, bold and centred between its marks in the accent; its author under it, small and muted, after a dash | `author`, or the `#author` template (an `Avatar`: its picture, name and role); `mark` (`“` by default, the closing one its pair; `none` for none) |
 | [`Statement`](../reference/components.md#statement) | a figure or a phrase, huge, in the accent; what explains it (its default slot) under it, small and muted | `value` (required) |
 | [`Img`](../reference/components.md#its-caption) with its caption | a picture as big as the room allows, whole; its caption small and centred under it | `caption` (plain text), or the `#caption` template (markup: bold, a link, an icon), with the picture's: `file` or `src`, `alt`, `fit`… |
 
 - Each is aligned as the block it is in: centred in `Slide(align="center")`, at the start in the body of a
   plain slide or a side of `split` (a quote beside a photo of its author).
+- A quote's look is tokens, a keynote's by default (best for a line or two). A longer quote
+  reads better hanging, every line from one edge, its mark outside the first: paste the set for
+  every quote at the project's `:root`, or in one `Quote`'s `style`. Each token is one axis (where
+  the lines and the author align, where the marks sit, one or both, their size and colour, the
+  weight), so the looks mix ([Quote](../reference/components.md#quote)).
+
+  ```css
+  :root {
+    --ar-quote-mark-place: hang;
+    --ar-quote-marks: open;
+    --ar-quote-align: start;
+    --ar-quote-author-align: start;
+    --ar-quote-weight: 400;
+  }
+  ```
+
 - A `Statement` is no heading: its slide's name in the jump menu is its first heading. Give a
   slide that is one statement an `h2` over it, or a visually hidden one
   (`h2.visually-hidden Releases`): a header of hidden headings takes no room, so the statement
@@ -933,6 +949,11 @@ margins):
 Img(file="skyline.jpg" data-ar-bleed style="margin: 0 calc(-1 * var(--ar-pad-x))")
 ```
 
+A component's ornament, drawn out of its lines by design (a `Quote`'s hanging mark, its
+watermark), counts only where it is cut off: past the slide's edge, or past a box around it that
+clips, one finding for each component cut. Its warning says to give it room (move the component
+in from the edge) or make it smaller; it is overflow, so `--strict` fails on it.
+
 Text counts as tall as its lines, not as its font's box, and so does what a word in it paints (a
 `span.highlight`'s marker, an inline `code`'s fill): in a font whose box is taller than its line
 (meridian's), a word marked on the body's first line reaches a little above the body, and that is
@@ -1018,7 +1039,8 @@ Arao lints the layout of what each slide shows and warns about these, in the sam
 console warning in development, `[arao] layout: …`, once per slide and step; a list at the end
 of `arao export`; the skill's `check-deck` script. They are warnings to read, not errors: look
 at the slide, then fix it or mark what is meant. A modifier written where it draws nothing (a
-rule on what is no surface) is said on a channel of its own, `[arao] modifier: …` (below), and
+rule on what is no surface), or a keyword token set to a word it does not take, is said on a
+channel of its own, `[arao] modifier: …` (below), and
 so is a picture that says nothing about who it is, `[arao] picture: …` (below).
 
 ```
@@ -1056,8 +1078,9 @@ Slide(data-ar-title-lines="3")
 p.lede(data-ar-wrap-ok) A sentence that may end tightly, wherever it ends
 ```
 
-A modifier's class where it draws nothing is a warning of its own, `[arao] modifier: …`, in
-the same places (`modifier warnings` at the end of the export), each finding with what to do.
+A modifier's class where it draws nothing, or a keyword token set to a word it does not take,
+is a warning of its own, `[arao] modifier: …`, in the same places (`modifier warnings` at the
+end of the export), each finding with what to do.
 `data-ar-wrap-ok` does not silence it (it is about wrapping), and it is looked for everywhere a
 class can be written, a `Snippet` or a picture included:
 
@@ -1065,6 +1088,7 @@ class can be written, a `Snippet` or a picture included:
 |---|---|---|
 | `has rule-top, a rule, which is drawn on a surface only (…): here nothing is drawn` | a rule class (`rule`, `rule-start`, `rule-end`, `rule-top`, `rule-bottom`) on what is no surface (a `Stat`, a paragraph, a plain `div`, a kicker, a list item, a cell, a badge, a `Snippet`, a `CompareOption`, `.elevated` or not): a rule is drawn on a card, a `StatCard`, a `Callout`, a table or an `.elevated` block only | put it on the surface around it (a `Stat`'s on its `StatCard`), or drop it |
 | `has rule-info, the colour of a rule, but no rule` (or `highlight-info`, … of a highlight) | a modifier's tone class alone: it names a colour, and draws nothing | add the modifier (`.rule` or a side; `.highlight`), or drop the colour |
+| `has --ar-quote-mark-place: middle, none of the words it takes (inline, hang, above, behind): it is drawn inline, its default` | a keyword token (a `Quote`'s look) set to a word it does not take, wherever it is set (a theme, `:root`, a slide, the element) and whenever (a class added later): its component draws its default | write one of the words it lists, or drop it |
 
 `arao export --strict-layout` fails on these as on the layout warnings.
 

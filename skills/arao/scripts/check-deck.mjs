@@ -10,10 +10,11 @@
 // it; the script waits on every step, so each is measured), the layout lint's findings (Arao's
 // "[arao] layout: …" warnings, as many: what fits but wraps, nearly wraps or misaligns without
 // being meant to), the modifier lint's ("[arao] modifier: …": a modifier's class where it draws
-// nothing, a rule on what is no surface), the picture lint's ("[arao] picture: …": a picture that
-// says nothing about who it is, an Avatar with no name and no alt), the QR lint's ("[arao] qr: …":
-// a QR code a camera may not read, from its tokens and its geometry), and saves a screenshot of
-// every step in outDir (default ./deck-check), named s<slide>-<step>.png. Every QR code (a Qr)
+// nothing, a rule on what is no surface; a keyword token set to a word it does not take), the
+// picture lint's ("[arao] picture: …": a picture that says nothing about who it is, an Avatar
+// with no name and no alt), the QR lint's ("[arao] qr: …": a QR code a camera may not read, from
+// its tokens and its geometry), and saves a screenshot of every step in outDir (default
+// ./deck-check), named s<slide>-<step>.png. Every QR code (a Qr)
 // that shows is decoded too, as it is drawn on the 1920x1080 page, at every step where it looks
 // different (its value, its colours, its shapes, its logo, its size: Qr.vue's data-ar-qr-drawn
 // and its colours as computed, and what is behind it), with jsQR (Apache-2.0), and where jsQR
@@ -446,7 +447,7 @@ for (const r of runs) {
   console.log(`steps per slide: ${Object.entries(r.steps).map(([k, v]) => `${k}:${v}`).join(' ')}`)
   list('content that does not fit (each says how to fix it; npm run export lists the same)', [...r.rec.overflow])
   list(`layout warnings (each a slide to look at: fix it, shorter text, more room, a smaller size, or mark what is meant data-ar-wrap-ok; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.layout])
-  list(`modifier warnings (each a class that draws nothing where it is, and what to do; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.modifier])
+  list(`modifier warnings (each a class or a keyword that draws nothing where it is, and what to do; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.modifier])
   list(`picture warnings (each a picture that says nothing about who it is, and what to do; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.picture])
   list(`QR warnings (each a QR code a camera may not read, and the token to change; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.qr])
   const codes = r.rec.qrSeen.size

@@ -1,15 +1,16 @@
 // The layout lint: what still fits on a slide but wraps, nearly wraps or misaligns without being
 // meant to, measured on its section as it is laid out now, in canvas px; the modifier lint: a
-// modifier's class where it draws nothing; the picture lint: a picture that says nothing about who
-// it is; and the QR lint: a QR code a camera may not read. Next to the overflow check
-// (core/overflow.ts) and in the same channels, each its own: the slide's own watch in development
-// (composables/useOverflow.ts, "[arao] layout: …", "[arao] modifier: …", "[arao] picture: …" and
-// "[arao] qr: …"), the export (exporter.ts, Ready's layout, modifiers, pictures and qr, which the
-// CLI lists), the skill's check-deck script. Warnings, never failures, unless asked for (arao
-// export --strict-layout, check-deck --strict-layout: all four). DOM only, no Vue.
+// modifier's class where it draws nothing, and a keyword token set to a word it does not take;
+// the picture lint: a picture that says nothing about who it is; and the QR lint: a QR code a
+// camera may not read. Next to the overflow check (core/overflow.ts) and in the same channels,
+// each its own: the slide's own watch in development (composables/useOverflow.ts, "[arao]
+// layout: …", "[arao] modifier: …", "[arao] picture: …" and "[arao] qr: …"), the export
+// (exporter.ts, Ready's layout, modifiers, pictures and qr, which the CLI lists), the skill's
+// check-deck script. Warnings, never failures, unless asked for (arao export --strict-layout,
+// check-deck --strict-layout: all four). DOM only, no Vue.
 //
 //   lintSlide(section)      [] when nothing is found; else each finding { kind, box, text }
-//   lintModifiers(section)  the same, for the modifiers (kind modifier)
+//   lintModifiers(section)  the same, for the modifiers and the keyword tokens (kind modifier)
 //   lintPictures(section)   the same, for the pictures that say nothing about who they are (kind
 //                           unnamed)
 //   lintQr(section)         the same, for the QR codes (kind qr)
@@ -60,8 +61,8 @@
 // Not checked: what an element marked data-ar-wrap-ok holds, or is (the element, or any element
 // around it: on a slide, the whole slide; on the deck, every slide).
 // The modifier lint (lintModifiers), on what shows in the slide's zones, data-ar-wrap-ok or not
-// (it says what a class does not draw, not how text wraps), and in what the layout lint does not
-// go into (a Snippet, a picture: the element itself, not what it holds):
+// (it says what a class or a token does not draw, not how text wraps), and in what the layout lint
+// does not go into (a Snippet, a picture: the element itself, not what it holds):
 //   - a rule (rule, rule-start, rule-end, rule-top, rule-bottom: styles/modifiers/rule.css) on
 //     what is no surface (a card, a StatCard, a Callout, a table, a block .elevated makes one;
 //     not a list item, a cell, a kicker, a badge, a Snippet or a CompareOption, whose ::before is
@@ -70,8 +71,16 @@
 //     table's, its row groups') carries --_ar-rule-drawn, which no other ::before does; a ::before
 //     of the element's own (a kicker's line, a pro's check, a Compare's marker) is no rule;
 //   - a tone class of a modifier (rule-info…, highlight-info…: rule.css, highlight.css) with no
-//     class of that modifier: it names a colour, and draws nothing. The lint is read by eye: a
-// finding is a slide to look at, then fix or mark as meant.
+//     class of that modifier: it names a colour, and draws nothing;
+//   - a keyword token set to a word it does not take (--ar-quote-mark-place: middle): the style
+//     queries that read it know none of it, and the component draws its default. A component
+//     whose look has keyword tokens names them on its root, each with the words it takes, its
+//     default first: data-ar-keywords="--ar-quote-mark-place: inline hang above behind; …"
+//     (components/Quote.vue). Each is read where it computes, on the root (set by a theme, the
+//     project's :root, a slide, a block around it or the element), at every pass: a word that
+//     comes after the component was drawn (a class, a theme) is said then. A word is the token's
+//     value as written, as a style query compares it: Hang and "hang" are not hang.
+// The lint is read by eye: a finding is a slide to look at, then fix or mark as meant.
 // How lines are counted: the boxes of the element's text (each line's piece of each text node)
 // and of what it holds that is drawn whole (an icon, a picture, an inline-block), grouped into
 // lines by height: boxes that overlap by half the shorter one's height are on one line. For
@@ -332,6 +341,23 @@ function checkModifiers(el: Element, w: Walk) {
   }
 }
 
+// the components that name their keyword tokens (data-ar-keywords: "--ar-<token>: <word> <word>…;
+// …", the default first): each token, as it computes on the element, one of its words or unset
+const KEYWORDED = '[data-ar-keywords]'
+function checkKeywords(el: Element, w: Walk) {
+  const cs = getComputedStyle(el)
+  for (const part of (el.getAttribute('data-ar-keywords') ?? '').split(';')) {
+    const at = part.indexOf(':')
+    const token = part.slice(0, at).trim()
+    const words = part.slice(at + 1).trim().split(/\s+/).filter(Boolean)
+    if (at < 0 || !token.startsWith('--') || !words.length) continue
+    const word = cs.getPropertyValue(token).trim()
+    if (word && !words.includes(word)) {
+      w.found.push({ kind: 'modifier', box: what(el, w), text: `has ${token}: ${word}, none of the words it takes (${words.join(', ')}): it is drawn ${words[0]}, its default (write one of them, or drop it)` })
+    }
+  }
+}
+
 // the surface around an element: the nearest element that names itself one (--_ar-surface, on
 // itself alone), or null
 function surfaceOf(el: Element): Element | null {
@@ -427,8 +453,8 @@ const visible = (el: Element) => !el.closest('[hidden]') && (typeof el.checkVisi
 
 /**
  * What the modifier lint finds on the slide (its section), as laid out now: [] when nothing. Every
- * element in its zones with a modifier's class that shows is asked, data-ar-wrap-ok or not, in a
- * Snippet or a picture too (the element that has the class).
+ * element in its zones with a modifier's class, or that names its keyword tokens, that shows is
+ * asked, data-ar-wrap-ok or not, in a Snippet or a picture too (the element that has the class).
  */
 export function lintModifiers(slide: HTMLElement): Lint[] {
   if (!slide.offsetWidth) return []
@@ -437,6 +463,7 @@ export function lintModifiers(slide: HTMLElement): Lint[] {
     if (!shown(getComputedStyle(zone))) continue
     const w: Walk = { k: 1, zone, zoneName: zoneName(zone), found, titleLines: TITLE_LINES }
     for (const el of zone.querySelectorAll(MODIFIED)) if (visible(el)) checkModifiers(el, w)
+    for (const el of zone.querySelectorAll(KEYWORDED)) if (visible(el)) checkKeywords(el, w)
   }
   return found
 }

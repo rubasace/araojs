@@ -34,10 +34,11 @@ The layout lint is listed after it: what fits but wraps (a title on three lines,
 `data-ar-nowrap` on two), fills its line so tightly that another font or browser may wrap it, or
 does not line up with its neighbours ([When it fits, but wraps or misaligns](composition.md#when-it-fits-but-wraps-or-misaligns)).
 Then the modifier lint's: a modifier's class where it draws nothing (a rule on what is no
-surface), each with what to do; then the picture lint's: a picture that says nothing about who
-it is (an `Avatar` with no `name` and no `alt`). Then the QR lint's: a QR code a camera may not
-read (too little contrast, a quiet zone under 4 modules, modules too small on the canvas, a logo
-past what its error correction mends), each with the token to change ([A QR
+surface), or a keyword token set to a word it does not take (`--ar-quote-mark-place: middle`),
+each with what to do; then the picture lint's: a picture that says nothing about who it is (an
+`Avatar` with no `name` and no `alt`). Then the QR lint's: a QR code a camera may not read (too
+little contrast, a quiet zone under 4 modules, modules too small on the canvas, a logo past what
+its error correction mends), each with the token to change ([A QR
 code](composition.md#a-qr-code)). Warnings too, which `--strict` leaves alone: `--strict-layout`
 makes any of them exit 1. A QR code's own code is fetched as its deck starts: the export waits
 for it, as for a picture.

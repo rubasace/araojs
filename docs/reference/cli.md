@@ -73,7 +73,8 @@ the end (fix the slide, or mark what is meant `data-ar-wrap-ok`). What it finds 
 [When it fits, but wraps or misaligns](../guide/composition.md#when-it-fits-but-wraps-or-misaligns).
 Then the modifier lint: `<n> slides have modifier warnings (…):`, a line per slide the same
 way, each finding with what to do (a modifier's class where it draws nothing: a rule on what is
-no surface, a rule's or a highlight's colour alone). Then the picture lint: `<n> slides have
+no surface, a rule's or a highlight's colour alone; a keyword token set to a word it does not
+take: `--ar-quote-mark-place: middle`). Then the picture lint: `<n> slides have
 picture warnings (…):`, the same way (a picture that says nothing about who it is: an `Avatar`
 with no `name` and no `alt`). Then the QR lint: `<n> slides have QR warnings (…):`, the same
 way, each finding with the token to change (a QR code a camera may not read: [A QR

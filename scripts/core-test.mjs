@@ -1,20 +1,21 @@
 // Checks of the runtime's decisions that need no browser, against tables of cases: how many lines
-// the lint lets an element take (src/core/lint.ts, lineLimit), and which values a layout parameter
-// that lists what it takes accepts, and what it says of the rest (src/core/layout-values.ts),
-// with what a layout's doc block lists: a layout written here (PROBE), whose parameters take a
-// CSS string or none, two words, and a range of numbers or none (the library's own layouts list
-// none: their parameters take any value). And a QR code's logo plate (src/components/qr/draw.ts):
-// for values of several lengths, plates of every size, shape and gap, its knock-out and its box
-// never on a finder, a separator, the timing, the format, the version or the dark module (a mask
-// of them made here from the standard, not from the encoder's own types), within what the error
-// correction pays for, and a plate asked for larger than that drawn smaller and said
-// (QR_CASES). And what a QR code is measured on (src/core/colour.ts): a gradient behind it as every
-// colour it passes through, its stops and the colours between them, so that an ink with 4.5:1 on
-// both ends of a black-to-white gradient is still found to vanish in its middle (GRADIENTS). The
-// modules are TypeScript and import Vite's virtual
-// modules: a Vite server, with no config file and no HTTP server, loads them, the layouts' values
-// given as the plugin gives them. `npm test` runs it, and `npm run build` runs that first, so CI
-// does too; it exits 1 when a case disagrees, listing every one that did.
+// the lint lets an element take (src/core/lint.ts, lineLimit), which fixes an overflow is given
+// (src/core/overflow.ts, overflowFixes: an ornament cut off, its own), and which values a layout
+// parameter that lists what it takes accepts, and what it says of the rest
+// (src/core/layout-values.ts), with what a layout's doc block lists: a layout written here
+// (PROBE), whose parameters take a CSS string or none, two words, and a range of numbers or none
+// (the library's own layouts list none: their parameters take any value). And a QR code's logo
+// plate (src/components/qr/draw.ts): for values of several lengths, plates of every size, shape
+// and gap, its knock-out and its box never on a finder, a separator, the timing, the format, the
+// version or the dark module (a mask of them made here from the standard, not from the encoder's
+// own types), within what the error correction pays for, and a plate asked for larger than that
+// drawn smaller and said (QR_CASES). And what a QR code is measured on (src/core/colour.ts): a
+// gradient behind it as every colour it passes through, its stops and the colours between them,
+// so that an ink with 4.5:1 on both ends of a black-to-white gradient is still found to vanish
+// in its middle (GRADIENTS). The modules are TypeScript and import Vite's virtual modules: a Vite
+// server, with no config file and no HTTP server, loads them, the layouts' values given as the
+// plugin gives them. `npm test` runs it, and `npm run build` runs that first, so CI does too; it
+// exits 1 when a case disagrees, listing every one that did.
 //   node scripts/core-test.mjs
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -70,6 +71,7 @@ try {
   const { DEFAULT_LOOK, plateCorner } = await server.ssrLoadModule('/src/components/qr/tokens.ts')
   const { contrast, gradientOver, surfaceOf, worstOn } = await server.ssrLoadModule('/src/core/colour.ts')
   const { QR_CONTRAST } = await server.ssrLoadModule('/src/components/qr/lint.ts')
+  const { overflowFixes } = await server.ssrLoadModule('/src/core/overflow.ts')
 
   // ---- a QR code's ink on a gradient: every colour the gradient passes through ---------------
   // [what, the gradient's stops (rgba), whether it repeats, the surface under it, the ink (rgba),
@@ -163,6 +165,26 @@ try {
   }
   cases++
   if (lineLimit(said({ title: true }), 4)?.max !== 4) wrong.push('lineLimit, the title with the walk\'s default of 4: not 4')
+
+  // ---- overflow: the fixes said, by kind -------------------------------------------------------
+  const body = (side, px = 20) => ({ box: 'the body', side, px })
+  const mark = (side, where = 'edge') => ({ box: 'a span.ar-quote-glyph in the body', side, px: 12, where, ornament: true })
+  const FIXES = [
+    // [what, found, what fit did (null: no fit), the fixes' kinds]
+    ['too much at the bottom', [body('bottom')], null, ['usual']],
+    ['too much at the bottom, fit at its floor', [body('bottom')], { scale: 0.6, fits: false, helps: true }, ['floor']],
+    ['placed past the left', [body('left')], null, ['placed']],
+    ['an ornament cut at the top', [mark('top')], null, ['ornament']],
+    ['an ornament cut at the left: its own fix, not placed\'s', [mark('left')], null, ['ornament']],
+    ['an ornament cut at the right: its own fix, not the usual', [mark('right')], null, ['ornament']],
+    ['an ornament cut by a box that clips', [mark('left', 'cut')], null, ['ornament']],
+    ['the body at the bottom and an ornament at the top', [body('bottom'), mark('top')], null, ['usual', 'ornament']],
+  ]
+  for (const [what, found, fit, want] of FIXES) {
+    cases++
+    const got = overflowFixes(found, fit).map((x) => x.kind)
+    if (JSON.stringify(got) !== JSON.stringify(want)) wrong.push(`overflowFixes, ${what}: ${JSON.stringify(got)}, not ${JSON.stringify(want)}`)
+  }
 
   // ---- layout parameters: what each takes ------------------------------------------------------
   const TAKES = [
