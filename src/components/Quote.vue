@@ -65,12 +65,16 @@ const written = () => {
 // end), which would set a space between a mark and its word, and let the closing mark wrap alone
 // onto a line of its own. Taken off the first text and the last, inside the fragment, the p or
 // the element set in a line (an em, a strong…) they start or end in: never inside a pre, code or
-// a component, whose blanks are theirs. (Slide.vue's VNodes, the same way of drawing them.)
+// a component, whose blanks are theirs. A blank: what a template's layout leaves (a space, a tab,
+// a line break: HTML's ASCII whitespace), never a space written on purpose (&nbsp;, a thin
+// space…), which stays. (Slide.vue's VNodes, the same way of drawing them.)
 const VNodes: FunctionalComponent<{ nodes: VNode[] }> = (p) => p.nodes
 const OPEN = /^(p|a|abbr|b|bdi|bdo|cite|data|dfn|em|i|mark|q|s|small|span|strong|sub|sup|time|u)$/
 // a node changed here is diffed whole (PatchFlags.BAIL: Vue drops its dynamic children), not by
 // what its template marked dynamic
 const BAIL = -2
+const BLANKS = { start: /^[\t\n\f\r ]+/, end: /[\t\n\f\r ]+$/, none: /^[\t\n\f\r ]*$/ }
+const unblank = (text: string, end: boolean) => text.replace(end ? BLANKS.end : BLANKS.start, '')
 function trimmed(nodes: VNode[], end: boolean): VNode[] {
   const out = nodes.slice()
   for (let k = 0; k < out.length; k++) {
@@ -79,13 +83,13 @@ function trimmed(nodes: VNode[], end: boolean): VNode[] {
     if (n.type === Comment) continue
     if (n.type === Text) {
       const text = String(n.children ?? '')
-      out[i] = createTextVNode(end ? text.trimEnd() : text.trimStart())
-      if (text.trim()) return out
+      out[i] = createTextVNode(unblank(text, end))
+      if (!BLANKS.none.test(text)) return out
       continue
     }
     if (n.type !== Fragment && !(typeof n.type === 'string' && OPEN.test(n.type))) return out
     const c = cloneVNode(n)
-    if (typeof n.children === 'string') c.children = end ? n.children.trimEnd() : n.children.trimStart()
+    if (typeof n.children === 'string') c.children = unblank(n.children, end)
     else if (Array.isArray(n.children)) c.children = trimmed(n.children as VNode[], end)
     else return out
     c.patchFlag = BAIL
@@ -138,7 +142,9 @@ const KEYWORDS = '--ar-quote-align: center start; --ar-quote-author-align: cente
    What its words are is read the same way, from --_ar-quote-flow on its root: lines (text,
    paragraphs, what is set in a line: a strong, an em, a link, code, an icon…), or blocks when
    they hold anything else (a list, a heading, a pre, an Img, a div), which no line opens or
-   closes (below) */
+   closes (below). Read from the tags of the words' own children, not from how they are drawn: a
+   span drawn as a block is lines (its marks set around it as text), a component set in a line
+   that draws a div is blocks (its marks above and under it) */
 .ar-slide .ar-quote { margin: 0; --_ar-quote-flow: lines; }
 .ar-slide .ar-quote:has(> .ar-quote-place > .ar-quote-box > .ar-quote-text > :not(p, .ar-quote-mark, .ar-quote-close, a, abbr, b, bdi, bdo, br, cite, code, data, dfn, em, i, img, kbd, mark, q, s, samp, small, span, strong, sub, sup, svg, time, u, var, wbr)) {
   --_ar-quote-flow: blocks;
