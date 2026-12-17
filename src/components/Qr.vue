@@ -75,7 +75,7 @@
     :data-ar-qr-none="none"
     :data-ar-qr-drawn="key"
   >
-    <svg v-if="drawn" class="ar-qr-symbol" :viewBox="`0 0 ${drawn.symbol.side} ${drawn.symbol.side}`" aria-hidden="true" focusable="false">
+    <svg v-if="drawn" class="ar-qr-symbol" data-ar-own-ids :viewBox="`0 0 ${drawn.symbol.side} ${drawn.symbol.side}`" aria-hidden="true" focusable="false">
       <defs v-if="tokens.gradient">
         <radialGradient :id="gradientId" gradientUnits="userSpaceOnUse" :cx="drawn.symbol.side / 2" :cy="drawn.symbol.side / 2" :r="n(drawn.symbol.size / 2 * Math.SQRT2)">
           <stop offset="0.3" class="ar-qr-stop-centre" />
@@ -145,7 +145,7 @@ if (import.meta.env.DEV) watchEffect(() => {
 
 const root = ref<HTMLElement>()
 // this code's own: its gradient's id (unique in the page; the export's copies make theirs their
-// own: core/exporter.ts) and the name it is busy by (below)
+// own: core/exporter.ts, data-ar-own-ids on the SVG) and the name it is busy by (below)
 const own = useId().replace(/[^\w-]/g, '')
 const gradientId = `ar-qr-${own}`
 const crisp = (shape: string) => (shape === 'square' ? 'crispEdges' : undefined)

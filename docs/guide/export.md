@@ -167,6 +167,8 @@ that picture, not selectable).
 
 > [!WARNING]
 > Pages are static DOM copies: canvas/WebGL drawings, video frames, iframes and shadow DOM are not
-> printed faithfully. Ids inside an SVG (a gradient, a mask, a clip path) are made each page's own,
-> with the `url(#id)` and `href="#id"` in the page that refer to them; an id a stylesheet refers
-> to is not.
+> printed faithfully. An SVG of your own keeps its ids as written, so a stylesheet's `url(#id)`, an
+> `aria-labelledby` or a link still finds them. They repeat on every page of its slide, and a
+> reference finds the first: a gradient of yours whose colours change between steps prints the
+> first step's colours on every page (give each step's gradient its own id). Arao's own drawings
+> (a `Qr`'s gradient) get ids of their own on each page.

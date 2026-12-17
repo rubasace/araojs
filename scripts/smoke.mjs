@@ -279,8 +279,9 @@
 //      --ar-qr-eye-outer: square, square (the token over the prop). And the export's book, the
 //      chunk held back on its way: it waits for every code (data-ar-busy, each its own name),
 //      each drawn when the book is ready, every copy of a gradient code pointing at its own
-//      page's gradient (its ids made the copy's own) in that step's edge colour (QR_EDGES),
-//      nothing stalled and no QR finding. Under preview, two logos from public/ held back: the
+//      page's gradient (its ids made the copy's own) in that step's edge colour (QR_EDGES), the
+//      deck's own SVG beside it keeping its ids as written and drawn in its colour (QR_AUTHOR:
+//      its stylesheet's url(#…) still finds its gradient), nothing stalled and no QR finding. Under preview, two logos from public/ held back: the
 //      one held past the wait stalls its own code's name only (one warning, "not waited for
 //      again"), the other code still waited for and drawn with its logo
 //   5. useDeck()'s face, under the dev server, on the second deck: its slides, each with its
@@ -1515,7 +1516,8 @@ const MODIFIED_SAID = /^  Modified, slide 1 "Only a colour": a div\.rule-info in
 // shapes.svg) beside one in dots, and the eyes' shape as a prop, then under a token; a code on a
 // section (its colour, or a theme's gradient, as meridian's), one over a Background's picture
 // (QR_PICTURE), one with a logo from public/ (smoke-qr-first.svg), one in a gradient whose edge
-// colour a step changes (QR_EDGES, step 1 then step 2), and another with a logo from public/
+// colour a step changes (QR_EDGES, step 1 then step 2) beside an SVG of the deck's own, filled
+// from its stylesheet (QR_AUTHOR), and another with a logo from public/
 // (smoke-qr-second.svg): the export's late logos (4n) are those two, which the smoke can hold back
 // (a picture of the images folder this small is in the build as a data: URL). What each code
 // says, by its class: QR_VALUES
@@ -1536,6 +1538,9 @@ const QR_PUBLIC = { 'smoke-qr-first.svg': 'shapes.svg', 'smoke-qr-second.svg': '
 // a busy picture, dark and light stripes, a Background's (a data: URL: never held back)
 const QR_PICTURE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><defs><pattern id="p" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="12" height="24" fill="#1a1a2e"/><rect x="12" width="12" height="24" fill="#e8e3d3"/></pattern></defs><rect width="240" height="240" fill="url(#p)"/></svg>')}`
 // the gradient's edge colour at each step (computed: rgb()), set by the deck's CSS
+// an SVG of the deck's own beside the gradient code, filled from the deck's stylesheet by a
+// url(#…) to a gradient of its own, of this colour: the export leaves its ids as written
+const QR_AUTHOR = [200, 30, 30]
 const QR_EDGES = ['rgb(10, 92, 10)', 'rgb(139, 0, 0)']
 const QR_CODES = ['QrCodes.vue', `<template lang="pug">
 Deck
@@ -1569,6 +1574,13 @@ Deck
     h2 A gradient a step changes
     Qr.smoke-qr-grad(value="${QR_VALUES['smoke-qr-grad']}")
     p.smoke-qr-later(v-step="2") Later
+    svg.smoke-qr-author(width="48" height="48" viewBox="0 0 10 10" role="img" aria-labelledby="smoke-qr-author-title")
+      title#smoke-qr-author-title A square of the deck's own
+      defs
+        linearGradient#smoke-qr-author-paint
+          stop(offset="0" stop-color="rgb(${QR_AUTHOR.join(', ')})")
+          stop(offset="1" stop-color="rgb(${QR_AUTHOR.join(', ')})")
+      rect(width="10" height="10")
   Slide
     h2 A third logo
     Qr.smoke-qr-logo3(value="${QR_VALUES['smoke-qr-logo3']}" logo="/smoke-qr-second.svg")
@@ -1577,6 +1589,7 @@ Deck
 <style>
 .smoke-qr-grad { --ar-qr-edge-color: ${QR_EDGES[0]}; }
 .ar-slide:has(.smoke-qr-later:not(.ar-step-hidden)) .smoke-qr-grad { --ar-qr-edge-color: ${QR_EDGES[1]}; }
+.smoke-qr-author rect { fill: url(#smoke-qr-author-paint); }
 </style>
 `]
 // its slides, and the codes in its book (slide 7 has two steps)
@@ -4253,7 +4266,8 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
   // (with the plate hidden, its box the tile's colour); the shapes their props and tokens give.
   // Any console message fails (the QR lint says nothing of these). 3. The export's book, the
   // chunk held back on its way: ready only once every code is drawn, nothing stalled, no QR
-  // finding, each copy of the gradient code its own gradient. 4. Under preview, two logos held
+  // finding, each copy of the gradient code its own gradient, the deck's own SVG beside it its ids
+  // as written and drawn in its colour. 4. Under preview, two logos held
   // back in the export: the one past the wait stalls its own code's busy name, and only that
   const jsqr = createRequire(join(repo, 'package.json'))('jsqr')
   const jsQR = jsqr.default ?? jsqr
@@ -4503,6 +4517,18 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
       // colour (ids made each copy's own: one id in every copy would print the first step's)
       const grads = codes.filter((c) => c.cls === 'smoke-qr-grad').map((c) => c.grad)
       if (grads.length !== 2 || grads.some((g, i) => !g?.own || g.edge !== QR_EDGES[i])) complaints.push(`export: the gradient's two pages refer to ${JSON.stringify(grads)}, not each its own gradient, ${QR_EDGES.join(' then ')}`)
+      // the deck's own SVG on those two pages: its ids as written (its stylesheet's url(#…) and its
+      // aria-labelledby find them), and drawn in its gradient's colour (QR_AUTHOR), not unfilled
+      const authors = await book.evaluate(() => [...document.querySelectorAll('.ar-book .smoke-qr-author')].map((svg) => ({
+        paint: !!svg.querySelector('#smoke-qr-author-paint'), title: !!svg.querySelector('#smoke-qr-author-title'),
+      })))
+      if (authors.length !== 2 || authors.some((a) => !a.paint || !a.title)) complaints.push(`export: the deck's own SVG on the gradient's pages has its ids ${JSON.stringify(authors)}, not as written (#smoke-qr-author-paint, #smoke-qr-author-title)`)
+      for (let k = 0; k < authors.length; k++) {
+        const shot = await pixelsOf(book, await book.locator('.ar-book .smoke-qr-author').nth(k).screenshot())
+        const i = (Math.floor(shot.height / 2) * shot.width + Math.floor(shot.width / 2)) * 4
+        const got = [shot.data[i], shot.data[i + 1], shot.data[i + 2]]
+        if (got.some((v, c) => Math.abs(v - QR_AUTHOR[c]) > 12)) complaints.push(`export: the deck's own SVG, page ${k + 1} of the gradient's, drawn rgb(${got.join(', ')}) in its middle, not its gradient's rgb(${QR_AUTHOR.join(', ')}): its stylesheet's url(#…) finds nothing`)
+      }
     } finally {
       await book.close()
     }
@@ -4544,7 +4570,7 @@ ${COVER_DOC[1].split('\n').map((l) => ` * ${l}`).join('\n')}
         await late.close()
       }
     }
-    console.log(`  ${mode} qr codes: ${complaints.length ? 'problems below' : `its chunk fetched by the deck with codes alone${mode === 'dev' ? ' (the encoder prebundled)' : ` (${chunk})`}; ${seen.read} codes decoded as drawn in ${themes.length} themes (the one in dots too, by qr, and not with its eyes hidden) (${seen.light} light slides, ${seen.dark} dark): no tile in a light theme, the colours swapped in a dark one, on a dark section and over a picture the light tile, elevated a surface, the plate clear, the shapes their props' and tokens'; the export waits for the chunk, and each page's gradient is its own${stalls}`}`)
+    console.log(`  ${mode} qr codes: ${complaints.length ? 'problems below' : `its chunk fetched by the deck with codes alone${mode === 'dev' ? ' (the encoder prebundled)' : ` (${chunk})`}; ${seen.read} codes decoded as drawn in ${themes.length} themes (the one in dots too, by qr, and not with its eyes hidden) (${seen.light} light slides, ${seen.dark} dark): no tile in a light theme, the colours swapped in a dark one, on a dark section and over a picture the light tile, elevated a surface, the plate clear, the shapes their props' and tokens'; the export waits for the chunk, and each page's gradient is its own, the deck's own SVG beside it untouched${stalls}`}`)
     for (const c of complaints) fail(`${mode} qr codes: ${c}`)
   }
 

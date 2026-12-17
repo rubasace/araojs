@@ -27,10 +27,11 @@ export interface ExportOptions { perStep: boolean; notes: boolean }
 // screen and the addons over it (slide number, progress…) are copied into the book as they
 // stand. The copies are static DOM, so what does not survive a copy is not printed as shown:
 // pixels drawn by script (canvas, WebGL), video frames, iframes and shadow DOM. Ids inside an SVG
-// (a gradient, a mask, a clip path) are made each copy's own, and what refers to them in the copy
-// (url(#id), href="#id") with them (ownIds below): every copy of a slide would repeat them, and a
-// reference finds the first in the document, another page's (a gradient whose colours change
-// between steps would print the first step's). An id referred to from a stylesheet is not.
+// marked data-ar-own-ids (a component's own drawing, which nothing outside it refers to) are made
+// each copy's own, and what refers to them inside that SVG (url(#id), href="#id") with them
+// (ownIds below): every copy of a slide repeats them, and a reference finds the first in the
+// document, another page's (a gradient whose colours change between steps would print the first
+// step's). Every other id is left as it is: a stylesheet, an aria-labelledby or a link may name it.
 // What Chromium prints differently from what it shows, and the book works around:
 //   - a page is one piece (.ar-page, ExportView.vue): otherwise content whose box reaches past the
 //     bottom of its page, even clipped or moved back up by a transform, is split there and the
@@ -130,18 +131,22 @@ function copyCanvas(canvas: HTMLElement, slide: HTMLElement) {
   return copy
 }
 
-// ids inside an SVG in a page's copy made its own (<id>-<tag>), and what refers to them there:
-// url(#id) in an attribute or a style, href and xlink:href="#id"
+// the ids inside each SVG marked data-ar-own-ids in a page's copy made the copy's own
+// (<id>-<tag>), and what refers to them inside that SVG: url(#id) in an attribute or a style,
+// href and xlink:href="#id"
 const REF = /url\((["']?)#([^"')]+)\1\)/g
 function ownIds(copy: Element, tag: string) {
+  for (const svg of copy.querySelectorAll('svg[data-ar-own-ids]')) ownSvgIds(svg, tag)
+}
+function ownSvgIds(svg: Element, tag: string) {
   const ids = new Map<string, string>()
-  for (const el of copy.querySelectorAll('svg [id]')) {
+  for (const el of svg.querySelectorAll('[id]')) {
     const next = `${el.id}-${tag}`
     ids.set(el.id, next)
     el.id = next
   }
   if (!ids.size) return
-  for (const el of copy.querySelectorAll('svg, svg *, [style*="url("]')) {
+  for (const el of [svg, ...svg.querySelectorAll('*')]) {
     for (const attr of el.attributes) {
       const v = attr.value
       if ((attr.name === 'href' || attr.name === 'xlink:href') && v.startsWith('#')) {
