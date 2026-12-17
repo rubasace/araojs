@@ -62,8 +62,16 @@ node <skill>/scripts/check-deck.mjs <the URL Vite printed><name> deck-check
   with jsQR, then with paulmillr's `qr` where jsQR reads nothing (it reads codes drawn in dots):
   development dependencies of the project, `npm i -D jsqr qr`, each used if it is there. It lists
   those that do not decode, and those that decode to another value than their `value` (those fail
-  the check). With neither reader installed, it counts the codes and says them `NOT DECODED`:
-  `--strict-layout` fails on that;
+  the check). With neither reader usable, it counts the codes and says them `NOT DECODED`,
+  each reader as not installed or failed to load (with why): `--strict-layout` fails on that.
+  A code that shows with nothing drawn (its chunk still loading after the wait, or failed to
+  load; a value too long), or under 8px wide, is listed `NOT CHECKED`: `--strict-layout` fails
+  on it too. Install both readers: with jsQR alone, a code drawn in dots that jsQR misses cannot be
+  verified here, and it fails `--strict-layout` as a code that does not decode. What it does not
+  see: a step that only clips a code, covers it or changes an ancestor's opacity is not decoded
+  again (it compares what the code is drawn with, not the pixels); and `qr`'s answer counts as
+  dark on light by a heuristic (the code's quiet zone lighter than the code), which a light
+  border round an inverted code or an uneven backdrop can fool: look at the screenshots;
 - saves a screenshot of every step (`deck-check/s<slide>-<step>.png`): look at them.
 
 It exits 2 on bad usage (an option it does not know, no URL). It exits 1 on any warning, error,
@@ -71,7 +79,8 @@ quirks mode or content that does not fit; when no slide renders at the URL (wron
 server not running): it then prints the console problems it collected; when Chromium cannot
 start; when `--themes` names a theme the deck does not offer; and when a walk cannot run (`NOT
 CHECKED`: WebKit missing, with `--webkit`). The layout, modifier, picture and QR warnings, the
-QR codes that do not decode and those not decoded (no reader installed) leave the exit code alone
+QR codes that do not decode, those not decoded (no reader) and those not checked (not drawn, too
+small) leave the exit code alone
 (`--strict-layout` makes them fail it): they are there to be read.
 Without the script, do the same with Playwright by hand.
 
@@ -158,7 +167,9 @@ that `check-deck` cannot decode most often has one of them. The exception is a c
 larger than the error correction pays for is drawn smaller, as large as it pays for, and the
 QR lint says so (`--ar-qr-logo-size` smaller, or `auto`). A code over a picture with no tile of
 its own, or a see-through one (a token's), cannot be measured, and the lint says that too: give it
-an opaque tile.
+an opaque tile. The lint measures a gradient behind a code as its stops and the colours between
+them; it does not work out blend modes, filters or something positioned over the code: there,
+trust `check-deck`'s decoding and the screenshots.
 
 ## 3. Export
 

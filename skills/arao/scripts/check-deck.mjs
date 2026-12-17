@@ -20,12 +20,24 @@
 // reads nothing, with paulmillr's qr (MIT or Apache-2.0), which reads codes drawn in dots that
 // jsQR misses: development dependencies of the project, npm i -D jsqr qr, each used if it is
 // there. Those that no reader decodes are listed, and those that decode to another value than
-// their value prop. With neither reader installed, the codes found are counted and said NOT
-// DECODED, and --strict-layout fails on it: a check that read none of them is no check.
+// their value prop. With neither reader usable, the codes found are counted and said NOT
+// DECODED, and --strict-layout fails on it: a check that read none of them is no check; a reader
+// is said not installed, or failed to load (it is there, its import fails), and why. A code that
+// shows but has nothing drawn (its chunk still loading after the wait, or failed to load; a value
+// too long) or is under 8px wide is listed NOT CHECKED, and --strict-layout fails on it too.
+// What it does not see: the dedupe of looks reads what the code is drawn with and what is behind
+// it, not the pixels, so a later step that clips it, covers it with something else or changes an
+// ancestor's opacity, and nothing else, is not decoded again. qr's answer is taken as dark on
+// light where the code's quiet zone (a ring just inside its box) is lighter than the code as a
+// whole: a heuristic, which a light border round an inverted code, or an uneven backdrop, can
+// fool. With jsQR alone, a code drawn in dots that jsQR misses cannot be verified here: it is
+// listed among those that do not decode, with that said, and --strict-layout fails on it
+// (npm i -D qr).
 // Exit code 1 if any warning, error, overflow, a QR code read as another value, quirks mode (no
 // <!doctype html>) or no slide rendered. The layout lint's, the modifier lint's, the picture
-// lint's and the QR lint's findings, the QR codes that do not decode and those not decoded (no
-// reader), are read, not counted: they leave the exit code alone, unless --strict-layout.
+// lint's and the QR lint's findings, the QR codes that do not decode, those not decoded (no
+// reader) and those not checked (not drawn, too small), are read, not counted: they leave the
+// exit code alone, unless --strict-layout.
 // Themes and engines: the deck is walked once per theme it offers (--themes all, the default:
 // the themes its "t" key cycles through; --themes a,b: those, each one of them), in Chromium, and
 // with --webkit in WebKit too (Playwright's: npx playwright-core install webkit, or a WebKit
@@ -61,12 +73,28 @@ const resolvePw = () => {
   }
 }
 const pw = await import(pathToFileURL(resolvePw()).href)
-// the QR readers: the project's (development dependencies), each tried in turn; none, said
+// the QR readers: the project's (development dependencies), each tried in turn. One not found is
+// not installed; one found that does not load (its import throws, or it holds no function) failed
+// to load, and is said so with why (readerTrouble), not as not installed
+const readerTrouble = []
 const reader = async (name, pick) => {
+  let found = null
   for (const from of [join(process.cwd(), 'package.json'), join(process.cwd(), 'node_modules/araojs/package.json')]) {
     try {
-      return pick(await import(pathToFileURL(createRequire(from).resolve(name)).href))
+      found = createRequire(from).resolve(name)
+      break
     } catch {}
+  }
+  if (!found) {
+    readerTrouble.push({ name, why: 'not installed' })
+    return null
+  }
+  try {
+    const fn = pick(await import(pathToFileURL(found).href))
+    if (typeof fn === 'function') return fn
+    readerTrouble.push({ name, why: `failed to load (${found} holds no reader function)` })
+  } catch (e) {
+    readerTrouble.push({ name, why: `failed to load (${String(e?.message ?? e).split('\n')[0]})` })
   }
   return null
 }
@@ -74,6 +102,8 @@ const reader = async (name, pick) => {
 // string, or throws
 const jsQR = await reader('jsqr', (m) => m.default?.default ?? m.default ?? m)
 const qrDecode = await reader('qr/decode.js', (m) => m.decodeQR ?? m.default)
+// what became of the readers that are not used, for the report: "jsqr: not installed"
+const troubles = () => readerTrouble.map((t) => `${t.name.replace(/\/.*/, '')}: ${t.why}`).join('; ')
 // each reader as { name, read(px) }: what it reads dark on light, or null; and what it reads light
 // on dark (inverted), or null. qr reads both at once: its reading is dark on light where the code's
 // quiet zone (px.quiet: a ring just inside its box) is lighter than the code as a whole
@@ -239,14 +269,38 @@ async function walk(page, dir, rec) {
 // that changes anything it is drawn with (its key, data-ar-qr-drawn: its value, its tokens, its
 // logo; its colours as computed; its size; what is behind it: the slide's background layer) reads
 // it again. Lands in rec.qrSeen (each look), rec.qrRead (decoded, as the prop says), rec.qrUnread
-// and rec.qrWrong; with no reader, each look is counted, and none decoded.
+// and rec.qrWrong; with no reader, each look is counted, and none decoded. Every code that shows
+// is found, drawn or not: one with no code drawn (its chunk still loading after the wait, or
+// failed: lazy.ts; a value too long) and one under QR_MIN_PX wide, too small to read, land in
+// rec.qrNotChecked, each once.
+const QR_MIN_PX = 8
 async function decodeQrs(page, slide, rec) {
   // the slide on screen's codes, in its order (a code in a step still to come does not show)
-  const codes = await page.locator('.ar-slide:visible').last().locator('.ar-qr[data-ar-qr-version]').all()
+  const codes = await page.locator('.ar-slide:visible').last().locator('.ar-qr').all()
   for (const [i, code] of codes.entries()) {
-    if (!(await code.isVisible())) continue
+    // shown: not in a step still to come (opacity 0), not hidden, not in something not displayed;
+    // its size is not asked (a placeholder whose CSS has not come has none)
+    const state = await code.evaluate((q) => ({
+      shown: q.checkVisibility ? q.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : q.getClientRects().length > 0,
+      version: q.dataset.arQrVersion ?? null, busy: q.dataset.arBusy ?? null, failed: q.hasAttribute('data-ar-qr-failed'),
+      none: q.dataset.arQrNone ?? null, value: q.dataset.arQrValue ?? q.getAttribute('aria-label') ?? '',
+    }))
+    if (!state.shown) continue
     const box = await code.boundingBox()
-    if (!box || box.width < 8) continue
+    const named = `slide ${slide}, QR ${i + 1} ("${state.value.slice(0, 48)}${state.value.length > 48 ? '…' : ''}")`
+    if (!state.version) {
+      const why = state.failed ? 'its code (the Qr chunk) failed to load'
+        : state.busy === 'qr chunk' ? 'its code (the Qr chunk) still loading after the wait'
+          : state.none === 'long' ? 'its value is too long for a QR code'
+            : state.none ? `nothing to draw (${state.none})`
+              : state.busy ? `still busy after the wait (${state.busy})` : 'nothing drawn'
+      rec.qrNotChecked.set(`${slide}:${i}:none`, `${named}: not drawn: ${why}`)
+      continue
+    }
+    if (!box || box.width < QR_MIN_PX) {
+      rec.qrNotChecked.set(`${slide}:${i}:small`, `${named}: too small to read (${box ? `${box.width.toFixed(1)}px` : 'no box'} wide on the 1920x1080 page; ${QR_MIN_PX}px at least to be checked)`)
+      continue
+    }
     const value = await code.getAttribute('data-ar-qr-value')
     const look = await code.evaluate((q) => {
       const cs = getComputedStyle(q)
@@ -300,7 +354,7 @@ async function decodeQrs(page, slide, rec) {
 }
 
 // ---- a first look: Chromium, the deck as its URL has it --------------------------------------
-const record = () => ({ problems: [], overflow: new Set(), layout: new Set(), modifier: new Set(), picture: new Set(), qr: new Set(), qrSeen: new Set(), qrRead: 0, qrUnread: [], qrWrong: [] })
+const record = () => ({ problems: [], overflow: new Set(), layout: new Set(), modifier: new Set(), picture: new Set(), qr: new Set(), qrSeen: new Set(), qrRead: 0, qrUnread: [], qrWrong: [], qrNotChecked: new Map() })
 const fail = async (message, rec) => {
   console.log(message)
   if (rec?.problems.length) console.log(`console problems (${rec.problems.length}):\n  ${rec.problems.join('\n  ')}`)
@@ -396,12 +450,14 @@ for (const r of runs) {
   list(`picture warnings (each a picture that says nothing about who it is, and what to do; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.picture])
   list(`QR warnings (each a QR code a camera may not read, and the token to change; ${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'})`, [...r.rec.qr])
   const codes = r.rec.qrSeen.size
-  if (codes && !readers.length) console.log(`QR codes: ${codes} found, NOT DECODED: no QR reader is installed (npm i -D jsqr qr); ${opts.values['strict-layout'] ? '--strict-layout: this fails the check' : 'not checked, though the check passes (--strict-layout fails on it)'}`)
+  if (codes && !readers.length) console.log(`QR codes: ${codes} found, NOT DECODED: no QR reader could be used (${troubles()}; npm i -D jsqr qr); ${opts.values['strict-layout'] ? '--strict-layout: this fails the check' : 'not checked, though the check passes (--strict-layout fails on it)'}`)
   else if (codes) {
-    console.log(`QR codes decoded (${readers.map((x) => x.name).join(', then ')}, as drawn on the page, each look a step gives it): ${r.rec.qrRead} of ${codes} read as their value${qrDecode ? '' : ' (npm i -D qr adds a reader of codes drawn in dots, which jsQR misses)'}`)
+    const unused = readerTrouble.filter((t) => t.why !== 'not installed')
+    console.log(`QR codes decoded (${readers.map((x) => x.name).join(', then ')}, as drawn on the page, each look a step gives it): ${r.rec.qrRead} of ${codes} read as their value${unused.length ? ` (${troubles()})` : qrDecode ? '' : ' (npm i -D qr adds a reader of codes drawn in dots, which jsQR misses)'}`)
     list(`QR codes that do not decode (${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check'}: a phone may still read them, but no reader here does; the QR warnings above say why, most often)`, r.rec.qrUnread)
     list('QR codes that decode to another value than their value prop (they fail the check)', r.rec.qrWrong)
   }
+  list(`QR codes NOT CHECKED, none decoded (${opts.values['strict-layout'] ? '--strict-layout: they fail the check' : 'they do not fail the check; --strict-layout fails on them'})`, [...r.rec.qrNotChecked.values()])
   if (r.rec.problems.length) console.log(`console problems (${r.rec.problems.length}):\n  ${r.rec.problems.join('\n  ')}`)
   else console.log('console: clean')
 }
@@ -429,5 +485,5 @@ else if (strayZones.length) console.log(`warning: templates that are no zone of 
 if (subtitleHeadings.length) console.log(`warning: an h3 right after the title is its subtitle, and these slides have more h3 in the body: did you mean a body heading? Put something before it (a p), or use template(#title) for the header (${subtitleHeadings.length} slides):\n  ${subtitleHeadings.join('\n  ')}`)
 if (several) console.log(`themes: ${themes.join(', ')}${offered.length > themes.length ? ` (the deck offers ${offered.join(', ')}; --themes all for every one)` : ''}; engines: ${opts.values.webkit ? 'Chromium, WebKit' : 'Chromium (--webkit for WebKit too)'}`)
 console.log(`screenshots: ${outDir}/${several ? '<theme>-<engine>/' : ''}`)
-const bad = runs.some((r) => r.error || r.rec.problems.length || r.rec.overflow.size || r.rec.qrWrong.length || (opts.values['strict-layout'] && (r.rec.layout.size || r.rec.modifier.size || r.rec.picture.size || r.rec.qr.size || r.rec.qrUnread.length || (r.rec.qrSeen.size && !readers.length))))
+const bad = runs.some((r) => r.error || r.rec.problems.length || r.rec.overflow.size || r.rec.qrWrong.length || (opts.values['strict-layout'] && (r.rec.layout.size || r.rec.modifier.size || r.rec.picture.size || r.rec.qr.size || r.rec.qrUnread.length || r.rec.qrNotChecked.size || (r.rec.qrSeen.size && !readers.length))))
 process.exit(bad ? 1 : 0)
