@@ -93,6 +93,20 @@ Deck
         Avatar(inline name="Grace Hopper")
   <!-- @vue-expect-error tone is one of the palette's six -->
   Avatar(tone="violet")
+  Slide(layout="split" layout-columns="1fr auto")
+    .middle
+      h2 Thank you
+      p Scan for the slides
+    .middle
+      Qr.elevated(value="https://example.com/talk" logo="logo.svg" ecc="Q" style="--ar-qr-size: 15em")
+  Slide
+    Qr(value="https://example.com/talk" module="square" eye-outer="cut" eye-inner="drop")
+      template(#logo)
+        Icon(name="lucide:rocket")
+  <!-- @vue-expect-error value is required -->
+  Qr
+  <!-- @vue-expect-error an eye's outer part is never bars (its inner part may be) -->
+  Qr(value="https://example.com/talk" eye-outer="bars")
   Slide(layout="callout" layout-size="80px")
     blockquote Make it work.
     template(#author) Kent Beck

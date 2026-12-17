@@ -35,9 +35,13 @@ The layout lint is listed after it: what fits but wraps (a title on three lines,
 does not line up with its neighbours ([When it fits, but wraps or misaligns](composition.md#when-it-fits-but-wraps-or-misaligns)).
 Then the modifier lint's: a modifier's class where it draws nothing (a rule on what is no
 surface), or a keyword token set to a word it does not take (`--ar-quote-mark-place: middle`),
-each with what to do; then the picture lint's: a picture that says nothing about who
-it is (an `Avatar` with no `name` and no `alt`). Warnings too, which `--strict` leaves alone:
-`--strict-layout` makes any of them exit 1.
+each with what to do; then the picture lint's: a picture that says nothing about who it is (an
+`Avatar` with no `name` and no `alt`). Then the QR lint's: a QR code a camera may not read (too
+little contrast, a quiet zone under 4 modules, modules too small on the canvas, a logo past what
+its error correction mends), each with the token to change ([A QR
+code](composition.md#a-qr-code)). Warnings too, which `--strict` leaves alone: `--strict-layout`
+makes any of them exit 1. A QR code's own code is fetched as its deck starts: the export waits
+for it, as for a picture.
 
 ```
 1 slide has layout warnings (a warning: --strict-layout makes it an error):
@@ -46,6 +50,9 @@ it is (an `Avatar` with no `name` and no `alt`). Warnings too, which `--strict` 
 
 1 slide has modifier warnings (a warning: --strict-layout makes it an error):
   mytalk, slide 6 "Numbers": a div.rule-top in the body has rule-top, a rule, which is drawn on a surface only (a card, a StatCard, a Callout, a table, a block .elevated makes one; not a list item, a cell, a kicker, a badge, a Snippet or a CompareOption): here nothing is drawn (put it on the surface around it, a Stat's on its StatCard, or drop it)
+
+1 slide has QR warnings (a warning: --strict-layout makes it an error):
+  mytalk, slide 12 "Thank you": a Qr ("example.com/talk") in the body has its modules at 2.1:1 on its tile (4.5:1 at least: a projector washes colours out): set --ar-qr-color darker or --ar-qr-bg-color lighter (unset, they are the slide's own two colours, dark on light)
 ```
 
 Opening `/<deck>?export` in a normal browser and printing to PDF gives the same pages, without
@@ -110,7 +117,7 @@ div(:data-ar-busy="loading ? '' : undefined")
 
 A named value (Img uses its URL) is given up on once, for all later pages; an empty value is
 waited for on every page. When done, `window.__araoReady` is
-`{ pages, slides, steps, width, height, missing, stalled, overflow, layout, modifiers, bookmarks, theme }` or `{ error }`; for a
+`{ pages, slides, steps, width, height, missing, stalled, overflow, layout, modifiers, pictures, qr, bookmarks, theme }` or `{ error }`; for a
 theme the deck does not list, `{ error, code: 'theme-not-listed', themes }`. `overflow` lists the
 pages whose slide does not fit, each `{ slide, step, steps, title, what, fixes }` (the slide's
 number from 1, its step of `steps`, its title, what overflows and by how much, and how to fix it):
@@ -120,8 +127,9 @@ by hand, or transformed) or `placed` (past the top or the left: mark it, or move
 `layout` lists the pages where the layout lint finds something, each `{ slide, step, steps,
 title, what, kinds }`: as `overflow`'s, what it found in words, and the kinds found (`lines`,
 `title`, `tight`, `row`, `pin`). `modifiers` lists those where the modifier lint finds
-something, the same way (their kind `modifier`), and `pictures` those where the picture lint
-does (their kind `unnamed`). `bookmarks` is what the CLI writes as the PDF's bookmarks:
+something, the same way (their kind `modifier`), `pictures` those where the picture lint does
+(their kind `unnamed`), and `qr` those where the QR lint does (their kind `qr`). `bookmarks` is
+what the CLI writes as the PDF's bookmarks:
 the top entries in order, each `{ title, page, slides }` (its title, its first page from 1, and
 for a section its slides, each `{ title, page }`).
 
@@ -159,5 +167,9 @@ filtered element as a picture with transparency, which every reader draws (its t
 that picture, not selectable).
 
 > [!WARNING]
-> Pages are static DOM copies: canvas/WebGL drawings, video frames, iframes, shadow DOM and
-> `url(#id)` references (ids repeat) are not printed faithfully.
+> Pages are static DOM copies: canvas/WebGL drawings, video frames, iframes and shadow DOM are not
+> printed faithfully. An SVG of your own keeps its ids as written, so a stylesheet's `url(#id)`, an
+> `aria-labelledby` or a link still finds them. They repeat on every page of its slide, and a
+> reference finds the first: a gradient of yours whose colours change between steps prints the
+> first step's colours on every page (give each step's gradient its own id). Arao's own drawings
+> (a `Qr`'s gradient) get ids of their own on each page.

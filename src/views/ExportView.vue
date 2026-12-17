@@ -9,13 +9,15 @@
      deck: createDeck() (state/deck.ts): the stage and the export options. -->
 <template>
   <div class="ar-viewport ar-export" ref="viewport" :data-theme="theme" :class="{ 'ar-export-done': done }" :style="stepLabels">
+    <!-- filled by exporter.ts, not by Vue. First in the document: an id repeated on the stage and
+         in the book (an SVG of the deck's own, which keeps its ids: core/exporter.ts) is found in
+         the book, printed, not in the stage, which is not drawn once the book is done -->
+    <div class="ar-book" ref="book"></div>
     <Stage :stage="deck.stage" :width="width" :height="height">
       <slot />
     </Stage>
     <!-- the notes of the slide on screen, copied into the book after its page(s); never shown -->
     <div class="ar-export-notes" v-if="options.notes" ref="notesOutlet"></div>
-    <!-- filled by exporter.ts, not by Vue -->
-    <div class="ar-book" ref="book"></div>
   </div>
 </template>
 

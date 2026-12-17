@@ -72,7 +72,10 @@ start from one, copy it into `src/themes/` under another name.
    `--ar-quote-mark-place`: `inline`, `hang`, `above`, `behind`, `--ar-quote-marks`,
    `--ar-quote-align`, `--ar-quote-weight`…), `Avatar`
    (`--ar-avatar-radius`, `--ar-avatar-logo-radius`, `--ar-avatar-role-color`; its initials the palette's,
-   `--ar-avatar-color` and `--ar-avatar-tint` over its tone).
+   `--ar-avatar-color` and `--ar-avatar-tint` over its tone), `Qr` (unset, its colours
+   follow what is behind it, dark on light: no tile on a light slide, a light tile of the theme's
+   lighter colour on anything darker or on a picture: leave them; its look,
+   `--ar-qr-module`, `--ar-qr-eye-outer`, `--ar-qr-eye-inner`, words, on `[data-theme="acme"] .ar-qr`).
 9. Sections: `--ar-layout-section-bg-color` / `-fg-color`, a gradient with
    `[data-theme="acme"] .layout-section { --ar-slide-bg-image: … }`.
    A section recolours its own text (its title, its `.muted` lines straight on it) and swaps the

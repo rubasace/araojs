@@ -18,7 +18,7 @@ component: every prop), `docs/guide/composition.md` (the guide, with pictures),
 - Which one
 - What they share
 - Each one: syntax and defaults (table, `Card`, `Badge`, Stat and StatCard, Callout, timeline and
-  process, Compare and pros/cons, Quote and Statement, Avatar, a captioned Img, kicker)
+  process, Compare and pros/cons, Quote and Statement, Avatar, Qr, a captioned Img, kicker)
 - The layout warnings they raise, and the picture warning
 
 ## Which one
@@ -39,6 +39,7 @@ component: every prop), `docs/guide/composition.md` (the guide, with pictures),
 | what speaks for and against something | `ul.pros`, `ul.cons` | ✓ and ✗ typed in the text |
 | a word or two labelling a thing: a status, "Beta", "Recommended" | `Badge` | a kicker |
 | a line above the slide's title saying where the talk is: a part, a category | `p.kicker` | a badge, a plain `p` |
+| a link to scan: the slides, a survey, a repo | `Qr(value="https://…")` (`logo="…"` for a logo in it) | a QR picture made elsewhere |
 
 - **Table, cards or Stat.** The same attributes for every row (figures you read across and down):
   a table. A few things, each said in its own words: cards. One number each, the slide's point:
@@ -314,6 +315,25 @@ Slide(align="center")
     Avatar(file="team/ana.jpg" alt="Ana García")
     Avatar(file="team/ben.jpg" alt="Ben Okafor")
 ```
+
+### Qr
+
+`Qr(value="https://…" logo="logo.svg")`: a QR code, dark on light in every theme, its logo on a
+plate in its centre (the error correction raised to pay for it). Content props: `value`, `logo` (or
+a `#logo` template), `ecc`, `label`; its look is tokens (`--ar-qr-size`, `--ar-qr-color`,
+`--ar-qr-module: dots`, `--ar-qr-logo-shape: circle`…: `docs/reference/theme-tokens.md`, Qr,
+lists them, and looks to paste), set by the theme or the deck's CSS, or on one code by its
+`style`. Its look props `module`, `eye-outer`, `eye-inner` are only the shape tokens' defaults:
+a token set anywhere wins over them. No placement prop: the layout places it. Its colours follow
+what is painted behind it: on a light slide or section it has no tile (it sits on the slide); on
+anything darker (a dark theme, a dark section's colour or gradient) or a picture, a light tile
+with dark modules (the theme's two colours, the lighter the tile). `Qr.elevated` puts it on a
+card's surface, raised. Over a `Background` picture, for a raised white tile:
+`Qr.elevated(style="--ar-qr-bg-color: #fff")`; a tile of your own the picture shows through
+cannot be measured, and the lint says so. On a closing slide:
+`Slide(layout="split" layout-columns="1fr auto")`, the words in the first `.middle`, the `Qr`
+(`--ar-qr-size: 15em`) in the second. The QR warnings (`[arao] qr: …`) say when a camera may
+not read it; `check-deck` decodes it.
 
 ### A captioned Img
 

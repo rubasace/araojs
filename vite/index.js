@@ -747,10 +747,12 @@ export default function arao(options = {}) {
         resolve: { dedupe: ['vue'] },
         optimizeDeps: {
           // the engine imports the virtual modules below, which only this plugin resolves: it is
-          // served as it is, not prebundled; what it imports from npm (vue, shiki, @vueuse/core)
+          // served as it is, not prebundled; what it imports from npm (vue, shiki, @vueuse/core, and
+          // uqr, the QR encoder, which only its lazy Qr chunk imports: listed, so that a deck that
+          // first draws a QR does not make the dev server optimize it then and reload the page)
           // is prebundled
           exclude: [PACKAGE],
-          include: ['vue', `${PACKAGE} > shiki`, `${PACKAGE} > @vueuse/core`],
+          include: ['vue', `${PACKAGE} > shiki`, `${PACKAGE} > @vueuse/core`, `${PACKAGE} > uqr`],
         },
       }
       const extra = outside()

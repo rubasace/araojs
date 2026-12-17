@@ -88,7 +88,7 @@ at https://github.com/rubasace/araojs/tree/main/docs. Paths below like
   being `Agenda`'s: `ol.agenda`, a hand-written agenda in `Agenda`'s big numbered rows, with
   no state.
 - Global in templates: `Deck Slide Background Img Icon Snippet Notes Agenda Card Badge Table Stat StatCard Callout
-  Process ProcessStep Timeline TimelineItem Compare CompareOption Quote Statement Avatar`, `v-step`,
+  Process ProcessStep Timeline TimelineItem Compare CompareOption Quote Statement Avatar Qr`, `v-step`,
   `v-step-from`. Addons (`ProgressBar`, `SlideNumber`) and composables (`useDeck`, `useSlide`)
   are imported from `'araojs'` in `<script setup>`.
 
@@ -205,9 +205,13 @@ Do:
   or a side class, `highlight`), write a word the token takes, or drop it.** `data-ar-wrap-ok` does not silence them, and
   `--strict-layout` fails on them as on the layout warnings. The same for the picture warnings
   (`[arao] picture: …`, "slides have picture warnings"): an `Avatar` that names no one; give it
-  `alt="…"`, or `alt=""` where it is decoration. Before calling a deck done, run `check-deck.mjs`:
-  it walks every theme the deck offers (`--themes a,b` for some), and WebKit too with `--webkit`
-  ([verify.md](references/verify.md)).
+  `alt="…"`, or `alt=""` where it is decoration.
+- Read the QR warnings (`[arao] qr: …`, "slides have QR warnings"): a `Qr` a camera may not read
+  (too little contrast, a quiet zone under 4 modules, modules too small, a logo plate larger than
+  the error correction pays for, drawn smaller, a tile a picture shows through, a value too long). **Change the token each names, or shorten the value** (a
+  short link). `--strict-layout` fails on them too. Before calling a deck done, run `check-deck.mjs`:
+  it walks every theme the deck offers (`--themes a,b` for some), and WebKit too with `--webkit`,
+  and decodes every QR code as drawn ([verify.md](references/verify.md)).
 - Name files, never import them: `Snippet(file="App.java")` from `src/snippets/`,
   `Img(file="team.jpg")` / `Background(src="team.jpg")` from `src/images/` (subfolders ok,
   case-sensitive).
@@ -260,6 +264,7 @@ where no token reaches, never a size or a place): another look is a theme
 | for and against | `ul.pros`, `ul.cons` |
 | a label on a thing | `Badge`: `tone="neutral"` / `accent` / `info` / `success` / `warning` / `danger`, `look="solid"` / `outlined`, `dot`; `pin` (or `pin="top-end"`…) on the edge of the surface it is in |
 | where the talk is, above the title | `p.kicker Part 2` right before the `h2` |
+| a link to scan: the slides, a survey, a repository | `Qr(value="https://…")` (`logo="logo.svg"` for a logo in it); on a closing slide `Slide(layout="split" layout-columns="1fr auto")`, the words in the first side and the code in the second; `Qr.elevated(style="--ar-qr-bg-color: #fff")` over a picture |
 
 - `Card`s, `StatCard`s, `Callout`s and tables are surfaces, raised (a shadow) by default (a table
   inside another surface lies flat); another block only with `.elevated` (a shadow, no margin across
@@ -297,7 +302,7 @@ More, with the fix for each: [references/troubleshooting.md](references/troubles
 | File | Read it when |
 |---|---|
 | [project-setup.md](references/project-setup.md) | creating a slides project, its folders and files |
-| [components.md](references/components.md) | choosing and writing a table, cards, badges, `Stat`, `Callout`, a `Timeline` or `Process`, `Compare`, `Quote`, `Statement`, `Avatar`, a captioned `Img`, a kicker |
+| [components.md](references/components.md) | choosing and writing a table, cards, badges, `Stat`, `Callout`, a `Timeline` or `Process`, `Compare`, `Quote`, `Statement`, `Avatar`, a QR code (`Qr`), a captioned `Img`, a kicker |
 | [recipes.md](references/recipes.md) | writing slides: skeleton, covers, steps, code, columns, images, backgrounds, text over a picture, a full-canvas slide, icons, notes, placing the content (`align`), footer, a crowded slide (`fit`, `scale`), tables, a layout of your own |
 | [themes-and-fonts.md](references/themes-and-fonts.md) | changing the look: a theme, theme sources and packages, web fonts, layout tokens |
 | [theme-authoring.md](references/theme-authoring.md) | making a theme (a brand, a venue): which tokens first, contrast, what a theme may not change, checking it |

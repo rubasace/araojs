@@ -127,8 +127,8 @@ A cover, a split, a grid of features, a picture beside the text, a section, the 
 prop each, plain HTML inside, no CSS. What a slide shows comes as components: a `Card`, a `Badge`,
 a `Callout` (a note, a tip, a warning…), a `Table`, a key figure (`Stat`), a `Timeline`, a
 `Process`, options side by side (`Compare`), a `Quote`, a `Statement`, a captioned picture
-(`Img` with its `caption`), a person or a company with its picture (`Avatar`), an `Agenda` that
-follows the talk. Inside a block, a few utility classes (columns, a
+(`Img` with its `caption`), a person or a company with its picture (`Avatar`), a QR code (`Qr`),
+an `Agenda` that follows the talk. Inside a block, a few utility classes (columns, a
 row, a stack, sizes, the accent) read the theme's tokens. A layout of your own is one CSS file in
 `src/layouts`.
 
@@ -276,8 +276,9 @@ with `npx skills add rubasace/araojs`, and your agent writes and checks decks th
 
 <sub>Arao owes its starting idea to [eagle.js](https://github.com/Zulko/eagle.js), by Zulko and its
 contributors: slides as Vue components. Icons come from the [Lucide](https://lucide.dev) and
-[Simple Icons](https://simpleicons.org) sets through [Iconify](https://iconify.design), and code
-colours from [Shiki](https://shiki.style/), each under its own licence.</sub>
+[Simple Icons](https://simpleicons.org) sets through [Iconify](https://iconify.design), code
+colours from [Shiki](https://shiki.style/), and the QR encoder from [uqr](https://github.com/unjs/uqr)
+(after Project Nayuki's QR Code generator), each under its own licence.</sub>
 
 </td>
 </tr>

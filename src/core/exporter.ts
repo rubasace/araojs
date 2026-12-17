@@ -1,7 +1,7 @@
 import { nextTick } from 'vue'
 import { t } from '../i18n/i18n'
 import type { Stage } from '../state/stage'
-import { describeLint, lintModifiers, lintPictures, lintSlide, type LintKind } from './lint'
+import { describeLint, lintModifiers, lintPictures, lintQr, lintSlide, type LintKind } from './lint'
 import { deckOutline } from './outline'
 import { describeOverflow, fitSlide, measureSlide, overflowFixes, type Fix } from './overflow'
 
@@ -26,8 +26,12 @@ export interface ExportOptions { perStep: boolean; notes: boolean }
 // How: the deck is rendered once, as usual, and walked page by page; at each page the slide on
 // screen and the addons over it (slide number, progress…) are copied into the book as they
 // stand. The copies are static DOM, so what does not survive a copy is not printed as shown:
-// pixels drawn by script (canvas, WebGL), video frames, iframes, shadow DOM, and references by
-// element id (an SVG gradient url(#id): ids repeat in the book, the first one wins).
+// pixels drawn by script (canvas, WebGL), video frames, iframes and shadow DOM. Ids inside an SVG
+// marked data-ar-own-ids (a component's own drawing, which nothing outside it refers to) are made
+// each copy's own, and what refers to them inside that SVG (url(#id), href="#id") with them
+// (ownIds below): every copy of a slide repeats them, and a reference finds the first in the
+// document, another page's (a gradient whose colours change between steps would print the first
+// step's). Every other id is left as it is: a stylesheet, an aria-labelledby or a link may name it.
 // What Chromium prints differently from what it shows, and the book works around:
 //   - a page is one piece (.ar-page, ExportView.vue): otherwise content whose box reaches past the
 //     bottom of its page, even clipped or moved back up by a transform, is split there and the
@@ -39,7 +43,7 @@ export interface ExportOptions { perStep: boolean; notes: boolean }
 // A blurred text-shadow stays a soft mask: see docs/guide/export.md, Printing.
 //
 // Ready: window.__araoReady = { pages, slides, steps, width, height, missing, stalled, overflow, layout,
-// modifiers, pictures, bookmarks }
+// modifiers, pictures, qr, bookmarks }
 // once every page is in the book with its fonts and pictures loaded; { error } if the export
 // cannot be made (with code: 'theme-not-listed' and the deck's themes when the theme is not one of
 // them). The export view adds deck to each: the name of the deck printed (null when the app named
@@ -58,6 +62,8 @@ export interface ExportOptions { perStep: boolean; notes: boolean }
 // kinds: modifier).
 // pictures: the pages where the picture lint finds something (core/lint.ts: a picture that says
 // nothing about who it is, an Avatar with no name and no alt), the same way (its kinds: unnamed).
+// qr: the pages where the QR lint finds something (core/lint.ts: a QR code a camera may not read),
+// the same way (its kinds: qr).
 // bookmarks: the PDF's outline, as the CLI writes it into the file (bin/pdf-outline.js): the deck's
 // outline (core/outline.ts), its top entries in order, each { title, page, slides }: a section, or
 // a slide outside every section, by its title (Slide n, in the reader's language, for one without)
@@ -124,6 +130,34 @@ function copyCanvas(canvas: HTMLElement, slide: HTMLElement) {
     }
   }
   return copy
+}
+
+// the ids inside each SVG marked data-ar-own-ids in a page's copy made the copy's own
+// (<id>-<tag>), and what refers to them inside that SVG: url(#id) in an attribute or a style,
+// href and xlink:href="#id"
+const REF = /url\((["']?)#([^"')]+)\1\)/g
+function ownIds(copy: Element, tag: string) {
+  for (const svg of copy.querySelectorAll('svg[data-ar-own-ids]')) ownSvgIds(svg, tag)
+}
+function ownSvgIds(svg: Element, tag: string) {
+  const ids = new Map<string, string>()
+  for (const el of svg.querySelectorAll('[id]')) {
+    const next = `${el.id}-${tag}`
+    ids.set(el.id, next)
+    el.id = next
+  }
+  if (!ids.size) return
+  for (const el of [svg, ...svg.querySelectorAll('*')]) {
+    for (const attr of el.attributes) {
+      const v = attr.value
+      if ((attr.name === 'href' || attr.name === 'xlink:href') && v.startsWith('#')) {
+        const next = ids.get(v.slice(1))
+        if (next) attr.value = `#${next}`
+      } else if (v.includes('url(')) {
+        attr.value = v.replace(REF, (all, q: string, id: string) => (ids.has(id) ? `url(${q}#${ids.get(id)}${q})` : all))
+      }
+    }
+  }
 }
 
 function page(width: number, height: number, cls: string, ...children: Node[]) {
@@ -437,8 +471,8 @@ async function pictures(book: Element, stalled: Set<string>) {
 //   title(i) the title of slide i, for the notes pages
 // a page whose slide does not fit (Ready's overflow, above)
 export interface OverflowPage { slide: number; step: number; steps: number; title: string; what: string; fixes: Fix[] }
-// a page where the layout lint, the modifier lint or the picture lint finds something (Ready's
-// layout, modifiers and pictures, above)
+// a page where the layout lint, the modifier lint, the picture lint or the QR lint finds something
+// (Ready's layout, modifiers, pictures and qr, above)
 export interface LayoutPage { slide: number; step: number; steps: number; title: string; what: string; kinds: LintKind[] }
 // a bookmark of the PDF (Ready's bookmarks, above): a slide's title and its first page (1-based)
 export interface Bookmark { title: string; page: number }
@@ -466,6 +500,7 @@ export async function buildBook({ stage, canvas, book, notes, title, perStep, wi
   const layout: LayoutPage[] = []
   const modifiers: LayoutPage[] = []
   const pictured: LayoutPage[] = [] // Ready's pictures (the function pictures, below, loads the book's)
+  const qr: LayoutPage[] = []
   const stalled = new Set<string>() // what a page gave up on, by the name in its data-ar-busy
   const drawn = new Map<string, Promise<Picture | string | null>>() // printableShadows and printableFilters: the pictures they have made
   for (let i = 0; i < stage.list.length; i++) {
@@ -493,7 +528,10 @@ export async function buildBook({ stage, canvas, book, notes, title, perStep, wi
       if (mods.length) modifiers.push({ slide: i + 1, step: s, steps: total, title: title(i), what: describeLint(mods), kinds: ['modifier'] })
       const unnamed = lintPictures(slide)
       if (unnamed.length) pictured.push({ slide: i + 1, step: s, steps: total, title: title(i), what: describeLint(unnamed), kinds: ['unnamed'] })
+      const qrs = lintQr(slide)
+      if (qrs.length) qr.push({ slide: i + 1, step: s, steps: total, title: title(i), what: describeLint(qrs), kinds: ['qr'] })
       const copy = page(width, height, 'ar-page', copyCanvas(canvas, slide))
+      ownIds(copy, `p${pages + 1}`)
       book.append(copy)
       await printableShadows(copy, drawn)
       await printableFilters(copy, drawn)
@@ -507,6 +545,7 @@ export async function buildBook({ stage, canvas, book, notes, title, perStep, wi
       head.textContent = [t('slide', i + 1), title(i)].filter(Boolean).join(' · ')
       const body = notes.cloneNode(true) as HTMLElement
       body.className = 'ar-notes-body'
+      ownIds(body, `p${pages + 1}`)
       book.append(page(width, height, 'ar-page ar-notes-page', head, body))
       pages++
     }
@@ -518,5 +557,5 @@ export async function buildBook({ stage, canvas, book, notes, title, perStep, wi
   // without one) at its first page
   const mark = (i: number): Bookmark => ({ title: title(i) || t('slide', i + 1), page: starts[i] })
   const bookmarks = deckOutline(stage.view.slides.value).map((e) => ({ ...mark(e.index), slides: e.slides.map(mark) }))
-  return { pages, slides: stage.list.length, steps, width, height, missing, stalled: [...stalled], overflow, layout, modifiers, pictures: pictured, bookmarks }
+  return { pages, slides: stage.list.length, steps, width, height, missing, stalled: [...stalled], overflow, layout, modifiers, pictures: pictured, qr, bookmarks }
 }
